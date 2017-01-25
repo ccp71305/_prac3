@@ -30,7 +30,7 @@ public class Identifier implements IIdentifier {
   private Identifier() {
   }
 
-  public Identifier(Builder builder) {
+  private Identifier(Builder builder) {
     this.createdDateUtc = builder.createdDateUtc;
     this.createdBy = builder.createdBy;
     this.lastModifiedDateUtc = builder.lastModifiedDateUtc;

@@ -3,9 +3,7 @@ package com.inttra.mercury.model.networkparticipant.impl;
 import org.junit.Before;
 import org.junit.Test;
 
-/**
- * Created by jge001 on 1/25/2017.
- */
+// TODO: Implement this.
 public class NetworkParticipantTest {
 
   @Before

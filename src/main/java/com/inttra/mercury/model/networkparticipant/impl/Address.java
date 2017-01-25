@@ -6,51 +6,51 @@ import javax.validation.constraints.Size;
 
 
 public class Address implements IAddress {
-  private Date createdDateUtc;
+  private final Date createdDateUtc;
 
   @Size(max = 35)
-  private String createdBy;
+  private final String createdBy;
 
-  private Date lastModifiedDateUtc;
-
-  @Size(max = 35)
-  private String lastModifiedBy;
+  private final Date lastModifiedDateUtc;
 
   @Size(max = 35)
-  private String type;
+  private final String lastModifiedBy;
 
   @Size(max = 35)
-  private String street1;
+  private final String type;
 
   @Size(max = 35)
-  private String street2;
+  private final String street1;
 
   @Size(max = 35)
-  private String street3;
+  private final String street2;
 
   @Size(max = 35)
-  private String street4;
+  private final String street3;
 
   @Size(max = 35)
-  private String city;
+  private final String street4;
 
   @Size(max = 35)
-  private String subdivision;
+  private final String city;
 
   @Size(max = 35)
-  private String country;
-
-  private String latitude;
-
-  private String longitude;
+  private final String subdivision;
 
   @Size(max = 35)
-  private String geoLocationId;
+  private final String country;
+
+  private final String latitude;
+
+  private final String longitude;
+
+  @Size(max = 35)
+  private final String geoLocationId;
 
   @Size(max = 256)
-  private String url;
+  private final String url;
 
-  public Address(Builder builder) {
+  private Address(Builder builder) {
     this.createdDateUtc = builder.createdDateUtc;
     this.createdBy = builder.createdBy;
     this.lastModifiedDateUtc = builder.lastModifiedDateUtc;

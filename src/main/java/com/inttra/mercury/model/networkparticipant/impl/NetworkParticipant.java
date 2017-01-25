@@ -51,7 +51,7 @@ public class NetworkParticipant implements INetworkParticipant {
   }
 
 
-  public NetworkParticipant(Builder builder) {
+  private NetworkParticipant(Builder builder) {
     this.id = builder.id;
     this.type = builder.type;
     this.globalId = builder.globalId;

@@ -1,7 +1,7 @@
 package com.inttra.mercury.resources;
 
-import com.inttra.mercury.persistence.INetworkParticipantDao;
 import com.inttra.mercury.model.networkparticipant.INetworkParticipant;
+import com.inttra.mercury.persistence.INetworkParticipantDao;
 import java.util.UUID;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
@@ -16,7 +16,7 @@ import javax.ws.rs.core.MediaType;
 @Consumes(MediaType.APPLICATION_JSON)
 public class NetworkParticipantResource {
 
-  private INetworkParticipantDao persistenceLayer;
+  private final INetworkParticipantDao persistenceLayer;
 
   public NetworkParticipantResource(INetworkParticipantDao persistenceLayer) {
     this.persistenceLayer = persistenceLayer;
