@@ -8,6 +8,9 @@ import java.util.Date;
 import java.util.UUID;
 import javax.validation.constraints.Size;
 
+/**
+ *
+ */
 public class NetworkParticipant implements INetworkParticipant {
 
   private UUID id;
@@ -47,10 +50,13 @@ public class NetworkParticipant implements INetworkParticipant {
   private IIdentifier identifier;
 
   private NetworkParticipant() {
-
+    // Only instantiate through builder.
   }
 
-
+  /**
+   *
+   * @param builder
+   */
   private NetworkParticipant(Builder builder) {
     this.id = builder.id;
     this.type = builder.type;
@@ -124,6 +130,9 @@ public class NetworkParticipant implements INetworkParticipant {
     return identifier;
   }
 
+  /**
+   *
+   */
   public static class Builder {
     private UUID id;
     private String type;

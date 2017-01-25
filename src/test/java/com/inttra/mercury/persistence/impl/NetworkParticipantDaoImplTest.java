@@ -13,5 +13,4 @@ public class NetworkParticipantDaoImplTest {
   public void getNetworkParticipant() throws Exception {
 
   }
-
 }

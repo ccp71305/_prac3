@@ -24,10 +24,13 @@ public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
         .setName("Jeff Corporation")
         .setIdentifier(new Identifier.Builder()
             .setType("A")
+            .setCreatedBy("Jeffrey Getzin")
             .setValue("Fred")
             .build())
         .setAddress(new Address.Builder()
             .setCity("Parsippany")
+            .setSubdivision("New Jersey")
+            .setCountry("United States")
             .build())
         .build();
   }

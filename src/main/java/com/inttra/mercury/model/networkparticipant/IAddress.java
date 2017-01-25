@@ -2,6 +2,9 @@ package com.inttra.mercury.model.networkparticipant;
 
 import javax.validation.constraints.Size;
 
+/**
+ *
+ */
 public interface IAddress extends IHasTimestamps {
 
   @Size(max = 35)

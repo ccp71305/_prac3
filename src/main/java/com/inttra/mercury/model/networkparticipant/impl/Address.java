@@ -5,6 +5,9 @@ import java.util.Date;
 import javax.validation.constraints.Size;
 
 
+/**
+ *
+ */
 public class Address implements IAddress {
   private final Date createdDateUtc;
 

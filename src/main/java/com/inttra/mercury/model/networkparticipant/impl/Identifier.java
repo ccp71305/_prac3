@@ -5,6 +5,9 @@ import java.util.Date;
 import javax.validation.constraints.Size;
 
 
+/**
+ *
+ */
 public class Identifier implements IIdentifier {
   
   private Date createdDateUtc;
