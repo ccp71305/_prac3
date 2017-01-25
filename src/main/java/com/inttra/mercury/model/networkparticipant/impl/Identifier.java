@@ -1,5 +1,6 @@
 package com.inttra.mercury.model.networkparticipant.impl;
 
+import com.google.common.base.Objects;
 import com.inttra.mercury.model.networkparticipant.IIdentifier;
 import java.util.Date;
 import javax.validation.constraints.Size;
@@ -74,6 +75,31 @@ public class Identifier implements IIdentifier {
 
   public String getValue() {
     return value;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass()) {
+      return false;
+    }
+    Identifier that = (Identifier) o;
+    return Objects.equal(createdDateUtc, that.createdDateUtc) &&
+        Objects.equal(createdBy, that.createdBy) &&
+        Objects.equal(lastModifiedDateUtc, that.lastModifiedDateUtc) &&
+        Objects.equal(lastModifiedBy, that.lastModifiedBy) &&
+        Objects.equal(type, that.type) &&
+        Objects.equal(effectiveFromUtc, that.effectiveFromUtc) &&
+        Objects.equal(effectiveUntilUtc, that.effectiveUntilUtc) &&
+        Objects.equal(value, that.value);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hashCode(createdDateUtc, createdBy, lastModifiedDateUtc, lastModifiedBy, type,
+        effectiveFromUtc, effectiveUntilUtc, value);
   }
 
   public static class Builder {

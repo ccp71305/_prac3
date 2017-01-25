@@ -1,5 +1,6 @@
 package com.inttra.mercury.model.networkparticipant.impl;
 
+import com.google.common.base.Objects;
 import com.inttra.mercury.model.networkparticipant.IAddress;
 import java.util.Date;
 import javax.validation.constraints.Size;
@@ -134,6 +135,42 @@ public class Address implements IAddress {
 
   public String getUrl() {
     return url;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass()) {
+      return false;
+    }
+    Address address = (Address) o;
+    return Objects.equal(createdDateUtc, address.createdDateUtc) &&
+        Objects.equal(createdBy, address.createdBy) &&
+        Objects.equal(lastModifiedDateUtc, address.lastModifiedDateUtc) &&
+        Objects.equal(lastModifiedBy, address.lastModifiedBy) &&
+        Objects.equal(type, address.type) &&
+        Objects.equal(street1, address.street1) &&
+        Objects.equal(street2, address.street2) &&
+        Objects.equal(street3, address.street3) &&
+        Objects.equal(street4, address.street4) &&
+        Objects.equal(city, address.city) &&
+        Objects.equal(subdivision, address.subdivision) &&
+        Objects.equal(country, address.country) &&
+        Objects.equal(latitude, address.latitude) &&
+        Objects.equal(longitude, address.longitude) &&
+        Objects.equal(geoLocationId, address.geoLocationId) &&
+        Objects.equal(url, address.url);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects
+        .hashCode(createdDateUtc, createdBy, lastModifiedDateUtc, lastModifiedBy, type, street1,
+            street2, street3, street4, city, subdivision, country, latitude, longitude,
+            geoLocationId,
+            url);
   }
 
   public static class Builder {

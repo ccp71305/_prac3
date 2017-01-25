@@ -1,5 +1,6 @@
 package com.inttra.mercury.model.networkparticipant.impl;
 
+import com.google.common.base.Objects;
 import com.inttra.mercury.model.networkparticipant.IAddress;
 import com.inttra.mercury.model.networkparticipant.IIdentifier;
 import com.inttra.mercury.model.networkparticipant.INetworkParticipant;
@@ -128,6 +129,38 @@ public class NetworkParticipant implements INetworkParticipant {
 
   public IIdentifier getIdentifier() {
     return identifier;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass()) {
+      return false;
+    }
+    NetworkParticipant that = (NetworkParticipant) o;
+    return Objects.equal(id, that.id) &&
+        Objects.equal(type, that.type) &&
+        Objects.equal(globalId, that.globalId) &&
+        Objects.equal(name, that.name) &&
+        Objects.equal(name1, that.name1) &&
+        Objects.equal(name2, that.name2) &&
+        Objects.equal(status, that.status) &&
+        Objects.equal(statusDateUtc, that.statusDateUtc) &&
+        Objects.equal(createdDateUtc, that.createdDateUtc) &&
+        Objects.equal(createdBy, that.createdBy) &&
+        Objects.equal(lastModifiedDateUtc, that.lastModifiedDateUtc) &&
+        Objects.equal(lastModifiedBy, that.lastModifiedBy) &&
+        Objects.equal(address, that.address) &&
+        Objects.equal(identifier, that.identifier);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects
+        .hashCode(id, type, globalId, name, name1, name2, status, statusDateUtc, createdDateUtc,
+            createdBy, lastModifiedDateUtc, lastModifiedBy, address, identifier);
   }
 
   /**

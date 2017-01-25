@@ -24,10 +24,10 @@ public class NetworkParticipantResourceTest {
 
   @Test
   public void testGetNetworkParticipant() throws Exception {
-    INetworkParticipant participant = instance.getNetworkParticipant("7a6786a9-3e83-4c60-84f9-3ea0b234a15c");
+    INetworkParticipant participant = instance
+        .getNetworkParticipant("7a6786a9-3e83-4c60-84f9-3ea0b234a15c");
     assertEquals("My Awesome Status", participant.getStatus());
   }
-
 
   private static class MyModule extends AbstractModule {
     protected void configure() {
