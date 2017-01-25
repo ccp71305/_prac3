@@ -46,9 +46,26 @@ public class NetworkParticipant implements INetworkParticipant {
 
   private IIdentifier identifier;
 
-  public NetworkParticipant() {
-    setIdentifier(new Identifier());
-    setAddress(new Address());
+  private NetworkParticipant() {
+
+  }
+
+
+  public NetworkParticipant(Builder builder) {
+    this.id = builder.id;
+    this.type = builder.type;
+    this.globalId = builder.globalId;
+    this.name = builder.name;
+    this.name1 = builder.name1;
+    this.name2 = builder.name2;
+    this.status = builder.status;
+    this.statusDateUtc = builder.statusDateUtc;
+    this.createdDateUtc = builder.createdDateUtc;
+    this.createdBy = builder.createdBy;
+    this.lastModifiedDateUtc = builder.lastModifiedDateUtc;
+    this.lastModifiedBy = builder.lastModifiedBy;
+    this.address = builder.address;
+    this.identifier = builder.identifier;
   }
 
   public UUID getId() {
@@ -107,59 +124,95 @@ public class NetworkParticipant implements INetworkParticipant {
     return identifier;
   }
 
-  public void setId(UUID id) {
-    this.id = id;
-  }
+  public static class Builder {
+    private UUID id;
+    private String type;
+    private String globalId;
+    private String name;
+    private String name1;
+    private String name2;
+    private String status;
+    private Date statusDateUtc;
+    private Date createdDateUtc;
+    private String createdBy;
+    private Date lastModifiedDateUtc;
+    private String lastModifiedBy;
+    private IAddress address;
+    private IIdentifier identifier;
 
-  public void setType(String type) {
-    this.type = type;
-  }
 
-  public void setGlobalId(String globalId) {
-    this.globalId = globalId;
-  }
+    public Builder setId(UUID id) {
+      this.id = id;
+      return this;
+    }
 
-  public void setName(String name) {
-    this.name = name;
-  }
+    public Builder setType(String type) {
+      this.type = type;
+      return this;
+    }
 
-  public void setName1(String name1) {
-    this.name1 = name1;
-  }
+    public Builder setGlobalId(String globalId) {
+      this.globalId = globalId;
+      return this;
+    }
 
-  public void setName2(String name2) {
-    this.name2 = name2;
-  }
+    public Builder setName(String name) {
+      this.name = name;
+      return this;
+    }
 
-  public void setStatus(String status) {
-    this.status = status;
-  }
+    public Builder setName1(String name1) {
+      this.name1 = name1;
+      return this;
+    }
 
-  public void setStatusDateUtc(Date statusDateUtc) {
-    this.statusDateUtc = statusDateUtc;
-  }
+    public Builder setName2(String name2) {
+      this.name2 = name2;
+      return this;
+    }
 
-  public void setCreatedDateUtc(Date createdDateUtc) {
-    this.createdDateUtc = createdDateUtc;
-  }
+    public Builder setStatus(String status) {
+      this.status = status;
+      return this;
+    }
 
-  public void setCreatedBy(String createdBy) {
-    this.createdBy = createdBy;
-  }
+    public Builder setStatusDateUtc(Date statusDateUtc) {
+      this.statusDateUtc = statusDateUtc;
+      return this;
+    }
 
-  public void setLastModifiedDateUtc(Date lastModifiedDateUtc) {
-    this.lastModifiedDateUtc = lastModifiedDateUtc;
-  }
+    public Builder setCreatedDateUtc(Date createdDateUtc) {
+      this.createdDateUtc = createdDateUtc;
+      return this;
+    }
 
-  public void setLastModifiedBy(String lastModifiedBy) {
-    this.lastModifiedBy = lastModifiedBy;
-  }
+    public Builder setCreatedBy(String createdBy) {
+      this.createdBy = createdBy;
+      return this;
+    }
 
-  public void setAddress(IAddress address) {
-    this.address = address;
-  }
+    public Builder setLastModifiedDateUtc(Date lastModifiedDateUtc) {
+      this.lastModifiedDateUtc = lastModifiedDateUtc;
+      return this;
+    }
 
-  public void setIdentifier(IIdentifier identifier) {
-    this.identifier = identifier;
+    public Builder setLastModifiedBy(String lastModifiedBy) {
+      this.lastModifiedBy = lastModifiedBy;
+      return this;
+    }
+
+    public Builder setAddress(IAddress address) {
+      this.address = address;
+      return this;
+    }
+
+    public Builder setIdentifier(IIdentifier identifier) {
+      this.identifier = identifier;
+      return this;
+    }
+
+    public NetworkParticipant build() {
+      return new NetworkParticipant(this);
+    }
   }
 }

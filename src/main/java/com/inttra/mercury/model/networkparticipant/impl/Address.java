@@ -49,7 +49,25 @@ public class Address implements IAddress {
 
   @Size(max = 256)
   private String url;
-  
+
+  public Address(Builder builder) {
+    this.createdDateUtc = builder.createdDateUtc;
+    this.createdBy = builder.createdBy;
+    this.lastModifiedDateUtc = builder.lastModifiedDateUtc;
+    this.lastModifiedBy = builder.lastModifiedBy;
+    this.type = builder.type;
+    this.street1 = builder.street1;
+    this.street2 = builder.street2;
+    this.street3 = builder.street3;
+    this.street4 = builder.street4;
+    this.city = builder.city;
+    this.subdivision = builder.subdivision;
+    this.country = builder.country;
+    this.latitude = builder.latitude;
+    this.longitude = builder.longitude;
+    this.geoLocationId = builder.geoLocationId;
+    this.url = builder.url;
+  }
   
   public Date getCreatedDateUtc() {
     return createdDateUtc;
@@ -115,63 +133,101 @@ public class Address implements IAddress {
     return url;
   }
 
-  public void setCreatedBy(String createdBy) {
-    this.createdBy = createdBy;
-  }
+  public static class Builder {
+    private Date createdDateUtc;
+    private String createdBy;
+    private Date lastModifiedDateUtc;
+    private String lastModifiedBy;
+    private String type;
+    private String street1;
+    private String street2;
+    private String street3;
+    private String street4;
+    private String city;
+    private String subdivision;
+    private String country;
+    private String latitude;
+    private String longitude;
+    private String geoLocationId;
+    private String url;
 
-  public void setLastModifiedDateUtc(Date lastModifiedDateUtc) {
-    this.lastModifiedDateUtc = lastModifiedDateUtc;
-  }
+    public Builder setCreatedBy(String createdBy) {
+      this.createdBy = createdBy;
+      return this;
+    }
 
-  public void setLastModifiedBy(String lastModifiedBy) {
-    this.lastModifiedBy = lastModifiedBy;
-  }
+    public Builder setLastModifiedDateUtc(Date lastModifiedDateUtc) {
+      this.lastModifiedDateUtc = lastModifiedDateUtc;
+      return this;
+    }
 
-  public void setType(String type) {
-    this.type = type;
-  }
+    public Builder setLastModifiedBy(String lastModifiedBy) {
+      this.lastModifiedBy = lastModifiedBy;
+      return this;
+    }
 
-  public void setStreet1(String street1) {
-    this.street1 = street1;
-  }
+    public Builder setType(String type) {
+      this.type = type;
+      return this;
+    }
 
-  public void setStreet2(String street2) {
-    this.street2 = street2;
-  }
+    public Builder setStreet1(String street1) {
+      this.street1 = street1;
+      return this;
+    }
 
-  public void setStreet3(String street3) {
-    this.street3 = street3;
-  }
+    public Builder setStreet2(String street2) {
+      this.street2 = street2;
+      return this;
+    }
 
-  public void setStreet4(String street4) {
-    this.street4 = street4;
-  }
+    public Builder setStreet3(String street3) {
+      this.street3 = street3;
+      return this;
+    }
 
-  public void setCity(String city) {
-    this.city = city;
-  }
+    public Builder setStreet4(String street4) {
+      this.street4 = street4;
+      return this;
+    }
 
-  public void setSubdivision(String subdivision) {
-    this.subdivision = subdivision;
-  }
+    public Builder setCity(String city) {
+      this.city = city;
+      return this;
+    }
 
-  public void setCountry(String country) {
-    this.country = country;
-  }
+    public Builder setSubdivision(String subdivision) {
+      this.subdivision = subdivision;
+      return this;
+    }
 
-  public void setLatitude(String latitude) {
-    this.latitude = latitude;
-  }
+    public Builder setCountry(String country) {
+      this.country = country;
+      return this;
+    }
 
-  public void setLongitude(String longitude) {
-    this.longitude = longitude;
-  }
+    public Builder setLatitude(String latitude) {
+      this.latitude = latitude;
+      return this;
+    }
 
-  public void setGeoLocationId(String geoLocationId) {
-    this.geoLocationId = geoLocationId;
-  }
+    public Builder setLongitude(String longitude) {
+      this.longitude = longitude;
+      return this;
+    }
 
-  public void setUrl(String url) {
-    this.url = url;
+    public Builder setGeoLocationId(String geoLocationId) {
+      this.geoLocationId = geoLocationId;
+      return this;
+    }
+
+    public Builder setUrl(String url) {
+      this.url = url;
+      return this;
+    }
+    
+    public Address build() {
+      return new Address(this);
+    }
   }
 }

@@ -26,8 +26,20 @@ public class Identifier implements IIdentifier {
 
   @Size(max = 35)
   private String value;
-  
-  
+
+  private Identifier() {
+  }
+
+  public Identifier(Builder builder) {
+    this.createdDateUtc = builder.createdDateUtc;
+    this.createdBy = builder.createdBy;
+    this.lastModifiedDateUtc = builder.lastModifiedDateUtc;
+    this.lastModifiedBy = builder.lastModifiedBy;
+    this.type = builder.type;
+    this.effectiveFromUtc = builder.effectiveFromUtc;
+    this.effectiveUntilUtc = builder.effectiveUntilUtc;
+    this.value = builder.value;
+  }
   
   public Date getCreatedDateUtc() {
     return createdDateUtc;
@@ -61,35 +73,58 @@ public class Identifier implements IIdentifier {
     return value;
   }
 
-  void setCreatedDateUtc(Date createdDateUtc) {
-    this.createdDateUtc = createdDateUtc;
-  }
+  public static class Builder {
+    private Date createdDateUtc;
+    private String createdBy;
+    private Date lastModifiedDateUtc;
+    private String lastModifiedBy;
+    private String type;
+    private Date effectiveFromUtc;
+    private Date effectiveUntilUtc;
+    private String value;
 
-  void setCreatedBy(String createdBy) {
-    this.createdBy = createdBy;
-  }
+    public Builder setCreatedDateUtc(Date createdDateUtc) {
+      this.createdDateUtc = createdDateUtc;
+      return this;
+    }
 
-  void setLastModifiedDateUtc(Date lastModifiedDateUtc) {
-    this.lastModifiedDateUtc = lastModifiedDateUtc;
-  }
+    public Builder setCreatedBy(String createdBy) {
+      this.createdBy = createdBy;
+      return this;
+    }
 
-  void setLastModifiedBy(String lastModifiedBy) {
-    this.lastModifiedBy = lastModifiedBy;
-  }
+    public Builder setLastModifiedDateUtc(Date lastModifiedDateUtc) {
+      this.lastModifiedDateUtc = lastModifiedDateUtc;
+      return this;
+    }
 
-  void setType(String type) {
-    this.type = type;
-  }
+    public Builder setLastModifiedBy(String lastModifiedBy) {
+      this.lastModifiedBy = lastModifiedBy;
+      return this;
+    }
 
-  void setEffectiveFromUtc(Date effectiveFromUtc) {
-    this.effectiveFromUtc = effectiveFromUtc;
-  }
+    public Builder setType(String type) {
+      this.type = type;
+      return this;
+    }
 
-  void setEffectiveUntilUtc(Date effectiveUntilUtc) {
-    this.effectiveUntilUtc = effectiveUntilUtc;
-  }
+    public Builder setEffectiveFromUtc(Date effectiveFromUtc) {
+      this.effectiveFromUtc = effectiveFromUtc;
+      return this;
+    }
 
-  void setValue(String value) {
-    this.value = value;
+    public Builder setEffectiveUntilUtc(Date effectiveUntilUtc) {
+      this.effectiveUntilUtc = effectiveUntilUtc;
+      return this;
+    }
+
+    public Builder setValue(String value) {
+      this.value = value;
+      return this;
+    }
+
+    public Identifier build() {
+      return new Identifier(this);
+    }
   }
 }
