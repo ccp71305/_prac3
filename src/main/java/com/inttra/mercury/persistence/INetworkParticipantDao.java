@@ -1,9 +1,9 @@
 package com.inttra.mercury.persistence;
 
-import com.inttra.mercury.persistence.networkparticipant.INetworkParticipant;
+import com.inttra.mercury.model.networkparticipant.INetworkParticipant;
 
 import java.util.UUID;
 
-public interface IPersistenceLayer {
+public interface INetworkParticipantDao {
   INetworkParticipant getNetworkParticipant(UUID guid);
 }

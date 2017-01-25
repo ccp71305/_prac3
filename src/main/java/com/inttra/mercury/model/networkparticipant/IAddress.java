@@ -1,4 +1,4 @@
-package com.inttra.mercury.persistence.networkparticipant;
+package com.inttra.mercury.model.networkparticipant;
 
 import javax.validation.constraints.Size;
 

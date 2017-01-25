@@ -1,7 +1,7 @@
 package com.inttra.mercury.persistence.impl;
 
 
-public class PersistenceLayerImplTest {
+public class NetworkParticipantDaoImplTest {
 
   @org.junit.Before
   public void setUp() throws Exception {

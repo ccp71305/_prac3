@@ -1,4 +1,4 @@
-package com.inttra.mercury.persistence.networkparticipant;
+package com.inttra.mercury.model.networkparticipant;
 
 import java.util.Date;
 import java.util.UUID;

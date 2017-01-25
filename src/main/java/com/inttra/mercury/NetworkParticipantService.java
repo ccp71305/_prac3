@@ -2,7 +2,7 @@ package com.inttra.mercury;
 
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.inttra.mercury.persistence.IPersistenceLayer;
+import com.inttra.mercury.persistence.INetworkParticipantDao;
 import com.inttra.mercury.resources.NetworkParticipantResource;
 import com.yammer.dropwizard.Service;
 import com.yammer.dropwizard.config.Bootstrap;
@@ -30,8 +30,8 @@ public class NetworkParticipantService extends Service<NetworkParticipantService
   }
 
 
-  private IPersistenceLayer getPersistenceLayer() {
+  private INetworkParticipantDao getPersistenceLayer() {
     final Injector injector = Guice.createInjector(new AppInjector());
-    return injector.getInstance(IPersistenceLayer.class);
+    return injector.getInstance(INetworkParticipantDao.class);
   }
 }

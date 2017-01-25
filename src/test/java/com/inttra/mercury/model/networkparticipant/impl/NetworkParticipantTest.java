@@ -1,4 +1,4 @@
-package com.inttra.mercury.persistence.networkparticipant.impl;
+package com.inttra.mercury.model.networkparticipant.impl;
 
 import org.junit.Before;
 import org.junit.Test;

@@ -1,8 +1,8 @@
-package com.inttra.mercury.persistence.networkparticipant.impl;
+package com.inttra.mercury.model.networkparticipant.impl;
 
-import com.inttra.mercury.persistence.networkparticipant.IAddress;
-import com.inttra.mercury.persistence.networkparticipant.IIdentifier;
-import com.inttra.mercury.persistence.networkparticipant.INetworkParticipant;
+import com.inttra.mercury.model.networkparticipant.IAddress;
+import com.inttra.mercury.model.networkparticipant.IIdentifier;
+import com.inttra.mercury.model.networkparticipant.INetworkParticipant;
 
 import java.util.Date;
 import java.util.UUID;
@@ -46,6 +46,10 @@ public class NetworkParticipant implements INetworkParticipant {
 
   private IIdentifier identifier;
 
+  public NetworkParticipant() {
+    setIdentifier(new Identifier());
+    setAddress(new Address());
+  }
 
   public UUID getId() {
     return id;
@@ -155,7 +159,7 @@ public class NetworkParticipant implements INetworkParticipant {
     this.address = address;
   }
 
-  public void setIdentifier(IIdentifier iIdentifier) {
+  public void setIdentifier(IIdentifier identifier) {
     this.identifier = identifier;
   }
 }
