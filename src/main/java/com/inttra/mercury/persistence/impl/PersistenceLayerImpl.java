@@ -10,7 +10,7 @@ import java.util.UUID;
 @Singleton
 public class PersistenceLayerImpl implements IPersistenceLayer {
 
-  public INetworkParticipant getNetworkParticipant(UUID guid) {
+  public INetworkParticipant getNetworkParticipant(final UUID guid) {
     return new NetworkParticipant();
   }
 }

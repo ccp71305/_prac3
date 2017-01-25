@@ -10,18 +10,20 @@ import com.yammer.dropwizard.config.Environment;
 
 public class NetworkParticipantService extends Service<NetworkParticipantServiceConfiguration> {
 
-  public static void main(String[] args) throws Exception {
-
+  public static void main(final String[] args) throws Exception {
     new NetworkParticipantService().run(args);
   }
 
   @Override
-  public void initialize(Bootstrap<NetworkParticipantServiceConfiguration> bootstrap) {
+  public void initialize(
+      final Bootstrap<NetworkParticipantServiceConfiguration> bootstrap) {
 
   }
 
   @Override
-  public void run(NetworkParticipantServiceConfiguration configuration, Environment environment)
+  public void run(
+      final NetworkParticipantServiceConfiguration configuration,
+      final Environment environment)
       throws Exception {
 
     environment.addResource(new NetworkParticipantResource(getPersistenceLayer()));
@@ -29,7 +31,7 @@ public class NetworkParticipantService extends Service<NetworkParticipantService
 
 
   private IPersistenceLayer getPersistenceLayer() {
-    Injector injector = Guice.createInjector(new AppInjector());
+    final Injector injector = Guice.createInjector(new AppInjector());
     return injector.getInstance(IPersistenceLayer.class);
   }
 }

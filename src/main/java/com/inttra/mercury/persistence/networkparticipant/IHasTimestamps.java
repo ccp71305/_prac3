@@ -4,15 +4,15 @@ import java.util.Date;
 import javax.validation.constraints.Size;
 
 
-public interface IHasTimestamps {
+interface IHasTimestamps {
 
   Date getCreatedDateUtc();
 
   @Size(max = 35)
   String getCreatedBy();
 
-  Date lastModifiedDateUtc();
+  Date getLastModifiedDateUtc();
 
   @Size(max = 35)
-  String lastModifiedBy();
+  String getLastModifiedBy();
 }

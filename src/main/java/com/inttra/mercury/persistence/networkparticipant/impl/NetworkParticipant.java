@@ -6,70 +6,156 @@ import com.inttra.mercury.persistence.networkparticipant.INetworkParticipant;
 
 import java.util.Date;
 import java.util.UUID;
+import javax.validation.constraints.Size;
 
 public class NetworkParticipant implements INetworkParticipant {
 
+  private UUID id;
+
+  @Size(max = 35)
+  private String type;
+
+  @Size(max = 35)
+  private String globalId;
+
+  @Size(max = 70)
+  private String name;
+
+  @Size(max = 35)
+  private String name1;
+
+  @Size(max = 35)
+  private String name2;
+
+  @Size(max = 35)
+  private String status;
+
+  private Date statusDateUtc;
+
+  private Date createdDateUtc;
+
+  @Size(max = 35)
+  private String createdBy;
+
+  private Date lastModifiedDateUtc;
+
+  @Size(max = 35)
+  private String lastModifiedBy;
+
+  private IAddress address;
+
+  private IIdentifier identifier;
+
+
   public UUID getId() {
-    return null;
+    return id;
   }
 
   public String getType() {
-    return null;
+    return type;
   }
 
   public String getGlobalId() {
-    return null;
+    return globalId;
   }
 
   public String getName() {
-    return null;
+    return name;
   }
 
   public String getName1() {
-    return null;
+    return name1;
   }
 
   public String getName2() {
-    return null;
+    return name2;
   }
 
   public String getStatus() {
-    return null;
+    return status;
   }
 
   public Date getStatusDateUtc() {
-    return null;
+    return statusDateUtc;
   }
 
   public Date getCreatedDateUtc() {
-    return null;
+    return createdDateUtc;
   }
 
   public String getCreatedBy() {
-    return null;
+    return createdBy;
   }
 
   public Date getLastModifiedDateUtc() {
-    return null;
+    return lastModifiedDateUtc;
   }
 
   public String getLastModifiedBy() {
-    return null;
+    return lastModifiedBy;
   }
 
   public IAddress getAddress() {
-    return null;
+    return address;
   }
 
   public IIdentifier getIdentifier() {
-    return null;
+    return identifier;
   }
 
-  public Date lastModifiedDateUtc() {
-    return null;
+  public void setId(UUID id) {
+    this.id = id;
   }
 
-  public String lastModifiedBy() {
-    return null;
+  public void setType(String type) {
+    this.type = type;
+  }
+
+  public void setGlobalId(String globalId) {
+    this.globalId = globalId;
+  }
+
+  public void setName(String name) {
+    this.name = name;
+  }
+
+  public void setName1(String name1) {
+    this.name1 = name1;
+  }
+
+  public void setName2(String name2) {
+    this.name2 = name2;
+  }
+
+  public void setStatus(String status) {
+    this.status = status;
+  }
+
+  public void setStatusDateUtc(Date statusDateUtc) {
+    this.statusDateUtc = statusDateUtc;
+  }
+
+  public void setCreatedDateUtc(Date createdDateUtc) {
+    this.createdDateUtc = createdDateUtc;
+  }
+
+  public void setCreatedBy(String createdBy) {
+    this.createdBy = createdBy;
+  }
+
+  public void setLastModifiedDateUtc(Date lastModifiedDateUtc) {
+    this.lastModifiedDateUtc = lastModifiedDateUtc;
+  }
+
+  public void setLastModifiedBy(String lastModifiedBy) {
+    this.lastModifiedBy = lastModifiedBy;
+  }
+
+  public void setAddress(IAddress address) {
+    this.address = address;
+  }
+
+  public void setIdentifier(IIdentifier iIdentifier) {
+    this.identifier = identifier;
   }
 }
