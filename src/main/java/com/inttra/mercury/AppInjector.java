@@ -5,7 +5,7 @@ import com.inttra.mercury.persistence.IPersistenceLayer;
 import com.inttra.mercury.persistence.impl.PersistenceLayerImpl;
 
 
-public class AppInjector extends AbstractModule {
+class AppInjector extends AbstractModule {
 
   protected void configure() {
     bind(IPersistenceLayer.class).to(PersistenceLayerImpl.class);

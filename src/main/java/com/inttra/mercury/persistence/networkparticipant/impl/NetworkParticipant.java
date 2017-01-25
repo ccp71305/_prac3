@@ -1,9 +1,9 @@
-package com.inttra.mercury.persistence.networkParticipant.impl;
+package com.inttra.mercury.persistence.networkparticipant.impl;
 
+import com.inttra.mercury.persistence.networkparticipant.IAddress;
+import com.inttra.mercury.persistence.networkparticipant.IIdentifier;
+import com.inttra.mercury.persistence.networkparticipant.INetworkParticipant;
 
-import com.inttra.mercury.persistence.networkParticipant.IAddress;
-import com.inttra.mercury.persistence.networkParticipant.IIdentifier;
-import com.inttra.mercury.persistence.networkParticipant.INetworkParticipant;
 import java.util.Date;
 import java.util.UUID;
 
@@ -37,11 +37,11 @@ public class NetworkParticipant implements INetworkParticipant {
     return null;
   }
 
-  public Date getStatusDateUTC() {
+  public Date getStatusDateUtc() {
     return null;
   }
 
-  public Date getCreatedDateUTC() {
+  public Date getCreatedDateUtc() {
     return null;
   }
 
@@ -49,7 +49,7 @@ public class NetworkParticipant implements INetworkParticipant {
     return null;
   }
 
-  public Date getLastModifiedDateUTC() {
+  public Date getLastModifiedDateUtc() {
     return null;
   }
 
@@ -65,7 +65,7 @@ public class NetworkParticipant implements INetworkParticipant {
     return null;
   }
 
-  public Date lastModifiedDateUTC() {
+  public Date lastModifiedDateUtc() {
     return null;
   }
 

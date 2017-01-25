@@ -1,4 +1,4 @@
-package com.inttra.mercury.persistence.networkParticipant;
+package com.inttra.mercury.persistence.networkparticipant;
 
 import java.util.Date;
 import javax.validation.constraints.Size;
@@ -8,9 +8,9 @@ public interface IIdentifier extends IHasTimestamps {
   @Size(max = 35)
   String getType();
 
-  Date getEffectiveFromUTC();
+  Date getEffectiveFromUtc();
 
-  Date getEffectiveUntilUTC();
+  Date getEffectiveUntilUtc();
 
   @Size(max = 35)
   String getValue();

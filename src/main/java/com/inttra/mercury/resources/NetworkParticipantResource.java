@@ -1,7 +1,7 @@
 package com.inttra.mercury.resources;
 
 import com.inttra.mercury.persistence.IPersistenceLayer;
-import com.inttra.mercury.persistence.networkParticipant.INetworkParticipant;
+import com.inttra.mercury.persistence.networkparticipant.INetworkParticipant;
 import java.util.UUID;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
