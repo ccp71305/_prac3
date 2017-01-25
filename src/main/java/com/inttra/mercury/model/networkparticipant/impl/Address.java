@@ -159,6 +159,11 @@ public class Address implements IAddress {
       return this;
     }
 
+    public Builder setCreatedDateUtc(Date createdDateUtc) {
+      this.createdDateUtc = createdDateUtc;
+      return this;
+    }
+
     public Builder setLastModifiedDateUtc(Date lastModifiedDateUtc) {
       this.lastModifiedDateUtc = lastModifiedDateUtc;
       return this;
