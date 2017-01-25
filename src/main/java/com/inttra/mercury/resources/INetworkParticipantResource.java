@@ -1,6 +1,8 @@
 package com.inttra.mercury.resources;
 
 
-public interface INetworkParticipantResource {
+import com.inttra.mercury.model.networkparticipant.INetworkParticipant;
 
+public interface INetworkParticipantResource {
+  INetworkParticipant getNetworkParticipant(String uuid);
 }
