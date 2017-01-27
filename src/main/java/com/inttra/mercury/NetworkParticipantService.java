@@ -3,35 +3,25 @@ package com.inttra.mercury;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.resources.INetworkParticipantResource;
-import com.yammer.dropwizard.Service;
-import com.yammer.dropwizard.config.Bootstrap;
-import com.yammer.dropwizard.config.Environment;
+import io.dropwizard.Application;
+import io.dropwizard.setup.Environment;
 
 
 /**
  *
  */
-public class NetworkParticipantService extends Service<NetworkParticipantServiceConfiguration> {
+public class NetworkParticipantService extends Application<NetworkParticipantServiceConfiguration> {
 
   public static void main(final String[] args) throws Exception {
     new NetworkParticipantService().run(args);
   }
 
-  @Override
-  public void initialize(
-      final Bootstrap<NetworkParticipantServiceConfiguration> bootstrap) {
 
-  }
-
-  @Override
-  public void run(
-      final NetworkParticipantServiceConfiguration configuration,
-      final Environment environment)
-      throws Exception {
-
+  public void run(NetworkParticipantServiceConfiguration networkParticipantServiceConfiguration,
+      Environment environment) throws Exception {
     final Injector injector = Guice.createInjector(new AppInjector());
     INetworkParticipantResource webServiceResource = injector.getInstance(INetworkParticipantResource.class);
 
-    environment.addResource(webServiceResource);
+    environment.jersey().register(webServiceResource);
   }
 }

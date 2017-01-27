@@ -11,13 +11,15 @@ import com.inttra.mercury.model.networkparticipant.impl.NetworkParticipant;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
 import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
 import com.inttra.mercury.resources.NetworkParticipantResource;
-import com.yammer.dropwizard.testing.ResourceTest;
+import io.dropwizard.testing.junit.ResourceTestRule;
 import java.util.UUID;
 import org.junit.After;
+import org.junit.Before;
+import org.junit.ClassRule;
 import org.junit.Test;
 
 
-public class NetworkParticipantServiceTest extends ResourceTest {
+public class NetworkParticipantServiceTest {
 
   private static final INetworkParticipantDao dao = mock(NetworkParticipantDaoImpl.class);
 
@@ -26,10 +28,15 @@ public class NetworkParticipantServiceTest extends ResourceTest {
       .setName("Henry the Eighth, I am")
       .build();
 
-  protected void setUpResources() throws Exception {
+  @ClassRule
+  public static final ResourceTestRule resources = ResourceTestRule.builder()
+      .addResource(new NetworkParticipantResource(dao))
+      .build();
+
+  @Before
+  public void setUp() throws Exception {
     when(dao.getNetworkParticipant(eq(UUID.fromString("2640e74a-9217-40d5-a5c3-114e70b86aef"))))
         .thenReturn(expectedResult);
-    addResource(new NetworkParticipantResource(dao));
   }
 
   @After
@@ -41,8 +48,7 @@ public class NetworkParticipantServiceTest extends ResourceTest {
   public void main() throws Exception {
     // Create an actual client for the web service, go to the specified URL, and get the result
     // deserialized as a NetworkParticipant.
-    final INetworkParticipant result = client()
-        .resource("/network-participant/2640e74a-9217-40d5-a5c3-114e70b86aef")
+    final INetworkParticipant result = resources.client().target("/network-participant/2640e74a-9217-40d5-a5c3-114e70b86aef").request()
         .get(NetworkParticipant.class);
 
     assertEquals(expectedResult, result);

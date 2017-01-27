@@ -1,8 +1,5 @@
 package com.inttra.mercury;
 
-import com.yammer.dropwizard.config.Configuration;
-
-
-class NetworkParticipantServiceConfiguration extends Configuration {
+class NetworkParticipantServiceConfiguration extends io.dropwizard.Configuration {
 
 }
