@@ -14,7 +14,10 @@ import javax.ws.rs.core.MediaType;
 
 
 /**
+ * Singleton instance of the web service that fetches INetworkParticipant entities by UUID.
  *
+ * Is bound to the path "/network-participant/{uuid}", where uuid is the UUID of the desired
+ * resource.
  */
 @Singleton
 @Path("/network-participant/{uuid}")
@@ -31,10 +34,7 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
 
 
   /**
-   *
-   * @param uuid
-   *
-   * @return
+   * {@inheritDoc}
    */
   @GET
   public INetworkParticipant getNetworkParticipant(@PathParam("uuid") String uuid) {

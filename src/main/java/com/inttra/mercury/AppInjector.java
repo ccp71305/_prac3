@@ -7,6 +7,9 @@ import com.inttra.mercury.resources.INetworkParticipantResource;
 import com.inttra.mercury.resources.NetworkParticipantResource;
 
 
+/**
+ * Configures GUICE to inject implementations for the specified interfaces.
+ */
 class AppInjector extends AbstractModule {
 
   protected void configure() {
