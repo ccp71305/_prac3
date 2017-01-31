@@ -1,19 +1,19 @@
 package com.inttra.mercury.resources;
 
-import com.inttra.mercury.model.networkparticipant.INetworkParticipant;
+import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 
 /**
- * Represents a web service resource that can fetch a {@link INetworkParticipant} entity.
+ * Represents a web service resource that can fetch a {@link NetworkParticipant} entity.
  */
 public interface INetworkParticipantResource {
 
   /**
-   * Fetches the {@link INetworkParticipant} entity that corresponds to the specified
+   * Fetches the {@link NetworkParticipant} entity that corresponds to the specified
    * uuid parameter.
    *
    * @param uuid the uuid of the desired network participant.
    *
    * @return the INetworkParticipant if found, or null otherwise.
    */
-  INetworkParticipant getNetworkParticipant(String uuid);
+  NetworkParticipant getNetworkParticipant(String uuid);
 }

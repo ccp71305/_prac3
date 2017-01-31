@@ -2,7 +2,7 @@ package com.inttra.mercury.resources;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.model.networkparticipant.INetworkParticipant;
+import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
 import java.util.UUID;
 import javax.ws.rs.Consumes;
@@ -37,7 +37,7 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
    * {@inheritDoc}
    */
   @GET
-  public INetworkParticipant getNetworkParticipant(@PathParam("uuid") String uuid) {
+  public NetworkParticipant getNetworkParticipant(@PathParam("uuid") String uuid) {
     return persistenceLayer.getNetworkParticipant(UUID.fromString(uuid));
   }
 }

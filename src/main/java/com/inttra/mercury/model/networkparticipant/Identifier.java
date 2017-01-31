@@ -1,7 +1,6 @@
-package com.inttra.mercury.model.networkparticipant.impl;
+package com.inttra.mercury.model.networkparticipant;
 
 import com.google.common.base.Objects;
-import com.inttra.mercury.model.networkparticipant.IIdentifier;
 import java.util.Date;
 import javax.validation.constraints.Size;
 
@@ -9,7 +8,7 @@ import javax.validation.constraints.Size;
 /**
  *
  */
-public class Identifier implements IIdentifier {
+public class Identifier {
   
   private Date createdDateUtc;
 

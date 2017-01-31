@@ -9,7 +9,7 @@ import io.dropwizard.setup.Environment;
 
 /**
  * Represents a DropWizard web service that serves
- * {@link com.inttra.mercury.model.networkparticipant.impl.NetworkParticipant} resources.
+ * {@link com.inttra.mercury.model.networkparticipant.NetworkParticipant} resources.
  */
 public class NetworkParticipantService extends Application<NetworkParticipantServiceConfiguration> {
 

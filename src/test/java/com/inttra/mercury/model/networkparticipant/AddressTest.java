@@ -1,4 +1,4 @@
-package com.inttra.mercury.model.networkparticipant.impl;
+package com.inttra.mercury.model.networkparticipant;
 
 import static org.junit.Assert.assertEquals;
 

@@ -1,8 +1,7 @@
-package com.inttra.mercury.model.networkparticipant.impl;
+package com.inttra.mercury.model.networkparticipant;
 
 import static org.junit.Assert.assertEquals;
 
-import com.inttra.mercury.model.networkparticipant.INetworkParticipant;
 import java.util.GregorianCalendar;
 import java.util.UUID;
 import org.junit.Test;
@@ -11,7 +10,7 @@ public class NetworkParticipantTest {
 
   @Test
   public void testNetworkParticipantBuilding() throws Exception {
-    final INetworkParticipant instance = new NetworkParticipant.Builder()
+    final NetworkParticipant instance = new NetworkParticipant.Builder()
         .setId(UUID.fromString("9705c61e-6152-46f0-9904-f2d05d1ad866"))
         .setType("Type 1")
         .setGlobalId("Globe Theater")

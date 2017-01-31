@@ -1,10 +1,9 @@
 package com.inttra.mercury.persistence.impl;
 
 import com.google.inject.Singleton;
-import com.inttra.mercury.model.networkparticipant.INetworkParticipant;
-import com.inttra.mercury.model.networkparticipant.impl.Address;
-import com.inttra.mercury.model.networkparticipant.impl.Identifier;
-import com.inttra.mercury.model.networkparticipant.impl.NetworkParticipant;
+import com.inttra.mercury.model.networkparticipant.Address;
+import com.inttra.mercury.model.networkparticipant.Identifier;
+import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
 import java.util.UUID;
 
@@ -18,7 +17,7 @@ public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
    *
    * @return
    */
-  public INetworkParticipant getNetworkParticipant(final UUID guid) {
+  public NetworkParticipant getNetworkParticipant(final UUID guid) {
     return new NetworkParticipant.Builder()
         .setId(guid)
         .setName("Jeff Corporation")

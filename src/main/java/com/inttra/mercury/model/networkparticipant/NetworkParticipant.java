@@ -1,18 +1,16 @@
-package com.inttra.mercury.model.networkparticipant.impl;
+package com.inttra.mercury.model.networkparticipant;
 
 import com.google.common.base.Objects;
-import com.inttra.mercury.model.networkparticipant.IAddress;
-import com.inttra.mercury.model.networkparticipant.IIdentifier;
-import com.inttra.mercury.model.networkparticipant.INetworkParticipant;
 
 import java.util.Date;
 import java.util.UUID;
 import javax.validation.constraints.Size;
 
+
 /**
  *
  */
-public class NetworkParticipant implements INetworkParticipant {
+public class NetworkParticipant {
 
   private UUID id;
 
@@ -46,9 +44,9 @@ public class NetworkParticipant implements INetworkParticipant {
   @Size(max = 35)
   private String lastModifiedBy;
 
-  private IAddress address;
+  private Address address;
 
-  private IIdentifier identifier;
+  private Identifier identifier;
 
   private NetworkParticipant() {
     // Only instantiate through builder.
@@ -123,11 +121,11 @@ public class NetworkParticipant implements INetworkParticipant {
     return lastModifiedBy;
   }
 
-  public IAddress getAddress() {
+  public Address getAddress() {
     return address;
   }
 
-  public IIdentifier getIdentifier() {
+  public Identifier getIdentifier() {
     return identifier;
   }
 
@@ -179,8 +177,8 @@ public class NetworkParticipant implements INetworkParticipant {
     private String createdBy;
     private Date lastModifiedDateUtc;
     private String lastModifiedBy;
-    private IAddress address;
-    private IIdentifier identifier;
+    private Address address;
+    private Identifier identifier;
 
 
     public Builder setId(UUID id) {
@@ -243,12 +241,12 @@ public class NetworkParticipant implements INetworkParticipant {
       return this;
     }
 
-    public Builder setAddress(IAddress address) {
+    public Builder setAddress(Address address) {
       this.address = address;
       return this;
     }
 
-    public Builder setIdentifier(IIdentifier identifier) {
+    public Builder setIdentifier(Identifier identifier) {
       this.identifier = identifier;
       return this;
     }
