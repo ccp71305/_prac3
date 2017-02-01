@@ -12,6 +12,8 @@ import javax.validation.constraints.Size;
  */
 public class NetworkParticipant {
 
+  private String _id;
+
   private UUID id;
 
   @Size(max = 35)
@@ -72,6 +74,8 @@ public class NetworkParticipant {
     this.address = builder.address;
     this.identifier = builder.identifier;
   }
+
+  public String get_id() { return _id; }
 
   public UUID getId() {
     return id;

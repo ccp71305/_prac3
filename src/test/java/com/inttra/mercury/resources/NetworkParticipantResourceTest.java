@@ -7,6 +7,8 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
+
+import java.io.IOException;
 import java.util.UUID;
 import org.junit.Before;
 import org.junit.Test;
@@ -40,6 +42,10 @@ public class NetworkParticipantResourceTest {
       return new NetworkParticipant.Builder()
           .setStatus("My Awesome Status")
           .build();
+    }
+
+    public int addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException {
+      return 0;
     }
   }
 }
