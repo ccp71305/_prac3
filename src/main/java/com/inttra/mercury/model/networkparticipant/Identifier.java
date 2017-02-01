@@ -43,7 +43,7 @@ public class Identifier {
     this.effectiveUntilUtc = builder.effectiveUntilUtc;
     this.value = builder.value;
   }
-  
+
   public Date getCreatedDateUtc() {
     return createdDateUtc;
   }

@@ -9,49 +9,56 @@ import javax.validation.constraints.Size;
  *
  */
 public class Address {
-  private final Date createdDateUtc;
+
+  private Date createdDateUtc;
 
   @Size(max = 35)
-  private final String createdBy;
+  private String createdBy;
 
-  private final Date lastModifiedDateUtc;
-
-  @Size(max = 35)
-  private final String lastModifiedBy;
+  private Date lastModifiedDateUtc;
 
   @Size(max = 35)
-  private final String type;
+  private String lastModifiedBy;
 
   @Size(max = 35)
-  private final String street1;
+  private String type;
 
   @Size(max = 35)
-  private final String street2;
+  private String street1;
 
   @Size(max = 35)
-  private final String street3;
+  private String street2;
 
   @Size(max = 35)
-  private final String street4;
+  private String street3;
 
   @Size(max = 35)
-  private final String city;
+  private String street4;
 
   @Size(max = 35)
-  private final String subdivision;
+  private String city;
 
   @Size(max = 35)
-  private final String country;
-
-  private final String latitude;
-
-  private final String longitude;
+  private String subdivision;
 
   @Size(max = 35)
-  private final String geoLocationId;
+  private String country;
+
+  private String latitude;
+
+  private String longitude;
+
+  @Size(max = 35)
+  private String geoLocationId;
 
   @Size(max = 256)
-  private final String url;
+  private String url;
+
+
+  private Address() {
+
+
+  }
 
   private Address(Builder builder) {
     this.createdDateUtc = builder.createdDateUtc;
