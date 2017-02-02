@@ -2,8 +2,6 @@ package com.inttra.mercury.connectors.db.mongo;
 
 import static com.mongodb.client.model.Filters.eq;
 
-import com.mongodb.MongoClient;
-import com.mongodb.MongoClientURI;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoCursor;
 import com.mongodb.client.MongoDatabase;
@@ -17,28 +15,10 @@ import org.bson.Document;
  * Exception Handling needs to be implemented,
  * Mongo DB URL & DB Name needs to be externalized/ parameterized as needed
  * More methods need to be implemented
- *
- * <p>Created by rnd001 on 1/31/2017.</p>
  */
-public class Transact {
+public abstract class Transact implements ITransact {
 
-  // Mongo DB details (Need to Externalize)
-  private static final String MONGODB_URI = "mongodb://localhost:27017";
-  private static String MONGODB_Name = "MercurySpike";
-  private static MongoDatabase database = null;
-
-
-  /**
-   * Initializes the Connection to Mongo DB
-   * Connection Parameters from Application Properties.
-   */
-  private static void initialize() {
-    database = new MongoClient(new MongoClientURI(MONGODB_URI)).getDatabase(MONGODB_Name);
-  }
-
-  static {
-    initialize();
-  }
+  protected MongoDatabase database = null;
 
   /**
    * Inserts a document into a Mongo Collection.

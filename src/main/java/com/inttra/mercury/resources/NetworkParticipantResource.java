@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
+import java.io.IOException;
 import java.util.UUID;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
@@ -38,6 +39,12 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
    */
   @GET
   public NetworkParticipant getNetworkParticipant(@PathParam("uuid") String uuid) {
-    return persistenceLayer.getNetworkParticipant(UUID.fromString(uuid));
+    try {
+      return persistenceLayer.getNetworkParticipant(UUID.fromString(uuid));
+    } catch (IOException e) {
+      e.printStackTrace();
+      // TODO: Handle this.
+      return null;
+    }
   }
 }
