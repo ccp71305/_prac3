@@ -15,7 +15,7 @@ public interface INetworkParticipantDao {
    * @param guid
    * @return
    */
-  NetworkParticipant getNetworkParticipant(UUID guid);
+  NetworkParticipant getNetworkParticipant(UUID guid) throws IOException;
 
   /**
    * 

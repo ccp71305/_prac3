@@ -18,7 +18,7 @@ public class TransactTest {
 
     @BeforeClass
     public static void setUp() throws Exception {
-        transact = new Transact();
+        transact = new FakeMongoTransact();
     }
 
     @AfterClass
