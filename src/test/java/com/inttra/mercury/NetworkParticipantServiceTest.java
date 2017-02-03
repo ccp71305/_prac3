@@ -12,6 +12,7 @@ import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
 import com.inttra.mercury.resources.NetworkParticipantResource;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import java.util.UUID;
+import javax.ws.rs.client.Entity;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -24,6 +25,11 @@ public class NetworkParticipantServiceTest {
 
   private static final String SAMPLE_UUID_STRING = "2640e74a-9217-40d5-a5c3-114e70b86aef";
   private static final UUID SAMPLE_UUID = UUID.fromString(SAMPLE_UUID_STRING);
+
+  private final NetworkParticipant expectedResultNoUid = new NetworkParticipant.Builder()
+      .setId(SAMPLE_UUID)
+      .setName("Henry the Eighth, I am")
+      .build();
 
   private final NetworkParticipant expectedResult = new NetworkParticipant.Builder()
       .setId(SAMPLE_UUID)
@@ -39,6 +45,7 @@ public class NetworkParticipantServiceTest {
   public void setUp() throws Exception {
     when(dao.getNetworkParticipant(eq(SAMPLE_UUID)))
         .thenReturn(expectedResult);
+    when(dao.replaceNetworkParticipant(expectedResultNoUid)).thenReturn(expectedResult);
   }
 
   @After
@@ -47,7 +54,7 @@ public class NetworkParticipantServiceTest {
   }
 
   @Test
-  public void main() throws Exception {
+  public void testGet() throws Exception {
     // Create an actual client for the web service, go to the specified URL, and get the result
     // deserialized as a NetworkParticipant.
     final NetworkParticipant result = resources
@@ -55,6 +62,19 @@ public class NetworkParticipantServiceTest {
         .target(String.format("/network-participant/%s", SAMPLE_UUID_STRING))
         .request()
         .get(NetworkParticipant.class);
+
+    assertEquals(expectedResult, result);
+  }
+
+  @Test
+  public void testPut() throws Exception {
+    // Create an actual client for the web service, go to the specified URL, and get the result
+    // deserialized as a NetworkParticipant.
+    final NetworkParticipant result = resources
+        .client()
+        .target("/network-participant")
+        .request()
+        .put(Entity.json(expectedResultNoUid)).readEntity(NetworkParticipant.class);
 
     assertEquals(expectedResult, result);
   }

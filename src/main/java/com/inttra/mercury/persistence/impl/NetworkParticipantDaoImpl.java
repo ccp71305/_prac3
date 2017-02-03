@@ -89,4 +89,23 @@ public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
       }
     }
   }
+
+  @Override
+  public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant)
+      throws IOException {
+    try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+      ObjectMapper mapper = new ObjectMapper(new BsonFactory());
+      mapper.writeValue(outputStream, networkParticipant);
+
+      try (BsonBinaryReader bsonReader = new BsonBinaryReader(
+          ByteBuffer.wrap(outputStream.toByteArray()))) {
+        final Document document = DOCUMENT_CODEC
+            .decode(bsonReader, DecoderContext.builder().build());
+
+        transact.insertDocument(MONGODB_Collection, document);
+
+        return networkParticipant;
+      }
+    }
+  }
 }

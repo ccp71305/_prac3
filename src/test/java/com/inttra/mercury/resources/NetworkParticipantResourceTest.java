@@ -47,5 +47,11 @@ public class NetworkParticipantResourceTest {
     public int addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException {
       return 0;
     }
+
+    @Override
+    public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant)
+        throws IOException {
+      return null;
+    }
   }
 }

@@ -24,4 +24,14 @@ public interface INetworkParticipantDao {
    * @throws IOException
    */
   int addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException;
+
+
+  /**
+   *
+   * @param networkParticipant
+   * @return
+   * @throws IOException
+   */
+  NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant)
+      throws IOException;
 }
