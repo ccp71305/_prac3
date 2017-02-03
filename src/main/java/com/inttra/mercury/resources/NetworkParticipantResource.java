@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.util.UUID;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -21,7 +22,7 @@ import javax.ws.rs.core.MediaType;
  * resource.
  */
 @Singleton
-@Path("/network-participant/{uuid}")
+@Path("/network-participant")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class NetworkParticipantResource implements INetworkParticipantResource {
@@ -38,6 +39,7 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
    * {@inheritDoc}
    */
   @GET
+  @Path("/{uuid}")
   public NetworkParticipant getNetworkParticipant(@PathParam("uuid") String uuid) {
     try {
       return persistenceLayer.getNetworkParticipant(UUID.fromString(uuid));
@@ -47,4 +49,22 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
       return null;
     }
   }
+
+
+  /**
+   * {@inheritDoc}
+   *
+   * {@see https://stormpath.com/blog/put-or-post}
+   */
+  @PUT
+  public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant) {
+    try {
+      return persistenceLayer.replaceNetworkParticipant(networkParticipant);
+    } catch (IOException e) {
+      e.printStackTrace();
+      // TODO: Handle this.
+      return null;
+    }
+  }
+
 }

@@ -10,6 +10,7 @@ import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.model.networkparticipant.Address;
 import com.inttra.mercury.model.networkparticipant.Identifier;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.model.networkparticipant.NetworkParticipant.Builder;
 import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
 import com.inttra.mercury.resources.INetworkParticipantResource;
 import com.inttra.mercury.resources.NetworkParticipantResource;
@@ -58,6 +59,25 @@ public class NetworkParticipantDaoImplTest {
                 .setCountry("United States")
                 .build())
             .build());
+  }
+
+  @Test
+  public void replaceNetworkParticipant() throws Exception {
+    NetworkParticipant participant = new Builder()
+        .setId(SAMPLE_UUID)
+        .setName("Jeff Corporation")
+        .setIdentifier(new Identifier.Builder()
+            .setType("A")
+            .setCreatedBy("Jeffrey Getzin")
+            .setValue("Fred")
+            .build())
+        .setAddress(new Address.Builder()
+            .setCity("Parsippany")
+            .setSubdivision("New Jersey")
+            .setCountry("United States")
+            .build())
+        .build();
+    assertEquals(participant, persistenceLayer.replaceNetworkParticipant(participant));
   }
 
   private static class MyModule extends AbstractModule {
