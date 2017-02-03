@@ -1,6 +1,7 @@
 package com.inttra.mercury;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.mockito.Matchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
@@ -11,10 +12,10 @@ import com.inttra.mercury.persistence.INetworkParticipantDao;
 import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
 import com.inttra.mercury.resources.NetworkParticipantResource;
 import io.dropwizard.testing.junit.ResourceTestRule;
+import java.io.IOException;
 import java.util.UUID;
 import javax.ws.rs.client.Entity;
 import org.junit.After;
-import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
 
@@ -41,13 +42,6 @@ public class NetworkParticipantServiceTest {
       .addResource(new NetworkParticipantResource(dao))
       .build();
 
-  @Before
-  public void setUp() throws Exception {
-    when(dao.getNetworkParticipant(eq(SAMPLE_UUID)))
-        .thenReturn(expectedResult);
-    when(dao.replaceNetworkParticipant(expectedResultNoUid)).thenReturn(expectedResult);
-  }
-
   @After
   public void tearDown() {
     reset(dao);
@@ -55,6 +49,9 @@ public class NetworkParticipantServiceTest {
 
   @Test
   public void testGet() throws Exception {
+    when(dao.getNetworkParticipant(eq(SAMPLE_UUID)))
+        .thenReturn(expectedResult);
+
     // Create an actual client for the web service, go to the specified URL, and get the result
     // deserialized as a NetworkParticipant.
     final NetworkParticipant result = resources
@@ -67,7 +64,25 @@ public class NetworkParticipantServiceTest {
   }
 
   @Test
+  public void testGet_exception() throws Exception {
+    when(dao.getNetworkParticipant(eq(SAMPLE_UUID))).thenThrow(IOException.class);
+
+    // Create an actual client for the web service, go to the specified URL, and get the result
+    // deserialized as a NetworkParticipant.
+    final NetworkParticipant result = resources
+        .client()
+        .target(String.format("/network-participant/%s", SAMPLE_UUID_STRING))
+        .request()
+        .get(NetworkParticipant.class);
+
+    assertNull(result);
+  }
+
+
+  @Test
   public void testPut() throws Exception {
+    when(dao.replaceNetworkParticipant(expectedResultNoUid)).thenReturn(expectedResult);
+
     // Create an actual client for the web service, go to the specified URL, and get the result
     // deserialized as a NetworkParticipant.
     final NetworkParticipant result = resources
@@ -78,4 +93,19 @@ public class NetworkParticipantServiceTest {
 
     assertEquals(expectedResult, result);
   }
-}
+
+
+  @Test
+  public void testPut_exception() throws Exception {
+    when(dao.replaceNetworkParticipant(expectedResultNoUid)).thenThrow(IOException.class);
+
+    // Create an actual client for the web service, go to the specified URL, and get the result
+    // deserialized as a NetworkParticipant.
+    final NetworkParticipant result = resources
+        .client()
+        .target("/network-participant")
+        .request()
+        .put(Entity.json(expectedResultNoUid)).readEntity(NetworkParticipant.class);
+
+    assertNull(result);
+  }}
