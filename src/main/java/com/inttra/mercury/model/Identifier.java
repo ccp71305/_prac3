@@ -70,52 +70,52 @@ public class Identifier<T extends Enum<T>> {
     return lastModifiedBy;
   }
 
-  public Identifier setType(T type) {
+  public Identifier<T> setType(T type) {
     this.type = type;
     return this;
   }
 
-  public Identifier setValue(String value) {
+  public Identifier<T> setValue(String value) {
     this.value = value;
     return this;
   }
 
-  public Identifier setEffectiveRange(EffectiveRange effectiveRange) {
+  public Identifier<T> setEffectiveRange(EffectiveRange effectiveRange) {
     this.effectiveRange = effectiveRange;
     return this;
   }
 
-  public Identifier setStatus(String status) {
+  public Identifier<T> setStatus(String status) {
     this.status = status;
     return this;
   }
 
-  public Identifier setStatusDateUtc(Date statusDateUtc) {
+  public Identifier<T> setStatusDateUtc(Date statusDateUtc) {
     this.statusDateUtc = statusDateUtc;
     return this;
   }
 
-  public Identifier setStatusBy(String statusBy) {
+  public Identifier<T> setStatusBy(String statusBy) {
     this.statusBy = statusBy;
     return this;
   }
 
-  public Identifier setCreatedDateUtc(Date createdDateUtc) {
+  public Identifier<T> setCreatedDateUtc(Date createdDateUtc) {
     this.createdDateUtc = createdDateUtc;
     return this;
   }
 
-  public Identifier setCreatedBy(String createdBy) {
+  public Identifier<T> setCreatedBy(String createdBy) {
     this.createdBy = createdBy;
     return this;
   }
 
-  public Identifier setLastModifiedDateUtc(Date lastModifiedDateUtc) {
+  public Identifier<T> setLastModifiedDateUtc(Date lastModifiedDateUtc) {
     this.lastModifiedDateUtc = lastModifiedDateUtc;
     return this;
   }
 
-  public Identifier setLastModifiedBy(String lastModifiedBy) {
+  public Identifier<T> setLastModifiedBy(String lastModifiedBy) {
     this.lastModifiedBy = lastModifiedBy;
     return this;
   }

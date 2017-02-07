@@ -27,15 +27,13 @@ public class NetworkParticipantWebServiceTest {
   private static final String SAMPLE_UUID_STRING = "2640e74a-9217-40d5-a5c3-114e70b86aef";
   private static final UUID SAMPLE_UUID = UUID.fromString(SAMPLE_UUID_STRING);
 
-  private final NetworkParticipant expectedResultNoUid = new NetworkParticipant.Builder()
+  private final NetworkParticipant expectedResultNoUid = new NetworkParticipant()
       .setId(SAMPLE_UUID)
-      .setName("Henry the Eighth, I am")
-      .build();
+      .setName("Henry the Eighth, I am");
 
-  private final NetworkParticipant expectedResult = new NetworkParticipant.Builder()
+  private final NetworkParticipant expectedResult = new NetworkParticipant()
       .setId(SAMPLE_UUID)
-      .setName("Henry the Eighth, I am")
-      .build();
+      .setName("Henry the Eighth, I am");
 
   @ClassRule
   public static final ResourceTestRule resources = ResourceTestRule.builder()
@@ -56,7 +54,7 @@ public class NetworkParticipantWebServiceTest {
     // deserialized as a NetworkParticipant.
     final NetworkParticipant result = resources
         .client()
-        .target(String.format("/network-participant/%s", SAMPLE_UUID_STRING))
+        .target(String.format("/network/reference/participants/%s", SAMPLE_UUID_STRING))
         .request()
         .get(NetworkParticipant.class);
 
@@ -71,7 +69,7 @@ public class NetworkParticipantWebServiceTest {
     // deserialized as a NetworkParticipant.
     final NetworkParticipant result = resources
         .client()
-        .target(String.format("/network-participant/%s", SAMPLE_UUID_STRING))
+        .target(String.format("/network/reference/participants/%s", SAMPLE_UUID_STRING))
         .request()
         .get(NetworkParticipant.class);
 
@@ -87,7 +85,7 @@ public class NetworkParticipantWebServiceTest {
     // deserialized as a NetworkParticipant.
     final NetworkParticipant result = resources
         .client()
-        .target("/network-participant")
+        .target("/network/reference/participants")
         .request()
         .put(Entity.json(expectedResultNoUid)).readEntity(NetworkParticipant.class);
 
@@ -103,7 +101,7 @@ public class NetworkParticipantWebServiceTest {
     // deserialized as a NetworkParticipant.
     final NetworkParticipant result = resources
         .client()
-        .target("/network-participant")
+        .target("/network/reference/participants")
         .request()
         .put(Entity.json(expectedResultNoUid)).readEntity(NetworkParticipant.class);
 

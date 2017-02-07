@@ -1,5 +1,6 @@
 package com.inttra.mercury.model.networkparticipant;
 
+import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import java.util.Date;
 import javax.validation.constraints.Size;
@@ -9,7 +10,6 @@ import javax.validation.constraints.Size;
  *
  */
 public class Address {
-
   private Date createdDateUtc;
 
   @Size(max = 35)
@@ -55,30 +55,6 @@ public class Address {
   private String url;
 
 
-  private Address() {
-
-
-  }
-
-  private Address(Builder builder) {
-    this.createdDateUtc = builder.createdDateUtc;
-    this.createdBy = builder.createdBy;
-    this.lastModifiedDateUtc = builder.lastModifiedDateUtc;
-    this.lastModifiedBy = builder.lastModifiedBy;
-    this.type = builder.type;
-    this.street1 = builder.street1;
-    this.street2 = builder.street2;
-    this.street3 = builder.street3;
-    this.street4 = builder.street4;
-    this.city = builder.city;
-    this.subdivision = builder.subdivision;
-    this.country = builder.country;
-    this.latitude = builder.latitude;
-    this.longitude = builder.longitude;
-    this.geoLocationId = builder.geoLocationId;
-    this.url = builder.url;
-  }
-  
   public Date getCreatedDateUtc() {
     return createdDateUtc;
   }
@@ -143,31 +119,111 @@ public class Address {
     return url;
   }
 
+  public Address setCreatedBy(String createdBy) {
+    this.createdBy = createdBy;
+    return this;
+  }
+
+  public Address setCreatedDateUtc(Date createdDateUtc) {
+    this.createdDateUtc = createdDateUtc;
+    return this;
+  }
+
+  public Address setLastModifiedDateUtc(Date lastModifiedDateUtc) {
+    this.lastModifiedDateUtc = lastModifiedDateUtc;
+    return this;
+  }
+
+  public Address setLastModifiedBy(String lastModifiedBy) {
+    this.lastModifiedBy = lastModifiedBy;
+    return this;
+  }
+
+  public Address setType(String type) {
+    this.type = type;
+    return this;
+  }
+
+  public Address setStreet1(String street1) {
+    this.street1 = street1;
+    return this;
+  }
+
+  public Address setStreet2(String street2) {
+    this.street2 = street2;
+    return this;
+  }
+
+  public Address setStreet3(String street3) {
+    this.street3 = street3;
+    return this;
+  }
+
+  public Address setStreet4(String street4) {
+    this.street4 = street4;
+    return this;
+  }
+
+  public Address setCity(String city) {
+    this.city = city;
+    return this;
+  }
+
+  public Address setSubdivision(String subdivision) {
+    this.subdivision = subdivision;
+    return this;
+  }
+
+  public Address setCountry(String country) {
+    this.country = country;
+    return this;
+  }
+
+  public Address setLatitude(String latitude) {
+    this.latitude = latitude;
+    return this;
+  }
+
+  public Address setLongitude(String longitude) {
+    this.longitude = longitude;
+    return this;
+  }
+
+  public Address setGeoLocationId(String geoLocationId) {
+    this.geoLocationId = geoLocationId;
+    return this;
+  }
+
+  public Address setUrl(String url) {
+    this.url = url;
+    return this;
+  }
+
   @Override
-  public boolean equals(Object o) {
+  public boolean equals(final Object o) {
     if (this == o) {
       return true;
-    }
-    if (o == null || getClass() != o.getClass()) {
+    } else if (!(o instanceof Address)) {
       return false;
+    } else {
+      Address address = (Address) o;
+      return Objects.equal(createdDateUtc, address.createdDateUtc)
+          && Objects.equal(createdBy, address.createdBy)
+          && Objects.equal(lastModifiedDateUtc, address.lastModifiedDateUtc)
+          && Objects.equal(lastModifiedBy, address.lastModifiedBy)
+          && Objects.equal(type, address.type)
+          && Objects.equal(street1, address.street1)
+          && Objects.equal(street2, address.street2)
+          && Objects.equal(street3, address.street3)
+          && Objects.equal(street4, address.street4)
+          && Objects.equal(city, address.city)
+          && Objects.equal(subdivision, address.subdivision)
+          && Objects.equal(country, address.country)
+          && Objects.equal(latitude, address.latitude)
+          && Objects.equal(longitude, address.longitude)
+          && Objects.equal(geoLocationId, address.geoLocationId)
+          && Objects.equal(url, address.url);
     }
-    Address address = (Address) o;
-    return Objects.equal(createdDateUtc, address.createdDateUtc) &&
-        Objects.equal(createdBy, address.createdBy) &&
-        Objects.equal(lastModifiedDateUtc, address.lastModifiedDateUtc) &&
-        Objects.equal(lastModifiedBy, address.lastModifiedBy) &&
-        Objects.equal(type, address.type) &&
-        Objects.equal(street1, address.street1) &&
-        Objects.equal(street2, address.street2) &&
-        Objects.equal(street3, address.street3) &&
-        Objects.equal(street4, address.street4) &&
-        Objects.equal(city, address.city) &&
-        Objects.equal(subdivision, address.subdivision) &&
-        Objects.equal(country, address.country) &&
-        Objects.equal(latitude, address.latitude) &&
-        Objects.equal(longitude, address.longitude) &&
-        Objects.equal(geoLocationId, address.geoLocationId) &&
-        Objects.equal(url, address.url);
   }
 
   @Override
@@ -175,110 +231,28 @@ public class Address {
     return Objects
         .hashCode(createdDateUtc, createdBy, lastModifiedDateUtc, lastModifiedBy, type, street1,
             street2, street3, street4, city, subdivision, country, latitude, longitude,
-            geoLocationId,
-            url);
+            geoLocationId, url);
   }
 
-  public static class Builder {
-    private Date createdDateUtc;
-    private String createdBy;
-    private Date lastModifiedDateUtc;
-    private String lastModifiedBy;
-    private String type;
-    private String street1;
-    private String street2;
-    private String street3;
-    private String street4;
-    private String city;
-    private String subdivision;
-    private String country;
-    private String latitude;
-    private String longitude;
-    private String geoLocationId;
-    private String url;
-
-    public Builder setCreatedBy(String createdBy) {
-      this.createdBy = createdBy;
-      return this;
-    }
-
-    public Builder setCreatedDateUtc(Date createdDateUtc) {
-      this.createdDateUtc = createdDateUtc;
-      return this;
-    }
-
-    public Builder setLastModifiedDateUtc(Date lastModifiedDateUtc) {
-      this.lastModifiedDateUtc = lastModifiedDateUtc;
-      return this;
-    }
-
-    public Builder setLastModifiedBy(String lastModifiedBy) {
-      this.lastModifiedBy = lastModifiedBy;
-      return this;
-    }
-
-    public Builder setType(String type) {
-      this.type = type;
-      return this;
-    }
-
-    public Builder setStreet1(String street1) {
-      this.street1 = street1;
-      return this;
-    }
-
-    public Builder setStreet2(String street2) {
-      this.street2 = street2;
-      return this;
-    }
-
-    public Builder setStreet3(String street3) {
-      this.street3 = street3;
-      return this;
-    }
-
-    public Builder setStreet4(String street4) {
-      this.street4 = street4;
-      return this;
-    }
-
-    public Builder setCity(String city) {
-      this.city = city;
-      return this;
-    }
-
-    public Builder setSubdivision(String subdivision) {
-      this.subdivision = subdivision;
-      return this;
-    }
-
-    public Builder setCountry(String country) {
-      this.country = country;
-      return this;
-    }
-
-    public Builder setLatitude(String latitude) {
-      this.latitude = latitude;
-      return this;
-    }
-
-    public Builder setLongitude(String longitude) {
-      this.longitude = longitude;
-      return this;
-    }
-
-    public Builder setGeoLocationId(String geoLocationId) {
-      this.geoLocationId = geoLocationId;
-      return this;
-    }
-
-    public Builder setUrl(String url) {
-      this.url = url;
-      return this;
-    }
-    
-    public Address build() {
-      return new Address(this);
-    }
+  @Override
+  public String toString() {
+    return MoreObjects.toStringHelper(this)
+        .add("createdDateUtc", createdDateUtc)
+        .add("createdBy", createdBy)
+        .add("lastModifiedDateUtc", lastModifiedDateUtc)
+        .add("lastModifiedBy", lastModifiedBy)
+        .add("type", type)
+        .add("street1", street1)
+        .add("street2", street2)
+        .add("street3", street3)
+        .add("street4", street4)
+        .add("city", city)
+        .add("subdivision", subdivision)
+        .add("country", country)
+        .add("latitude", latitude)
+        .add("longitude", longitude)
+        .add("geoLocationId", geoLocationId)
+        .add("url", url)
+        .toString();
   }
 }

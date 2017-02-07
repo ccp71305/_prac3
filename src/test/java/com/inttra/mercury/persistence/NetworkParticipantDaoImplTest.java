@@ -8,9 +8,9 @@ import com.google.inject.Injector;
 import com.inttra.mercury.connectors.db.mongo.FakeMongoTransact;
 import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.model.networkparticipant.Address;
-import com.inttra.mercury.model.networkparticipant.Identifier;
+import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
-import com.inttra.mercury.model.networkparticipant.NetworkParticipant.Builder;
+import com.inttra.mercury.model.networkparticipant.NetworkParticipantIdentifierType;
 import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
 import com.inttra.mercury.resources.INetworkParticipantResource;
 import com.inttra.mercury.resources.impl.NetworkParticipantResource;
@@ -45,38 +45,32 @@ public class NetworkParticipantDaoImplTest {
   @Test
   public void addNetworkParticipant() throws Exception {
     persistenceLayer.addNetworkParticipant(
-        new NetworkParticipant.Builder()
+        new NetworkParticipant()
             .setId(SAMPLE_UUID)
             .setName("Jeff Corporation")
-            .setIdentifier(new Identifier.Builder()
-                .setType("A")
+            .setIdentifier(new Identifier<NetworkParticipantIdentifierType>()
+                .setType(NetworkParticipantIdentifierType.Empty)
                 .setCreatedBy("Jeffrey Getzin")
-                .setValue("Fred")
-                .build())
-            .setAddress(new Address.Builder()
+                .setValue("Fred"))
+            .setAddress(new Address()
                 .setCity("Parsippany")
                 .setSubdivision("New Jersey")
-                .setCountry("United States")
-                .build())
-            .build());
+                .setCountry("United States")));
   }
 
   @Test
   public void replaceNetworkParticipant() throws Exception {
-    NetworkParticipant participant = new Builder()
+    NetworkParticipant participant = new NetworkParticipant()
         .setId(SAMPLE_UUID)
         .setName("Jeff Corporation")
-        .setIdentifier(new Identifier.Builder()
-            .setType("A")
+        .setIdentifier(new Identifier<NetworkParticipantIdentifierType>()
+            .setType(NetworkParticipantIdentifierType.Empty)
             .setCreatedBy("Jeffrey Getzin")
-            .setValue("Fred")
-            .build())
-        .setAddress(new Address.Builder()
+            .setValue("Fred"))
+        .setAddress(new Address()
             .setCity("Parsippany")
             .setSubdivision("New Jersey")
-            .setCountry("United States")
-            .build())
-        .build();
+            .setCountry("United States"));
     assertEquals(participant, persistenceLayer.replaceNetworkParticipant(participant));
   }
 

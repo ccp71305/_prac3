@@ -23,7 +23,7 @@ import javax.ws.rs.core.MediaType;
  * resource.
  */
 @Singleton
-@Path("/network-participant")
+@Path("/network/reference/participants")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class NetworkParticipantResource implements INetworkParticipantResource {

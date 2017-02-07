@@ -2,6 +2,7 @@ package com.inttra.mercury.model.networkparticipant;
 
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
+import com.inttra.mercury.model.Identifier;
 import java.util.Date;
 import java.util.UUID;
 import javax.validation.constraints.Size;
@@ -47,7 +48,7 @@ public class NetworkParticipant {
 
   private Address address;
 
-  private Identifier identifier;
+  private Identifier<NetworkParticipantIdentifierType> identifier;
 
 
   public String get_id() {
@@ -106,7 +107,7 @@ public class NetworkParticipant {
     return address;
   }
 
-  public Identifier getIdentifier() {
+  public Identifier<NetworkParticipantIdentifierType> getIdentifier() {
     return identifier;
   }
 
@@ -176,7 +177,7 @@ public class NetworkParticipant {
     return this;
   }
 
-  public NetworkParticipant setIdentifier(Identifier identifier) {
+  public NetworkParticipant setIdentifier(Identifier<NetworkParticipantIdentifierType> identifier) {
     this.identifier = identifier;
     return this;
   }

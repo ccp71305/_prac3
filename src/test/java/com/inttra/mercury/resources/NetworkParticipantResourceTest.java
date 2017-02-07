@@ -40,9 +40,8 @@ public class NetworkParticipantResourceTest {
 
   private static class FakeDao implements INetworkParticipantDao {
     public NetworkParticipant getNetworkParticipant(UUID guid) {
-      return new NetworkParticipant.Builder()
-          .setStatus("My Awesome Status")
-          .build();
+      return new NetworkParticipant()
+          .setStatus("My Awesome Status");
     }
 
     public int addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException {
