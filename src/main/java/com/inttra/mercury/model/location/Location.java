@@ -7,7 +7,6 @@ import com.inttra.mercury.model.FunctionOrAka;
 import com.inttra.mercury.model.Identifier;
 import java.util.Date;
 import java.util.List;
-import java.util.UUID;
 import javax.validation.constraints.Size;
 
 
@@ -18,7 +17,7 @@ public class Location {
 
   private String _id;
 
-  private UUID id;
+  private String id;
 
   private String status;
 
@@ -37,9 +36,9 @@ public class Location {
   @Size(max = 35)
   private String lastModifiedBy;
 
-  private UUID subdivisionReference;
+  private String subdivisionReference;
 
-  private UUID countryReference;
+  private String countryReference;
 
   private List<Identifier<LocationIdentifierType>> identifiers;
 
@@ -54,12 +53,14 @@ public class Location {
   @Size(max = 256)
   private String standardName;
 
+  private Long version;
 
-  public UUID getSubdivisionReference() {
+
+  public String getSubdivisionReference() {
     return subdivisionReference;
   }
 
-  public UUID getCountryReference() {
+  public String getCountryReference() {
     return countryReference;
   }
 
@@ -67,7 +68,7 @@ public class Location {
     return _id;
   }
 
-  public UUID getId() {
+  public String getId() {
     return id;
   }
 
@@ -129,85 +130,78 @@ public class Location {
     return lastModifiedBy;
   }
 
-  public Location setSubdivisionReference(UUID subdivisionReference) {
+  public void setSubdivisionReference(String subdivisionReference) {
     this.subdivisionReference = subdivisionReference;
-    return this;
   }
 
-  public Location setCountryReference(UUID countryReference) {
+  public void setCountryReference(String countryReference) {
     this.countryReference = countryReference;
-    return this;
   }
 
-  public Location setId(UUID id) {
+  public void setId(String id) {
     this.id = id;
-    return (Location) this;
   }
 
-  public Location setStandardName(String standardName) {
+  public void setStandardName(String standardName) {
     this.standardName = standardName;
-    return (Location) this;
   }
 
-  public Location setLatitude(Double latitude) {
+  public void setLatitude(Double latitude) {
     this.latitude = latitude;
-    return (Location) this;
   }
 
-  public Location setLongitude(Double longitude) {
+  public void setLongitude(Double longitude) {
     this.longitude = longitude;
-    return (Location) this;
   }
 
-  public Location setIdentifiers(List<Identifier<LocationIdentifierType>> identifiers) {
+  public void setIdentifiers(List<Identifier<LocationIdentifierType>> identifiers) {
     this.identifiers = identifiers;
-    return (Location) this;
   }
 
-  public Location setAka(List<FunctionOrAka> aka) {
+  public void setAka(List<FunctionOrAka> aka) {
     this.aka = aka;
-    return (Location) this;
   }
 
-  public Location setFunctions(List<FunctionOrAka> functions) {
+  public void setFunctions(List<FunctionOrAka> functions) {
     this.functions = functions;
-    return (Location) this;
   }
 
-  public Location setStatus(String status) {
+  public void setStatus(String status) {
     this.status = status;
-    return this;
   }
 
-  public Location setStatusDateUtc(Date statusDateUtc) {
+  public void setStatusDateUtc(Date statusDateUtc) {
     this.statusDateUtc = statusDateUtc;
-    return this;
   }
 
-  public Location setStatusBy(String statusBy) {
+  public void setStatusBy(String statusBy) {
     this.statusBy = statusBy;
-    return this;
   }
 
-  public Location setCreatedDateUtc(Date createdDateUtc) {
+  public void setCreatedDateUtc(Date createdDateUtc) {
     this.createdDateUtc = createdDateUtc;
-    return this;
   }
 
-  public Location setCreatedBy(String createdBy) {
+  public void setCreatedBy(String createdBy) {
     this.createdBy = createdBy;
-    return this;
   }
 
-  public Location setLastModifiedDateUtc(Date lastModifiedDateUtc) {
+  public void setLastModifiedDateUtc(Date lastModifiedDateUtc) {
     this.lastModifiedDateUtc = lastModifiedDateUtc;
-    return this;
   }
 
-  public Location setLastModifiedBy(String lastModifiedBy) {
+  public void setLastModifiedBy(String lastModifiedBy) {
     this.lastModifiedBy = lastModifiedBy;
-    return this;
   }
+
+  public Long getVersion() {
+    return version;
+  }
+
+  public void setVersion(Long version) {
+    this.version = version;
+  }
+
 
   @Override
   public boolean equals(final Object o) {
@@ -233,7 +227,8 @@ public class Location {
           && Objects.equal(functions, location.functions)
           && Objects.equal(latitude, location.latitude)
           && Objects.equal(longitude, location.longitude)
-          && Objects.equal(standardName, location.standardName);
+          && Objects.equal(standardName, location.standardName)
+          && Objects.equal(version, location.version);
     }
   }
 
@@ -241,8 +236,7 @@ public class Location {
   public int hashCode() {
     return Objects.hashCode(_id, id, status, statusDateUtc, statusBy, createdDateUtc, createdBy,
         lastModifiedDateUtc, lastModifiedBy, subdivisionReference, countryReference, identifiers,
-        aka,
-        functions, latitude, longitude, standardName);
+        aka, functions, latitude, longitude, standardName, version);
   }
 
   @Override
@@ -265,6 +259,7 @@ public class Location {
         .add("latitude", latitude)
         .add("longitude", longitude)
         .add("standardName", standardName)
+        .add("version", version)
         .toString();
   }
 }

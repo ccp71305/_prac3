@@ -6,7 +6,6 @@ import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.persistence.ILocationDao;
 import java.io.IOException;
-import java.util.UUID;
 import javax.annotation.Nullable;
 
 
@@ -26,12 +25,12 @@ public class LocationDaoImpl implements ILocationDao {
   }
 
   @Override
-  public Location updateExistingLocation(UUID guid, Location location) throws IOException {
+  public Location updateExistingLocation(String id, Location location) throws IOException {
     return null; // TODO: Implement this
   }
 
   @Override
-  public Location getLocationByGuid(UUID guid) throws IOException {
+  public Location getLocationById(String id) throws IOException {
     return null; // TODO: Implement this
   }
 
@@ -40,7 +39,7 @@ public class LocationDaoImpl implements ILocationDao {
       @Nullable String standardName,
       @Nullable Integer perPage,
       @Nullable String sort,
-      @Nullable UUID countryReference) throws IOException {
+      @Nullable String countryReference) throws IOException {
     return null; // TODO: Implement this
   }
 }

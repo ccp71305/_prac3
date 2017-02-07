@@ -1,5 +1,6 @@
 package com.inttra.mercury.model;
 
+import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import java.util.Date;
 import javax.validation.constraints.Size;
@@ -23,7 +24,10 @@ public class FunctionOrAka {
   private String lastModifiedBy;
 
   private String value;
+
   private boolean active;
+
+  private Long version;
 
 
   public boolean isActive() {
@@ -62,49 +66,48 @@ public class FunctionOrAka {
     return lastModifiedBy;
   }
 
-  public FunctionOrAka setActive(boolean active) {
+  public void setActive(boolean active) {
     this.active = active;
-    return this;
   }
 
-  public FunctionOrAka setValue(String value) {
+  public void setValue(String value) {
     this.value = value;
-    return this;
   }
 
-  public FunctionOrAka setStatus(String status) {
+  public void setStatus(String status) {
     this.status = status;
-    return this;
   }
 
-  public FunctionOrAka setStatusDateUtc(Date statusDateUtc) {
+  public void setStatusDateUtc(Date statusDateUtc) {
     this.statusDateUtc = statusDateUtc;
-    return this;
   }
 
-  public FunctionOrAka setStatusBy(String statusBy) {
+  public void setStatusBy(String statusBy) {
     this.statusBy = statusBy;
-    return this;
   }
 
-  public FunctionOrAka setCreatedDateUtc(Date createdDateUtc) {
+  public void setCreatedDateUtc(Date createdDateUtc) {
     this.createdDateUtc = createdDateUtc;
-    return this;
   }
 
-  public FunctionOrAka setCreatedBy(String createdBy) {
+  public void setCreatedBy(String createdBy) {
     this.createdBy = createdBy;
-    return this;
   }
 
-  public FunctionOrAka setLastModifiedDateUtc(Date lastModifiedDateUtc) {
+  public void setLastModifiedDateUtc(Date lastModifiedDateUtc) {
     this.lastModifiedDateUtc = lastModifiedDateUtc;
-    return this;
   }
 
-  public FunctionOrAka setLastModifiedBy(String lastModifiedBy) {
+  public void setLastModifiedBy(String lastModifiedBy) {
     this.lastModifiedBy = lastModifiedBy;
-    return this;
+  }
+
+  public Long getVersion() {
+    return version;
+  }
+
+  public void setVersion(Long version) {
+    this.version = version;
   }
 
   @Override
@@ -123,28 +126,30 @@ public class FunctionOrAka {
           && Objects.equal(createdBy, that.createdBy)
           && Objects.equal(lastModifiedDateUtc, that.lastModifiedDateUtc)
           && Objects.equal(lastModifiedBy, that.lastModifiedBy)
-          && Objects.equal(value, that.value);
+          && Objects.equal(value, that.value)
+          && Objects.equal(version, that.version);
     }
   }
 
   @Override
   public int hashCode() {
     return Objects.hashCode(status, statusDateUtc, statusBy, createdDateUtc, createdBy,
-        lastModifiedDateUtc, lastModifiedBy, value, active);
+        lastModifiedDateUtc, lastModifiedBy, value, active, version);
   }
 
   @Override
   public String toString() {
-    return "FunctionOrAka{"
-        + "status='" + status + '\''
-        + ", statusDateUtc=" + statusDateUtc
-        + ", statusBy='" + statusBy + '\''
-        + ", createdDateUtc=" + createdDateUtc
-        + ", createdBy='" + createdBy + '\''
-        + ", lastModifiedDateUtc=" + lastModifiedDateUtc
-        + ", lastModifiedBy='" + lastModifiedBy + '\''
-        + ", value='" + value + '\''
-        + ", active=" + active
-        + '}';
+    return MoreObjects.toStringHelper(this)
+        .add("status", status)
+        .add("statusDateUtc", statusDateUtc)
+        .add("statusBy", statusBy)
+        .add("createdDateUtc", createdDateUtc)
+        .add("createdBy", createdBy)
+        .add("lastModifiedDateUtc", lastModifiedDateUtc)
+        .add("lastModifiedBy", lastModifiedBy)
+        .add("value", value)
+        .add("active", active)
+        .add("version", version)
+        .toString();
   }
 }

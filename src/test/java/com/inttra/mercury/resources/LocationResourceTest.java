@@ -7,10 +7,8 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.persistence.ILocationDao;
-
 import com.inttra.mercury.resources.impl.LocationResource;
 import java.io.IOException;
-import java.util.UUID;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -25,9 +23,8 @@ public class LocationResourceTest {
   }
 
   @Test
-  public void testGetLocationByGuid() throws Exception {
-    Location participant = instance
-        .getLocationByGuid(UUID.fromString("7a6786a9-3e83-4c60-84f9-3ea0b234a15c"));
+  public void testGetLocationById() throws Exception {
+    Location participant = instance.getLocationById("7a6786a9-3e83-4c60-84f9-3ea0b234a15c");
     assertEquals("My Awesome Status", participant.getStatus());
   }
 
@@ -45,18 +42,20 @@ public class LocationResourceTest {
     }
 
     @Override
-    public Location updateExistingLocation(UUID guid, Location location) throws IOException {
+    public Location updateExistingLocation(String id, Location location) throws IOException {
       return null;
     }
 
     @Override
-    public Location getLocationByGuid(UUID guid) throws IOException {
-      return (Location) new Location().setStatus("My Awesome Status");
+    public Location getLocationById(String id) throws IOException {
+      Location location = new Location();
+      location.setStatus("My Awesome Status");
+      return location;
     }
 
     @Override
     public Location getLocation(String standardName, Integer perPage, String sort,
-        UUID countryReference) throws IOException {
+        String countryReference) throws IOException {
       return null;
     }
   }

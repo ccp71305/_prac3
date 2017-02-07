@@ -7,14 +7,13 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.connectors.db.mongo.FakeMongoTransact;
 import com.inttra.mercury.connectors.db.mongo.ITransact;
-import com.inttra.mercury.model.networkparticipant.Address;
 import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.model.networkparticipant.Address;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipantIdentifierType;
 import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
 import com.inttra.mercury.resources.INetworkParticipantResource;
 import com.inttra.mercury.resources.impl.NetworkParticipantResource;
-import java.util.UUID;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -22,7 +21,6 @@ import org.junit.Test;
 public class NetworkParticipantDaoImplTest {
 
   private static final String SAMPLE_UUID_STRING = "9705c61e-6152-46f0-9904-f2d05d1ad866";
-  private static final UUID SAMPLE_UUID = UUID.fromString(SAMPLE_UUID_STRING);
 
   private INetworkParticipantDao persistenceLayer;
 
@@ -36,41 +34,51 @@ public class NetworkParticipantDaoImplTest {
   public void getNetworkParticipant() throws Exception {
     addNetworkParticipant();
 
-    final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipant(SAMPLE_UUID);
-    final UUID networkParticipantId = networkParticipant.getId();
-    assertEquals(SAMPLE_UUID, networkParticipantId);
+    final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipantById(SAMPLE_UUID_STRING);
+    final String networkParticipantId = networkParticipant.getId();
+    assertEquals(SAMPLE_UUID_STRING, networkParticipantId);
   }
 
 
   @Test
   public void addNetworkParticipant() throws Exception {
-    persistenceLayer.addNetworkParticipant(
-        new NetworkParticipant()
-            .setId(SAMPLE_UUID)
-            .setName("Jeff Corporation")
-            .setIdentifier(new Identifier<NetworkParticipantIdentifierType>()
-                .setType(NetworkParticipantIdentifierType.Empty)
-                .setCreatedBy("Jeffrey Getzin")
-                .setValue("Fred"))
-            .setAddress(new Address()
-                .setCity("Parsippany")
-                .setSubdivision("New Jersey")
-                .setCountry("United States")));
+    Address address = new Address();
+    address.setCity("Parsippany");
+    address.setSubdivision("New Jersey");
+    address.setCountry("United States");
+
+    Identifier<NetworkParticipantIdentifierType> id = new Identifier<NetworkParticipantIdentifierType>();
+    id.setType(NetworkParticipantIdentifierType.Empty);
+    id.setCreatedBy("Jeffrey Getzin");
+    id.setValue("Fred");
+
+    NetworkParticipant participant = new NetworkParticipant();
+    participant.setId(SAMPLE_UUID_STRING);
+    participant.setName("Jeff Corporation");
+    participant.setIdentifier(id);
+    participant.setAddress(address);
+    persistenceLayer.addNetworkParticipant(participant);
   }
 
   @Test
   public void replaceNetworkParticipant() throws Exception {
-    NetworkParticipant participant = new NetworkParticipant()
-        .setId(SAMPLE_UUID)
-        .setName("Jeff Corporation")
-        .setIdentifier(new Identifier<NetworkParticipantIdentifierType>()
-            .setType(NetworkParticipantIdentifierType.Empty)
-            .setCreatedBy("Jeffrey Getzin")
-            .setValue("Fred"))
-        .setAddress(new Address()
-            .setCity("Parsippany")
-            .setSubdivision("New Jersey")
-            .setCountry("United States"));
+    Address address = new Address();
+    address.setCity("Parsippany");
+    address.setSubdivision("New Jersey");
+    address.setCountry("United States");
+
+    Identifier<NetworkParticipantIdentifierType> id = new Identifier<NetworkParticipantIdentifierType>();
+    id.setType(NetworkParticipantIdentifierType.Empty);
+    id.setCreatedBy("Jeffrey Getzin");
+    id.setValue("Fred");
+
+    NetworkParticipant participant = new NetworkParticipant();
+    participant.setId(SAMPLE_UUID_STRING);
+    participant.setName("Jeff Corporation");
+    participant.setIdentifier(id);
+    participant.setAddress(address);
+    persistenceLayer.addNetworkParticipant(participant);
+
     assertEquals(participant, persistenceLayer.replaceNetworkParticipant(participant));
   }
 

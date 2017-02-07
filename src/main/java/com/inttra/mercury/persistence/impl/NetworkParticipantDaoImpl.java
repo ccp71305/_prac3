@@ -11,7 +11,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.util.UUID;
 import org.bson.BsonBinaryReader;
 import org.bson.BsonBinaryWriter;
 import org.bson.Document;
@@ -38,12 +37,12 @@ public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
 
   /**
    *
-   * @param guid
+   * @param id
    *
    * @return
    */
-  public NetworkParticipant getNetworkParticipant(final UUID guid) throws IOException {
-    final Document document = transact.getDocumentById(MONGODB_Collection, guid.toString());
+  public NetworkParticipant getNetworkParticipantById(final String id) throws IOException {
+    final Document document = transact.getDocumentById(MONGODB_Collection, id.toString());
     if (document != null) {
       final ObjectMapper mapper = new ObjectMapper(new BsonFactory());
 

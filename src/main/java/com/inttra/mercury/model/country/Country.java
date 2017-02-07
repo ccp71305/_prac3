@@ -7,7 +7,6 @@ import com.inttra.mercury.model.FunctionOrAka;
 import com.inttra.mercury.model.Identifier;
 import java.util.Date;
 import java.util.List;
-import java.util.UUID;
 import javax.validation.constraints.Size;
 
 public class Country {
@@ -30,7 +29,7 @@ public class Country {
 
   private String _id;
 
-  private UUID id;
+  private String id;
 
   private List<Identifier<CountryIdentifierType>> identifiers;
 
@@ -42,6 +41,8 @@ public class Country {
 
   private Double longitude;
 
+  private Long version;
+
   @Size(max = 256)
   private String standardName;
 
@@ -49,7 +50,7 @@ public class Country {
     return _id;
   }
 
-  public UUID getId() {
+  public String getId() {
     return id;
   }
 
@@ -63,6 +64,14 @@ public class Country {
 
   public Double getLongitude() {
     return longitude;
+  }
+
+  public Long getVersion() {
+    return version;
+  }
+
+  public void setVersion(Long version) {
+    this.version = version;
   }
 
   public List<Identifier<CountryIdentifierType>> getIdentifiers() {
@@ -107,100 +116,87 @@ public class Country {
     return lastModifiedBy;
   }
 
-  public Country setId(UUID id) {
+  public void setId(String id) {
     this.id = id;
-    return (Country) this;
   }
 
-  public Country setStandardName(String standardName) {
+  public void setStandardName(String standardName) {
     this.standardName = standardName;
-    return (Country) this;
   }
 
-  public Country setLatitude(Double latitude) {
+  public void setLatitude(Double latitude) {
     this.latitude = latitude;
-    return (Country) this;
   }
 
-  public Country setLongitude(Double longitude) {
+  public void setLongitude(Double longitude) {
     this.longitude = longitude;
-    return (Country) this;
   }
 
-  public Country setIdentifiers(List<Identifier<CountryIdentifierType>> identifiers) {
+  public void setIdentifiers(List<Identifier<CountryIdentifierType>> identifiers) {
     this.identifiers = identifiers;
-    return (Country) this;
   }
 
-  public Country setAka(List<FunctionOrAka> aka) {
+  public void setAka(List<FunctionOrAka> aka) {
     this.aka = aka;
-    return (Country) this;
   }
 
-  public Country setFunctions(List<FunctionOrAka> functions) {
+  public void setFunctions(List<FunctionOrAka> functions) {
     this.functions = functions;
-    return (Country) this;
   }
 
-  public Country setStatus(String status) {
+  public void setStatus(String status) {
     this.status = status;
-    return this;
   }
 
-  public Country setStatusDateUtc(Date statusDateUtc) {
+  public void setStatusDateUtc(Date statusDateUtc) {
     this.statusDateUtc = statusDateUtc;
-    return this;
   }
 
-  public Country setStatusBy(String statusBy) {
+  public void setStatusBy(String statusBy) {
     this.statusBy = statusBy;
-    return this;
   }
 
-  public Country setCreatedDateUtc(Date createdDateUtc) {
+  public void setCreatedDateUtc(Date createdDateUtc) {
     this.createdDateUtc = createdDateUtc;
-    return this;
   }
 
-  public Country setCreatedBy(String createdBy) {
+  public void setCreatedBy(String createdBy) {
     this.createdBy = createdBy;
-    return this;
   }
 
-  public Country setLastModifiedDateUtc(Date lastModifiedDateUtc) {
+  public void setLastModifiedDateUtc(Date lastModifiedDateUtc) {
     this.lastModifiedDateUtc = lastModifiedDateUtc;
-    return this;
   }
 
-  public Country setLastModifiedBy(String lastModifiedBy) {
+  public void setLastModifiedBy(String lastModifiedBy) {
     this.lastModifiedBy = lastModifiedBy;
-    return this;
   }
 
   @Override
   public boolean equals(Object o) {
     if (this == o) {
       return true;
-    }
-    if (!(o instanceof Country)) {
+    } else if (!(o instanceof Country)) {
       return false;
+    } else {
+      final Country that = (Country) o;
+      return Objects.equal(_id, that._id)
+          && Objects.equal(id, that.id)
+          && Objects.equal(identifiers, that.identifiers)
+          && Objects.equal(aka, that.aka)
+          && Objects.equal(functions, that.functions)
+          && Objects.equal(latitude, that.latitude)
+          && Objects.equal(longitude, that.longitude)
+          && Objects.equal(standardName, that.standardName)
+          && Objects.equal(version, that.version);
     }
-    Country that = (Country) o;
-    return Objects.equal(_id, that._id) &&
-        Objects.equal(id, that.id) &&
-        Objects.equal(identifiers, that.identifiers) &&
-        Objects.equal(aka, that.aka) &&
-        Objects.equal(functions, that.functions) &&
-        Objects.equal(latitude, that.latitude) &&
-        Objects.equal(longitude, that.longitude) &&
-        Objects.equal(standardName, that.standardName);
   }
 
   @Override
   public int hashCode() {
     return Objects
         .hashCode(hashCode(), _id, id, identifiers, aka, functions, latitude, longitude,
-            standardName);
+            standardName, version);
   }
 
   @Override
@@ -221,6 +217,7 @@ public class Country {
         .add("latitude", latitude)
         .add("longitude", longitude)
         .add("standardName", standardName)
+        .add("version", version)
         .toString();
   }
 }

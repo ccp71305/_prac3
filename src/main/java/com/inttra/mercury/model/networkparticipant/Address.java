@@ -54,6 +54,16 @@ public class Address {
   @Size(max = 256)
   private String url;
 
+  private Long version;
+
+
+  public Long getVersion() {
+    return version;
+  }
+
+  public void setVersion(Long version) {
+    this.version = version;
+  }
 
   public Date getCreatedDateUtc() {
     return createdDateUtc;
@@ -119,84 +129,68 @@ public class Address {
     return url;
   }
 
-  public Address setCreatedBy(String createdBy) {
+  public void setCreatedBy(String createdBy) {
     this.createdBy = createdBy;
-    return this;
   }
 
-  public Address setCreatedDateUtc(Date createdDateUtc) {
+  public void setCreatedDateUtc(Date createdDateUtc) {
     this.createdDateUtc = createdDateUtc;
-    return this;
   }
 
-  public Address setLastModifiedDateUtc(Date lastModifiedDateUtc) {
+  public void setLastModifiedDateUtc(Date lastModifiedDateUtc) {
     this.lastModifiedDateUtc = lastModifiedDateUtc;
-    return this;
   }
 
-  public Address setLastModifiedBy(String lastModifiedBy) {
+  public void setLastModifiedBy(String lastModifiedBy) {
     this.lastModifiedBy = lastModifiedBy;
-    return this;
   }
 
-  public Address setType(String type) {
+  public void setType(String type) {
     this.type = type;
-    return this;
   }
 
-  public Address setStreet1(String street1) {
+  public void setStreet1(String street1) {
     this.street1 = street1;
-    return this;
   }
 
-  public Address setStreet2(String street2) {
+  public void setStreet2(String street2) {
     this.street2 = street2;
-    return this;
   }
 
-  public Address setStreet3(String street3) {
+  public void setStreet3(String street3) {
     this.street3 = street3;
-    return this;
   }
 
-  public Address setStreet4(String street4) {
+  public void setStreet4(String street4) {
     this.street4 = street4;
-    return this;
   }
 
-  public Address setCity(String city) {
+  public void setCity(String city) {
     this.city = city;
-    return this;
   }
 
-  public Address setSubdivision(String subdivision) {
+  public void setSubdivision(String subdivision) {
     this.subdivision = subdivision;
-    return this;
   }
 
-  public Address setCountry(String country) {
+  public void setCountry(String country) {
     this.country = country;
-    return this;
   }
 
-  public Address setLatitude(String latitude) {
+  public void setLatitude(String latitude) {
     this.latitude = latitude;
-    return this;
   }
 
-  public Address setLongitude(String longitude) {
+  public void setLongitude(String longitude) {
     this.longitude = longitude;
-    return this;
   }
 
-  public Address setGeoLocationId(String geoLocationId) {
+  public void setGeoLocationId(String geoLocationId) {
     this.geoLocationId = geoLocationId;
-    return this;
   }
 
-  public Address setUrl(String url) {
+  public void setUrl(String url) {
     this.url = url;
-    return this;
   }
 
   @Override
@@ -222,7 +216,8 @@ public class Address {
           && Objects.equal(latitude, address.latitude)
           && Objects.equal(longitude, address.longitude)
           && Objects.equal(geoLocationId, address.geoLocationId)
-          && Objects.equal(url, address.url);
+          && Objects.equal(url, address.url)
+          && Objects.equal(version, address.version);
     }
   }
 
@@ -231,7 +226,7 @@ public class Address {
     return Objects
         .hashCode(createdDateUtc, createdBy, lastModifiedDateUtc, lastModifiedBy, type, street1,
             street2, street3, street4, city, subdivision, country, latitude, longitude,
-            geoLocationId, url);
+            geoLocationId, url, version);
   }
 
   @Override
@@ -253,6 +248,7 @@ public class Address {
         .add("longitude", longitude)
         .add("geoLocationId", geoLocationId)
         .add("url", url)
+        .add("version", version)
         .toString();
   }
 }

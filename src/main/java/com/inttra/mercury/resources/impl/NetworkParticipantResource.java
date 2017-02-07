@@ -6,7 +6,6 @@ import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
 import com.inttra.mercury.resources.INetworkParticipantResource;
 import java.io.IOException;
-import java.util.UUID;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.PUT;
@@ -40,10 +39,10 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
    * {@inheritDoc}
    */
   @GET
-  @Path("/{uuid}")
-  public NetworkParticipant getNetworkParticipant(@PathParam("uuid") String uuid) {
+  @Path("/{id}")
+  public NetworkParticipant getNetworkParticipant(@PathParam("id") String id) {
     try {
-      return persistenceLayer.getNetworkParticipant(UUID.fromString(uuid));
+      return persistenceLayer.getNetworkParticipantById(id);
     } catch (IOException e) {
       e.printStackTrace();
       // TODO: Handle this.

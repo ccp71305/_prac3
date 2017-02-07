@@ -6,7 +6,6 @@ import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.persistence.ILocationDao;
 import com.inttra.mercury.resources.ILocationResource;
 import java.io.IOException;
-import java.util.UUID;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -54,12 +53,12 @@ public class LocationResource implements ILocationResource {
    * {@inheritDoc}
    */
   @POST
-  @Path("/{guid}")
+  @Path("/{id}")
   public Location updateExistingLocation(
       Location location,
-      @PathParam("guid") UUID guid) {
+      @PathParam("id") String id) {
     try {
-      return persistenceLayer.updateExistingLocation(guid, location);
+      return persistenceLayer.updateExistingLocation(id, location);
     } catch (IOException e) {
       e.printStackTrace();
       // TODO: Handle this.
@@ -72,10 +71,10 @@ public class LocationResource implements ILocationResource {
    * {@inheritDoc}
    */
   @GET
-  @Path("/{guid}")
-  public Location getLocationByGuid(@PathParam("guid") UUID guid) {
+  @Path("/{id}")
+  public Location getLocationById(@PathParam("id") String id) {
     try {
-      return persistenceLayer.getLocationByGuid(guid);
+      return persistenceLayer.getLocationById(id);
     } catch (IOException e) {
       e.printStackTrace();
       // TODO: Handle this.
@@ -91,7 +90,7 @@ public class LocationResource implements ILocationResource {
       @QueryParam("standardName") String standardName,
       @QueryParam("perPage") Integer perPage,
       @QueryParam("sort") String sort,
-      @QueryParam("countryReference") UUID countryReference) {
+      @QueryParam("countryReference") String countryReference) {
     try {
       return persistenceLayer.getLocation(standardName, perPage, sort, countryReference);
     } catch (IOException e) {

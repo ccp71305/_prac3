@@ -29,6 +29,8 @@ public class Identifier<T extends Enum<T>> {
 
   private EffectiveRange effectiveRange;
 
+  private Long version;
+
 
   public T getType() {
     return type;
@@ -70,54 +72,52 @@ public class Identifier<T extends Enum<T>> {
     return lastModifiedBy;
   }
 
-  public Identifier<T> setType(T type) {
+  public void setType(T type) {
     this.type = type;
-    return this;
   }
 
-  public Identifier<T> setValue(String value) {
+  public void setValue(String value) {
     this.value = value;
-    return this;
   }
 
-  public Identifier<T> setEffectiveRange(EffectiveRange effectiveRange) {
+  public void setEffectiveRange(EffectiveRange effectiveRange) {
     this.effectiveRange = effectiveRange;
-    return this;
   }
 
-  public Identifier<T> setStatus(String status) {
+  public void setStatus(String status) {
     this.status = status;
-    return this;
   }
 
-  public Identifier<T> setStatusDateUtc(Date statusDateUtc) {
+  public void setStatusDateUtc(Date statusDateUtc) {
     this.statusDateUtc = statusDateUtc;
-    return this;
   }
 
-  public Identifier<T> setStatusBy(String statusBy) {
+  public void setStatusBy(String statusBy) {
     this.statusBy = statusBy;
-    return this;
   }
 
-  public Identifier<T> setCreatedDateUtc(Date createdDateUtc) {
+  public void setCreatedDateUtc(Date createdDateUtc) {
     this.createdDateUtc = createdDateUtc;
-    return this;
   }
 
-  public Identifier<T> setCreatedBy(String createdBy) {
+  public void setCreatedBy(String createdBy) {
     this.createdBy = createdBy;
-    return this;
   }
 
-  public Identifier<T> setLastModifiedDateUtc(Date lastModifiedDateUtc) {
+  public void setLastModifiedDateUtc(Date lastModifiedDateUtc) {
     this.lastModifiedDateUtc = lastModifiedDateUtc;
-    return this;
   }
 
-  public Identifier<T> setLastModifiedBy(String lastModifiedBy) {
+  public void setLastModifiedBy(String lastModifiedBy) {
     this.lastModifiedBy = lastModifiedBy;
-    return this;
+  }
+
+  public Long getVersion() {
+    return version;
+  }
+
+  public void setVersion(Long version) {
+    this.version = version;
   }
 
   @Override
@@ -137,14 +137,15 @@ public class Identifier<T extends Enum<T>> {
           && Objects.equal(lastModifiedBy, that.lastModifiedBy)
           && Objects.equal(type, that.type)
           && Objects.equal(value, that.value)
-          && Objects.equal(effectiveRange, that.effectiveRange);
+          && Objects.equal(effectiveRange, that.effectiveRange)
+          && Objects.equal(version, that.version);
     }
   }
 
   @Override
   public int hashCode() {
     return Objects.hashCode(status, statusDateUtc, statusBy, createdDateUtc, createdBy,
-        lastModifiedDateUtc, lastModifiedBy, type, value, effectiveRange);
+        lastModifiedDateUtc, lastModifiedBy, type, value, effectiveRange, version);
   }
 
   @Override
@@ -160,6 +161,7 @@ public class Identifier<T extends Enum<T>> {
         .add("type", type)
         .add("value", value)
         .add("effectiveRange", effectiveRange)
+        .add("version", version)
         .toString();
   }
 }

@@ -11,9 +11,9 @@ public interface INetworkParticipantResource {
    * Fetches the {@link NetworkParticipant} entity that corresponds to the specified
    * uuid parameter.
    *
-   * @param uuid the uuid of the desired network participant.
+   * @param id the uuid of the desired network participant.
    *
    * @return the INetworkParticipant if found, or null otherwise.
    */
-  NetworkParticipant getNetworkParticipant(String uuid);
+  NetworkParticipant getNetworkParticipant(String id);
 }

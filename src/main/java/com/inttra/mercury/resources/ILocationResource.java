@@ -1,7 +1,6 @@
 package com.inttra.mercury.resources;
 
 import com.inttra.mercury.model.location.Location;
-import java.util.UUID;
 
 /**
  * Represents a web service resource that can fetch a {@link Location} entity.
@@ -9,10 +8,10 @@ import java.util.UUID;
 public interface ILocationResource {
   Location addNewLocation(Location location);
 
-  Location updateExistingLocation(Location location, UUID guid);
+  Location updateExistingLocation(Location location, String id);
 
-  Location getLocationByGuid(UUID guid);
+  Location getLocationById(String id);
 
   Location getLocation(String standardName, Integer perPage, String sort,
-      UUID countryReference);
+      String countryReference);
 }

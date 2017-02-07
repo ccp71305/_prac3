@@ -6,7 +6,6 @@ import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.persistence.ICountryDao;
 import com.inttra.mercury.resources.ICountryResource;
 import java.io.IOException;
-import java.util.UUID;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -52,10 +51,10 @@ public class CountryResource implements ICountryResource {
    * {@inheritDoc}
    */
   @GET
-  @Path("/{guid}")
-  public Country getCountryByGuid(@PathParam("guid") UUID guid) {
+  @Path("/{id}")
+  public Country getCountryById(@PathParam("id") String id) {
     try {
-      return persistenceLayer.getCountryByGuid(guid);
+      return persistenceLayer.getCountryById(id);
     } catch (IOException e) {
       e.printStackTrace();
       // TODO: Handle this.
