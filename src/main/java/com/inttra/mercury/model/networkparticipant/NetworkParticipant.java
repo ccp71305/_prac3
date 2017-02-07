@@ -4,7 +4,6 @@ import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import com.inttra.mercury.model.Identifier;
 import java.util.Date;
-import java.util.UUID;
 import javax.validation.constraints.Size;
 
 
@@ -14,7 +13,7 @@ import javax.validation.constraints.Size;
 public class NetworkParticipant {
   private String _id;
 
-  private UUID id;
+  private String id;
 
   @Size(max = 35)
   private String type;
@@ -50,12 +49,14 @@ public class NetworkParticipant {
 
   private Identifier<NetworkParticipantIdentifierType> identifier;
 
+  private Long version;
+
 
   public String get_id() {
     return _id;
   }
 
-  public UUID getId() {
+  public String getId() {
     return id;
   }
 
@@ -103,6 +104,14 @@ public class NetworkParticipant {
     return lastModifiedBy;
   }
 
+  public Long getVersion() {
+    return version;
+  }
+
+  public void setVersion(Long version) {
+    this.version = version;
+  }
+
   public Address getAddress() {
     return address;
   }
@@ -112,74 +121,60 @@ public class NetworkParticipant {
   }
 
 
-  public NetworkParticipant setId(UUID id) {
+  public void setId(String id) {
     this.id = id;
-    return this;
   }
 
-  public NetworkParticipant setType(String type) {
+  public void setType(String type) {
     this.type = type;
-    return this;
   }
 
-  public NetworkParticipant setGlobalId(String globalId) {
+  public void setGlobalId(String globalId) {
     this.globalId = globalId;
-    return this;
   }
 
-  public NetworkParticipant setName(String name) {
+  public void setName(String name) {
     this.name = name;
-    return this;
   }
 
-  public NetworkParticipant setName1(String name1) {
+  public void setName1(String name1) {
     this.name1 = name1;
-    return this;
   }
 
-  public NetworkParticipant setName2(String name2) {
+  public void setName2(String name2) {
     this.name2 = name2;
-    return this;
   }
 
-  public NetworkParticipant setStatus(String status) {
+  public void setStatus(String status) {
     this.status = status;
-    return this;
   }
 
-  public NetworkParticipant setStatusDateUtc(Date statusDateUtc) {
+  public void setStatusDateUtc(Date statusDateUtc) {
     this.statusDateUtc = statusDateUtc;
-    return this;
   }
 
-  public NetworkParticipant setCreatedDateUtc(Date createdDateUtc) {
+  public void setCreatedDateUtc(Date createdDateUtc) {
     this.createdDateUtc = createdDateUtc;
-    return this;
   }
 
-  public NetworkParticipant setCreatedBy(String createdBy) {
+  public void setCreatedBy(String createdBy) {
     this.createdBy = createdBy;
-    return this;
   }
 
-  public NetworkParticipant setLastModifiedDateUtc(Date lastModifiedDateUtc) {
+  public void setLastModifiedDateUtc(Date lastModifiedDateUtc) {
     this.lastModifiedDateUtc = lastModifiedDateUtc;
-    return this;
   }
 
-  public NetworkParticipant setLastModifiedBy(String lastModifiedBy) {
+  public void setLastModifiedBy(String lastModifiedBy) {
     this.lastModifiedBy = lastModifiedBy;
-    return this;
   }
 
-  public NetworkParticipant setAddress(Address address) {
+  public void setAddress(Address address) {
     this.address = address;
-    return this;
   }
 
-  public NetworkParticipant setIdentifier(Identifier<NetworkParticipantIdentifierType> identifier) {
+  public void setIdentifier(Identifier<NetworkParticipantIdentifierType> identifier) {
     this.identifier = identifier;
-    return this;
   }
 
   @Override
@@ -204,7 +199,8 @@ public class NetworkParticipant {
           && Objects.equal(lastModifiedDateUtc, that.lastModifiedDateUtc)
           && Objects.equal(lastModifiedBy, that.lastModifiedBy)
           && Objects.equal(address, that.address)
-          && Objects.equal(identifier, that.identifier);
+          && Objects.equal(identifier, that.identifier)
+          && Objects.equal(version, that.version);
     }
   }
 
@@ -212,7 +208,8 @@ public class NetworkParticipant {
   public int hashCode() {
     return Objects
         .hashCode(_id, id, type, globalId, name, name1, name2, status, statusDateUtc,
-            createdDateUtc, createdBy, lastModifiedDateUtc, lastModifiedBy, address, identifier);
+            createdDateUtc, createdBy, lastModifiedDateUtc, lastModifiedBy, address, identifier,
+            version);
   }
 
   @Override
@@ -233,6 +230,7 @@ public class NetworkParticipant {
         .add("lastModifiedBy", lastModifiedBy)
         .add("address", address)
         .add("identifier", identifier)
+        .add("version", version)
         .toString();
   }
 }

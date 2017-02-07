@@ -13,9 +13,9 @@ import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
 import com.inttra.mercury.resources.impl.NetworkParticipantResource;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import java.io.IOException;
-import java.util.UUID;
 import javax.ws.rs.client.Entity;
 import org.junit.After;
+import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
 
@@ -25,15 +25,20 @@ public class NetworkParticipantWebServiceTest {
   private static final INetworkParticipantDao dao = mock(NetworkParticipantDaoImpl.class);
 
   private static final String SAMPLE_UUID_STRING = "2640e74a-9217-40d5-a5c3-114e70b86aef";
-  private static final UUID SAMPLE_UUID = UUID.fromString(SAMPLE_UUID_STRING);
 
-  private final NetworkParticipant expectedResultNoUid = new NetworkParticipant()
-      .setId(SAMPLE_UUID)
-      .setName("Henry the Eighth, I am");
+  private NetworkParticipant expectedResultNoUid;
+  private NetworkParticipant expectedResult = new NetworkParticipant();
 
-  private final NetworkParticipant expectedResult = new NetworkParticipant()
-      .setId(SAMPLE_UUID)
-      .setName("Henry the Eighth, I am");
+  @Before
+  public void setUp() {
+    expectedResultNoUid = new NetworkParticipant();
+    expectedResultNoUid.setId(SAMPLE_UUID_STRING);
+    expectedResultNoUid.setName("Henry the Eighth, I am");
+
+    expectedResult = new NetworkParticipant();
+    expectedResult.setId(SAMPLE_UUID_STRING);
+    expectedResult.setName("Henry the Eighth, I am");
+  }
 
   @ClassRule
   public static final ResourceTestRule resources = ResourceTestRule.builder()
@@ -47,7 +52,7 @@ public class NetworkParticipantWebServiceTest {
 
   @Test
   public void testGet() throws Exception {
-    when(dao.getNetworkParticipant(eq(SAMPLE_UUID)))
+    when(dao.getNetworkParticipantById(eq(SAMPLE_UUID_STRING)))
         .thenReturn(expectedResult);
 
     // Create an actual client for the web service, go to the specified URL, and get the result
@@ -63,7 +68,7 @@ public class NetworkParticipantWebServiceTest {
 
   @Test
   public void testGet_exception() throws Exception {
-    when(dao.getNetworkParticipant(eq(SAMPLE_UUID))).thenThrow(IOException.class);
+    when(dao.getNetworkParticipantById(eq(SAMPLE_UUID_STRING))).thenThrow(IOException.class);
 
     // Create an actual client for the web service, go to the specified URL, and get the result
     // deserialized as a NetworkParticipant.

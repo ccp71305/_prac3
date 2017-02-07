@@ -6,7 +6,6 @@ import com.inttra.mercury.model.subdivision.Subdivision;
 import com.inttra.mercury.persistence.ISubdivisionDao;
 import com.inttra.mercury.resources.ISubdivisionResource;
 import java.io.IOException;
-import java.util.UUID;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -52,10 +51,10 @@ public class SubdivisionResource implements ISubdivisionResource {
    * {@inheritDoc}
    */
   @GET
-  @Path("/{guid}")
-  public Subdivision getSubdivisionByGuid(@PathParam("guid") UUID guid) {
+  @Path("/{id}")
+  public Subdivision getSubdivisionById(@PathParam("id") String id) {
     try {
-      return persistenceLayer.getSubdivisionByGuid(guid);
+      return persistenceLayer.getSubdivisionById(id);
     } catch (IOException e) {
       e.printStackTrace();
       // TODO: Handle this.

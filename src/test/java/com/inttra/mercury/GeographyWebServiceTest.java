@@ -39,34 +39,10 @@ public class GeographyWebServiceTest {
   private static final ISubdivisionDao mockSubdivisionDao = mock(SubdivisionDaoImpl.class);
 
   private static final String SAMPLE_UUID_STRING = "2640e74a-9217-40d5-a5c3-114e70b86aef";
-  private static final UUID SAMPLE_UUID = UUID.fromString(SAMPLE_UUID_STRING);
 
-  private final Country expectedCountryResult = (Country) new Country()
-      .setStatus("My Status")
-      .setId(SAMPLE_UUID)
-      .setIdentifiers(ImmutableList.<Identifier<CountryIdentifierType>>of())
-      .setFunctions(ImmutableList.<FunctionOrAka>of())
-      .setAka(ImmutableList.<FunctionOrAka>of())
-      .setStandardName("I'm Henry the Eighth, I am");
-
-  private final Location expectedLocationResult = (Location) new Location()
-      .setStatus("My Status")
-      .setId(SAMPLE_UUID)
-      .setCountryReference(UUID.randomUUID())
-      .setSubdivisionReference(UUID.randomUUID())
-      .setIdentifiers(ImmutableList.<Identifier<LocationIdentifierType>>of())
-      .setFunctions(ImmutableList.<FunctionOrAka>of())
-      .setAka(ImmutableList.<FunctionOrAka>of())
-      .setStandardName("Henry the Eighth, I am, I am");
-
-  private final Subdivision expectedSubdivisionResult = (Subdivision) new Subdivision()
-      .setStatus("My Status")
-      .setId(SAMPLE_UUID)
-      .setCountryReference(UUID.randomUUID())
-      .setIdentifiers(ImmutableList.<Identifier<SubdivisionIdentifierType>>of())
-      .setFunctions(ImmutableList.<FunctionOrAka>of())
-      .setAka(ImmutableList.<FunctionOrAka>of())
-      .setStandardName("I got married to the widow next door");
+  private Country expectedCountryResult;
+  private Location expectedLocationResult;
+  private Subdivision expectedSubdivisionResult;
 
   @ClassRule
   public static final ResourceTestRule resources = ResourceTestRule.builder()
@@ -77,11 +53,39 @@ public class GeographyWebServiceTest {
 
   @Before
   public void setUp() throws Exception {
-    when(mockCountryDao.getCountryByGuid(eq(SAMPLE_UUID)))
+    expectedCountryResult = (Country) new Country();
+    expectedCountryResult.setStatus("My Status");
+    expectedCountryResult.setId(SAMPLE_UUID_STRING);
+    expectedCountryResult.setIdentifiers(ImmutableList.<Identifier<CountryIdentifierType>>of());
+    expectedCountryResult.setFunctions(ImmutableList.<FunctionOrAka>of());
+    expectedCountryResult.setAka(ImmutableList.<FunctionOrAka>of());
+    expectedCountryResult.setStandardName("I'm Henry the Eighth, I am");
+
+    expectedLocationResult = (Location) new Location();
+    expectedLocationResult.setStatus("My Status");
+    expectedLocationResult.setId(SAMPLE_UUID_STRING);
+    expectedLocationResult.setCountryReference(UUID.randomUUID().toString());
+    expectedLocationResult.setSubdivisionReference(UUID.randomUUID().toString());
+    expectedLocationResult.setIdentifiers(ImmutableList.<Identifier<LocationIdentifierType>>of());
+    expectedLocationResult.setFunctions(ImmutableList.<FunctionOrAka>of());
+    expectedLocationResult.setAka(ImmutableList.<FunctionOrAka>of());
+    expectedLocationResult.setStandardName("Henry the Eighth, I am, I am");
+
+    expectedSubdivisionResult = (Subdivision) new Subdivision();
+    expectedSubdivisionResult.setStatus("My Status");
+    expectedSubdivisionResult.setId(SAMPLE_UUID_STRING);
+    expectedSubdivisionResult.setCountryReference(UUID.randomUUID().toString());
+    expectedSubdivisionResult.setIdentifiers(ImmutableList.<Identifier<SubdivisionIdentifierType>>of());
+    expectedSubdivisionResult.setFunctions(ImmutableList.<FunctionOrAka>of());
+    expectedSubdivisionResult.setAka(ImmutableList.<FunctionOrAka>of());
+    expectedSubdivisionResult.setStandardName("I got married to the widow next door");
+
+
+    when(mockCountryDao.getCountryById(eq(SAMPLE_UUID_STRING)))
         .thenReturn(expectedCountryResult);
-    when(mockLocationDao.getLocationByGuid(eq(SAMPLE_UUID)))
+    when(mockLocationDao.getLocationById(eq(SAMPLE_UUID_STRING)))
         .thenReturn(expectedLocationResult);
-    when(mockSubdivisionDao.getSubdivisionByGuid(eq(SAMPLE_UUID)))
+    when(mockSubdivisionDao.getSubdivisionById(eq(SAMPLE_UUID_STRING)))
         .thenReturn(expectedSubdivisionResult);
   }
 

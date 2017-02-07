@@ -1,9 +1,7 @@
 package com.inttra.mercury.persistence;
 
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
-
 import java.io.IOException;
-import java.util.UUID;
 
 /**
  *
@@ -12,10 +10,10 @@ public interface INetworkParticipantDao {
 
   /**
    *
-   * @param guid
+   * @param id
    * @return
    */
-  NetworkParticipant getNetworkParticipant(UUID guid) throws IOException;
+  NetworkParticipant getNetworkParticipantById(String id) throws IOException;
 
   /**
    * 
