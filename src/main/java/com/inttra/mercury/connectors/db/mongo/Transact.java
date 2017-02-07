@@ -18,7 +18,7 @@ import org.bson.Document;
  */
 public abstract class Transact implements ITransact {
 
-  protected MongoDatabase database = null;
+  protected static MongoDatabase database = null;
 
   /**
    * Inserts a document into a Mongo Collection.

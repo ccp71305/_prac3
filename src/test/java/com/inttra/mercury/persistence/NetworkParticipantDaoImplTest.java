@@ -13,7 +13,7 @@ import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant.Builder;
 import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
 import com.inttra.mercury.resources.INetworkParticipantResource;
-import com.inttra.mercury.resources.NetworkParticipantResource;
+import com.inttra.mercury.resources.impl.NetworkParticipantResource;
 import java.util.UUID;
 import org.junit.Before;
 import org.junit.Test;

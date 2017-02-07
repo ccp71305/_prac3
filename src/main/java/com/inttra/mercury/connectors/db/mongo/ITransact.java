@@ -4,6 +4,7 @@ import java.util.List;
 import org.bson.Document;
 
 public interface ITransact {
+
   int insertDocument(String collection, Document document);
 
 

@@ -2,7 +2,10 @@ package com.inttra.mercury;
 
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.inttra.mercury.resources.ICountryResource;
+import com.inttra.mercury.resources.ILocationResource;
 import com.inttra.mercury.resources.INetworkParticipantResource;
+import com.inttra.mercury.resources.ISubdivisionResource;
 import io.dropwizard.Application;
 import io.dropwizard.setup.Environment;
 
@@ -37,9 +40,19 @@ public class NetworkParticipantService extends Application<NetworkParticipantSer
       NetworkParticipantServiceConfiguration configuration,
       Environment environment) throws Exception {
     final Injector injector = Guice.createInjector(new AppInjector());
-    INetworkParticipantResource webServiceResource =
-        injector.getInstance(INetworkParticipantResource.class);
 
-    environment.jersey().register(webServiceResource);
+    ICountryResource countryWebServiceResource =
+        injector.getInstance(ICountryResource.class);
+    ILocationResource locationWebServiceResource =
+        injector.getInstance(ILocationResource.class);
+    INetworkParticipantResource networkParticipantWebServiceResource =
+        injector.getInstance(INetworkParticipantResource.class);
+    ISubdivisionResource subdivisionWebServiceResource =
+        injector.getInstance(ISubdivisionResource.class);
+
+    environment.jersey().register(countryWebServiceResource);
+    environment.jersey().register(locationWebServiceResource);
+    environment.jersey().register(networkParticipantWebServiceResource);
+    environment.jersey().register(subdivisionWebServiceResource);
   }
 }

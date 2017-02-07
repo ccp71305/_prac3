@@ -1,9 +1,10 @@
-package com.inttra.mercury.resources;
+package com.inttra.mercury.resources.impl;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
+import com.inttra.mercury.resources.INetworkParticipantResource;
 import java.io.IOException;
 import java.util.UUID;
 import javax.ws.rs.Consumes;

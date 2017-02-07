@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
 import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
-import com.inttra.mercury.resources.NetworkParticipantResource;
+import com.inttra.mercury.resources.impl.NetworkParticipantResource;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import java.io.IOException;
 import java.util.UUID;
@@ -20,7 +20,7 @@ import org.junit.ClassRule;
 import org.junit.Test;
 
 
-public class NetworkParticipantServiceTest {
+public class NetworkParticipantWebServiceTest {
 
   private static final INetworkParticipantDao dao = mock(NetworkParticipantDaoImpl.class);
 
