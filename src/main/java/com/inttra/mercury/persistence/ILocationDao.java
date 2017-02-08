@@ -2,6 +2,7 @@ package com.inttra.mercury.persistence;
 
 import com.inttra.mercury.model.location.Location;
 import java.io.IOException;
+import java.util.Set;
 
 /**
  *
@@ -14,6 +15,6 @@ public interface ILocationDao {
 
   Location getLocationById(String id) throws IOException;
 
-  Location getLocation(String standardName, Integer perPage, String sort, String countryReference)
-      throws IOException;
+  Set<Location> getLocations(String standardName, Integer perPage, String sort,
+      String countryReference) throws IOException;
 }

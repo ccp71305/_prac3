@@ -6,6 +6,7 @@ import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.persistence.ILocationDao;
 import com.inttra.mercury.resources.ILocationResource;
 import java.io.IOException;
+import java.util.Set;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -86,13 +87,13 @@ public class LocationResource implements ILocationResource {
    * {@inheritDoc}
    */
   @GET
-  public Location getLocation(
+  public Set<Location> getLocations(
       @QueryParam("standardName") String standardName,
       @QueryParam("perPage") Integer perPage,
       @QueryParam("sort") String sort,
       @QueryParam("countryReference") String countryReference) {
     try {
-      return persistenceLayer.getLocation(standardName, perPage, sort, countryReference);
+      return persistenceLayer.getLocations(standardName, perPage, sort, countryReference);
     } catch (IOException e) {
       e.printStackTrace();
       // TODO: Handle this.

@@ -1,11 +1,13 @@
 package com.inttra.mercury.persistence.impl;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.persistence.ILocationDao;
 import java.io.IOException;
+import java.util.Set;
 import javax.annotation.Nullable;
 
 
@@ -35,11 +37,11 @@ public class LocationDaoImpl implements ILocationDao {
   }
 
   @Override
-  public Location getLocation(
+  public Set<Location> getLocations(
       @Nullable String standardName,
       @Nullable Integer perPage,
       @Nullable String sort,
       @Nullable String countryReference) throws IOException {
-    return null; // TODO: Implement this
+    return ImmutableSet.of(); // TODO: Implement this
   }
 }
