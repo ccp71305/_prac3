@@ -2,6 +2,7 @@ package com.inttra.mercury;
 
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.inttra.mercury.health.AppHealthCheck;
 import com.inttra.mercury.resources.ICountryResource;
 import com.inttra.mercury.resources.ILocationResource;
 import com.inttra.mercury.resources.INetworkParticipantResource;
@@ -54,5 +55,7 @@ public class NetworkParticipantService extends Application<NetworkParticipantSer
     environment.jersey().register(locationWebServiceResource);
     environment.jersey().register(networkParticipantWebServiceResource);
     environment.jersey().register(subdivisionWebServiceResource);
+
+    environment.healthChecks().register("Basic functionality", new AppHealthCheck());
   }
 }

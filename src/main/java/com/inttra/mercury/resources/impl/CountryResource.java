@@ -1,5 +1,6 @@
 package com.inttra.mercury.resources.impl;
 
+import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.country.Country;
@@ -36,6 +37,7 @@ public class CountryResource implements ICountryResource {
    * {@inheritDoc}
    */
   @POST
+  @Timed
   public Country addNewCountry(Country country) {
     try {
       return persistenceLayer.addNewCountry(country);
@@ -51,6 +53,7 @@ public class CountryResource implements ICountryResource {
    * {@inheritDoc}
    */
   @GET
+  @Timed
   @Path("/{id}")
   public Country getCountryById(@PathParam("id") String id) {
     try {
@@ -66,6 +69,7 @@ public class CountryResource implements ICountryResource {
    * {@inheritDoc}
    */
   @GET
+  @Timed
   public Country getCountry(@QueryParam("standardName") String standardName) {
     try {
       return persistenceLayer.getCountry(standardName);

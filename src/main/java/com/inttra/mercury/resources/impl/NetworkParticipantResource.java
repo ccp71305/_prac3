@@ -1,5 +1,6 @@
 package com.inttra.mercury.resources.impl;
 
+import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
@@ -39,6 +40,7 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
    * {@inheritDoc}
    */
   @GET
+  @Timed
   @Path("/{id}")
   public NetworkParticipant getNetworkParticipant(@PathParam("id") String id) {
     try {
@@ -57,6 +59,7 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
    * {@see https://stormpath.com/blog/put-or-post}
    */
   @PUT
+  @Timed
   public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant) {
     try {
       return persistenceLayer.replaceNetworkParticipant(networkParticipant);
@@ -66,5 +69,4 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
       return null;
     }
   }
-
 }
