@@ -2,7 +2,6 @@ package com.inttra.mercury.connectors.db.mongo;
 
 import com.github.fakemongo.Fongo;
 import com.google.inject.Singleton;
-import com.inttra.mercury.connectors.db.mongo.Transact;
 
 /**
  * Mongo DB Connector Class
@@ -20,5 +19,10 @@ public class FakeMongoTransact extends Transact {
 
   public FakeMongoTransact() {
     database = new Fongo("My Fongo Database").getDatabase(MONGODB_Name);
+  }
+
+  @Override
+  public boolean isReachable() {
+    return true;
   }
 }

@@ -8,5 +8,4 @@ public class AppHealthCheck extends HealthCheck {
   protected Result check() throws Exception {
     return Result.healthy();
   }
-
 }
