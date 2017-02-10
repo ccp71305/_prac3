@@ -16,4 +16,6 @@ public interface INetworkParticipantResource {
    * @return the INetworkParticipant if found, or null otherwise.
    */
   NetworkParticipant getNetworkParticipant(String id);
+
+  NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant);
 }

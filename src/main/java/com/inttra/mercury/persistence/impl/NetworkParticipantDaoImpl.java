@@ -7,33 +7,27 @@ import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
 import de.undercouch.bson4jackson.BsonFactory;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import org.bson.BsonBinaryReader;
-import org.bson.BsonBinaryWriter;
 import org.bson.Document;
-import org.bson.codecs.Codec;
 import org.bson.codecs.DecoderContext;
-import org.bson.codecs.DocumentCodec;
-import org.bson.codecs.EncoderContext;
-import org.bson.io.BasicOutputBuffer;
 
 
 @Singleton
-public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
-
-  private static Codec<Document> DOCUMENT_CODEC = new DocumentCodec();
+public class NetworkParticipantDaoImpl extends AbstractDao<NetworkParticipant> implements INetworkParticipantDao {
   private static final String MONGODB_Collection = "NetworkParticipant";
-
-  private ITransact transact = null;
 
   @Inject
   public NetworkParticipantDaoImpl(ITransact transact) {
-    this.transact = transact;
+    super(transact);
   }
 
+  @Override
+  String getCollection() {
+    return MONGODB_Collection;
+  }
 
   /**
    *
@@ -42,26 +36,7 @@ public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
    * @return
    */
   public NetworkParticipant getNetworkParticipantById(final String id) throws IOException {
-    final Document document = transact.getDocumentById(MONGODB_Collection, id.toString());
-    if (document != null) {
-      final ObjectMapper mapper = new ObjectMapper(new BsonFactory());
-
-      try (BasicOutputBuffer outputBuffer = new BasicOutputBuffer()) {
-        try (BsonBinaryWriter writer = new BsonBinaryWriter(outputBuffer)) {
-          final EncoderContext encoderContext = EncoderContext.builder()
-              .isEncodingCollectibleDocument(true)
-              .build();
-          DOCUMENT_CODEC.encode(writer, document, encoderContext);
-        }
-
-        try (ByteArrayInputStream inputStream = new ByteArrayInputStream(
-            outputBuffer.toByteArray())) {
-          return mapper.readValue(inputStream, NetworkParticipant.class);
-        }
-      }
-    } else {
-      return null;
-    }
+    return getItemById(id, NetworkParticipant.class);
   }
 
   public int addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException {
