@@ -119,8 +119,9 @@ public class NetworkParticipant {
     return version;
   }
 
-  public void setVersion(Long version) {
+  public NetworkParticipant setVersion(Long version) {
     this.version = version;
+    return this;
   }
 
   public Address getAddress() {

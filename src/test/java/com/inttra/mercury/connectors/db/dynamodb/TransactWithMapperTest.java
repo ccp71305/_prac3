@@ -15,6 +15,7 @@ import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
 import com.inttra.mercury.resources.INetworkParticipantResource;
 import com.inttra.mercury.resources.impl.NetworkParticipantResource;
 import org.junit.*;
+import org.junit.runners.MethodSorters;
 
 import java.util.GregorianCalendar;
 
@@ -23,6 +24,7 @@ import static org.junit.Assert.*;
 /**
  * Created by rnd001 on 2/10/2017.
  */
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 public class TransactWithMapperTest {
 
     @Inject
@@ -42,7 +44,7 @@ public class TransactWithMapperTest {
     }
 
     @Test
-    public void insert() throws Exception {
+    public void t1_insert() throws Exception {
         NetworkParticipant networkParticipant = new NetworkParticipant()
                 .setId("9705c61e-6152-46f0-9904-f2d05d1ad867")
                 .setType("Type 1")
@@ -65,7 +67,7 @@ public class TransactWithMapperTest {
     }
 
     @Test
-    public void update() throws Exception {
+    public void t2_update() throws Exception {
         NetworkParticipant networkParticipant = new NetworkParticipant()
                 .setId("9705c61e-6152-46f0-9904-f2d05d1ad867")
                 .setType("Type 1")
@@ -77,26 +79,34 @@ public class TransactWithMapperTest {
                 .setCreatedBy("Created By")
                 .setLastModifiedDateUtc(new GregorianCalendar(2027, 11, 29).getTime())
                 .setLastModifiedBy("Modified By")
-                .setAddress(new Address().setStreet1("65 Summerhill Dr."));
+                .setVersion(new Long(1))
+                .setAddress(new Address().setStreet1("65 Summerhill Dr.")
+                );
 
         transact.update(networkParticipant);
 
-        NetworkParticipant networkParticipant1 = (NetworkParticipant) transact.select(networkParticipant);
+        NetworkParticipant networkParticipant2 = new NetworkParticipant()
+                .setId("9705c61e-6152-46f0-9904-f2d05d1ad867");
+
+        NetworkParticipant networkParticipant1 = (NetworkParticipant) transact.select(networkParticipant2);
         assertEquals(networkParticipant.getId(), networkParticipant1.getId());
         assertEquals(networkParticipant1.getName1(), null);
         assertEquals(networkParticipant1.getAddress().getStreet1(), "65 Summerhill Dr.");
     }
 
     @Test
-    public void update_SkipNulls() throws Exception {
+    public void t3_update_SkipNulls() throws Exception {
 
         NetworkParticipant networkParticipant = new NetworkParticipant()
                 .setId("9705c61e-6152-46f0-9904-f2d05d1ad867")
-                .setLastModifiedBy("Update Not Null");
+                .setLastModifiedBy("Update Not Null").setVersion(new Long(2));
 
         transact.update_SkipNulls(networkParticipant);
 
-        NetworkParticipant networkParticipant1 = (NetworkParticipant) transact.select(networkParticipant);
+        NetworkParticipant networkParticipant2 = new NetworkParticipant()
+                .setId("9705c61e-6152-46f0-9904-f2d05d1ad867");
+
+        NetworkParticipant networkParticipant1 = (NetworkParticipant) transact.select(networkParticipant2);
         assertEquals(networkParticipant.getId(), networkParticipant1.getId());
         assertEquals(networkParticipant1.getName(), "Name");
         assertEquals(networkParticipant1.getAddress().getStreet1(), "65 Summerhill Dr.");
@@ -105,35 +115,40 @@ public class TransactWithMapperTest {
     }
 
     @Test
-    public void update_Append_SkipNulls() throws Exception {
+    public void t4_update_Append_SkipNulls() throws Exception {
         // To be written
     }
 
     @Test
-    public void select() throws Exception {
+    public void t5_select() throws Exception {
 
-        NetworkParticipant networkParticipant = new NetworkParticipant()
+        NetworkParticipant networkParticipant2 = new NetworkParticipant()
                 .setId("9705c61e-6152-46f0-9904-f2d05d1ad867");
 
-        NetworkParticipant networkParticipant1 = (NetworkParticipant) transact.select(networkParticipant);
-        assertEquals(networkParticipant.getId(), networkParticipant1.getId());
+        NetworkParticipant networkParticipant1 = (NetworkParticipant) transact.select(networkParticipant2);
+        assertEquals(networkParticipant1.getId(), networkParticipant2.getId());
+        assertEquals(networkParticipant1.getName(), "Name");
+        assertEquals(networkParticipant1.getAddress().getStreet1(), "65 Summerhill Dr.");
+        assertEquals(networkParticipant1.getLastModifiedBy(), "Update Not Null");
     }
 
     @Test
-    public void selectMultiple() throws Exception {
+    public void t6_selectMultiple() throws Exception {
         // TBW
     }
 
     @Test
-    public void delete() throws Exception {
-        NetworkParticipant networkParticipant = new NetworkParticipant()
+    public void t7_delete() throws Exception {
+        NetworkParticipant networkParticipant2 = new NetworkParticipant()
                 .setId("9705c61e-6152-46f0-9904-f2d05d1ad867");
 
-        transact.delete(networkParticipant);
+        NetworkParticipant networkParticipant1 = (NetworkParticipant) transact.select(networkParticipant2);
 
-        NetworkParticipant networkParticipant1 = (NetworkParticipant) transact.select(networkParticipant);
+        transact.delete(networkParticipant1);
 
-        assertNull(networkParticipant1);
+        NetworkParticipant networkParticipant = (NetworkParticipant) transact.select(networkParticipant2);
+
+        assertNull(networkParticipant);
 
     }
 
