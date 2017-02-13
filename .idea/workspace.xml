@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="81289540-578d-4cf1-8377-bb76ed88afbe" name="Default" comment="Dynamo DB DAO implementation">
+    <list default="true" id="81289540-578d-4cf1-8377-bb76ed88afbe" name="Default" comment="">
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/workspace.xml" afterPath="$PROJECT_DIR$/.idea/workspace.xml" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/AppInjector.java" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/AppInjector.java" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/AmazonDynamoDBClient.java" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/AmazonDynamoDBClient.java" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocument.java" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocument.java" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapperTest.java" afterPath="$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapperTest.java" />
     </list>
     <ignored path="dropwizard-demo.iws" />
@@ -30,8 +32,18 @@
       <file leaf-file-name="TransactWithMapperTest.java" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapperTest.java">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="170">
-              <caret line="47" column="72" lean-forward="true" selection-start-line="47" selection-start-column="72" selection-end-line="47" selection-end-column="72" />
+            <state relative-caret-position="238">
+              <caret line="120" column="59" lean-forward="false" selection-start-line="120" selection-start-column="59" selection-end-line="120" selection-end-column="59" />
+              <folding />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="AmazonDynamoDBClient.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/AmazonDynamoDBClient.java">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="153">
+              <caret line="24" column="12" lean-forward="false" selection-start-line="24" selection-start-column="12" selection-end-line="24" selection-end-column="12" />
               <folding />
             </state>
           </provider>
@@ -41,7 +53,7 @@
         <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/AppInjector.java">
           <provider selected="true" editor-type-id="text-editor">
             <state relative-caret-position="374">
-              <caret line="42" column="104" lean-forward="false" selection-start-line="42" selection-start-column="104" selection-end-line="42" selection-end-column="104" />
+              <caret line="42" column="46" lean-forward="false" selection-start-line="42" selection-start-column="46" selection-end-line="42" selection-end-column="46" />
               <folding />
             </state>
           </provider>
@@ -50,10 +62,29 @@
       <file leaf-file-name="TransactWithMapper.java" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapper.java">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="442">
-              <caret line="26" column="0" lean-forward="true" selection-start-line="26" selection-start-column="0" selection-end-line="26" selection-end-column="0" />
+            <state relative-caret-position="646">
+              <caret line="38" column="27" lean-forward="false" selection-start-line="0" selection-start-column="0" selection-end-line="129" selection-end-column="0" />
               <folding>
                 <element signature="imports" expanded="true" />
+              </folding>
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="TransactWithDocument.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocument.java">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="340">
+              <caret line="38" column="33" lean-forward="true" selection-start-line="38" selection-start-column="33" selection-end-line="38" selection-end-column="33" />
+              <folding>
+                <element signature="imports" expanded="true" />
+                <element signature="e#1439#1440#0" expanded="true" />
+                <element signature="e#1940#1941#0" expanded="true" />
+                <element signature="e#2029#2030#0" expanded="true" />
+                <element signature="e#4225#4226#0" expanded="true" />
+                <element signature="e#4261#4262#0" expanded="true" />
+                <element signature="e#4558#4559#0" expanded="true" />
+                <element signature="e#4598#4599#0" expanded="true" />
               </folding>
             </state>
           </provider>
@@ -99,30 +130,6 @@
             <state relative-caret-position="425">
               <caret line="32" column="56" lean-forward="false" selection-start-line="32" selection-start-column="48" selection-end-line="32" selection-end-column="56" />
               <folding />
-            </state>
-          </provider>
-        </entry>
-      </file>
-      <file leaf-file-name="AmazonDynamoDBClient.java" pinned="false" current-in-tab="false">
-        <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/AmazonDynamoDBClient.java">
-          <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="544">
-              <caret line="41" column="35" lean-forward="false" selection-start-line="41" selection-start-column="35" selection-end-line="41" selection-end-column="35" />
-              <folding>
-                <element signature="imports" expanded="true" />
-              </folding>
-            </state>
-          </provider>
-        </entry>
-      </file>
-      <file leaf-file-name="NetworkParticipant.java" pinned="false" current-in-tab="false">
-        <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/networkparticipant/NetworkParticipant.java">
-          <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="238">
-              <caret line="123" column="16" lean-forward="false" selection-start-line="123" selection-start-column="16" selection-end-line="123" selection-end-column="16" />
-              <folding>
-                <element signature="imports" expanded="true" />
-              </folding>
             </state>
           </provider>
         </entry>
@@ -207,7 +214,6 @@
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/AmazonDynamoDBFactory.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/Transact.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/networkparticipant/Address.java" />
-        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocument.java" />
         <option value="$PROJECT_DIR$/pom.xml" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/persistence/impl/AbstractDao.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/resources/impl/NetworkParticipantResource.java" />
@@ -216,11 +222,12 @@
         <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/resources/NetworkParticipantResourceTest.java" />
         <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/persistence/NetworkParticipantDaoImplTest.java" />
         <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/NetworkParticipantWebServiceTest.java" />
-        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/AmazonDynamoDBClient.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/networkparticipant/NetworkParticipant.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/ITransact.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapper.java" />
+        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocument.java" />
         <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapperTest.java" />
+        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/AmazonDynamoDBClient.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/AppInjector.java" />
       </list>
     </option>
@@ -1836,7 +1843,7 @@
       <workItem from="1486743223345" duration="12560000" />
       <workItem from="1486759454884" duration="4231000" />
       <workItem from="1486946236399" duration="3764000" />
-      <workItem from="1486999320491" duration="7003000" />
+      <workItem from="1486999320491" duration="8612000" />
     </task>
     <task id="LOCAL-00001" summary="Dynamo DB DAO implementation">
       <created>1486948190406</created>
@@ -1873,7 +1880,14 @@
       <option name="project" value="LOCAL" />
       <updated>1487006157708</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="Dynamo DB DAO implementation">
+      <created>1487006343341</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1487006343341</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="TestHistory">
@@ -1909,7 +1923,7 @@
     </history-entry>
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="27558000" />
+    <option name="totallyTimeSpent" value="29167000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="-8" y="-8" width="1932" height="1063" extended-state="0" />
@@ -1935,7 +1949,7 @@
       <window_info id="Java Enterprise" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Capture Analysis" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="4" side_tool="false" content_ui="tabs" />
       <window_info id="Version Control" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
-      <window_info id="Run" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="WINDOWED" visible="true" show_stripe_button="true" weight="0.47" sideWeight="0.49697885" order="2" side_tool="false" content_ui="tabs" x="0" y="24" width="1920" height="1023" />
+      <window_info id="Run" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="WINDOWED" visible="false" show_stripe_button="true" weight="0.47" sideWeight="0.49697885" order="2" side_tool="false" content_ui="tabs" x="0" y="24" width="1920" height="1023" />
       <window_info id="Terminal" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.26774532" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
       <window_info id="Bean Validation" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="3" side_tool="false" content_ui="tabs" />
@@ -2185,16 +2199,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocument.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="374">
-          <caret line="36" column="8" lean-forward="false" selection-start-line="36" selection-start-column="8" selection-end-line="36" selection-end-column="8" />
-          <folding>
-            <element signature="imports" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/pom.xml">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="399">
@@ -2256,7 +2260,7 @@
         <state relative-caret-position="119">
           <caret line="7" column="25" lean-forward="false" selection-start-line="7" selection-start-column="25" selection-end-line="7" selection-end-column="25" />
           <folding>
-            <element signature="imports" expanded="true" />
+            <element signature="imports" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -2285,7 +2289,7 @@
         <state relative-caret-position="289">
           <caret line="17" column="5" lean-forward="false" selection-start-line="17" selection-start-column="5" selection-end-line="17" selection-end-column="5" />
           <folding>
-            <element signature="imports" expanded="true" />
+            <element signature="imports" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -2311,17 +2315,7 @@
         <state relative-caret-position="293">
           <caret line="49" column="0" lean-forward="false" selection-start-line="49" selection-start-column="0" selection-end-line="49" selection-end-column="0" />
           <folding>
-            <element signature="e#1698#1699#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/AmazonDynamoDBClient.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="544">
-          <caret line="41" column="35" lean-forward="false" selection-start-line="41" selection-start-column="35" selection-end-line="41" selection-end-column="35" />
-          <folding>
-            <element signature="imports" expanded="true" />
+            <element signature="e#1698#1699#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -2349,16 +2343,6 @@
         <state relative-caret-position="-298">
           <caret line="8" column="26" lean-forward="false" selection-start-line="8" selection-start-column="26" selection-end-line="8" selection-end-column="26" />
           <folding />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapper.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="442">
-          <caret line="26" column="0" lean-forward="true" selection-start-line="26" selection-start-column="0" selection-end-line="26" selection-end-column="0" />
-          <folding>
-            <element signature="imports" expanded="true" />
-          </folding>
         </state>
       </provider>
     </entry>
@@ -2392,10 +2376,45 @@
         </state>
       </provider>
     </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapper.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="646">
+          <caret line="38" column="27" lean-forward="false" selection-start-line="0" selection-start-column="0" selection-end-line="129" selection-end-column="0" />
+          <folding>
+            <element signature="imports" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocument.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="340">
+          <caret line="38" column="33" lean-forward="true" selection-start-line="38" selection-start-column="33" selection-end-line="38" selection-end-column="33" />
+          <folding>
+            <element signature="imports" expanded="true" />
+            <element signature="e#1439#1440#0" expanded="true" />
+            <element signature="e#1940#1941#0" expanded="true" />
+            <element signature="e#2029#2030#0" expanded="true" />
+            <element signature="e#4225#4226#0" expanded="true" />
+            <element signature="e#4261#4262#0" expanded="true" />
+            <element signature="e#4558#4559#0" expanded="true" />
+            <element signature="e#4598#4599#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/AmazonDynamoDBClient.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="153">
+          <caret line="24" column="12" lean-forward="false" selection-start-line="24" selection-start-column="12" selection-end-line="24" selection-end-column="12" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
     <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapperTest.java">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="170">
-          <caret line="47" column="72" lean-forward="true" selection-start-line="47" selection-start-column="72" selection-end-line="47" selection-end-column="72" />
+        <state relative-caret-position="238">
+          <caret line="120" column="59" lean-forward="false" selection-start-line="120" selection-start-column="59" selection-end-line="120" selection-end-column="59" />
           <folding />
         </state>
       </provider>
@@ -2403,7 +2422,7 @@
     <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/AppInjector.java">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="374">
-          <caret line="42" column="104" lean-forward="false" selection-start-line="42" selection-start-column="104" selection-end-line="42" selection-end-column="104" />
+          <caret line="42" column="46" lean-forward="false" selection-start-line="42" selection-start-column="46" selection-end-line="42" selection-end-column="46" />
           <folding />
         </state>
       </provider>

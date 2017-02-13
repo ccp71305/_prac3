@@ -40,7 +40,7 @@ public class AppInjector extends AbstractModule {
     bind(ISubdivisionDao.class).to(SubdivisionDaoImpl.class);
     bind(ISubdivisionResource.class).to(SubdivisionResource.class);
     bind(ITransact.class).to(MongoTransact.class);
-    bind(AmazonDynamoDBClient.class); //need to revisit the impl for AmazonDynamoDBClient with interface
+    bind(AmazonDynamoDBClient.class); //TODO: need to revisit the impl for AmazonDynamoDBClient with interface
     bind(com.inttra.mercury.connectors.db.ITransact.class).to(TransactWithMapper.class);
   }
 }

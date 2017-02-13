@@ -22,7 +22,7 @@ public class AmazonDynamoDBClient {
 
     private boolean localDBInstance = false;
 
-    // Need to clean up based in impl for Document API for Dynamo & Changing the credentials chain
+    //TODO:  Need to clean up based in impl for Document API for Dynamo & Changing the credentials chain
     protected AmazonDynamoDBClient() {
         // AWS Keys need not have to be setup for production use -need to swap to Container Credentials Provider
         Properties props = System.getProperties();
@@ -39,7 +39,7 @@ public class AmazonDynamoDBClient {
         remoteAmazonDynamoDB = AmazonDynamoDBClientBuilder.standard().withRegion(Regions.US_EAST_1).build();
     }
 
-    //Need to remove or synchronize
+    //TODO: Need to remove or synchronize
     public static AmazonDynamoDBClient getInstance() {
         if(instance == null) {
             instance = new AmazonDynamoDBClient();
