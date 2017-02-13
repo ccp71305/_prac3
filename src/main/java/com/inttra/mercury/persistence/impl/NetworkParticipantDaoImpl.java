@@ -39,7 +39,7 @@ public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
    *
    * @return
    */
-  public NetworkParticipant getNetworkParticipant(final String id) throws IOException {
+  public NetworkParticipant getNetworkParticipantById(final String id) throws IOException {
     final NetworkParticipant networkParticipant = new NetworkParticipant().setId(id);
     return (NetworkParticipant) transact.select(networkParticipant);
   }

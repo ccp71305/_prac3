@@ -35,7 +35,7 @@ public class NetworkParticipantDaoImplTest {
   public void getNetworkParticipant() throws Exception {
     addNetworkParticipant();
 
-    final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipant(SAMPLE_UUID_STRING);
+    final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipantById(SAMPLE_UUID_STRING);
     final String networkParticipantId = networkParticipant.getId();
     assertEquals(SAMPLE_UUID_STRING, networkParticipantId);
   }

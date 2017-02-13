@@ -1,14 +1,10 @@
 package com.inttra.mercury.model.networkparticipant;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
+import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import com.inttra.mercury.model.Identifier;
 import java.util.Date;
-import java.util.UUID;
 import javax.validation.constraints.Size;
 
 
@@ -68,6 +64,9 @@ public class NetworkParticipant {
   @DynamoDBIgnore
   private Identifier<NetworkParticipantIdentifierType> identifier;
 
+  @DynamoDBVersionAttribute
+  private Long version;
+
   public String getId() {
     return id;
   }
@@ -114,6 +113,14 @@ public class NetworkParticipant {
 
   public String getLastModifiedBy() {
     return lastModifiedBy;
+  }
+
+  public Long getVersion() {
+    return version;
+  }
+
+  public void setVersion(Long version) {
+    this.version = version;
   }
 
   public Address getAddress() {
@@ -216,7 +223,8 @@ public class NetworkParticipant {
           && Objects.equal(lastModifiedDateUtc, that.lastModifiedDateUtc)
           && Objects.equal(lastModifiedBy, that.lastModifiedBy)
           && Objects.equal(address, that.address)
-          && Objects.equal(identifier, that.identifier);
+          && Objects.equal(identifier, that.identifier)
+          && Objects.equal(version, that.version);
     }
   }
 
@@ -224,7 +232,8 @@ public class NetworkParticipant {
   public int hashCode() {
     return Objects
         .hashCode(id, type, globalId, name, name1, name2, status, statusDateUtc,
-            createdDateUtc, createdBy, lastModifiedDateUtc, lastModifiedBy, address, identifier);
+            createdDateUtc, createdBy, lastModifiedDateUtc, lastModifiedBy, address, identifier,
+                version);
   }
 
   @Override
@@ -244,6 +253,7 @@ public class NetworkParticipant {
         .add("lastModifiedBy", lastModifiedBy)
         .add("address", address)
         .add("identifier", identifier)
+        .add("version", version)
         .toString();
   }
 }

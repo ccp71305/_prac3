@@ -7,10 +7,8 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
-
 import com.inttra.mercury.resources.impl.NetworkParticipantResource;
 import java.io.IOException;
-import java.util.UUID;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -27,7 +25,7 @@ public class NetworkParticipantResourceTest {
   @Test
   public void testGetNetworkParticipant() throws Exception {
     NetworkParticipant participant = instance
-        .getNetworkParticipant("7a6786a9-3e83-4c60-84f9-3ea0b234a15c");
+            .getNetworkParticipant("7a6786a9-3e83-4c60-84f9-3ea0b234a15c");
     assertEquals("My Awesome Status", participant.getStatus());
   }
 
@@ -39,9 +37,10 @@ public class NetworkParticipantResourceTest {
   }
 
   private static class FakeDao implements INetworkParticipantDao {
-    public NetworkParticipant getNetworkParticipant(String guid) {
-      return new NetworkParticipant()
-          .setStatus("My Awesome Status");
+    public NetworkParticipant getNetworkParticipantById(String id) {
+      NetworkParticipant participant = new NetworkParticipant();
+      participant.setStatus("My Awesome Status");
+      return participant;
     }
 
     public int addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException {
@@ -50,7 +49,7 @@ public class NetworkParticipantResourceTest {
 
     @Override
     public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant)
-        throws IOException {
+            throws IOException {
       return null;
     }
   }

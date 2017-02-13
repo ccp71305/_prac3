@@ -1,5 +1,6 @@
 package com.inttra.mercury.resources.impl;
 
+import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
@@ -40,10 +41,11 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
    * {@inheritDoc}
    */
   @GET
-  @Path("/{uuid}")
-  public NetworkParticipant getNetworkParticipant(@PathParam("uuid") String uuid) {
+  @Timed
+  @Path("/{id}")
+  public NetworkParticipant getNetworkParticipant(@PathParam("id") String id) {
     try {
-      return persistenceLayer.getNetworkParticipant(uuid);
+      return persistenceLayer.getNetworkParticipantById(id);
     } catch (IOException e) {
       e.printStackTrace();
       // TODO: Handle this.
