@@ -64,6 +64,8 @@ public class TransactWithMapperTest {
 
         NetworkParticipant networkParticipant1 = (NetworkParticipant) transact.select(networkParticipant);
         assertEquals(networkParticipant.getId(), networkParticipant1.getId());
+        assertEquals(networkParticipant1.getName1(), "Name 1");
+        assertEquals(networkParticipant1.getAddress().getStreet1(), "1313 Mockingbird Lane");
     }
 
     @Test
