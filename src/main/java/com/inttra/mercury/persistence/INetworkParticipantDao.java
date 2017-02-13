@@ -12,10 +12,10 @@ public interface INetworkParticipantDao {
 
   /**
    *
-   * @param guid
+   * @param id
    * @return
    */
-  NetworkParticipant getNetworkParticipant(String guid) throws IOException;
+  NetworkParticipant getNetworkParticipant(String id) throws IOException;
 
   /**
    * 

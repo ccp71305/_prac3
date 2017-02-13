@@ -22,7 +22,7 @@ public class TransactWithMapper implements ITransact {
      */
     @Inject
     public TransactWithMapper(AmazonDynamoDBClient amazonDynamoDBClient) {
-        this.dynamoDBMapper = new DynamoDBMapper(amazonDynamoDBClient.getAmazonDynamoDB());;
+        this.dynamoDBMapper = new DynamoDBMapper(amazonDynamoDBClient.getAmazonDynamoDB());
     }
 
     /**
@@ -31,13 +31,13 @@ public class TransactWithMapper implements ITransact {
      * <p>
      * Example:
      *
-     * @param object
+     * @param t - Object / POJO that contains the model
      * @return
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
-    public void insert(Object object) {
-        dynamoDBMapper.save(object, DynamoDBMapperConfig.SaveBehavior.CLOBBER.config());
+    public <T> void insert(T t) {
+        dynamoDBMapper.save(t, DynamoDBMapperConfig.SaveBehavior.CLOBBER.config());
     }
 
     /**
@@ -47,13 +47,13 @@ public class TransactWithMapper implements ITransact {
      * <p>
      * Example:
      *
-     * @param object
+     * @param t - Object / POJO that contains the model
      * @return
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
-    public void update(Object object) {
-        dynamoDBMapper.save(object, DynamoDBMapperConfig.SaveBehavior.UPDATE.config());
+    public <T> void update(T t) {
+        dynamoDBMapper.save(t, DynamoDBMapperConfig.SaveBehavior.UPDATE.config());
     }
 
     /**
@@ -63,13 +63,13 @@ public class TransactWithMapper implements ITransact {
      * <p>
      * Example:
      *
-     * @param object
+     * @param t - Object / POJO that contains the model
      * @return
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
-    public void update_SkipNulls(Object object) {
-        dynamoDBMapper.save(object, DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES.config());
+    public <T> void update_SkipNulls(T t) {
+        dynamoDBMapper.save(t, DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES.config());
     }
 
     /**
@@ -79,13 +79,13 @@ public class TransactWithMapper implements ITransact {
      * <p>
      * Example:
      *
-     * @param object
+     * @param t - Object / POJO that contains the model
      * @return
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
-    public void update_Append_SkipNulls(Object object) {
-        dynamoDBMapper.save(object, DynamoDBMapperConfig.SaveBehavior.APPEND_SET.config());
+    public <T> void update_Append_SkipNulls(T t) {
+        dynamoDBMapper.save(t, DynamoDBMapperConfig.SaveBehavior.APPEND_SET.config());
     }
 
     /**
@@ -93,12 +93,12 @@ public class TransactWithMapper implements ITransact {
      * Table Name Annotated on the Object
      * Primary Key/ Unique ID set in the @DynamoDBHashKey element
      *
-     * @param object
+     * @param t - Object / POJO that contains the model
      * @return
      */
     @Override
-    public Object select(Object object) {
-        return dynamoDBMapper.load(object, DynamoDBMapperConfig.ConsistentReads.CONSISTENT.config());
+    public <T> Object select(T t) {
+        return dynamoDBMapper.load(t, DynamoDBMapperConfig.ConsistentReads.CONSISTENT.config());
     }
 
     /**
@@ -106,12 +106,12 @@ public class TransactWithMapper implements ITransact {
      * Table Name Annotated on the Object
      * Primary Key/ Unique ID set in the @DynamoDBHashKey element
      *
-     * @param object
+     * @param t - Object / POJO that contains the model
      * @param selectCriteria
      * @return Object Array
      */
     @Override
-    public Object[] select(Object object, Map selectCriteria) {
+    public <T> Object[] select(T t, Map selectCriteria) {
         return new Object[0];
     }
 
@@ -120,10 +120,10 @@ public class TransactWithMapper implements ITransact {
      * Table Name Annotated on the Object
      * Primary Key/ Unique ID set in teh @DynamoDBHashKey element
      *
-     * @param object
+     * @param t - Object / POJO that contains the model
      */
     @Override
-    public void delete(Object object) {
-        dynamoDBMapper.delete(object);
+    public <T> void delete(T t) {
+        dynamoDBMapper.delete(t);
     }
 }

@@ -35,12 +35,12 @@ public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
 
   /**
    *
-   * @param guid
+   * @param id
    *
    * @return
    */
-  public NetworkParticipant getNetworkParticipant(final String guid) throws IOException {
-    final NetworkParticipant networkParticipant = new NetworkParticipant().setId(guid);
+  public NetworkParticipant getNetworkParticipant(final String id) throws IOException {
+    final NetworkParticipant networkParticipant = new NetworkParticipant().setId(id);
     return (NetworkParticipant) transact.select(networkParticipant);
   }
 
