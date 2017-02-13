@@ -39,7 +39,7 @@ public class NetworkParticipantResourceTest {
   }
 
   private static class FakeDao implements INetworkParticipantDao {
-    public NetworkParticipant getNetworkParticipant(UUID guid) {
+    public NetworkParticipant getNetworkParticipant(String guid) {
       return new NetworkParticipant()
           .setStatus("My Awesome Status");
     }

@@ -1,5 +1,7 @@
 package com.inttra.mercury.model.networkparticipant;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import java.util.Date;
@@ -9,48 +11,65 @@ import javax.validation.constraints.Size;
 /**
  *
  */
+@DynamoDBDocument
 public class Address {
+  @DynamoDBAttribute(attributeName = "createdDateUtc")
   private Date createdDateUtc;
 
+  @DynamoDBAttribute(attributeName = "createdBy")
   @Size(max = 35)
   private String createdBy;
 
+  @DynamoDBAttribute(attributeName = "lastModifiedDateUtc")
   private Date lastModifiedDateUtc;
 
+  @DynamoDBAttribute(attributeName = "lastModifiedBy")
   @Size(max = 35)
   private String lastModifiedBy;
 
+  @DynamoDBAttribute(attributeName = "type")
   @Size(max = 35)
   private String type;
 
+  @DynamoDBAttribute(attributeName = "street1")
   @Size(max = 35)
   private String street1;
 
+  @DynamoDBAttribute(attributeName = "street2")
   @Size(max = 35)
   private String street2;
 
+  @DynamoDBAttribute(attributeName = "street3")
   @Size(max = 35)
   private String street3;
 
+  @DynamoDBAttribute(attributeName = "street4")
   @Size(max = 35)
   private String street4;
 
+  @DynamoDBAttribute(attributeName = "city")
   @Size(max = 35)
   private String city;
 
+  @DynamoDBAttribute(attributeName = "subdivision")
   @Size(max = 35)
   private String subdivision;
 
+  @DynamoDBAttribute(attributeName = "country")
   @Size(max = 35)
   private String country;
 
+  @DynamoDBAttribute(attributeName = "latitude")
   private String latitude;
 
+  @DynamoDBAttribute(attributeName = "longitude")
   private String longitude;
 
+  @DynamoDBAttribute(attributeName = "geoLocationId")
   @Size(max = 35)
   private String geoLocationId;
 
+  @DynamoDBAttribute(attributeName = "url")
   @Size(max = 256)
   private String url;
 

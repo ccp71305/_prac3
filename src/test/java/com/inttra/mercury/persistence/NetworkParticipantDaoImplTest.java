@@ -5,8 +5,8 @@ import static org.junit.Assert.assertEquals;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.inttra.mercury.connectors.db.mongo.FakeMongoTransact;
-import com.inttra.mercury.connectors.db.mongo.ITransact;
+import com.inttra.mercury.connectors.db.ITransact;
+import com.inttra.mercury.connectors.db.dynamodb.TransactWithMapper;
 import com.inttra.mercury.model.networkparticipant.Address;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
@@ -22,7 +22,6 @@ import org.junit.Test;
 public class NetworkParticipantDaoImplTest {
 
   private static final String SAMPLE_UUID_STRING = "9705c61e-6152-46f0-9904-f2d05d1ad866";
-  private static final UUID SAMPLE_UUID = UUID.fromString(SAMPLE_UUID_STRING);
 
   private INetworkParticipantDao persistenceLayer;
 
@@ -36,9 +35,9 @@ public class NetworkParticipantDaoImplTest {
   public void getNetworkParticipant() throws Exception {
     addNetworkParticipant();
 
-    final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipant(SAMPLE_UUID);
-    final UUID networkParticipantId = networkParticipant.getId();
-    assertEquals(SAMPLE_UUID, networkParticipantId);
+    final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipant(SAMPLE_UUID_STRING);
+    final String networkParticipantId = networkParticipant.getId();
+    assertEquals(SAMPLE_UUID_STRING, networkParticipantId);
   }
 
 
@@ -46,7 +45,7 @@ public class NetworkParticipantDaoImplTest {
   public void addNetworkParticipant() throws Exception {
     persistenceLayer.addNetworkParticipant(
         new NetworkParticipant()
-            .setId(SAMPLE_UUID)
+            .setId(SAMPLE_UUID_STRING)
             .setName("Jeff Corporation")
             .setIdentifier(new Identifier<NetworkParticipantIdentifierType>()
                 .setType(NetworkParticipantIdentifierType.Empty)
@@ -61,7 +60,7 @@ public class NetworkParticipantDaoImplTest {
   @Test
   public void replaceNetworkParticipant() throws Exception {
     NetworkParticipant participant = new NetworkParticipant()
-        .setId(SAMPLE_UUID)
+        .setId(SAMPLE_UUID_STRING)
         .setName("Jeff Corporation")
         .setIdentifier(new Identifier<NetworkParticipantIdentifierType>()
             .setType(NetworkParticipantIdentifierType.Empty)
@@ -78,7 +77,7 @@ public class NetworkParticipantDaoImplTest {
     protected void configure() {
       bind(INetworkParticipantDao.class).to(NetworkParticipantDaoImpl.class);
       bind(INetworkParticipantResource.class).to(NetworkParticipantResource.class);
-      bind(ITransact.class).to(FakeMongoTransact.class);
+      bind(ITransact.class).to(TransactWithMapper.class);
     }
   }
 }

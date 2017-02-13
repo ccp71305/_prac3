@@ -43,7 +43,7 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
   @Path("/{uuid}")
   public NetworkParticipant getNetworkParticipant(@PathParam("uuid") String uuid) {
     try {
-      return persistenceLayer.getNetworkParticipant(UUID.fromString(uuid));
+      return persistenceLayer.getNetworkParticipant(uuid);
     } catch (IOException e) {
       e.printStackTrace();
       // TODO: Handle this.

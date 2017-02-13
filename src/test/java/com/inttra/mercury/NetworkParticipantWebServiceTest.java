@@ -28,11 +28,11 @@ public class NetworkParticipantWebServiceTest {
   private static final UUID SAMPLE_UUID = UUID.fromString(SAMPLE_UUID_STRING);
 
   private final NetworkParticipant expectedResultNoUid = new NetworkParticipant()
-      .setId(SAMPLE_UUID)
+      .setId(SAMPLE_UUID_STRING)
       .setName("Henry the Eighth, I am");
 
   private final NetworkParticipant expectedResult = new NetworkParticipant()
-      .setId(SAMPLE_UUID)
+      .setId(SAMPLE_UUID_STRING)
       .setName("Henry the Eighth, I am");
 
   @ClassRule
@@ -47,7 +47,7 @@ public class NetworkParticipantWebServiceTest {
 
   @Test
   public void testGet() throws Exception {
-    when(dao.getNetworkParticipant(eq(SAMPLE_UUID)))
+    when(dao.getNetworkParticipant(eq(SAMPLE_UUID_STRING)))
         .thenReturn(expectedResult);
 
     // Create an actual client for the web service, go to the specified URL, and get the result
@@ -63,7 +63,7 @@ public class NetworkParticipantWebServiceTest {
 
   @Test
   public void testGet_exception() throws Exception {
-    when(dao.getNetworkParticipant(eq(SAMPLE_UUID))).thenThrow(IOException.class);
+    when(dao.getNetworkParticipant(eq(SAMPLE_UUID_STRING))).thenThrow(IOException.class);
 
     // Create an actual client for the web service, go to the specified URL, and get the result
     // deserialized as a NetworkParticipant.
