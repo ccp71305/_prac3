@@ -1,19 +1,24 @@
 package com.inttra.mercury.connectors.db.dynamodb;
 
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.document.DynamoDB;
+import com.amazonaws.services.dynamodbv2.document.Item;
 import com.google.inject.Inject;
 import com.inttra.mercury.connectors.db.ITransact;
+import com.inttra.mercury.model.DynamoItemBuilderFactory;
+import com.inttra.mercury.model.IDynamoItemBuilder;
 
+import java.text.ParseException;
 import java.util.Map;
 
 /**
  * Created by rnd001 on 2/10/2017.
  */
-public class TransactWithDocument implements ITransact {
+public class TransactWithDocument<T> implements ITransact<T> {
 
-    private DynamoDBMapper dynamoDBMapper;
+    private DynamoDB dynamoDB;
+
+    @Inject
+    private DynamoItemBuilderFactory dynamoItemBuilderFactory;
 
     /**
      * Constructor for building the transact object
@@ -22,7 +27,8 @@ public class TransactWithDocument implements ITransact {
      */
     @Inject
     public TransactWithDocument(AmazonDynamoDBClient amazonDynamoDBClient) {
-        this.dynamoDBMapper = new DynamoDBMapper(amazonDynamoDBClient.getAmazonDynamoDB());
+        this.dynamoDB = new DynamoDB(amazonDynamoDBClient.getAmazonDynamoDB());
+
     }
 
     /**
@@ -36,8 +42,10 @@ public class TransactWithDocument implements ITransact {
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
-    public <T> void insert(T t) {
-        dynamoDBMapper.save(t, DynamoDBMapperConfig.SaveBehavior.CLOBBER.config());
+    public void insert(T t) {
+        System.out.println("Came Here>>>");
+        IDynamoItemBuilder itemBuilder = dynamoItemBuilderFactory.getDynamoItemBuilder(t);
+        dynamoDB.getTable(itemBuilder.getTableName()).putItem(itemBuilder.buildItem(t));
     }
 
     /**
@@ -52,8 +60,8 @@ public class TransactWithDocument implements ITransact {
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
-    public <T> void update(T t) {
-        dynamoDBMapper.save(t, DynamoDBMapperConfig.SaveBehavior.UPDATE.config());
+    public void update(T t) {
+        //TODO
     }
 
     /**
@@ -68,8 +76,8 @@ public class TransactWithDocument implements ITransact {
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
-    public <T> void update_SkipNulls(T t) {
-        dynamoDBMapper.save(t, DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES.config());
+    public void update_SkipNulls(T t) {
+        //TODO
     }
 
     /**
@@ -84,8 +92,8 @@ public class TransactWithDocument implements ITransact {
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
-    public <T> void update_Append_SkipNulls(T t) {
-        dynamoDBMapper.save(t, DynamoDBMapperConfig.SaveBehavior.APPEND_SET.config());
+    public void update_Append_SkipNulls(T t) {
+        //TODO
     }
 
     /**
@@ -97,8 +105,12 @@ public class TransactWithDocument implements ITransact {
      * @return
      */
     @Override
-    public <T> Object select(T t) {
-        return dynamoDBMapper.load(t, DynamoDBMapperConfig.ConsistentReads.CONSISTENT.config());
+    public Object select(T t) throws ParseException {
+        System.out.println("Came Here>>>");
+        IDynamoItemBuilder itemBuilder = dynamoItemBuilderFactory.getDynamoItemBuilder(t);
+
+        Item item = dynamoDB.getTable(itemBuilder.getTableName()).getItem(itemBuilder.buildGetItemSpec(t));
+        return itemBuilder.buildObject(item);
     }
 
     /**
@@ -111,8 +123,9 @@ public class TransactWithDocument implements ITransact {
      * @return Object Array
      */
     @Override
-    public <T> Object[] select(T t, Map selectCriteria) {
-        return new Object[0];
+    public T[] select(T t, Map selectCriteria) {
+        //TODO
+        return null;
     }
 
     /**
@@ -123,7 +136,7 @@ public class TransactWithDocument implements ITransact {
      * @param t - Object / POJO that contains the model
      */
     @Override
-    public <T> void delete(T t) {
-        dynamoDBMapper.delete(t);
+    public void delete(T t) {
+        //TODO
     }
 }

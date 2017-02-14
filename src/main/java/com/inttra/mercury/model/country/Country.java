@@ -5,10 +5,11 @@ import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.model.FunctionOrAka;
 import com.inttra.mercury.model.Identifier;
+
+import javax.validation.constraints.Size;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
-import javax.validation.constraints.Size;
 
 public class Country {
   protected String status;

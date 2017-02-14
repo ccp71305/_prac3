@@ -1,23 +1,22 @@
 package com.inttra.mercury;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.mockito.Matchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.reset;
-import static org.mockito.Mockito.when;
-
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
 import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
 import com.inttra.mercury.resources.impl.NetworkParticipantResource;
 import io.dropwizard.testing.junit.ResourceTestRule;
-import java.io.IOException;
-import javax.ws.rs.client.Entity;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
+
+import javax.ws.rs.client.Entity;
+import java.io.IOException;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.mockito.Matchers.eq;
+import static org.mockito.Mockito.*;
 
 
 public class NetworkParticipantWebServiceTest {

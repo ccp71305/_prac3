@@ -1,22 +1,22 @@
 package com.inttra.mercury.persistence;
 
-import static org.junit.Assert.assertEquals;
-
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.google.inject.name.Names;
 import com.inttra.mercury.connectors.db.ITransact;
-import com.inttra.mercury.connectors.db.dynamodb.TransactWithMapper;
-import com.inttra.mercury.model.networkparticipant.Address;
+import com.inttra.mercury.connectors.db.dynamodb.TransactWithDocument;
+import com.inttra.mercury.model.DynamoItemBuilderFactory;
 import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.model.networkparticipant.Address;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipantIdentifierType;
+import com.inttra.mercury.model.networkparticipant.NetworkParticipantItemBuilder;
 import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
-import com.inttra.mercury.resources.INetworkParticipantResource;
-import com.inttra.mercury.resources.impl.NetworkParticipantResource;
-import java.util.UUID;
 import org.junit.Before;
 import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
 
 
 public class NetworkParticipantDaoImplTest {
@@ -76,8 +76,10 @@ public class NetworkParticipantDaoImplTest {
   private static class MyModule extends AbstractModule {
     protected void configure() {
       bind(INetworkParticipantDao.class).to(NetworkParticipantDaoImpl.class);
-      bind(INetworkParticipantResource.class).to(NetworkParticipantResource.class);
-      bind(ITransact.class).to(TransactWithMapper.class);
+//      bind(ITransact.class).to(TransactWithMapper.class);
+      bind(ITransact.class).to(TransactWithDocument.class);
+      bind(DynamoItemBuilderFactory.class);
+      bind(NetworkParticipantItemBuilder.class).annotatedWith(Names.named("NetworkParticipantItemBuilder")).to(NetworkParticipantItemBuilder.class);
     }
   }
 }

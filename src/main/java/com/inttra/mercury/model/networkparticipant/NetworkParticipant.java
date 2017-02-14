@@ -4,15 +4,16 @@ import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import com.inttra.mercury.model.Identifier;
-import java.util.Date;
+
 import javax.validation.constraints.Size;
+import java.util.Date;
 
 
 /**
  *
  */
 @DynamoDBTable(tableName="NetworkParticipant")
-public class NetworkParticipant {
+public class NetworkParticipant{
 
   @DynamoDBHashKey(attributeName="id")
   private String id;
@@ -257,4 +258,5 @@ public class NetworkParticipant {
         .add("version", version)
         .toString();
   }
+
 }

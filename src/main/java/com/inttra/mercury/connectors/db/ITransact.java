@@ -1,12 +1,13 @@
 package com.inttra.mercury.connectors.db;
 
+import java.text.ParseException;
 import java.util.Map;
 
 /**
  * Created by rnd001 on 2/10/2017.
  * Interface to connect & transact with Dynamo DB
  */
-public interface ITransact {
+public interface ITransact<T> {
 
     /**
      * Method to insert an Item/ Object in to a database Table
@@ -15,7 +16,7 @@ public interface ITransact {
      * @param t - Object / POJO that contains the model
      * @return
      */
-    public <T> void insert(T t);
+    public void insert(T t);
 
     /**
      * Method to update an Item/ Object in to a database Table
@@ -25,7 +26,7 @@ public interface ITransact {
      * @param t - Object / POJO that contains the model
      * @return
      */
-    public <T> void update(T t);
+    public void update(T t);
 
     /**
      * Method to update an Item/ Object in to a database Table
@@ -35,7 +36,7 @@ public interface ITransact {
      * @param t - Object / POJO that contains the model
      * @return
      */
-    public <T> void update_SkipNulls(T t);
+    public void update_SkipNulls(T t);
 
     /**
      * Method to update an Item/ Object in to a database table
@@ -45,14 +46,14 @@ public interface ITransact {
      * @param t - Object / POJO that contains the model
      * @return
      */
-    public <T> void update_Append_SkipNulls(T t);
+    public void update_Append_SkipNulls(T t);
 
     /**
      * Method to retrieve Item/ Object from a Table in the Database
      * @param t - Object / POJO that contains the model
      * @return
      */
-    public <T> Object select(T t);
+    public Object select(T t) throws ParseException;
 
     /**
      * Method to retrieve Item/ Object from a Database Table based on condition
@@ -60,13 +61,13 @@ public interface ITransact {
      * @param t - Object / POJO that contains the model
      * @return Object Array
      */
-    public <T> Object[] select(T t, Map selectCriteria);
+    public Object[] select(T t, Map selectCriteria);
 
     /**
      * Method to delete Item/ Object from a database table based on primary key
      *
      * @param t - Object / POJO that contains the model
      */
-    public <T> void delete(T t);
+    public void delete(T t);
 
 }

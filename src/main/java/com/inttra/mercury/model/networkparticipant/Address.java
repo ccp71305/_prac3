@@ -2,10 +2,12 @@ package com.inttra.mercury.model.networkparticipant;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.document.Item;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
-import java.util.Date;
+
 import javax.validation.constraints.Size;
+import java.util.Date;
 
 
 /**
@@ -273,5 +275,25 @@ public class Address {
         .add("geoLocationId", geoLocationId)
         .add("url", url)
         .toString();
+  }
+
+  public Item buildItem() {
+    return new Item()
+            .withString("createdDateUtc", this.createdDateUtc.toString())
+            .withString("createdBy", this.createdBy)
+            .withString("lastModifiedDateUtc", this.lastModifiedDateUtc.toString())
+            .withString("lastModifiedBy", this.lastModifiedBy)
+            .withString("type", this.type)
+            .withString("street1", this.street1)
+            .withString("street2", this.street2)
+            .withString("street3", this.street3)
+            .withString("street4", this.street4)
+            .withString("city", this.city)
+            .withString("subdivision", this.subdivision)
+            .withString("country", this.country)
+            .withString("latitude", this.latitude)
+            .withString("longitude", this.longitude)
+            .withString("geoLocationId", this.geoLocationId)
+            .withString("url", this.url);
   }
 }

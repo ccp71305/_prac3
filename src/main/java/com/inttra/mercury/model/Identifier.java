@@ -2,8 +2,9 @@ package com.inttra.mercury.model;
 
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
-import java.util.Date;
+
 import javax.validation.constraints.Size;
+import java.util.Date;
 
 public class Identifier<T extends Enum<T>> {
   private String status;

@@ -5,9 +5,10 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.persistence.ILocationDao;
+
+import javax.annotation.Nullable;
 import java.io.IOException;
 import java.util.UUID;
-import javax.annotation.Nullable;
 
 
 @Singleton

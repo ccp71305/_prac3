@@ -1,10 +1,13 @@
 package com.inttra.mercury;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.name.Names;
 import com.inttra.mercury.connectors.db.dynamodb.AmazonDynamoDBClient;
-import com.inttra.mercury.connectors.db.dynamodb.TransactWithMapper;
+import com.inttra.mercury.connectors.db.dynamodb.TransactWithDocument;
 import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.connectors.db.mongo.MongoTransact;
+import com.inttra.mercury.model.IDynamoItemBuilder;
+import com.inttra.mercury.model.networkparticipant.NetworkParticipantItemBuilder;
 import com.inttra.mercury.persistence.ICountryDao;
 import com.inttra.mercury.persistence.ILocationDao;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
@@ -17,9 +20,9 @@ import com.inttra.mercury.resources.ICountryResource;
 import com.inttra.mercury.resources.ILocationResource;
 import com.inttra.mercury.resources.INetworkParticipantResource;
 import com.inttra.mercury.resources.ISubdivisionResource;
-import com.inttra.mercury.resources.impl.NetworkParticipantResource;
 import com.inttra.mercury.resources.impl.CountryResource;
 import com.inttra.mercury.resources.impl.LocationResource;
+import com.inttra.mercury.resources.impl.NetworkParticipantResource;
 import com.inttra.mercury.resources.impl.SubdivisionResource;
 
 /**
@@ -41,6 +44,7 @@ public class AppInjector extends AbstractModule {
     bind(ISubdivisionResource.class).to(SubdivisionResource.class);
     bind(ITransact.class).to(MongoTransact.class);
     bind(AmazonDynamoDBClient.class); //TODO: need to revisit the impl for AmazonDynamoDBClient with interface
-    bind(com.inttra.mercury.connectors.db.ITransact.class).to(TransactWithMapper.class);
+    bind(com.inttra.mercury.connectors.db.ITransact.class).to(TransactWithDocument.class);
+    bind(IDynamoItemBuilder.class).annotatedWith(Names.named("NetworkParticipantItemBuilder")).to(NetworkParticipantItemBuilder.class);
   }
 }

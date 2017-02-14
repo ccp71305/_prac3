@@ -2,7 +2,6 @@ package com.inttra.mercury.connectors.db.mongo;
 
 import com.github.fakemongo.Fongo;
 import com.google.inject.Singleton;
-import com.inttra.mercury.connectors.db.mongo.Transact;
 
 /**
  * Mongo DB Connector Class

@@ -1,25 +1,13 @@
 package com.inttra.mercury.persistence.impl;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
-import de.undercouch.bson4jackson.BsonFactory;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
+
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.util.UUID;
-import org.bson.BsonBinaryReader;
-import org.bson.BsonBinaryWriter;
-import org.bson.Document;
-import org.bson.codecs.Codec;
-import org.bson.codecs.DecoderContext;
-import org.bson.codecs.DocumentCodec;
-import org.bson.codecs.EncoderContext;
-import org.bson.io.BasicOutputBuffer;
+import java.text.ParseException;
 
 
 @Singleton
@@ -39,7 +27,7 @@ public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
    *
    * @return
    */
-  public NetworkParticipant getNetworkParticipantById(final String id) throws IOException {
+  public NetworkParticipant getNetworkParticipantById(final String id) throws IOException, ParseException {
     final NetworkParticipant networkParticipant = new NetworkParticipant().setId(id);
     return (NetworkParticipant) transact.select(networkParticipant);
   }

@@ -1,6 +1,5 @@
 package com.inttra.mercury.connectors.db.dynamodb;
 
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.inject.Inject;
@@ -11,7 +10,7 @@ import java.util.Map;
 /**
  * Created by rnd001 on 2/10/2017.
  */
-public class TransactWithMapper implements ITransact {
+public class TransactWithMapper<T> implements ITransact<T> {
 
     private DynamoDBMapper dynamoDBMapper;
 
@@ -36,8 +35,8 @@ public class TransactWithMapper implements ITransact {
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
-    public <T> void insert(T t) {
-        dynamoDBMapper.save(t, DynamoDBMapperConfig.SaveBehavior.CLOBBER.config());
+    public void insert(T t) {
+       dynamoDBMapper.save(t, DynamoDBMapperConfig.SaveBehavior.CLOBBER.config());
     }
 
     /**
@@ -52,7 +51,7 @@ public class TransactWithMapper implements ITransact {
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
-    public <T> void update(T t) {
+    public void update(T t) {
         dynamoDBMapper.save(t, DynamoDBMapperConfig.SaveBehavior.UPDATE.config());
     }
 
@@ -68,7 +67,7 @@ public class TransactWithMapper implements ITransact {
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
-    public <T> void update_SkipNulls(T t) {
+    public void update_SkipNulls(T t) {
         dynamoDBMapper.save(t, DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES.config());
     }
 
@@ -84,7 +83,7 @@ public class TransactWithMapper implements ITransact {
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
-    public <T> void update_Append_SkipNulls(T t) {
+    public void update_Append_SkipNulls(T t) {
         dynamoDBMapper.save(t, DynamoDBMapperConfig.SaveBehavior.APPEND_SET.config());
     }
 
@@ -97,7 +96,7 @@ public class TransactWithMapper implements ITransact {
      * @return
      */
     @Override
-    public <T> Object select(T t) {
+    public T select(T t) {
         return dynamoDBMapper.load(t, DynamoDBMapperConfig.ConsistentReads.CONSISTENT.config());
     }
 
@@ -111,8 +110,8 @@ public class TransactWithMapper implements ITransact {
      * @return Object Array
      */
     @Override
-    public <T> Object[] select(T t, Map selectCriteria) {
-        return new Object[0];
+    public T[] select(T t, Map selectCriteria) {
+        return null;
     }
 
     /**
@@ -123,7 +122,7 @@ public class TransactWithMapper implements ITransact {
      * @param t - Object / POJO that contains the model
      */
     @Override
-    public <T> void delete(T t) {
+    public void delete(T t) {
         dynamoDBMapper.delete(t);
     }
 }
