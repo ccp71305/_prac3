@@ -26,7 +26,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      * @param amazonDynamoDBClient
      */
     @Inject
-    public TransactWithDocument(AmazonDynamoDBClient amazonDynamoDBClient) {
+    public TransactWithDocument(IAmazonDynamoDBClient amazonDynamoDBClient) {
         this.dynamoDB = new DynamoDB(amazonDynamoDBClient.getAmazonDynamoDB());
 
     }

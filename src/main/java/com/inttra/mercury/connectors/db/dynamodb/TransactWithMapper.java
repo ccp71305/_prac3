@@ -20,7 +20,7 @@ public class TransactWithMapper<T> implements ITransact<T> {
      * @param amazonDynamoDBClient
      */
     @Inject
-    public TransactWithMapper(AmazonDynamoDBClient amazonDynamoDBClient) {
+    public TransactWithMapper(IAmazonDynamoDBClient amazonDynamoDBClient) {
         this.dynamoDBMapper = new DynamoDBMapper(amazonDynamoDBClient.getAmazonDynamoDB());
     }
 

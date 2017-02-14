@@ -2,7 +2,8 @@ package com.inttra.mercury;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
-import com.inttra.mercury.connectors.db.dynamodb.AmazonDynamoDBClient;
+import com.inttra.mercury.connectors.db.dynamodb.IAmazonDynamoDBClient;
+import com.inttra.mercury.connectors.db.dynamodb.RemoteAmazonDynamoDBClient;
 import com.inttra.mercury.connectors.db.dynamodb.TransactWithDocument;
 import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.connectors.db.mongo.MongoTransact;
@@ -43,7 +44,7 @@ public class AppInjector extends AbstractModule {
     bind(ISubdivisionDao.class).to(SubdivisionDaoImpl.class);
     bind(ISubdivisionResource.class).to(SubdivisionResource.class);
     bind(ITransact.class).to(MongoTransact.class);
-    bind(AmazonDynamoDBClient.class); //TODO: need to revisit the impl for AmazonDynamoDBClient with interface
+    bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
     bind(com.inttra.mercury.connectors.db.ITransact.class).to(TransactWithDocument.class);
     bind(IDynamoItemBuilder.class).annotatedWith(Names.named("NetworkParticipantItemBuilder")).to(NetworkParticipantItemBuilder.class);
   }

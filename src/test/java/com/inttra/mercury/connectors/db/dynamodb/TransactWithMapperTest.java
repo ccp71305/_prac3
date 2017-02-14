@@ -33,7 +33,7 @@ public class TransactWithMapperTest extends AbstractTransactTest{
 
     public static class MyModule extends AbstractModule {
         protected void configure() {
-
+            bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
             bind(DynamoItemBuilderFactory.class);
             bind(com.inttra.mercury.connectors.db.ITransact.class).to(TransactWithMapper.class);
             bind(NetworkParticipantItemBuilder.class).annotatedWith(Names.named("NetworkParticipantItemBuilder")).to(NetworkParticipantItemBuilder.class);

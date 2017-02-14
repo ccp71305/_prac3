@@ -25,7 +25,7 @@ public class TransactWithDocumentTest extends AbstractTransactTest{
 
     private static class MyModule extends AbstractModule {
         protected void configure() {
-
+            bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
             bind(DynamoItemBuilderFactory.class);
             bind(ITransact.class).to(TransactWithDocument.class);
             bind(NetworkParticipantItemBuilder.class).annotatedWith(Names.named("NetworkParticipantItemBuilder")).to(NetworkParticipantItemBuilder.class);
