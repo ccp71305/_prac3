@@ -23,7 +23,7 @@ public interface INetworkParticipantDao {
    * @return
    * @throws IOException
    */
-  int addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException;
+  void addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException;
 
 
   /**

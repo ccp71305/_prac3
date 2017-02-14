@@ -16,8 +16,6 @@ import java.util.Map;
 public class TransactWithDocument<T> implements ITransact<T> {
 
     private DynamoDB dynamoDB;
-
-    @Inject
     private DynamoItemBuilderFactory dynamoItemBuilderFactory;
 
     /**
@@ -26,9 +24,9 @@ public class TransactWithDocument<T> implements ITransact<T> {
      * @param amazonDynamoDBClient
      */
     @Inject
-    public TransactWithDocument(IAmazonDynamoDBClient amazonDynamoDBClient) {
+    public TransactWithDocument(IAmazonDynamoDBClient amazonDynamoDBClient, DynamoItemBuilderFactory dynamoItemBuilderFactory) {
         this.dynamoDB = new DynamoDB(amazonDynamoDBClient.getAmazonDynamoDB());
-
+        this.dynamoItemBuilderFactory = dynamoItemBuilderFactory;
     }
 
     /**

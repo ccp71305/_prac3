@@ -32,9 +32,8 @@ public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
     return (NetworkParticipant) transact.select(networkParticipant);
   }
 
-  public int addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException {
+  public void addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException {
     transact.insert(networkParticipant);
-    return 0;
   }
 
   @Override

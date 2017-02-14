@@ -7,16 +7,13 @@
     <bookmark url="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocumentTest.java" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="81289540-578d-4cf1-8377-bb76ed88afbe" name="Default" comment="Dynamo DB DAO implementation">
-      <change type="NEW" beforePath="" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/IAmazonDynamoDBClient.java" />
-      <change type="NEW" beforePath="" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/RemoteAmazonDynamoDBClient.java" />
-      <change type="MOVED" beforePath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/AmazonDynamoDBClient.java" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/LocalAmazonDynamoDBClient.java" />
+    <list default="true" id="81289540-578d-4cf1-8377-bb76ed88afbe" name="Default" comment="">
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/workspace.xml" afterPath="$PROJECT_DIR$/.idea/workspace.xml" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/AppInjector.java" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/AppInjector.java" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocument.java" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocument.java" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapper.java" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapper.java" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocumentTest.java" afterPath="$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocumentTest.java" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapperTest.java" afterPath="$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapperTest.java" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/persistence/INetworkParticipantDao.java" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/persistence/INetworkParticipantDao.java" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/persistence/impl/NetworkParticipantDaoImpl.java" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/persistence/impl/NetworkParticipantDaoImpl.java" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/test/java/com/inttra/mercury/persistence/NetworkParticipantDaoImplTest.java" afterPath="$PROJECT_DIR$/src/test/java/com/inttra/mercury/persistence/NetworkParticipantDaoImplTest.java" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/test/java/com/inttra/mercury/resources/NetworkParticipantResourceTest.java" afterPath="$PROJECT_DIR$/src/test/java/com/inttra/mercury/resources/NetworkParticipantResourceTest.java" />
     </list>
     <ignored path="dropwizard-demo.iws" />
     <ignored path=".idea/workspace.xml" />
@@ -42,8 +39,8 @@
       <file leaf-file-name="TransactWithMapperTest.java" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapperTest.java">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="136">
-              <caret line="18" column="65" lean-forward="true" selection-start-line="18" selection-start-column="65" selection-end-line="18" selection-end-column="65" />
+            <state relative-caret-position="425">
+              <caret line="35" column="0" lean-forward="false" selection-start-line="35" selection-start-column="0" selection-end-line="38" selection-end-column="154" />
               <folding />
             </state>
           </provider>
@@ -75,28 +72,13 @@
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="LocalAmazonDynamoDBClient.java" pinned="false" current-in-tab="false">
-        <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/LocalAmazonDynamoDBClient.java">
+      <file leaf-file-name="NetworkParticipantDaoImpl.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/persistence/impl/NetworkParticipantDaoImpl.java">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="136">
-              <caret line="16" column="39" lean-forward="false" selection-start-line="16" selection-start-column="39" selection-end-line="16" selection-end-column="70" />
+            <state relative-caret-position="544">
+              <caret line="34" column="13" lean-forward="false" selection-start-line="34" selection-start-column="13" selection-end-line="34" selection-end-column="13" />
               <folding>
-                <element signature="imports" expanded="false" />
-                <element signature="e#1584#1585#0" expanded="true" />
-                <element signature="e#1626#1627#0" expanded="true" />
-              </folding>
-            </state>
-          </provider>
-        </entry>
-      </file>
-      <file leaf-file-name="TransactWithMapper.java" pinned="false" current-in-tab="false">
-        <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapper.java">
-          <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="289">
-              <caret line="22" column="51" lean-forward="false" selection-start-line="22" selection-start-column="51" selection-end-line="22" selection-end-column="51" />
-              <folding>
-                <element signature="e#1291#1292#0" expanded="true" />
-                <element signature="e#1380#1381#0" expanded="true" />
+                <element signature="imports" expanded="true" />
               </folding>
             </state>
           </provider>
@@ -106,7 +88,7 @@
         <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocument.java">
           <provider selected="true" editor-type-id="text-editor">
             <state relative-caret-position="51">
-              <caret line="18" column="0" lean-forward="true" selection-start-line="18" selection-start-column="0" selection-end-line="18" selection-end-column="0" />
+              <caret line="18" column="0" lean-forward="false" selection-start-line="18" selection-start-column="0" selection-end-line="18" selection-end-column="0" />
               <folding>
                 <element signature="imports" expanded="true" />
               </folding>
@@ -126,11 +108,11 @@
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="TransactWithDocumentTest.java" pinned="false" current-in-tab="true">
+      <file leaf-file-name="TransactWithDocumentTest.java" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocumentTest.java">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="323">
-              <caret line="25" column="56" lean-forward="false" selection-start-line="25" selection-start-column="56" selection-end-line="25" selection-end-column="56" />
+            <state relative-caret-position="459">
+              <caret line="27" column="29" lean-forward="true" selection-start-line="27" selection-start-column="0" selection-end-line="28" selection-end-column="0" />
               <folding>
                 <element signature="imports" expanded="true" />
               </folding>
@@ -138,14 +120,24 @@
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="NetworkParticipantDaoImplTest.java" pinned="false" current-in-tab="false">
+      <file leaf-file-name="NetworkParticipantDaoImplTest.java" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/persistence/NetworkParticipantDaoImplTest.java">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="-605">
-              <caret line="21" column="13" lean-forward="false" selection-start-line="21" selection-start-column="13" selection-end-line="21" selection-end-column="13" />
+            <state relative-caret-position="641">
+              <caret line="80" column="0" lean-forward="true" selection-start-line="80" selection-start-column="0" selection-end-line="80" selection-end-column="0" />
               <folding>
                 <element signature="imports" expanded="true" />
               </folding>
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="NetworkParticipantResourceTest.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/resources/NetworkParticipantResourceTest.java">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="357">
+              <caret line="32" column="23" lean-forward="false" selection-start-line="32" selection-start-column="23" selection-end-line="32" selection-end-column="23" />
+              <folding />
             </state>
           </provider>
         </entry>
@@ -222,7 +214,6 @@
         <option value="$PROJECT_DIR$/pom.xml" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/persistence/impl/AbstractDao.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/persistence/INetworkParticipantDao.java" />
-        <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/resources/NetworkParticipantResourceTest.java" />
         <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/NetworkParticipantWebServiceTest.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/networkparticipant/Address.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/IModel.java" />
@@ -231,19 +222,20 @@
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/DynamoItemBuilderFactory.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/IDynamoItemBuilder.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/resources/impl/NetworkParticipantResource.java" />
-        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/persistence/impl/NetworkParticipantDaoImpl.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/networkparticipant/NetworkParticipantItemBuilder.java" />
         <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocument.java" />
-        <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/persistence/NetworkParticipantDaoImplTest.java" />
         <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/AbstractTransactTest.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/LocalAmazonDynamoDBClient.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/AmazonDynamoDBClient.java" />
-        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocument.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapper.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/RemoteAmazonDynamoDBClient.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/AppInjector.java" />
         <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocumentTest.java" />
         <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapperTest.java" />
+        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocument.java" />
+        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/persistence/impl/NetworkParticipantDaoImpl.java" />
+        <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/resources/NetworkParticipantResourceTest.java" />
+        <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/persistence/NetworkParticipantDaoImplTest.java" />
       </list>
     </option>
   </component>
@@ -1254,7 +1246,7 @@
       <recent name="com.inttra.mercury.persistence.networkParticipant" />
     </key>
   </component>
-  <component name="RunManager" selected="JUnit.TransactWithDocumentTest">
+  <component name="RunManager" selected="JUnit.NetworkParticipantDaoImplTest">
     <configuration default="false" name="Docker Deployment" type="docker-deploy" factoryName="Docker Deployment" temporary="true" server-name="Docker">
       <deployment type="dockerfile" path="$PROJECT_DIR$/Dockerfile">
         <settings>
@@ -1886,9 +1878,9 @@
     </list>
     <recent_temporary>
       <list size="5">
-        <item index="0" class="java.lang.String" itemvalue="JUnit.TransactWithDocumentTest" />
-        <item index="1" class="java.lang.String" itemvalue="JUnit.TransactWithMapperTest" />
-        <item index="2" class="java.lang.String" itemvalue="JUnit.NetworkParticipantDaoImplTest" />
+        <item index="0" class="java.lang.String" itemvalue="JUnit.NetworkParticipantDaoImplTest" />
+        <item index="1" class="java.lang.String" itemvalue="JUnit.TransactWithDocumentTest" />
+        <item index="2" class="java.lang.String" itemvalue="JUnit.TransactWithMapperTest" />
         <item index="3" class="java.lang.String" itemvalue="JUnit.TransactWithMapperTest.t1_insert" />
         <item index="4" class="java.lang.String" itemvalue="Docker Deployment.Docker Deployment" />
       </list>
@@ -1912,7 +1904,7 @@
       <workItem from="1486743223345" duration="12560000" />
       <workItem from="1486759454884" duration="4231000" />
       <workItem from="1486946236399" duration="3764000" />
-      <workItem from="1486999320491" duration="34343000" />
+      <workItem from="1486999320491" duration="36156000" />
     </task>
     <task id="LOCAL-00001" summary="Dynamo DB DAO implementation">
       <created>1486948190406</created>
@@ -1970,15 +1962,25 @@
       <option name="project" value="LOCAL" />
       <updated>1487089113900</updated>
     </task>
-    <option name="localTasksCounter" value="9" />
+    <task id="LOCAL-00009" summary="Dynamo DB DAO implementation">
+      <created>1487091814006</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1487091814006</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="TestHistory">
-    <history-entry file="TransactWithDocumentTest - 2017.02.14 at 11h 05m 26s.xml">
-      <configuration name="TransactWithDocumentTest" configurationId="JUnit" />
+    <history-entry file="NetworkParticipantDaoImplTest - 2017.02.14 at 13h 02m 10s.xml">
+      <configuration name="NetworkParticipantDaoImplTest" configurationId="JUnit" />
     </history-entry>
-    <history-entry file="TransactWithDocumentTest - 2017.02.14 at 11h 07m 18s.xml">
-      <configuration name="TransactWithDocumentTest" configurationId="JUnit" />
+    <history-entry file="NetworkParticipantDaoImplTest - 2017.02.14 at 13h 06m 47s.xml">
+      <configuration name="NetworkParticipantDaoImplTest" configurationId="JUnit" />
+    </history-entry>
+    <history-entry file="NetworkParticipantDaoImplTest - 2017.02.14 at 13h 08m 33s.xml">
+      <configuration name="NetworkParticipantDaoImplTest" configurationId="JUnit" />
     </history-entry>
     <history-entry file="TransactWithDocumentTest - 2017.02.14 at 11h 12m 58s.xml">
       <configuration name="TransactWithDocumentTest" configurationId="JUnit" />
@@ -1992,11 +1994,8 @@
     <history-entry file="TransactWithDocumentTest - 2017.02.14 at 12h 02m 55s.xml">
       <configuration name="TransactWithDocumentTest" configurationId="JUnit" />
     </history-entry>
-    <history-entry file="TransactWithMapperTest - 2017.02.14 at 11h 00m 31s.xml">
-      <configuration name="TransactWithMapperTest" configurationId="JUnit" />
-    </history-entry>
-    <history-entry file="TransactWithMapperTest - 2017.02.14 at 11h 01m 06s.xml">
-      <configuration name="TransactWithMapperTest" configurationId="JUnit" />
+    <history-entry file="TransactWithDocumentTest - 2017.02.14 at 12h 52m 42s.xml">
+      <configuration name="TransactWithDocumentTest" configurationId="JUnit" />
     </history-entry>
     <history-entry file="TransactWithMapperTest - 2017.02.14 at 12h 02m 26s.xml">
       <configuration name="TransactWithMapperTest" configurationId="JUnit" />
@@ -2006,7 +2005,7 @@
     </history-entry>
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="54898000" />
+    <option name="totallyTimeSpent" value="56711000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="1" y="1" width="1918" height="1045" extended-state="0" />
@@ -2035,9 +2034,9 @@
       <window_info id="Version Control" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Run" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="WINDOWED" visible="false" show_stripe_button="true" weight="0.47" sideWeight="0.49697885" order="2" side_tool="false" content_ui="tabs" x="9" y="33" width="1902" height="1005" />
       <window_info id="Terminal" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
-      <window_info id="Project" active="true" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.26971608" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
+      <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.26971608" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
       <window_info id="Bean Validation" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="3" side_tool="false" content_ui="tabs" />
-      <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.32903227" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
+      <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32903227" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
       <window_info id="Theme Preview" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="4" side_tool="false" content_ui="tabs" />
       <window_info id="Favorites" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="2" side_tool="true" content_ui="tabs" />
       <window_info id="Cvs" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="4" side_tool="false" content_ui="tabs" />
@@ -2274,16 +2273,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/resources/NetworkParticipantResourceTest.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="408">
-          <caret line="31" column="56" lean-forward="true" selection-start-line="31" selection-start-column="56" selection-end-line="31" selection-end-column="56" />
-          <folding>
-            <element signature="imports" expanded="false" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/networkparticipant/Address.java">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="727">
@@ -2386,18 +2375,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/persistence/impl/NetworkParticipantDaoImpl.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="255">
-          <caret line="15" column="19" lean-forward="false" selection-start-line="15" selection-start-column="19" selection-end-line="15" selection-end-column="19" />
-          <folding>
-            <element signature="imports" expanded="true" />
-            <element signature="e#553#554#0" expanded="true" />
-            <element signature="e#587#588#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/resources/impl/NetworkParticipantResource.java">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="424">
@@ -2458,31 +2435,11 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/persistence/NetworkParticipantDaoImplTest.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="-605">
-          <caret line="21" column="13" lean-forward="false" selection-start-line="21" selection-start-column="13" selection-end-line="21" selection-end-column="13" />
-          <folding>
-            <element signature="imports" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/mongo/Transact.java">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="357">
           <caret line="32" column="0" lean-forward="true" selection-start-line="32" selection-start-column="0" selection-end-line="32" selection-end-column="0" />
           <folding />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocument.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="51">
-          <caret line="18" column="0" lean-forward="true" selection-start-line="18" selection-start-column="0" selection-end-line="18" selection-end-column="0" />
-          <folding>
-            <element signature="imports" expanded="true" />
-          </folding>
         </state>
       </provider>
     </entry>
@@ -2518,18 +2475,56 @@
         </state>
       </provider>
     </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocument.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="51">
+          <caret line="18" column="0" lean-forward="false" selection-start-line="18" selection-start-column="0" selection-end-line="18" selection-end-column="0" />
+          <folding>
+            <element signature="imports" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/persistence/impl/NetworkParticipantDaoImpl.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="544">
+          <caret line="34" column="13" lean-forward="false" selection-start-line="34" selection-start-column="13" selection-end-line="34" selection-end-column="13" />
+          <folding>
+            <element signature="imports" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
     <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithMapperTest.java">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="136">
-          <caret line="18" column="65" lean-forward="true" selection-start-line="18" selection-start-column="65" selection-end-line="18" selection-end-column="65" />
+        <state relative-caret-position="425">
+          <caret line="35" column="0" lean-forward="false" selection-start-line="35" selection-start-column="0" selection-end-line="38" selection-end-column="154" />
           <folding />
         </state>
       </provider>
     </entry>
     <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/TransactWithDocumentTest.java">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="323">
-          <caret line="25" column="56" lean-forward="false" selection-start-line="25" selection-start-column="56" selection-end-line="25" selection-end-column="56" />
+        <state relative-caret-position="459">
+          <caret line="27" column="29" lean-forward="true" selection-start-line="27" selection-start-column="0" selection-end-line="28" selection-end-column="0" />
+          <folding>
+            <element signature="imports" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/resources/NetworkParticipantResourceTest.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="357">
+          <caret line="32" column="23" lean-forward="false" selection-start-line="32" selection-start-column="23" selection-end-line="32" selection-end-column="23" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/persistence/NetworkParticipantDaoImplTest.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="641">
+          <caret line="80" column="0" lean-forward="true" selection-start-line="80" selection-start-column="0" selection-end-line="80" selection-end-column="0" />
           <folding>
             <element signature="imports" expanded="true" />
           </folding>

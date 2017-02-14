@@ -5,6 +5,8 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.name.Names;
 import com.inttra.mercury.connectors.db.ITransact;
+import com.inttra.mercury.connectors.db.dynamodb.IAmazonDynamoDBClient;
+import com.inttra.mercury.connectors.db.dynamodb.RemoteAmazonDynamoDBClient;
 import com.inttra.mercury.connectors.db.dynamodb.TransactWithDocument;
 import com.inttra.mercury.model.DynamoItemBuilderFactory;
 import com.inttra.mercury.model.Identifier;
@@ -75,6 +77,8 @@ public class NetworkParticipantDaoImplTest {
 
   private static class MyModule extends AbstractModule {
     protected void configure() {
+      bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
+
       bind(INetworkParticipantDao.class).to(NetworkParticipantDaoImpl.class);
 //      bind(ITransact.class).to(TransactWithMapper.class);
       bind(ITransact.class).to(TransactWithDocument.class);
