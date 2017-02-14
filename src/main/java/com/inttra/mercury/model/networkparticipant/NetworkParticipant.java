@@ -1,61 +1,74 @@
 package com.inttra.mercury.model.networkparticipant;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import com.inttra.mercury.model.Identifier;
-import java.util.Date;
-import java.util.UUID;
+
 import javax.validation.constraints.Size;
+import java.util.Date;
 
 
 /**
  *
  */
-public class NetworkParticipant {
-  private String _id;
+@DynamoDBTable(tableName="NetworkParticipant")
+public class NetworkParticipant{
 
-  private UUID id;
+  @DynamoDBHashKey(attributeName="id")
+  private String id;
 
+  @DynamoDBAttribute(attributeName = "type")
   @Size(max = 35)
   private String type;
 
+  @DynamoDBAttribute(attributeName = "globalId")
   @Size(max = 35)
   private String globalId;
 
+  @DynamoDBAttribute(attributeName = "name")
   @Size(max = 70)
   private String name;
 
+  @DynamoDBAttribute(attributeName = "name1")
   @Size(max = 35)
   private String name1;
 
+  @DynamoDBAttribute(attributeName = "name2")
   @Size(max = 35)
   private String name2;
 
+  @DynamoDBAttribute(attributeName = "status")
   @Size(max = 35)
   private String status;
 
+  @DynamoDBAttribute(attributeName = "statusDateUtc")
   private Date statusDateUtc;
 
+  @DynamoDBAttribute(attributeName = "createdDateUtc")
   private Date createdDateUtc;
 
+  @DynamoDBAttribute(attributeName = "createdBy")
   @Size(max = 35)
   private String createdBy;
 
+  @DynamoDBAttribute(attributeName = "lastModifiedDateUtc")
   private Date lastModifiedDateUtc;
 
+  @DynamoDBAttribute(attributeName = "lastModifiedBy")
   @Size(max = 35)
   private String lastModifiedBy;
 
+  @DynamoDBAttribute(attributeName = "address")
   private Address address;
 
+  @DynamoDBIgnore
   private Identifier<NetworkParticipantIdentifierType> identifier;
 
+  @DynamoDBVersionAttribute
+  private Long version;
 
-  public String get_id() {
-    return _id;
-  }
-
-  public UUID getId() {
+  public String getId() {
     return id;
   }
 
@@ -103,6 +116,15 @@ public class NetworkParticipant {
     return lastModifiedBy;
   }
 
+  public Long getVersion() {
+    return version;
+  }
+
+  public NetworkParticipant setVersion(Long version) {
+    this.version = version;
+    return this;
+  }
+
   public Address getAddress() {
     return address;
   }
@@ -112,7 +134,7 @@ public class NetworkParticipant {
   }
 
 
-  public NetworkParticipant setId(UUID id) {
+  public NetworkParticipant setId(String id) {
     this.id = id;
     return this;
   }
@@ -190,8 +212,7 @@ public class NetworkParticipant {
       return false;
     } else {
       NetworkParticipant that = (NetworkParticipant) o;
-      return Objects.equal(_id, that._id)
-          && Objects.equal(id, that.id)
+      return Objects.equal(id, that.id)
           && Objects.equal(type, that.type)
           && Objects.equal(globalId, that.globalId)
           && Objects.equal(name, that.name)
@@ -204,21 +225,22 @@ public class NetworkParticipant {
           && Objects.equal(lastModifiedDateUtc, that.lastModifiedDateUtc)
           && Objects.equal(lastModifiedBy, that.lastModifiedBy)
           && Objects.equal(address, that.address)
-          && Objects.equal(identifier, that.identifier);
+          && Objects.equal(identifier, that.identifier)
+          && Objects.equal(version, that.version);
     }
   }
 
   @Override
   public int hashCode() {
     return Objects
-        .hashCode(_id, id, type, globalId, name, name1, name2, status, statusDateUtc,
-            createdDateUtc, createdBy, lastModifiedDateUtc, lastModifiedBy, address, identifier);
+        .hashCode(id, type, globalId, name, name1, name2, status, statusDateUtc,
+            createdDateUtc, createdBy, lastModifiedDateUtc, lastModifiedBy, address, identifier,
+                version);
   }
 
   @Override
   public String toString() {
     return MoreObjects.toStringHelper(this)
-        .add("_id", _id)
         .add("id", id)
         .add("type", type)
         .add("globalId", globalId)
@@ -233,6 +255,8 @@ public class NetworkParticipant {
         .add("lastModifiedBy", lastModifiedBy)
         .add("address", address)
         .add("identifier", identifier)
+        .add("version", version)
         .toString();
   }
+
 }

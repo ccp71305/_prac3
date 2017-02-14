@@ -22,7 +22,7 @@
     <dependency>
       <groupId>com.google.inject</groupId>
       <artifactId>guice</artifactId>
-      <version>3.0</version>
+      <version>4.1.0</version>
     </dependency>
     <dependency>
       <groupId>junit</groupId>
@@ -45,6 +45,36 @@
       <groupId>de.undercouch</groupId>
       <artifactId>bson4jackson</artifactId>
       <version>2.7.0</version>
+    </dependency>
+    <dependency>
+      <groupId>com.amazonaws</groupId>
+      <artifactId>aws-java-sdk</artifactId>
+      <version>1.11.86</version>
+    </dependency>
+    <dependency>
+      <groupId>commons-logging</groupId>
+      <artifactId>commons-logging</artifactId>
+      <version>1.2</version>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>1.7.22</version>
+    </dependency>
+    <dependency>
+      <groupId>ch.qos.logback</groupId>
+      <artifactId>logback-classic</artifactId>
+      <version>1.0.13</version>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-log4j12</artifactId>
+      <version>1.7.22</version>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-jdk14</artifactId>
+      <version>1.7.22</version>
     </dependency>
   </dependencies>
   <build>
@@ -90,6 +120,85 @@
           <source>1.7</source>
           <target>1.7</target>
         </configuration>
+      </plugin>
+      <plugin>
+        <groupId>com.googlecode.maven-download-plugin</groupId>
+        <artifactId>download-maven-plugin</artifactId>
+        <version>1.2.1</version>
+        <executions>
+          <execution>
+            <id>install-dynamodb_local</id>
+            <phase>pre-integration-test</phase>
+            <goals>
+              <goal>wget</goal>
+            </goals>
+            <configuration>
+              <url>https://dynamodb-local.s3-accelerate.amazonaws.com/dynamodb_local_latest.zip</url>
+              <unpack>true</unpack>
+              <outputDirectory>${project.build.directory}/dynamodb</outputDirectory>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>build-helper-maven-plugin</artifactId>
+        <version>1.9.1</version>
+        <executions>
+          <execution>
+            <goals>
+              <goal>reserve-network-port</goal>
+            </goals>
+            <phase>initialize</phase>
+            <configuration>
+              <portNames>
+                <portName>dynamodblocal.port</portName>
+              </portNames>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>com.bazaarvoice.maven.plugins</groupId>
+        <artifactId>process-exec-maven-plugin</artifactId>
+        <version>0.7</version>
+        <executions>
+          <execution>
+            <id>dynamodb_local</id>
+            <phase>pre-integration-test</phase>
+            <goals>
+              <goal>start</goal>
+            </goals>
+            <configuration>
+              <name>dynamodb_local</name>
+              <!--
+              We need to let DynamoDB finish starting, but don't have
+              a good semamore.  It's pretty quick to start, so 1 second
+              should suffice.
+              -->
+              <waitAfterLaunch>1</waitAfterLaunch>
+              <arguments>
+                <argument>java</argument>
+                <argument>-Djava.library.path=dynamodb/DynamoDBLocal_lib</argument>
+                <argument>-jar</argument>
+                <argument>dynamodb/DynamoDBLocal.jar</argument>
+                <!--
+                Use the port that was reserved in step 2
+                -->
+                <argument>-port</argument>
+                <argument>8000</argument>
+                <!--
+                You run your tests in parallel, right?
+                -->
+                <argument>-sharedDb</argument>
+                <!--
+                Remove this to keep data between restarts of the process.
+                -->
+                <argument>-inMemory</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

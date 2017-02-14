@@ -1,56 +1,77 @@
 package com.inttra.mercury.model.networkparticipant;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.document.Item;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
-import java.util.Date;
+
 import javax.validation.constraints.Size;
+import java.util.Date;
 
 
 /**
  *
  */
+@DynamoDBDocument
 public class Address {
+  @DynamoDBAttribute(attributeName = "createdDateUtc")
   private Date createdDateUtc;
 
+  @DynamoDBAttribute(attributeName = "createdBy")
   @Size(max = 35)
   private String createdBy;
 
+  @DynamoDBAttribute(attributeName = "lastModifiedDateUtc")
   private Date lastModifiedDateUtc;
 
+  @DynamoDBAttribute(attributeName = "lastModifiedBy")
   @Size(max = 35)
   private String lastModifiedBy;
 
+  @DynamoDBAttribute(attributeName = "type")
   @Size(max = 35)
   private String type;
 
+  @DynamoDBAttribute(attributeName = "street1")
   @Size(max = 35)
   private String street1;
 
+  @DynamoDBAttribute(attributeName = "street2")
   @Size(max = 35)
   private String street2;
 
+  @DynamoDBAttribute(attributeName = "street3")
   @Size(max = 35)
   private String street3;
 
+  @DynamoDBAttribute(attributeName = "street4")
   @Size(max = 35)
   private String street4;
 
+  @DynamoDBAttribute(attributeName = "city")
   @Size(max = 35)
   private String city;
 
+  @DynamoDBAttribute(attributeName = "subdivision")
   @Size(max = 35)
   private String subdivision;
 
+  @DynamoDBAttribute(attributeName = "country")
   @Size(max = 35)
   private String country;
 
+  @DynamoDBAttribute(attributeName = "latitude")
   private String latitude;
 
+  @DynamoDBAttribute(attributeName = "longitude")
   private String longitude;
 
+  @DynamoDBAttribute(attributeName = "geoLocationId")
   @Size(max = 35)
   private String geoLocationId;
 
+  @DynamoDBAttribute(attributeName = "url")
   @Size(max = 256)
   private String url;
 
@@ -254,5 +275,25 @@ public class Address {
         .add("geoLocationId", geoLocationId)
         .add("url", url)
         .toString();
+  }
+
+  public Item buildItem() {
+    return new Item()
+            .withString("createdDateUtc", this.createdDateUtc.toString())
+            .withString("createdBy", this.createdBy)
+            .withString("lastModifiedDateUtc", this.lastModifiedDateUtc.toString())
+            .withString("lastModifiedBy", this.lastModifiedBy)
+            .withString("type", this.type)
+            .withString("street1", this.street1)
+            .withString("street2", this.street2)
+            .withString("street3", this.street3)
+            .withString("street4", this.street4)
+            .withString("city", this.city)
+            .withString("subdivision", this.subdivision)
+            .withString("country", this.country)
+            .withString("latitude", this.latitude)
+            .withString("longitude", this.longitude)
+            .withString("geoLocationId", this.geoLocationId)
+            .withString("url", this.url);
   }
 }

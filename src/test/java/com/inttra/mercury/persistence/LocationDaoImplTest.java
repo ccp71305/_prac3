@@ -8,8 +8,9 @@ import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.persistence.impl.LocationDaoImpl;
 import com.inttra.mercury.resources.ILocationResource;
 import com.inttra.mercury.resources.impl.LocationResource;
-import java.util.UUID;
 import org.junit.Before;
+
+import java.util.UUID;
 
 
 public class LocationDaoImplTest {

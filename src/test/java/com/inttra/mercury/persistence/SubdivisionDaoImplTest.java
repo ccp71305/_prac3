@@ -7,8 +7,9 @@ import com.inttra.mercury.connectors.db.mongo.FakeMongoTransact;
 import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.persistence.impl.SubdivisionDaoImpl;
 import com.inttra.mercury.resources.ISubdivisionResource;
-import java.util.UUID;
 import org.junit.Before;
+
+import java.util.UUID;
 
 
 public class SubdivisionDaoImplTest {

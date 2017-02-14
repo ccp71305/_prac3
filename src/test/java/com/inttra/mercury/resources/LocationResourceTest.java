@@ -1,18 +1,18 @@
 package com.inttra.mercury.resources;
 
-import static org.junit.Assert.assertEquals;
-
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.persistence.ILocationDao;
-
 import com.inttra.mercury.resources.impl.LocationResource;
-import java.io.IOException;
-import java.util.UUID;
 import org.junit.Before;
 import org.junit.Test;
+
+import java.io.IOException;
+import java.util.UUID;
+
+import static org.junit.Assert.assertEquals;
 
 public class LocationResourceTest {
 

@@ -6,10 +6,11 @@ import com.google.inject.Injector;
 import com.inttra.mercury.connectors.db.mongo.FakeMongoTransact;
 import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.persistence.impl.CountryDaoImpl;
-import com.inttra.mercury.resources.impl.CountryResource;
 import com.inttra.mercury.resources.ICountryResource;
-import java.util.UUID;
+import com.inttra.mercury.resources.impl.CountryResource;
 import org.junit.Before;
+
+import java.util.UUID;
 
 
 public class CountryDaoImplTest {

@@ -1,11 +1,5 @@
 package com.inttra.mercury;
 
-import static org.junit.Assert.assertEquals;
-import static org.mockito.Matchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.reset;
-import static org.mockito.Mockito.when;
-
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.model.FunctionOrAka;
 import com.inttra.mercury.model.Identifier;
@@ -25,11 +19,16 @@ import com.inttra.mercury.resources.impl.CountryResource;
 import com.inttra.mercury.resources.impl.LocationResource;
 import com.inttra.mercury.resources.impl.SubdivisionResource;
 import io.dropwizard.testing.junit.ResourceTestRule;
-import java.util.UUID;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
+
+import java.util.UUID;
+
+import static org.junit.Assert.assertEquals;
+import static org.mockito.Matchers.eq;
+import static org.mockito.Mockito.*;
 
 
 public class GeographyWebServiceTest {

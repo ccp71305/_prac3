@@ -1,7 +1,8 @@
 package com.inttra.mercury.connectors.db.mongo;
 
-import java.util.List;
 import org.bson.Document;
+
+import java.util.List;
 
 public interface ITransact {
 

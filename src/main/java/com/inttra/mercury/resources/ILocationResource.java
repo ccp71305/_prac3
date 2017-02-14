@@ -1,6 +1,7 @@
 package com.inttra.mercury.resources;
 
 import com.inttra.mercury.model.location.Location;
+
 import java.util.UUID;
 
 /**

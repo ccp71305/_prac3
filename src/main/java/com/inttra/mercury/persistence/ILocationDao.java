@@ -1,6 +1,7 @@
 package com.inttra.mercury.persistence;
 
 import com.inttra.mercury.model.location.Location;
+
 import java.io.IOException;
 import java.util.UUID;
 
