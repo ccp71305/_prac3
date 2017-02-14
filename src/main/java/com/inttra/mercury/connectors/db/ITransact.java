@@ -5,7 +5,7 @@ import java.util.Map;
 
 /**
  * Created by rnd001 on 2/10/2017.
- * Interface to connect & transact with Dynamo DB
+ * Interface to connect & transact with Persistence Layer
  */
 public interface ITransact<T> {
 

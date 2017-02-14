@@ -15,6 +15,7 @@ import java.util.Locale;
 public class NetworkParticipantItemBuilder implements IDynamoItemBuilder<NetworkParticipant>{
 
     private String tableName = "NetworkParticipant";
+    private static SimpleDateFormat simpleDateFormat = new SimpleDateFormat("E MMM dd HH:mm:ss Z yyyy", Locale.ENGLISH);
 
     @Override
     public Item buildItem(NetworkParticipant networkParticipant) {
@@ -46,10 +47,10 @@ public class NetworkParticipantItemBuilder implements IDynamoItemBuilder<Network
                 .setName1(item.getString("name1"))
                 .setName2(item.getString("name2"))
                 .setStatus(item.getString("status"))
-                .setStatusDateUtc(item.getString("statusDateUtc") != null ? new SimpleDateFormat("E MMM dd HH:mm:ss Z yyyy", Locale.ENGLISH).parse(item.getString("statusDateUtc")) : null)
-                .setCreatedDateUtc(item.getString("createdDateUtc") != null ? new SimpleDateFormat("E MMM dd HH:mm:ss Z yyyy", Locale.ENGLISH).parse(item.getString("createdDateUtc")) : null)
+                .setStatusDateUtc(item.getString("statusDateUtc") != null ? simpleDateFormat.parse(item.getString("statusDateUtc")) : null)
+                .setCreatedDateUtc(item.getString("createdDateUtc") != null ? simpleDateFormat.parse(item.getString("createdDateUtc")) : null)
                 .setCreatedBy(item.getString("createdBy"))
-                .setLastModifiedDateUtc(item.getString("createdDateUtc") != null ? new SimpleDateFormat("E MMM dd HH:mm:ss Z yyyy", Locale.ENGLISH).parse(item.getString("lastModifiedDateUtc")) : null)
+                .setLastModifiedDateUtc(item.getString("createdDateUtc") != null ? simpleDateFormat.parse(item.getString("lastModifiedDateUtc")) : null)
                 .setLastModifiedBy(item.getString("lastModifiedBy"))
                 .setAddress(new Address().setStreet1(item.getString("address.street1")));
     }

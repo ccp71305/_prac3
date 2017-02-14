@@ -33,7 +33,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      * Method to insert an Item/ Object in to Dynamo DB Table based on table name annotated in the Object
      * Note: insert always inserts the record, Overwrites (CLOBBER) existing record with same Primary Key
      * <p>
-     * Example:
+     * Example: "It's CLOBBER Time!"
      *
      * @param t - Object / POJO that contains the model
      * @return
@@ -41,7 +41,6 @@ public class TransactWithDocument<T> implements ITransact<T> {
      */
     @Override
     public void insert(T t) {
-        System.out.println("Came Here>>>");
         IDynamoItemBuilder itemBuilder = dynamoItemBuilderFactory.getDynamoItemBuilder(t);
         dynamoDB.getTable(itemBuilder.getTableName()).putItem(itemBuilder.buildItem(t));
     }
@@ -104,11 +103,8 @@ public class TransactWithDocument<T> implements ITransact<T> {
      */
     @Override
     public Object select(T t) throws ParseException {
-        System.out.println("Came Here>>>");
         IDynamoItemBuilder itemBuilder = dynamoItemBuilderFactory.getDynamoItemBuilder(t);
-
-        Item item = dynamoDB.getTable(itemBuilder.getTableName()).getItem(itemBuilder.buildGetItemSpec(t));
-        return itemBuilder.buildObject(item);
+        return itemBuilder.buildObject(dynamoDB.getTable(itemBuilder.getTableName()).getItem(itemBuilder.buildGetItemSpec(t)));
     }
 
     /**
