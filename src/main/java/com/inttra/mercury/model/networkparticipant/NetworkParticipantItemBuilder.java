@@ -2,6 +2,7 @@ package com.inttra.mercury.model.networkparticipant;
 
 import com.amazonaws.services.dynamodbv2.document.Item;
 import com.amazonaws.services.dynamodbv2.document.spec.GetItemSpec;
+import com.google.common.base.Strings;
 import com.inttra.mercury.model.IDynamoItemBuilder;
 
 import java.text.ParseException;
@@ -15,7 +16,7 @@ import java.util.Locale;
 public class NetworkParticipantItemBuilder implements IDynamoItemBuilder<NetworkParticipant>{
 
     private String tableName = "NetworkParticipant";
-    private static SimpleDateFormat simpleDateFormat = new SimpleDateFormat("E MMM dd HH:mm:ss Z yyyy", Locale.ENGLISH);
+    private SimpleDateFormat simpleDateFormat = new SimpleDateFormat("E MMM dd HH:mm:ss Z yyyy", Locale.ENGLISH);
 
     @Override
     public Item buildItem(NetworkParticipant networkParticipant) {
@@ -67,7 +68,7 @@ public class NetworkParticipantItemBuilder implements IDynamoItemBuilder<Network
     }
 
     private Item populateItemWithString(Item item, String attribute, String value) {
-        if (value != null && value != "") {
+        if (!Strings.isNullOrEmpty(value)) {
             item.withString(attribute, value);
         }
         return item;
