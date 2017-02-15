@@ -1597,7 +1597,7 @@
       <workItem from="1486759454884" duration="4231000" />
       <workItem from="1486946236399" duration="3764000" />
       <workItem from="1486999320491" duration="40736000" />
-      <workItem from="1487110660419" duration="3129000" />
+      <workItem from="1487110660419" duration="3139000" />
     </task>
     <task id="LOCAL-00001" summary="Dynamo DB DAO implementation">
       <created>1486948190406</created>
@@ -1704,7 +1704,14 @@
       <option name="project" value="LOCAL" />
       <updated>1487175800020</updated>
     </task>
-    <option name="localTasksCounter" value="16" />
+    <task id="LOCAL-00016" summary="Dynamo DB DAO implementation">
+      <created>1487175810243</created>
+      <option name="number" value="00016" />
+      <option name="presentableId" value="LOCAL-00016" />
+      <option name="project" value="LOCAL" />
+      <updated>1487175810243</updated>
+    </task>
+    <option name="localTasksCounter" value="17" />
     <servers />
   </component>
   <component name="TestHistory">
@@ -1740,7 +1747,7 @@
     </history-entry>
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="64420000" />
+    <option name="totallyTimeSpent" value="64430000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="1" y="1" width="1918" height="1045" extended-state="0" />
