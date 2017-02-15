@@ -1,1 +1,1 @@
-mvn compile package
+mvn clean compile package

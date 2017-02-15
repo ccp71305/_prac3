@@ -2,15 +2,25 @@ package com.inttra.mercury.connectors.db.dynamodb;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
+import com.google.inject.Inject;
 import com.google.inject.Injector;
 import com.google.inject.name.Names;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.model.DynamoItemBuilderFactory;
+import com.inttra.mercury.model.IDynamoItemBuilder;
+import com.inttra.mercury.model.networkparticipant.Address;
+import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipantItemBuilder;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.FixMethodOrder;
+import org.junit.Test;
 import org.junit.runners.MethodSorters;
+
+import java.util.GregorianCalendar;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 /**
  * Created by rnd001 on 2/10/2017.
@@ -28,7 +38,6 @@ public class TransactWithMapperTest extends AbstractTransactTest{
     public static void tearDown() throws Exception {
 
     }
-
 
 
     public static class MyModule extends AbstractModule {
