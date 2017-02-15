@@ -50,7 +50,20 @@ public abstract class AbstractTransactTest {
     }
 
     @Test
-    public void t2_update() throws Exception {
+    public void t2_select() throws Exception {
+
+        NetworkParticipant networkParticipant2 = new NetworkParticipant()
+                .setId("9705c61e-6152-46f0-9904-f2d05d1ad867");
+
+        NetworkParticipant networkParticipant1 = (NetworkParticipant) transact.select(networkParticipant2);
+        assertEquals(networkParticipant1.getId(), networkParticipant2.getId());
+        assertEquals(networkParticipant1.getName(), "Name");
+        assertEquals(networkParticipant1.getAddress().getStreet1(), "1313 Mockingbird Lane");
+        assertEquals(networkParticipant1.getLastModifiedBy(), "Modified By");
+    }
+
+    @Test
+    public void t3_update() throws Exception {
         NetworkParticipant networkParticipant2 = new NetworkParticipant()
                 .setId("9705c61e-6152-46f0-9904-f2d05d1ad867");
 
@@ -78,7 +91,7 @@ public abstract class AbstractTransactTest {
     }
 
     @Test
-    public void t3_update_SkipNulls() throws Exception {
+    public void t4_update_SkipNulls() throws Exception {
 
         NetworkParticipant networkParticipant2 = new NetworkParticipant()
                 .setId("9705c61e-6152-46f0-9904-f2d05d1ad867");
@@ -101,21 +114,8 @@ public abstract class AbstractTransactTest {
     }
 
     @Test
-    public void t4_update_Append_SkipNulls() throws Exception {
+    public void t5_update_Append_SkipNulls() throws Exception {
         // TODO: To be written when Set Object is available
-    }
-
-    @Test
-    public void t5_select() throws Exception {
-
-        NetworkParticipant networkParticipant2 = new NetworkParticipant()
-                .setId("9705c61e-6152-46f0-9904-f2d05d1ad867");
-
-        NetworkParticipant networkParticipant1 = (NetworkParticipant) transact.select(networkParticipant2);
-        assertEquals(networkParticipant1.getId(), networkParticipant2.getId());
-        assertEquals(networkParticipant1.getName(), "Name");
-        assertEquals(networkParticipant1.getAddress().getStreet1(), "35 Winterhill Dr");
-        assertEquals(networkParticipant1.getLastModifiedBy(), "Update Not Null");
     }
 
     @Test

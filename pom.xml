@@ -117,8 +117,8 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
         <configuration>
-          <source>1.7</source>
-          <target>1.7</target>
+          <source>1.8</source>
+          <target>1.8</target>
         </configuration>
       </plugin>
       <plugin>
@@ -133,7 +133,7 @@
               <goal>wget</goal>
             </goals>
             <configuration>
-              <url>https://dynamodb-local.s3-accelerate.amazonaws.com/dynamodb_local_latest.zip</url>
+              <url>https://s3-us-west-2.amazonaws.com/dynamodb-local/dynamodb_local_latest.zip</url>
               <unpack>true</unpack>
               <outputDirectory>${project.build.directory}/dynamodb</outputDirectory>
             </configuration>
@@ -176,7 +176,7 @@
               a good semamore.  It's pretty quick to start, so 1 second
               should suffice.
               -->
-              <waitAfterLaunch>1</waitAfterLaunch>
+              <waitAfterLaunch>100</waitAfterLaunch>
               <arguments>
                 <argument>java</argument>
                 <argument>-Djava.library.path=dynamodb/DynamoDBLocal_lib</argument>
