@@ -1,7 +1,6 @@
 package com.inttra.mercury.connectors.db.dynamodb;
 
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
-import com.amazonaws.services.dynamodbv2.document.Item;
 import com.google.inject.Inject;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.model.DynamoItemBuilderFactory;
@@ -58,7 +57,8 @@ public class TransactWithDocument<T> implements ITransact<T> {
      */
     @Override
     public void update(T t) {
-        //TODO
+        IDynamoItemBuilder itemBuilder = dynamoItemBuilderFactory.getDynamoItemBuilder(t);
+        dynamoDB.getTable(itemBuilder.getTableName()).updateItem(itemBuilder.buildUpdateItemSpec(t));
     }
 
     /**
@@ -74,7 +74,8 @@ public class TransactWithDocument<T> implements ITransact<T> {
      */
     @Override
     public void update_SkipNulls(T t) {
-        //TODO
+        IDynamoItemBuilder itemBuilder = dynamoItemBuilderFactory.getDynamoItemBuilder(t);
+        dynamoDB.getTable(itemBuilder.getTableName()).updateItem(itemBuilder.buildUpdateItemSpecIgnoreNulls(t));
     }
 
     /**
@@ -90,7 +91,8 @@ public class TransactWithDocument<T> implements ITransact<T> {
      */
     @Override
     public void update_Append_SkipNulls(T t) {
-        //TODO
+        IDynamoItemBuilder itemBuilder = dynamoItemBuilderFactory.getDynamoItemBuilder(t);
+        dynamoDB.getTable(itemBuilder.getTableName()).updateItem(itemBuilder.buildUpdateItemSpecIgnoreNulls(t));
     }
 
     /**
@@ -131,6 +133,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      */
     @Override
     public void delete(T t) {
-        //TODO
+        IDynamoItemBuilder itemBuilder = dynamoItemBuilderFactory.getDynamoItemBuilder(t);
+        dynamoDB.getTable(itemBuilder.getTableName()).deleteItem(itemBuilder.buildDeleteItemSpec(t));
     }
 }

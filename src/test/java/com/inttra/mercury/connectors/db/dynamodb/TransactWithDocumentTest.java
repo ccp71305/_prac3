@@ -23,21 +23,6 @@ public class TransactWithDocumentTest extends AbstractTransactTest{
         transact = injector.getInstance(ITransact.class);
     }
 
-    @Override
-    public void t3_update() throws Exception {
-        //TODO: when implementing update
-    }
-
-    @Override
-    public void t4_update_SkipNulls() throws Exception {
-        //TODO: when implementing update
-    }
-
-    @Override
-    public void t7_delete() throws Exception {
-        //TODO: when implementing delete
-    }
-
     private static class MyModule extends AbstractModule {
         protected void configure() {
             bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
