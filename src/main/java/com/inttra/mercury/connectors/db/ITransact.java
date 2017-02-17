@@ -61,7 +61,7 @@ public interface ITransact<T> {
      * @param t - Object / POJO that contains the model
      * @return Object Array
      */
-    public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition) throws ParseException;
+    public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) throws ParseException;
 
     /**
      * Method to delete Item/ Object from a database table based on primary key

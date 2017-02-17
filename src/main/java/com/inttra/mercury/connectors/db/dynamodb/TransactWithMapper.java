@@ -108,7 +108,7 @@ public class TransactWithMapper<T> implements ITransact<T> {
      * @param filterCondition @return Object Array
      */
     @Override
-    public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition) {
+    public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) {
         return null;
     }
 

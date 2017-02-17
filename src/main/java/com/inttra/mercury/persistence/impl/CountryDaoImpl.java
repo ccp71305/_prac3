@@ -41,7 +41,7 @@ public class CountryDaoImpl implements ICountryDao {
     Map<String, String> filterConditionMap = new HashMap<String, String>();
     keyConditionMap.put("standardName", standardName);
 
-    Country[] countryArray = transact.select(country, keyConditionMap, filterConditionMap);
+    Country[] countryArray = transact.select(country, keyConditionMap, filterConditionMap, "standardName-index");
     return countryArray[0];
   }
 }

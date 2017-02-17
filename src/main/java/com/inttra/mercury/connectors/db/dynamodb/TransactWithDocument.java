@@ -122,9 +122,9 @@ public class TransactWithDocument<T> implements ITransact<T> {
      * @param filterCondition @return Object Array
      */
     @Override
-    public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition) throws ParseException {
+    public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) throws ParseException {
         IDynamoItemBuilder itemBuilder = dynamoItemBuilderFactory.getDynamoItemBuilder(t);
-        ItemCollection<QueryOutcome> items = dynamoDB.getTable(itemBuilder.getTableName()).getIndex("standardName-index").query(itemBuilder.buildQuerySpec(t, queryCondition, filterCondition));
+        ItemCollection<QueryOutcome> items = dynamoDB.getTable(itemBuilder.getTableName()).getIndex(indexName).query(itemBuilder.buildQuerySpec(t, queryCondition, filterCondition));
         Iterator<Item> iterator = items.iterator();
         final T[] a = (T[]) Array.newInstance(t.getClass(), 10);
         int i = 0;
