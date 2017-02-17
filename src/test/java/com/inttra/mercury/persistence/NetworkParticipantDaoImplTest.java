@@ -3,6 +3,7 @@ package com.inttra.mercury.persistence;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.google.inject.TypeLiteral;
 import com.google.inject.name.Names;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.dynamodb.IAmazonDynamoDBClient;
@@ -10,6 +11,7 @@ import com.inttra.mercury.connectors.db.dynamodb.RemoteAmazonDynamoDBClient;
 import com.inttra.mercury.connectors.db.dynamodb.TransactWithDocument;
 import com.inttra.mercury.model.DynamoItemBuilderFactory;
 import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.model.country.CountryItemBuilder;
 import com.inttra.mercury.model.networkparticipant.Address;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipantIdentifierType;
@@ -81,9 +83,10 @@ public class NetworkParticipantDaoImplTest {
 
       bind(INetworkParticipantDao.class).to(NetworkParticipantDaoImpl.class);
 //      bind(ITransact.class).to(TransactWithMapper.class);
-      bind(ITransact.class).to(TransactWithDocument.class);
+      bind(new TypeLiteral<ITransact<NetworkParticipant>>(){}).to(new TypeLiteral<TransactWithDocument<NetworkParticipant>>(){});
       bind(DynamoItemBuilderFactory.class);
       bind(NetworkParticipantItemBuilder.class).annotatedWith(Names.named("NetworkParticipantItemBuilder")).to(NetworkParticipantItemBuilder.class);
+      bind(CountryItemBuilder.class).annotatedWith(Names.named("CountryItemBuilder")).to(CountryItemBuilder.class);
     }
   }
 }

@@ -9,7 +9,7 @@ import com.inttra.mercury.resources.ICountryResource;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import java.io.IOException;
-import java.util.UUID;
+import java.text.ParseException;
 
 
 /**
@@ -39,22 +39,30 @@ public class CountryResource implements ICountryResource {
       e.printStackTrace();
       // TODO: Handle this.
       return null;
+    } catch (ParseException e) {
+        e.printStackTrace();
+        // TODO: Handle this.
+        return null;
     }
- }
+  }
 
 
   /**
    * {@inheritDoc}
    */
   @GET
-  @Path("/{guid}")
-  public Country getCountryByGuid(@PathParam("guid") UUID guid) {
+  @Path("/{id}")
+  public Country getCountryById(@PathParam("id") String id) {
     try {
-      return persistenceLayer.getCountryByGuid(guid);
+      return persistenceLayer.getCountryById(id);
     } catch (IOException e) {
       e.printStackTrace();
       // TODO: Handle this.
       return null;
+    } catch (ParseException e) {
+        e.printStackTrace();
+        // TODO: Handle this.
+        return null;
     }
   }
 
@@ -69,6 +77,10 @@ public class CountryResource implements ICountryResource {
       e.printStackTrace();
       // TODO: Handle this.
       return null;
+    } catch (ParseException e) {
+        e.printStackTrace();
+        // TODO: Handle this.
+        return null;
     }
   }
 }

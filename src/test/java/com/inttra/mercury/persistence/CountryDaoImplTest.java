@@ -3,15 +3,24 @@ package com.inttra.mercury.persistence;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.inttra.mercury.connectors.db.mongo.FakeMongoTransact;
-import com.inttra.mercury.connectors.db.mongo.ITransact;
+import com.google.inject.TypeLiteral;
+import com.google.inject.name.Names;
+import com.inttra.mercury.connectors.db.dynamodb.IAmazonDynamoDBClient;
+import com.inttra.mercury.connectors.db.dynamodb.RemoteAmazonDynamoDBClient;
+import com.inttra.mercury.connectors.db.dynamodb.TransactWithDocument;
+import com.inttra.mercury.model.DynamoItemBuilderFactory;
+import com.inttra.mercury.model.country.Country;
+import com.inttra.mercury.model.country.CountryItemBuilder;
+import com.inttra.mercury.model.networkparticipant.NetworkParticipantItemBuilder;
 import com.inttra.mercury.persistence.impl.CountryDaoImpl;
-import com.inttra.mercury.resources.ICountryResource;
-import com.inttra.mercury.resources.impl.CountryResource;
 import org.junit.Before;
+import org.junit.Test;
 
+import java.io.IOException;
+import java.text.ParseException;
 import java.util.UUID;
 
+import static org.junit.Assert.assertEquals;
 
 public class CountryDaoImplTest {
 
@@ -25,14 +34,42 @@ public class CountryDaoImplTest {
     persistenceLayer = injector.getInstance(ICountryDao.class);
   }
 
-// TODO: Implement this.
+  @Test
+  public void addNewCountry() throws IOException, ParseException {
+    persistenceLayer.addNewCountry(new Country().setId(SAMPLE_UUID_STRING)
+            .setStandardName("Country"));
+  }
+
+  @Test
+  public void getCountryById() throws IOException, ParseException {
+    persistenceLayer.addNewCountry(new Country().setId(SAMPLE_UUID_STRING)
+            .setStandardName("Country"));
+
+    Country country = (Country) persistenceLayer.getCountryById(SAMPLE_UUID_STRING);
+    assertEquals(country.getStandardName(), "Country");
+  }
+
+  @Test
+  public void getCountry() throws IOException, ParseException {
+    persistenceLayer.addNewCountry(new Country().setId(SAMPLE_UUID_STRING)
+            .setStandardName("Country"));
+
+    Country country = (Country) persistenceLayer.getCountry("Country");
+    assertEquals(country.getStandardName(), "Country");
+  }
+
 
   private static class MyModule extends AbstractModule {
 
     protected void configure() {
+      bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
+
       bind(ICountryDao.class).to(CountryDaoImpl.class);
-      bind(ICountryResource.class).to(CountryResource.class);
-      bind(ITransact.class).to(FakeMongoTransact.class);
+//      bind(ITransact.class).to(TransactWithMapper.class);
+      bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Country>>(){}).to(new TypeLiteral<TransactWithDocument<Country>>(){});
+      bind(DynamoItemBuilderFactory.class);
+      bind(NetworkParticipantItemBuilder.class).annotatedWith(Names.named("NetworkParticipantItemBuilder")).to(NetworkParticipantItemBuilder.class);
+      bind(CountryItemBuilder.class).annotatedWith(Names.named("CountryItemBuilder")).to(CountryItemBuilder.class);
     }
   }
 }

@@ -1,12 +1,17 @@
 package com.inttra.mercury.connectors.db.dynamodb;
 
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
+import com.amazonaws.services.dynamodbv2.document.Item;
+import com.amazonaws.services.dynamodbv2.document.ItemCollection;
+import com.amazonaws.services.dynamodbv2.document.QueryOutcome;
 import com.google.inject.Inject;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.model.DynamoItemBuilderFactory;
 import com.inttra.mercury.model.IDynamoItemBuilder;
 
+import java.lang.reflect.Array;
 import java.text.ParseException;
+import java.util.Iterator;
 import java.util.Map;
 
 /**
@@ -104,24 +109,30 @@ public class TransactWithDocument<T> implements ITransact<T> {
      * @return
      */
     @Override
-    public Object select(T t) throws ParseException {
+    public T select(T t) throws ParseException {
         IDynamoItemBuilder itemBuilder = dynamoItemBuilderFactory.getDynamoItemBuilder(t);
-        return itemBuilder.buildObject(dynamoDB.getTable(itemBuilder.getTableName()).getItem(itemBuilder.buildGetItemSpec(t)));
+        return (T) itemBuilder.buildObject(dynamoDB.getTable(itemBuilder.getTableName()).getItem(itemBuilder.buildGetItemSpec(t)));
     }
 
     /**
-     * Method to retrieve Item/ Object from Dynamo DB based on
-     * Table Name Annotated on the Object
-     * Primary Key/ Unique ID set in the @DynamoDBHashKey element
+     * Method to retrieve Item/ Object from a Database Table based on condition
      *
-     * @param t - Object / POJO that contains the model
-     * @param selectCriteria
-     * @return Object Array
+     * @param t               - Object / POJO that contains the model
+     * @param queryCondition
+     * @param filterCondition @return Object Array
      */
     @Override
-    public T[] select(T t, Map selectCriteria) {
-        //TODO
-        return null;
+    public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition) throws ParseException {
+        IDynamoItemBuilder itemBuilder = dynamoItemBuilderFactory.getDynamoItemBuilder(t);
+        ItemCollection<QueryOutcome> items = dynamoDB.getTable(itemBuilder.getTableName()).getIndex("standardName-index").query(itemBuilder.buildQuerySpec(t, queryCondition, filterCondition));
+        Iterator<Item> iterator = items.iterator();
+        final T[] a = (T[]) Array.newInstance(t.getClass(), 10);
+        int i = 0;
+
+        while (iterator.hasNext()) {
+            a[i++] = (T) itemBuilder.buildObject(iterator.next());
+        }
+        return a;
     }
 
     /**

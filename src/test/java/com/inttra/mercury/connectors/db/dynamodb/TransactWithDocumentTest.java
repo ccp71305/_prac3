@@ -6,6 +6,7 @@ import com.google.inject.Injector;
 import com.google.inject.name.Names;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.model.DynamoItemBuilderFactory;
+import com.inttra.mercury.model.country.CountryItemBuilder;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipantItemBuilder;
 import org.junit.BeforeClass;
 import org.junit.FixMethodOrder;
@@ -29,6 +30,7 @@ public class TransactWithDocumentTest extends AbstractTransactTest{
             bind(DynamoItemBuilderFactory.class);
             bind(ITransact.class).to(TransactWithDocument.class);
             bind(NetworkParticipantItemBuilder.class).annotatedWith(Names.named("NetworkParticipantItemBuilder")).to(NetworkParticipantItemBuilder.class);
+            bind(CountryItemBuilder.class).annotatedWith(Names.named("CountryItemBuilder")).to(CountryItemBuilder.class);
 
         }
     }

@@ -42,7 +42,7 @@ public class GeographyWebServiceTest {
 
   private final Country expectedCountryResult = (Country) new Country()
       .setStatus("My Status")
-      .setId(SAMPLE_UUID)
+      .setId(SAMPLE_UUID_STRING)
       .setIdentifiers(ImmutableList.<Identifier<CountryIdentifierType>>of())
       .setFunctions(ImmutableList.<FunctionOrAka>of())
       .setAka(ImmutableList.<FunctionOrAka>of())
@@ -76,7 +76,7 @@ public class GeographyWebServiceTest {
 
   @Before
   public void setUp() throws Exception {
-    when(mockCountryDao.getCountryByGuid(eq(SAMPLE_UUID)))
+    when(mockCountryDao.getCountryById(eq(SAMPLE_UUID_STRING)))
         .thenReturn(expectedCountryResult);
     when(mockLocationDao.getLocationByGuid(eq(SAMPLE_UUID)))
         .thenReturn(expectedLocationResult);

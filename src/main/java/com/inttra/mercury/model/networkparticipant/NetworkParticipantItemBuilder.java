@@ -4,29 +4,37 @@ import com.amazonaws.services.dynamodbv2.document.AttributeUpdate;
 import com.amazonaws.services.dynamodbv2.document.Item;
 import com.amazonaws.services.dynamodbv2.document.spec.DeleteItemSpec;
 import com.amazonaws.services.dynamodbv2.document.spec.GetItemSpec;
+import com.amazonaws.services.dynamodbv2.document.spec.QuerySpec;
 import com.amazonaws.services.dynamodbv2.document.spec.UpdateItemSpec;
 import com.amazonaws.services.dynamodbv2.model.ReturnValue;
 import com.google.common.base.Strings;
+import com.inttra.mercury.model.AbstractDynamoItemBuilder;
 import com.inttra.mercury.model.IDynamoItemBuilder;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Created by rnd001 on 2/13/2017.
  */
-public class NetworkParticipantItemBuilder implements IDynamoItemBuilder<NetworkParticipant>{
+public class NetworkParticipantItemBuilder extends AbstractDynamoItemBuilder<NetworkParticipant>  implements IDynamoItemBuilder<NetworkParticipant>{
 
     private String tableName = "NetworkParticipant";
     private SimpleDateFormat simpleDateFormat = new SimpleDateFormat("E MMM dd HH:mm:ss Z yyyy", Locale.ENGLISH);
 
     @Override
+    public String getTableName() {
+        return tableName;
+    }
+
+    @Override
     public Item buildItem(NetworkParticipant networkParticipant) {
         Item item = new Item().withPrimaryKey("id", networkParticipant.getId());
+
         populateItemWithString(item,"type", networkParticipant.getType());
         populateItemWithString(item,"globalId", networkParticipant.getGlobalId());
         populateItemWithString(item,"name", networkParticipant.getName());
@@ -38,8 +46,24 @@ public class NetworkParticipantItemBuilder implements IDynamoItemBuilder<Network
         populateItemWithString(item,"createdBy", networkParticipant.getCreatedBy());
         populateItemWithDate(item,"lastModifiedDateUtc", networkParticipant.getLastModifiedDateUtc());
         populateItemWithString(item,"lastModifiedBy", networkParticipant.getLastModifiedBy());
+
+        populateItemWithString(item,"address.type", networkParticipant.getAddress().getType());
         populateItemWithString(item,"address.street1", networkParticipant.getAddress().getStreet1());
-        //.withKeyComponent("address", this.address)
+        populateItemWithString(item,"address.street2", networkParticipant.getAddress().getStreet2());
+        populateItemWithString(item,"address.street3", networkParticipant.getAddress().getStreet3());
+        populateItemWithString(item,"address.street4", networkParticipant.getAddress().getStreet4());
+        populateItemWithString(item,"address.city", networkParticipant.getAddress().getCity());
+        populateItemWithString(item,"address.subdivision", networkParticipant.getAddress().getSubdivision());
+        populateItemWithString(item,"address.country", networkParticipant.getAddress().getCountry());
+        populateItemWithString(item,"address.latitude", networkParticipant.getAddress().getLatitude());
+        populateItemWithString(item,"address.longitude", networkParticipant.getAddress().getLongitude());
+        populateItemWithString(item,"address.geoLocationId", networkParticipant.getAddress().getGeoLocationId());
+        populateItemWithString(item,"address.url", networkParticipant.getAddress().getUrl());
+        populateItemWithString(item,"address.createdBy", networkParticipant.getAddress().getCreatedBy());
+        populateItemWithString(item,"address.lastModifiedBy", networkParticipant.getAddress().getLastModifiedBy());
+        populateItemWithDate(item,"address.createdDateUtc", networkParticipant.getAddress().getCreatedDateUtc());
+        populateItemWithDate(item,"address.lastModifiedDateUtc", networkParticipant.getAddress().getLastModifiedDateUtc());
+
         populateItemWithString(item,"version", networkParticipant.getVersion() != null ? networkParticipant.getVersion().toString() : null);
         return item;
     }
@@ -48,6 +72,26 @@ public class NetworkParticipantItemBuilder implements IDynamoItemBuilder<Network
     public NetworkParticipant buildObject(Item item) throws ParseException {
         NetworkParticipant networkParticipant = null;
         if (item != null) {
+
+            Address address = new Address();
+            address.setType(item.getString("address.type"));
+            address.setStreet1(item.getString("address.street1"));
+            address.setStreet2(item.getString("address.street2"));
+            address.setStreet3(item.getString("address.street3"));
+            address.setStreet4(item.getString("address.street4"));
+            address.setCity(item.getString("address.city"));
+            address.setSubdivision(item.getString("address.subdivision"));
+            address.setCountry(item.getString("address.country"));
+            address.setLatitude(item.getString("address.latitude"));
+            address.setLongitude(item.getString("address.longitude"));
+            address.setGeoLocationId(item.getString("address.geoLocationId"));
+            address.setUrl(item.getString("address.url"));
+            address.setCreatedBy(item.getString("address.createdBy"));
+            address.setLastModifiedBy(item.getString("address.lastModifiedBy"));
+            address.setCreatedDateUtc(item.getString("createdDateUtc") != null ? simpleDateFormat.parse(item.getString("createdDateUtc")) : null);
+            address.setLastModifiedDateUtc(item.getString("lastModifiedDateUtc") != null ? simpleDateFormat.parse(item.getString("lastModifiedDateUtc")) : null);
+
+
             networkParticipant =  new NetworkParticipant()
                     .setId(item.getString("id"))
                     .setType(item.getString("type"))
@@ -56,12 +100,13 @@ public class NetworkParticipantItemBuilder implements IDynamoItemBuilder<Network
                     .setName1(item.getString("name1"))
                     .setName2(item.getString("name2"))
                     .setStatus(item.getString("status"))
+                    .setCreatedBy(item.getString("createdBy"))
+                    .setLastModifiedBy(item.getString("lastModifiedBy"))
                     .setStatusDateUtc(item.getString("statusDateUtc") != null ? simpleDateFormat.parse(item.getString("statusDateUtc")) : null)
                     .setCreatedDateUtc(item.getString("createdDateUtc") != null ? simpleDateFormat.parse(item.getString("createdDateUtc")) : null)
-                    .setCreatedBy(item.getString("createdBy"))
-                    .setLastModifiedDateUtc(item.getString("createdDateUtc") != null ? simpleDateFormat.parse(item.getString("lastModifiedDateUtc")) : null)
-                    .setLastModifiedBy(item.getString("lastModifiedBy"))
-                    .setAddress(new Address().setStreet1(item.getString("address.street1")));
+                    .setLastModifiedDateUtc(item.getString("lastModifiedDateUtc") != null ? simpleDateFormat.parse(item.getString("lastModifiedDateUtc")) : null)
+                    .setVersion(!Strings.isNullOrEmpty(item.getString("version")) ? new Long(item.getString("version")) : null)
+                    .setAddress(address);
         }
         return networkParticipant;
     }
@@ -70,6 +115,11 @@ public class NetworkParticipantItemBuilder implements IDynamoItemBuilder<Network
     public GetItemSpec buildGetItemSpec(NetworkParticipant networkParticipant) {
         GetItemSpec getItemSpec = new GetItemSpec().withPrimaryKey("id", networkParticipant.getId()).withConsistentRead(true);
         return  getItemSpec;
+    }
+
+    @Override
+    public QuerySpec buildQuerySpec(NetworkParticipant networkParticipant, Map<String, String> queryCondition, Map<String, String> filterCondition) {
+        return null;
     }
 
     @Override
@@ -93,7 +143,22 @@ public class NetworkParticipantItemBuilder implements IDynamoItemBuilder<Network
         populateUpdateItemSpecWithDateAttribute(attributeUpdates,"lastModifiedDateUtc", networkParticipant.getLastModifiedDateUtc());
         populateUpdateItemSpecWithAttribute(attributeUpdates,"lastModifiedBy", networkParticipant.getLastModifiedBy());
         if (networkParticipant.getAddress() != null) {
+            populateUpdateItemSpecWithAttribute(attributeUpdates, "address.type", networkParticipant.getAddress().getType());
             populateUpdateItemSpecWithAttribute(attributeUpdates, "address.street1", networkParticipant.getAddress().getStreet1());
+            populateUpdateItemSpecWithAttribute(attributeUpdates, "address.street2", networkParticipant.getAddress().getStreet2());
+            populateUpdateItemSpecWithAttribute(attributeUpdates, "address.street3", networkParticipant.getAddress().getStreet3());
+            populateUpdateItemSpecWithAttribute(attributeUpdates, "address.street4", networkParticipant.getAddress().getStreet4());
+            populateUpdateItemSpecWithAttribute(attributeUpdates, "address.city", networkParticipant.getAddress().getCity());
+            populateUpdateItemSpecWithAttribute(attributeUpdates, "address.subdivision", networkParticipant.getAddress().getSubdivision());
+            populateUpdateItemSpecWithAttribute(attributeUpdates, "address.country", networkParticipant.getAddress().getCountry());
+            populateUpdateItemSpecWithAttribute(attributeUpdates, "address.latitude", networkParticipant.getAddress().getLatitude());
+            populateUpdateItemSpecWithAttribute(attributeUpdates, "address.longitude", networkParticipant.getAddress().getLongitude());
+            populateUpdateItemSpecWithAttribute(attributeUpdates, "address.geoLocationId", networkParticipant.getAddress().getGeoLocationId());
+            populateUpdateItemSpecWithAttribute(attributeUpdates, "address.url", networkParticipant.getAddress().getUrl());
+            populateUpdateItemSpecWithAttribute(attributeUpdates, "address.createdBy", networkParticipant.getAddress().getCreatedBy());
+            populateUpdateItemSpecWithAttribute(attributeUpdates, "address.lastModifiedBy", networkParticipant.getAddress().getLastModifiedBy());
+            populateUpdateItemSpecWithDateAttribute(attributeUpdates, "address.createdDateUtc", networkParticipant.getAddress().getCreatedDateUtc());
+            populateUpdateItemSpecWithDateAttribute(attributeUpdates, "address.lastModifiedDateUtc", networkParticipant.getAddress().getLastModifiedDateUtc());
         }
         populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates,"version", networkParticipant.getVersion() != null ? networkParticipant.getVersion().toString() : null);
 
@@ -123,7 +188,22 @@ public class NetworkParticipantItemBuilder implements IDynamoItemBuilder<Network
         populateUpdateItemSpecWithDateAttributeIgnoreNulls(attributeUpdates,"lastModifiedDateUtc", networkParticipant.getLastModifiedDateUtc());
         populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates,"lastModifiedBy", networkParticipant.getLastModifiedBy());
         if (networkParticipant.getAddress() != null) {
+            populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates, "address.type", networkParticipant.getAddress().getType());
             populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates, "address.street1", networkParticipant.getAddress().getStreet1());
+            populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates, "address.street2", networkParticipant.getAddress().getStreet2());
+            populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates, "address.street3", networkParticipant.getAddress().getStreet3());
+            populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates, "address.street4", networkParticipant.getAddress().getStreet4());
+            populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates, "address.city", networkParticipant.getAddress().getCity());
+            populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates, "address.subdivision", networkParticipant.getAddress().getSubdivision());
+            populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates, "address.country", networkParticipant.getAddress().getCountry());
+            populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates, "address.latitude", networkParticipant.getAddress().getLatitude());
+            populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates, "address.longitude", networkParticipant.getAddress().getLongitude());
+            populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates, "address.geoLocationId", networkParticipant.getAddress().getGeoLocationId());
+            populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates, "address.url", networkParticipant.getAddress().getUrl());
+            populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates, "address.createdBy", networkParticipant.getAddress().getCreatedBy());
+            populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates, "address.lastModifiedBy", networkParticipant.getAddress().getLastModifiedBy());
+            populateUpdateItemSpecWithDateAttributeIgnoreNulls(attributeUpdates, "address.createdDateUtc", networkParticipant.getAddress().getCreatedDateUtc());
+            populateUpdateItemSpecWithDateAttributeIgnoreNulls(attributeUpdates, "address.lastModifiedDateUtc", networkParticipant.getAddress().getLastModifiedDateUtc());
         }
         populateUpdateItemSpecWithAttributeIgnoreNulls(attributeUpdates,"version", networkParticipant.getVersion() != null ? networkParticipant.getVersion().toString() : null);
 
@@ -137,65 +217,5 @@ public class NetworkParticipantItemBuilder implements IDynamoItemBuilder<Network
         DeleteItemSpec deleteItemSpec = new DeleteItemSpec().withPrimaryKey("id", networkParticipant.getId());
         return deleteItemSpec;
     }
-
-
-    @Override
-    public String getTableName() {
-        return this.tableName;
-    }
-
-    private Item populateItemWithString(Item item, String attribute, String value) {
-        if (!Strings.isNullOrEmpty(value)) {
-            item.withString(attribute, value);
-        }
-        return item;
-    }
-
-    private Item populateItemWithDate(Item item, String attribute, Date date) {
-        if (date != null) {
-            item.withString(attribute, date.toString());
-        }
-        return item;
-    }
-
-    private List<AttributeUpdate> populateUpdateItemSpecWithAttribute(List<AttributeUpdate> attributeUpdates, String attribute, String value) {
-        if (!Strings.isNullOrEmpty(value)) {
-            attributeUpdates.add(new AttributeUpdate(attribute).put(value));
-        } else {
-            attributeUpdates.add(new AttributeUpdate(attribute).delete());
-        }
-        return attributeUpdates;
-    }
-
-    private List<AttributeUpdate> populateUpdateItemSpecWithAttributeIgnoreNulls(List<AttributeUpdate> attributeUpdates, String attribute, String value) {
-        if (!Strings.isNullOrEmpty(value)) {
-            attributeUpdates.add(new AttributeUpdate(attribute).put(value));
-        }
-        return attributeUpdates;
-    }
-
-    private List<AttributeUpdate> populateUpdateItemSpecWithDateAttribute(List<AttributeUpdate> attributeUpdates, String attribute, Date value) {
-        if (value != null) {
-            attributeUpdates.add(new AttributeUpdate(attribute).put(value.toString()));
-        } else {
-            attributeUpdates.add(new AttributeUpdate(attribute).delete());
-        }
-        return attributeUpdates;
-    }
-
-    private List<AttributeUpdate> populateUpdateItemSpecWithDateAttributeIgnoreNulls(List<AttributeUpdate> attributeUpdates, String attribute, Date value) {
-        if (value != null) {
-            attributeUpdates.add(new AttributeUpdate(attribute).put(value.toString()));
-        }
-        return attributeUpdates;
-    }
-
-
-    private GetItemSpec populateGetItemSpecWithString(GetItemSpec itemSpec, String attribute, String value) {
-        if (!Strings.isNullOrEmpty(value)) {
-        }
-        return itemSpec;
-    }
-
 
 }

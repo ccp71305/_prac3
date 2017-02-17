@@ -13,10 +13,10 @@ import java.text.ParseException;
 @Singleton
 public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
 
-  private ITransact transact = null;
+  private ITransact<NetworkParticipant> transact = null;
 
   @Inject
-  public NetworkParticipantDaoImpl(ITransact transact) {
+  public NetworkParticipantDaoImpl(ITransact<NetworkParticipant> transact) {
     this.transact = transact;
   }
 
@@ -29,7 +29,7 @@ public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
    */
   public NetworkParticipant getNetworkParticipantById(final String id) throws IOException, ParseException {
     final NetworkParticipant networkParticipant = new NetworkParticipant().setId(id);
-    return (NetworkParticipant) transact.select(networkParticipant);
+    return transact.select(networkParticipant);
   }
 
   public void addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException {

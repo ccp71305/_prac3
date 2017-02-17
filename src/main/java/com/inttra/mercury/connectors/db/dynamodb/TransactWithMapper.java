@@ -101,16 +101,14 @@ public class TransactWithMapper<T> implements ITransact<T> {
     }
 
     /**
-     * Method to retrieve Item/ Object from Dynamo DB based on
-     * Table Name Annotated on the Object
-     * Primary Key/ Unique ID set in the @DynamoDBHashKey element
+     * Method to retrieve Item/ Object from a Database Table based on condition
      *
-     * @param t - Object / POJO that contains the model
-     * @param selectCriteria
-     * @return Object Array
+     * @param t               - Object / POJO that contains the model
+     * @param queryCondition
+     * @param filterCondition @return Object Array
      */
     @Override
-    public T[] select(T t, Map selectCriteria) {
+    public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition) {
         return null;
     }
 
