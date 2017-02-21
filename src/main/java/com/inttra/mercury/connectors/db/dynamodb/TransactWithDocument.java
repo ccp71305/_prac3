@@ -97,6 +97,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      */
     @Override
     public void update_Append_SkipNulls(T t) {
+        //TODO: need to add Append behaviour to Lists
         IDynamoItemBuilder itemBuilder = dynamoItemBuilderFactory.getDynamoItemBuilder(t);
         dynamoDB.getTable(itemBuilder.getTableName()).updateItem(itemBuilder.buildUpdateItemSpecIgnoreNulls(t));
     }
@@ -128,7 +129,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
         ItemCollection<QueryOutcome> items = dynamoDB.getTable(itemBuilder.getTableName()).getIndex(indexName).query(itemBuilder.buildQuerySpec(t, queryCondition, filterCondition));
 
         Iterator<Item> iterator = items.iterator();
-
+// use guava for this..
         final T[] a = (T[]) Array.newInstance(t.getClass(), 10);
         int i = 0;
 

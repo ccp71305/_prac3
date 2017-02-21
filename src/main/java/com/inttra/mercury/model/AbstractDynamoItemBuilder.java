@@ -17,46 +17,7 @@ import java.util.Map;
 /**
  * Created by rnd001 on 2/16/2017.
  */
-public class AbstractDynamoItemBuilder<T> implements IDynamoItemBuilder<T> {
-    @Override
-    public Item buildItem(T t) {
-        return null;
-    }
-
-    @Override
-    public T buildObject(Item item) throws ParseException {
-        return null;
-    }
-
-    @Override
-    public GetItemSpec buildGetItemSpec(T t) {
-        return null;
-    }
-
-    @Override
-    public QuerySpec buildQuerySpec(T t, Map<String, String> queryCondition, Map<String, String> filterCondition) {
-        return null;
-    }
-
-    @Override
-    public UpdateItemSpec buildUpdateItemSpec(T t) {
-        return null;
-    }
-
-    @Override
-    public UpdateItemSpec buildUpdateItemSpecIgnoreNulls(T t) {
-        return null;
-    }
-
-    @Override
-    public DeleteItemSpec buildDeleteItemSpec(T t) {
-        return null;
-    }
-
-    @Override
-    public String getTableName() {
-        return null;
-    }
+public abstract class AbstractDynamoItemBuilder<T> implements IDynamoItemBuilder<T> {
 
     protected Item populateItemWithString(Item item, String attribute, String value) {
         if (!Strings.isNullOrEmpty(value)) {

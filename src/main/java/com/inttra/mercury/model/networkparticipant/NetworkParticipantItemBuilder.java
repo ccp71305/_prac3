@@ -13,10 +13,7 @@ import com.inttra.mercury.model.IDynamoItemBuilder;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Created by rnd001 on 2/13/2017.
@@ -24,11 +21,26 @@ import java.util.Map;
 public class NetworkParticipantItemBuilder extends AbstractDynamoItemBuilder<NetworkParticipant>  implements IDynamoItemBuilder<NetworkParticipant>{
 
     private String tableName = "NetworkParticipant";
-    private SimpleDateFormat simpleDateFormat = new SimpleDateFormat("E MMM dd HH:mm:ss Z yyyy", Locale.ENGLISH);
 
     @Override
     public String getTableName() {
         return tableName;
+    }
+
+    private String formatDatetoString(Date d) {
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("E MMM dd HH:mm:ss Z yyyy", Locale.ENGLISH);
+        return simpleDateFormat.format(d);
+    }
+
+    private Date formatStringToDate(String d) {
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("E MMM dd HH:mm:ss Z yyyy", Locale.ENGLISH);
+        try {
+            return simpleDateFormat.parse(d);
+        } catch (ParseException e) {
+            e.printStackTrace();
+            return null;
+            //TODO: Handle exceptions
+        }
     }
 
     @Override
@@ -88,8 +100,8 @@ public class NetworkParticipantItemBuilder extends AbstractDynamoItemBuilder<Net
             address.setUrl(item.getString("address.url"));
             address.setCreatedBy(item.getString("address.createdBy"));
             address.setLastModifiedBy(item.getString("address.lastModifiedBy"));
-            address.setCreatedDateUtc(item.getString("createdDateUtc") != null ? simpleDateFormat.parse(item.getString("createdDateUtc")) : null);
-            address.setLastModifiedDateUtc(item.getString("lastModifiedDateUtc") != null ? simpleDateFormat.parse(item.getString("lastModifiedDateUtc")) : null);
+            address.setCreatedDateUtc(item.getString("createdDateUtc") != null ? formatStringToDate(item.getString("createdDateUtc")) : null);
+            address.setLastModifiedDateUtc(item.getString("lastModifiedDateUtc") != null ? formatStringToDate(item.getString("lastModifiedDateUtc")) : null);
 
 
             networkParticipant =  new NetworkParticipant()
@@ -102,9 +114,9 @@ public class NetworkParticipantItemBuilder extends AbstractDynamoItemBuilder<Net
                     .setStatus(item.getString("status"))
                     .setCreatedBy(item.getString("createdBy"))
                     .setLastModifiedBy(item.getString("lastModifiedBy"))
-                    .setStatusDateUtc(item.getString("statusDateUtc") != null ? simpleDateFormat.parse(item.getString("statusDateUtc")) : null)
-                    .setCreatedDateUtc(item.getString("createdDateUtc") != null ? simpleDateFormat.parse(item.getString("createdDateUtc")) : null)
-                    .setLastModifiedDateUtc(item.getString("lastModifiedDateUtc") != null ? simpleDateFormat.parse(item.getString("lastModifiedDateUtc")) : null)
+                    .setStatusDateUtc(item.getString("statusDateUtc") != null ? formatStringToDate(item.getString("statusDateUtc")) : null)
+                    .setCreatedDateUtc(item.getString("createdDateUtc") != null ? formatStringToDate(item.getString("createdDateUtc")) : null)
+                    .setLastModifiedDateUtc(item.getString("lastModifiedDateUtc") != null ? formatStringToDate(item.getString("lastModifiedDateUtc")) : null)
                     .setVersion(!Strings.isNullOrEmpty(item.getString("version")) ? new Long(item.getString("version")) : null)
                     .setAddress(address);
         }

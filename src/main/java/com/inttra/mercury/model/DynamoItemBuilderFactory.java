@@ -11,7 +11,7 @@ import com.inttra.mercury.model.subdivision.SubdivisionItemBuilder;
  * Created by rnd001 on 2/13/2017.
  */
 public class DynamoItemBuilderFactory {
-
+//TODO: need to remove Guice @Named with @annotation + get rid of this factory if needed...
     @Inject
     @Named("NetworkParticipantItemBuilder")
     private NetworkParticipantItemBuilder networkParticipantItemBuilder;
