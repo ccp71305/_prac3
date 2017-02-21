@@ -1,5 +1,9 @@
 package com.inttra.mercury.model.subdivision;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
@@ -9,55 +13,75 @@ import com.inttra.mercury.model.Identifier;
 import javax.validation.constraints.Size;
 import java.util.Date;
 import java.util.List;
-import java.util.UUID;
 
 public class Subdivision {
-  private String _id;
 
-  private UUID id;
+  @DynamoDBHashKey(attributeName="id")
+  private String id;
 
+  @DynamoDBAttribute(attributeName = "status")
   private String status;
 
+  @DynamoDBAttribute(attributeName = "statusDateUtc")
   private Date statusDateUtc;
 
   @Size(max = 35)
+  @DynamoDBAttribute(attributeName = "statusBy")
   private String statusBy;
 
+  @DynamoDBAttribute(attributeName = "createdDateUtc")
   private Date createdDateUtc;
 
   @Size(max = 35)
+  @DynamoDBAttribute(attributeName = "createdBy")
   private String createdBy;
 
+  @DynamoDBAttribute(attributeName = "lastModifiedDateUtc")
   private Date lastModifiedDateUtc;
 
   @Size(max = 35)
+  @DynamoDBAttribute(attributeName = "lastModifiedBy")
   private String lastModifiedBy;
 
-  private UUID countryReference;
+  @DynamoDBAttribute(attributeName = "countryReference")
+  private String countryReference;
 
+  @DynamoDBIgnore
   private List<Identifier<SubdivisionIdentifierType>> identifiers;
 
+  @DynamoDBIgnore
   private List<FunctionOrAka> aka;
 
+  @DynamoDBIgnore
   private List<FunctionOrAka> functions;
 
+  @DynamoDBAttribute(attributeName = "latitude")
   private Double latitude;
 
+  @DynamoDBAttribute(attributeName = "longitude")
   private Double longitude;
 
   @Size(max = 256)
+  @DynamoDBAttribute(attributeName = "standardName")
   private String standardName;
 
+  @DynamoDBVersionAttribute(attributeName = "version")
+  private Long version;
 
-  public UUID getCountryReference() {
+  public Long getVersion() {
+    return version;
+  }
+
+  public void setVersion(Long version) {
+    version = version;
+  }
+
+
+  public String getCountryReference() {
     return countryReference;
   }
 
-  public String get_id() {
-    return _id;
-  }
-
-  public UUID getId() {
+  public String getId() {
     return id;
   }
 
@@ -118,12 +142,12 @@ public class Subdivision {
     return lastModifiedBy;
   }
 
-  public Subdivision setId(UUID id) {
+  public Subdivision setId(String id) {
     this.id = id;
     return (Subdivision) this;
   }
 
-  public Subdivision setCountryReference(UUID countryReference) {
+  public Subdivision setCountryReference(String countryReference) {
     this.countryReference = countryReference;
     return this;
   }
@@ -209,7 +233,6 @@ public class Subdivision {
           && Objects.equal(lastModifiedDateUtc, that.lastModifiedDateUtc)
           && Objects.equal(lastModifiedBy, that.lastModifiedBy)
           && Objects.equal(countryReference, that.countryReference)
-          && Objects.equal(_id, that._id)
           && Objects.equal(id, that.id)
           && Objects.equal(identifiers, that.identifiers)
           && Objects.equal(aka, that.aka)
@@ -224,7 +247,7 @@ public class Subdivision {
   public int hashCode() {
     return Objects
         .hashCode(status, statusDateUtc, statusBy, createdDateUtc, createdBy, lastModifiedDateUtc,
-            lastModifiedBy, countryReference, _id, id, identifiers, aka, functions, latitude,
+            lastModifiedBy, countryReference, id, identifiers, aka, functions, latitude,
             longitude, standardName);
   }
 
@@ -239,7 +262,6 @@ public class Subdivision {
         .add("lastModifiedDateUtc", lastModifiedDateUtc)
         .add("lastModifiedBy", lastModifiedBy)
         .add("countryReference", countryReference)
-        .add("_id", _id)
         .add("id", id)
         .add("identifiers", identifiers)
         .add("aka", aka)

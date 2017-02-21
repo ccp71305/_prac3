@@ -9,7 +9,7 @@ import com.inttra.mercury.resources.ISubdivisionResource;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import java.io.IOException;
-import java.util.UUID;
+import java.text.ParseException;
 
 
 /**
@@ -39,22 +39,30 @@ public class SubdivisionResource implements ISubdivisionResource {
       e.printStackTrace();
       // TODO: Handle this.
       return null;
+    } catch (ParseException e) {
+        e.printStackTrace();
+        // TODO: Handle this.
+        return null;
     }
- }
+  }
 
 
   /**
    * {@inheritDoc}
    */
   @GET
-  @Path("/{guid}")
-  public Subdivision getSubdivisionByGuid(@PathParam("guid") UUID guid) {
+  @Path("/{id}")
+  public Subdivision getSubdivisionByGuid(@PathParam("id") String id) {
     try {
-      return persistenceLayer.getSubdivisionByGuid(guid);
+      return persistenceLayer.getSubdivisionById(id);
     } catch (IOException e) {
       e.printStackTrace();
       // TODO: Handle this.
       return null;
+    } catch (ParseException e) {
+        e.printStackTrace();
+        // TODO: Handle this.
+        return null;
     }
   }
 
@@ -69,6 +77,10 @@ public class SubdivisionResource implements ISubdivisionResource {
       e.printStackTrace();
       // TODO: Handle this.
       return null;
+    } catch (ParseException e) {
+        e.printStackTrace();
+        // TODO: Handle this.
+        return null;
     }
   }
 }

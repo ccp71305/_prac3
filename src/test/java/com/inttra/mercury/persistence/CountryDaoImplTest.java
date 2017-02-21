@@ -11,7 +11,9 @@ import com.inttra.mercury.connectors.db.dynamodb.TransactWithDocument;
 import com.inttra.mercury.model.DynamoItemBuilderFactory;
 import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.model.country.CountryItemBuilder;
+import com.inttra.mercury.model.location.LocationItemBuilder;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipantItemBuilder;
+import com.inttra.mercury.model.subdivision.SubdivisionItemBuilder;
 import com.inttra.mercury.persistence.impl.CountryDaoImpl;
 import org.junit.Before;
 import org.junit.Test;
@@ -70,6 +72,8 @@ public class CountryDaoImplTest {
       bind(DynamoItemBuilderFactory.class);
       bind(NetworkParticipantItemBuilder.class).annotatedWith(Names.named("NetworkParticipantItemBuilder")).to(NetworkParticipantItemBuilder.class);
       bind(CountryItemBuilder.class).annotatedWith(Names.named("CountryItemBuilder")).to(CountryItemBuilder.class);
+      bind(SubdivisionItemBuilder.class).annotatedWith(Names.named("SubdivisionItemBuilder")).to(SubdivisionItemBuilder.class);
+      bind(LocationItemBuilder.class).annotatedWith(Names.named("LocationItemBuilder")).to(LocationItemBuilder.class);
     }
   }
 }

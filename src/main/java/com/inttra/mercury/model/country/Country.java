@@ -56,7 +56,7 @@ public class Country {
   private Double longitude;
 
   @Size(max = 256)
-  @DynamoDBAttribute(attributeName = "status")
+  @DynamoDBAttribute(attributeName = "standardName")
   private String standardName;
 
   @DynamoDBVersionAttribute(attributeName = "version")

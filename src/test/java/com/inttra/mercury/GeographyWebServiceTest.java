@@ -50,9 +50,9 @@ public class GeographyWebServiceTest {
 
   private final Location expectedLocationResult = (Location) new Location()
       .setStatus("My Status")
-      .setId(SAMPLE_UUID)
-      .setCountryReference(UUID.randomUUID())
-      .setSubdivisionReference(UUID.randomUUID())
+      .setId(SAMPLE_UUID_STRING)
+      .setCountryReference(UUID.randomUUID().toString())
+      .setSubdivisionReference(UUID.randomUUID().toString())
       .setIdentifiers(ImmutableList.<Identifier<LocationIdentifierType>>of())
       .setFunctions(ImmutableList.<FunctionOrAka>of())
       .setAka(ImmutableList.<FunctionOrAka>of())
@@ -60,8 +60,8 @@ public class GeographyWebServiceTest {
 
   private final Subdivision expectedSubdivisionResult = (Subdivision) new Subdivision()
       .setStatus("My Status")
-      .setId(SAMPLE_UUID)
-      .setCountryReference(UUID.randomUUID())
+      .setId(SAMPLE_UUID_STRING)
+      .setCountryReference(UUID.randomUUID().toString())
       .setIdentifiers(ImmutableList.<Identifier<SubdivisionIdentifierType>>of())
       .setFunctions(ImmutableList.<FunctionOrAka>of())
       .setAka(ImmutableList.<FunctionOrAka>of())
@@ -78,9 +78,9 @@ public class GeographyWebServiceTest {
   public void setUp() throws Exception {
     when(mockCountryDao.getCountryById(eq(SAMPLE_UUID_STRING)))
         .thenReturn(expectedCountryResult);
-    when(mockLocationDao.getLocationByGuid(eq(SAMPLE_UUID)))
+    when(mockLocationDao.getLocationById(eq(SAMPLE_UUID.toString())))
         .thenReturn(expectedLocationResult);
-    when(mockSubdivisionDao.getSubdivisionByGuid(eq(SAMPLE_UUID)))
+    when(mockSubdivisionDao.getSubdivisionById(eq(SAMPLE_UUID_STRING)))
         .thenReturn(expectedSubdivisionResult);
   }
 

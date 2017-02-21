@@ -6,7 +6,6 @@ import com.amazonaws.services.dynamodbv2.document.spec.DeleteItemSpec;
 import com.amazonaws.services.dynamodbv2.document.spec.GetItemSpec;
 import com.amazonaws.services.dynamodbv2.document.spec.QuerySpec;
 import com.amazonaws.services.dynamodbv2.document.spec.UpdateItemSpec;
-import com.amazonaws.services.dynamodbv2.document.utils.ValueMap;
 import com.amazonaws.services.dynamodbv2.model.ReturnValue;
 import com.google.common.base.Strings;
 import com.inttra.mercury.model.AbstractDynamoItemBuilder;
@@ -76,20 +75,7 @@ public class CountryItemBuilder extends AbstractDynamoItemBuilder<Country> imple
 
     @Override
     public QuerySpec buildQuerySpec(Country country, Map<String, String> queryCondition, Map<String, String> filterCondition) {
-        QuerySpec querySpec = new QuerySpec();
-        StringBuffer keyCondition = new StringBuffer();
-        ValueMap valueMap = new ValueMap();
-
-        StringBuffer value = new StringBuffer();
-        int i = 0;
-
-        for (Map.Entry<String, String> entry : queryCondition.entrySet()) {
-            keyCondition.append(entry.getKey() + " = :" + ++i + entry.getKey());
-            valueMap.withString(":" + i + entry.getKey(), entry.getValue());
-        }
-        querySpec.withKeyConditionExpression(keyCondition.toString()).withValueMap(valueMap);
-
-        return querySpec;
+        return getQuerySpec(queryCondition);
     }
 
     @Override

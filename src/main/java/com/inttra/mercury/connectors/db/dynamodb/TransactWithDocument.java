@@ -21,6 +21,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
 
     private DynamoDB dynamoDB;
     private DynamoItemBuilderFactory dynamoItemBuilderFactory;
+    private IDynamoItemBuilder itemBuilder;
 
     /**
      * Constructor for building the transact object
@@ -125,7 +126,9 @@ public class TransactWithDocument<T> implements ITransact<T> {
     public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) throws ParseException {
         IDynamoItemBuilder itemBuilder = dynamoItemBuilderFactory.getDynamoItemBuilder(t);
         ItemCollection<QueryOutcome> items = dynamoDB.getTable(itemBuilder.getTableName()).getIndex(indexName).query(itemBuilder.buildQuerySpec(t, queryCondition, filterCondition));
+
         Iterator<Item> iterator = items.iterator();
+
         final T[] a = (T[]) Array.newInstance(t.getClass(), 10);
         int i = 0;
 

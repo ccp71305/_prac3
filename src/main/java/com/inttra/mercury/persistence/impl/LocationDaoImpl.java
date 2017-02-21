@@ -2,46 +2,57 @@ package com.inttra.mercury.persistence.impl;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.connectors.db.mongo.ITransact;
+import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.model.location.Location;
+import com.inttra.mercury.model.subdivision.Subdivision;
 import com.inttra.mercury.persistence.ILocationDao;
 
 import javax.annotation.Nullable;
 import java.io.IOException;
-import java.util.UUID;
+import java.text.ParseException;
+import java.util.HashMap;
+import java.util.Map;
 
 
 @Singleton
 public class LocationDaoImpl implements ILocationDao {
 
-  private ITransact transact = null;
+  private ITransact<Location> transact = null;
 
   @Inject
-  public LocationDaoImpl(ITransact transact) {
+  public LocationDaoImpl(ITransact<Location> transact) {
     this.transact = transact;
   }
 
   @Override
-  public Location addNewLocation(Location location) throws IOException {
-    return null; // TODO: Implement this
+  public Location addNewLocation(Location location) throws IOException, ParseException {
+    transact.insert(location);
+    return (Location) transact.select(location);
   }
 
   @Override
-  public Location updateExistingLocation(UUID guid, Location location) throws IOException {
-    return null; // TODO: Implement this
+  public Location updateExistingLocation(String id, Location location) throws IOException {
+    return null;
   }
 
   @Override
-  public Location getLocationByGuid(UUID guid) throws IOException {
-    return null; // TODO: Implement this
+  public Location getLocationById(String id) throws IOException, ParseException {
+    final Location location = new Location().setId(id);
+    return transact.select(location);
   }
 
   @Override
-  public Location getLocation(
-      @Nullable String standardName,
-      @Nullable Integer perPage,
-      @Nullable String sort,
-      @Nullable UUID countryReference) throws IOException {
-    return null; // TODO: Implement this
+  public Location getLocation(String standardName, Integer perPage, String sort, String countryReference) throws IOException, ParseException {
+    final Location location = new Location().setStandardName(standardName);
+
+    Map<String, String> keyConditionMap = new HashMap<String, String>();
+    keyConditionMap.put("standardName", standardName);
+
+    Map<String, String> filterConditionMap = new HashMap<String, String>();
+    keyConditionMap.put("standardName", standardName);
+
+    Location[] locationArray = transact.select(location, keyConditionMap, filterConditionMap, "standardName-index");
+    return locationArray[0];
   }
+
 }
