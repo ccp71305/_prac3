@@ -6,7 +6,10 @@ import com.google.inject.Injector;
 import com.google.inject.name.Names;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.model.DynamoItemBuilderFactory;
+import com.inttra.mercury.model.country.CountryItemBuilder;
+import com.inttra.mercury.model.location.LocationItemBuilder;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipantItemBuilder;
+import com.inttra.mercury.model.subdivision.SubdivisionItemBuilder;
 import org.junit.BeforeClass;
 import org.junit.FixMethodOrder;
 import org.junit.runners.MethodSorters;
@@ -23,27 +26,15 @@ public class TransactWithDocumentTest extends AbstractTransactTest{
         transact = injector.getInstance(ITransact.class);
     }
 
-    @Override
-    public void t3_update() throws Exception {
-        //TODO: when implementing update
-    }
-
-    @Override
-    public void t4_update_SkipNulls() throws Exception {
-        //TODO: when implementing update
-    }
-
-    @Override
-    public void t7_delete() throws Exception {
-        //TODO: when implementing delete
-    }
-
     private static class MyModule extends AbstractModule {
         protected void configure() {
             bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
             bind(DynamoItemBuilderFactory.class);
             bind(ITransact.class).to(TransactWithDocument.class);
             bind(NetworkParticipantItemBuilder.class).annotatedWith(Names.named("NetworkParticipantItemBuilder")).to(NetworkParticipantItemBuilder.class);
+            bind(CountryItemBuilder.class).annotatedWith(Names.named("CountryItemBuilder")).to(CountryItemBuilder.class);
+            bind(SubdivisionItemBuilder.class).annotatedWith(Names.named("SubdivisionItemBuilder")).to(SubdivisionItemBuilder.class);
+            bind(LocationItemBuilder.class).annotatedWith(Names.named("LocationItemBuilder")).to(LocationItemBuilder.class);
 
         }
     }

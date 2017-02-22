@@ -1,5 +1,6 @@
 package com.inttra.mercury.model.location;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
@@ -9,66 +10,87 @@ import com.inttra.mercury.model.Identifier;
 import javax.validation.constraints.Size;
 import java.util.Date;
 import java.util.List;
-import java.util.UUID;
 
 
 /**
  *
  */
+@DynamoDBTable(tableName="Location")
 public class Location {
 
-  private String _id;
+  @DynamoDBHashKey(attributeName="id")
+  private String id;
 
-  private UUID id;
-
+  @DynamoDBAttribute(attributeName = "status")
   private String status;
 
+  @DynamoDBAttribute(attributeName = "statusDateUtc")
   private Date statusDateUtc;
 
   @Size(max = 35)
+  @DynamoDBAttribute(attributeName = "statusBy")
   private String statusBy;
 
+  @DynamoDBAttribute(attributeName = "createdDateUtc")
   private Date createdDateUtc;
 
   @Size(max = 35)
+  @DynamoDBAttribute(attributeName = "createdBy")
   private String createdBy;
 
+  @DynamoDBAttribute(attributeName = "lastModifiedDateUtc")
   private Date lastModifiedDateUtc;
 
   @Size(max = 35)
+  @DynamoDBAttribute(attributeName = "lastModifiedBy")
   private String lastModifiedBy;
 
-  private UUID subdivisionReference;
+  @DynamoDBAttribute(attributeName = "subdivisionReference")
+  private String subdivisionReference;
 
-  private UUID countryReference;
+  @DynamoDBAttribute(attributeName = "countryReference")
+  private String countryReference;
 
+  @DynamoDBIgnore
   private List<Identifier<LocationIdentifierType>> identifiers;
 
+  @DynamoDBIgnore
   private List<FunctionOrAka> aka;
 
+  @DynamoDBIgnore
   private List<FunctionOrAka> functions;
 
+  @DynamoDBAttribute(attributeName = "latitude")
   private Double latitude;
 
+  @DynamoDBAttribute(attributeName = "longitude")
   private Double longitude;
 
   @Size(max = 256)
+  @DynamoDBAttribute(attributeName = "standardName")
   private String standardName;
 
+  @DynamoDBVersionAttribute(attributeName = "version")
+  private Long version;
 
-  public UUID getSubdivisionReference() {
+  public Long getVersion() {
+    return version;
+  }
+
+  public void setVersion(Long version) {
+    version = version;
+  }
+
+
+  public String getSubdivisionReference() {
     return subdivisionReference;
   }
 
-  public UUID getCountryReference() {
+  public String getCountryReference() {
     return countryReference;
   }
 
-  public String get_id() {
-    return _id;
-  }
-
-  public UUID getId() {
+  public String getId() {
     return id;
   }
 
@@ -130,17 +152,17 @@ public class Location {
     return lastModifiedBy;
   }
 
-  public Location setSubdivisionReference(UUID subdivisionReference) {
+  public Location setSubdivisionReference(String subdivisionReference) {
     this.subdivisionReference = subdivisionReference;
     return this;
   }
 
-  public Location setCountryReference(UUID countryReference) {
+  public Location setCountryReference(String countryReference) {
     this.countryReference = countryReference;
     return this;
   }
 
-  public Location setId(UUID id) {
+  public Location setId(String id) {
     this.id = id;
     return (Location) this;
   }
@@ -218,8 +240,7 @@ public class Location {
       return false;
     } else {
       Location location = (Location) o;
-      return Objects.equal(_id, location._id)
-          && Objects.equal(id, location.id)
+      return Objects.equal(id, location.id)
           && Objects.equal(status, location.status)
           && Objects.equal(statusDateUtc, location.statusDateUtc)
           && Objects.equal(statusBy, location.statusBy)
@@ -240,7 +261,7 @@ public class Location {
 
   @Override
   public int hashCode() {
-    return Objects.hashCode(_id, id, status, statusDateUtc, statusBy, createdDateUtc, createdBy,
+    return Objects.hashCode(id, status, statusDateUtc, statusBy, createdDateUtc, createdBy,
         lastModifiedDateUtc, lastModifiedBy, subdivisionReference, countryReference, identifiers,
         aka,
         functions, latitude, longitude, standardName);
@@ -249,7 +270,6 @@ public class Location {
   @Override
   public String toString() {
     return MoreObjects.toStringHelper(this)
-        .add("_id", _id)
         .add("id", id)
         .add("status", status)
         .add("statusDateUtc", statusDateUtc)

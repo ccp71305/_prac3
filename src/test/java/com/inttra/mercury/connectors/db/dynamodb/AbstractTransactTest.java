@@ -120,7 +120,7 @@ public abstract class AbstractTransactTest {
 
     @Test
     public void t6_selectMultiple() throws Exception {
-        // TBW
+        // TODO: To be written when Multi Condition is implemented
     }
 
     @Test

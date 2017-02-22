@@ -1,5 +1,6 @@
 package com.inttra.mercury.model.country;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
@@ -9,48 +10,67 @@ import com.inttra.mercury.model.Identifier;
 import javax.validation.constraints.Size;
 import java.util.Date;
 import java.util.List;
-import java.util.UUID;
 
+@DynamoDBTable(tableName="Country")
 public class Country {
+  @DynamoDBAttribute(attributeName = "status")
   protected String status;
 
+  @DynamoDBAttribute(attributeName = "statusDateUtc")
   protected Date statusDateUtc;
 
   @Size(max = 35)
+  @DynamoDBAttribute(attributeName = "statusBy")
   protected String statusBy;
 
+  @DynamoDBAttribute(attributeName = "createdDateUtc")
   protected Date createdDateUtc;
 
   @Size(max = 35)
+  @DynamoDBAttribute(attributeName = "createdBy")
   protected String createdBy;
 
+  @DynamoDBAttribute(attributeName = "lastModifiedDateUtc")
   protected Date lastModifiedDateUtc;
 
   @Size(max = 35)
+  @DynamoDBAttribute(attributeName = "lastModifiedBy")
   protected String lastModifiedBy;
 
-  private String _id;
+  @DynamoDBHashKey(attributeName="id")
+  private String id;
 
-  private UUID id;
-
+  @DynamoDBIgnore
   private List<Identifier<CountryIdentifierType>> identifiers;
 
+  @DynamoDBIgnore
   private List<FunctionOrAka> aka;
 
+  @DynamoDBIgnore
   private List<FunctionOrAka> functions;
 
+  @DynamoDBAttribute(attributeName = "status")
   private Double latitude;
 
+  @DynamoDBAttribute(attributeName = "status")
   private Double longitude;
 
   @Size(max = 256)
+  @DynamoDBAttribute(attributeName = "standardName")
   private String standardName;
 
-  public String get_id() {
-    return _id;
+  @DynamoDBVersionAttribute(attributeName = "version")
+  private Long version;
+
+  public Long getVersion() {
+    return version;
   }
 
-  public UUID getId() {
+  public void setVersion(Long version) {
+    version = version;
+  }
+
+  public String getId() {
     return id;
   }
 
@@ -108,7 +128,7 @@ public class Country {
     return lastModifiedBy;
   }
 
-  public Country setId(UUID id) {
+  public Country setId(String id) {
     this.id = id;
     return (Country) this;
   }
@@ -187,21 +207,21 @@ public class Country {
       return false;
     }
     Country that = (Country) o;
-    return Objects.equal(_id, that._id) &&
-        Objects.equal(id, that.id) &&
+    return Objects.equal(id, that.id) &&
         Objects.equal(identifiers, that.identifiers) &&
         Objects.equal(aka, that.aka) &&
         Objects.equal(functions, that.functions) &&
         Objects.equal(latitude, that.latitude) &&
         Objects.equal(longitude, that.longitude) &&
-        Objects.equal(standardName, that.standardName);
+        Objects.equal(standardName, that.standardName) &&
+            Objects.equal(version, that.version);
   }
 
   @Override
   public int hashCode() {
     return Objects
-        .hashCode(hashCode(), _id, id, identifiers, aka, functions, latitude, longitude,
-            standardName);
+        .hashCode(hashCode(), id, identifiers, aka, functions, latitude, longitude,
+            standardName, version);
   }
 
   @Override
@@ -214,7 +234,6 @@ public class Country {
         .add("createdBy", createdBy)
         .add("lastModifiedDateUtc", lastModifiedDateUtc)
         .add("lastModifiedBy", lastModifiedBy)
-        .add("_id", _id)
         .add("id", id)
         .add("identifiers", identifiers)
         .add("aka", aka)
@@ -222,6 +241,7 @@ public class Country {
         .add("latitude", latitude)
         .add("longitude", longitude)
         .add("standardName", standardName)
+            .add("version", version)
         .toString();
   }
 }

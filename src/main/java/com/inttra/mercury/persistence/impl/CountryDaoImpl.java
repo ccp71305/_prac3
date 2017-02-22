@@ -1,25 +1,47 @@
 package com.inttra.mercury.persistence.impl;
 
+import com.google.inject.Inject;
+import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.persistence.ICountryDao;
 
 import java.io.IOException;
-import java.util.UUID;
+import java.text.ParseException;
+import java.util.HashMap;
+import java.util.Map;
 
 public class CountryDaoImpl implements ICountryDao {
 
-  @Override
-  public Country addNewCountry(Country country) throws IOException {
-    return null; // TODO: Implement this.
+  private ITransact<Country> transact = null;
+
+  @Inject
+  public CountryDaoImpl(ITransact<Country> transact) {
+    this.transact = transact;
   }
 
   @Override
-  public Country getCountryByGuid(UUID guid) throws IOException {
-    return null; // TODO: Implement this.
+  public Country addNewCountry(Country country) throws IOException, ParseException {
+    transact.insert(country);
+    return (Country) transact.select(country);
   }
 
   @Override
-  public Country getCountry(String standardName) throws IOException {
-    return null; // TODO: Implement this.
+  public Country getCountryById(String id) throws IOException, ParseException {
+    final Country country = new Country().setId(id);
+    return (Country) transact.select(country);
+  }
+
+  @Override
+  public Country getCountry(String standardName) throws IOException, ParseException {
+    final Country country = new Country().setStandardName(standardName);
+
+    Map<String, String> keyConditionMap = new HashMap<String, String>();
+    keyConditionMap.put("standardName", standardName);
+
+    Map<String, String> filterConditionMap = new HashMap<String, String>();
+    keyConditionMap.put("standardName", standardName);
+
+    Country[] countryArray = transact.select(country, keyConditionMap, filterConditionMap, "standardName-index");
+    return countryArray[0];
   }
 }

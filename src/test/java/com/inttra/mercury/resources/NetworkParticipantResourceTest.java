@@ -3,7 +3,19 @@ package com.inttra.mercury.resources;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.google.inject.TypeLiteral;
+import com.google.inject.name.Names;
+import com.inttra.mercury.connectors.db.ITransact;
+import com.inttra.mercury.connectors.db.dynamodb.IAmazonDynamoDBClient;
+import com.inttra.mercury.connectors.db.dynamodb.RemoteAmazonDynamoDBClient;
+import com.inttra.mercury.connectors.db.dynamodb.TransactWithDocument;
+import com.inttra.mercury.model.DynamoItemBuilderFactory;
+import com.inttra.mercury.model.country.CountryItemBuilder;
+import com.inttra.mercury.model.location.Location;
+import com.inttra.mercury.model.location.LocationItemBuilder;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.model.networkparticipant.NetworkParticipantItemBuilder;
+import com.inttra.mercury.model.subdivision.SubdivisionItemBuilder;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
 import com.inttra.mercury.resources.impl.NetworkParticipantResource;
 import org.junit.Before;
@@ -34,6 +46,15 @@ public class NetworkParticipantResourceTest {
     protected void configure() {
       bind(INetworkParticipantResource.class).to(NetworkParticipantResource.class);
       bind(INetworkParticipantDao.class).to(FakeDao.class);
+
+      bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
+
+      bind(new TypeLiteral<ITransact<Location>>(){}).to(new TypeLiteral<TransactWithDocument<Location>>(){});
+      bind(DynamoItemBuilderFactory.class);
+      bind(NetworkParticipantItemBuilder.class).annotatedWith(Names.named("NetworkParticipantItemBuilder")).to(NetworkParticipantItemBuilder.class);
+      bind(CountryItemBuilder.class).annotatedWith(Names.named("CountryItemBuilder")).to(CountryItemBuilder.class);
+      bind(SubdivisionItemBuilder.class).annotatedWith(Names.named("SubdivisionItemBuilder")).to(SubdivisionItemBuilder.class);
+      bind(LocationItemBuilder.class).annotatedWith(Names.named("LocationItemBuilder")).to(LocationItemBuilder.class);
     }
   }
 
