@@ -11,10 +11,8 @@ import com.google.inject.Singleton;
 import java.util.Properties;
 
 /**
- * RemoteAmazonDynamoDBClient
  * Provides AmazonDynamoDB Connection Instance to Dynamo DB associated with the instance
  * <p>
- * Created by rnd001 on 2/10/2017.
  */
 @Singleton
 public class RemoteAmazonDynamoDBClient implements IAmazonDynamoDBClient {

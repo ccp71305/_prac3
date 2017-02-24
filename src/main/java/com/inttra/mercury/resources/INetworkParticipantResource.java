@@ -6,6 +6,7 @@ import javax.ws.rs.POST;
 
 /**
  * Represents a web service resource that operates on {@link NetworkParticipant} entity.
+ * Is bound to the path "/network-participant/{id}", where id is the Id of the desired resource
  */
 public interface INetworkParticipantResource {
 

@@ -11,7 +11,7 @@ import java.util.Date;
 
 
 /**
- * Address
+ * Represents Address of a Network Participant
  */
 @DynamoDBDocument
 public class Address {

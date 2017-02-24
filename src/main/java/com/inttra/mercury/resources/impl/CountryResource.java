@@ -44,11 +44,7 @@ public class CountryResource implements ICountryResource {
     public Country addNewCountry(Country country) {
         try {
             return persistenceLayer.addNewCountry(country);
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        } catch (ParseException e) {
+        } catch (IOException | ParseException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -66,11 +62,7 @@ public class CountryResource implements ICountryResource {
     public Country getCountryById(@PathParam("id") String id) {
         try {
             return persistenceLayer.getCountryById(id);
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        } catch (ParseException e) {
+        } catch (IOException | ParseException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -86,11 +78,7 @@ public class CountryResource implements ICountryResource {
     public Country getCountry(@QueryParam("standardName") String standardName) {
         try {
             return persistenceLayer.getCountry(standardName);
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        } catch (ParseException e) {
+        } catch (IOException | ParseException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;

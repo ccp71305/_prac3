@@ -13,7 +13,6 @@ import java.util.List;
 
 
 /**
- * Location
  * Represents a Location in a Subdivision of a Country
  */
 @DynamoDBTable(tableName = "Location")
@@ -82,7 +81,7 @@ public class Location {
     }
 
     public void setVersion(Long version) {
-        version = version;
+        this.version = version;
     }
 
 
@@ -110,7 +109,7 @@ public class Location {
 
     public Location setId(String id) {
         this.id = id;
-        return (Location) this;
+        return  this;
     }
 
     public String getStandardName() {
@@ -119,7 +118,7 @@ public class Location {
 
     public Location setStandardName(String standardName) {
         this.standardName = standardName;
-        return (Location) this;
+        return  this;
     }
 
     public Double getLatitude() {
@@ -128,7 +127,7 @@ public class Location {
 
     public Location setLatitude(Double latitude) {
         this.latitude = latitude;
-        return (Location) this;
+        return  this;
     }
 
     public Double getLongitude() {
@@ -137,7 +136,7 @@ public class Location {
 
     public Location setLongitude(Double longitude) {
         this.longitude = longitude;
-        return (Location) this;
+        return  this;
     }
 
     public List<Identifier<LocationIdentifierType>> getIdentifiers() {
@@ -148,7 +147,7 @@ public class Location {
 
     public Location setIdentifiers(List<Identifier<LocationIdentifierType>> identifiers) {
         this.identifiers = identifiers;
-        return (Location) this;
+        return  this;
     }
 
     public List<FunctionOrAka> getAka() {
@@ -159,7 +158,7 @@ public class Location {
 
     public Location setAka(List<FunctionOrAka> aka) {
         this.aka = aka;
-        return (Location) this;
+        return  this;
     }
 
     public List<FunctionOrAka> getFunctions() {
@@ -170,7 +169,7 @@ public class Location {
 
     public Location setFunctions(List<FunctionOrAka> functions) {
         this.functions = functions;
-        return (Location) this;
+        return  this;
     }
 
     public String getStatus() {

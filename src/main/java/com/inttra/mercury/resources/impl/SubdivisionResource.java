@@ -39,11 +39,7 @@ public class SubdivisionResource implements ISubdivisionResource {
     public Subdivision addNewSubdivision(Subdivision country) {
         try {
             return persistenceLayer.addNewSubdivision(country);
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        } catch (ParseException e) {
+        } catch (IOException | ParseException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -61,11 +57,7 @@ public class SubdivisionResource implements ISubdivisionResource {
     public Subdivision getSubdivisionById(@PathParam("id") String id) {
         try {
             return persistenceLayer.getSubdivisionById(id);
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        } catch (ParseException e) {
+        } catch (IOException | ParseException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -81,11 +73,7 @@ public class SubdivisionResource implements ISubdivisionResource {
     public Subdivision getSubdivision(@QueryParam("standardName") String standardName) {
         try {
             return persistenceLayer.getSubdivision(standardName);
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        } catch (ParseException e) {
+        } catch (IOException | ParseException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;

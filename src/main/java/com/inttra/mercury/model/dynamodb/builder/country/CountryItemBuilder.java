@@ -20,21 +20,19 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * CountryItemBuilder
  * Build Items/ Objects of type Country for Marshall/ Unmarshall using the Amazon Dynamo DB Document API
  * <p>
- * Created by rnd001 on 2/16/2017.
  */
 public class CountryItemBuilder extends AbstractDynamoDBItemBuilder<Country> implements IDynamoDBItemBuilder<Country> {
 
-    private String tableName = "Country";
-    private SimpleDateFormat simpleDateFormat = new SimpleDateFormat("E MMM dd HH:mm:ss Z yyyy", Locale.ENGLISH);
+    private static final String tableName = "Country";
 
     /**
      * {@inheritdoc}
      */
     @Override
     public Item buildItem(Country country) {
+        //TODO: Look at generify through reflection
         Item item = new Item().withPrimaryKey("id", country.getId());
         populateItemWithDouble(item, "latitude", country.getLatitude());
         populateItemWithDouble(item, "longitude", country.getLongitude());
@@ -64,11 +62,11 @@ public class CountryItemBuilder extends AbstractDynamoDBItemBuilder<Country> imp
                     .setStandardName(item.getString("standardName"))
                     .setStatus(item.getString("status"))
                     .setStatusBy(item.getString("statusBy"))
-                    .setStatusDateUtc(item.getString("statusDateUtc") != null ? simpleDateFormat.parse(item.getString("statusDateUtc")) : null)
+                    .setStatusDateUtc(item.getString("statusDateUtc") != null ? formatStringToDate(item.getString("statusDateUtc")) : null)
                     .setCreatedBy(item.getString("createdBy"))
-                    .setCreatedDateUtc(item.getString("createdDateUtc") != null ? simpleDateFormat.parse(item.getString("createdDateUtc")) : null)
+                    .setCreatedDateUtc(item.getString("createdDateUtc") != null ? formatStringToDate(item.getString("createdDateUtc")) : null)
                     .setLastModifiedBy(item.getString("lastModifiedBy"))
-                    .setLastModifiedDateUtc(item.getString("lastModifiedDateUtc") != null ? simpleDateFormat.parse(item.getString("lastModifiedDateUtc")) : null)
+                    .setLastModifiedDateUtc(item.getString("lastModifiedDateUtc") != null ? formatStringToDate(item.getString("lastModifiedDateUtc")) : null)
                     .setVersion(!Strings.isNullOrEmpty(item.getString("version")) ? new Long(item.getString("version")) : null);
         }
         return country;
@@ -91,6 +89,7 @@ public class CountryItemBuilder extends AbstractDynamoDBItemBuilder<Country> imp
      */
     @Override
     public QuerySpec buildQuerySpec(Country country, Map<String, String> queryCondition, Map<String, String> filterCondition) {
+        // TODO: Handle filterCondition
         return getQuerySpec(queryCondition);
     }
 

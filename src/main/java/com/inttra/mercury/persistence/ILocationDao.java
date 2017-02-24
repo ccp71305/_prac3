@@ -38,7 +38,7 @@ public interface ILocationDao {
     Location getLocationById(String id) throws IOException, ParseException;
 
     /**
-     * Method for getting Location by Name
+     * Method for getting List of Locations by Name
      * @param standardName
      * @param perPage
      * @param sort

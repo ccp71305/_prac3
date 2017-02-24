@@ -4,15 +4,14 @@ import java.text.ParseException;
 import java.util.Map;
 
 /**
- * ITransact
  * Generic Interface to connect & transact with Persistence Layer
+ *      @param<T> -> The Concrete Implementation of Transact (Mongo/ Dynamo DB/ Aurora)
  * <p>
- * Created by rnd001 on 2/10/2017.
  */
 public interface ITransact<T> {
 
     /**
-     * Method to insert an Item/ Object in to a database Table Note: insert always inserts the
+     * Insert an Item/ Object in to a database Table Note: insert always inserts the
      * record, Overwrites (CLOBBER) existing record with same Primary Key
      *
      * @param t - Object / POJO that contains the model
@@ -20,7 +19,7 @@ public interface ITransact<T> {
     public void insert(T t);
 
     /**
-     * Method to update an Item/ Object in to a database Table
+     * Update an Item/ Object in to a database Table
      * Note: update method does full update of the record with matching primary key
      * Equivalent of Update with set of all elements
      *
@@ -29,7 +28,7 @@ public interface ITransact<T> {
     public void update(T t);
 
     /**
-     * Method to update an Item/ Object in to a database Table Note: update_SkipNulls method does
+     * Update an Item/ Object in to a database Table Note: update_SkipNulls method does
      * incremental update of the record with matching primary key Equivalent of Update with set for
      * selective elements (Repeating Aggregates are updated as a whole)
      *
@@ -38,7 +37,7 @@ public interface ITransact<T> {
     public void update_SkipNulls(T t);
 
     /**
-     * Method to update an Item/ Object in to a database table Note: update_Append_SkipNulls method
+     * Update an Item/ Object in to a database table Note: update_Append_SkipNulls method
      * does incremental update of the record with matching primary key Equivalent of Update with set
      * for selective elements (Repeating Aggregates are appended to)
      *
@@ -54,18 +53,18 @@ public interface ITransact<T> {
     public T select(T t) throws ParseException;
 
     /**
-     * Method to retrieve Item/ Object from a Database Table based on condition
+     * Retrieve Item/ Object from a Database Table based on condition
      *
-     * @param t - Object / POJO that contains the model
-     * @param queryCondition - Map of Key and Value for querying
-     * @param filterCondition - Map of Key and Value for filter
-     * @return Object Array
+     * @param t               - Object / POJO that contains the model
+     * @param queryCondition  - Map of Key and Value for querying (Hash or Range Keys)
+     * @param filterCondition - Map of Key and Value for filter (Any other field)
+     * @return Array of POJO containing the model constructed from result set
      */
     public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition,
           String indexName) throws ParseException;
 
     /**
-     * Method to delete Item/ Object from a database table based on primary key
+     * Delete Item/ Object from a database table based on primary key
      *
      * @param t - Object / POJO that contains the model
      */

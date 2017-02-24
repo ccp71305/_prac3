@@ -15,7 +15,6 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * Subdivision
  * Represents Subdivision in a Country
  */
 public class Subdivision {
@@ -77,7 +76,7 @@ public class Subdivision {
     }
 
     public void setVersion(Long version) {
-        version = version;
+        this.version = version;
     }
 
 
@@ -96,7 +95,7 @@ public class Subdivision {
 
     public Subdivision setId(String id) {
         this.id = id;
-        return (Subdivision) this;
+        return this;
     }
 
     public String getStandardName() {
@@ -105,7 +104,7 @@ public class Subdivision {
 
     public Subdivision setStandardName(String standardName) {
         this.standardName = standardName;
-        return (Subdivision) this;
+        return this;
     }
 
     public Double getLatitude() {
@@ -114,7 +113,7 @@ public class Subdivision {
 
     public Subdivision setLatitude(Double latitude) {
         this.latitude = latitude;
-        return (Subdivision) this;
+        return this;
     }
 
     public Double getLongitude() {
@@ -123,7 +122,7 @@ public class Subdivision {
 
     public Subdivision setLongitude(Double longitude) {
         this.longitude = longitude;
-        return (Subdivision) this;
+        return this;
     }
 
     public List<Identifier<SubdivisionIdentifierType>> getIdentifiers() {
@@ -134,7 +133,7 @@ public class Subdivision {
 
     public Subdivision setIdentifiers(List<Identifier<SubdivisionIdentifierType>> identifiers) {
         this.identifiers = identifiers;
-        return (Subdivision) this;
+        return this;
     }
 
     public List<FunctionOrAka> getAka() {
@@ -145,7 +144,7 @@ public class Subdivision {
 
     public Subdivision setAka(List<FunctionOrAka> aka) {
         this.aka = aka;
-        return (Subdivision) this;
+        return  this;
     }
 
     public List<FunctionOrAka> getFunctions() {
@@ -156,7 +155,7 @@ public class Subdivision {
 
     public Subdivision setFunctions(List<FunctionOrAka> functions) {
         this.functions = functions;
-        return (Subdivision) this;
+        return  this;
     }
 
     public String getStatus() {
