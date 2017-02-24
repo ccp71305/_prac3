@@ -1,42 +1,59 @@
 package com.inttra.mercury.persistence.impl;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.connectors.db.mongo.ITransact;
+import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.model.subdivision.Subdivision;
 import com.inttra.mercury.persistence.ISubdivisionDao;
+
 import java.io.IOException;
+import java.text.ParseException;
+import java.util.HashMap;
+import java.util.Map;
 
+/**
+ * {@inheritDoc}
+ */
+public class SubdivisionDaoImpl implements ISubdivisionDao {
 
-public class SubdivisionDaoImpl extends AbstractDao<Subdivision> implements ISubdivisionDao {
-  private static final String MONGODB_Collection = "Subdivision";
+    private ITransact<Subdivision> transact = null;
 
+    @Inject
+    public SubdivisionDaoImpl(ITransact<Subdivision> transact) {
+        this.transact = transact;
+    }
 
-  @Inject
-  public SubdivisionDaoImpl(ITransact transact) {
-    super(transact);
-  }
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Subdivision addNewSubdivision(Subdivision subdivision) throws IOException, ParseException {
+        transact.insert(subdivision);
+        return (Subdivision) transact.select(subdivision);
+    }
 
-  @Override
-  String getCollection() {
-    return MONGODB_Collection;
-  }
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Subdivision getSubdivisionById(String id) throws IOException, ParseException {
+        final Subdivision subdivision = new Subdivision().setId(id);
+        return transact.select(subdivision);
+    }
 
-  /**
-   *
-   * @param id
-   *
-   * @return
-   */
-  public Subdivision getSubdivisionById(final String id) throws IOException {
-    return getItemById(id, Subdivision.class);
-  }
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Subdivision getSubdivision(String standardName) throws IOException, ParseException {
+        final Subdivision subdivision = new Subdivision().setStandardName(standardName);
 
-  @Override
-  public Subdivision getSubdivision(String standardName) throws IOException {
-    return null; // TODO: Implement this.
-  }
+        Map<String, String> keyConditionMap = new HashMap<String, String>();
+        keyConditionMap.put("standardName", standardName);
 
-  public Subdivision addNewSubdivision(Subdivision subdivision) throws IOException {
-    return addNewItem(subdivision);
-  }
+        Map<String, String> filterConditionMap = new HashMap<String, String>();
+        keyConditionMap.put("standardName", standardName);
+
+        Subdivision[] subdivisionArray = transact.select(subdivision, keyConditionMap, filterConditionMap, "standardName-index");
+        return subdivisionArray[0];
+    }
 }
