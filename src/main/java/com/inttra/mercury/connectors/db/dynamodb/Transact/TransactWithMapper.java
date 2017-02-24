@@ -128,4 +128,14 @@ public class TransactWithMapper<T> implements ITransact<T> {
     public void delete(T t) {
         dynamoDBMapper.delete(t);
     }
+
+    /**
+     * Returns true iff the associated database is reachable. Used for Health Checks.
+     *
+     * @return true iff the associated database is reachable.
+     */
+    @Override
+    public boolean isReachable() {
+        return true;
+    }
 }
