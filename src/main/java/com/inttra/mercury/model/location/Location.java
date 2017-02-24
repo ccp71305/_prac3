@@ -1,265 +1,295 @@
 package com.inttra.mercury.model.location;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.model.FunctionOrAka;
 import com.inttra.mercury.model.Identifier;
+
+import javax.validation.constraints.Size;
 import java.util.Date;
 import java.util.List;
-import javax.validation.constraints.Size;
 
 
 /**
- *
+ * Location
+ * Represents a Location in a Subdivision of a Country
  */
+@DynamoDBTable(tableName = "Location")
 public class Location {
 
-  private String _id;
+    /**
+     * id - Unique Identifier of the Location
+     */
+    @DynamoDBHashKey(attributeName = "id")
+    private String id;
 
-  private String id;
+    @Size(max = 256)
+    @DynamoDBAttribute(attributeName = "standardName")
+    private String standardName;
 
-  private String status;
+    @DynamoDBAttribute(attributeName = "latitude")
+    private Double latitude;
 
-  private Date statusDateUtc;
+    @DynamoDBAttribute(attributeName = "longitude")
+    private Double longitude;
 
-  @Size(max = 35)
-  private String statusBy;
+    @DynamoDBIgnore
+    private List<Identifier<LocationIdentifierType>> identifiers;
 
-  private Date createdDateUtc;
+    @DynamoDBIgnore
+    private List<FunctionOrAka> aka;
 
-  @Size(max = 35)
-  private String createdBy;
+    @DynamoDBIgnore
+    private List<FunctionOrAka> functions;
 
-  private Date lastModifiedDateUtc;
+    @DynamoDBAttribute(attributeName = "countryReference")
+    private String countryReference;
 
-  @Size(max = 35)
-  private String lastModifiedBy;
+    @DynamoDBAttribute(attributeName = "subdivisionReference")
+    private String subdivisionReference;
 
-  private String subdivisionReference;
+    @DynamoDBAttribute(attributeName = "status")
+    private String status;
 
-  private String countryReference;
+    @DynamoDBAttribute(attributeName = "statusDateUtc")
+    private Date statusDateUtc;
 
-  private List<Identifier<LocationIdentifierType>> identifiers;
+    @Size(max = 35)
+    @DynamoDBAttribute(attributeName = "statusBy")
+    private String statusBy;
 
-  private List<FunctionOrAka> aka;
+    @DynamoDBAttribute(attributeName = "createdDateUtc")
+    private Date createdDateUtc;
 
-  private List<FunctionOrAka> functions;
+    @Size(max = 35)
+    @DynamoDBAttribute(attributeName = "createdBy")
+    private String createdBy;
 
-  private Double latitude;
+    @DynamoDBAttribute(attributeName = "lastModifiedDateUtc")
+    private Date lastModifiedDateUtc;
 
-  private Double longitude;
+    @Size(max = 35)
+    @DynamoDBAttribute(attributeName = "lastModifiedBy")
+    private String lastModifiedBy;
 
-  @Size(max = 256)
-  private String standardName;
+    @DynamoDBVersionAttribute(attributeName = "version")
+    private Long version;
 
-  private Long version;
-
-
-  public String getSubdivisionReference() {
-    return subdivisionReference;
-  }
-
-  public String getCountryReference() {
-    return countryReference;
-  }
-
-  public String get_id() {
-    return _id;
-  }
-
-  public String getId() {
-    return id;
-  }
-
-  public String getStandardName() {
-    return standardName;
-  }
-
-  public Double getLatitude() {
-    return latitude;
-  }
-
-  public Double getLongitude() {
-    return longitude;
-  }
-
-  public List<Identifier<LocationIdentifierType>> getIdentifiers() {
-    return identifiers == null
-        ? ImmutableList.<Identifier<LocationIdentifierType>>of()
-        : ImmutableList.copyOf(identifiers);
-  }
-
-  public List<FunctionOrAka> getAka() {
-    return aka == null
-        ? ImmutableList.<FunctionOrAka>of()
-        : ImmutableList.copyOf(aka);
-  }
-
-  public List<FunctionOrAka> getFunctions() {
-    return functions == null
-        ? ImmutableList.<FunctionOrAka>of()
-        : ImmutableList.copyOf(functions);
-  }
-
-  public String getStatus() {
-    return status;
-  }
-
-  public Date getStatusDateUtc() {
-    return statusDateUtc;
-  }
-
-  public String getStatusBy() {
-    return statusBy;
-  }
-
-  public Date getCreatedDateUtc() {
-    return createdDateUtc;
-  }
-
-  public String getCreatedBy() {
-    return createdBy;
-  }
-
-  public Date getLastModifiedDateUtc() {
-    return lastModifiedDateUtc;
-  }
-
-  public String getLastModifiedBy() {
-    return lastModifiedBy;
-  }
-
-  public void setSubdivisionReference(String subdivisionReference) {
-    this.subdivisionReference = subdivisionReference;
-  }
-
-  public void setCountryReference(String countryReference) {
-    this.countryReference = countryReference;
-  }
-
-  public void setId(String id) {
-    this.id = id;
-  }
-
-  public void setStandardName(String standardName) {
-    this.standardName = standardName;
-  }
-
-  public void setLatitude(Double latitude) {
-    this.latitude = latitude;
-  }
-
-  public void setLongitude(Double longitude) {
-    this.longitude = longitude;
-  }
-
-  public void setIdentifiers(List<Identifier<LocationIdentifierType>> identifiers) {
-    this.identifiers = identifiers;
-  }
-
-  public void setAka(List<FunctionOrAka> aka) {
-    this.aka = aka;
-  }
-
-  public void setFunctions(List<FunctionOrAka> functions) {
-    this.functions = functions;
-  }
-
-  public void setStatus(String status) {
-    this.status = status;
-  }
-
-  public void setStatusDateUtc(Date statusDateUtc) {
-    this.statusDateUtc = statusDateUtc;
-  }
-
-  public void setStatusBy(String statusBy) {
-    this.statusBy = statusBy;
-  }
-
-  public void setCreatedDateUtc(Date createdDateUtc) {
-    this.createdDateUtc = createdDateUtc;
-  }
-
-  public void setCreatedBy(String createdBy) {
-    this.createdBy = createdBy;
-  }
-
-  public void setLastModifiedDateUtc(Date lastModifiedDateUtc) {
-    this.lastModifiedDateUtc = lastModifiedDateUtc;
-  }
-
-  public void setLastModifiedBy(String lastModifiedBy) {
-    this.lastModifiedBy = lastModifiedBy;
-  }
-
-  public Long getVersion() {
-    return version;
-  }
-
-  public void setVersion(Long version) {
-    this.version = version;
-  }
-
-
-  @Override
-  public boolean equals(final Object o) {
-    if (this == o) {
-      return true;
-    } else if (!(o instanceof Location)) {
-      return false;
-    } else {
-      Location location = (Location) o;
-      return Objects.equal(_id, location._id)
-          && Objects.equal(id, location.id)
-          && Objects.equal(status, location.status)
-          && Objects.equal(statusDateUtc, location.statusDateUtc)
-          && Objects.equal(statusBy, location.statusBy)
-          && Objects.equal(createdDateUtc, location.createdDateUtc)
-          && Objects.equal(createdBy, location.createdBy)
-          && Objects.equal(lastModifiedDateUtc, location.lastModifiedDateUtc)
-          && Objects.equal(lastModifiedBy, location.lastModifiedBy)
-          && Objects.equal(subdivisionReference, location.subdivisionReference)
-          && Objects.equal(countryReference, location.countryReference)
-          && Objects.equal(identifiers, location.identifiers)
-          && Objects.equal(aka, location.aka)
-          && Objects.equal(functions, location.functions)
-          && Objects.equal(latitude, location.latitude)
-          && Objects.equal(longitude, location.longitude)
-          && Objects.equal(standardName, location.standardName)
-          && Objects.equal(version, location.version);
+    public Long getVersion() {
+        return version;
     }
-  }
 
-  @Override
-  public int hashCode() {
-    return Objects.hashCode(_id, id, status, statusDateUtc, statusBy, createdDateUtc, createdBy,
-        lastModifiedDateUtc, lastModifiedBy, subdivisionReference, countryReference, identifiers,
-        aka, functions, latitude, longitude, standardName, version);
-  }
+    public void setVersion(Long version) {
+        version = version;
+    }
 
-  @Override
-  public String toString() {
-    return MoreObjects.toStringHelper(this)
-        .add("_id", _id)
-        .add("id", id)
-        .add("status", status)
-        .add("statusDateUtc", statusDateUtc)
-        .add("statusBy", statusBy)
-        .add("createdDateUtc", createdDateUtc)
-        .add("createdBy", createdBy)
-        .add("lastModifiedDateUtc", lastModifiedDateUtc)
-        .add("lastModifiedBy", lastModifiedBy)
-        .add("subdivisionReference", subdivisionReference)
-        .add("countryReference", countryReference)
-        .add("identifiers", identifiers)
-        .add("aka", aka)
-        .add("functions", functions)
-        .add("latitude", latitude)
-        .add("longitude", longitude)
-        .add("standardName", standardName)
-        .add("version", version)
-        .toString();
-  }
+
+    public String getSubdivisionReference() {
+        return subdivisionReference;
+    }
+
+    public Location setSubdivisionReference(String subdivisionReference) {
+        this.subdivisionReference = subdivisionReference;
+        return this;
+    }
+
+    public String getCountryReference() {
+        return countryReference;
+    }
+
+    public Location setCountryReference(String countryReference) {
+        this.countryReference = countryReference;
+        return this;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public Location setId(String id) {
+        this.id = id;
+        return (Location) this;
+    }
+
+    public String getStandardName() {
+        return standardName;
+    }
+
+    public Location setStandardName(String standardName) {
+        this.standardName = standardName;
+        return (Location) this;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public Location setLatitude(Double latitude) {
+        this.latitude = latitude;
+        return (Location) this;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public Location setLongitude(Double longitude) {
+        this.longitude = longitude;
+        return (Location) this;
+    }
+
+    public List<Identifier<LocationIdentifierType>> getIdentifiers() {
+        return identifiers == null
+                ? ImmutableList.<Identifier<LocationIdentifierType>>of()
+                : ImmutableList.copyOf(identifiers);
+    }
+
+    public Location setIdentifiers(List<Identifier<LocationIdentifierType>> identifiers) {
+        this.identifiers = identifiers;
+        return (Location) this;
+    }
+
+    public List<FunctionOrAka> getAka() {
+        return aka == null
+                ? ImmutableList.<FunctionOrAka>of()
+                : ImmutableList.copyOf(aka);
+    }
+
+    public Location setAka(List<FunctionOrAka> aka) {
+        this.aka = aka;
+        return (Location) this;
+    }
+
+    public List<FunctionOrAka> getFunctions() {
+        return functions == null
+                ? ImmutableList.<FunctionOrAka>of()
+                : ImmutableList.copyOf(functions);
+    }
+
+    public Location setFunctions(List<FunctionOrAka> functions) {
+        this.functions = functions;
+        return (Location) this;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public Location setStatus(String status) {
+        this.status = status;
+        return this;
+    }
+
+    public Date getStatusDateUtc() {
+        return statusDateUtc;
+    }
+
+    public Location setStatusDateUtc(Date statusDateUtc) {
+        this.statusDateUtc = statusDateUtc;
+        return this;
+    }
+
+    public String getStatusBy() {
+        return statusBy;
+    }
+
+    public Location setStatusBy(String statusBy) {
+        this.statusBy = statusBy;
+        return this;
+    }
+
+    public Date getCreatedDateUtc() {
+        return createdDateUtc;
+    }
+
+    public Location setCreatedDateUtc(Date createdDateUtc) {
+        this.createdDateUtc = createdDateUtc;
+        return this;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public Location setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+        return this;
+    }
+
+    public Date getLastModifiedDateUtc() {
+        return lastModifiedDateUtc;
+    }
+
+    public Location setLastModifiedDateUtc(Date lastModifiedDateUtc) {
+        this.lastModifiedDateUtc = lastModifiedDateUtc;
+        return this;
+    }
+
+    public String getLastModifiedBy() {
+        return lastModifiedBy;
+    }
+
+    public Location setLastModifiedBy(String lastModifiedBy) {
+        this.lastModifiedBy = lastModifiedBy;
+        return this;
+    }
+
+    @Override
+    public boolean equals(final Object o) {
+        if (this == o) {
+            return true;
+        } else if (!(o instanceof Location)) {
+            return false;
+        } else {
+            Location location = (Location) o;
+            return Objects.equal(id, location.id)
+                    && Objects.equal(status, location.status)
+                    && Objects.equal(statusDateUtc, location.statusDateUtc)
+                    && Objects.equal(statusBy, location.statusBy)
+                    && Objects.equal(createdDateUtc, location.createdDateUtc)
+                    && Objects.equal(createdBy, location.createdBy)
+                    && Objects.equal(lastModifiedDateUtc, location.lastModifiedDateUtc)
+                    && Objects.equal(lastModifiedBy, location.lastModifiedBy)
+                    && Objects.equal(subdivisionReference, location.subdivisionReference)
+                    && Objects.equal(countryReference, location.countryReference)
+                    && Objects.equal(identifiers, location.identifiers)
+                    && Objects.equal(aka, location.aka)
+                    && Objects.equal(functions, location.functions)
+                    && Objects.equal(latitude, location.latitude)
+                    && Objects.equal(longitude, location.longitude)
+                    && Objects.equal(standardName, location.standardName);
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id, status, statusDateUtc, statusBy, createdDateUtc, createdBy,
+                lastModifiedDateUtc, lastModifiedBy, subdivisionReference, countryReference, identifiers,
+                aka,
+                functions, latitude, longitude, standardName);
+    }
+
+    @Override
+    public String toString() {
+        return MoreObjects.toStringHelper(this)
+                .add("id", id)
+                .add("status", status)
+                .add("statusDateUtc", statusDateUtc)
+                .add("statusBy", statusBy)
+                .add("createdDateUtc", createdDateUtc)
+                .add("createdBy", createdBy)
+                .add("lastModifiedDateUtc", lastModifiedDateUtc)
+                .add("lastModifiedBy", lastModifiedBy)
+                .add("subdivisionReference", subdivisionReference)
+                .add("countryReference", countryReference)
+                .add("identifiers", identifiers)
+                .add("aka", aka)
+                .add("functions", functions)
+                .add("latitude", latitude)
+                .add("longitude", longitude)
+                .add("standardName", standardName)
+                .toString();
+    }
 }

@@ -1,18 +1,19 @@
 package com.inttra.mercury.connectors.db.mongo;
 
-import static org.junit.Assert.assertEquals;
-
-import java.util.ArrayList;
-import java.util.List;
 import org.bson.Document;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+
 /**
  * Created by rnd001 on 1/31/2017.
  */
-public class TransactTest {
+public class TransactWithMapperTest {
 
     private static Transact transact = null;
 
@@ -23,7 +24,7 @@ public class TransactTest {
 
     @AfterClass
     public static void tearDown() throws Exception {
-       System.out.println(transact.deleteAllDocumentsInCollection("testCollection"));
+        System.out.println(transact.deleteAllDocumentsInCollection("testCollection"));
     }
 
     @Test

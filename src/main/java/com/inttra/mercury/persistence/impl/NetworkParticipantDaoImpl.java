@@ -1,85 +1,52 @@
 package com.inttra.mercury.persistence.impl;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.connectors.db.mongo.ITransact;
+import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
-import de.undercouch.bson4jackson.BsonFactory;
-import java.io.ByteArrayOutputStream;
+
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import org.bson.BsonBinaryReader;
-import org.bson.Document;
-import org.bson.codecs.DecoderContext;
+import java.text.ParseException;
 
-
+/**
+ * {@inheritDoc}
+ */
 @Singleton
-public class NetworkParticipantDaoImpl extends AbstractDao<NetworkParticipant> implements INetworkParticipantDao {
-  private static final String MONGODB_Collection = "NetworkParticipant";
+public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
 
-  @Inject
-  public NetworkParticipantDaoImpl(ITransact transact) {
-    super(transact);
-  }
+    private ITransact<NetworkParticipant> transact = null;
 
-  @Override
-  String getCollection() {
-    return MONGODB_Collection;
-  }
-
-  /**
-   *
-   * @param id
-   *
-   * @return
-   */
-  public NetworkParticipant getNetworkParticipantById(final String id) throws IOException {
-    return getItemById(id, NetworkParticipant.class);
-  }
-
-  public int addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException {
-    try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
-      ObjectMapper mapper = new ObjectMapper(new BsonFactory());
-      mapper.writeValue(outputStream, networkParticipant);
-
-    /*
-        ByteArrayInputStream bais = new ByteArrayInputStream(baos.toByteArray());
-        NetworkParticipant np = mapper.readValue(bais, NetworkParticipant.class);
-        System.out.println(np.getId());
-    */
-
-      System.out.println(outputStream.toString());
-
-      try (BsonBinaryReader bsonReader = new BsonBinaryReader(
-          ByteBuffer.wrap(outputStream.toByteArray()))) {
-        final Document document = DOCUMENT_CODEC
-            .decode(bsonReader, DecoderContext.builder().build());
-
-        transact.insertDocument(MONGODB_Collection, document);
-
-        return 0;
-      }
+    @Inject
+    public NetworkParticipantDaoImpl(ITransact<NetworkParticipant> transact) {
+        this.transact = transact;
     }
-  }
 
-  @Override
-  public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant)
-      throws IOException {
-    try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
-      ObjectMapper mapper = new ObjectMapper(new BsonFactory());
-      mapper.writeValue(outputStream, networkParticipant);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public NetworkParticipant getNetworkParticipantById(final String id) throws IOException, ParseException {
+        final NetworkParticipant networkParticipant = new NetworkParticipant().setId(id);
+        return transact.select(networkParticipant);
+    }
 
-      try (BsonBinaryReader bsonReader = new BsonBinaryReader(
-          ByteBuffer.wrap(outputStream.toByteArray()))) {
-        final Document document = DOCUMENT_CODEC
-            .decode(bsonReader, DecoderContext.builder().build());
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException, ParseException {
+        transact.insert(networkParticipant);
+        return transact.select(networkParticipant);
+    }
 
-        transact.insertDocument(MONGODB_Collection, document);
-
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant)
+            throws IOException {
+        transact.insert(networkParticipant);
         return networkParticipant;
-      }
     }
-  }
 }

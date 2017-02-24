@@ -2,49 +2,72 @@ package com.inttra.mercury.persistence.impl;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.connectors.db.mongo.ITransact;
+import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.persistence.ILocationDao;
+
 import java.io.IOException;
-import java.util.Set;
+import java.text.ParseException;
+import java.util.HashMap;
+import java.util.Map;
 
-
+/**
+ * {@inheritDoc}
+ */
 @Singleton
-public class LocationDaoImpl extends AbstractDao<Location> implements ILocationDao {
-  private static final String MONGODB_Collection = "Location";
+public class LocationDaoImpl implements ILocationDao {
 
-  @Inject
-  public LocationDaoImpl(ITransact transact) {
-    super(transact);
-  }
+    private ITransact<Location> transact = null;
 
-  @Override
-  String getCollection() {
-    return MONGODB_Collection;
-  }
+    /**
+     * {@inheritDoc}
+     */
+    @Inject
+    public LocationDaoImpl(ITransact<Location> transact) {
+        this.transact = transact;
+    }
 
-  /**
-   *
-   * @param id
-   *
-   * @return
-   */
-  public Location getLocationById(final String id) throws IOException {
-    return getItemById(id, Location.class);
-  }
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Location addNewLocation(Location location) throws IOException, ParseException {
+        transact.insert(location);
+        return (Location) transact.select(location);
+    }
 
-  @Override
-  public Set<Location> getLocations(String standardName, Integer perPage, String sort,
-      String countryReference) throws IOException {
-    return null; // TODO: Implement this.
-  }
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Location updateExistingLocation(String id, Location location) throws IOException {
+        return null;
+    }
 
-  public Location addNewLocation(Location location) throws IOException {
-    return addNewItem(location);
-  }
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Location getLocationById(String id) throws IOException, ParseException {
+        final Location location = new Location().setId(id);
+        return transact.select(location);
+    }
 
-  @Override
-  public Location updateExistingLocation(String id, Location location) throws IOException {
-    return null; // TODO: Implement thos.
-  }
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Location getLocation(String standardName, Integer perPage, String sort, String countryReference) throws IOException, ParseException {
+        final Location location = new Location().setStandardName(standardName);
+
+        Map<String, String> keyConditionMap = new HashMap<String, String>();
+        keyConditionMap.put("standardName", standardName);
+
+        Map<String, String> filterConditionMap = new HashMap<String, String>();
+        keyConditionMap.put("standardName", standardName);
+
+        Location[] locationArray = transact.select(location, keyConditionMap, filterConditionMap, "standardName-index");
+        return locationArray[0];
+    }
+
 }

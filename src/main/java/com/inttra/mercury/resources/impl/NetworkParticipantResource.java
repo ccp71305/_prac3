@@ -6,21 +6,15 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
 import com.inttra.mercury.resources.INetworkParticipantResource;
-import java.io.IOException;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.GET;
-import javax.ws.rs.PUT;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
+
+import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
+import java.io.IOException;
+import java.text.ParseException;
 
 
 /**
- * Singleton instance of the web service that fetches INetworkParticipant entities by UUID.
- *
- * Is bound to the path "/network-participant/{uuid}", where uuid is the UUID of the desired
- * resource.
+ * {@inheritDoc}
  */
 @Singleton
 @Path("/network/reference/participants")
@@ -28,45 +22,72 @@ import javax.ws.rs.core.MediaType;
 @Consumes(MediaType.APPLICATION_JSON)
 public class NetworkParticipantResource implements INetworkParticipantResource {
 
-  private final INetworkParticipantDao persistenceLayer;
+    private final INetworkParticipantDao persistenceLayer;
 
-  @Inject
-  public NetworkParticipantResource(INetworkParticipantDao persistenceLayer) {
-    this.persistenceLayer = persistenceLayer;
-  }
-
-
-  /**
-   * {@inheritDoc}
-   */
-  @GET
-  @Timed
-  @Path("/{id}")
-  public NetworkParticipant getNetworkParticipant(@PathParam("id") String id) {
-    try {
-      return persistenceLayer.getNetworkParticipantById(id);
-    } catch (IOException e) {
-      e.printStackTrace();
-      // TODO: Handle this.
-      return null;
+    @Inject
+    public NetworkParticipantResource(INetworkParticipantDao persistenceLayer) {
+        this.persistenceLayer = persistenceLayer;
     }
-  }
 
 
-  /**
-   * {@inheritDoc}
-   *
-   * {@see https://stormpath.com/blog/put-or-post}
-   */
-  @PUT
-  @Timed
-  public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant) {
-    try {
-      return persistenceLayer.replaceNetworkParticipant(networkParticipant);
-    } catch (IOException e) {
-      e.printStackTrace();
-      // TODO: Handle this.
-      return null;
+    /**
+     * {@inheritDoc}
+     */
+    @GET
+    @Timed
+    @Path("/{id}")
+    @Override
+    public NetworkParticipant getNetworkParticipant(@PathParam("id") String id) {
+        try {
+            return persistenceLayer.getNetworkParticipantById(id);
+        } catch (IOException e) {
+            e.printStackTrace();
+            // TODO: Handle this.
+            return null;
+        } catch (ParseException e) {
+            e.printStackTrace();
+            // TODO: Handle this.
+            return null;
+        }
     }
-  }
+
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * {@see https://stormpath.com/blog/put-or-post}
+     */
+    @PUT
+    @Override
+    public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant) {
+        try {
+            return persistenceLayer.replaceNetworkParticipant(networkParticipant);
+        } catch (IOException e) {
+            e.printStackTrace();
+            // TODO: Handle this.
+            return null;
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * {@see https://stormpath.com/blog/put-or-post}
+     */
+    @POST
+    @Override
+    public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) {
+        try {
+            return persistenceLayer.addNetworkParticipant(networkParticipant);
+        } catch (IOException e) {
+            e.printStackTrace();
+            // TODO: Handle this.
+            return null;
+        } catch (ParseException e) {
+            e.printStackTrace();
+            // TODO: Handle this.
+            return null;
+        }
+    }
+
 }

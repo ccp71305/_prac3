@@ -13,16 +13,11 @@ import com.google.inject.Singleton;
 @Singleton
 public class FakeMongoTransact extends Transact {
 
-  // Mongo DB details (Need to Externalize)
-  private static final String MONGODB_URI = "mongodb://localhost:27017";
-  private static String MONGODB_Name = "MercurySpike";
+    // Mongo DB details (Need to Externalize)
+    private static final String MONGODB_URI = "mongodb://localhost:27017";
+    private static String MONGODB_Name = "MercurySpike";
 
-  public FakeMongoTransact() {
-    database = new Fongo("My Fongo Database").getDatabase(MONGODB_Name);
-  }
-
-  @Override
-  public boolean isReachable() {
-    return true;
-  }
+    public FakeMongoTransact() {
+        database = new Fongo("My Fongo Database").getDatabase(MONGODB_Name);
+    }
 }
