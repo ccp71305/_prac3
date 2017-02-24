@@ -58,6 +58,7 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
      * {@see https://stormpath.com/blog/put-or-post}
      */
     @PUT
+    @Timed
     @Override
     public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant) {
         try {
@@ -75,6 +76,7 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
      * {@see https://stormpath.com/blog/put-or-post}
      */
     @POST
+    @Timed
     @Override
     public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) {
         try {

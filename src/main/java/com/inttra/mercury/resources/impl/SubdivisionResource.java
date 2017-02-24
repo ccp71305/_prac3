@@ -1,5 +1,6 @@
 package com.inttra.mercury.resources.impl;
 
+import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.subdivision.Subdivision;
@@ -33,6 +34,7 @@ public class SubdivisionResource implements ISubdivisionResource {
      * {@inheritDoc}
      */
     @POST
+    @Timed
     @Override
     public Subdivision addNewSubdivision(Subdivision country) {
         try {
@@ -54,6 +56,7 @@ public class SubdivisionResource implements ISubdivisionResource {
      */
     @GET
     @Path("/{id}")
+    @Timed
     @Override
     public Subdivision getSubdivisionById(@PathParam("id") String id) {
         try {
@@ -73,6 +76,7 @@ public class SubdivisionResource implements ISubdivisionResource {
      * {@inheritDoc}
      */
     @GET
+    @Timed
     @Override
     public Subdivision getSubdivision(@QueryParam("standardName") String standardName) {
         try {

@@ -20,4 +20,9 @@ public class FakeMongoTransact extends Transact {
     public FakeMongoTransact() {
         database = new Fongo("My Fongo Database").getDatabase(MONGODB_Name);
     }
+
+    @Override
+    public boolean isReachable() {
+        return true;
+    }
 }

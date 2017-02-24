@@ -1,5 +1,6 @@
 package com.inttra.mercury.resources.impl;
 
+import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.location.Location;
@@ -32,6 +33,7 @@ public class LocationResource implements ILocationResource {
      * {@inheritDoc}
      */
     @POST
+    @Timed
     @Override
     public Location addNewLocation(Location location) {
         try {
@@ -52,6 +54,7 @@ public class LocationResource implements ILocationResource {
      */
     @POST
     @Path("/{id}")
+    @Timed
     @Override
     public Location updateExistingLocation(
             Location location,
@@ -71,6 +74,7 @@ public class LocationResource implements ILocationResource {
      */
     @GET
     @Path("/{id}")
+    @Timed
     @Override
     public Location getLocationById(@PathParam("id") String id) {
         try {
@@ -90,6 +94,7 @@ public class LocationResource implements ILocationResource {
      * {@inheritDoc}
      */
     @GET
+    @Timed
     @Override
     public Location getLocation(
             @QueryParam("standardName") String standardName,

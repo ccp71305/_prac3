@@ -49,4 +49,11 @@ public interface ITransact {
      * @return deleted count
      */
     long deleteAllDocumentsInCollection(String collection);
+
+    /**
+     * Returns true iff the associated database is reachable. Used for Health Checks.
+     *
+     * @return true iff the associated database is reachable.
+     */
+    public boolean isReachable();
 }
