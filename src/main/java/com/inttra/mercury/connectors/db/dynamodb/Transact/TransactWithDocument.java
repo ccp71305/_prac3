@@ -175,4 +175,14 @@ public class TransactWithDocument<T> implements ITransact<T> {
         final DeleteItemSpec deleteItemSpec = itemBuilder.buildDeleteItemSpec(t);
         dynamoDB.getTable(itemBuilder.getTableName()).deleteItem(deleteItemSpec);
     }
+
+    /**
+     * Returns true iff the associated database is reachable. Used for Health Checks.
+     *
+     * @return true iff the associated database is reachable.
+     */
+    @Override
+    public boolean isReachable() {
+        return true;
+    }
 }
