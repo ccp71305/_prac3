@@ -1,4 +1,4 @@
-package com.inttra.mercury.connectors.db.dynamodb.Transact;
+package com.inttra.mercury.connectors.db.dynamodb.transact;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;

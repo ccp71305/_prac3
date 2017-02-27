@@ -4,7 +4,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.health.AppHealthCheck;
-import com.inttra.mercury.health.MongoDBHealthCheck;
+import com.inttra.mercury.health.PersistenceDBHealthCheck;
 import com.inttra.mercury.resources.ICountryResource;
 import com.inttra.mercury.resources.ILocationResource;
 import com.inttra.mercury.resources.INetworkParticipantResource;
@@ -43,12 +43,9 @@ public class NetworkParticipantService extends Application<NetworkParticipantSer
         final Injector injector = Guice.createInjector(new AppInjector());
 
         ICountryResource countryWebServiceResource = injector.getInstance(ICountryResource.class);
-        ILocationResource locationWebServiceResource = injector
-              .getInstance(ILocationResource.class);
-        INetworkParticipantResource networkParticipantWebServiceResource = injector
-              .getInstance(INetworkParticipantResource.class);
-        ISubdivisionResource subdivisionWebServiceResource = injector
-              .getInstance(ISubdivisionResource.class);
+        ILocationResource locationWebServiceResource = injector.getInstance(ILocationResource.class);
+        INetworkParticipantResource networkParticipantWebServiceResource = injector.getInstance(INetworkParticipantResource.class);
+        ISubdivisionResource subdivisionWebServiceResource = injector.getInstance(ISubdivisionResource.class);
 
         environment.jersey().register(countryWebServiceResource);
         environment.jersey().register(locationWebServiceResource);
@@ -58,7 +55,6 @@ public class NetworkParticipantService extends Application<NetworkParticipantSer
         ITransact dbTransaction = injector.getInstance(ITransact.class);
 
         environment.healthChecks().register("Basic functionality", new AppHealthCheck());
-        environment.healthChecks().register("MongoDB connectivity",
-              new MongoDBHealthCheck(dbTransaction));
+        environment.healthChecks().register("Persistence DB connectivity", new PersistenceDBHealthCheck(dbTransaction));
     }
 }
