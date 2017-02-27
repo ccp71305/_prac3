@@ -11,14 +11,14 @@ import java.text.ParseException;
 public interface INetworkParticipantDao {
 
     /**
-     * Method for getting Network Participant by ID
+     * Getting Network Participant by ID
      * @param id
      * @return NetworkParticipant
      */
     NetworkParticipant getNetworkParticipantById(String id) throws IOException, ParseException;
 
     /**
-     * Method for adding network participant
+     * Adding network participant
      * @param networkParticipant
      * @return NetworkParticipant
      * @throws IOException
@@ -27,7 +27,7 @@ public interface INetworkParticipantDao {
 
 
     /**
-     * method for replacing network participant
+     * Replacing network participant
      * @param networkParticipant
      * @return NetworkParticipant
      * @throws IOException

@@ -36,7 +36,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      *
      * @param amazonDynamoDBClient - Implementation of IAmazonDynamoDBClient that provides client API to Dynamo DB
      * @param dynamoDBItemBuilderMap - Map of IDynamoDBItemBuilder implementations
-     * @param logger - Logger handle auto injected by Guice
+     * @param logger Logger handle auto injected by Guice
      */
     @Inject
     public TransactWithDocument(IAmazonDynamoDBClient amazonDynamoDBClient,
@@ -55,7 +55,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      *      @DynamoDBTable(tableName="NetworkParticipant") - Table Name
      *      public class NetworkParticipant { - Object
      *
-     * @param t - POJO that contains the model
+     * @param t POJO that contains the model
      *
      */
     @Override
@@ -71,7 +71,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      * Equivalent of Update with set of all elements
      * <p>
      *
-     * @param t - POJO that contains the model
+     * @param t POJO that contains the model
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
@@ -87,7 +87,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      * Equivalent of Update with set for selective elements (Repeating Aggregates are updated as a whole)
      * <p>
      *
-     * @param t - POJO that contains the model
+     * @param t POJO that contains the model
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
@@ -103,7 +103,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      * Equivalent of Update with set for selective elements (Repeating Aggregates are appended to)
      * <p>
      *
-     * @param t - Object / POJO that contains the model
+     * @param t Object / POJO that contains the model
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
@@ -119,7 +119,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      * Table Name Annotated on the Object
      * Primary Key/ Unique ID set in the @DynamoDBHashKey element
      *
-     * @param t - Object / POJO that contains the model
+     * @param t Object / POJO that contains the model
      */
     @Override
     public T select(T t) throws ParseException {
@@ -132,9 +132,9 @@ public class TransactWithDocument<T> implements ITransact<T> {
      * Retrieve Item/ Object from a Database Table based on condition
      * TODO: Need to implement complex filters (other than equals)
      *
-     * @param t               - Object / POJO that contains the model
-     * @param queryCondition  - Map of Key and Value for querying (Hash or Range Keys)
-     * @param filterCondition - Map of Key and Value for filter (Any other field)
+     * @param t               Object / POJO that contains the model
+     * @param queryCondition  Map of Key and Value for querying (Hash or Range Keys)
+     * @param filterCondition Map of Key and Value for filter (Any other field)
      * @return Array of POJO containing the model constructed from result set
      */
     @Override
@@ -162,7 +162,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      * Table Name Annotated on the Object
      * Primary Key/ Unique ID set in teh @DynamoDBHashKey element
      *
-     * @param t - POJO that contains the model
+     * @param t POJO that contains the model
      */
     @Override
     public void delete(T t) {
@@ -172,9 +172,9 @@ public class TransactWithDocument<T> implements ITransact<T> {
     }
 
     /**
-     * Returns true iff the associated database is reachable. Used for Health Checks.
+     * Returns true if the associated database is reachable. Used for Health Checks.
      *
-     * @return true iff the associated database is reachable.
+     * @return true if the associated database is reachable.
      */
     @Override
     public boolean isReachable() {

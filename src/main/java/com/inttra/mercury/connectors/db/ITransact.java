@@ -5,13 +5,13 @@ import java.util.Map;
 
 /**
  * Generic Interface to connect & transact with Persistence Layer
- *      @param<T> -> The Concrete Implementation of Transact (Mongo/ Dynamo DB/ Aurora)
+ *      @param<T> The Concrete Implementation of Transact (Mongo/ Dynamo DB/ Aurora)
  * <p>
  */
 public interface ITransact<T> {
 
     /**
-     * Insert an Item/ Object in to a database Table Note: insert always inserts the
+     * Inserts an Item/ Object in to a database Table Note: insert always inserts the
      * record, Overwrites (CLOBBER) existing record with same Primary Key
      *
      * @param t - Object / POJO that contains the model
@@ -46,7 +46,7 @@ public interface ITransact<T> {
     public void update_Append_SkipNulls(T t);
 
     /**
-     * Method to retrieve Item/ Object from a Table in the Database
+     * Retrieve Item/ Object from a Table in the Database
      *
      * @param t - Object / POJO that contains the model
      */
@@ -71,7 +71,7 @@ public interface ITransact<T> {
     public void delete(T t);
 
     /**
-     * Returns true iff the associated database is reachable. Used for Health Checks.
+     * Returns true if the associated database is reachable. Used for Health Checks.
      *
      * @return true iff the associated database is reachable.
      */

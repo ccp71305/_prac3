@@ -86,8 +86,8 @@ public class LocationDaoImplTest {
         persistenceLayer.addNewLocation(new Location().setId(SAMPLE_UUID_STRING)
                 .setStandardName("Location"));
 
-        Location location = (Location) persistenceLayer.getLocation("Location", 10, "Ascending", "Country");
-        assertEquals(location.getStandardName(), "Location");
+        Location[] location = persistenceLayer.getLocation("Location", 10, "Ascending", "Country");
+        assertEquals(location[0].getStandardName(), "Location");
     }
 
     /**

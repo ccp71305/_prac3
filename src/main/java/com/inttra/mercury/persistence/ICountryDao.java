@@ -12,7 +12,7 @@ import java.text.ParseException;
 public interface ICountryDao {
 
     /**
-     * Method for adding New Country
+     * Adding New Country
      * @param country
      * @return Country
      * @throws IOException
@@ -21,7 +21,7 @@ public interface ICountryDao {
     Country addNewCountry(Country country) throws IOException, ParseException;
 
     /**
-     * Method for getting Country by ID
+     * Getting Country by ID
      * @param id
      * @return Country
      * @throws IOException
@@ -30,7 +30,7 @@ public interface ICountryDao {
     Country getCountryById(String id) throws IOException, ParseException;
 
     /**
-     * Method for getting Country by Name
+     * Getting Country by Name
      * @param standardName
      * @return Country
      * @throws IOException
