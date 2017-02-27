@@ -6,7 +6,7 @@ import com.google.inject.Injector;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.connectors.db.ITransact;
-import com.inttra.mercury.connectors.db.dynamodb.Transact.TransactWithDocument;
+import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
 import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
 import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
 import com.inttra.mercury.connectors.db.dynamodb.client.RemoteAmazonDynamoDBClient;

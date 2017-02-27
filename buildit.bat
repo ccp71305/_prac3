@@ -1,1 +1,1 @@
-mvn clean compile package
+mvn dependency:tree clean compile package

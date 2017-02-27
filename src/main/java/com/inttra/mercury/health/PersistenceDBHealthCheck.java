@@ -3,11 +3,11 @@ package com.inttra.mercury.health;
 import com.codahale.metrics.health.HealthCheck;
 import com.inttra.mercury.connectors.db.ITransact;
 
-public class MongoDBHealthCheck extends HealthCheck {
+public class PersistenceDBHealthCheck extends HealthCheck {
 
     private final ITransact transact;
 
-    public MongoDBHealthCheck(ITransact transact) {
+    public PersistenceDBHealthCheck(ITransact transact) {
         this.transact = transact;
     }
 

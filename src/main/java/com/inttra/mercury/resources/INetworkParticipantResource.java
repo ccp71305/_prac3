@@ -2,8 +2,6 @@ package com.inttra.mercury.resources;
 
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 
-import javax.ws.rs.POST;
-
 /**
  * Represents a web service resource that operates on {@link NetworkParticipant} entity.
  */
@@ -31,6 +29,5 @@ public interface INetworkParticipantResource {
      * @param networkParticipant
      * @return {@link NetworkParticipant}
      */
-    @POST
     NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant);
 }

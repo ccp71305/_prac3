@@ -1,4 +1,4 @@
-package com.inttra.mercury.connectors.db.dynamodb.Transact;
+package com.inttra.mercury.connectors.db.dynamodb.transact;
 
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.amazonaws.services.dynamodbv2.document.Item;
@@ -17,7 +17,6 @@ import java.lang.reflect.Array;
 import java.text.ParseException;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.logging.Logger;
 
 /**
  * Transact with Dynamo DB using the AWS Dynamo DB Document API
@@ -28,23 +27,18 @@ public class TransactWithDocument<T> implements ITransact<T> {
     private DynamoDB dynamoDB;
     Map<String, IDynamoDBItemBuilder> dynamoDBItemBuilderMap;
 
-    private final Logger logger;
-
     /**
      * Constructor for building the transact object
      * Needs AmazonDynamoDB object to create Interfaces to interact with Dynamo DB
      *
      * @param amazonDynamoDBClient - Implementation of IAmazonDynamoDBClient that provides client API to Dynamo DB
      * @param dynamoDBItemBuilderMap - Map of IDynamoDBItemBuilder implementations
-     * @param logger Logger handle auto injected by Guice
      */
     @Inject
     public TransactWithDocument(IAmazonDynamoDBClient amazonDynamoDBClient,
-                                Map<String, IDynamoDBItemBuilder> dynamoDBItemBuilderMap,
-                                Logger logger) {
+                                Map<String, IDynamoDBItemBuilder> dynamoDBItemBuilderMap) {
         this.dynamoDB = new DynamoDB(amazonDynamoDBClient.getAmazonDynamoDB());
         this.dynamoDBItemBuilderMap = dynamoDBItemBuilderMap; //TODO: Implement extracting itemBuilder based on T.class
-        this.logger = logger;
     }
 
     /**

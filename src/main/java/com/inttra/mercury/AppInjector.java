@@ -3,10 +3,11 @@ package com.inttra.mercury;
 import com.google.inject.AbstractModule;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
-import com.inttra.mercury.connectors.db.dynamodb.Transact.TransactWithDocument;
+import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
 import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
 import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
 import com.inttra.mercury.connectors.db.dynamodb.client.RemoteAmazonDynamoDBClient;
+import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithMapper;
 import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.connectors.db.mongo.MongoTransact;
 import com.inttra.mercury.model.country.Country;
@@ -43,34 +44,40 @@ public class AppInjector extends AbstractModule {
      * Configures GUICE to know what to inject for each interface.
      */
     protected void configure() {
-        // Country
-        bind(ICountryDao.class).to(CountryDaoImpl.class);
-        bind(ICountryResource.class).to(CountryResource.class);
-
-        // Location
-        bind(ILocationDao.class).to(LocationDaoImpl.class);
-        bind(ILocationResource.class).to(LocationResource.class);
-
-        // Subdivision
-        bind(ISubdivisionDao.class).to(SubdivisionDaoImpl.class);
-        bind(ISubdivisionResource.class).to(SubdivisionResource.class);
-
-        // Network Participant
-        bind(INetworkParticipantDao.class).to(NetworkParticipantDaoImpl.class);
-        bind(INetworkParticipantResource.class).to(NetworkParticipantResource.class);
 
         bind(ITransact.class).to(MongoTransact.class);
 
         // Dynamo DB Connector Package
         bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
-        bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<NetworkParticipant>>() {})
-                .to(new TypeLiteral<TransactWithDocument<NetworkParticipant>>() {});
+
+        // Transact Implementation Type for Persistence
+        bind(com.inttra.mercury.connectors.db.ITransact.class).to(TransactWithDocument.class);
+
+        //Instance of Transact for different models
+
+        // Country
+        bind(ICountryDao.class).to(CountryDaoImpl.class);
+        bind(ICountryResource.class).to(CountryResource.class);
         bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Country>>() {})
-                .to(new TypeLiteral<TransactWithDocument<Country>>() {});
-        bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Subdivision>>() {})
-                .to(new TypeLiteral<TransactWithDocument<Subdivision>>() {});
+              .to(new TypeLiteral<TransactWithDocument<Country>>() {});
+
+        // Location
+        bind(ILocationDao.class).to(LocationDaoImpl.class);
+        bind(ILocationResource.class).to(LocationResource.class);
         bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Location>>() {})
-                .to(new TypeLiteral<TransactWithDocument<Location>>() {});
+              .to(new TypeLiteral<TransactWithDocument<Location>>() {});
+
+        // Subdivision
+        bind(ISubdivisionDao.class).to(SubdivisionDaoImpl.class);
+        bind(ISubdivisionResource.class).to(SubdivisionResource.class);
+        bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Subdivision>>() {})
+              .to(new TypeLiteral<TransactWithDocument<Subdivision>>() {});
+
+        // Network Participant
+        bind(INetworkParticipantDao.class).to(NetworkParticipantDaoImpl.class);
+        bind(INetworkParticipantResource.class).to(NetworkParticipantResource.class);
+        bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<NetworkParticipant>>() {})
+              .to(new TypeLiteral<TransactWithDocument<NetworkParticipant>>() {});
 
         // Map Binder for Dynamo DB Item Builder Implementations
         MapBinder<String, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), String.class, IDynamoDBItemBuilder.class);
