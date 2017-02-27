@@ -9,10 +9,8 @@ import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
 import java.util.Map;
 
 /**
- * TransactWithMapper
- * Class for transacting with Dynamo DB using the AWS Dynamo DB DynamoDBMapper API
+ * Transact with Dynamo DB using the AWS Dynamo DB DynamoDBMapper API
  * <p>
- * Created by rnd001 on 2/10/2017.
  */
 public class TransactWithMapper<T> implements ITransact<T> {
 
@@ -30,13 +28,11 @@ public class TransactWithMapper<T> implements ITransact<T> {
     }
 
     /**
-     * Method to insert an Item/ Object in to Dynamo DB Table based on table name annotated in the Object
+     * Insert an Item/ Object in to Dynamo DB Table based on table name annotated in the Object
      * Note: insert always inserts the record, Overwrites (CLOBBER) existing record with same Primary Key
      * <p>
-     * Example:
      *
-     * @param t - Object / POJO that contains the model
-     * @return
+     * @param t - POJO that contains the model
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
@@ -45,14 +41,12 @@ public class TransactWithMapper<T> implements ITransact<T> {
     }
 
     /**
-     * Method to update an Item/ Object in to Dynamo DB Table based on table name annotated in the Object
+     * Update an Item/ Object in to Dynamo DB Table based on table name annotated in the Object
      * Note: update method does full update of the record with matching primary key
      * Equivalent of Update with set of all elements
      * <p>
-     * Example:
      *
-     * @param t - Object / POJO that contains the model
-     * @return
+     * @param t - POJO that contains the model
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
@@ -61,14 +55,12 @@ public class TransactWithMapper<T> implements ITransact<T> {
     }
 
     /**
-     * Method to update an Item/ Object in to Dynamo DB Table based on table name annotated in the Object
+     * Update an Item/ Object in to Dynamo DB Table based on table name annotated in the Object
      * Note: update_SkipNulls method does incremental update of the record with matching primary key
      * Equivalent of Update with set for selective elements (Repeating Aggregates are updated as a whole)
      * <p>
-     * Example:
      *
-     * @param t - Object / POJO that contains the model
-     * @return
+     * @param t - POJO that contains the model
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
@@ -77,14 +69,12 @@ public class TransactWithMapper<T> implements ITransact<T> {
     }
 
     /**
-     * Method to update an Item/ Object in to Dynamo DB Table based on table name annotated in the Object
+     * Update an Item/ Object in to Dynamo DB Table based on table name annotated in the Object
      * Note: update_Append_SkipNulls method does incremental update of the record with matching primary key
      * Equivalent of Update with set for selective elements (Repeating Aggregates are appended to)
      * <p>
-     * Example:
      *
-     * @param t - Object / POJO that contains the model
-     * @return
+     * @param t - POJO that contains the model
      * @DynamoDBTable(tableName="NetworkParticipant") public class NetworkParticipant {
      */
     @Override
@@ -93,12 +83,12 @@ public class TransactWithMapper<T> implements ITransact<T> {
     }
 
     /**
-     * Method to retrieve Item/ Object from Dynamo DB (Strict Consistent Read) based on
+     * Retrieve Item/ Object from Dynamo DB (Strict Consistent Read) based on
      * Table Name Annotated on the Object
      * Primary Key/ Unique ID set in the @DynamoDBHashKey element
      *
-     * @param t - Object / POJO that contains the model
-     * @return
+     * @param t - POJO that contains the model
+     * @return POJO containing the model built from result
      */
     @Override
     public T select(T t) {
@@ -106,14 +96,17 @@ public class TransactWithMapper<T> implements ITransact<T> {
     }
 
     /**
-     * Method to retrieve Item/ Object from a Database Table based on condition
+     * Retrieve Item/ Object from a Database Table based on condition
+     * TODO: Need to implement complex filters (other than equals)
      *
      * @param t               - Object / POJO that contains the model
-     * @param queryCondition
-     * @param filterCondition @return Object Array
+     * @param queryCondition  - Map of Key and Value for querying (Hash or Range Keys)
+     * @param filterCondition - Map of Key and Value for filter (Any other field)
+     * @return Array of POJO containing the model constructed from result set
      */
     @Override
     public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) {
+        //TODO: Implement the method
         return null;
     }
 
@@ -122,7 +115,7 @@ public class TransactWithMapper<T> implements ITransact<T> {
      * Table Name Annotated on the Object
      * Primary Key/ Unique ID set in teh @DynamoDBHashKey element
      *
-     * @param t - Object / POJO that contains the model
+     * @param t - POJO that contains the model
      */
     @Override
     public void delete(T t) {
@@ -136,6 +129,7 @@ public class TransactWithMapper<T> implements ITransact<T> {
      */
     @Override
     public boolean isReachable() {
+        // TODO: Implement true health check for Dynamo DB
         return true;
     }
 }

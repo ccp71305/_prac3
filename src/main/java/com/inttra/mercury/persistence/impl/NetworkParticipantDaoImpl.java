@@ -36,6 +36,7 @@ public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
      */
     @Override
     public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException, ParseException {
+        //TODO: Need to relook at handling parse exception
         transact.insert(networkParticipant);
         return transact.select(networkParticipant);
     }

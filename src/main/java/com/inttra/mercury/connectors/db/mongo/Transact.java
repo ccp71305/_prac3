@@ -29,8 +29,6 @@ public abstract class Transact implements ITransact {
      */
     public int insertDocument(String collection, Document document) {
 
-        System.out.println(collection + " >>> " + document.toString());
-
         MongoCollection<Document> mongoCollection = database.getCollection(collection);
         mongoCollection.insertOne(document);
         return 0;

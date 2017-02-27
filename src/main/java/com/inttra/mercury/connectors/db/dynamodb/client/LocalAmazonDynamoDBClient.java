@@ -11,17 +11,13 @@ import com.google.inject.Singleton;
 import java.util.Properties;
 
 /**
- * LocalAmazonDynamoDBClient
  * Class provides connection object to locally running Dynamo DB instance
  * <p>
- * Created by rnd001 on 2/10/2017.
  */
 @Singleton
 public class LocalAmazonDynamoDBClient implements IAmazonDynamoDBClient {
 
     private static AmazonDynamoDB localAmazonDynamoDB;
-
-    private boolean localDBInstance = false;
 
     protected LocalAmazonDynamoDBClient() {
         // TODO: AWS Keys need not have to be setup for production use -need to swap to Container Credentials Provider

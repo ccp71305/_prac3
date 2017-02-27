@@ -18,13 +18,11 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 
 /**
- * NetworkParticipantItemBuilder
  * Build Items/ Objects of type NetworkParticipant for Marshall/ Unmarshall using the Amazon Dynamo DB Document API
- * Created by rnd001 on 2/13/2017.
  */
 public class NetworkParticipantItemBuilder extends AbstractDynamoDBItemBuilder<NetworkParticipant> implements IDynamoDBItemBuilder<NetworkParticipant> {
 
-    private String tableName = "NetworkParticipant";
+    private static final String tableName = "NetworkParticipant";
 
     /**
      * {@inheritdoc}
@@ -134,7 +132,8 @@ public class NetworkParticipantItemBuilder extends AbstractDynamoDBItemBuilder<N
      */
     @Override
     public QuerySpec buildQuerySpec(NetworkParticipant networkParticipant, Map<String, String> queryCondition, Map<String, String> filterCondition) {
-        return null;
+        // TODO: Handle filterCondition
+        return getQuerySpec(queryCondition);
     }
 
     /**
@@ -241,22 +240,5 @@ public class NetworkParticipantItemBuilder extends AbstractDynamoDBItemBuilder<N
         DeleteItemSpec deleteItemSpec = new DeleteItemSpec().withPrimaryKey("id", networkParticipant.getId());
         return deleteItemSpec;
     }
-
-    private String formatDatetoString(Date d) {
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("E MMM dd HH:mm:ss Z yyyy", Locale.ENGLISH);
-        return simpleDateFormat.format(d);
-    }
-
-    private Date formatStringToDate(String d) {
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("E MMM dd HH:mm:ss Z yyyy", Locale.ENGLISH);
-        try {
-            return simpleDateFormat.parse(d);
-        } catch (ParseException e) {
-            e.printStackTrace();
-            return null;
-            //TODO: Handle exceptions
-        }
-    }
-
 
 }

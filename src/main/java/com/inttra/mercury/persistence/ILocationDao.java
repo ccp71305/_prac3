@@ -11,7 +11,7 @@ import java.text.ParseException;
 public interface ILocationDao {
 
     /**
-     * Method for adding new Location
+     * Adding new Location
      * @param location
      * @return Location
      * @throws IOException
@@ -20,7 +20,7 @@ public interface ILocationDao {
     Location addNewLocation(Location location) throws IOException, ParseException;
 
     /**
-     * Method for Updating existing Location
+     * Updating existing Location
      * @param id
      * @param location
      * @return Location
@@ -29,7 +29,7 @@ public interface ILocationDao {
     Location updateExistingLocation(String id, Location location) throws IOException;
 
     /**
-     * Method for getting Location by Id
+     * Getting Location by Id
      * @param id
      * @return Location
      * @throws IOException
@@ -38,7 +38,7 @@ public interface ILocationDao {
     Location getLocationById(String id) throws IOException, ParseException;
 
     /**
-     * Method for getting Location by Name
+     * Getting Set of Locations by Name
      * @param standardName
      * @param perPage
      * @param sort
@@ -47,6 +47,6 @@ public interface ILocationDao {
      * @throws IOException
      * @throws ParseException
      */
-    Location getLocation(String standardName, Integer perPage, String sort, String countryReference)
+    Location[] getLocation(String standardName, Integer perPage, String sort, String countryReference)
             throws IOException, ParseException;
 }

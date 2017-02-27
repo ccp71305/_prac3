@@ -20,14 +20,11 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * LocationItemBuilder
- *      Build Items/ Objects of type Location for Marshall/ Unmarshall using the Amazon Dynamo DB Document API
- * Created by rnd001 on 2/16/2017.
+ *  Build Items/ Objects of type Location for Marshall/ Unmarshall using the Amazon Dynamo DB Document API
  */
 public class LocationItemBuilder extends AbstractDynamoDBItemBuilder<Location> implements IDynamoDBItemBuilder<Location> {
 
-    private String tableName = "Location";
-    private SimpleDateFormat simpleDateFormat = new SimpleDateFormat("E MMM dd HH:mm:ss Z yyyy", Locale.ENGLISH);
+    private static final String tableName = "Location";
 
     /**
      * {@inheritdoc}
@@ -63,11 +60,11 @@ public class LocationItemBuilder extends AbstractDynamoDBItemBuilder<Location> i
                     .setStandardName(item.getString("standardName"))
                     .setStatus(item.getString("status"))
                     .setStatusBy(item.getString("statusBy"))
-                    .setStatusDateUtc(item.getString("statusDateUtc") != null ? simpleDateFormat.parse(item.getString("statusDateUtc")) : null)
+                    .setStatusDateUtc(item.getString("statusDateUtc") != null ? formatStringToDate(item.getString("statusDateUtc")) : null)
                     .setCreatedBy(item.getString("createdBy"))
-                    .setCreatedDateUtc(item.getString("createdDateUtc") != null ? simpleDateFormat.parse(item.getString("createdDateUtc")) : null)
+                    .setCreatedDateUtc(item.getString("createdDateUtc") != null ? formatStringToDate(item.getString("createdDateUtc")) : null)
                     .setLastModifiedBy(item.getString("lastModifiedBy"))
-                    .setLastModifiedDateUtc(item.getString("lastModifiedDateUtc") != null ? simpleDateFormat.parse(item.getString("lastModifiedDateUtc")) : null)
+                    .setLastModifiedDateUtc(item.getString("lastModifiedDateUtc") != null ? formatStringToDate(item.getString("lastModifiedDateUtc")) : null)
                     .setVersion(!Strings.isNullOrEmpty(item.getString("version")) ? new Long(item.getString("version")) : null);
         }
         return location;
@@ -90,6 +87,7 @@ public class LocationItemBuilder extends AbstractDynamoDBItemBuilder<Location> i
      */
     @Override
     public QuerySpec buildQuerySpec(Location location, Map<String, String> queryCondition, Map<String, String> filterCondition) {
+        // TODO: Handle filterCondition
         return getQuerySpec(queryCondition);
     }
 

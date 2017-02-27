@@ -40,11 +40,7 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
     public NetworkParticipant getNetworkParticipant(@PathParam("id") String id) {
         try {
             return persistenceLayer.getNetworkParticipantById(id);
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        } catch (ParseException e) {
+        } catch (IOException | ParseException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -81,11 +77,7 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
     public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) {
         try {
             return persistenceLayer.addNetworkParticipant(networkParticipant);
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        } catch (ParseException e) {
+        } catch (IOException | ParseException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;

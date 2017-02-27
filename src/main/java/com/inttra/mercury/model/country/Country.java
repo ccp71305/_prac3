@@ -12,7 +12,6 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * Country
  * Represents Country Data
  */
 @DynamoDBTable(tableName = "Country")
@@ -78,7 +77,7 @@ public class Country {
     }
 
     public void setVersion(Long version) {
-        version = version;
+        this.version = version;
     }
 
     public String getId() {
@@ -87,7 +86,7 @@ public class Country {
 
     public Country setId(String id) {
         this.id = id;
-        return (Country) this;
+        return  this;
     }
 
     public String getStandardName() {
@@ -96,7 +95,7 @@ public class Country {
 
     public Country setStandardName(String standardName) {
         this.standardName = standardName;
-        return (Country) this;
+        return  this;
     }
 
     public Double getLatitude() {
@@ -105,7 +104,7 @@ public class Country {
 
     public Country setLatitude(Double latitude) {
         this.latitude = latitude;
-        return (Country) this;
+        return  this;
     }
 
     public Double getLongitude() {
@@ -114,7 +113,7 @@ public class Country {
 
     public Country setLongitude(Double longitude) {
         this.longitude = longitude;
-        return (Country) this;
+        return  this;
     }
 
     public List<Identifier<CountryIdentifierType>> getIdentifiers() {
@@ -125,7 +124,7 @@ public class Country {
 
     public Country setIdentifiers(List<Identifier<CountryIdentifierType>> identifiers) {
         this.identifiers = identifiers;
-        return (Country) this;
+        return  this;
     }
 
     public List<FunctionOrAka> getAka() {
@@ -134,7 +133,7 @@ public class Country {
 
     public Country setAka(List<FunctionOrAka> aka) {
         this.aka = aka;
-        return (Country) this;
+        return  this;
     }
 
     public List<FunctionOrAka> getFunctions() {
@@ -143,7 +142,7 @@ public class Country {
 
     public Country setFunctions(List<FunctionOrAka> functions) {
         this.functions = functions;
-        return (Country) this;
+        return  this;
     }
 
     public String getStatus() {

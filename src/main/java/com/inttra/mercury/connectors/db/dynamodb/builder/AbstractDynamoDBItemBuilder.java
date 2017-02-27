@@ -7,78 +7,107 @@ import com.amazonaws.services.dynamodbv2.document.spec.QuerySpec;
 import com.amazonaws.services.dynamodbv2.document.utils.ValueMap;
 import com.google.common.base.Strings;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
  * {@inheritdoc}
  *
- * Created by rnd001 on 2/16/2017.
  */
 public abstract class AbstractDynamoDBItemBuilder<T> implements IDynamoDBItemBuilder<T> {
 
-    /* (non-Javadoc)
+    final static String datePattern = "E MMM dd HH:mm:ss Z yyyy";
+
+    /*
+     * Add String Attribute to Item
      */
     protected Item populateItemWithString(Item item, String attribute, String value) {
-        if (!Strings.isNullOrEmpty(value)) {
-            item.withString(attribute, value);
-        }
-        return item;
+        return (Strings.isNullOrEmpty(value)) ? item : item.withString(attribute, value);
     }
 
-    /* (non-Javadoc)
+    /*
+     * Add Double Attribute to Item
      */
     protected Item populateItemWithDouble(Item item, String attribute, Double value) {
-        if (value != null) {
-            item.withDouble(attribute, value);
-        }
-        return item;
+        return (value == null) ? item : item.withDouble(attribute, value);
     }
 
-    /* (non-Javadoc)
+    /*
+     * Add Date attribute to Item
      */
     protected Item populateItemWithDate(Item item, String attribute, Date date) {
-        if (date != null) {
-            item.withString(attribute, date.toString());
-        }
-        return item;
+        return (date == null) ? item : item.withString(attribute, date.toString());
     }
 
-    /* (non-Javadoc)
+    /*
+     * Add String Attribute to AttributeUpdate (Delete if Null or Empty, Put if value exists)
      */
     protected List<AttributeUpdate> populateUpdateItemSpecWithAttribute(List<AttributeUpdate> attributeUpdates, String attribute, String value) {
-        if (!Strings.isNullOrEmpty(value)) {
-            attributeUpdates.add(new AttributeUpdate(attribute).put(value));
-        } else {
+        if (Strings.isNullOrEmpty(value)) {
             attributeUpdates.add(new AttributeUpdate(attribute).delete());
+        } else {
+            attributeUpdates.add(new AttributeUpdate(attribute).put(value));
         }
         return attributeUpdates;
     }
 
-    /* (non-Javadoc)
+    /*
+     * Add Date Attribute to AttributeUpdate (Delete if Null or Empty, Put if value exists)
      */
     protected List<AttributeUpdate> populateUpdateItemSpecWithDoubleAttribute(List<AttributeUpdate> attributeUpdates, String attribute, Double value) {
-        if (value != null) {
-            attributeUpdates.add(new AttributeUpdate(attribute).put(value));
+        final AttributeUpdate update;
+
+        if (value == null) {
+            update = new AttributeUpdate(attribute).delete();
         } else {
-            attributeUpdates.add(new AttributeUpdate(attribute).delete());
+            update = new AttributeUpdate(attribute).put(value.toString());
         }
+
+        attributeUpdates.add(update);
+
         return attributeUpdates;
     }
 
-    /* (non-Javadoc)
+    /*
+     * Add Long Attribute to AttributeUpdate (Delete if Null or Empty, Put if value exists)
      */
     protected List<AttributeUpdate> populateUpdateItemSpecWithLongAttribute(List<AttributeUpdate> attributeUpdates, String attribute, Long value) {
-        if (value != null) {
-            attributeUpdates.add(new AttributeUpdate(attribute).put(value));
+        final AttributeUpdate update;
+
+        if (value == null) {
+            update = new AttributeUpdate(attribute).delete();
         } else {
-            attributeUpdates.add(new AttributeUpdate(attribute).delete());
+            update = new AttributeUpdate(attribute).put(value.toString());
         }
+
+        attributeUpdates.add(update);
+
         return attributeUpdates;
     }
 
-    /* (non-Javadoc)
+    /*
+     * Add Date Attribute to AttributeUpdate (Delete if Null or Empty, Put if value exists)
+     */
+    protected List<AttributeUpdate> populateUpdateItemSpecWithDateAttribute(List<AttributeUpdate> attributeUpdates, String attribute, Date value) {
+        final AttributeUpdate update;
+
+        if (value == null) {
+            update = new AttributeUpdate(attribute).delete();
+        } else {
+            update = new AttributeUpdate(attribute).put(value.toString());
+        }
+
+        attributeUpdates.add(update);
+
+        return attributeUpdates;
+    }
+
+    /*
+     * Add String Attribute to AttributeUpdate (Ignore if Null or Empty, Put if value exists)
      */
     protected List<AttributeUpdate> populateUpdateItemSpecWithAttributeIgnoreNulls(List<AttributeUpdate> attributeUpdates, String attribute, String value) {
         if (!Strings.isNullOrEmpty(value)) {
@@ -87,40 +116,28 @@ public abstract class AbstractDynamoDBItemBuilder<T> implements IDynamoDBItemBui
         return attributeUpdates;
     }
 
-    /* (non-Javadoc)
+    /*
+     * Add Double Attribute to AttributeUpdate (Ignore if Null or Empty, Put if value exists)
      */
     protected List<AttributeUpdate> populateUpdateItemSpecWithDoubleAttributeIgnoreNulls(List<AttributeUpdate> attributeUpdates, String attribute, Double value) {
         if (value != null) {
-            attributeUpdates.add(new AttributeUpdate(attribute).put(value));
-        } else {
-            attributeUpdates.add(new AttributeUpdate(attribute).delete());
+            attributeUpdates.add(new AttributeUpdate(attribute).put(value.toString()));
         }
         return attributeUpdates;
     }
 
-    /* (non-Javadoc)
+    /*
+     * Add Long Attribute to AttributeUpdate (Ignore if Null or Empty, Put if value exists)
      */
     protected List<AttributeUpdate> populateUpdateItemSpecWithLongAttributeIgnoreNulls(List<AttributeUpdate> attributeUpdates, String attribute, Long value) {
         if (value != null) {
-            attributeUpdates.add(new AttributeUpdate(attribute).put(value));
-        } else {
-            attributeUpdates.add(new AttributeUpdate(attribute).delete());
-        }
-        return attributeUpdates;
-    }
-
-    /* (non-Javadoc)
-     */
-    protected List<AttributeUpdate> populateUpdateItemSpecWithDateAttribute(List<AttributeUpdate> attributeUpdates, String attribute, Date value) {
-        if (value != null) {
             attributeUpdates.add(new AttributeUpdate(attribute).put(value.toString()));
-        } else {
-            attributeUpdates.add(new AttributeUpdate(attribute).delete());
         }
         return attributeUpdates;
     }
 
-    /* (non-Javadoc)
+    /*
+     * Add Date Attribute to AttributeUpdate (Ignore if Null or Empty, Put if value exists)
      */
     protected List<AttributeUpdate> populateUpdateItemSpecWithDateAttributeIgnoreNulls(List<AttributeUpdate> attributeUpdates, String attribute, Date value) {
         if (value != null) {
@@ -129,15 +146,16 @@ public abstract class AbstractDynamoDBItemBuilder<T> implements IDynamoDBItemBui
         return attributeUpdates;
     }
 
-    /* (non-Javadoc)
+    /*
+     * Construct GetItemSpec from Attribute
+     * TODO: Implement this method based on need
      */
     protected GetItemSpec populateGetItemSpecWithString(GetItemSpec itemSpec, String attribute, String value) {
-        if (!Strings.isNullOrEmpty(value)) {
-        }
         return itemSpec;
     }
 
-    /* (non-Javadoc)
+    /*
+     * Build Query Spec from Query Condition Map (Map of Attributes)
      */
     protected QuerySpec getQuerySpec(Map<String, String> queryCondition) {
         QuerySpec querySpec = new QuerySpec();
@@ -153,6 +171,23 @@ public abstract class AbstractDynamoDBItemBuilder<T> implements IDynamoDBItemBui
         }
         querySpec.withKeyConditionExpression(keyCondition.toString()).withValueMap(valueMap);
         return querySpec;
+    }
+
+    protected String formatDatetoString(Date d) {
+
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat(datePattern, Locale.ENGLISH);
+        return simpleDateFormat.format(d);
+    }
+
+    protected Date formatStringToDate(String d) {
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat(datePattern, Locale.ENGLISH);
+        try {
+            return simpleDateFormat.parse(d);
+        } catch (ParseException e) {
+            e.printStackTrace();
+            return null;
+            //TODO: Handle exceptions
+        }
     }
 
 

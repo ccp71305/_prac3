@@ -38,11 +38,7 @@ public class LocationResource implements ILocationResource {
     public Location addNewLocation(Location location) {
         try {
             return persistenceLayer.addNewLocation(location);
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        } catch (ParseException e) {
+        } catch (IOException | ParseException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -79,11 +75,7 @@ public class LocationResource implements ILocationResource {
     public Location getLocationById(@PathParam("id") String id) {
         try {
             return persistenceLayer.getLocationById(id);
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        } catch (ParseException e) {
+        } catch (IOException | ParseException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -102,12 +94,9 @@ public class LocationResource implements ILocationResource {
             @QueryParam("sort") String sort,
             @QueryParam("countryReference") String countryReference) {
         try {
-            return persistenceLayer.getLocation(standardName, perPage, sort, countryReference);
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        } catch (ParseException e) {
+            Location[] location = persistenceLayer.getLocation(standardName, perPage, sort, countryReference);
+            return location[0];
+        } catch (IOException | ParseException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
