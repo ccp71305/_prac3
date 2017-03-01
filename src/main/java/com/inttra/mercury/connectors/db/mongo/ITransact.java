@@ -1,0 +1,50 @@
+package com.inttra.mercury.connectors.db.mongo;
+
+import java.util.List;
+import org.bson.Document;
+
+public interface ITransact {
+
+  int insertDocument(String collection, Document document);
+
+
+  /**
+   * Inserts array of documents in to a Mongo Collection.
+   *
+   * @param collection name
+   * @return 0
+   */
+  int insertDocumentArray(String collection, List<Document> documents);
+
+  /**
+   * Gets the count of documents.
+   *
+   * @param collection name
+   * @return document count
+   */
+  long getDocumentCount(String collection);
+
+  /**
+   * Get All the documents in a collection
+   *
+   * @param collection name
+   * @return List (org.bson.Document)
+   */
+  List<Document> getAllDocuments(String collection);
+
+  /**
+   * Gets document by id from a collection.
+   *
+   * @param collection name
+   * @return List (org.bson.Document)
+   */
+  Document getDocumentById(String collection, String documentId);
+
+  /**
+   * Deletes all the documents in a collection.
+   *
+   * @param collection name
+   * @return deleted count
+   */
+  long deleteAllDocumentsInCollection(String collection);
+}
