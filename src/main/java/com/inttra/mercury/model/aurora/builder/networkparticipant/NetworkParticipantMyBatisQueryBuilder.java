@@ -17,7 +17,7 @@ public class NetworkParticipantMyBatisQueryBuilder implements IMyBatisQueryBuild
     //TODO: Extract namespace out separately
 
     // <select id="SelectNetworkParticipantById" from NetworkMapper.xml (MyBatis Configuration)
-    private static String SELECT_BY_ID_QUERY = "com.inttra.mercury.model.networkparticipant.NetworkParticipantMapper.SelectNetworkParticipantById";
+    private static String SELECT_BY_ID_QUERY = "com.inttra.mercury.model.networkparticipant.NetworkParticipantMapper.SelectNetworkParticipant";
 
     // <insert id="InsertIntoNetworkParticipant" from NetworkMapper.xml (MyBatis Configuration)
     private static String INSERT_INTO_NetworkParticipant = "com.inttra.mercury.model.networkparticipant.NetworkParticipantMapper.InsertIntoNetworkParticipant";
@@ -29,25 +29,43 @@ public class NetworkParticipantMyBatisQueryBuilder implements IMyBatisQueryBuild
     private static String DELETE_NetworkParticipant = "com.inttra.mercury.model.networkparticipant.NetworkParticipantMapper.DeleteNetworkParticipant";
 
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String getSelectByPrimaryKeyQuery() {
         return SELECT_BY_ID_QUERY;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String getInsertQuery() { return INSERT_INTO_NetworkParticipant; }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String getUpdateQuery() { return UPDATE_NetworkParticipant; }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String getDeleteQuery() { return DELETE_NetworkParticipant; }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String getPrimaryKey(NetworkParticipant networkParticipant) {
         return networkParticipant.getId();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Map<String, Object> getObjectMap(NetworkParticipant networkParticipant) {
         HashMap<String, Object> objectMap = new HashMap<String, Object>();

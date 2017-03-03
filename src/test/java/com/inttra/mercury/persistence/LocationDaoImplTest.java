@@ -27,6 +27,7 @@ import org.junit.Test;
 
 import java.io.IOException;
 import java.text.ParseException;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
@@ -86,8 +87,8 @@ public class LocationDaoImplTest {
         persistenceLayer.addNewLocation(new Location().setId(SAMPLE_UUID_STRING)
                 .setStandardName("Location"));
 
-        Location[] location = persistenceLayer.getLocation("Location", 10, "Ascending", "Country");
-        assertEquals(location[0].getStandardName(), "Location");
+        List<Location> location = persistenceLayer.getLocation("Location", 10, "Ascending", "Country");
+        assertEquals(location.get(0).getStandardName(), "Location");
     }
 
     /**

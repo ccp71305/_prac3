@@ -15,7 +15,9 @@ import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
 
 import java.lang.reflect.Array;
 import java.text.ParseException;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -132,7 +134,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      * @return Array of POJO containing the model constructed from result set
      */
     @Override
-    public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) throws ParseException {
+    public List<T> select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) throws ParseException {
         IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass().getName());
         final QuerySpec querySpec = itemBuilder.buildQuerySpec(t, queryCondition, filterCondition);
         ItemCollection<QueryOutcome> items = dynamoDB.getTable(itemBuilder.getTableName()).getIndex(indexName).query(querySpec);
@@ -142,11 +144,10 @@ public class TransactWithDocument<T> implements ITransact<T> {
 
         Iterator<Item> iterator = items.iterator();
 
-        final T[] a = (T[]) Array.newInstance(t.getClass(), 10);
-        int i = 0;
+        final List<T> a = new ArrayList<T>();
 
         while (iterator.hasNext()) {
-            a[i++] = (T) itemBuilder.buildObject(iterator.next());
+            a.add(itemBuilder.buildObject(iterator.next()));
         }
         return a;
     }

@@ -8,6 +8,7 @@ import com.inttra.mercury.persistence.ISubdivisionDao;
 import java.io.IOException;
 import java.text.ParseException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -53,7 +54,7 @@ public class SubdivisionDaoImpl implements ISubdivisionDao {
         Map<String, String> filterConditionMap = new HashMap<String, String>();
         keyConditionMap.put("standardName", standardName);
 
-        Subdivision[] subdivisionArray = transact.select(subdivision, keyConditionMap, filterConditionMap, "standardName-index");
-        return subdivisionArray[0];
+        List<Subdivision> subdivisionArray = transact.select(subdivision, keyConditionMap, filterConditionMap, "standardName-index");
+        return subdivisionArray.get(0);
     }
 }

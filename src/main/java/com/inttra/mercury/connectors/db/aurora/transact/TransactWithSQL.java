@@ -8,6 +8,7 @@ import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 
 import java.text.ParseException;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -92,7 +93,7 @@ public class TransactWithSQL<T>  implements ITransact<T>{
     public T select(T t) throws ParseException {
         try (SqlSession session = sqlSessionFactory.openSession()) {
             IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass().getName());
-            return session.selectOne(queryBuilder.getSelectByPrimaryKeyQuery(), queryBuilder.getPrimaryKey(t));
+            return session.selectOne(queryBuilder.getSelectByPrimaryKeyQuery(), t);
         }
     }
 
@@ -106,9 +107,11 @@ public class TransactWithSQL<T>  implements ITransact<T>{
      * @return Array of POJO containing the model constructed from result set
      */
     @Override
-    public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) throws ParseException {
-        //TODO: Implement this
-        return null;
+    public List<T> select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) throws ParseException {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass().getName());
+            return session.selectList(queryBuilder.getSelectByPrimaryKeyQuery(), t);
+        }
     }
 
     /**

@@ -1,6 +1,7 @@
 package com.inttra.mercury.connectors.db;
 
 import java.text.ParseException;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -60,8 +61,8 @@ public interface ITransact<T> {
      * @param filterCondition - Map of Key and Value for filter (Any other field)
      * @return Array of POJO containing the model constructed from result set
      */
-    public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition,
-          String indexName) throws ParseException;
+    public List<T> select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition,
+                          String indexName) throws ParseException;
 
     /**
      * Delete Item/ Object from a database table based on primary key

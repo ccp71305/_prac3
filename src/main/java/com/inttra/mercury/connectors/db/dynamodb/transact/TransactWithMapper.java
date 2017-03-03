@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -105,7 +106,7 @@ public class TransactWithMapper<T> implements ITransact<T> {
      * @return Array of POJO containing the model constructed from result set
      */
     @Override
-    public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) {
+    public List<T> select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) {
         //TODO: Implement the method
         return null;
     }
