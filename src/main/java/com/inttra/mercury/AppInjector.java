@@ -3,7 +3,9 @@ package com.inttra.mercury;
 import com.google.inject.AbstractModule;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
+import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.connectors.db.aurora.client.AuroraDBClient;
+import com.inttra.mercury.connectors.db.aurora.transact.TransactWithSQL;
 import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
 import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
 import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
@@ -11,6 +13,7 @@ import com.inttra.mercury.connectors.db.dynamodb.client.RemoteAmazonDynamoDBClie
 import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithMapper;
 import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.connectors.db.mongo.MongoTransact;
+import com.inttra.mercury.model.aurora.builder.networkparticipant.NetworkParticipantMyBatisQueryBuilder;
 import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.model.dynamodb.builder.country.CountryItemBuilder;
 import com.inttra.mercury.model.dynamodb.builder.location.LocationItemBuilder;
@@ -80,7 +83,7 @@ public class AppInjector extends AbstractModule {
         bind(INetworkParticipantDao.class).to(NetworkParticipantDaoImpl.class);
         bind(INetworkParticipantResource.class).to(NetworkParticipantResource.class);
         bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<NetworkParticipant>>() {})
-              .to(new TypeLiteral<TransactWithDocument<NetworkParticipant>>() {});
+              .to(new TypeLiteral<TransactWithSQL<NetworkParticipant>>() {});
 
         // Map Binder for Dynamo DB Item Builder Implementations
         MapBinder<String, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), String.class, IDynamoDBItemBuilder.class);
@@ -88,5 +91,9 @@ public class AppInjector extends AbstractModule {
         myBinder.addBinding(Country.class.getName()).to(CountryItemBuilder.class);
         myBinder.addBinding(Subdivision.class.getName()).to(SubdivisionItemBuilder.class);
         myBinder.addBinding(Location.class.getName()).to(LocationItemBuilder.class);
+
+        MapBinder<String, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), String.class, IMyBatisQueryBuilder.class);
+        myBatisQueryBuilderMap.addBinding(NetworkParticipant.class.getName()).to(NetworkParticipantMyBatisQueryBuilder.class);
+
     }
 }

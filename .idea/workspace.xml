@@ -4,26 +4,19 @@
     <bookmark url="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/transact/TransactWithMapper.java" line="11" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="81289540-578d-4cf1-8377-bb76ed88afbe" name="Default" comment="Addressed Comments from initial commit before merge in to develop">
-      <change type="NEW" beforePath="" afterPath="$PROJECT_DIR$/.idea/dataSources.xml" />
-      <change type="NEW" beforePath="" afterPath="$PROJECT_DIR$/.idea/libraries/Maven__mysql_mysql_connector_java_6_0_5.xml" />
-      <change type="NEW" beforePath="" afterPath="$PROJECT_DIR$/.idea/libraries/Maven__org_mybatis_mybatis_3_4_2.xml" />
-      <change type="NEW" beforePath="" afterPath="$PROJECT_DIR$/.idea/sqldialects.xml" />
-      <change type="NEW" beforePath="" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/builder/IMyBatisQueryBuilder.java" />
-      <change type="NEW" beforePath="" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/transact/TransactWithSQL.java" />
-      <change type="NEW" beforePath="" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/aurora/builder/networkparticipant/NetworkParticipantMyBatisQueryBuilder.java" />
-      <change type="NEW" beforePath="" afterPath="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/mapper/NetworkMapper.xml" />
-      <change type="NEW" beforePath="" afterPath="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/mybatis-config.xml" />
-      <change type="NEW" beforePath="" afterPath="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/CreateNetworkTables.sql" />
-      <change type="NEW" beforePath="" afterPath="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/NetworkSP.sql" />
-      <change type="NEW" beforePath="" afterPath="$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/aurora/transact/TransactWithSQLTest.java" />
+    <list default="true" id="81289540-578d-4cf1-8377-bb76ed88afbe" name="Default" comment="">
+      <change type="NEW" beforePath="" afterPath="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/DeleteNetworkParticipantSP.sql" />
+      <change type="NEW" beforePath="" afterPath="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/UpdateNetworkParticipantSP.sql" />
+      <change type="MOVED" beforePath="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/NetworkSP.sql" afterPath="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/CreateNetworkParticipantSP.sql" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/sqldialects.xml" afterPath="$PROJECT_DIR$/.idea/sqldialects.xml" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/workspace.xml" afterPath="$PROJECT_DIR$/.idea/workspace.xml" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/NetworkParticipantWebService.iml" afterPath="$PROJECT_DIR$/NetworkParticipantWebService.iml" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/pom.xml" afterPath="$PROJECT_DIR$/pom.xml" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/AppInjector.java" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/AppInjector.java" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/builder/IMyBatisQueryBuilder.java" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/builder/IMyBatisQueryBuilder.java" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/client/AuroraDBClient.java" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/client/AuroraDBClient.java" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/networkparticipant/Address.java" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/networkparticipant/Address.java" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/networkparticipant/NetworkParticipant.java" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/networkparticipant/NetworkParticipant.java" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/transact/TransactWithSQL.java" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/transact/TransactWithSQL.java" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/aurora/builder/networkparticipant/NetworkParticipantMyBatisQueryBuilder.java" afterPath="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/aurora/builder/networkparticipant/NetworkParticipantMyBatisQueryBuilder.java" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/mybatis-config.xml" afterPath="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/mybatis-config.xml" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/CreateNetworkTables.sql" afterPath="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/CreateNetworkTables.sql" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/test/java/com/inttra/mercury/persistence/NetworkParticipantDaoImplTest.java" afterPath="$PROJECT_DIR$/src/test/java/com/inttra/mercury/persistence/NetworkParticipantDaoImplTest.java" />
     </list>
     <ignored path="dropwizard-demo.iws" />
@@ -64,47 +57,11 @@
       <file leaf-file-name="TransactWithSQL.java" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/transact/TransactWithSQL.java">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="-17">
-              <caret line="26" column="7" lean-forward="false" selection-start-line="26" selection-start-column="7" selection-end-line="26" selection-end-column="7" />
+            <state relative-caret-position="749">
+              <caret line="133" column="30" lean-forward="false" selection-start-line="133" selection-start-column="30" selection-end-line="133" selection-end-column="30" />
               <folding>
                 <element signature="imports" expanded="true" />
               </folding>
-            </state>
-          </provider>
-        </entry>
-      </file>
-      <file leaf-file-name="NetworkParticipantMyBatisQueryBuilder.java" pinned="false" current-in-tab="false">
-        <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/aurora/builder/networkparticipant/NetworkParticipantMyBatisQueryBuilder.java">
-          <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="561">
-              <caret line="64" column="75" lean-forward="false" selection-start-line="64" selection-start-column="75" selection-end-line="64" selection-end-column="75" />
-              <folding>
-                <element signature="imports" expanded="true" />
-                <element signature="e#2143#2159#0" expanded="true" />
-              </folding>
-            </state>
-          </provider>
-        </entry>
-      </file>
-      <file leaf-file-name="Address.java" pinned="false" current-in-tab="false">
-        <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/networkparticipant/Address.java">
-          <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="442">
-              <caret line="88" column="20" lean-forward="false" selection-start-line="88" selection-start-column="20" selection-end-line="88" selection-end-column="20" />
-              <folding>
-                <element signature="e#2231#2232#0" expanded="true" />
-                <element signature="e#2256#2257#0" expanded="true" />
-              </folding>
-            </state>
-          </provider>
-        </entry>
-      </file>
-      <file leaf-file-name="NetworkParticipant.java" pinned="false" current-in-tab="false">
-        <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/networkparticipant/NetworkParticipant.java">
-          <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="187">
-              <caret line="17" column="0" lean-forward="false" selection-start-line="17" selection-start-column="0" selection-end-line="18" selection-end-column="22" />
-              <folding />
             </state>
           </provider>
         </entry>
@@ -112,8 +69,8 @@
       <file leaf-file-name="NetworkMapper.xml" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/mapper/NetworkMapper.xml">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="-1632">
-              <caret line="21" column="52" lean-forward="false" selection-start-line="21" selection-start-column="52" selection-end-line="21" selection-end-column="52" />
+            <state relative-caret-position="1037">
+              <caret line="160" column="66" lean-forward="true" selection-start-line="160" selection-start-column="66" selection-end-line="160" selection-end-column="66" />
               <folding>
                 <marker date="1488559638155" expanded="true" signature="2442:4052" ph="select n.Id,... NetworkParticipant" />
               </folding>
@@ -121,51 +78,84 @@
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="TransactWithSQLTest.java" pinned="false" current-in-tab="false">
-        <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/aurora/transact/TransactWithSQLTest.java">
+      <file leaf-file-name="CreateNetworkTables.sql" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/CreateNetworkTables.sql">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="108">
-              <caret line="99" column="56" lean-forward="true" selection-start-line="98" selection-start-column="8" selection-end-line="99" selection-end-column="56" />
+            <state relative-caret-position="306">
+              <caret line="18" column="28" lean-forward="true" selection-start-line="18" selection-start-column="28" selection-end-line="18" selection-end-column="28" />
               <folding />
             </state>
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="NetworkSP.sql" pinned="false" current-in-tab="false">
-        <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/NetworkSP.sql">
+      <file leaf-file-name="IMyBatisQueryBuilder.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/builder/IMyBatisQueryBuilder.java">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="452">
-              <caret line="206" column="34" lean-forward="true" selection-start-line="206" selection-start-column="34" selection-end-line="206" selection-end-column="34" />
+            <state relative-caret-position="272">
+              <caret line="16" column="21" lean-forward="false" selection-start-line="16" selection-start-column="21" selection-end-line="16" selection-end-column="21" />
               <folding />
             </state>
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="NetworkParticipantDaoImpl.java" pinned="false" current-in-tab="false">
-        <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/persistence/impl/NetworkParticipantDaoImpl.java">
+      <file leaf-file-name="NetworkParticipantMyBatisQueryBuilder.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/aurora/builder/networkparticipant/NetworkParticipantMyBatisQueryBuilder.java">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="493">
-              <caret line="38" column="10" lean-forward="false" selection-start-line="38" selection-start-column="10" selection-end-line="38" selection-end-column="10" />
+            <state relative-caret-position="68">
+              <caret line="16" column="44" lean-forward="false" selection-start-line="16" selection-start-column="44" selection-end-line="16" selection-end-column="44" />
+              <folding>
+                <element signature="imports" expanded="true" />
+                <element signature="e#2205#2221#0" expanded="true" />
+              </folding>
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="AuroraDBClient.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/client/AuroraDBClient.java">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="289">
+              <caret line="24" column="58" lean-forward="false" selection-start-line="24" selection-start-column="58" selection-end-line="24" selection-end-column="58" />
               <folding />
             </state>
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="CountryDaoImplTest.java" pinned="false" current-in-tab="false">
-        <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/persistence/CountryDaoImplTest.java">
+      <file leaf-file-name="mybatis-config.xml" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/mybatis-config.xml">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="119">
-              <caret line="32" column="13" lean-forward="false" selection-start-line="32" selection-start-column="13" selection-end-line="32" selection-end-column="13" />
+            <state relative-caret-position="544">
+              <caret line="32" column="88" lean-forward="false" selection-start-line="32" selection-start-column="88" selection-end-line="32" selection-end-column="88" />
               <folding />
             </state>
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="NetworkParticipantDaoImplTest.java" pinned="false" current-in-tab="true">
-        <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/persistence/NetworkParticipantDaoImplTest.java">
+      <file leaf-file-name="CreateNetworkParticipantSP.sql" pinned="false" current-in-tab="true">
+        <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/CreateNetworkParticipantSP.sql">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="323">
-              <caret line="70" column="80" lean-forward="true" selection-start-line="70" selection-start-column="80" selection-end-line="70" selection-end-column="80" />
+            <state relative-caret-position="809">
+              <caret line="118" column="0" lean-forward="false" selection-start-line="118" selection-start-column="0" selection-end-line="118" selection-end-column="0" />
+              <folding />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="UpdateNetworkParticipantSP.sql" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/UpdateNetworkParticipantSP.sql">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="51">
+              <caret line="3" column="0" lean-forward="false" selection-start-line="3" selection-start-column="0" selection-end-line="3" selection-end-column="0" />
+              <folding />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="DeleteNetworkParticipantSP.sql" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/DeleteNetworkParticipantSP.sql">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="425">
+              <caret line="25" column="7" lean-forward="true" selection-start-line="25" selection-start-column="7" selection-end-line="25" selection-end-column="7" />
               <folding />
             </state>
           </provider>
@@ -233,9 +223,6 @@
   <component name="IdeDocumentHistory">
     <option name="CHANGED_PATHS">
       <list>
-        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/client/RemoteAmazonDynamoDBClient.java" />
-        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/Transact/TransactWithMapper.java" />
-        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/builder/IDynamoDBItemBuilder.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/dynamodb/client/LocalAmazonDynamoDBClient.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/mongo/Transact.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/dynamodb/builder/location/LocationItemBuilder.java" />
@@ -268,22 +255,25 @@
         <option value="$PROJECT_DIR$/buildit.bat" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/NetworkParticipantServiceConfiguration.java" />
         <option value="$PROJECT_DIR$/pom.xml" />
-        <option value="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/mybatis-config.xml" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/networkparticipant/NetworkParticipant.java" />
-        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/AppInjector.java" />
-        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/client/AuroraDBClient.java" />
         <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/transact/AbstractTransactTest.java" />
         <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/resources/impl/NetworkParticipantResourceTest.java" />
         <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/dynamodb/transact/TransactWithDocumentTest.java" />
-        <option value="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/CreateNetworkTables.sql" />
-        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/builder/IMyBatisQueryBuilder.java" />
-        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/transact/TransactWithSQL.java" />
         <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/networkparticipant/Address.java" />
-        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/aurora/builder/networkparticipant/NetworkParticipantMyBatisQueryBuilder.java" />
         <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/aurora/transact/TransactWithSQLTest.java" />
         <option value="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/mapper/NetworkMapper.xml" />
-        <option value="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/NetworkSP.sql" />
         <option value="$PROJECT_DIR$/src/test/java/com/inttra/mercury/persistence/NetworkParticipantDaoImplTest.java" />
+        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/AppInjector.java" />
+        <option value="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/mybatis-config.xml" />
+        <option value="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/CreateNetworkTables.sql" />
+        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/builder/IMyBatisQueryBuilder.java" />
+        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/client/AuroraDBClient.java" />
+        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/transact/TransactWithSQL.java" />
+        <option value="$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/aurora/builder/networkparticipant/NetworkParticipantMyBatisQueryBuilder.java" />
+        <option value="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/NetworkSP.sql" />
+        <option value="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/UpdateNetworkParticipantSP.sql" />
+        <option value="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/DeleteNetworkParticipantSP.sql" />
+        <option value="$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/CreateNetworkParticipantSP.sql" />
       </list>
     </option>
   </component>
@@ -2244,7 +2234,7 @@
       <workItem from="1488208549836" duration="14452000" />
       <workItem from="1488298830867" duration="20230000" />
       <workItem from="1488467340256" duration="28908000" />
-      <workItem from="1488557974512" duration="3424000" />
+      <workItem from="1488557974512" duration="6348000" />
     </task>
     <task id="LOCAL-00001" summary="Base Version after Clean Up">
       <created>1487953689420</created>
@@ -2267,7 +2257,14 @@
       <option name="project" value="LOCAL" />
       <updated>1488209623613</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="13 files - Implementing the RDBMS using MyBatis">
+      <created>1488567927953</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1488567927953</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TestHistory">
@@ -2280,11 +2277,11 @@
     <history-entry file="NetworkParticipantDaoImplTest - 2017.03.03 at 14h 01m 29s.xml">
       <configuration name="NetworkParticipantDaoImplTest" configurationId="JUnit" />
     </history-entry>
-    <history-entry file="TransactWithSQLTest_insert - 2017.03.02 at 17h 03m 05s.xml">
-      <configuration name="TransactWithSQLTest.insert" configurationId="JUnit" />
+    <history-entry file="NetworkParticipantDaoImplTest - 2017.03.03 at 14h 28m 06s.xml">
+      <configuration name="NetworkParticipantDaoImplTest" configurationId="JUnit" />
     </history-entry>
-    <history-entry file="TransactWithSQLTest_insert - 2017.03.02 at 17h 13m 39s.xml">
-      <configuration name="TransactWithSQLTest.insert" configurationId="JUnit" />
+    <history-entry file="NetworkParticipantDaoImplTest - 2017.03.03 at 14h 31m 50s.xml">
+      <configuration name="NetworkParticipantDaoImplTest" configurationId="JUnit" />
     </history-entry>
     <history-entry file="TransactWithSQLTest_update - 2017.03.03 at 11h 30m 43s.xml">
       <configuration name="TransactWithSQLTest.update" configurationId="JUnit" />
@@ -2303,7 +2300,7 @@
     </history-entry>
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="82146000" />
+    <option name="totallyTimeSpent" value="85070000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="1" y="1" width="1918" height="1048" extended-state="0" />
@@ -2366,7 +2363,8 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Base Version after Clean Up" />
     <MESSAGE value="Addressed Comments from initial commit before merge in to develop" />
-    <option name="LAST_COMMIT_MESSAGE" value="Addressed Comments from initial commit before merge in to develop" />
+    <MESSAGE value="13 files - Implementing the RDBMS using MyBatis" />
+    <option name="LAST_COMMIT_MESSAGE" value="13 files - Implementing the RDBMS using MyBatis" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -2394,20 +2392,6 @@
     </option>
   </component>
   <component name="editorHistoryManager">
-    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/resources/impl/SubdivisionResource.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="1139">
-          <caret line="79" column="9" lean-forward="false" selection-start-line="79" selection-start-column="9" selection-end-line="79" selection-end-column="9" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/mongo/MongoTransact.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="136">
-          <caret line="10" column="59" lean-forward="false" selection-start-line="10" selection-start-column="59" selection-end-line="10" selection-end-column="59" />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/persistence/ICountryDao.java">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="493">
@@ -2604,14 +2588,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/AppInjector.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="70">
-          <caret line="48" column="35" lean-forward="false" selection-start-line="48" selection-start-column="35" selection-end-line="48" selection-end-column="35" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/resources/impl/NetworkParticipantResourceTest.java">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="1326">
@@ -2665,51 +2641,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/builder/IMyBatisQueryBuilder.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="187">
-          <caret line="11" column="32" lean-forward="false" selection-start-line="11" selection-start-column="32" selection-end-line="11" selection-end-column="32" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/client/AuroraDBClient.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="153">
-          <caret line="9" column="27" lean-forward="false" selection-start-line="9" selection-start-column="27" selection-end-line="9" selection-end-column="27" />
-          <folding>
-            <element signature="imports" expanded="false" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/mybatis-config.xml">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="459">
-          <caret line="27" column="0" lean-forward="false" selection-start-line="27" selection-start-column="0" selection-end-line="27" selection-end-column="0" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/CreateNetworkTables.sql">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="544">
-          <caret line="32" column="26" lean-forward="false" selection-start-line="32" selection-start-column="26" selection-end-line="32" selection-end-column="26" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/aurora/builder/networkparticipant/NetworkParticipantMyBatisQueryBuilder.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="561">
-          <caret line="64" column="75" lean-forward="false" selection-start-line="64" selection-start-column="75" selection-end-line="64" selection-end-column="75" />
-          <folding>
-            <element signature="imports" expanded="true" />
-            <element signature="e#2143#2159#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/networkparticipant/Address.java">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="442">
@@ -2729,30 +2660,10 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/mapper/NetworkMapper.xml">
+    <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/persistence/CountryDaoImplTest.java">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="-1632">
-          <caret line="21" column="52" lean-forward="false" selection-start-line="21" selection-start-column="52" selection-end-line="21" selection-end-column="52" />
-          <folding>
-            <marker date="1488559638155" expanded="true" signature="2442:4052" ph="select n.Id,... NetworkParticipant" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/transact/TransactWithSQL.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="-17">
-          <caret line="26" column="7" lean-forward="false" selection-start-line="26" selection-start-column="7" selection-end-line="26" selection-end-column="7" />
-          <folding>
-            <element signature="imports" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/NetworkSP.sql">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="452">
-          <caret line="206" column="34" lean-forward="true" selection-start-line="206" selection-start-column="34" selection-end-line="206" selection-end-column="34" />
+        <state relative-caret-position="119">
+          <caret line="32" column="13" lean-forward="false" selection-start-line="32" selection-start-column="13" selection-end-line="32" selection-end-column="13" />
           <folding />
         </state>
       </provider>
@@ -2765,26 +2676,115 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/persistence/CountryDaoImplTest.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="119">
-          <caret line="32" column="13" lean-forward="false" selection-start-line="32" selection-start-column="13" selection-end-line="32" selection-end-column="13" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/connectors/db/aurora/transact/TransactWithSQLTest.java">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="108">
-          <caret line="99" column="56" lean-forward="true" selection-start-line="98" selection-start-column="8" selection-end-line="99" selection-end-column="56" />
+        <state relative-caret-position="120">
+          <caret line="50" column="12" lean-forward="false" selection-start-line="50" selection-start-column="12" selection-end-line="52" selection-end-column="130" />
           <folding />
         </state>
       </provider>
     </entry>
     <entry file="file://$PROJECT_DIR$/src/test/java/com/inttra/mercury/persistence/NetworkParticipantDaoImplTest.java">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="323">
-          <caret line="70" column="80" lean-forward="true" selection-start-line="70" selection-start-column="80" selection-end-line="70" selection-end-column="80" />
+        <state relative-caret-position="596">
+          <caret line="115" column="15" lean-forward="true" selection-start-line="110" selection-start-column="0" selection-end-line="115" selection-end-column="15" />
+          <folding>
+            <element signature="imports" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/AppInjector.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="749">
+          <caret line="96" column="0" lean-forward="true" selection-start-line="96" selection-start-column="0" selection-end-line="96" selection-end-column="0" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/mapper/NetworkMapper.xml">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="1037">
+          <caret line="160" column="66" lean-forward="true" selection-start-line="160" selection-start-column="66" selection-end-line="160" selection-end-column="66" />
+          <folding>
+            <marker date="1488559638155" expanded="true" signature="2442:4052" ph="select n.Id,... NetworkParticipant" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/mybatis-config.xml">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="544">
+          <caret line="32" column="88" lean-forward="false" selection-start-line="32" selection-start-column="88" selection-end-line="32" selection-end-column="88" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/CreateNetworkTables.sql">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="306">
+          <caret line="18" column="28" lean-forward="true" selection-start-line="18" selection-start-column="28" selection-end-line="18" selection-end-column="28" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/transact/TransactWithSQL.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="749">
+          <caret line="133" column="30" lean-forward="false" selection-start-line="133" selection-start-column="30" selection-end-line="133" selection-end-column="30" />
+          <folding>
+            <element signature="imports" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/builder/IMyBatisQueryBuilder.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="272">
+          <caret line="16" column="21" lean-forward="false" selection-start-line="16" selection-start-column="21" selection-end-line="16" selection-end-column="21" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/connectors/db/aurora/client/AuroraDBClient.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="289">
+          <caret line="24" column="58" lean-forward="false" selection-start-line="24" selection-start-column="58" selection-end-line="24" selection-end-column="58" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/com/inttra/mercury/model/aurora/builder/networkparticipant/NetworkParticipantMyBatisQueryBuilder.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="68">
+          <caret line="16" column="44" lean-forward="false" selection-start-line="16" selection-start-column="44" selection-end-line="16" selection-end-column="44" />
+          <folding>
+            <element signature="imports" expanded="true" />
+            <element signature="e#2205#2221#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/UpdateNetworkParticipantSP.sql">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="51">
+          <caret line="3" column="0" lean-forward="false" selection-start-line="3" selection-start-column="0" selection-end-line="3" selection-end-column="0" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/DeleteNetworkParticipantSP.sql">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="425">
+          <caret line="25" column="7" lean-forward="true" selection-start-line="25" selection-start-column="7" selection-end-line="25" selection-end-column="7" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/resources/com/inttra/mercury/connectors/db/aurora/config/scripts/CreateNetworkParticipantSP.sql">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="809">
+          <caret line="118" column="0" lean-forward="false" selection-start-line="118" selection-start-column="0" selection-end-line="118" selection-end-column="0" />
           <folding />
         </state>
       </provider>

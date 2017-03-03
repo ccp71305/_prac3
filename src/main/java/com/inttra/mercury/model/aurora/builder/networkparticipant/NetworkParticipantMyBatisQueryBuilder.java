@@ -14,6 +14,8 @@ import java.util.UUID;
  */
 public class NetworkParticipantMyBatisQueryBuilder implements IMyBatisQueryBuilder<NetworkParticipant> {
 
+    //TODO: Extract namespace out separately
+
     // <select id="SelectNetworkParticipantById" from NetworkMapper.xml (MyBatis Configuration)
     private static String SELECT_BY_ID_QUERY = "com.inttra.mercury.model.networkparticipant.NetworkParticipantMapper.SelectNetworkParticipantById";
 
@@ -47,7 +49,7 @@ public class NetworkParticipantMyBatisQueryBuilder implements IMyBatisQueryBuild
     }
 
     @Override
-    public Map getObjectMap(NetworkParticipant networkParticipant) {
+    public Map<String, Object> getObjectMap(NetworkParticipant networkParticipant) {
         HashMap<String, Object> objectMap = new HashMap<String, Object>();
         objectMap.put("id", networkParticipant.getId());
         objectMap.put("type", networkParticipant.getType());

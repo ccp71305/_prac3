@@ -22,6 +22,7 @@ public class AuroraDBClient {
     private static SqlSessionFactory sqlSessionFactory = null;
 
     static {
+        //TODO: need to clean up and change to constructor
         try (InputStream inputStream = Resources.getResourceAsStream(resource)) {
             sqlSessionFactory = new SqlSessionFactoryBuilder().build(inputStream);
         } catch (IOException e) {

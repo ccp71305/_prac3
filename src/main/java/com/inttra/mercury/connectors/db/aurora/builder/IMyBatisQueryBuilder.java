@@ -14,6 +14,6 @@ public interface IMyBatisQueryBuilder<T> {
     String getUpdateQuery();
     String getDeleteQuery();
 
-    Map getObjectMap(T t);
+    Map<String,Object> getObjectMap(T t);
 
 }

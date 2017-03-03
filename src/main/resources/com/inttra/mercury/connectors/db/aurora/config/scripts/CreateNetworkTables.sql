@@ -4,59 +4,61 @@ drop table Identifier;
 drop table Address;
 drop table NetworkParticipant;
 
-create table NetworkParticipant (
-	Id varchar(36), /* can be changed to autogen & GUID if needed */
-	type varchar(35),
-	globalId varchar(35),
-	name varchar(70),
-	name1 varchar(35),
-	name2 varchar(35),
-	status varchar(35),
-	statusDate datetime,
-	statusBy varchar(35),
-	createdDate datetime,
-	createdBy varchar(35),
-	lastModifiedDate datetime,
-	lastModifiedBy varchar(35),
-    PRIMARY KEY ( Id )
+CREATE TABLE NetworkParticipant (
+	Id VARCHAR(36),
+	type VARCHAR(35),
+	globalId VARCHAR(35),
+	name VARCHAR(70),
+	name1 VARCHAR(35),
+	name2 VARCHAR(35),
+	status VARCHAR(35),
+	statusDate DATETIME,
+	statusBy VARCHAR(35),
+	createdDate DATETIME,
+	createdBy VARCHAR(35),
+	lastModifiedDate DATETIME,
+	lastModifiedBy VARCHAR(35),
+	PRIMARY KEY (Id)
 );
 
-create table Address (
-	Id varchar(36), /* can be changed to autogen & GUID if needed */
-    NetworkParticipantId varchar(36),
-	type varchar(35),
-	street1 varchar(35),
-	street2 varchar(35),
-	street3 varchar(35),
-	street4 varchar(35),
-	city varchar(35),
-	subdivision varchar(35),
-	country varchar(35),
-	latitude varchar(35), /* need to agree on length of field based on precision needed */
-	longitude varchar(35), /* need to agree on length of field based on precision needed */
-	geoLocationId varchar(35),
-	url varchar(256),
-	createdDate datetime,
-	createdBy varchar(35),
-	lastModifiedDate datetime,
-	lastModifiedBy varchar(35),
-    PRIMARY KEY ( Id ),
-    FOREIGN KEY (NetworkParticipantId) REFERENCES NetworkParticipant(Id)
+CREATE TABLE Address (
+	Id VARCHAR(36),
+	NetworkParticipantId VARCHAR(36),
+	type VARCHAR(35),
+	street1 VARCHAR(35),
+	street2 VARCHAR(35),
+	street3 VARCHAR(35),
+	street4 VARCHAR(35),
+	city VARCHAR(35),
+	subdivision VARCHAR(35),
+	country VARCHAR(35),
+	latitude VARCHAR(35),
+	longitude VARCHAR(35),
+	geoLocationId VARCHAR(35),
+	url VARCHAR(256),
+	createdDate DATETIME,
+	createdBy VARCHAR(35),
+	lastModifiedDate DATETIME,
+	lastModifiedBy VARCHAR(35),
+	PRIMARY KEY (Id),
+	FOREIGN KEY (NetworkParticipantId)
+	REFERENCES NetworkParticipant (Id)
 );
 
-create table Identifier(
-	Id varchar(36), /* can be changed to autogen & GUID if needed */
-	NetworkParticipantId varchar(36),
-    type varchar(35),
-	effectiveFrom datetime,
-	effectiveUntil datetime,
-	value varchar(35),
-	createdDate datetime,
-	createdBy varchar(35),
-	lastModifiedDate datetime,
-	lastModifiedBy varchar(35),
-    PRIMARY KEY ( Id ),
-    FOREIGN KEY (NetworkParticipantId) REFERENCES NetworkParticipant(Id)
+CREATE TABLE Identifier (
+	Id VARCHAR(36),
+	NetworkParticipantId VARCHAR(36),
+	type VARCHAR(35),
+	effectiveFrom DATETIME,
+	effectiveUntil DATETIME,
+	value VARCHAR(35),
+	createdDate DATETIME,
+	createdBy VARCHAR(35),
+	lastModifiedDate DATETIME,
+	lastModifiedBy VARCHAR(35),
+	PRIMARY KEY (Id),
+	FOREIGN KEY (NetworkParticipantId)
+	REFERENCES NetworkParticipant (Id)
 );
 
 

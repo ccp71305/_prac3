@@ -107,6 +107,7 @@ public class TransactWithSQL<T>  implements ITransact<T>{
      */
     @Override
     public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) throws ParseException {
+        //TODO: Implement this
         return null;
     }
 
@@ -130,6 +131,7 @@ public class TransactWithSQL<T>  implements ITransact<T>{
      */
     @Override
     public boolean isReachable() {
+        //TODO: Implement this
         return false;
     }
 }
