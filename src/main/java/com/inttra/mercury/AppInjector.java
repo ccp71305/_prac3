@@ -3,6 +3,7 @@ package com.inttra.mercury;
 import com.google.inject.AbstractModule;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
+import com.inttra.mercury.connectors.db.aurora.client.AuroraDBClient;
 import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
 import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
 import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
@@ -44,6 +45,8 @@ public class AppInjector extends AbstractModule {
      * Configures GUICE to know what to inject for each interface.
      */
     protected void configure() {
+
+        bind(AuroraDBClient.class);
 
         bind(ITransact.class).to(MongoTransact.class);
 

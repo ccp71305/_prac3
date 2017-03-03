@@ -23,6 +23,10 @@ import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.io.IOException;
+import java.text.ParseException;
+import java.util.UUID;
+
 import static org.junit.Assert.assertEquals;
 
 
@@ -30,8 +34,6 @@ import static org.junit.Assert.assertEquals;
  * NetworkParticipantDaoImplTest - Test class for Network Participant Persistence via INetworkParticipantDao
  */
 public class NetworkParticipantDaoImplTest {
-
-    private static final String SAMPLE_UUID_STRING = "9705c61e-6152-46f0-9904-f2d05d1ad866";
 
     private INetworkParticipantDao persistenceLayer;
 
@@ -43,24 +45,33 @@ public class NetworkParticipantDaoImplTest {
 
     @Test
     public void getNetworkParticipant() throws Exception {
-        addNetworkParticipant();
+        String id = UUID.randomUUID().toString();
+        String addressId = UUID.randomUUID().toString();
 
-        final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipantById(SAMPLE_UUID_STRING);
+        addNetworkParticipant((String) id, (String) addressId);
+
+        final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipantById(id);
         final String networkParticipantId = networkParticipant.getId();
-        assertEquals(SAMPLE_UUID_STRING, networkParticipantId);
+        assertEquals(id, networkParticipantId);
     }
 
 
     @Test
     public void addNetworkParticipant() throws Exception {
+        String id = UUID.randomUUID().toString();
+        String addressId = UUID.randomUUID().toString();
+        addNetworkParticipant(id, addressId);
+    }
+
+    private void addNetworkParticipant(String id, String addressId) throws IOException, ParseException {
         NetworkParticipant participant = new NetworkParticipant()
-                        .setId(SAMPLE_UUID_STRING)
+                        .setId(id)
                         .setName("Jeff Corporation")
                         .setIdentifier(new Identifier<NetworkParticipantIdentifierType>()
                                 .setType(NetworkParticipantIdentifierType.Empty)
                                 .setCreatedBy("Jeffrey Getzin")
                                 .setValue("Fred"))
-                        .setAddress(new Address()
+                        .setAddress(new Address().setId(addressId)
                                 .setCity("Parsippany")
                                 .setSubdivision("New Jersey")
                                 .setCountry("United States"));
@@ -70,28 +81,19 @@ public class NetworkParticipantDaoImplTest {
 
     @Test
     public void replaceNetworkParticipant() throws Exception {
-        NetworkParticipant participant = new NetworkParticipant()
-                .setId(SAMPLE_UUID_STRING)
-                .setName("Jeff Corporation")
-                .setIdentifier(new Identifier<NetworkParticipantIdentifierType>()
-                        .setType(NetworkParticipantIdentifierType.Empty)
-                        .setCreatedBy("Jeffrey Getzin")
-                        .setValue("Fred"))
-                .setAddress(new Address()
-                        .setCity("Parsippany")
-                        .setSubdivision("New Jersey")
-                        .setCountry("United States"));
+        String id = UUID.randomUUID().toString();
+        String addressId = UUID.randomUUID().toString();
 
-        assertEquals(participant.getId(), persistenceLayer.addNetworkParticipant(participant).getId());
+        addNetworkParticipant(id, addressId);
 
         NetworkParticipant participant1 = new NetworkParticipant()
-                .setId(SAMPLE_UUID_STRING)
+                .setId(id)
                 .setName("Test Corporation")
                 .setIdentifier(new Identifier<NetworkParticipantIdentifierType>()
                         .setType(NetworkParticipantIdentifierType.Empty)
                         .setCreatedBy("Jeffrey Getzin")
                         .setValue("Fred"))
-                .setAddress(new Address()
+                .setAddress(new Address().setId(addressId)
                         .setCity("Parsippany")
                         .setSubdivision("New Jersey")
                         .setCountry("United States"));

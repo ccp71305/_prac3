@@ -51,6 +51,10 @@ public class NetworkParticipant {
     @DynamoDBAttribute(attributeName = "statusDateUtc")
     private Date statusDateUtc;
 
+    @DynamoDBAttribute(attributeName = "statusBy")
+    @Size(max = 35)
+    private String statusBy;
+
     @DynamoDBAttribute(attributeName = "createdDateUtc")
     private Date createdDateUtc;
 
@@ -219,6 +223,7 @@ public class NetworkParticipant {
                     && Objects.equal(name2, that.name2)
                     && Objects.equal(status, that.status)
                     && Objects.equal(statusDateUtc, that.statusDateUtc)
+                    && Objects.equal(statusBy, that.statusBy)
                     && Objects.equal(createdDateUtc, that.createdDateUtc)
                     && Objects.equal(createdBy, that.createdBy)
                     && Objects.equal(lastModifiedDateUtc, that.lastModifiedDateUtc)
@@ -232,7 +237,7 @@ public class NetworkParticipant {
     @Override
     public int hashCode() {
         return Objects
-                .hashCode(id, type, globalId, name, name1, name2, status, statusDateUtc,
+                .hashCode(id, type, globalId, name, name1, name2, status, statusDateUtc, statusBy,
                         createdDateUtc, createdBy, lastModifiedDateUtc, lastModifiedBy, address, identifier,
                         version);
     }
@@ -248,6 +253,7 @@ public class NetworkParticipant {
                 .add("name2", name2)
                 .add("status", status)
                 .add("statusDateUtc", statusDateUtc)
+                .add("statusBy", statusBy)
                 .add("createdDateUtc", createdDateUtc)
                 .add("createdBy", createdBy)
                 .add("lastModifiedDateUtc", lastModifiedDateUtc)
@@ -258,4 +264,11 @@ public class NetworkParticipant {
                 .toString();
     }
 
+    public String getStatusBy() {
+        return statusBy;
+    }
+
+    public void setStatusBy(String statusBy) {
+        this.statusBy = statusBy;
+    }
 }
