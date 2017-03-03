@@ -2,6 +2,7 @@ package com.inttra.mercury.model.networkparticipant;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.document.Item;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
@@ -15,6 +16,9 @@ import java.util.Date;
  */
 @DynamoDBDocument
 public class Address {
+
+    @DynamoDBAttribute(attributeName = "id")
+    private String id;
 
     @DynamoDBAttribute(attributeName = "type")
     @Size(max = 35)
@@ -75,6 +79,15 @@ public class Address {
     @DynamoDBAttribute(attributeName = "lastModifiedBy")
     @Size(max = 35)
     private String lastModifiedBy;
+
+    public String getId() {
+        return id;
+    }
+
+    public Address setId(String id) {
+        this.id = id;
+        return this;
+    }
 
     public Date getCreatedDateUtc() {
         return createdDateUtc;
