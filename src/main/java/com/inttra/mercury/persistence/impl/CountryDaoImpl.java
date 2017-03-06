@@ -8,6 +8,7 @@ import com.inttra.mercury.persistence.ICountryDao;
 import java.io.IOException;
 import java.text.ParseException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -54,7 +55,7 @@ public class CountryDaoImpl implements ICountryDao {
         Map<String, String> filterConditionMap = new HashMap<String, String>();
         keyConditionMap.put("standardName", standardName);
 
-        Country[] countryArray = transact.select(country, keyConditionMap, filterConditionMap, "standardName-index");
-        return countryArray[0];
+        List<Country> countryArray = transact.select(country, keyConditionMap, filterConditionMap, "standardName-index");
+        return countryArray.get(0);
     }
 }

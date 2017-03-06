@@ -86,6 +86,63 @@
           where n.id = #{id}
     </select>
 
+    <select id="SelectNetworkParticipant" resultMap="NetworkParticipantMap" statementType="PREPARED" >
+        select n.Id,
+        n.type,
+        n.globalId,
+        n.name,
+        n.name1,
+        n.name2,
+        n.status,
+        n.statusDate,
+        n.statusBy,
+        n.createdDate,
+        n.createdBy,
+        n.lastModifiedDate,
+        n.lastModifiedBy,
+        a.Id as address_id,
+        a.NetworkParticipantId as address_NetworkParticipantId,
+        a.type as address_type,
+        a.street1 as address_street1,
+        a.street2 as address_street2,
+        a.street3 as address_street3,
+        a.street4 as address_street4,
+        a.city as address_city,
+        a.subdivision as address_subdivision,
+        a.country as address_country,
+        a.latitude as address_latitude,
+        a.longitude as address_longitude,
+        a.geoLocationId as address_geoLocationId,
+        a.url as address_url,
+        a.createdDate as address_createdDateUtc,
+        a.createdBy as address_createdBy,
+        a.lastModifiedDate as address_lastModifiedDateUtc,
+        a.lastModifiedBy as address_astModifiedBy,
+        i.Id,
+        i.NetworkParticipantId,
+        i.type,
+        i.effectiveFrom,
+        i.effectiveUntil,
+        i.value,
+        i.createdDate,
+        i.createdBy,
+        i.lastModifiedDate,
+        i.lastModifiedBy
+        from NetworkParticipant n left outer join Address a on a.NetworkParticipantId = n.id
+        left outer join Identifier i on i.NetworkParticipantId = n.id
+        <where>
+            <if test="id != null">
+                n.id = #{id}
+            </if>
+            <if test="name != null">
+                AND name like #{name}
+            </if>
+            <if test="type != null">
+                AND type like #{type}
+            </if>
+        </where>
+    </select>
+
     <insert id="InsertIntoNetworkParticipant" statementType="CALLABLE" parameterType="java.util.Map">
         {call sp_NetworkParticipant_INSERT_byPK(
               #{id, mode=IN, jdbcType=VARCHAR, javaType=String},

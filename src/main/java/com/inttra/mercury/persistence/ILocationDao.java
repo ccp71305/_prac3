@@ -4,6 +4,7 @@ import com.inttra.mercury.model.location.Location;
 
 import java.io.IOException;
 import java.text.ParseException;
+import java.util.List;
 
 /**
  * Interface for persisting Location Object
@@ -47,6 +48,6 @@ public interface ILocationDao {
      * @throws IOException
      * @throws ParseException
      */
-    Location[] getLocation(String standardName, Integer perPage, String sort, String countryReference)
+    List<Location> getLocation(String standardName, Integer perPage, String sort, String countryReference)
             throws IOException, ParseException;
 }

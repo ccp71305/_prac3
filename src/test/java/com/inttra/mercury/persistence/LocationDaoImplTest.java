@@ -27,6 +27,7 @@ import org.junit.Test;
 
 import java.io.IOException;
 import java.text.ParseException;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
@@ -86,8 +87,8 @@ public class LocationDaoImplTest {
         persistenceLayer.addNewLocation(new Location().setId(SAMPLE_UUID_STRING)
                 .setStandardName("Location"));
 
-        Location[] location = persistenceLayer.getLocation("Location", 10, "Ascending", "Country");
-        assertEquals(location[0].getStandardName(), "Location");
+        List<Location> location = persistenceLayer.getLocation("Location", 10, "Ascending", "Country");
+        assertEquals(location.get(0).getStandardName(), "Location");
     }
 
     /**
@@ -107,11 +108,11 @@ public class LocationDaoImplTest {
             bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Location>>() {
             }).to(new TypeLiteral<TransactWithDocument<Location>>() {
             });
-            MapBinder<String, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), String.class, IDynamoDBItemBuilder.class);
-            myBinder.addBinding(NetworkParticipant.class.getName()).to(NetworkParticipantItemBuilder.class);
-            myBinder.addBinding(Country.class.getName()).to(CountryItemBuilder.class);
-            myBinder.addBinding(Subdivision.class.getName()).to(SubdivisionItemBuilder.class);
-            myBinder.addBinding(Location.class.getName()).to(LocationItemBuilder.class);
+            MapBinder<Class, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), Class.class, IDynamoDBItemBuilder.class);
+            myBinder.addBinding(NetworkParticipant.class).to(NetworkParticipantItemBuilder.class);
+            myBinder.addBinding(Country.class).to(CountryItemBuilder.class);
+            myBinder.addBinding(Subdivision.class).to(SubdivisionItemBuilder.class);
+            myBinder.addBinding(Location.class).to(LocationItemBuilder.class);
 
         }
     }

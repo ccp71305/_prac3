@@ -11,6 +11,7 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import java.io.IOException;
 import java.text.ParseException;
+import java.util.List;
 
 
 /**
@@ -94,8 +95,8 @@ public class LocationResource implements ILocationResource {
             @QueryParam("sort") String sort,
             @QueryParam("countryReference") String countryReference) {
         try {
-            Location[] location = persistenceLayer.getLocation(standardName, perPage, sort, countryReference);
-            return location[0];
+            List<Location> location = persistenceLayer.getLocation(standardName, perPage, sort, countryReference);
+            return location.get(0);
         } catch (IOException | ParseException e) {
             e.printStackTrace();
             // TODO: Handle this.

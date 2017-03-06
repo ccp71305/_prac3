@@ -15,7 +15,9 @@ import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
 
 import java.lang.reflect.Array;
 import java.text.ParseException;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -25,7 +27,7 @@ import java.util.Map;
 public class TransactWithDocument<T> implements ITransact<T> {
 
     private DynamoDB dynamoDB;
-    Map<String, IDynamoDBItemBuilder> dynamoDBItemBuilderMap;
+    Map<Class, IDynamoDBItemBuilder> dynamoDBItemBuilderMap;
 
     /**
      * Constructor for building the transact object
@@ -36,7 +38,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      */
     @Inject
     public TransactWithDocument(IAmazonDynamoDBClient amazonDynamoDBClient,
-                                Map<String, IDynamoDBItemBuilder> dynamoDBItemBuilderMap) {
+                                Map<Class, IDynamoDBItemBuilder> dynamoDBItemBuilderMap) {
         this.dynamoDB = new DynamoDB(amazonDynamoDBClient.getAmazonDynamoDB());
         this.dynamoDBItemBuilderMap = dynamoDBItemBuilderMap; //TODO: Implement extracting itemBuilder based on T.class
     }
@@ -54,7 +56,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      */
     @Override
     public void insert(T t) {
-        IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass().getName());
+        IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass());
         final Item item = itemBuilder.buildItem(t);
         dynamoDB.getTable(itemBuilder.getTableName()).putItem(item);
     }
@@ -70,7 +72,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      */
     @Override
     public void update(T t) {
-        IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass().getName());
+        IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass());
         final UpdateItemSpec updateItemSpec = itemBuilder.buildUpdateItemSpec(t);
         dynamoDB.getTable(itemBuilder.getTableName()).updateItem(updateItemSpec);
     }
@@ -86,7 +88,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      */
     @Override
     public void update_SkipNulls(T t) {
-        IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass().getName());
+        IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass());
         final UpdateItemSpec updateItemSpec = itemBuilder.buildUpdateItemSpecIgnoreNulls(t);
         dynamoDB.getTable(itemBuilder.getTableName()).updateItem(updateItemSpec);
     }
@@ -102,7 +104,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      */
     @Override
     public void update_Append_SkipNulls(T t) {
-        IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass().getName());
+        IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass());
         //TODO: need to add Append behaviour to Lists
         final UpdateItemSpec updateItemSpec = itemBuilder.buildUpdateItemSpecIgnoreNulls(t);
         dynamoDB.getTable(itemBuilder.getTableName()).updateItem(updateItemSpec);
@@ -117,7 +119,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      */
     @Override
     public T select(T t) throws ParseException {
-        IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass().getName());
+        IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass());
         final GetItemSpec spec = itemBuilder.buildGetItemSpec(t);
         return (T) itemBuilder.buildObject(dynamoDB.getTable(itemBuilder.getTableName()).getItem(spec));
     }
@@ -132,8 +134,8 @@ public class TransactWithDocument<T> implements ITransact<T> {
      * @return Array of POJO containing the model constructed from result set
      */
     @Override
-    public T[] select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) throws ParseException {
-        IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass().getName());
+    public List<T> select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) throws ParseException {
+        IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass());
         final QuerySpec querySpec = itemBuilder.buildQuerySpec(t, queryCondition, filterCondition);
         ItemCollection<QueryOutcome> items = dynamoDB.getTable(itemBuilder.getTableName()).getIndex(indexName).query(querySpec);
 
@@ -142,11 +144,10 @@ public class TransactWithDocument<T> implements ITransact<T> {
 
         Iterator<Item> iterator = items.iterator();
 
-        final T[] a = (T[]) Array.newInstance(t.getClass(), 10);
-        int i = 0;
+        final List<T> a = new ArrayList<T>();
 
         while (iterator.hasNext()) {
-            a[i++] = (T) itemBuilder.buildObject(iterator.next());
+            a.add(itemBuilder.buildObject(iterator.next()));
         }
         return a;
     }
@@ -160,7 +161,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      */
     @Override
     public void delete(T t) {
-        IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass().getName());
+        IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass());
         final DeleteItemSpec deleteItemSpec = itemBuilder.buildDeleteItemSpec(t);
         dynamoDB.getTable(itemBuilder.getTableName()).deleteItem(deleteItemSpec);
     }

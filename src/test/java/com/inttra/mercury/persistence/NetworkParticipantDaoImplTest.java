@@ -108,8 +108,8 @@ public class NetworkParticipantDaoImplTest {
 
             bind(INetworkParticipantDao.class).to(NetworkParticipantDaoImpl.class);
 
-            MapBinder<String, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), String.class, IMyBatisQueryBuilder.class);
-            myBatisQueryBuilderMap.addBinding(NetworkParticipant.class.getName()).to(NetworkParticipantMyBatisQueryBuilder.class);
+            MapBinder<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisQueryBuilder.class);
+            myBatisQueryBuilderMap.addBinding(NetworkParticipant.class).to(NetworkParticipantMyBatisQueryBuilder.class);
 
             bind(new TypeLiteral<ITransact<NetworkParticipant>>() {
             }).to(new TypeLiteral<TransactWithSQL<NetworkParticipant>>() {
