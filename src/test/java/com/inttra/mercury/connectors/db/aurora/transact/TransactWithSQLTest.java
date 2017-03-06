@@ -26,6 +26,8 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.util.GregorianCalendar;
+import java.util.HashMap;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.Assert.*;
@@ -143,8 +145,12 @@ public class TransactWithSQLTest {
     }
 
     @Test
-    public void select1() throws Exception {
+    public void selectMultiple() throws Exception {
+        NetworkParticipant networkParticipant2 = new NetworkParticipant()
+              .setName("Name");
 
+        List<NetworkParticipant> networkParticipantList = transact.select(networkParticipant2, new HashMap<String, String>(), new HashMap<String, String>(), "");
+        assertTrue(networkParticipantList.size() == 2);
     }
 
     @Test
