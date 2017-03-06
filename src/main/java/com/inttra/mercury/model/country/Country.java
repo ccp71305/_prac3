@@ -4,7 +4,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
-import com.inttra.mercury.model.FunctionOrAka;
+import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 
 import javax.validation.constraints.Size;
@@ -40,10 +40,7 @@ public class Country {
     private List<Identifier<CountryIdentifierType>> identifiers;
 
     @DynamoDBIgnore
-    private List<FunctionOrAka> aka;
-
-    @DynamoDBIgnore
-    private List<FunctionOrAka> functions;
+    private List<Aka> aka;
 
     @DynamoDBAttribute(attributeName = "status")
     protected String status;
@@ -127,21 +124,12 @@ public class Country {
         return  this;
     }
 
-    public List<FunctionOrAka> getAka() {
-        return aka == null ? ImmutableList.<FunctionOrAka>of() : ImmutableList.copyOf(aka);
+    public List<Aka> getAka() {
+        return aka == null ? ImmutableList.<Aka>of() : ImmutableList.copyOf(aka);
     }
 
-    public Country setAka(List<FunctionOrAka> aka) {
+    public Country setAka(List<Aka> aka) {
         this.aka = aka;
-        return  this;
-    }
-
-    public List<FunctionOrAka> getFunctions() {
-        return functions == null ? ImmutableList.<FunctionOrAka>of() : ImmutableList.copyOf(functions);
-    }
-
-    public Country setFunctions(List<FunctionOrAka> functions) {
-        this.functions = functions;
         return  this;
     }
 
@@ -220,7 +208,6 @@ public class Country {
         return Objects.equal(id, that.id) &&
                 Objects.equal(identifiers, that.identifiers) &&
                 Objects.equal(aka, that.aka) &&
-                Objects.equal(functions, that.functions) &&
                 Objects.equal(latitude, that.latitude) &&
                 Objects.equal(longitude, that.longitude) &&
                 Objects.equal(standardName, that.standardName) &&
@@ -230,7 +217,7 @@ public class Country {
     @Override
     public int hashCode() {
         return Objects
-                .hashCode(hashCode(), id, identifiers, aka, functions, latitude, longitude,
+                .hashCode(hashCode(), id, identifiers, aka, latitude, longitude,
                         standardName, version);
     }
 
@@ -247,7 +234,6 @@ public class Country {
                 .add("id", id)
                 .add("identifiers", identifiers)
                 .add("aka", aka)
-                .add("functions", functions)
                 .add("latitude", latitude)
                 .add("longitude", longitude)
                 .add("standardName", standardName)

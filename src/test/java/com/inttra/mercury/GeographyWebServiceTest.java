@@ -1,10 +1,11 @@
 package com.inttra.mercury;
 
 import com.google.common.collect.ImmutableList;
-import com.inttra.mercury.model.FunctionOrAka;
+import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.model.country.CountryIdentifierType;
+import com.inttra.mercury.model.location.FunctionIdentifierType;
 import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.model.location.LocationIdentifierType;
 import com.inttra.mercury.model.subdivision.Subdivision;
@@ -51,8 +52,7 @@ public class GeographyWebServiceTest {
             .setStatus("My Status")
             .setId(SAMPLE_UUID_STRING)
             .setIdentifiers(ImmutableList.<Identifier<CountryIdentifierType>>of())
-            .setFunctions(ImmutableList.<FunctionOrAka>of())
-            .setAka(ImmutableList.<FunctionOrAka>of())
+            .setAka(ImmutableList.<Aka>of())
             .setStandardName("I'm Henry the Eighth, I am");
     private final Location expectedLocationResult = (Location) new Location()
             .setStatus("My Status")
@@ -60,16 +60,15 @@ public class GeographyWebServiceTest {
             .setCountryReference(UUID.randomUUID().toString())
             .setSubdivisionReference(UUID.randomUUID().toString())
             .setIdentifiers(ImmutableList.<Identifier<LocationIdentifierType>>of())
-            .setFunctions(ImmutableList.<FunctionOrAka>of())
-            .setAka(ImmutableList.<FunctionOrAka>of())
+            .setFunctions(ImmutableList.<Identifier<FunctionIdentifierType>>of())
+            .setAka(ImmutableList.<Aka>of())
             .setStandardName("Henry the Eighth, I am, I am");
     private final Subdivision expectedSubdivisionResult = (Subdivision) new Subdivision()
             .setStatus("My Status")
             .setId(SAMPLE_UUID_STRING)
             .setCountryReference(UUID.randomUUID().toString())
             .setIdentifiers(ImmutableList.<Identifier<SubdivisionIdentifierType>>of())
-            .setFunctions(ImmutableList.<FunctionOrAka>of())
-            .setAka(ImmutableList.<FunctionOrAka>of())
+            .setAka(ImmutableList.<Aka>of())
             .setStandardName("I got married to the widow next door");
 
     @Before
