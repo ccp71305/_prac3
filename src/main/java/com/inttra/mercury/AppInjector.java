@@ -86,11 +86,11 @@ public class AppInjector extends AbstractModule {
               .to(new TypeLiteral<TransactWithSQL<NetworkParticipant>>() {});
 
         // Map Binder for Dynamo DB Item Builder Implementations
-        MapBinder<String, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), String.class, IDynamoDBItemBuilder.class);
-        myBinder.addBinding(NetworkParticipant.class.getName()).to(NetworkParticipantItemBuilder.class);
-        myBinder.addBinding(Country.class.getName()).to(CountryItemBuilder.class);
-        myBinder.addBinding(Subdivision.class.getName()).to(SubdivisionItemBuilder.class);
-        myBinder.addBinding(Location.class.getName()).to(LocationItemBuilder.class);
+        MapBinder<Class, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), Class.class, IDynamoDBItemBuilder.class);
+        myBinder.addBinding(NetworkParticipant.class).to(NetworkParticipantItemBuilder.class);
+        myBinder.addBinding(Country.class).to(CountryItemBuilder.class);
+        myBinder.addBinding(Subdivision.class).to(SubdivisionItemBuilder.class);
+        myBinder.addBinding(Location.class).to(LocationItemBuilder.class);
 
         MapBinder<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisQueryBuilder.class);
         myBatisQueryBuilderMap.addBinding(NetworkParticipant.class).to(NetworkParticipantMyBatisQueryBuilder.class);
