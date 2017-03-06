@@ -1,262 +1,199 @@
 package com.inttra.mercury.model.integrationprofile;
 
+
+import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 
 import java.util.Date;
-import java.util.UUID;
-import javax.validation.constraints.Size;
+import java.util.List;
 
-
-/**
- *
- */
 public class IntegrationProfile {
-
-  private String _id;
-
-  private UUID id;
-
-  @Size(max = 35)
-  private String type;
-
-  @Size(max = 35)
-  private String globalId;
-
-  @Size(max = 70)
-  private String name;
-
-  @Size(max = 35)
-  private String name1;
-
-  @Size(max = 35)
-  private String name2;
-
-  @Size(max = 35)
-  private String status;
-
-  private Date statusDateUtc;
-
-  private Date createdDateUtc;
-
-  @Size(max = 35)
-  private String createdBy;
-
-  private Date lastModifiedDateUtc;
-
-  @Size(max = 35)
-  private String lastModifiedBy;
-
-  private Address address;
-
-  private Identifier identifier;
-
-  private IntegrationProfile() {
-    // Only instantiate through builder.
-  }
-
-  /**
-   *
-   * @param builder
-   */
-  private IntegrationProfile(Builder builder) {
-    this.id = builder.id;
-    this.type = builder.type;
-    this.globalId = builder.globalId;
-    this.name = builder.name;
-    this.name1 = builder.name1;
-    this.name2 = builder.name2;
-    this.status = builder.status;
-    this.statusDateUtc = builder.statusDateUtc;
-    this.createdDateUtc = builder.createdDateUtc;
-    this.createdBy = builder.createdBy;
-    this.lastModifiedDateUtc = builder.lastModifiedDateUtc;
-    this.lastModifiedBy = builder.lastModifiedBy;
-    this.address = builder.address;
-    this.identifier = builder.identifier;
-  }
-
-  public String get_id() { return _id; }
-
-  public UUID getId() {
-    return id;
-  }
-
-  public String getType() {
-    return type;
-  }
-
-  public String getGlobalId() {
-    return globalId;
-  }
-
-  public String getName() {
-    return name;
-  }
-
-  public String getName1() {
-    return name1;
-  }
-
-  public String getName2() {
-    return name2;
-  }
-
-  public String getStatus() {
-    return status;
-  }
-
-  public Date getStatusDateUtc() {
-    return statusDateUtc;
-  }
-
-  public Date getCreatedDateUtc() {
-    return createdDateUtc;
-  }
-
-  public String getCreatedBy() {
-    return createdBy;
-  }
-
-  public Date getLastModifiedDateUtc() {
-    return lastModifiedDateUtc;
-  }
-
-  public String getLastModifiedBy() {
-    return lastModifiedBy;
-  }
-
-  public Address getAddress() {
-    return address;
-  }
-
-  public Identifier getIdentifier() {
-    return identifier;
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
-    }
-    if (o == null || getClass() != o.getClass()) {
-      return false;
-    }
-      IntegrationProfile that = (IntegrationProfile) o;
-    return Objects.equal(id, that.id) &&
-        Objects.equal(type, that.type) &&
-        Objects.equal(globalId, that.globalId) &&
-        Objects.equal(name, that.name) &&
-        Objects.equal(name1, that.name1) &&
-        Objects.equal(name2, that.name2) &&
-        Objects.equal(status, that.status) &&
-        Objects.equal(statusDateUtc, that.statusDateUtc) &&
-        Objects.equal(createdDateUtc, that.createdDateUtc) &&
-        Objects.equal(createdBy, that.createdBy) &&
-        Objects.equal(lastModifiedDateUtc, that.lastModifiedDateUtc) &&
-        Objects.equal(lastModifiedBy, that.lastModifiedBy) &&
-        Objects.equal(address, that.address) &&
-        Objects.equal(identifier, that.identifier);
-  }
-
-  @Override
-  public int hashCode() {
-    return Objects
-        .hashCode(id, type, globalId, name, name1, name2, status, statusDateUtc, createdDateUtc,
-            createdBy, lastModifiedDateUtc, lastModifiedBy, address, identifier);
-  }
-
-  /**
-   *
-   */
-  public static class Builder {
-    private UUID id;
-    private String type;
-    private String globalId;
+    private String id;
+    private String networkParticipantReference;
     private String name;
-    private String name1;
-    private String name2;
+    private String associatedSecurityIdentifier;
+    private String associatedSecurityIdentifierType;
+    private List<IntegrationProfileAttribute> integrationProfileAttributes;
+    private List<IntegrationProfileFormat> integrationProfileFormats;
     private String status;
+    private String statusBy;
     private Date statusDateUtc;
-    private Date createdDateUtc;
     private String createdBy;
-    private Date lastModifiedDateUtc;
+    private Date createdDateUtc;
     private String lastModifiedBy;
-    private Address address;
-    private Identifier identifier;
+    private Date lastModifiedByDateUtc;
+    private Long version;
 
-
-    public Builder setId(UUID id) {
-      this.id = id;
-      return this;
+    public String getId() {
+        return id;
     }
 
-    public Builder setType(String type) {
-      this.type = type;
-      return this;
+    public IntegrationProfile setId(String id) {
+        this.id = id;
+        return this;
     }
 
-    public Builder setGlobalId(String globalId) {
-      this.globalId = globalId;
-      return this;
+    public String getNetworkParticipantReference() {
+        return networkParticipantReference;
     }
 
-    public Builder setName(String name) {
-      this.name = name;
-      return this;
+    public void setNetworkParticipantReference(String networkParticipantReference) {
+        this.networkParticipantReference = networkParticipantReference;
     }
 
-    public Builder setName1(String name1) {
-      this.name1 = name1;
-      return this;
+    public String getName() {
+        return name;
     }
 
-    public Builder setName2(String name2) {
-      this.name2 = name2;
-      return this;
+    public IntegrationProfile setName(String name) {
+        this.name = name;
+        return this;
     }
 
-    public Builder setStatus(String status) {
-      this.status = status;
-      return this;
+    public String getAssociatedSecurityIdentifier() {
+        return associatedSecurityIdentifier;
     }
 
-    public Builder setStatusDateUtc(Date statusDateUtc) {
-      this.statusDateUtc = statusDateUtc;
-      return this;
+    public void setAssociatedSecurityIdentifier(String associatedSecurityIdentifier) {
+        this.associatedSecurityIdentifier = associatedSecurityIdentifier;
     }
 
-    public Builder setCreatedDateUtc(Date createdDateUtc) {
-      this.createdDateUtc = createdDateUtc;
-      return this;
+    public String getAssociatedSecurityIdentifierType() {
+        return associatedSecurityIdentifierType;
     }
 
-    public Builder setCreatedBy(String createdBy) {
-      this.createdBy = createdBy;
-      return this;
+    public void setAssociatedSecurityIdentifierType(String associatedSecurityIdentifierType) {
+        this.associatedSecurityIdentifierType = associatedSecurityIdentifierType;
     }
 
-    public Builder setLastModifiedDateUtc(Date lastModifiedDateUtc) {
-      this.lastModifiedDateUtc = lastModifiedDateUtc;
-      return this;
+    public List<IntegrationProfileAttribute> getIntegrationProfileAttributes() {
+        return integrationProfileAttributes;
     }
 
-    public Builder setLastModifiedBy(String lastModifiedBy) {
-      this.lastModifiedBy = lastModifiedBy;
-      return this;
+    public void setIntegrationProfileAttributes(List<IntegrationProfileAttribute> integrationProfileAttributes) {
+        this.integrationProfileAttributes = integrationProfileAttributes;
     }
 
-    public Builder setAddress(Address address) {
-      this.address = address;
-      return this;
+    public List<IntegrationProfileFormat> getIntegrationProfileFormats() {
+        return integrationProfileFormats;
     }
 
-    public Builder setIdentifier(Identifier identifier) {
-      this.identifier = identifier;
-      return this;
+    public void setIntegrationProfileFormats(List<IntegrationProfileFormat> integrationProfileFormats) {
+        this.integrationProfileFormats = integrationProfileFormats;
     }
 
-    public IntegrationProfile build() {
-      return new IntegrationProfile(this);
+    public String getStatus() {
+        return status;
     }
-  }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getStatusBy() {
+        return statusBy;
+    }
+
+    public void setStatusBy(String statusBy) {
+        this.statusBy = statusBy;
+    }
+
+    public Date getStatusDateUtc() {
+        return statusDateUtc;
+    }
+
+    public void setStatusDateUtc(Date statusDateUtc) {
+        this.statusDateUtc = statusDateUtc;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public Date getCreatedDateUtc() {
+        return createdDateUtc;
+    }
+
+    public void setCreatedDateUtc(Date createdDateUtc) {
+        this.createdDateUtc = createdDateUtc;
+    }
+
+    public String getLastModifiedBy() {
+        return lastModifiedBy;
+    }
+
+    public void setLastModifiedBy(String lastModifiedBy) {
+        this.lastModifiedBy = lastModifiedBy;
+    }
+
+    public Date getLastModifiedByDateUtc() {
+        return lastModifiedByDateUtc;
+    }
+
+    public void setLastModifiedByDateUtc(Date lastModifiedByDateUtc) {
+        this.lastModifiedByDateUtc = lastModifiedByDateUtc;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof IntegrationProfile)) return false;
+        IntegrationProfile that = (IntegrationProfile) o;
+        return Objects.equal(id, that.id) &&
+                Objects.equal(networkParticipantReference, that.networkParticipantReference) &&
+                Objects.equal(name, that.name) &&
+                Objects.equal(associatedSecurityIdentifier, that.associatedSecurityIdentifier) &&
+                Objects.equal(associatedSecurityIdentifierType, that.associatedSecurityIdentifierType) &&
+                Objects.equal(integrationProfileAttributes, that.integrationProfileAttributes) &&
+                Objects.equal(integrationProfileFormats, that.integrationProfileFormats) &&
+                Objects.equal(status, that.status) &&
+                Objects.equal(statusBy, that.statusBy) &&
+                Objects.equal(statusDateUtc, that.statusDateUtc) &&
+                Objects.equal(createdBy, that.createdBy) &&
+                Objects.equal(createdDateUtc, that.createdDateUtc) &&
+                Objects.equal(lastModifiedBy, that.lastModifiedBy) &&
+                Objects.equal(lastModifiedByDateUtc, that.lastModifiedByDateUtc) &&
+                Objects.equal(version, that.version);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id, networkParticipantReference, name, associatedSecurityIdentifier,
+                associatedSecurityIdentifierType, integrationProfileAttributes, integrationProfileFormats, status,
+                statusBy, statusDateUtc, createdBy, createdDateUtc, lastModifiedBy, lastModifiedByDateUtc,
+                version);
+    }
+
+    @Override
+    public String toString() {
+        return MoreObjects.toStringHelper(this)
+                .add("id", id)
+                .add("networkParticipantReference", networkParticipantReference)
+                .add("name", name)
+                .add("associatedSecurityIdentifier", associatedSecurityIdentifier)
+                .add("associatedSecurityIdentifierType", associatedSecurityIdentifierType)
+                .add("integrationProfileAttributes", integrationProfileAttributes)
+                .add("integrationProfileFormats", integrationProfileFormats)
+                .add("status", status)
+                .add("statusBy", statusBy)
+                .add("statusDateUtc", statusDateUtc)
+                .add("createdBy", createdBy)
+                .add("createdDateUtc", createdDateUtc)
+                .add("lastModifiedBy", lastModifiedBy)
+                .add("lastModifiedByDateUtc", lastModifiedByDateUtc)
+                .add("version", version)
+                .toString();
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
+    }
 }

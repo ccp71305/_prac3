@@ -1,21 +1,15 @@
 package com.inttra.mercury.persistence;
 
-import static org.junit.Assert.assertEquals;
-
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.connectors.db.mongo.FakeMongoTransact;
 import com.inttra.mercury.connectors.db.mongo.ITransact;
-import com.inttra.mercury.model.integrationprofile.Address;
-import com.inttra.mercury.model.integrationprofile.Identifier;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.persistence.impl.IntegrationProfileDaoImpl;
 import com.inttra.mercury.resources.IIntegrationProfileResource;
-import com.inttra.mercury.resources.IntegrationProfileResource;
-import org.junit.*;
-
+import com.inttra.mercury.resources.impl.IntegrationProfileResource;
 import java.util.UUID;
+import org.junit.Before;
 
 
 public class IntegrationProfileDaoImplTest {
@@ -30,33 +24,6 @@ public class IntegrationProfileDaoImplTest {
     persistenceLayer = injector.getInstance(IIntegrationProfileDao.class);
   }
 
-  @Test
-  public void getNetworkParticipant() throws Exception {
-    addNetworkParticipant();
-    final IntegrationProfile networkParticipant = persistenceLayer
-        .getNetworkParticipant(SAMPLE_UUID);
-    final UUID networkParticipantId = networkParticipant.getId();
-    assertEquals(SAMPLE_UUID, networkParticipantId);
-  }
-
-  @Test
-  public void addNetworkParticipant() throws Exception {
-    persistenceLayer.addNetworkParticipant(
-        new IntegrationProfile.Builder()
-            .setId(SAMPLE_UUID)
-            .setName("Jeff Corporation")
-            .setIdentifier(new Identifier.Builder()
-                .setType("A")
-                .setCreatedBy("Jeffrey Getzin")
-                .setValue("Fred")
-                .build())
-            .setAddress(new Address.Builder()
-                .setCity("Parsippany")
-                .setSubdivision("New Jersey")
-                .setCountry("United States")
-                .build())
-            .build());
-  }
 
   private static class MyModule extends AbstractModule {
 
