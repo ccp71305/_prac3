@@ -1,13 +1,10 @@
 package com.inttra.mercury.model.aurora.builder.networkparticipant;
 
-import com.google.common.base.Strings;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * Generate MyBatis Query Parameters

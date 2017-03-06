@@ -16,9 +16,11 @@ import com.inttra.mercury.model.dynamodb.builder.country.CountryItemBuilder;
 import com.inttra.mercury.model.dynamodb.builder.location.LocationItemBuilder;
 import com.inttra.mercury.model.dynamodb.builder.networkparticipant.NetworkParticipantItemBuilder;
 import com.inttra.mercury.model.dynamodb.builder.subdivision.SubdivisionItemBuilder;
+import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.model.networkparticipant.Address;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipantIdentifierType;
+import com.inttra.mercury.model.subdivision.Subdivision;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
 import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
 import com.inttra.mercury.resources.INetworkParticipantResource;
@@ -120,11 +122,11 @@ public class NetworkParticipantResourceTest {
 
             bind(INetworkParticipantDao.class).to(NetworkParticipantDaoImpl.class);
             bind(new TypeLiteral<ITransact<NetworkParticipant>>() {}).to(new TypeLiteral<TransactWithDocument<NetworkParticipant>>() {});
-            MapBinder<String, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), String.class, IDynamoDBItemBuilder.class);
-            myBinder.addBinding(NetworkParticipant.class.getName()).to(NetworkParticipantItemBuilder.class);
-            myBinder.addBinding(Country.class.getName()).to(CountryItemBuilder.class);
-            myBinder.addBinding(com.inttra.mercury.model.subdivision.Subdivision.class.getName()).to(SubdivisionItemBuilder.class);
-            myBinder.addBinding(com.inttra.mercury.model.location.Location.class.getName()).to(LocationItemBuilder.class);
+            MapBinder<Class, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), Class.class, IDynamoDBItemBuilder.class);
+            myBinder.addBinding(NetworkParticipant.class).to(NetworkParticipantItemBuilder.class);
+            myBinder.addBinding(Country.class).to(CountryItemBuilder.class);
+            myBinder.addBinding(Subdivision.class).to(SubdivisionItemBuilder.class);
+            myBinder.addBinding(Location.class).to(LocationItemBuilder.class);
 
         }
     }

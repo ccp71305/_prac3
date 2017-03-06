@@ -92,8 +92,8 @@ public class AppInjector extends AbstractModule {
         myBinder.addBinding(Subdivision.class.getName()).to(SubdivisionItemBuilder.class);
         myBinder.addBinding(Location.class.getName()).to(LocationItemBuilder.class);
 
-        MapBinder<String, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), String.class, IMyBatisQueryBuilder.class);
-        myBatisQueryBuilderMap.addBinding(NetworkParticipant.class.getName()).to(NetworkParticipantMyBatisQueryBuilder.class);
+        MapBinder<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisQueryBuilder.class);
+        myBatisQueryBuilderMap.addBinding(NetworkParticipant.class).to(NetworkParticipantMyBatisQueryBuilder.class);
 
     }
 }

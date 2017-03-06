@@ -17,10 +17,10 @@ import java.util.Map;
 public class TransactWithSQL<T>  implements ITransact<T>{
 
     private static SqlSessionFactory sqlSessionFactory = null;
-    private static Map<String, IMyBatisQueryBuilder> myBatisQueryBuilderMap;
+    private static Map<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap;
 
     @Inject
-    public TransactWithSQL(AuroraDBClient auroraDBClient, Map<String, IMyBatisQueryBuilder> myBatisQueryBuilderMap) {
+    public TransactWithSQL(AuroraDBClient auroraDBClient, Map<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap) {
         this.sqlSessionFactory = auroraDBClient.getSqlSessionFactory();
         this.myBatisQueryBuilderMap = myBatisQueryBuilderMap;
     }
@@ -34,7 +34,7 @@ public class TransactWithSQL<T>  implements ITransact<T>{
     @Override
     public void insert(T t) {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass().getName());
+            IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass());
             session.insert(queryBuilder.getInsertQuery(), queryBuilder.getObjectMap(t));
         }
     }
@@ -49,7 +49,7 @@ public class TransactWithSQL<T>  implements ITransact<T>{
     @Override
     public void update(T t) {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass().getName());
+            IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass());
             session.update(queryBuilder.getUpdateQuery(), queryBuilder.getObjectMap(t));
         }
     }
@@ -64,7 +64,7 @@ public class TransactWithSQL<T>  implements ITransact<T>{
     @Override
     public void update_SkipNulls(T t) {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass().getName());
+            IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass());
             session.update(queryBuilder.getUpdateQuery(), queryBuilder.getObjectMap(t));
         }
     }
@@ -79,7 +79,7 @@ public class TransactWithSQL<T>  implements ITransact<T>{
     @Override
     public void update_Append_SkipNulls(T t) {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass().getName());
+            IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass());
             session.update(queryBuilder.getUpdateQuery(), queryBuilder.getObjectMap(t));
         }
     }
@@ -92,7 +92,7 @@ public class TransactWithSQL<T>  implements ITransact<T>{
     @Override
     public T select(T t) throws ParseException {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass().getName());
+            IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass());
             return session.selectOne(queryBuilder.getSelectByPrimaryKeyQuery(), t);
         }
     }
@@ -109,7 +109,7 @@ public class TransactWithSQL<T>  implements ITransact<T>{
     @Override
     public List<T> select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) throws ParseException {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass().getName());
+            IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass());
             return session.selectList(queryBuilder.getSelectByPrimaryKeyQuery(), t);
         }
     }
@@ -122,7 +122,7 @@ public class TransactWithSQL<T>  implements ITransact<T>{
     @Override
     public void delete(T t) {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass().getName());
+            IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass());
             session.delete(queryBuilder.getDeleteQuery(), queryBuilder.getPrimaryKey(t));
         }
     }

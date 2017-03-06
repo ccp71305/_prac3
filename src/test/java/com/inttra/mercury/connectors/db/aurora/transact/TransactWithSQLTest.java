@@ -51,8 +51,8 @@ public class TransactWithSQLTest {
         protected void configure() {
 
             bind(ITransact.class).to(TransactWithSQL.class);
-            MapBinder<String, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), String.class, IMyBatisQueryBuilder.class);
-            myBatisQueryBuilderMap.addBinding(NetworkParticipant.class.getName()).to(NetworkParticipantMyBatisQueryBuilder.class);
+            MapBinder<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisQueryBuilder.class);
+            myBatisQueryBuilderMap.addBinding(NetworkParticipant.class).to(NetworkParticipantMyBatisQueryBuilder.class);
 
         }
     }
@@ -118,7 +118,10 @@ public class TransactWithSQLTest {
 
         transact.update(networkParticipant);
 
-        NetworkParticipant networkParticipant1 = (NetworkParticipant) transact.select(networkParticipant);
+        NetworkParticipant networkParticipant2 = new NetworkParticipant()
+              .setId(id);
+
+        NetworkParticipant networkParticipant1 = (NetworkParticipant) transact.select(networkParticipant2);
 
         assertEquals(networkParticipant.getId(), networkParticipant1.getId());
         assertEquals(networkParticipant1.getGlobalId(), networkParticipant.getGlobalId());
@@ -150,7 +153,7 @@ public class TransactWithSQLTest {
               .setName("Name");
 
         List<NetworkParticipant> networkParticipantList = transact.select(networkParticipant2, new HashMap<String, String>(), new HashMap<String, String>(), "");
-        assertTrue(networkParticipantList.size() == 2);
+        assertTrue(networkParticipantList.size() > 1);
     }
 
     @Test
