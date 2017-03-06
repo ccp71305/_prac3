@@ -4,7 +4,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
-import com.inttra.mercury.model.FunctionOrAka;
+import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 
 import javax.validation.constraints.Size;
@@ -38,10 +38,10 @@ public class Location {
     private List<Identifier<LocationIdentifierType>> identifiers;
 
     @DynamoDBIgnore
-    private List<FunctionOrAka> aka;
+    private List<Aka> aka;
 
     @DynamoDBIgnore
-    private List<FunctionOrAka> functions;
+    private List<Identifier<FunctionIdentifierType>> functions;
 
     @DynamoDBAttribute(attributeName = "countryReference")
     private String countryReference;
@@ -150,24 +150,24 @@ public class Location {
         return  this;
     }
 
-    public List<FunctionOrAka> getAka() {
+    public List<Aka> getAka() {
         return aka == null
-                ? ImmutableList.<FunctionOrAka>of()
+                ? ImmutableList.<Aka>of()
                 : ImmutableList.copyOf(aka);
     }
 
-    public Location setAka(List<FunctionOrAka> aka) {
+    public Location setAka(List<Aka> aka) {
         this.aka = aka;
         return  this;
     }
 
-    public List<FunctionOrAka> getFunctions() {
+    public List<Identifier<FunctionIdentifierType>> getFunctions() {
         return functions == null
-                ? ImmutableList.<FunctionOrAka>of()
+                ? ImmutableList.<Identifier<FunctionIdentifierType>>of()
                 : ImmutableList.copyOf(functions);
     }
 
-    public Location setFunctions(List<FunctionOrAka> functions) {
+    public Location setFunctions(List<Identifier<FunctionIdentifierType>> functions) {
         this.functions = functions;
         return  this;
     }

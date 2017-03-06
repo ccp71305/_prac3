@@ -5,7 +5,7 @@ import com.google.common.base.Objects;
 import javax.validation.constraints.Size;
 import java.util.Date;
 
-public class FunctionOrAka {
+public class Aka {
 
     private String value;
 
@@ -32,7 +32,7 @@ public class FunctionOrAka {
         return active;
     }
 
-    public FunctionOrAka setActive(boolean active) {
+    public Aka setActive(boolean active) {
         this.active = active;
         return this;
     }
@@ -41,7 +41,7 @@ public class FunctionOrAka {
         return value;
     }
 
-    public FunctionOrAka setValue(String value) {
+    public Aka setValue(String value) {
         this.value = value;
         return this;
     }
@@ -50,7 +50,7 @@ public class FunctionOrAka {
         return status;
     }
 
-    public FunctionOrAka setStatus(String status) {
+    public Aka setStatus(String status) {
         this.status = status;
         return this;
     }
@@ -59,7 +59,7 @@ public class FunctionOrAka {
         return statusDateUtc;
     }
 
-    public FunctionOrAka setStatusDateUtc(Date statusDateUtc) {
+    public Aka setStatusDateUtc(Date statusDateUtc) {
         this.statusDateUtc = statusDateUtc;
         return this;
     }
@@ -68,7 +68,7 @@ public class FunctionOrAka {
         return statusBy;
     }
 
-    public FunctionOrAka setStatusBy(String statusBy) {
+    public Aka setStatusBy(String statusBy) {
         this.statusBy = statusBy;
         return this;
     }
@@ -77,7 +77,7 @@ public class FunctionOrAka {
         return createdDateUtc;
     }
 
-    public FunctionOrAka setCreatedDateUtc(Date createdDateUtc) {
+    public Aka setCreatedDateUtc(Date createdDateUtc) {
         this.createdDateUtc = createdDateUtc;
         return this;
     }
@@ -86,7 +86,7 @@ public class FunctionOrAka {
         return createdBy;
     }
 
-    public FunctionOrAka setCreatedBy(String createdBy) {
+    public Aka setCreatedBy(String createdBy) {
         this.createdBy = createdBy;
         return this;
     }
@@ -95,7 +95,7 @@ public class FunctionOrAka {
         return lastModifiedDateUtc;
     }
 
-    public FunctionOrAka setLastModifiedDateUtc(Date lastModifiedDateUtc) {
+    public Aka setLastModifiedDateUtc(Date lastModifiedDateUtc) {
         this.lastModifiedDateUtc = lastModifiedDateUtc;
         return this;
     }
@@ -104,7 +104,7 @@ public class FunctionOrAka {
         return lastModifiedBy;
     }
 
-    public FunctionOrAka setLastModifiedBy(String lastModifiedBy) {
+    public Aka setLastModifiedBy(String lastModifiedBy) {
         this.lastModifiedBy = lastModifiedBy;
         return this;
     }
@@ -113,10 +113,10 @@ public class FunctionOrAka {
     public boolean equals(final Object o) {
         if (this == o) {
             return true;
-        } else if (!(o instanceof FunctionOrAka)) {
+        } else if (!(o instanceof Aka)) {
             return false;
         } else {
-            final FunctionOrAka that = (FunctionOrAka) o;
+            final Aka that = (Aka) o;
             return active == that.active
                     && Objects.equal(status, that.status)
                     && Objects.equal(statusDateUtc, that.statusDateUtc)
@@ -137,7 +137,7 @@ public class FunctionOrAka {
 
     @Override
     public String toString() {
-        return "FunctionOrAka{"
+        return "Aka{"
                 + "status='" + status + '\''
                 + ", statusDateUtc=" + statusDateUtc
                 + ", statusBy='" + statusBy + '\''
