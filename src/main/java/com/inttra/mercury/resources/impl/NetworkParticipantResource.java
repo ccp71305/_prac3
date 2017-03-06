@@ -9,6 +9,7 @@ import com.inttra.mercury.resources.INetworkParticipantResource;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.text.ParseException;
 
@@ -45,6 +46,20 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
             // TODO: Handle this.
             return null;
         }
+    }
+
+
+
+
+    /**
+     * {@inheritDoc}
+     */
+    @GET
+    @Timed
+    @Path("/ping")
+    @Override
+    public Response ping() {
+        return Response.ok("{\"healthy\":\"true\"}", MediaType.APPLICATION_JSON).build();
     }
 
 

@@ -2,6 +2,8 @@ package com.inttra.mercury.resources;
 
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 
+import javax.ws.rs.core.Response;
+
 /**
  * Represents a web service resource that operates on {@link NetworkParticipant} entity.
  */
@@ -30,4 +32,9 @@ public interface INetworkParticipantResource {
      * @return {@link NetworkParticipant}
      */
     NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant);
+
+    /**
+     * Pings the service as per https://inttra.atlassian.net/browse/MMP-208.
+     */
+    Response ping();
 }
