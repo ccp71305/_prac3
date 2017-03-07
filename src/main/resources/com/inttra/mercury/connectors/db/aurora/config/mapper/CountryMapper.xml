@@ -6,11 +6,9 @@
 
     <resultMap id="CountryMap" type="Country">
         <id column="id" property="id"/>
-        <result column="type" property="type"/>
-        <result column="globalId" property="globalId"/>
-        <result column="name" property="name"/>
-        <result column="name1" property="name1"/>
-        <result column="name2" property="name2"/>
+        <result column="standardName" property="standardName"/>
+        <result column="latitude" property="latitude"/>
+        <result column="longitude" property="longitude"/>
         <result column="status" property="status"/>
         <result column="statusDate" property="statusDateUtc"/>
         <result column="statusBy" property="statusBy"/>
@@ -18,7 +16,8 @@
         <result column="createdBy" property="createdBy"/>
         <result column="lastModifiedDate" property="lastModifiedDateUtc"/>
         <result column="lastModifiedBy" property="lastModifiedBy"/>
-        <association property="address" javaType="Address">
+        <collection property="identifiers" ofType="com.inttra.mercury.model.Identifier">
+            <id column="id" property="id"/>
             <result property="id" column="address_id"/>
             <result property="type" column="address_type"/>
             <result property="street1" column="address_street1"/>
@@ -36,7 +35,7 @@
             <result property="createdBy" column="address_createdBy"/>
             <result property="lastModifiedDateUtc" column="address_lastModifiedDateUtc"/>
             <result property="lastModifiedBy" column="address_astModifiedBy"/>
-        </association>
+        </collection>
     </resultMap>
 
     <select id="SelectNetworkParticipantById" resultMap="NetworkParticipantMap" statementType="PREPARED" >

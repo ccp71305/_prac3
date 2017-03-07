@@ -12,7 +12,9 @@ public class Identifier<T extends Enum<T>> {
 
     private String value;
 
-    private EffectiveRange effectiveRange;
+    private Date effectiveFromUtc;
+
+    private Date effectiveUntilUtc;
 
     private String status;
 
@@ -31,6 +33,24 @@ public class Identifier<T extends Enum<T>> {
     @Size(max = 35)
     private String lastModifiedBy;
 
+    public Date getEffectiveFromUtc() {
+        return effectiveFromUtc;
+    }
+
+    public Identifier<T> setEffectiveFromUtc(Date effectiveFromUtc) {
+        this.effectiveFromUtc = effectiveFromUtc;
+        return this;
+    }
+
+    public Date getEffectiveUntilUtc() {
+        return effectiveUntilUtc;
+    }
+
+    public Identifier<T> setEffectiveUntilUtc(Date effectiveUntilUtc) {
+        this.effectiveUntilUtc = effectiveUntilUtc;
+        return this;
+    }
+
     public T getType() {
         return type;
     }
@@ -46,15 +66,6 @@ public class Identifier<T extends Enum<T>> {
 
     public Identifier<T> setValue(String value) {
         this.value = value;
-        return this;
-    }
-
-    public EffectiveRange getEffectiveRange() {
-        return effectiveRange;
-    }
-
-    public Identifier<T> setEffectiveRange(EffectiveRange effectiveRange) {
-        this.effectiveRange = effectiveRange;
         return this;
     }
 
@@ -138,14 +149,15 @@ public class Identifier<T extends Enum<T>> {
                     && Objects.equal(lastModifiedBy, that.lastModifiedBy)
                     && Objects.equal(type, that.type)
                     && Objects.equal(value, that.value)
-                    && Objects.equal(effectiveRange, that.effectiveRange);
+                    && Objects.equal(effectiveFromUtc, that.effectiveFromUtc)
+                    && Objects.equal(effectiveUntilUtc, that.effectiveUntilUtc);
         }
     }
 
     @Override
     public int hashCode() {
         return Objects.hashCode(status, statusDateUtc, statusBy, createdDateUtc, createdBy,
-                lastModifiedDateUtc, lastModifiedBy, type, value, effectiveRange);
+                lastModifiedDateUtc, lastModifiedBy, type, value, effectiveFromUtc, effectiveUntilUtc);
     }
 
     @Override
@@ -160,7 +172,8 @@ public class Identifier<T extends Enum<T>> {
                 .add("lastModifiedBy", lastModifiedBy)
                 .add("type", type)
                 .add("value", value)
-                .add("effectiveRange", effectiveRange)
+                .add("effectiveFromUtc", effectiveFromUtc)
+                .add("effectiveFromUtc", effectiveFromUtc)
                 .toString();
     }
 }
