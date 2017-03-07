@@ -131,14 +131,14 @@ public abstract class AbstractTransactTest {
      */
     @Test
     public void t7_delete() throws Exception {
-        IntegrationProfile networkParticipant2 = new IntegrationProfile()
+        IntegrationProfile integrationProfile2 = new IntegrationProfile()
                 .setId("9705c61e-6152-46f0-9904-f2d05d1ad867");
 
-        IntegrationProfile networkParticipant1 = transact.select(networkParticipant2);
+        IntegrationProfile integrationProfile1 = transact.select(integrationProfile2);
 
-        transact.delete(networkParticipant1);
+        transact.delete(integrationProfile1);
 
-        IntegrationProfile networkParticipant = transact.select(networkParticipant2);
+        IntegrationProfile networkParticipant = transact.select(integrationProfile2);
 
         assertNull(networkParticipant);
 

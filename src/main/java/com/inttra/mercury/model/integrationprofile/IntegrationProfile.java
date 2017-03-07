@@ -1,27 +1,62 @@
 package com.inttra.mercury.model.integrationprofile;
 
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 
 import java.util.Date;
 import java.util.List;
 
+@DynamoDBTable(tableName = "IntegrationProfile")
 public class IntegrationProfile {
+    @DynamoDBHashKey(attributeName = "id")
     private String id;
+
+    @DynamoDBAttribute
     private String networkParticipantReference;
+
+    @DynamoDBAttribute
     private String name;
+
+    @DynamoDBAttribute
     private String associatedSecurityIdentifier;
+
+    @DynamoDBAttribute
     private String associatedSecurityIdentifierType;
+
+    @DynamoDBIgnore
     private List<IntegrationProfileAttribute> integrationProfileAttributes;
+
+    @DynamoDBIgnore
     private List<IntegrationProfileFormat> integrationProfileFormats;
+
+    @DynamoDBAttribute
     private String status;
+
+    @DynamoDBAttribute
     private String statusBy;
+
+    @DynamoDBAttribute
     private Date statusDateUtc;
+
+    @DynamoDBAttribute
     private String createdBy;
+
+    @DynamoDBAttribute
     private Date createdDateUtc;
+
+    @DynamoDBAttribute
     private String lastModifiedBy;
+
+    @DynamoDBAttribute
     private Date lastModifiedByDateUtc;
+
+    @DynamoDBVersionAttribute
     private Long version;
 
     public String getId() {

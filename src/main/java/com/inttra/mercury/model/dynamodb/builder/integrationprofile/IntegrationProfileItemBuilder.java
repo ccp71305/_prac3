@@ -26,7 +26,7 @@ public class IntegrationProfileItemBuilder
         extends AbstractDynamoDBItemBuilder<IntegrationProfile>
         implements IDynamoDBItemBuilder<IntegrationProfile> {
 
-    private static final String tableName = "$$$$";
+    private static final String tableName = "IntegrationProfile";
 // TODO: Test that reflection actually works.
     /**
      * {@inheritdoc}
