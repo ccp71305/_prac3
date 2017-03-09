@@ -1,3 +1,4 @@
+USE Network;
 DELIMITER //
 
 DROP PROCEDURE IF EXISTS `insert_update_company`//

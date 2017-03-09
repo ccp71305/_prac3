@@ -17,20 +17,18 @@ import java.util.Map;
  */
 public class CountryMyBatisQueryBuilder implements IMyBatisQueryBuilder<Country> {
 
-    //TODO: Extract namespace out separately
-
     public static final String MAPPER_NAMESPACE = "com.inttra.mercury.model.country.CountryMapper.";
 
-    // <select id="SelectNetworkParticipantById" from NetworkMapper.xml (MyBatis Configuration)
+    // <select id="SelectCountry" from CountryMapper.xml (MyBatis Configuration)
     private static String SELECT_QUERY = MAPPER_NAMESPACE + "SelectCountry";
 
-    // <insert id="InsertIntoNetworkParticipant" from NetworkMapper.xml (MyBatis Configuration)
+    // <insert id="InsertIntoCountry" from CountryMapper.xml (MyBatis Configuration)
     private static String INSERT_INTO_Country = MAPPER_NAMESPACE + "InsertIntoCountry";
 
-    // <update id="UpdateNetworkParticipant" from NetworkMapper.xml (MyBatis Configuration)
+    // <update id="UpdateCountry" from CountryMapper.xml (MyBatis Configuration)
     private static String UPDATE_Country = MAPPER_NAMESPACE + "UpdateCountry";
 
-    // <update id="UpdateNetworkParticipant" from NetworkMapper.xml (MyBatis Configuration)
+    // <update id="DeleteCountry" from CountryMapper.xml (MyBatis Configuration)
     private static String DELETE_Country = MAPPER_NAMESPACE + "DeleteCountry";
 
 

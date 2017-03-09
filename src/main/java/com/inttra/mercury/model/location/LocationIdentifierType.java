@@ -1,5 +1,6 @@
 package com.inttra.mercury.model.location;
 
 public enum LocationIdentifierType {
-    Empty
+    Empty,
+    loc_Type
 }

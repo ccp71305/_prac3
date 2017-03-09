@@ -7,6 +7,7 @@ import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.model.country.CountryIdentifierType;
 import com.inttra.mercury.model.location.FunctionIdentifierType;
 import com.inttra.mercury.model.location.Location;
+import com.inttra.mercury.model.location.LocationFunction;
 import com.inttra.mercury.model.location.LocationIdentifierType;
 import com.inttra.mercury.model.subdivision.Subdivision;
 import com.inttra.mercury.model.subdivision.SubdivisionIdentifierType;
@@ -60,7 +61,7 @@ public class GeographyWebServiceTest {
             .setCountryReference(UUID.randomUUID().toString())
             .setSubdivisionReference(UUID.randomUUID().toString())
             .setIdentifiers(ImmutableList.<Identifier<LocationIdentifierType>>of())
-            .setFunctions(ImmutableList.<Identifier<FunctionIdentifierType>>of())
+            .setFunctions(ImmutableList.<LocationFunction>of())
             .setAka(ImmutableList.<Aka>of())
             .setStandardName("Henry the Eighth, I am, I am");
     private final Subdivision expectedSubdivisionResult = (Subdivision) new Subdivision()

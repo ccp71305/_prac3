@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.inttra.mercury.model.location.LocationMapper">
+
+    <resultMap id="LocationMap" type="Location">
+        <id column="Id" property="id"/>
+        <result column="standardName" property="standardName"/>
+        <result column="latitude" property="latitude"/>
+        <result column="longitude" property="longitude"/>
+        <result column="countryReferenceId" property="countryReference"/>
+        <result column="subdivisionReferenceId" property="subdivisionReference"/>
+        <result column="statusCode" property="status"/>
+        <result column="statusDate" property="statusDateUtc"/>
+        <result column="statusBy" property="statusBy"/>
+        <result column="createdDate" property="createdDateUtc"/>
+        <result column="createdBy" property="createdBy"/>
+        <result column="lastModifiedDate" property="lastModifiedDateUtc"/>
+        <result column="lastModifiedBy" property="lastModifiedBy"/>
+        <collection property="aka" ofType="com.inttra.mercury.model.Aka">
+            <id property="id" column="aka_id"/>
+            <result property="value" column="aka_alternativeName"/>
+            <result property="active" column="aka_active"/>
+            <result property="createdDateUtc" column="aka_createdDateUtc"/>
+            <result property="createdBy" column="aka_createdBy"/>
+            <result property="lastModifiedDateUtc" column="aka_lastModifiedDateUtc"/>
+            <result property="lastModifiedBy" column="aka_lastModifiedBy"/>
+        </collection>
+        <collection property="identifiers" ofType="com.inttra.mercury.model.Identifier">
+            <id property="id" column="identifiers_id"/>
+            <result javaType="com.inttra.mercury.model.location.LocationIdentifierType" property="type" column="identifiers_type"/>
+            <result property="value" column="identifiers_value"/>
+            <result property="effectiveFromUtc" column="identifiers_effectiveFromUtc"/>
+            <result property="effectiveUntilUtc" column="identifiers_effectiveUntilUtc"/>
+            <result property="createdDateUtc" column="identifiers_createdDateUtc"/>
+            <result property="createdBy" column="identifiers_createdBy"/>
+            <result property="lastModifiedDateUtc" column="identifiers_lastModifiedDateUtc"/>
+            <result property="lastModifiedBy" column="identifiers_lastModifiedBy"/>
+        </collection>
+        <collection property="functions" ofType="com.inttra.mercury.model.location.LocationFunction">
+            <id property="id" column="function_id"/>
+            <result property="functionCode" column="function_functionCode"/>
+            <result property="createdDateUtc" column="function_createdDateUtc"/>
+            <result property="createdBy" column="function_createdBy"/>
+            <result property="lastModifiedDateUtc" column="function_lastModifiedDateUtc"/>
+            <result property="lastModifiedBy" column="function_lastModifiedBy"/>
+        </collection>
+    </resultMap>
+
+    <select id="SelectLocation" resultMap="LocationMap" statementType="PREPARED" >
+        select l.Id,
+        l.standardName,
+        l.latitude,
+        l.longitude,
+        l.countryReferenceId,
+        l.subdivisionReferenceId,
+        l.statusCode,
+        l.statusDate,
+        l.statusBy,
+        l.createdDate,
+        l.createdBy,
+        l.lastModifiedDate,
+        l.lastModifiedBy,
+        i.Id as identifiers_id,
+        i.locationReferenceId as identifiers_locationReferenceId,
+        i.type as identifiers_type,
+        i.value as identifiers_value,
+        i.effectiveFrom as identifiers_effectiveFromUtc,
+        i.effectiveUntil as identifiers_effectiveUntilUtc,
+        i.createdDate as identifiers_createdDateUtc,
+        i.createdBy as identifiers_createdBy,
+        i.lastModifiedDate as identifiers_lastModifiedDateUtc,
+        i.lastModifiedBy as identifiers_lastModifiedBy,
+        a.Id as aka_id,
+        a.locationReferenceId as aka_locationReferenceId,
+        a.alternativeName as aka_alternativeName,
+        a.active as aka_active,
+        a.createdDate as aka_createdDateUtc,
+        a.createdBy as aka_createdBy,
+        a.lastModifiedDate as aka_lastModifiedDateUtc,
+        a.lastModifiedBy as aka_lastModifiedBy,
+        f.Id as function_id,
+        f.locationReferenceId as function_locationReferenceId,
+        f.functionCode as function_functionCode,
+        f.createdDate as function_createdDateUtc,
+        f.createdBy as function_createdBy,
+        f.lastModifiedDate as function_lastModifiedDateUtc,
+        f.lastModifiedBy as function_lastModifiedBy
+        from Location l
+        left outer join LocationIdentifier i on i.locationReferenceId = l.Id
+        left outer join LocationAKA a on a.locationReferenceId = l.Id
+        left outer join LocationFunction f on f.locationReferenceId = l.Id
+        <where>
+            <if test="id != null">
+                l.Id = #{id}
+            </if>
+            <if test="standardName != null">
+                AND l.standardName like #{standardName}
+            </if>
+        </where>
+    </select>
+
+    <insert id="InsertIntoLocation" statementType="CALLABLE" parameterType="java.util.Map">
+        {call insert_update_location(
+          #{id, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{standardName, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{latitude, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{longitude, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{countryReference, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{subdivisionReference, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{statusCode, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{statusDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{statusBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{createdDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{createdBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{lastModifiedDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{lastModifiedBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{identifiers, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{aka, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{functions, mode=IN, jdbcType=VARCHAR, javaType=String}
+          )
+        }
+    </insert>
+
+    <insert id="UpdateLocation" statementType="CALLABLE" parameterType="java.util.Map">
+        {call insert_update_subdivision(
+          #{id, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{standardName, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{latitude, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{longitude, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{countryReference, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{subdivisionReference, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{statusCode, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{statusDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{statusBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{createdDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{createdBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{lastModifiedDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{lastModifiedBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{identifiers, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{aka, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{functions, mode=IN, jdbcType=VARCHAR, javaType=String}
+          )
+        }
+    </insert>
+
+    <delete id = "DeleteLocation" parameterType = "int">
+        {call sp_Location_DELETE_byPK(
+        #{id, mode=IN, jdbcType=VARCHAR, javaType=String}
+        )
+        }
+    </delete>
+
+</mapper>

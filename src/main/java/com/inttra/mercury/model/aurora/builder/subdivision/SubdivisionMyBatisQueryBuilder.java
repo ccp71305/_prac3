@@ -19,20 +19,18 @@ import java.util.Map;
  */
 public class SubdivisionMyBatisQueryBuilder implements IMyBatisQueryBuilder<Subdivision> {
 
-    //TODO: Extract namespace out separately
-
     public static final String MAPPER_NAMESPACE = "com.inttra.mercury.model.subdivision.SubdivisionMapper.";
 
     // <select id="SelectSubdivision" from SubdivisionMapper.xml (MyBatis Configuration)
     private static String SELECT_QUERY = MAPPER_NAMESPACE + "SelectSubdivision";
 
-    // <insert id="InsertIntoNetworkParticipant" from NetworkMapper.xml (MyBatis Configuration)
+    // <insert id="InsertIntoSubdivision" from SubdivisionMapper.xml (MyBatis Configuration)
     private static String INSERT_INTO_Country = MAPPER_NAMESPACE + "InsertIntoSubdivision";
 
-    // <update id="UpdateNetworkParticipant" from NetworkMapper.xml (MyBatis Configuration)
+    // <update id="UpdateSubdivision" from SubdivisionMapper.xml (MyBatis Configuration)
     private static String UPDATE_Country = MAPPER_NAMESPACE + "UpdateSubdivision";
 
-    // <update id="UpdateNetworkParticipant" from NetworkMapper.xml (MyBatis Configuration)
+    // <update id="DeleteSubdivision" from SubdivisionMapper.xml (MyBatis Configuration)
     private static String DELETE_Country = MAPPER_NAMESPACE + "DeleteSubdivision";
 
 

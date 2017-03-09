@@ -119,8 +119,8 @@
         }
     </insert>
 
-    <delete id = "DeleteSubdivision" parameterType = "int">
-        {call sp_Subdivision_DELETE_byPK(
+    <delete id = "DeleteCountry" parameterType = "int">
+        {call sp_Country_DELETE_byPK(
         #{id, mode=IN, jdbcType=VARCHAR, javaType=String}
         )
         }

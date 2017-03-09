@@ -19,9 +19,12 @@ CREATE PROCEDURE sp_Subdivision_DELETE_byPK
 
     START TRANSACTION;
 
-    DELETE FROM SubdivisionIdentifier WHERE subdivisionReferenceId = p_id;
-    DELETE FROM SubdivisionAKA WHERE subdivisionReferenceId = p_id;
-    DELETE FROM Subdivision WHERE Id = p_id;
+    DELETE FROM SubdivisionIdentifier
+    WHERE subdivisionReferenceId = p_id;
+    DELETE FROM SubdivisionAKA
+    WHERE subdivisionReferenceId = p_id;
+    DELETE FROM Subdivision
+    WHERE Id = p_id;
 
     COMMIT;
 
