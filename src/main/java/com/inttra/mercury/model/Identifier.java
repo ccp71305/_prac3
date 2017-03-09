@@ -8,6 +8,8 @@ import java.util.Date;
 
 public class Identifier<T extends Enum<T>> {
 
+    private String id;
+
     private T type;
 
     private String value;
@@ -32,6 +34,15 @@ public class Identifier<T extends Enum<T>> {
 
     @Size(max = 35)
     private String lastModifiedBy;
+
+    public String getId() {
+        return id;
+    }
+
+    public Identifier<T> setId(String id) {
+        this.id = id;
+        return this;
+    }
 
     public Date getEffectiveFromUtc() {
         return effectiveFromUtc;
@@ -176,4 +187,5 @@ public class Identifier<T extends Enum<T>> {
                 .add("effectiveFromUtc", effectiveFromUtc)
                 .toString();
     }
+
 }

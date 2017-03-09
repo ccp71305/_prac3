@@ -13,6 +13,7 @@ import com.inttra.mercury.connectors.db.dynamodb.client.RemoteAmazonDynamoDBClie
 import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithMapper;
 import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.connectors.db.mongo.MongoTransact;
+import com.inttra.mercury.model.aurora.builder.country.CountryMyBatisQueryBuilder;
 import com.inttra.mercury.model.aurora.builder.networkparticipant.NetworkParticipantMyBatisQueryBuilder;
 import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.model.dynamodb.builder.country.CountryItemBuilder;
@@ -94,6 +95,7 @@ public class AppInjector extends AbstractModule {
 
         MapBinder<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisQueryBuilder.class);
         myBatisQueryBuilderMap.addBinding(NetworkParticipant.class).to(NetworkParticipantMyBatisQueryBuilder.class);
+        myBatisQueryBuilderMap.addBinding(Country.class).to(CountryMyBatisQueryBuilder.class);
 
     }
 }

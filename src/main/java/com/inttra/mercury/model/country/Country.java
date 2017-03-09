@@ -114,9 +114,8 @@ public class Country {
     }
 
     public List<Identifier<CountryIdentifierType>> getIdentifiers() {
-        return identifiers == null
-                ? ImmutableList.<Identifier<CountryIdentifierType>>of()
-                : ImmutableList.copyOf(identifiers);
+        // TODO: Restricted the Immutable get behavior to make MyBatis work - need to solve for this
+        return identifiers; // == null ? ImmutableList.<Identifier<CountryIdentifierType>>of() : ImmutableList.copyOf(identifiers);
     }
 
     public Country setIdentifiers(List<Identifier<CountryIdentifierType>> identifiers) {
@@ -125,7 +124,9 @@ public class Country {
     }
 
     public List<Aka> getAka() {
-        return aka == null ? ImmutableList.<Aka>of() : ImmutableList.copyOf(aka);
+        // TODO: Restricted the Immutable get behavior to make MyBatis work - need to solve for this
+        return aka;
+        // == null ? ImmutableList.<Aka>of() : ImmutableList.copyOf(aka)
     }
 
     public Country setAka(List<Aka> aka) {

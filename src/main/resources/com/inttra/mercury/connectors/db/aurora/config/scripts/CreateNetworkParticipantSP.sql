@@ -41,8 +41,9 @@ CREATE PROCEDURE sp_NetworkParticipant_INSERT_byPK
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
       ROLLBACK;
-      SELECT 'An error has occurred, operation rollbacked and the stored procedure was terminated';
-      -- TODO: Need to strenghten error and warning handling
+      GET DIAGNOSTICS CONDITION 1 @sqlstate = RETURNED_SQLSTATE, @errno = MYSQL_ERRNO, @text = MESSAGE_TEXT;
+      SET @full_error = CONCAT("ERROR ", @errno, " (", @sqlstate, "): ", @text);
+      SELECT @full_error;
     END;
     START TRANSACTION;
     INSERT INTO NetworkParticipant

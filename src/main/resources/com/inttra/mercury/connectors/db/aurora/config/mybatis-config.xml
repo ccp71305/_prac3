@@ -28,8 +28,8 @@
 
     <mappers>
         <mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/NetworkMapper.xml"/>
-        <!--mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/CountryMapper.xml"/>
-        <mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/SubdivisionMapper.xml"/>
+        <mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/CountryMapper.xml"/>
+        <!--mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/SubdivisionMapper.xml"/>
         <mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/LocationMapper.xml"/-->
     </mappers>
 </configuration>
