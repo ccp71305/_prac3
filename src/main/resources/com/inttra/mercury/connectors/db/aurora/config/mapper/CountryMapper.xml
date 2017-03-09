@@ -106,7 +106,7 @@
     </insert>
 
     <delete id = "DeleteCountry" parameterType = "int">
-        {call sp_NetworkParticipant_DELETE_byPK(
+        {call sp_Country_DELETE_byPK(
         #{id, mode=IN, jdbcType=VARCHAR, javaType=String}
         )
         }

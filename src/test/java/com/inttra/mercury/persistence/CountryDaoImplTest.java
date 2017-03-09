@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 /**
  * CountryDaoImplTest - Test for Country Resource Persistence via ICountryDao
@@ -120,6 +121,8 @@ public class CountryDaoImplTest {
 
         Country country = (Country) persistenceLayer.getCountryById(id);
         assertEquals(country.getStandardName(), "Country");
+        assertTrue(country.getIdentifiers().size() > 0);
+        assertTrue(country.getAka().size() > 0);
         assertEquals(country.getIdentifiers().get(0).getValue(), "US");
         assertEquals(country.getAka().get(0).getValue(), "USA");
     }
