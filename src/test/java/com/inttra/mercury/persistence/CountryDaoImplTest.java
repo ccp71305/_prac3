@@ -121,8 +121,8 @@ public class CountryDaoImplTest {
 
         Country country = (Country) persistenceLayer.getCountryById(id);
         assertEquals(country.getStandardName(), "Country");
-        assertTrue(country.getIdentifiers().size() > 0);
-        assertTrue(country.getAka().size() > 0);
+        assertTrue(country.getIdentifiers().size() == 1);
+        assertTrue(country.getAka().size() == 1);
         assertEquals(country.getIdentifiers().get(0).getValue(), "US");
         assertEquals(country.getAka().get(0).getValue(), "USA");
     }
