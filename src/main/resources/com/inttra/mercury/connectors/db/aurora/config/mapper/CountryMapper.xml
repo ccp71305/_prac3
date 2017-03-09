@@ -5,216 +5,107 @@
 <mapper namespace="com.inttra.mercury.model.country.CountryMapper">
 
     <resultMap id="CountryMap" type="Country">
-        <id column="id" property="id"/>
+        <id column="Id" property="id"/>
         <result column="standardName" property="standardName"/>
         <result column="latitude" property="latitude"/>
         <result column="longitude" property="longitude"/>
-        <result column="status" property="status"/>
+        <result column="statusCode" property="status"/>
         <result column="statusDate" property="statusDateUtc"/>
         <result column="statusBy" property="statusBy"/>
         <result column="createdDate" property="createdDateUtc"/>
         <result column="createdBy" property="createdBy"/>
         <result column="lastModifiedDate" property="lastModifiedDateUtc"/>
         <result column="lastModifiedBy" property="lastModifiedBy"/>
+        <collection property="aka" ofType="com.inttra.mercury.model.Aka">
+            <id property="id" column="aka_id"/>
+            <result property="value" column="aka_alternativeName"/>
+            <result property="active" column="aka_active"/>
+            <result property="createdDateUtc" column="aka_createdDateUtc"/>
+            <result property="createdBy" column="aka_createdBy"/>
+            <result property="lastModifiedDateUtc" column="aka_lastModifiedDateUtc"/>
+            <result property="lastModifiedBy" column="aka_lastModifiedBy"/>
+        </collection>
         <collection property="identifiers" ofType="com.inttra.mercury.model.Identifier">
-            <id column="id" property="id"/>
-            <result property="id" column="address_id"/>
-            <result property="type" column="address_type"/>
-            <result property="street1" column="address_street1"/>
-            <result property="street2" column="address_street2"/>
-            <result property="street3" column="address_street3"/>
-            <result property="street4" column="address_street4"/>
-            <result property="city" column="address_city"/>
-            <result property="subdivision" column="address_subdivision"/>
-            <result property="country" column="address_country"/>
-            <result property="latitude" column="address_latitude"/>
-            <result property="longitude" column="address_longitude"/>
-            <result property="geoLocationId" column="address_geoLocationId"/>
-            <result property="url" column="address_url"/>
-            <result property="createdDateUtc" column="address_createdDateUtc"/>
-            <result property="createdBy" column="address_createdBy"/>
-            <result property="lastModifiedDateUtc" column="address_lastModifiedDateUtc"/>
-            <result property="lastModifiedBy" column="address_astModifiedBy"/>
+            <id property="id" column="identifiers_id"/>
+            <result javaType="com.inttra.mercury.model.country.CountryIdentifierType" property="type" column="identifiers_type"/>
+            <result property="value" column="identifiers_value"/>
+            <result property="effectiveFromUtc" column="identifiers_effectiveFromUtc"/>
+            <result property="effectiveUntilUtc" column="identifiers_effectiveUntilUtc"/>
+            <result property="createdDateUtc" column="identifiers_createdDateUtc"/>
+            <result property="createdBy" column="identifiers_createdBy"/>
+            <result property="lastModifiedDateUtc" column="identifiers_lastModifiedDateUtc"/>
+            <result property="lastModifiedBy" column="identifiers_lastModifiedBy"/>
         </collection>
     </resultMap>
 
-    <select id="SelectNetworkParticipantById" resultMap="NetworkParticipantMap" statementType="PREPARED" >
-        select n.Id,
-        n.type,
-        n.globalId,
-        n.name,
-        n.name1,
-        n.name2,
-        n.status,
-        n.statusDate,
-        n.statusBy,
-        n.createdDate,
-        n.createdBy,
-        n.lastModifiedDate,
-        n.lastModifiedBy,
-        a.Id as address_id,
-        a.NetworkParticipantId as address_NetworkParticipantId,
-        a.type as address_type,
-        a.street1 as address_street1,
-        a.street2 as address_street2,
-        a.street3 as address_street3,
-        a.street4 as address_street4,
-        a.city as address_city,
-        a.subdivision as address_subdivision,
-        a.country as address_country,
-        a.latitude as address_latitude,
-        a.longitude as address_longitude,
-        a.geoLocationId as address_geoLocationId,
-        a.url as address_url,
-        a.createdDate as address_createdDateUtc,
-        a.createdBy as address_createdBy,
-        a.lastModifiedDate as address_lastModifiedDateUtc,
-        a.lastModifiedBy as address_astModifiedBy,
-        i.Id,
-        i.NetworkParticipantId,
-        i.type,
-        i.effectiveFrom,
-        i.effectiveUntil,
-        i.value,
-        i.createdDate,
-        i.createdBy,
-        i.lastModifiedDate,
-        i.lastModifiedBy
-        from NetworkParticipant n left outer join Address a on a.NetworkParticipantId = n.id
-        left outer join Identifier i on i.NetworkParticipantId = n.id
-        where n.id = #{id}
-    </select>
-
-    <select id="SelectNetworkParticipant" resultMap="NetworkParticipantMap" statementType="PREPARED" >
-        select n.Id,
-        n.type,
-        n.globalId,
-        n.name,
-        n.name1,
-        n.name2,
-        n.status,
-        n.statusDate,
-        n.statusBy,
-        n.createdDate,
-        n.createdBy,
-        n.lastModifiedDate,
-        n.lastModifiedBy,
-        a.Id as address_id,
-        a.NetworkParticipantId as address_NetworkParticipantId,
-        a.type as address_type,
-        a.street1 as address_street1,
-        a.street2 as address_street2,
-        a.street3 as address_street3,
-        a.street4 as address_street4,
-        a.city as address_city,
-        a.subdivision as address_subdivision,
-        a.country as address_country,
-        a.latitude as address_latitude,
-        a.longitude as address_longitude,
-        a.geoLocationId as address_geoLocationId,
-        a.url as address_url,
-        a.createdDate as address_createdDateUtc,
-        a.createdBy as address_createdBy,
-        a.lastModifiedDate as address_lastModifiedDateUtc,
-        a.lastModifiedBy as address_astModifiedBy,
-        i.Id,
-        i.NetworkParticipantId,
-        i.type,
-        i.effectiveFrom,
-        i.effectiveUntil,
-        i.value,
-        i.createdDate,
-        i.createdBy,
-        i.lastModifiedDate,
-        i.lastModifiedBy
-        from NetworkParticipant n left outer join Address a on a.NetworkParticipantId = n.id
-        left outer join Identifier i on i.NetworkParticipantId = n.id
+    <select id="SelectCountry" resultMap="CountryMap" statementType="PREPARED" >
+        select c.Id,
+        c.standardName,
+        c.latitude,
+        c.longitude,
+        c.statusCode,
+        c.statusDate,
+        c.statusBy,
+        c.createdDate,
+        c.createdBy,
+        c.lastModifiedDate,
+        c.lastModifiedBy,
+        i.Id as identifiers_id,
+        i.countryReferenceId as identifiers_countryReferenceId,
+        i.type as identifiers_type,
+        i.value as identifiers_value,
+        i.effectiveFrom as identifiers_effectiveFromUtc,
+        i.effectiveUntil as identifiers_effectiveUntilUtc,
+        i.createdDate as identifiers_createdDateUtc,
+        i.createdBy as identifiers_createdBy,
+        i.lastModifiedDate as identifiers_lastModifiedDateUtc,
+        i.lastModifiedBy as identifiers_lastModifiedBy,
+        a.Id as aka_id,
+        a.countryReferenceId as aka_countryReferenceId,
+        a.alternativeName as aka_alternativeName,
+        a.active as aka_active,
+        a.createdDate as aka_createdDateUtc,
+        a.createdBy as aka_createdBy,
+        a.lastModifiedDate as aka_lastModifiedDateUtc,
+        a.lastModifiedBy as aka_lastModifiedBy
+        from Country c
+        left outer join CountryIdentifier i on i.countryReferenceId = c.Id
+        left outer join CountryAKA a on a.countryReferenceId = c.Id
         <where>
             <if test="id != null">
-                n.id = #{id}
+                c.Id = #{id}
             </if>
-            <if test="name != null">
-                AND name like #{name}
-            </if>
-            <if test="type != null">
-                AND type like #{type}
+            <if test="standardName != null">
+                AND standardName like #{standardName}
             </if>
         </where>
     </select>
 
-    <insert id="InsertIntoNetworkParticipant" statementType="CALLABLE" parameterType="java.util.Map">
-        {call sp_NetworkParticipant_INSERT_byPK(
-        #{id, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{type, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{globalId, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{name, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{name1, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{name2, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{status, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{statusDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
-        #{statusBy, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{createdDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
-        #{createdBy, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{lastModifiedDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
-        #{lastModifiedBy, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_id, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_type, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_street1, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_street2, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_street3, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_street4, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_city, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_subdivision, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_country, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_latitude, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_longitude, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_geoLocationId, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_url, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_createdDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
-        #{address_createdBy, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_lastModifiedDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
-        #{address_lastModifiedBy, mode=IN, jdbcType=VARCHAR, javaType=String}
-        )
+    <insert id="InsertIntoCountry" statementType="CALLABLE" parameterType="java.util.Map">
+        {call insert_update_company(
+          #{id, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{standardName, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{latitude, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{longitude, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{statusCode, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{statusDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{statusBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{createdDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{createdBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{lastModifiedDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{lastModifiedBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{identifiers, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{aka, mode=IN, jdbcType=VARCHAR, javaType=String}
+          )
         }
     </insert>
 
-    <update id="UpdateNetworkParticipant" statementType="CALLABLE" parameterType="java.util.Map">
-        {call sp_NetworkParticipant_UPDATE(
-        #{id, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{type, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{globalId, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{name, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{name1, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{name2, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{status, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{statusDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
-        #{statusBy, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{createdDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
-        #{createdBy, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{lastModifiedDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
-        #{lastModifiedBy, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_id, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_type, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_street1, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_street2, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_street3, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_street4, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_city, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_subdivision, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_country, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_latitude, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_longitude, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_geoLocationId, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_url, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_createdDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
-        #{address_createdBy, mode=IN, jdbcType=VARCHAR, javaType=String},
-        #{address_lastModifiedDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
-        #{address_lastModifiedBy, mode=IN, jdbcType=VARCHAR, javaType=String}
-        )
-        }
-    </update>
+    <insert id="UpdateCountry" statementType="CALLABLE" parameterType="Country">
+        INSERT INTO Country (Id, standardName, latitude, longitude, statusCode, statusDate, statusBy, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
+        values (#{id}, #{standardName}, #{latitude}, #{longitude}, #{statusCode}, #{statusDateUtc}, #{statusBy}, #{createdDateUtc}, #{createdBy}, #{lastModifiedDateUtc}, #{lastModifiedBy})
+    </insert>
 
-    <delete id = "DeleteNetworkParticipant" parameterType = "int">
+    <delete id = "DeleteCountry" parameterType = "int">
         {call sp_NetworkParticipant_DELETE_byPK(
         #{id, mode=IN, jdbcType=VARCHAR, javaType=String}
         )

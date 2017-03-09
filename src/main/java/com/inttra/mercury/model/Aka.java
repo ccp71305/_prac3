@@ -7,6 +7,8 @@ import java.util.Date;
 
 public class Aka {
 
+    private String id;
+
     private String value;
 
     private boolean active;
@@ -27,6 +29,15 @@ public class Aka {
 
     @Size(max = 35)
     private String lastModifiedBy;
+
+    public String getId() {
+        return id;
+    }
+
+    public Aka setId(String id) {
+        this.id = id;
+        return this;
+    }
 
     public boolean isActive() {
         return active;
@@ -118,6 +129,7 @@ public class Aka {
         } else {
             final Aka that = (Aka) o;
             return active == that.active
+                    && Objects.equal(id, that.id)
                     && Objects.equal(status, that.status)
                     && Objects.equal(statusDateUtc, that.statusDateUtc)
                     && Objects.equal(statusBy, that.statusBy)
@@ -131,14 +143,15 @@ public class Aka {
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(status, statusDateUtc, statusBy, createdDateUtc, createdBy,
+        return Objects.hashCode(id, status, statusDateUtc, statusBy, createdDateUtc, createdBy,
                 lastModifiedDateUtc, lastModifiedBy, value, active);
     }
 
     @Override
     public String toString() {
         return "Aka{"
-                + "status='" + status + '\''
+              + "id='" + id + '\''
+              + "status='" + status + '\''
                 + ", statusDateUtc=" + statusDateUtc
                 + ", statusBy='" + statusBy + '\''
                 + ", createdDateUtc=" + createdDateUtc
@@ -149,4 +162,5 @@ public class Aka {
                 + ", active=" + active
                 + '}';
     }
+
 }

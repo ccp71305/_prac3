@@ -11,19 +11,19 @@ import java.util.Map;
  */
 public class NetworkParticipantMyBatisQueryBuilder implements IMyBatisQueryBuilder<NetworkParticipant> {
 
-    //TODO: Extract namespace out separately
+    public static final String MAPPER_NAMESPACE = "com.inttra.mercury.model.networkparticipant.NetworkParticipantMapper.";
 
     // <select id="SelectNetworkParticipantById" from NetworkMapper.xml (MyBatis Configuration)
-    private static String SELECT_BY_ID_QUERY = "com.inttra.mercury.model.networkparticipant.NetworkParticipantMapper.SelectNetworkParticipant";
+    private static String SELECT_BY_ID_QUERY = MAPPER_NAMESPACE + "SelectNetworkParticipant";
 
     // <insert id="InsertIntoNetworkParticipant" from NetworkMapper.xml (MyBatis Configuration)
-    private static String INSERT_INTO_NetworkParticipant = "com.inttra.mercury.model.networkparticipant.NetworkParticipantMapper.InsertIntoNetworkParticipant";
+    private static String INSERT_INTO_NetworkParticipant = MAPPER_NAMESPACE + "InsertIntoNetworkParticipant";
 
     // <update id="UpdateNetworkParticipant" from NetworkMapper.xml (MyBatis Configuration)
-    private static String UPDATE_NetworkParticipant = "com.inttra.mercury.model.networkparticipant.NetworkParticipantMapper.UpdateNetworkParticipant";
+    private static String UPDATE_NetworkParticipant = MAPPER_NAMESPACE + "UpdateNetworkParticipant";
 
     // <update id="UpdateNetworkParticipant" from NetworkMapper.xml (MyBatis Configuration)
-    private static String DELETE_NetworkParticipant = "com.inttra.mercury.model.networkparticipant.NetworkParticipantMapper.DeleteNetworkParticipant";
+    private static String DELETE_NetworkParticipant = MAPPER_NAMESPACE + "DeleteNetworkParticipant";
 
 
     /**

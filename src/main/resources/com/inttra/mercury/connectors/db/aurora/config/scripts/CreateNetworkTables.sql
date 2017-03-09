@@ -1,64 +1,64 @@
 USE Network;
 
-drop table Identifier;
-drop table Address;
-drop table NetworkParticipant;
+DROP TABLE Identifier;
+DROP TABLE Address;
+DROP TABLE NetworkParticipant;
 
 CREATE TABLE NetworkParticipant (
-	Id VARCHAR(36),
-	type VARCHAR(35),
-	globalId VARCHAR(35),
-	name VARCHAR(70),
-	name1 VARCHAR(35),
-	name2 VARCHAR(35),
-	status VARCHAR(35),
-	statusDate DATETIME,
-	statusBy VARCHAR(35),
-	createdDate DATETIME,
-	createdBy VARCHAR(35),
-	lastModifiedDate DATETIME,
-	lastModifiedBy VARCHAR(35),
-	PRIMARY KEY (Id)
+  Id               VARCHAR(36),
+  type             VARCHAR(35),
+  globalId         VARCHAR(35),
+  name             VARCHAR(70),
+  name1            VARCHAR(35),
+  name2            VARCHAR(35),
+  status           VARCHAR(35),
+  statusDate       DATETIME,
+  statusBy         VARCHAR(35),
+  createdDate      DATETIME,
+  createdBy        VARCHAR(35),
+  lastModifiedDate DATETIME,
+  lastModifiedBy   VARCHAR(35),
+  PRIMARY KEY (Id)
 );
 
 CREATE TABLE Address (
-	Id VARCHAR(36),
-	NetworkParticipantId VARCHAR(36),
-	type VARCHAR(35),
-	street1 VARCHAR(35),
-	street2 VARCHAR(35),
-	street3 VARCHAR(35),
-	street4 VARCHAR(35),
-	city VARCHAR(35),
-	subdivision VARCHAR(35),
-	country VARCHAR(35),
-	latitude VARCHAR(35),
-	longitude VARCHAR(35),
-	geoLocationId VARCHAR(35),
-	url VARCHAR(256),
-	createdDate DATETIME,
-	createdBy VARCHAR(35),
-	lastModifiedDate DATETIME,
-	lastModifiedBy VARCHAR(35),
-	PRIMARY KEY (Id),
-	FOREIGN KEY (NetworkParticipantId)
-	REFERENCES NetworkParticipant (Id)
+  Id                   VARCHAR(36),
+  NetworkParticipantId VARCHAR(36),
+  type                 VARCHAR(35),
+  street1              VARCHAR(35),
+  street2              VARCHAR(35),
+  street3              VARCHAR(35),
+  street4              VARCHAR(35),
+  city                 VARCHAR(35),
+  subdivision          VARCHAR(35),
+  country              VARCHAR(35),
+  latitude             VARCHAR(35),
+  longitude            VARCHAR(35),
+  geoLocationId        VARCHAR(35),
+  url                  VARCHAR(256),
+  createdDate          DATETIME,
+  createdBy            VARCHAR(35),
+  lastModifiedDate     DATETIME,
+  lastModifiedBy       VARCHAR(35),
+  PRIMARY KEY (Id),
+  FOREIGN KEY (NetworkParticipantId)
+  REFERENCES NetworkParticipant (Id)
 );
 
 CREATE TABLE Identifier (
-	Id VARCHAR(36),
-	NetworkParticipantId VARCHAR(36),
-	type VARCHAR(35),
-	effectiveFrom DATETIME,
-	effectiveUntil DATETIME,
-	value VARCHAR(35),
-	createdDate DATETIME,
-	createdBy VARCHAR(35),
-	lastModifiedDate DATETIME,
-	lastModifiedBy VARCHAR(35),
-	PRIMARY KEY (Id),
-	FOREIGN KEY (NetworkParticipantId)
-	REFERENCES NetworkParticipant (Id)
+  Id                   VARCHAR(36),
+  NetworkParticipantId VARCHAR(36),
+  type                 VARCHAR(35),
+  effectiveFrom        DATETIME,
+  effectiveUntil       DATETIME,
+  value                VARCHAR(35),
+  createdDate          DATETIME,
+  createdBy            VARCHAR(35),
+  lastModifiedDate     DATETIME,
+  lastModifiedBy       VARCHAR(35),
+  PRIMARY KEY (Id),
+  FOREIGN KEY (NetworkParticipantId)
+  REFERENCES NetworkParticipant (Id)
 );
 
 

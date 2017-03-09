@@ -30,7 +30,7 @@ public class CountryDaoImpl implements ICountryDao {
     @Override
     public Country addNewCountry(Country country) throws IOException, ParseException {
         transact.insert(country);
-        return (Country) transact.select(country);
+        return transact.select(country);
     }
 
     /**
@@ -39,7 +39,7 @@ public class CountryDaoImpl implements ICountryDao {
     @Override
     public Country getCountryById(String id) throws IOException, ParseException {
         final Country country = new Country().setId(id);
-        return (Country) transact.select(country);
+        return transact.select(country);
     }
 
     /**
