@@ -11,8 +11,11 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import java.io.IOException;
 
+/**
+ * A web service resource for retrieving and manipulating IntegrationProfile resources.
+ */
 @Singleton
-@Path("/network/reference/integrationprofiles")
+@Path("/network/participant/integrationProfile")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class IntegrationProfileResource implements IIntegrationProfileResource {
