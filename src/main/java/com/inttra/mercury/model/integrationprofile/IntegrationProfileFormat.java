@@ -124,10 +124,9 @@ public class IntegrationProfileFormat {
               Objects.equal(createdDateUtc, that.createdDateUtc) &&
               Objects.equal(lastModifiedBy, that.lastModifiedBy) &&
               Objects.equal(lastModifiedDateUtc, that.lastModifiedDateUtc) &&
-              Objects
-                    .equal(integrationProfileFormatAttributes,
-                          that.integrationProfileFormatAttributes)
-              &&
+              Objects.equal(
+                    integrationProfileFormatAttributes,
+                    that.integrationProfileFormatAttributes) &&
               Objects.equal(status, that.status) &&
               Objects.equal(statusBy, that.statusBy) &&
               Objects.equal(statusDateUtc, that.statusDateUtc);
