@@ -141,6 +141,7 @@ public class Location {
 
     public List<Identifier<LocationIdentifierType>> getIdentifiers() {
         return identifiers;
+        //TODO: Need to tackle immutable + MyBatis
         /*== null
                 ? ImmutableList.<Identifier<LocationIdentifierType>>of()
                 : ImmutableList.copyOf(identifiers);*/

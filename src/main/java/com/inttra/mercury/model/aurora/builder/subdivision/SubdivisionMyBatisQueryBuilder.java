@@ -4,8 +4,6 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.model.country.Country;
-import com.inttra.mercury.model.country.CountryIdentifierType;
 import com.inttra.mercury.model.subdivision.Subdivision;
 import com.inttra.mercury.model.subdivision.SubdivisionIdentifierType;
 
@@ -25,13 +23,13 @@ public class SubdivisionMyBatisQueryBuilder implements IMyBatisQueryBuilder<Subd
     private static String SELECT_QUERY = MAPPER_NAMESPACE + "SelectSubdivision";
 
     // <insert id="InsertIntoSubdivision" from SubdivisionMapper.xml (MyBatis Configuration)
-    private static String INSERT_INTO_Country = MAPPER_NAMESPACE + "InsertIntoSubdivision";
+    private static String INSERT_Subdivision = MAPPER_NAMESPACE + "InsertIntoSubdivision";
 
     // <update id="UpdateSubdivision" from SubdivisionMapper.xml (MyBatis Configuration)
-    private static String UPDATE_Country = MAPPER_NAMESPACE + "UpdateSubdivision";
+    private static String UPDATE_Subdivision = MAPPER_NAMESPACE + "UpdateSubdivision";
 
     // <update id="DeleteSubdivision" from SubdivisionMapper.xml (MyBatis Configuration)
-    private static String DELETE_Country = MAPPER_NAMESPACE + "DeleteSubdivision";
+    private static String DELETE_Subdivision = MAPPER_NAMESPACE + "DeleteSubdivision";
 
 
     /**
@@ -46,19 +44,19 @@ public class SubdivisionMyBatisQueryBuilder implements IMyBatisQueryBuilder<Subd
      * {@inheritDoc}
      */
     @Override
-    public String getInsertQuery() { return INSERT_INTO_Country; }
+    public String getInsertQuery() { return INSERT_Subdivision; }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public String getUpdateQuery() { return UPDATE_Country; }
+    public String getUpdateQuery() { return UPDATE_Subdivision; }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public String getDeleteQuery() { return DELETE_Country; }
+    public String getDeleteQuery() { return DELETE_Subdivision; }
 
     /**
      * {@inheritDoc}

@@ -17,13 +17,15 @@ import java.util.Map;
  */
 public class CountryMyBatisQueryBuilder implements IMyBatisQueryBuilder<Country> {
 
+    // TODO: Cut a base class to carve out generic code for country, location, subdivision
+
     public static final String MAPPER_NAMESPACE = "com.inttra.mercury.model.country.CountryMapper.";
 
     // <select id="SelectCountry" from CountryMapper.xml (MyBatis Configuration)
     private static String SELECT_QUERY = MAPPER_NAMESPACE + "SelectCountry";
 
     // <insert id="InsertIntoCountry" from CountryMapper.xml (MyBatis Configuration)
-    private static String INSERT_INTO_Country = MAPPER_NAMESPACE + "InsertIntoCountry";
+    private static String INSERT_Country = MAPPER_NAMESPACE + "InsertIntoCountry";
 
     // <update id="UpdateCountry" from CountryMapper.xml (MyBatis Configuration)
     private static String UPDATE_Country = MAPPER_NAMESPACE + "UpdateCountry";
@@ -44,7 +46,7 @@ public class CountryMyBatisQueryBuilder implements IMyBatisQueryBuilder<Country>
      * {@inheritDoc}
      */
     @Override
-    public String getInsertQuery() { return INSERT_INTO_Country; }
+    public String getInsertQuery() { return INSERT_Country; }
 
     /**
      * {@inheritDoc}
@@ -86,7 +88,7 @@ public class CountryMyBatisQueryBuilder implements IMyBatisQueryBuilder<Country>
 
         final List<Identifier<CountryIdentifierType>> identifiers = country.getIdentifiers();
         final StringBuffer identifiersList = new StringBuffer("");
-
+// TODO: Optimize the duplicated
         if (identifiers != null) {
             for (Identifier identifier : identifiers) {
                 final StringBuffer identifierString = new StringBuffer();
@@ -102,13 +104,12 @@ public class CountryMyBatisQueryBuilder implements IMyBatisQueryBuilder<Country>
                     identifierString.append(prepareField(identifier.getLastModifiedBy()));
                 }
 
-                System.out.println(identifierString.toString());
-
                 if (identifiersList.length() > 0) {
-                    identifiersList.append("," + identifierString.toString());
-                } else {
-                    identifiersList.append(identifierString.toString());
+                    identifiersList.append(",");
                 }
+
+                identifiersList.append(identifierString.toString());
+
             }
         }
 
@@ -129,10 +130,11 @@ public class CountryMyBatisQueryBuilder implements IMyBatisQueryBuilder<Country>
                 }
 
                 if (akaList.length() > 0) {
-                    akaList.append("," + akaString.toString());
-                } else {
-                    akaList.append(akaString.toString());
+                    akaList.append(",");
                 }
+
+                akaList.append(akaString.toString());
+
             }
         }
 
@@ -142,10 +144,12 @@ public class CountryMyBatisQueryBuilder implements IMyBatisQueryBuilder<Country>
     }
 
     private String prepareField(String field) {
+        //TODO: SP Formatting requirement
         return (Strings.isNullOrEmpty(field)) ? field : field;
     }
 
     private String prepareField(Date field) {
+        //TODO: fix date formatting to and from Stored Proc
         return (field == null) ? "1900-01-01 00:00:00" : field.toString();
     }
 

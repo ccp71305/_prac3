@@ -94,10 +94,10 @@ public class LocationDaoImplTest {
         functionList.add(function);
 
         persistenceLayer.addNewLocation(new Location().setId(id)
-              .setStandardName("Elizabeth Port")
-              .setStatus("active")
-              .setIdentifiers(identifierList)
-              .setAka(akaList).setFunctions(functionList)
+          .setStandardName("Elizabeth Port")
+          .setStatus("active")
+          .setIdentifiers(identifierList)
+          .setAka(akaList).setFunctions(functionList)
         );
 
         Location location = (Location) persistenceLayer.getLocationById(id);

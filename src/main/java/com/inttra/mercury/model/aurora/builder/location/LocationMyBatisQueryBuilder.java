@@ -7,8 +7,6 @@ import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.model.location.LocationFunction;
 import com.inttra.mercury.model.location.LocationIdentifierType;
-import com.inttra.mercury.model.subdivision.Subdivision;
-import com.inttra.mercury.model.subdivision.SubdivisionIdentifierType;
 
 import java.util.Date;
 import java.util.HashMap;
@@ -26,13 +24,13 @@ public class LocationMyBatisQueryBuilder implements IMyBatisQueryBuilder<Locatio
     private static String SELECT_QUERY = MAPPER_NAMESPACE + "SelectLocation";
 
     // <insert id="InsertIntoLocation" from LocationMapper.xml (MyBatis Configuration)
-    private static String INSERT_INTO_Country = MAPPER_NAMESPACE + "InsertIntoLocation";
+    private static String INSERT_Location = MAPPER_NAMESPACE + "InsertIntoLocation";
 
     // <update id="UpdateLocation" from LocationMapper.xml (MyBatis Configuration)
-    private static String UPDATE_Country = MAPPER_NAMESPACE + "UpdateLocation";
+    private static String UPDATE_Location = MAPPER_NAMESPACE + "UpdateLocation";
 
     // <update id="DeleteLocation" from LocationMapper.xml (MyBatis Configuration)
-    private static String DELETE_Country = MAPPER_NAMESPACE + "DeleteLocation";
+    private static String DELETE_Location = MAPPER_NAMESPACE + "DeleteLocation";
 
 
     /**
@@ -47,19 +45,19 @@ public class LocationMyBatisQueryBuilder implements IMyBatisQueryBuilder<Locatio
      * {@inheritDoc}
      */
     @Override
-    public String getInsertQuery() { return INSERT_INTO_Country; }
+    public String getInsertQuery() { return INSERT_Location; }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public String getUpdateQuery() { return UPDATE_Country; }
+    public String getUpdateQuery() { return UPDATE_Location; }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public String getDeleteQuery() { return DELETE_Country; }
+    public String getDeleteQuery() { return DELETE_Location; }
 
     /**
      * {@inheritDoc}

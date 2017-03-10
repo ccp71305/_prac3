@@ -72,6 +72,7 @@ public class LocationFunction {
         this.lastModifiedBy = lastModifiedBy;
     }
 
+    //TODO: For consistency, should use Guava's ToStringHelper class.
 
     @Override
     public String toString() {
