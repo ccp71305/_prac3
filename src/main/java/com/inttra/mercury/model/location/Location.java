@@ -41,7 +41,7 @@ public class Location {
     private List<Aka> aka;
 
     @DynamoDBIgnore
-    private List<Identifier<FunctionIdentifierType>> functions;
+    private List<LocationFunction> functions;
 
     @DynamoDBAttribute(attributeName = "countryReference")
     private String countryReference;
@@ -140,9 +140,11 @@ public class Location {
     }
 
     public List<Identifier<LocationIdentifierType>> getIdentifiers() {
-        return identifiers == null
+        return identifiers;
+        //TODO: Need to tackle immutable + MyBatis
+        /*== null
                 ? ImmutableList.<Identifier<LocationIdentifierType>>of()
-                : ImmutableList.copyOf(identifiers);
+                : ImmutableList.copyOf(identifiers);*/
     }
 
     public Location setIdentifiers(List<Identifier<LocationIdentifierType>> identifiers) {
@@ -151,9 +153,10 @@ public class Location {
     }
 
     public List<Aka> getAka() {
-        return aka == null
+        return aka;
+        /*== null
                 ? ImmutableList.<Aka>of()
-                : ImmutableList.copyOf(aka);
+                : ImmutableList.copyOf(aka);*/
     }
 
     public Location setAka(List<Aka> aka) {
@@ -161,13 +164,14 @@ public class Location {
         return  this;
     }
 
-    public List<Identifier<FunctionIdentifierType>> getFunctions() {
-        return functions == null
+    public List<LocationFunction> getFunctions() {
+        return functions;
+        /* == null
                 ? ImmutableList.<Identifier<FunctionIdentifierType>>of()
-                : ImmutableList.copyOf(functions);
+                : ImmutableList.copyOf(functions);*/
     }
 
-    public Location setFunctions(List<Identifier<FunctionIdentifierType>> functions) {
+    public Location setFunctions(List<LocationFunction> functions) {
         this.functions = functions;
         return  this;
     }

@@ -100,9 +100,23 @@
         }
     </insert>
 
-    <insert id="UpdateCountry" statementType="CALLABLE" parameterType="Country">
-        INSERT INTO Country (Id, standardName, latitude, longitude, statusCode, statusDate, statusBy, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
-        values (#{id}, #{standardName}, #{latitude}, #{longitude}, #{statusCode}, #{statusDateUtc}, #{statusBy}, #{createdDateUtc}, #{createdBy}, #{lastModifiedDateUtc}, #{lastModifiedBy})
+    <insert id="UpdateCountry" statementType="CALLABLE" parameterType="java.util.Map">
+        {call insert_update_company(
+          #{id, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{standardName, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{latitude, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{longitude, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{statusCode, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{statusDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{statusBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{createdDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{createdBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{lastModifiedDateUtc, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{lastModifiedBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{identifiers, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{aka, mode=IN, jdbcType=VARCHAR, javaType=String}
+          )
+        }
     </insert>
 
     <delete id = "DeleteCountry" parameterType = "int">

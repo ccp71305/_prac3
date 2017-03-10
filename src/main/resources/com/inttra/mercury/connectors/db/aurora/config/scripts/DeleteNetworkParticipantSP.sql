@@ -19,8 +19,10 @@ CREATE PROCEDURE sp_NetworkParticipant_DELETE_byPK
 
     START TRANSACTION;
 
-    DELETE FROM Address WHERE NetworkParticipantId = p_id;
-    DELETE FROM NetworkParticipant WHERE id = p_id;
+    DELETE FROM Address
+    WHERE NetworkParticipantId = p_id;
+    DELETE FROM NetworkParticipant
+    WHERE id = p_id;
 
     COMMIT;
 

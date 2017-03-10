@@ -123,20 +123,22 @@ public class Subdivision {
     }
 
     public List<Identifier<SubdivisionIdentifierType>> getIdentifiers() {
-        return identifiers == null
+        return identifiers;
+              /*== null
                 ? ImmutableList.<Identifier<SubdivisionIdentifierType>>of()
-                : ImmutableList.copyOf(identifiers);
+                : ImmutableList.copyOf(identifiers);*/
     }
 
     public Subdivision setIdentifiers(List<Identifier<SubdivisionIdentifierType>> identifiers) {
         this.identifiers = identifiers;
         return this;
     }
-
+    //TODO: Immutable nature removal to support MyBatis
     public List<Aka> getAka() {
-        return aka == null
+        return aka;
+                /*== null
                 ? ImmutableList.<Aka>of()
-                : ImmutableList.copyOf(aka);
+                : ImmutableList.copyOf(aka);*/
     }
 
     public Subdivision setAka(List<Aka> aka) {
