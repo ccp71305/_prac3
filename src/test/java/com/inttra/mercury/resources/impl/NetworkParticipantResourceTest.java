@@ -5,6 +5,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
+import com.inttra.mercury.AppInjectorTest;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
 import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
@@ -25,9 +26,11 @@ import com.inttra.mercury.persistence.INetworkParticipantDao;
 import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
 import com.inttra.mercury.resources.INetworkParticipantResource;
 import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 
@@ -37,75 +40,88 @@ import static org.junit.Assert.assertEquals;
  */
 public class NetworkParticipantResourceTest {
 
-    private static final String SAMPLE_UUID_STRING = "9705c61e-6152-46f0-9904-f2d05d1ad866";
+    private static INetworkParticipantResource instance;
 
-    private INetworkParticipantResource instance;
-
-    @Before
-    public void setUp() throws Exception {
-        Injector injector = Guice.createInjector(new MyModule());
+    @BeforeClass
+    public static void before() {
+        //NOTE: Using generic Test AppInjector for Guice Configurations
+        // If different injector config needed for tests - create different injector here...
+        final Injector injector = Guice.createInjector(new AppInjectorTest());
         instance = injector.getInstance(INetworkParticipantResource.class);
     }
 
     @Test
     public void getNetworkParticipant() throws Exception {
+        String id = UUID.randomUUID().toString();
+        String addressId = UUID.randomUUID().toString();
+
         NetworkParticipant participant = new NetworkParticipant()
-                .setId(SAMPLE_UUID_STRING)
+                .setId(id)
                 .setName("Jeff Corporation")
                 .setIdentifier(new Identifier<NetworkParticipantIdentifierType>()
-                        .setType(NetworkParticipantIdentifierType.Empty)
-                        .setCreatedBy("Jeffrey Getzin")
-                        .setValue("Fred"))
+                      .setType(NetworkParticipantIdentifierType.Empty)
+                      .setCreatedBy("Jeffrey Getzin")
+                      .setValue("Fred"))
                 .setAddress(new Address()
-                        .setCity("Parsippany")
-                        .setSubdivision("New Jersey")
-                        .setCountry("United States"));
+                      .setId(addressId)
+                      .setCity("Parsippany")
+                      .setSubdivision("New Jersey")
+                      .setCountry("United States"));
         assertEquals(participant.getId(), instance.addNetworkParticipant(participant).getId());
 
-        NetworkParticipant participant1 = instance.getNetworkParticipant(SAMPLE_UUID_STRING);
+        NetworkParticipant participant1 = instance.getNetworkParticipant(id);
         assertEquals(participant.getId(), participant1.getId());
         assertEquals(participant.getName(), participant1.getName());
     }
 
     @Test
     public void addNetworkParticipant() throws Exception {
+        String id = UUID.randomUUID().toString();
+        String addressId = UUID.randomUUID().toString();
+
         NetworkParticipant participant = new NetworkParticipant()
-                .setId(SAMPLE_UUID_STRING)
+                .setId(id)
                 .setName("Jeff Corporation")
                 .setIdentifier(new Identifier<NetworkParticipantIdentifierType>()
-                        .setType(NetworkParticipantIdentifierType.Empty)
-                        .setCreatedBy("Jeffrey Getzin")
-                        .setValue("Fred"))
+                      .setType(NetworkParticipantIdentifierType.Empty)
+                      .setCreatedBy("Jeffrey Getzin")
+                      .setValue("Fred"))
                 .setAddress(new Address()
-                        .setCity("Parsippany")
-                        .setSubdivision("New Jersey")
-                        .setCountry("United States"));
+                      .setId(addressId)
+                      .setCity("Parsippany")
+                      .setSubdivision("New Jersey")
+                      .setCountry("United States"));
         assertEquals(participant.getId(), instance.addNetworkParticipant(participant).getId());
     }
 
     @Test
     public void replaceNetworkParticipant() throws Exception {
+        String id = UUID.randomUUID().toString();
+        String addressId = UUID.randomUUID().toString();
+
         NetworkParticipant participant = new NetworkParticipant()
-                .setId(SAMPLE_UUID_STRING)
+                .setId(id)
                 .setName("Jeff Corporation")
                 .setIdentifier(new Identifier<NetworkParticipantIdentifierType>()
                         .setType(NetworkParticipantIdentifierType.Empty)
                         .setCreatedBy("Jeffrey Getzin")
                         .setValue("Fred"))
                 .setAddress(new Address()
-                        .setCity("Parsippany")
+                      .setId(addressId)
+                      .setCity("Parsippany")
                         .setSubdivision("New Jersey")
                         .setCountry("United States"));
         assertEquals(participant.getId(), instance.addNetworkParticipant(participant).getId());
 
         NetworkParticipant participant1 = new NetworkParticipant()
-                .setId(SAMPLE_UUID_STRING)
+                .setId(id)
                 .setName("New Corporation")
                 .setIdentifier(new Identifier<NetworkParticipantIdentifierType>()
                         .setType(NetworkParticipantIdentifierType.Empty)
                         .setCreatedBy("New Getzin")
                         .setValue("Fred"))
                 .setAddress(new Address()
+                        .setId(addressId)
                         .setCity("Parsippany")
                         .setSubdivision("New Jersey")
                         .setCountry("United States"));

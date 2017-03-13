@@ -1,8 +1,8 @@
 USE Network;
 
-DROP TABLE Identifier;
-DROP TABLE Address;
-DROP TABLE NetworkParticipant;
+DROP TABLE IF EXISTS Identifier;
+DROP TABLE IF EXISTS Address;
+DROP TABLE IF EXISTS NetworkParticipant;
 
 CREATE TABLE NetworkParticipant (
   Id               VARCHAR(36),

@@ -5,6 +5,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
+import com.inttra.mercury.AppInjectorTest;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
 import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
@@ -22,7 +23,10 @@ import com.inttra.mercury.persistence.ILocationDao;
 import com.inttra.mercury.persistence.impl.LocationDaoImpl;
 import com.inttra.mercury.resources.ILocationResource;
 import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.Test;
+
+import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 
@@ -34,35 +38,40 @@ public class LocationResourceTest {
 
     private static final String SAMPLE_UUID_STRING = "9705c61e-6152-46f0-9904-f2d05d1ad866";
 
-    private ILocationResource instance;
+    private static ILocationResource instance;
 
-    @Before
-    public void setUp() throws Exception {
-        Injector injector = Guice.createInjector(new MyModule());
+    @BeforeClass
+    public static void before() {
+        //NOTE: Using generic Test AppInjector for Guice Configurations
+        // If different injector config needed for tests - create different injector here...
+        final Injector injector = Guice.createInjector(new AppInjectorTest());
         instance = injector.getInstance(ILocationResource.class);
     }
 
     @Test
     public void addNewLocation() throws Exception {
-        instance.addNewLocation(new Location().setId(SAMPLE_UUID_STRING)
+        String id = UUID.randomUUID().toString();
+        instance.addNewLocation(new Location().setId(id)
                 .setStandardName("Location"));
 
-        Location location = (Location) instance.getLocationById(SAMPLE_UUID_STRING);
+        Location location = (Location) instance.getLocationById(id);
         assertEquals(location.getStandardName(), "Location");
     }
 
     @Test
     public void getLocationById() throws Exception {
-        instance.addNewLocation(new Location().setId(SAMPLE_UUID_STRING)
+        String id = UUID.randomUUID().toString();
+        instance.addNewLocation(new Location().setId(id)
                 .setStandardName("Location"));
 
-        Location location = (Location) instance.getLocationById(SAMPLE_UUID_STRING);
+        Location location = (Location) instance.getLocationById(id);
         assertEquals(location.getStandardName(), "Location");
     }
 
     @Test
     public void getLocation() throws Exception {
-        instance.addNewLocation(new Location().setId(SAMPLE_UUID_STRING)
+        String id = UUID.randomUUID().toString();
+        instance.addNewLocation(new Location().setId(id)
                 .setStandardName("Location"));
         
         Location location = (Location) instance.getLocation("Location", 10, "Ascending", "Location");

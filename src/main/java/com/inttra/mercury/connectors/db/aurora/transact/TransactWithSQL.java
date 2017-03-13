@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.connectors.db.aurora.client.AuroraDBClient;
+import com.inttra.mercury.connectors.db.aurora.client.IAuroraDBClient;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 
@@ -20,7 +21,7 @@ public class TransactWithSQL<T>  implements ITransact<T>{
     private static Map<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap;
 
     @Inject
-    public TransactWithSQL(AuroraDBClient auroraDBClient, Map<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap) {
+    public TransactWithSQL(IAuroraDBClient auroraDBClient, Map<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap) {
         this.sqlSessionFactory = auroraDBClient.getSqlSessionFactory();
         this.myBatisQueryBuilderMap = myBatisQueryBuilderMap;
     }

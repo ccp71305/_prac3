@@ -5,6 +5,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
+import com.inttra.mercury.AppInjectorTest;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactWithSQL;
 import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
@@ -33,6 +34,7 @@ import com.inttra.mercury.persistence.impl.SubdivisionDaoImpl;
 import com.inttra.mercury.resources.ISubdivisionResource;
 import com.inttra.mercury.resources.impl.SubdivisionResource;
 import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -51,11 +53,13 @@ public class SubdivisionDaoImplTest {
 
     private static final String SAMPLE_UUID_STRING = "9705c61e-6152-46f0-9904-f2d05d1ad866";
     private static final UUID SAMPLE_UUID = UUID.fromString(SAMPLE_UUID_STRING);
-    private ISubdivisionDao persistenceLayer;
+    private static ISubdivisionDao persistenceLayer;
 
-    @Before
-    public void beforeEach() {
-        final Injector injector = Guice.createInjector(new SubdivisionDaoImplTest.MyModule());
+    @BeforeClass
+    public static void before() {
+        //NOTE: Using generic Test AppInjector for Guice Configurations
+        // If different injector config needed for tests - create different injector here...
+        final Injector injector = Guice.createInjector(new AppInjectorTest());
         persistenceLayer = injector.getInstance(ISubdivisionDao.class);
     }
 
@@ -70,6 +74,18 @@ public class SubdivisionDaoImplTest {
         String identifier_id = UUID.randomUUID().toString();
         String aka_id = UUID.randomUUID().toString();
 
+        addSubdivision(id, identifier_id, aka_id);
+
+        Subdivision subdivision = getSubdivision(id);
+
+        assertEquals(subdivision.getStandardName(), "New Jersey");
+        assertEquals(subdivision.getIdentifiers().size(), 1);
+        assertEquals(subdivision.getAka().size(), 1);
+        assertEquals(subdivision.getIdentifiers().get(0).getValue(), "NJ");
+        assertEquals(subdivision.getAka().get(0).getValue(), "New J");
+    }
+
+    private void addSubdivision(String id, String identifier_id, String aka_id) throws IOException, ParseException {
         Identifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new Identifier<SubdivisionIdentifierType>();
         subdivisionIdentifierTypeIdentifier.setId(identifier_id).setValue("NJ").setType(SubdivisionIdentifierType.Iso31662Identifiers);
 
@@ -88,13 +104,6 @@ public class SubdivisionDaoImplTest {
               .setIdentifiers(identifierList)
               .setAka(akaList)
         );
-
-        Subdivision subdivision = (Subdivision) persistenceLayer.getSubdivisionById(id);
-        assertEquals(subdivision.getStandardName(), "New Jersey");
-        assertEquals(subdivision.getIdentifiers().size(), 1);
-        assertEquals(subdivision.getAka().size(), 1);
-        assertEquals(subdivision.getIdentifiers().get(0).getValue(), "NJ");
-        assertEquals(subdivision.getAka().get(0).getValue(), "New J");
     }
 
     /**
@@ -108,31 +117,18 @@ public class SubdivisionDaoImplTest {
         String identifier_id = UUID.randomUUID().toString();
         String aka_id = UUID.randomUUID().toString();
 
-        Identifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new Identifier<SubdivisionIdentifierType>();
-        subdivisionIdentifierTypeIdentifier.setId(identifier_id).setValue("NJ").setType(SubdivisionIdentifierType.Iso31662Identifiers);
+        addSubdivision(id, identifier_id, aka_id);
 
-        List<Identifier<SubdivisionIdentifierType>> identifierList = new ArrayList<Identifier<SubdivisionIdentifierType>>();
-        identifierList.add(subdivisionIdentifierTypeIdentifier);
-
-        Aka aka = new Aka();
-        aka.setId(aka_id).setValue("New J").setActive(true);
-
-        List<Aka> akaList = new ArrayList<Aka>();
-        akaList.add(aka);
-
-        persistenceLayer.addNewSubdivision(new Subdivision().setId(id)
-              .setStandardName("New Jersey")
-              .setStatus("active")
-              .setIdentifiers(identifierList)
-              .setAka(akaList)
-        );
-
-        Subdivision subdivision = (Subdivision) persistenceLayer.getSubdivisionById(id);
+        Subdivision subdivision = getSubdivision(id);
         assertEquals(subdivision.getStandardName(), "New Jersey");
         assertEquals(subdivision.getIdentifiers().size(), 1);
         assertEquals(subdivision.getAka().size(), 1);
         assertEquals(subdivision.getIdentifiers().get(0).getValue(), "NJ");
         assertEquals(subdivision.getAka().get(0).getValue(), "New J");
+    }
+
+    private Subdivision getSubdivision(String id) throws IOException, ParseException {
+        return (Subdivision) persistenceLayer.getSubdivisionById(id);
     }
 
     /**
@@ -151,43 +147,4 @@ public class SubdivisionDaoImplTest {
         assertEquals(subdivision.getStandardName(), "Subdivision");
     }
 
-    /**
-     * Guice Configuration
-     */
-    private static class MyModule extends AbstractModule {
-
-        protected void configure() {
-
-            bind(ISubdivisionDao.class).to(SubdivisionDaoImpl.class);
-
-            MapBinder<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisQueryBuilder.class);
-            myBatisQueryBuilderMap.addBinding(NetworkParticipant.class).to(NetworkParticipantMyBatisQueryBuilder.class);
-            myBatisQueryBuilderMap.addBinding(Country.class).to(CountryMyBatisQueryBuilder.class);
-            myBatisQueryBuilderMap.addBinding(Subdivision.class).to(SubdivisionMyBatisQueryBuilder.class);
-
-            bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Country>>() {
-            }).to(new TypeLiteral<TransactWithSQL<Country>>() {
-            });
-
-            bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Subdivision>>() {
-            }).to(new TypeLiteral<TransactWithSQL<Subdivision>>() {
-            });
-
-           /* bind(ITransact.class).to(FakeMongoTransact.class);
-
-            bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
-
-            bind(ISubdivisionDao.class).to(SubdivisionDaoImpl.class);
-            bind(ISubdivisionResource.class).to(SubdivisionResource.class);
-
-            bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Subdivision>>() {
-            }).to(new TypeLiteral<TransactWithDocument<Subdivision>>() {
-            });
-            MapBinder<Class, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), Class.class, IDynamoDBItemBuilder.class);
-            myBinder.addBinding(NetworkParticipant.class).to(NetworkParticipantItemBuilder.class);
-            myBinder.addBinding(Country.class).to(CountryItemBuilder.class);
-            myBinder.addBinding(Subdivision.class).to(SubdivisionItemBuilder.class);
-            myBinder.addBinding(Location.class).to(LocationItemBuilder.class);*/
-        }
-    }
 }

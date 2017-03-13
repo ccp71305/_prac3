@@ -4,6 +4,7 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.multibindings.MapBinder;
+import com.inttra.mercury.AppInjectorTest;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
@@ -39,22 +40,11 @@ public class TransactWithSQLTest {
     protected static ITransact<NetworkParticipant> transact;
 
     @BeforeClass
-    public static void setUp() throws Exception {
-        final Injector injector = Guice.createInjector(new MyModule());
+    public static void before() {
+        //NOTE: Using generic Test AppInjector for Guice Configurations
+        // If different injector config needed for tests - create different injector here...
+        final Injector injector = Guice.createInjector(new AppInjectorTest());
         transact = injector.getInstance(ITransact.class);
-    }
-
-    /**
-     * Guice Configuration
-     */
-    private static class MyModule extends AbstractModule {
-        protected void configure() {
-
-            bind(ITransact.class).to(TransactWithSQL.class);
-            MapBinder<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisQueryBuilder.class);
-            myBatisQueryBuilderMap.addBinding(NetworkParticipant.class).to(NetworkParticipantMyBatisQueryBuilder.class);
-
-        }
     }
 
     @Test
