@@ -73,7 +73,21 @@ CREATE PROCEDURE sp_NetworkParticipant_INSERT_byPK
         p_createdDate,
         p_createdBy,
        p_lastModifiedDate,
-       p_lastModifiedBy);
+       p_lastModifiedBy)
+    ON DUPLICATE KEY UPDATE
+      Id = p_Id,
+      type = p_type,
+      globalId = p_globalId,
+      name = p_name,
+      name1 = p_name1,
+      name2 = p_name2,
+      status = p_status,
+      statusDate = p_statusDate,
+      statusBy = p_statusBy,
+      createdDate = p_createdDate,
+      createdBy = p_createdBy,
+      lastModifiedDate = p_lastModifiedDate,
+      lastModifiedBy = p_lastModifiedBy;
 
     INSERT INTO Address
     (Id,
@@ -112,7 +126,26 @@ CREATE PROCEDURE sp_NetworkParticipant_INSERT_byPK
        p_address_createdDate,
        p_address_createdBy,
        p_address_lastModifiedDate,
-       p_address_lastModifiedBy);
+       p_address_lastModifiedBy)
+    ON DUPLICATE KEY UPDATE
+      Id = p_address_Id,
+      NetworkParticipantId = p_Id,
+      type = p_address_type,
+      street1 = p_address_street1,
+      street2 = p_address_street2,
+      street3 = p_address_street3,
+      street4 = p_address_street4,
+      city = p_address_city,
+      subdivision = p_address_subdivision,
+      country = p_address_country,
+      latitude = p_address_latitude,
+      longitude = p_address_longitude,
+      geoLocationId = p_address_geoLocationId,
+      url = p_address_url,
+      createdDate = p_address_createdDate,
+      createdBy = p_address_createdBy,
+      lastModifiedDate = p_address_lastModifiedDate,
+      lastModifiedBy = p_address_lastModifiedBy;
     COMMIT;
 
   END//

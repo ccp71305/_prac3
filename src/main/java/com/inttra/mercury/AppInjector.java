@@ -5,6 +5,8 @@ import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.connectors.db.aurora.client.AuroraDBClient;
+import com.inttra.mercury.connectors.db.aurora.client.AuroraTestDBClient;
+import com.inttra.mercury.connectors.db.aurora.client.IAuroraDBClient;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactWithSQL;
 import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
 import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
@@ -14,7 +16,9 @@ import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithMapper;
 import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.connectors.db.mongo.MongoTransact;
 import com.inttra.mercury.model.aurora.builder.country.CountryMyBatisQueryBuilder;
+import com.inttra.mercury.model.aurora.builder.location.LocationMyBatisQueryBuilder;
 import com.inttra.mercury.model.aurora.builder.networkparticipant.NetworkParticipantMyBatisQueryBuilder;
+import com.inttra.mercury.model.aurora.builder.subdivision.SubdivisionMyBatisQueryBuilder;
 import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.model.dynamodb.builder.country.CountryItemBuilder;
 import com.inttra.mercury.model.dynamodb.builder.location.LocationItemBuilder;
@@ -50,7 +54,7 @@ public class AppInjector extends AbstractModule {
      */
     protected void configure() {
 
-        bind(AuroraDBClient.class);
+        bind(AuroraDBClient.class);bind(IAuroraDBClient.class).to(AuroraDBClient.class);
 
         bind(ITransact.class).to(MongoTransact.class);
 
@@ -58,7 +62,7 @@ public class AppInjector extends AbstractModule {
         bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
 
         // Transact Implementation Type for Persistence
-        bind(com.inttra.mercury.connectors.db.ITransact.class).to(TransactWithDocument.class);
+        bind(com.inttra.mercury.connectors.db.ITransact.class).to(TransactWithSQL.class);
 
         //Instance of Transact for different models
 
@@ -66,19 +70,19 @@ public class AppInjector extends AbstractModule {
         bind(ICountryDao.class).to(CountryDaoImpl.class);
         bind(ICountryResource.class).to(CountryResource.class);
         bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Country>>() {})
-              .to(new TypeLiteral<TransactWithDocument<Country>>() {});
+              .to(new TypeLiteral<TransactWithSQL<Country>>() {});
 
         // Location
         bind(ILocationDao.class).to(LocationDaoImpl.class);
         bind(ILocationResource.class).to(LocationResource.class);
         bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Location>>() {})
-              .to(new TypeLiteral<TransactWithDocument<Location>>() {});
+              .to(new TypeLiteral<TransactWithSQL<Location>>() {});
 
         // Subdivision
         bind(ISubdivisionDao.class).to(SubdivisionDaoImpl.class);
         bind(ISubdivisionResource.class).to(SubdivisionResource.class);
         bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Subdivision>>() {})
-              .to(new TypeLiteral<TransactWithDocument<Subdivision>>() {});
+              .to(new TypeLiteral<TransactWithSQL<Subdivision>>() {});
 
         // Network Participant
         bind(INetworkParticipantDao.class).to(NetworkParticipantDaoImpl.class);
@@ -93,9 +97,12 @@ public class AppInjector extends AbstractModule {
         myBinder.addBinding(Subdivision.class).to(SubdivisionItemBuilder.class);
         myBinder.addBinding(Location.class).to(LocationItemBuilder.class);
 
+        // Map Binder for Aurora DB MyBatis Query Builder Implementations
         MapBinder<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisQueryBuilder.class);
         myBatisQueryBuilderMap.addBinding(NetworkParticipant.class).to(NetworkParticipantMyBatisQueryBuilder.class);
         myBatisQueryBuilderMap.addBinding(Country.class).to(CountryMyBatisQueryBuilder.class);
+        myBatisQueryBuilderMap.addBinding(Subdivision.class).to(SubdivisionMyBatisQueryBuilder.class);
+        myBatisQueryBuilderMap.addBinding(Location.class).to(LocationMyBatisQueryBuilder.class);
 
     }
 }

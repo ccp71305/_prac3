@@ -5,6 +5,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
+import com.inttra.mercury.AppInjectorTest;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactWithSQL;
 import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
@@ -35,6 +36,7 @@ import com.inttra.mercury.persistence.impl.SubdivisionDaoImpl;
 import com.inttra.mercury.resources.ILocationResource;
 import com.inttra.mercury.resources.impl.LocationResource;
 import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -53,11 +55,13 @@ public class LocationDaoImplTest {
 
     private static final String SAMPLE_UUID_STRING = "9705c61e-6152-46f0-9904-f2d05d1ad866";
     private static final UUID SAMPLE_UUID = UUID.fromString(SAMPLE_UUID_STRING);
-    private ILocationDao persistenceLayer;
+    private static ILocationDao persistenceLayer;
 
-    @Before
-    public void beforeEach() {
-        final Injector injector = Guice.createInjector(new LocationDaoImplTest.MyModule());
+    @BeforeClass
+    public static void before() {
+        //NOTE: Using generic Test AppInjector for Guice Configurations
+        // If different injector config needed for tests - create different injector here...
+        final Injector injector = Guice.createInjector(new AppInjectorTest());
         persistenceLayer = injector.getInstance(ILocationDao.class);
     }
 
@@ -174,51 +178,4 @@ public class LocationDaoImplTest {
         assertEquals(location.get(0).getStandardName(), "Location");
     }
 
-    /**
-     * Guice Configuration
-     */
-    private static class MyModule extends AbstractModule {
-
-        protected void configure() {
-
-            bind(ILocationDao.class).to(LocationDaoImpl.class);
-
-            MapBinder<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisQueryBuilder.class);
-            myBatisQueryBuilderMap.addBinding(NetworkParticipant.class).to(NetworkParticipantMyBatisQueryBuilder.class);
-            myBatisQueryBuilderMap.addBinding(Country.class).to(CountryMyBatisQueryBuilder.class);
-            myBatisQueryBuilderMap.addBinding(Subdivision.class).to(SubdivisionMyBatisQueryBuilder.class);
-            myBatisQueryBuilderMap.addBinding(Location.class).to(LocationMyBatisQueryBuilder.class);
-
-            bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Country>>() {
-            }).to(new TypeLiteral<TransactWithSQL<Country>>() {
-            });
-
-            bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Subdivision>>() {
-            }).to(new TypeLiteral<TransactWithSQL<Subdivision>>() {
-            });
-
-            bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Location>>() {
-            }).to(new TypeLiteral<TransactWithSQL<Location>>() {
-            });
-
-/*
-            bind(ITransact.class).to(FakeMongoTransact.class);
-
-            bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
-
-            bind(ILocationDao.class).to(LocationDaoImpl.class);
-            bind(ILocationResource.class).to(LocationResource.class);
-
-            bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Location>>() {
-            }).to(new TypeLiteral<TransactWithDocument<Location>>() {
-            });
-            MapBinder<Class, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), Class.class, IDynamoDBItemBuilder.class);
-            myBinder.addBinding(NetworkParticipant.class).to(NetworkParticipantItemBuilder.class);
-            myBinder.addBinding(Country.class).to(CountryItemBuilder.class);
-            myBinder.addBinding(Subdivision.class).to(SubdivisionItemBuilder.class);
-            myBinder.addBinding(Location.class).to(LocationItemBuilder.class);
-*/
-
-        }
-    }
 }

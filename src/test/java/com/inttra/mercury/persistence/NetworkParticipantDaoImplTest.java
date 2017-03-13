@@ -5,6 +5,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
+import com.inttra.mercury.AppInjectorTest;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactWithSQL;
@@ -24,6 +25,7 @@ import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipantIdentifierType;
 import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
 import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -38,11 +40,13 @@ import static org.junit.Assert.assertEquals;
  */
 public class NetworkParticipantDaoImplTest {
 
-    private INetworkParticipantDao persistenceLayer;
+    private static INetworkParticipantDao persistenceLayer;
 
-    @Before
-    public void beforeEach() {
-        final Injector injector = Guice.createInjector(new NetworkParticipantDaoImplTest.MyModule());
+    @BeforeClass
+    public static void before() {
+        //NOTE: Using generic Test AppInjector for Guice Configurations
+        // If different injector config needed for tests - create different injector here...
+        final Injector injector = Guice.createInjector(new AppInjectorTest());
         persistenceLayer = injector.getInstance(INetworkParticipantDao.class);
     }
 
@@ -103,33 +107,4 @@ public class NetworkParticipantDaoImplTest {
         assertEquals(participant1.getName(), persistenceLayer.replaceNetworkParticipant(participant1).getName());
     }
 
-    private static class MyModule extends AbstractModule {
-        protected void configure() {
-
-            bind(INetworkParticipantDao.class).to(NetworkParticipantDaoImpl.class);
-
-            MapBinder<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisQueryBuilder.class);
-            myBatisQueryBuilderMap.addBinding(NetworkParticipant.class).to(NetworkParticipantMyBatisQueryBuilder.class);
-
-            bind(new TypeLiteral<ITransact<NetworkParticipant>>() {
-            }).to(new TypeLiteral<TransactWithSQL<NetworkParticipant>>() {
-            });
-
-/*
-            bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
-            //      bind(ITransact.class).to(TransactWithMapper.class);
-
-            bind(new TypeLiteral<ITransact<NetworkParticipant>>() {
-            }).to(new TypeLiteral<TransactWithDocument<NetworkParticipant>>() {
-            });
-
-            MapBinder<String, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), String.class, IDynamoDBItemBuilder.class);
-            myBinder.addBinding(NetworkParticipant.class.getName()).to(NetworkParticipantItemBuilder.class);
-            myBinder.addBinding(Country.class.getName()).to(CountryItemBuilder.class);
-            myBinder.addBinding(com.inttra.mercury.model.subdivision.Subdivision.class.getName()).to(SubdivisionItemBuilder.class);
-            myBinder.addBinding(com.inttra.mercury.model.location.Location.class.getName()).to(LocationItemBuilder.class);
-*/
-
-        }
-    }
 }

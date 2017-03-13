@@ -5,8 +5,12 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
+import com.inttra.mercury.AppInjectorTest;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
+import com.inttra.mercury.connectors.db.aurora.client.AuroraDBClient;
+import com.inttra.mercury.connectors.db.aurora.client.AuroraTestDBClient;
+import com.inttra.mercury.connectors.db.aurora.client.IAuroraDBClient;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactWithSQL;
 import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
 import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
@@ -27,6 +31,7 @@ import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.model.subdivision.Subdivision;
 import com.inttra.mercury.persistence.impl.CountryDaoImpl;
 import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -45,11 +50,13 @@ public class CountryDaoImplTest {
 
     private static final String SAMPLE_UUID_STRING = "9705c61e-6152-46f0-9904-f2d05d1ad866";
     private static final UUID SAMPLE_UUID = UUID.fromString(SAMPLE_UUID_STRING);
-    private ICountryDao persistenceLayer;
+    private static ICountryDao persistenceLayer;
 
-    @Before
-    public void beforeEach() {
-        final Injector injector = Guice.createInjector(new CountryDaoImplTest.MyModule());
+    @BeforeClass
+    public static void before() {
+        //NOTE: Using generic Test AppInjector for Guice Configurations
+            // If different injector config needed for tests - create different injector here...
+        final Injector injector = Guice.createInjector(new AppInjectorTest());
         persistenceLayer = injector.getInstance(ICountryDao.class);
     }
 
@@ -143,35 +150,4 @@ public class CountryDaoImplTest {
         assertEquals(country.getStandardName(), "Country");
     }
 
-
-    /**
-     * Guice Configuration
-     */
-    private static class MyModule extends AbstractModule {
-
-        protected void configure() {
-
-            bind(ICountryDao.class).to(CountryDaoImpl.class);
-
-            MapBinder<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisQueryBuilder.class);
-            myBatisQueryBuilderMap.addBinding(NetworkParticipant.class).to(NetworkParticipantMyBatisQueryBuilder.class);
-            myBatisQueryBuilderMap.addBinding(Country.class).to(CountryMyBatisQueryBuilder.class);
-
-            bind(new TypeLiteral<ITransact<Country>>() {
-            }).to(new TypeLiteral<TransactWithSQL<Country>>() {
-            });
-
-/*            bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
-    //      bind(ITransact.class).to(TransactWithMapper.class);
-            bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Country>>() {
-            }).to(new TypeLiteral<TransactWithDocument<Country>>() {
-            });
-            MapBinder<Class, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), Class.class, IDynamoDBItemBuilder.class);
-            myBinder.addBinding(NetworkParticipant.class).to(NetworkParticipantItemBuilder.class);
-            myBinder.addBinding(Country.class).to(CountryItemBuilder.class);
-            myBinder.addBinding(Subdivision.class).to(SubdivisionItemBuilder.class);
-            myBinder.addBinding(Location.class).to(LocationItemBuilder.class);*/
-
-        }
-    }
 }
