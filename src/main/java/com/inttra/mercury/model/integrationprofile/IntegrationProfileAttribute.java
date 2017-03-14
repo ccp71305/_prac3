@@ -8,8 +8,8 @@ import java.util.Date;
 public class IntegrationProfileAttribute {
     private String type;
     private String value;
-    private Date effectiveFromUtc;
-    private Date effectiveUntilUtc;
+    private Date effectiveFromUtc; //TODO: might have to be removed
+    private Date effectiveUntilUtc; //TODO: might have to be removed
     private String createdBy;
     private Date createdDateUtc;
     private String lastModifiedBy;
