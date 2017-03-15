@@ -1,17 +1,16 @@
 package com.inttra.mercury.model.integrationprofile;
 
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 
 import java.util.Date;
 import java.util.List;
 
+/**
+ *
+ */
 @DynamoDBTable(tableName = "IntegrationProfile")
 public class IntegrationProfile {
     @DynamoDBHashKey(attributeName = "id")
@@ -24,16 +23,16 @@ public class IntegrationProfile {
     private String name;
 
     @DynamoDBAttribute
-    private String associatedSecurityIdentifier;
+    private String integrationProtocolID;
 
     @DynamoDBAttribute
-    private String associatedSecurityIdentifierType;
+    private String integrationProtocolCode;
+
+    @DynamoDBAttribute
+    private Boolean integrationProtocolActive;
 
     @DynamoDBIgnore
     private List<IntegrationProfileAttribute> integrationProfileAttributes;
-
-    @DynamoDBIgnore
-    private List<IntegrationProfileFormat> integrationProfileFormats;
 
     @DynamoDBAttribute
     private String status;
@@ -68,12 +67,40 @@ public class IntegrationProfile {
         return this;
     }
 
+    public String getIntegrationProtocolID() {
+        return integrationProtocolID;
+    }
+
+    public IntegrationProfile setIntegrationProtocolID(String integrationProtocolID) {
+        this.integrationProtocolID = integrationProtocolID;
+        return this;
+    }
+
+    public String getIntegrationProtocolCode() {
+        return integrationProtocolCode;
+    }
+
+    public IntegrationProfile setIntegrationProtocolCode(String integrationProtocolCode) {
+        this.integrationProtocolCode = integrationProtocolCode;
+        return this;
+    }
+
+    public Boolean getIntegrationProtocolActive() {
+        return integrationProtocolActive;
+    }
+
+    public IntegrationProfile setIntegrationProtocolActive(Boolean integrationProtocolActive) {
+        this.integrationProtocolActive = integrationProtocolActive;
+        return this;
+    }
+
     public String getNetworkParticipantReference() {
         return networkParticipantReference;
     }
 
-    public void setNetworkParticipantReference(String networkParticipantReference) {
+    public IntegrationProfile setNetworkParticipantReference(String networkParticipantReference) {
         this.networkParticipantReference = networkParticipantReference;
+        return this;
     }
 
     public String getName() {
@@ -85,92 +112,76 @@ public class IntegrationProfile {
         return this;
     }
 
-    public String getAssociatedSecurityIdentifier() {
-        return associatedSecurityIdentifier;
-    }
-
-    public void setAssociatedSecurityIdentifier(String associatedSecurityIdentifier) {
-        this.associatedSecurityIdentifier = associatedSecurityIdentifier;
-    }
-
-    public String getAssociatedSecurityIdentifierType() {
-        return associatedSecurityIdentifierType;
-    }
-
-    public void setAssociatedSecurityIdentifierType(String associatedSecurityIdentifierType) {
-        this.associatedSecurityIdentifierType = associatedSecurityIdentifierType;
-    }
-
     public List<IntegrationProfileAttribute> getIntegrationProfileAttributes() {
         return integrationProfileAttributes;
     }
 
-    public void setIntegrationProfileAttributes(List<IntegrationProfileAttribute> integrationProfileAttributes) {
+    public IntegrationProfile setIntegrationProfileAttributes(List<IntegrationProfileAttribute> integrationProfileAttributes) {
         this.integrationProfileAttributes = integrationProfileAttributes;
-    }
-
-    public List<IntegrationProfileFormat> getIntegrationProfileFormats() {
-        return integrationProfileFormats;
-    }
-
-    public void setIntegrationProfileFormats(List<IntegrationProfileFormat> integrationProfileFormats) {
-        this.integrationProfileFormats = integrationProfileFormats;
+        return this;
     }
 
     public String getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public IntegrationProfile setStatus(String status) {
         this.status = status;
+        return this;
     }
 
     public String getStatusBy() {
         return statusBy;
     }
 
-    public void setStatusBy(String statusBy) {
+    public IntegrationProfile setStatusBy(String statusBy) {
         this.statusBy = statusBy;
+        return this;
     }
 
     public Date getStatusDateUtc() {
         return statusDateUtc;
     }
 
-    public void setStatusDateUtc(Date statusDateUtc) {
+    public IntegrationProfile setStatusDateUtc(Date statusDateUtc) {
         this.statusDateUtc = statusDateUtc;
+        return this;
     }
 
     public String getCreatedBy() {
         return createdBy;
     }
 
-    public void setCreatedBy(String createdBy) {
+    public IntegrationProfile setCreatedBy(String createdBy) {
         this.createdBy = createdBy;
+        return this;
     }
 
     public Date getCreatedDateUtc() {
         return createdDateUtc;
     }
 
-    public void setCreatedDateUtc(Date createdDateUtc) {
+    public IntegrationProfile setCreatedDateUtc(Date createdDateUtc) {
         this.createdDateUtc = createdDateUtc;
+        return this;
     }
 
     public String getLastModifiedBy() {
         return lastModifiedBy;
     }
 
-    public void setLastModifiedBy(String lastModifiedBy) {
+    public IntegrationProfile setLastModifiedBy(String lastModifiedBy) {
         this.lastModifiedBy = lastModifiedBy;
+        return this;
     }
 
     public Date getLastModifiedByDateUtc() {
         return lastModifiedByDateUtc;
     }
 
-    public void setLastModifiedByDateUtc(Date lastModifiedByDateUtc) {
+    public IntegrationProfile setLastModifiedByDateUtc(Date lastModifiedByDateUtc) {
         this.lastModifiedByDateUtc = lastModifiedByDateUtc;
+        return this;
     }
 
     @Override
@@ -181,10 +192,10 @@ public class IntegrationProfile {
         return Objects.equal(id, that.id) &&
                 Objects.equal(networkParticipantReference, that.networkParticipantReference) &&
                 Objects.equal(name, that.name) &&
-                Objects.equal(associatedSecurityIdentifier, that.associatedSecurityIdentifier) &&
-                Objects.equal(associatedSecurityIdentifierType, that.associatedSecurityIdentifierType) &&
+                Objects.equal(integrationProtocolID, that.integrationProtocolID) &&
+                Objects.equal(integrationProtocolCode, that.integrationProtocolCode) &&
+                Objects.equal(integrationProtocolActive, that.integrationProtocolActive) &&
                 Objects.equal(integrationProfileAttributes, that.integrationProfileAttributes) &&
-                Objects.equal(integrationProfileFormats, that.integrationProfileFormats) &&
                 Objects.equal(status, that.status) &&
                 Objects.equal(statusBy, that.statusBy) &&
                 Objects.equal(statusDateUtc, that.statusDateUtc) &&
@@ -197,8 +208,8 @@ public class IntegrationProfile {
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(id, networkParticipantReference, name, associatedSecurityIdentifier,
-                associatedSecurityIdentifierType, integrationProfileAttributes, integrationProfileFormats, status,
+        return Objects.hashCode(id, networkParticipantReference, name, integrationProtocolID,
+                integrationProtocolCode, integrationProfileAttributes, integrationProtocolActive, status,
                 statusBy, statusDateUtc, createdBy, createdDateUtc, lastModifiedBy, lastModifiedByDateUtc,
                 version);
     }
@@ -209,10 +220,10 @@ public class IntegrationProfile {
                 .add("id", id)
                 .add("networkParticipantReference", networkParticipantReference)
                 .add("name", name)
-                .add("associatedSecurityIdentifier", associatedSecurityIdentifier)
-                .add("associatedSecurityIdentifierType", associatedSecurityIdentifierType)
+                .add("integrationProtocolID", integrationProtocolID)
+                .add("integrationProtocolCode", integrationProtocolCode)
                 .add("integrationProfileAttributes", integrationProfileAttributes)
-                .add("integrationProfileFormats", integrationProfileFormats)
+                .add("integrationProtocolActive", integrationProtocolActive)
                 .add("status", status)
                 .add("statusBy", statusBy)
                 .add("statusDateUtc", statusDateUtc)
