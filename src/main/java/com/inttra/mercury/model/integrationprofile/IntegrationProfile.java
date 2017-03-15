@@ -9,11 +9,7 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * Change Log:
- * Removed associatedSecurityIdentifier & Type as discussed with Albert (elements sunset)
- * Removed integrationProfileFormats as well - discussed with Albert -
- * Formats and Profile is going to be mutually exclusive lookup requests
- * Added Integration Protocol related elements
+ *
  */
 @DynamoDBTable(tableName = "IntegrationProfile")
 public class IntegrationProfile {
@@ -33,7 +29,7 @@ public class IntegrationProfile {
     private String integrationProtocolCode;
 
     @DynamoDBAttribute
-    private String integrationProtocolActive;
+    private Boolean integrationProtocolActive;
 
     @DynamoDBIgnore
     private List<IntegrationProfileAttribute> integrationProfileAttributes;
@@ -89,11 +85,11 @@ public class IntegrationProfile {
         return this;
     }
 
-    public String getIntegrationProtocolActive() {
+    public Boolean getIntegrationProtocolActive() {
         return integrationProtocolActive;
     }
 
-    public IntegrationProfile setIntegrationProtocolActive(String integrationProtocolActive) {
+    public IntegrationProfile setIntegrationProtocolActive(Boolean integrationProtocolActive) {
         this.integrationProtocolActive = integrationProtocolActive;
         return this;
     }
