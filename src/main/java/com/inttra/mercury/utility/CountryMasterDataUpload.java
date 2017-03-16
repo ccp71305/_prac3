@@ -31,6 +31,7 @@ public class CountryMasterDataUpload {
     public void readFile() throws ParseException {
         String line = "";
         String csvSplitBy = ",";
+        //TODO: manage the resources
         try (BufferedReader br = new BufferedReader(new InputStreamReader(Resources.getResourceAsStream(csvFile)))) {
             while ((line = br.readLine()) != null) {
                 // use comma as separator
