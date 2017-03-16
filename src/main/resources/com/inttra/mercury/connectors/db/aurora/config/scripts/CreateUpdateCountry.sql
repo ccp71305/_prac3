@@ -77,8 +77,8 @@ CREATE PROCEDURE insert_update_company
         LEAVE do_identifiers;
       END IF;
 
-      SET strLen = CHAR_LENGTH(p_Identifiers);
-      SET params = SUBSTRING_INDEX(p_Identifiers, ',', 9);
+        SET strLen = CHAR_LENGTH(p_Identifiers);
+        SET params = SUBSTRING_INDEX(p_Identifiers, ',', 9);
 
       INSERT INTO CountryIdentifier
       (countryReferenceId, Id, type, value, effectiveFrom, effectiveUntil,

@@ -5,6 +5,8 @@ import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
@@ -13,6 +15,8 @@ import java.util.List;
  */
 public abstract class AbstractGeoMyBatisQueryBuilder<T> implements IMyBatisQueryBuilder<T> {
 
+    public static final String DateFormat = "yyyy-MM-dd HH:mm:ss";
+
     protected String prepareField(String field) {
         //TODO: SP Formatting requirement
         return (Strings.isNullOrEmpty(field)) ? field : field;
@@ -20,11 +24,11 @@ public abstract class AbstractGeoMyBatisQueryBuilder<T> implements IMyBatisQuery
 
     protected String prepareField(Date field) {
         //TODO: fix date formatting to and from Stored Proc
-        return (field == null) ? "1900-01-01 00:00:00" : field.toString();
+        return (field == null) ? "1900-01-01 00:00:00" : new SimpleDateFormat(DateFormat).format(field);
     }
 
     protected String prepareField(Enum field) {
-        return (field == null) ? (new Date()).toString() : field.toString();
+        return (field == null) ? "" : field.toString();
     }
 
     protected String prepareField(Boolean field) {

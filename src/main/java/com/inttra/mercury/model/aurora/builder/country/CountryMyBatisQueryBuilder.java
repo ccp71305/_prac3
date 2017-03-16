@@ -20,6 +20,8 @@ public class CountryMyBatisQueryBuilder extends AbstractGeoMyBatisQueryBuilder<C
 
     // TODO: Cut a base class to carve out generic code for country, location, subdivision
 
+    public static final String DateFormat = "yyyy-MM-dd HH:mm:ss";
+
     public static final String MAPPER_NAMESPACE = "com.inttra.mercury.model.country.CountryMapper.";
 
     // <select id="SelectCountry" from CountryMapper.xml (MyBatis Configuration)

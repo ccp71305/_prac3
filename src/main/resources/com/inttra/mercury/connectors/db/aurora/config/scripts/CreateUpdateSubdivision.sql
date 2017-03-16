@@ -9,7 +9,7 @@ CREATE PROCEDURE insert_update_subdivision
     IN p_standardName     VARCHAR(70),
     IN p_latitude         VARCHAR(35),
     IN p_longitude        VARCHAR(35),
-    IN p_countryReference VARCHAR(35),
+    IN p_countryReference VARCHAR(36),
     IN p_statusCode       VARCHAR(35),
     IN p_statusDate       DATETIME,
     IN p_statusBy         VARCHAR(35),

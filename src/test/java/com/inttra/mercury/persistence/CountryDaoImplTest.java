@@ -72,7 +72,7 @@ public class CountryDaoImplTest {
         String aka_id = UUID.randomUUID().toString();
 
         Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
-        countryIdentifierTypeIdentifier.setId(identifier_id).setValue("US").setType(CountryIdentifierType.IsoCodes2Character);
+        countryIdentifierTypeIdentifier.setId(identifier_id).setValue("US").setType(CountryIdentifierType.ISOAlpha2);
 
         List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
         identifierList.add(countryIdentifierTypeIdentifier);
@@ -108,7 +108,7 @@ public class CountryDaoImplTest {
         String aka_id = UUID.randomUUID().toString();
 
         Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
-        countryIdentifierTypeIdentifier.setId(identifier_id).setValue("US").setType(CountryIdentifierType.IsoCodes2Character);
+        countryIdentifierTypeIdentifier.setId(identifier_id).setValue("US").setType(CountryIdentifierType.ISOAlpha2);
 
         List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
         identifierList.add(countryIdentifierTypeIdentifier);
