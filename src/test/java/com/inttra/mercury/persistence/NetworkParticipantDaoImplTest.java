@@ -6,6 +6,7 @@ import com.google.inject.Injector;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.AppInjectorTest;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactWithSQL;
@@ -27,6 +28,7 @@ import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import java.io.IOException;
 import java.text.ParseException;
@@ -38,6 +40,7 @@ import static org.junit.Assert.assertEquals;
 /**
  * NetworkParticipantDaoImplTest - Test class for Network Participant Persistence via INetworkParticipantDao
  */
+@Category(IntegrationTest.class)
 public class NetworkParticipantDaoImplTest {
 
     private static INetworkParticipantDao persistenceLayer;
