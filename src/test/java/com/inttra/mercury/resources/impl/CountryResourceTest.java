@@ -6,6 +6,7 @@ import com.google.inject.Injector;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.AppInjectorTest;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
 import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
@@ -25,6 +26,7 @@ import com.inttra.mercury.resources.ICountryResource;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import java.util.UUID;
 
@@ -34,6 +36,7 @@ import static org.junit.Assert.assertEquals;
  * Test Class for Country Resource
  * Created by rnd001 on 2/23/2017.
  */
+@Category(IntegrationTest.class)
 public class CountryResourceTest {
 
     private static ICountryResource instance;

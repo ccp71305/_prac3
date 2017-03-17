@@ -6,6 +6,7 @@ import com.google.inject.Injector;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.AppInjectorTest;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
 import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
@@ -25,6 +26,7 @@ import com.inttra.mercury.resources.ILocationResource;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import java.util.UUID;
 
@@ -34,6 +36,7 @@ import static org.junit.Assert.assertEquals;
  * Test Class for Location Resource
  * Created by rnd001 on 2/23/2017.
  */
+@Category(IntegrationTest.class)
 public class LocationResourceTest {
 
     private static final String SAMPLE_UUID_STRING = "9705c61e-6152-46f0-9904-f2d05d1ad866";

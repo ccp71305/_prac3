@@ -5,6 +5,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.AppInjectorTest;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
@@ -25,6 +26,7 @@ import com.inttra.mercury.model.subdivision.Subdivision;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import java.util.GregorianCalendar;
 import java.util.HashMap;
@@ -36,6 +38,7 @@ import static org.junit.Assert.*;
 /**
  * Created by rnd001 on 3/1/2017.
  */
+@Category(IntegrationTest.class)
 public class TransactWithSQLTest {
     protected static ITransact<NetworkParticipant> transact;
 

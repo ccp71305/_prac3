@@ -6,6 +6,7 @@ import com.google.inject.Injector;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.AppInjectorTest;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactWithSQL;
 import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
@@ -36,6 +37,7 @@ import com.inttra.mercury.resources.impl.SubdivisionResource;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import java.io.IOException;
 import java.text.ParseException;
@@ -49,6 +51,7 @@ import static org.junit.Assert.assertEquals;
 /**
  * SubdivisionDaoImplTest - Test for Country Resource Persistence via ISubdivisionDao
  */
+@Category(IntegrationTest.class)
 public class SubdivisionDaoImplTest {
 
     private static final String SAMPLE_UUID_STRING = "9705c61e-6152-46f0-9904-f2d05d1ad866";
