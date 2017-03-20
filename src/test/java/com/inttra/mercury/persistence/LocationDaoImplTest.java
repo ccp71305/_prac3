@@ -1,42 +1,15 @@
 package com.inttra.mercury.persistence;
 
-import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.google.inject.TypeLiteral;
-import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.AppInjectorTest;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
-import com.inttra.mercury.connectors.db.aurora.transact.TransactWithSQL;
-import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
-import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
-import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
-import com.inttra.mercury.connectors.db.dynamodb.client.RemoteAmazonDynamoDBClient;
-import com.inttra.mercury.connectors.db.mongo.FakeMongoTransact;
-import com.inttra.mercury.connectors.db.mongo.ITransact;
+
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.model.aurora.builder.country.CountryMyBatisQueryBuilder;
-import com.inttra.mercury.model.aurora.builder.location.LocationMyBatisQueryBuilder;
-import com.inttra.mercury.model.aurora.builder.networkparticipant.NetworkParticipantMyBatisQueryBuilder;
-import com.inttra.mercury.model.aurora.builder.subdivision.SubdivisionMyBatisQueryBuilder;
-import com.inttra.mercury.model.country.Country;
-import com.inttra.mercury.model.dynamodb.builder.country.CountryItemBuilder;
-import com.inttra.mercury.model.dynamodb.builder.location.LocationItemBuilder;
-import com.inttra.mercury.model.dynamodb.builder.networkparticipant.NetworkParticipantItemBuilder;
-import com.inttra.mercury.model.dynamodb.builder.subdivision.SubdivisionItemBuilder;
 import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.model.location.LocationFunction;
 import com.inttra.mercury.model.location.LocationIdentifierType;
-import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
-import com.inttra.mercury.model.subdivision.Subdivision;
-import com.inttra.mercury.model.subdivision.SubdivisionIdentifierType;
-import com.inttra.mercury.persistence.impl.LocationDaoImpl;
-import com.inttra.mercury.persistence.impl.SubdivisionDaoImpl;
-import com.inttra.mercury.resources.ILocationResource;
-import com.inttra.mercury.resources.impl.LocationResource;
-import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
@@ -177,7 +150,7 @@ public class LocationDaoImplTest {
         persistenceLayer.addNewLocation(new Location().setId(id)
                 .setStandardName("Location"));
 
-        List<Location> location = persistenceLayer.getLocation("Location", 10, "Ascending", "Country");
+        List<Location> location = persistenceLayer.getLocation("Location", null, null, 10, "Ascending");
         assertEquals(location.get(0).getStandardName(), "Location");
     }
 

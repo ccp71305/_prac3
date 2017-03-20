@@ -5,6 +5,7 @@ import com.inttra.mercury.model.subdivision.Subdivision;
 
 import java.io.IOException;
 import java.text.ParseException;
+import java.util.List;
 
 /**
  * Interface for persisting Subdivision
@@ -36,5 +37,5 @@ public interface ISubdivisionDao {
      * @throws IOException
      * @throws ParseException
      */
-    Subdivision getSubdivision(String standardName) throws IOException, ParseException;
+    List<Subdivision> getSubdivision(String standardName) throws IOException, ParseException;
 }

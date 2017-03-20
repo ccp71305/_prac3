@@ -1,6 +1,7 @@
 package com.inttra.mercury.resources.impl;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.subdivision.Subdivision;
@@ -9,8 +10,10 @@ import com.inttra.mercury.resources.ISubdivisionResource;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
+import javax.xml.bind.annotation.XmlRootElement;
 import java.io.IOException;
 import java.text.ParseException;
+import java.util.List;
 
 
 /**
@@ -20,6 +23,7 @@ import java.text.ParseException;
 @Path("/network/reference/subdivisions")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@XmlRootElement(name = "Subdivisions")
 public class SubdivisionResource implements ISubdivisionResource {
 
     private final ISubdivisionDao persistenceLayer;
@@ -70,7 +74,8 @@ public class SubdivisionResource implements ISubdivisionResource {
     @GET
     @Timed
     @Override
-    public Subdivision getSubdivision(@QueryParam("standardName") String standardName) {
+    public List<Subdivision> getSubdivision(@QueryParam("standardName") String standardName) {
+
         try {
             return persistenceLayer.getSubdivision(standardName);
         } catch (IOException | ParseException e) {

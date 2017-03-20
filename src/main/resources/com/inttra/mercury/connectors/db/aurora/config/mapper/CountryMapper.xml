@@ -71,7 +71,7 @@
         from Country c
         left outer join CountryIdentifier i on i.countryReferenceId = c.Id
         left outer join CountryAKA a on a.countryReferenceId = c.Id
-        <where>
+        <where >
             <if test="id != null">
                 c.Id = #{id}
             </if>

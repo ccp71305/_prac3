@@ -5,6 +5,7 @@ import com.inttra.mercury.model.country.Country;
 
 import java.io.IOException;
 import java.text.ParseException;
+import java.util.List;
 
 /**
  *  Interface for persisting Country
@@ -37,4 +38,11 @@ public interface ICountryDao {
      * @throws ParseException
      */
     Country getCountry(String standardName) throws IOException, ParseException;
+
+    /**
+     * Get All the Countries
+     * @return
+     */
+    List<Country> getAllCountries() throws IOException, ParseException;
 }
+

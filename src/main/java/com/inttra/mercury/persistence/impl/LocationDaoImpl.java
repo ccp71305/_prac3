@@ -59,16 +59,10 @@ public class LocationDaoImpl implements ILocationDao {
      * {@inheritDoc}
      */
     @Override
-    public List<Location> getLocation(String standardName, Integer perPage, String sort, String countryReference) throws IOException, ParseException {
-        final Location location = new Location().setStandardName(standardName);
+    public List<Location> getLocation(String standardName, String countryReference, String subdivisionReference, Integer perPage, String sort) throws IOException, ParseException {
+        final Location location = new Location().setStandardName(standardName).setCountryReference(countryReference).setSubdivisionReference(subdivisionReference);
 
-        Map<String, String> keyConditionMap = new HashMap<String, String>();
-        keyConditionMap.put("standardName", standardName);
-
-        Map<String, String> filterConditionMap = new HashMap<String, String>();
-        keyConditionMap.put("standardName", standardName);
-
-        List<Location> locationArray = transact.select(location, keyConditionMap, filterConditionMap, "standardName-index");
+        List<Location> locationArray = transact.select(location, null, null, "standardName-index");
         return locationArray;
     }
 

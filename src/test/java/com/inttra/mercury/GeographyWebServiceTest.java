@@ -5,7 +5,6 @@ import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.model.country.CountryIdentifierType;
-import com.inttra.mercury.model.location.FunctionIdentifierType;
 import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.model.location.LocationFunction;
 import com.inttra.mercury.model.location.LocationIdentifierType;

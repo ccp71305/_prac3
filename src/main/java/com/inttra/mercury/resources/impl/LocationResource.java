@@ -9,6 +9,7 @@ import com.inttra.mercury.resources.ILocationResource;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
+import javax.xml.bind.annotation.XmlRootElement;
 import java.io.IOException;
 import java.text.ParseException;
 import java.util.List;
@@ -21,6 +22,7 @@ import java.util.List;
 @Path("/network/reference/locations")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@XmlRootElement(name = "Locations")
 public class LocationResource implements ILocationResource {
 
     private final ILocationDao persistenceLayer;
@@ -89,14 +91,15 @@ public class LocationResource implements ILocationResource {
     @GET
     @Timed
     @Override
-    public Location getLocation(
+    public List<Location> getLocation(
             @QueryParam("standardName") String standardName,
+            @QueryParam("countryReference") String countryReference,
+            @QueryParam("subdivisionReference") String subdivisionReference,
             @QueryParam("perPage") Integer perPage,
-            @QueryParam("sort") String sort,
-            @QueryParam("countryReference") String countryReference) {
+            @QueryParam("sort") String sort){
         try {
-            List<Location> location = persistenceLayer.getLocation(standardName, perPage, sort, countryReference);
-            return location.get(0);
+            List<Location> location = persistenceLayer.getLocation(standardName, countryReference, subdivisionReference, perPage, sort);
+            return location;
         } catch (IOException | ParseException e) {
             e.printStackTrace();
             // TODO: Handle this.

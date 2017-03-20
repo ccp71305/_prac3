@@ -41,13 +41,14 @@ public interface ILocationDao {
     /**
      * Getting Set of Locations by Name
      * @param standardName
+     * @param countryReference
+     * @param subdivisionReference
      * @param perPage
      * @param sort
-     * @param countryReference
      * @return Location
      * @throws IOException
      * @throws ParseException
      */
-    List<Location> getLocation(String standardName, Integer perPage, String sort, String countryReference)
+    List<Location> getLocation(String standardName, String countryReference, String subdivisionReference, Integer perPage, String sort)
             throws IOException, ParseException;
 }

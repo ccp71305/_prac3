@@ -1,6 +1,7 @@
 package com.inttra.mercury.resources.impl;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.country.Country;
@@ -9,8 +10,11 @@ import com.inttra.mercury.resources.ICountryResource;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
+import javax.xml.bind.annotation.XmlRootElement;
 import java.io.IOException;
 import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
@@ -20,6 +24,7 @@ import java.text.ParseException;
 @Path("/network/reference/countries")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@XmlRootElement(name = "Countries")
 public class CountryResource implements ICountryResource {
 
     private final ICountryDao persistenceLayer;
@@ -70,13 +75,20 @@ public class CountryResource implements ICountryResource {
     @GET
     @Timed
     @Override
-    public Country getCountry(@QueryParam("standardName") String standardName) {
+    public List<Country> getCountry(@QueryParam("standardName") String standardName) {
         try {
-            return persistenceLayer.getCountry(standardName);
+            if (Strings.isNullOrEmpty(standardName)) {
+                return persistenceLayer.getAllCountries();
+            } else {
+                List<Country> countries = new ArrayList<Country>();
+                countries.add(persistenceLayer.getCountry(standardName));
+                return countries;
+            }
         } catch (IOException | ParseException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
         }
     }
+
 }

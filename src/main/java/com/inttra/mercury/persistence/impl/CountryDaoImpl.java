@@ -58,4 +58,11 @@ public class CountryDaoImpl implements ICountryDao {
         List<Country> countryArray = transact.select(country, keyConditionMap, filterConditionMap, "standardName-index");
         return countryArray.get(0);
     }
+
+    @Override
+    public List<Country> getAllCountries() throws IOException, ParseException {
+
+        List<Country> countryArray = transact.select(new Country(), null, null, "standardName-index");
+        return countryArray;
+    }
 }

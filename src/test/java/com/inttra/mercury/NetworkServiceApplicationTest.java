@@ -36,7 +36,7 @@ public class NetworkServiceApplicationTest {
         String origin = "notlocalhost";
         Response response = client.target(
                 String.format("http://localhost:%d", RULE.getLocalPort()))
-                .path("network/reference/countries")
+                .path("network/reference/country")
                 .request()
                 .header("Origin", origin)
                 .get();

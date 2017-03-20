@@ -1,37 +1,15 @@
 package com.inttra.mercury.persistence;
 
-import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.google.inject.TypeLiteral;
-import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.AppInjectorTest;
+
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.connectors.db.ITransact;
-import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
-import com.inttra.mercury.connectors.db.aurora.client.AuroraDBClient;
-import com.inttra.mercury.connectors.db.aurora.client.AuroraTestDBClient;
-import com.inttra.mercury.connectors.db.aurora.client.IAuroraDBClient;
-import com.inttra.mercury.connectors.db.aurora.transact.TransactWithSQL;
-import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
-import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
-import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
-import com.inttra.mercury.connectors.db.dynamodb.client.RemoteAmazonDynamoDBClient;
+
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.model.aurora.builder.country.CountryMyBatisQueryBuilder;
-import com.inttra.mercury.model.aurora.builder.networkparticipant.NetworkParticipantMyBatisQueryBuilder;
 import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.model.country.CountryIdentifierType;
-import com.inttra.mercury.model.dynamodb.builder.country.CountryItemBuilder;
-import com.inttra.mercury.model.dynamodb.builder.location.LocationItemBuilder;
-import com.inttra.mercury.model.dynamodb.builder.networkparticipant.NetworkParticipantItemBuilder;
-import com.inttra.mercury.model.dynamodb.builder.subdivision.SubdivisionItemBuilder;
-import com.inttra.mercury.model.location.Location;
-import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
-import com.inttra.mercury.model.subdivision.Subdivision;
-import com.inttra.mercury.persistence.impl.CountryDaoImpl;
-import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
@@ -146,11 +124,52 @@ public class CountryDaoImplTest {
     public void getCountry() throws IOException, ParseException {
         String id = UUID.randomUUID().toString();
 
-        persistenceLayer.addNewCountry(new Country().setId(id)
-                .setStandardName("Country"));
+        persistenceLayer.addNewCountry(new Country().setId(id).setStandardName("Country"));
 
         Country country = (Country) persistenceLayer.getCountry("Country");
         assertEquals(country.getStandardName(), "Country");
+    }
+
+    @Test
+    public void getAllCountries() throws Exception {
+
+        List<Country> preTestCountries = persistenceLayer.getAllCountries();
+
+        String id1 = UUID.randomUUID().toString();
+        String id2 = UUID.randomUUID().toString();
+        String identifier_id = UUID.randomUUID().toString();
+        String aka_id = UUID.randomUUID().toString();
+
+        Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
+        countryIdentifierTypeIdentifier.setId(identifier_id).setValue("US").setType(CountryIdentifierType.ISOAlpha2);
+
+        List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
+        identifierList.add(countryIdentifierTypeIdentifier);
+
+        Aka aka = new Aka();
+        aka.setId(aka_id).setValue("USA").setActive(true);
+
+        List<Aka> akaList = new ArrayList<Aka>();
+        akaList.add(aka);
+
+        persistenceLayer.addNewCountry(new Country().setId(id1)
+              .setStandardName("Country 1")
+              .setStatus("active")
+              .setIdentifiers(identifierList)
+              .setAka(akaList)
+        );
+
+        persistenceLayer.addNewCountry(new Country().setId(id2)
+              .setStandardName("Country 2")
+              .setStatus("active")
+              .setIdentifiers(identifierList)
+              .setAka(akaList)
+        );
+
+        List<Country> countries = persistenceLayer.getAllCountries();
+        System.out.println(countries.size());
+        assertTrue(countries.size() > preTestCountries.size());
+        assertTrue(countries.size() == preTestCountries.size() + 2);
     }
 
 }
