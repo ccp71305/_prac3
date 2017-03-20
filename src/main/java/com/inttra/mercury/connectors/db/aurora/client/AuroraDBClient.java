@@ -1,8 +1,6 @@
 package com.inttra.mercury.connectors.db.aurora.client;
 
-import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import org.apache.ibatis.io.Resources;
-import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.session.SqlSessionFactoryBuilder;
 
