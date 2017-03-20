@@ -11,6 +11,11 @@ import com.inttra.mercury.resources.INetworkParticipantResource;
 import com.inttra.mercury.resources.ISubdivisionResource;
 import io.dropwizard.Application;
 import io.dropwizard.setup.Environment;
+import org.eclipse.jetty.servlets.CrossOriginFilter;
+
+import javax.servlet.DispatcherType;
+import javax.servlet.FilterRegistration;
+import java.util.EnumSet;
 
 
 /**
@@ -38,14 +43,21 @@ public class NetworkParticipantService extends Application<NetworkParticipantSer
      * @throws Exception if something goes wrong.
      */
     public void run(
-          NetworkParticipantServiceConfiguration configuration,
-          Environment environment) throws Exception {
+            NetworkParticipantServiceConfiguration configuration,
+            Environment environment) throws Exception {
         final Injector injector = Guice.createInjector(new AppInjector());
 
         ICountryResource countryWebServiceResource = injector.getInstance(ICountryResource.class);
         ILocationResource locationWebServiceResource = injector.getInstance(ILocationResource.class);
         INetworkParticipantResource networkParticipantWebServiceResource = injector.getInstance(INetworkParticipantResource.class);
         ISubdivisionResource subdivisionWebServiceResource = injector.getInstance(ISubdivisionResource.class);
+
+
+        FilterRegistration.Dynamic filter = environment.servlets().addFilter("CORSFilter", CrossOriginFilter.class);
+        filter.addMappingForUrlPatterns(EnumSet.of(DispatcherType.REQUEST), false, environment.getApplicationContext().getContextPath() + "*");
+        filter.setInitParameter("allowedOrigins", "*");
+        filter.setInitParameter("allowedHeaders", "X-Requested-With,Content-Type,Accept,Origin");
+        filter.setInitParameter("allowedMethods", "OPTIONS,GET,PUT,POST,DELETE,HEAD");
 
         environment.jersey().register(countryWebServiceResource);
         environment.jersey().register(locationWebServiceResource);
@@ -56,5 +68,6 @@ public class NetworkParticipantService extends Application<NetworkParticipantSer
 
         environment.healthChecks().register("Basic functionality", new AppHealthCheck());
         environment.healthChecks().register("Persistence DB connectivity", new PersistenceDBHealthCheck(dbTransaction));
+
     }
 }
