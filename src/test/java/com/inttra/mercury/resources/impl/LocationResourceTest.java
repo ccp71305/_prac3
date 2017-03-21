@@ -32,7 +32,6 @@ import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import java.io.IOException;
-import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -58,10 +57,10 @@ public class LocationResourceTest {
     private static final String aka_id = UUID.randomUUID().toString();
 
     private static Location expectedLocationResult = null;
-    private static List<Location> expectedLocationResultArray = null;
+    private static List<Location> expectedLocationResultList = null;
 
     @BeforeClass
-    public static void before() {
+    public static void before() throws IOException {
         //NOTE: Using generic Test AppInjector for Guice Configurations
         // If different injector config needed for tests - create different injector here...
         final Injector injector = Guice.createInjector(new AppInjectorTest());
@@ -96,22 +95,18 @@ public class LocationResourceTest {
               .setIdentifiers(identifierList)
               .setAka(akaList).setFunctions(functionList);
 
-        expectedLocationResultArray = new ArrayList<Location>();
-        expectedLocationResultArray.add(expectedLocationResult);
-        expectedLocationResultArray.add(expectedLocationResult);
+        expectedLocationResultList = new ArrayList<Location>();
+        expectedLocationResultList.add(expectedLocationResult);
+        expectedLocationResultList.add(expectedLocationResult);
 
-        try {
-            when(mockLocationDao.getLocationById(eq(SAMPLE_UUID_STRING)))
-                  .thenReturn(expectedLocationResult);
-            when(mockLocationDao.getLocation(eq(expectedLocationResult.getStandardName()),
-                  eq(expectedLocationResult.getCountryReference()),
-                  eq(expectedLocationResult.getSubdivisionReference()), eq(10), eq("Ascending")))
-                  .thenReturn(expectedLocationResultArray);
-            when(mockLocationDao.addNewLocation(eq(expectedLocationResult)))
-                  .thenReturn(expectedLocationResult);
-        } catch (IOException | ParseException e) {
-            e.printStackTrace();
-        }
+        when(mockLocationDao.getLocationById(eq(SAMPLE_UUID_STRING)))
+              .thenReturn(expectedLocationResult);
+        when(mockLocationDao.getLocation(eq(expectedLocationResult.getStandardName()),
+              eq(expectedLocationResult.getCountryReference()),
+              eq(expectedLocationResult.getSubdivisionReference()), eq(10), eq("Ascending")))
+              .thenReturn(expectedLocationResultList);
+        when(mockLocationDao.addNewLocation(eq(expectedLocationResult)))
+              .thenReturn(expectedLocationResult);
     }
 
     @Test

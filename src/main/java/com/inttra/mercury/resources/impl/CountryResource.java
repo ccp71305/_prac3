@@ -21,7 +21,7 @@ import java.util.List;
  * {@inheritDoc}
  */
 @Singleton
-@Path("/network/reference/countries")
+@Path("/network/reference/country")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @XmlRootElement(name = "Countries")
@@ -44,7 +44,7 @@ public class CountryResource implements ICountryResource {
     public Country addNewCountry(Country country) {
         try {
             return persistenceLayer.addNewCountry(country);
-        } catch (IOException | ParseException e) {
+        } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -62,7 +62,7 @@ public class CountryResource implements ICountryResource {
     public Country getCountryById(@PathParam("id") String id) {
         try {
             return persistenceLayer.getCountryById(id);
-        } catch (IOException | ParseException e) {
+        } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -77,14 +77,8 @@ public class CountryResource implements ICountryResource {
     @Override
     public List<Country> getCountry(@QueryParam("standardName") String standardName) {
         try {
-            if (Strings.isNullOrEmpty(standardName)) {
-                return persistenceLayer.getAllCountries();
-            } else {
-                List<Country> countries = new ArrayList<Country>();
-                countries.add(persistenceLayer.getCountry(standardName));
-                return countries;
-            }
-        } catch (IOException | ParseException e) {
+            return persistenceLayer.getCountry(standardName);
+        } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;

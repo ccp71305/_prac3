@@ -3,6 +3,7 @@ package com.inttra.mercury.utility;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.AppInjector;
+import com.inttra.mercury.NetworkParticipantServiceConfiguration;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.model.country.CountryIdentifierType;
@@ -24,7 +25,7 @@ public class CountryMasterDataUpload {
     private static String csvFile = "masterdata/geography/country/GeographyCountry.csv";
 
     public CountryMasterDataUpload() {
-        final Injector injector = Guice.createInjector(new AppInjector());
+        final Injector injector = Guice.createInjector(new AppInjector(new NetworkParticipantServiceConfiguration()));
         persistenceLayer = injector.getInstance(ICountryDao.class);
     }
 

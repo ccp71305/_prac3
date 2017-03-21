@@ -126,14 +126,14 @@ public class CountryDaoImplTest {
 
         persistenceLayer.addNewCountry(new Country().setId(id).setStandardName("Country"));
 
-        Country country = (Country) persistenceLayer.getCountry("Country");
-        assertEquals(country.getStandardName(), "Country");
+        List<Country> country = persistenceLayer.getCountry("Country");
+        assertEquals(country.get(0).getStandardName(), "Country");
     }
 
     @Test
     public void getAllCountries() throws Exception {
 
-        List<Country> preTestCountries = persistenceLayer.getAllCountries();
+        List<Country> preTestCountries = persistenceLayer.getCountry(null);
 
         String id1 = UUID.randomUUID().toString();
         String id2 = UUID.randomUUID().toString();
@@ -166,10 +166,10 @@ public class CountryDaoImplTest {
               .setAka(akaList)
         );
 
-        List<Country> countries = persistenceLayer.getAllCountries();
+        List<Country> countries = persistenceLayer.getCountry(null);
         System.out.println(countries.size());
         assertTrue(countries.size() > preTestCountries.size());
-        assertTrue(countries.size() == preTestCountries.size() + 2);
+        assertTrue(preTestCountries.size() + 2 == countries.size());
     }
 
 }

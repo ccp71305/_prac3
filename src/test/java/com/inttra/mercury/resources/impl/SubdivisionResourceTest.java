@@ -59,10 +59,10 @@ public class SubdivisionResourceTest {
     private static ISubdivisionResource instance;
 
     private static Subdivision expectedSubdivisionResult = null;
-    private static List<Subdivision> expectedSubdivisionResultArray = null;
+    private static List<Subdivision> expectedSubdivisionResultList = null;
 
     @BeforeClass
-    public static void before() {
+    public static void before() throws IOException {
         //NOTE: Using generic Test AppInjector for Guice Configurations
         // If different injector config needed for tests - create different injector here...
         final Injector injector = Guice.createInjector(new AppInjectorTest());
@@ -87,20 +87,17 @@ public class SubdivisionResourceTest {
               .setIdentifiers(identifierList)
               .setAka(akaList);
 
-        expectedSubdivisionResultArray = new ArrayList<Subdivision>();
-        expectedSubdivisionResultArray.add(expectedSubdivisionResult);
-        expectedSubdivisionResultArray.add(expectedSubdivisionResult);
+        expectedSubdivisionResultList = new ArrayList<Subdivision>();
+        expectedSubdivisionResultList.add(expectedSubdivisionResult);
+        expectedSubdivisionResultList.add(expectedSubdivisionResult);
 
-        try {
-            when(mockSubdivisionDao.getSubdivisionById(eq(SAMPLE_UUID_STRING)))
-                  .thenReturn(expectedSubdivisionResult);
-            when(mockSubdivisionDao.getSubdivision(eq(expectedSubdivisionResult.getStandardName())))
-                  .thenReturn(expectedSubdivisionResultArray);
-            when(mockSubdivisionDao.addNewSubdivision(eq(expectedSubdivisionResult)))
-                  .thenReturn(expectedSubdivisionResult);
-        } catch (IOException | ParseException e) {
-            e.printStackTrace();
-        }
+        when(mockSubdivisionDao.getSubdivisionById(eq(SAMPLE_UUID_STRING)))
+              .thenReturn(expectedSubdivisionResult);
+        when(mockSubdivisionDao.getSubdivision(eq(expectedSubdivisionResult.getStandardName())))
+              .thenReturn(expectedSubdivisionResultList);
+        when(mockSubdivisionDao.addNewSubdivision(eq(expectedSubdivisionResult)))
+              .thenReturn(expectedSubdivisionResult);
+
     }
 
     @Test

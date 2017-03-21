@@ -16,9 +16,8 @@ public interface ILocationDao {
      * @param location
      * @return Location
      * @throws IOException
-     * @throws ParseException
      */
-    Location addNewLocation(Location location) throws IOException, ParseException;
+    Location addNewLocation(Location location) throws IOException;
 
     /**
      * Updating existing Location
@@ -34,9 +33,8 @@ public interface ILocationDao {
      * @param id
      * @return Location
      * @throws IOException
-     * @throws ParseException
      */
-    Location getLocationById(String id) throws IOException, ParseException;
+    Location getLocationById(String id) throws IOException;
 
     /**
      * Getting Set of Locations by Name
@@ -47,8 +45,7 @@ public interface ILocationDao {
      * @param sort
      * @return Location
      * @throws IOException
-     * @throws ParseException
      */
     List<Location> getLocation(String standardName, String countryReference, String subdivisionReference, Integer perPage, String sort)
-            throws IOException, ParseException;
+            throws IOException;
 }

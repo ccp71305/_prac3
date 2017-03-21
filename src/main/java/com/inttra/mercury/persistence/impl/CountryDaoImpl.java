@@ -28,7 +28,7 @@ public class CountryDaoImpl implements ICountryDao {
      * {@inheritDoc}
      */
     @Override
-    public Country addNewCountry(Country country) throws IOException, ParseException {
+    public Country addNewCountry(Country country) throws IOException {
         transact.insert(country);
         return transact.select(country);
     }
@@ -37,7 +37,7 @@ public class CountryDaoImpl implements ICountryDao {
      * {@inheritDoc}
      */
     @Override
-    public Country getCountryById(String id) throws IOException, ParseException {
+    public Country getCountryById(String id) throws IOException {
         final Country country = new Country().setId(id);
         return transact.select(country);
     }
@@ -46,7 +46,7 @@ public class CountryDaoImpl implements ICountryDao {
      * {@inheritDoc}
      */
     @Override
-    public Country getCountry(String standardName) throws IOException, ParseException {
+    public List<Country> getCountry(String standardName) throws IOException {
         final Country country = new Country().setStandardName(standardName);
 
         Map<String, String> keyConditionMap = new HashMap<String, String>();
@@ -55,14 +55,7 @@ public class CountryDaoImpl implements ICountryDao {
         Map<String, String> filterConditionMap = new HashMap<String, String>();
         keyConditionMap.put("standardName", standardName);
 
-        List<Country> countryArray = transact.select(country, keyConditionMap, filterConditionMap, "standardName-index");
-        return countryArray.get(0);
+        return transact.select(country, keyConditionMap, filterConditionMap, "standardName-index");
     }
 
-    @Override
-    public List<Country> getAllCountries() throws IOException, ParseException {
-
-        List<Country> countryArray = transact.select(new Country(), null, null, "standardName-index");
-        return countryArray;
-    }
 }

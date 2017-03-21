@@ -46,10 +46,18 @@ import com.inttra.mercury.resources.impl.SubdivisionResource;
  */
 public class AppInjector extends AbstractModule {
 
+    private NetworkParticipantServiceConfiguration configuration;
+
+    public AppInjector(NetworkParticipantServiceConfiguration configuration) {
+        this.configuration = configuration;
+    }
+
     /**
      * Configures GUICE to know what to inject for each interface.
      */
     protected void configure() {
+
+        bind(NetworkParticipantServiceConfiguration.class).toInstance(configuration);
 
         bind(AuroraDBClient.class);bind(IAuroraDBClient.class).to(AuroraDBClient.class);
 

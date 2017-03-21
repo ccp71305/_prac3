@@ -12,7 +12,7 @@ import java.util.List;
 public interface ICountryResource {
 
     /**
-     * Adding new {@link Country} entity.
+     * Adds new {@link Country} entity.
      *      Key Elements (Country POJO)
      *          Id, Standard Name, Latitude, Longitude
      * @param country

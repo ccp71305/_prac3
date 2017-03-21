@@ -27,16 +27,16 @@ public class SubdivisionDaoImpl implements ISubdivisionDao {
      * {@inheritDoc}
      */
     @Override
-    public Subdivision addNewSubdivision(Subdivision subdivision) throws IOException, ParseException {
+    public Subdivision addNewSubdivision(Subdivision subdivision) throws IOException {
         transact.insert(subdivision);
-        return (Subdivision) transact.select(subdivision);
+        return transact.select(subdivision);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public Subdivision getSubdivisionById(String id) throws IOException, ParseException {
+    public Subdivision getSubdivisionById(String id) throws IOException {
         final Subdivision subdivision = new Subdivision().setId(id);
         return transact.select(subdivision);
     }
@@ -45,7 +45,7 @@ public class SubdivisionDaoImpl implements ISubdivisionDao {
      * {@inheritDoc}
      */
     @Override
-    public List<Subdivision> getSubdivision(String standardName) throws IOException, ParseException {
+    public List<Subdivision> getSubdivision(String standardName) throws IOException {
         final Subdivision subdivision = new Subdivision().setStandardName(standardName);
 
         Map<String, String> keyConditionMap = new HashMap<String, String>();
@@ -54,7 +54,6 @@ public class SubdivisionDaoImpl implements ISubdivisionDao {
         Map<String, String> filterConditionMap = new HashMap<String, String>();
         keyConditionMap.put("standardName", standardName);
 
-        List<Subdivision> subdivisionArray = transact.select(subdivision, keyConditionMap, filterConditionMap, "standardName-index");
-        return subdivisionArray;
+        return transact.select(subdivision, keyConditionMap, filterConditionMap, "standardName-index");
     }
 }

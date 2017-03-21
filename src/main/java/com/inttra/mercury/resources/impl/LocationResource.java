@@ -19,7 +19,7 @@ import java.util.List;
  * {@inheritDoc}
  */
 @Singleton
-@Path("/network/reference/locations")
+@Path("/network/reference/location")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @XmlRootElement(name = "Locations")
@@ -41,7 +41,7 @@ public class LocationResource implements ILocationResource {
     public Location addNewLocation(Location location) {
         try {
             return persistenceLayer.addNewLocation(location);
-        } catch (IOException | ParseException e) {
+        } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -78,7 +78,7 @@ public class LocationResource implements ILocationResource {
     public Location getLocationById(@PathParam("id") String id) {
         try {
             return persistenceLayer.getLocationById(id);
-        } catch (IOException | ParseException e) {
+        } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -100,7 +100,7 @@ public class LocationResource implements ILocationResource {
         try {
             List<Location> location = persistenceLayer.getLocation(standardName, countryReference, subdivisionReference, perPage, sort);
             return location;
-        } catch (IOException | ParseException e) {
+        } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;

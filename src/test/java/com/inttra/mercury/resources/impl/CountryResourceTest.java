@@ -43,11 +43,11 @@ public class CountryResourceTest {
     private static final String aka_id = UUID.randomUUID().toString();
 
     private static Country expectedCountryResult = null;
-    private static List<Country> expectedCountryResultArray = null;
+    private static List<Country> expectedCountryResultList = null;
 
 
     @BeforeClass
-    public static void before() {
+    public static void before() throws IOException {
         //NOTE: Using generic Test AppInjector for Guice Configurations
         // If different injector config needed for tests - create different injector here...
         final Injector injector = Guice.createInjector(new AppInjectorTest());
@@ -71,22 +71,19 @@ public class CountryResourceTest {
               .setIdentifiers(identifierList)
               .setAka(akaList);
 
-        expectedCountryResultArray = new ArrayList<Country>();
-        expectedCountryResultArray.add(expectedCountryResult);
-        expectedCountryResultArray.add(expectedCountryResult);
+        expectedCountryResultList = new ArrayList<Country>();
+        expectedCountryResultList.add(expectedCountryResult);
+        expectedCountryResultList.add(expectedCountryResult);
 
-        try {
-            when(mockCountryDao.getCountryById(eq(SAMPLE_UUID_STRING)))
-                  .thenReturn(expectedCountryResult);
-            when(mockCountryDao.getCountry(eq(expectedCountryResult.getStandardName())))
-                  .thenReturn(expectedCountryResult);
-            when(mockCountryDao.addNewCountry(eq(expectedCountryResult)))
-                  .thenReturn(expectedCountryResult);
-            when(mockCountryDao.getAllCountries())
-                  .thenReturn(expectedCountryResultArray);
-        } catch (IOException | ParseException e) {
-            e.printStackTrace();
-        }
+        when(mockCountryDao.getCountryById(eq(SAMPLE_UUID_STRING)))
+              .thenReturn(expectedCountryResult);
+        when(mockCountryDao.getCountry(eq(expectedCountryResult.getStandardName())))
+              .thenReturn(expectedCountryResultList);
+        when(mockCountryDao.getCountry(eq(null)))
+              .thenReturn(expectedCountryResultList);
+        when(mockCountryDao.addNewCountry(eq(expectedCountryResult)))
+              .thenReturn(expectedCountryResult);
+
     }
 
     @Test
@@ -110,7 +107,7 @@ public class CountryResourceTest {
 
     @Test
     public void getAllCountries() throws Exception {
-        List<Country> countries = instance.getCountry("");
+        List<Country> countries = instance.getCountry(null);
         assertTrue(countries.size() == 2);
     }
 

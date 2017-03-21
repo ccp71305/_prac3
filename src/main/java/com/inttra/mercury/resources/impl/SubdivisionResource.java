@@ -20,7 +20,7 @@ import java.util.List;
  * {@inheritDoc}
  */
 @Singleton
-@Path("/network/reference/subdivisions")
+@Path("/network/reference/subdivision")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @XmlRootElement(name = "Subdivisions")
@@ -43,7 +43,7 @@ public class SubdivisionResource implements ISubdivisionResource {
     public Subdivision addNewSubdivision(Subdivision country) {
         try {
             return persistenceLayer.addNewSubdivision(country);
-        } catch (IOException | ParseException e) {
+        } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -61,7 +61,7 @@ public class SubdivisionResource implements ISubdivisionResource {
     public Subdivision getSubdivisionById(@PathParam("id") String id) {
         try {
             return persistenceLayer.getSubdivisionById(id);
-        } catch (IOException | ParseException e) {
+        } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -78,7 +78,7 @@ public class SubdivisionResource implements ISubdivisionResource {
 
         try {
             return persistenceLayer.getSubdivision(standardName);
-        } catch (IOException | ParseException e) {
+        } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;

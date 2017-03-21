@@ -32,9 +32,9 @@ public class LocationDaoImpl implements ILocationDao {
      * {@inheritDoc}
      */
     @Override
-    public Location addNewLocation(Location location) throws IOException, ParseException {
+    public Location addNewLocation(Location location) throws IOException {
         transact.insert(location);
-        return (Location) transact.select(location);
+        return transact.select(location);
     }
 
     /**
@@ -50,7 +50,7 @@ public class LocationDaoImpl implements ILocationDao {
      * {@inheritDoc}
      */
     @Override
-    public Location getLocationById(String id) throws IOException, ParseException {
+    public Location getLocationById(String id) throws IOException {
         final Location location = new Location().setId(id);
         return transact.select(location);
     }
@@ -59,11 +59,10 @@ public class LocationDaoImpl implements ILocationDao {
      * {@inheritDoc}
      */
     @Override
-    public List<Location> getLocation(String standardName, String countryReference, String subdivisionReference, Integer perPage, String sort) throws IOException, ParseException {
+    public List<Location> getLocation(String standardName, String countryReference, String subdivisionReference, Integer perPage, String sort) throws IOException {
         final Location location = new Location().setStandardName(standardName).setCountryReference(countryReference).setSubdivisionReference(subdivisionReference);
 
-        List<Location> locationArray = transact.select(location, null, null, "standardName-index");
-        return locationArray;
+        return transact.select(location, null, null, "standardName-index");
     }
 
 }
