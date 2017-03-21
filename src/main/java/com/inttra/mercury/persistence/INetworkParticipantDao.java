@@ -15,7 +15,7 @@ public interface INetworkParticipantDao {
      * @param id
      * @return NetworkParticipant
      */
-    NetworkParticipant getNetworkParticipantById(String id) throws IOException, ParseException;
+    NetworkParticipant getNetworkParticipantById(String id) throws IOException;
 
     /**
      * Adding network participant
@@ -23,7 +23,7 @@ public interface INetworkParticipantDao {
      * @return NetworkParticipant
      * @throws IOException
      */
-    NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException, ParseException;
+    NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException;
 
 
     /**

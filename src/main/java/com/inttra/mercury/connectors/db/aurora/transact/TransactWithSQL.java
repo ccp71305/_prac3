@@ -91,7 +91,7 @@ public class TransactWithSQL<T>  implements ITransact<T>{
      * @param t - Object / POJO that contains the model
      */
     @Override
-    public T select(T t) throws ParseException {
+    public T select(T t) {
         try (SqlSession session = sqlSessionFactory.openSession()) {
             IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass());
             return session.selectOne(queryBuilder.getSelectByPrimaryKeyQuery(), t);
@@ -108,7 +108,7 @@ public class TransactWithSQL<T>  implements ITransact<T>{
      * @return Array of POJO containing the model constructed from result set
      */
     @Override
-    public List<T> select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) throws ParseException {
+    public List<T> select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) {
         try (SqlSession session = sqlSessionFactory.openSession()) {
             IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass());
             return session.selectList(queryBuilder.getSelectByPrimaryKeyQuery(), t);

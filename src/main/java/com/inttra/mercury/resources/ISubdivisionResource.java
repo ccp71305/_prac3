@@ -3,6 +3,8 @@ package com.inttra.mercury.resources;
 
 import com.inttra.mercury.model.subdivision.Subdivision;
 
+import java.util.List;
+
 /**
  * Represents a web service resource that operates on Geography resource {@link Subdivision} entity.
  */
@@ -27,5 +29,5 @@ public interface ISubdivisionResource {
      * @param standardName
      * @return {@link Subdivision}
      */
-    Subdivision getSubdivision(String standardName);
+    List<Subdivision> getSubdivision(String standardName);
 }

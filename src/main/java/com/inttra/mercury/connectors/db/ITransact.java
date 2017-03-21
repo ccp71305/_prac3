@@ -51,7 +51,7 @@ public interface ITransact<T> {
      *
      * @param t - Object / POJO that contains the model
      */
-    public T select(T t) throws ParseException;
+    public T select(T t);
 
     /**
      * Retrieve Item/ Object from a Database Table based on condition
@@ -62,7 +62,7 @@ public interface ITransact<T> {
      * @return Array of POJO containing the model constructed from result set
      */
     public List<T> select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition,
-                          String indexName) throws ParseException;
+                          String indexName);
 
     /**
      * Delete Item/ Object from a database table based on primary key

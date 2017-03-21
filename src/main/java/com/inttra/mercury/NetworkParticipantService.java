@@ -17,7 +17,6 @@ import javax.servlet.DispatcherType;
 import javax.servlet.FilterRegistration;
 import java.util.EnumSet;
 
-
 /**
  * Represents a DropWizard web service that operates on
  * {@link com.inttra.mercury.model.networkparticipant.NetworkParticipant} resources.
@@ -43,9 +42,9 @@ public class NetworkParticipantService extends Application<NetworkParticipantSer
      * @throws Exception if something goes wrong.
      */
     public void run(
-            NetworkParticipantServiceConfiguration configuration,
-            Environment environment) throws Exception {
-        final Injector injector = Guice.createInjector(new AppInjector());
+          NetworkParticipantServiceConfiguration configuration,
+          Environment environment) throws Exception {
+        final Injector injector = Guice.createInjector(new AppInjector(configuration));
 
         ICountryResource countryWebServiceResource = injector.getInstance(ICountryResource.class);
         ILocationResource locationWebServiceResource = injector.getInstance(ILocationResource.class);

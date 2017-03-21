@@ -26,7 +26,7 @@ public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
      * {@inheritDoc}
      */
     @Override
-    public NetworkParticipant getNetworkParticipantById(final String id) throws IOException, ParseException {
+    public NetworkParticipant getNetworkParticipantById(final String id) throws IOException {
         final NetworkParticipant networkParticipant = new NetworkParticipant().setId(id);
         return transact.select(networkParticipant);
     }
@@ -35,7 +35,7 @@ public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
      * {@inheritDoc}
      */
     @Override
-    public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException, ParseException {
+    public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException {
         //TODO: Need to relook at handling parse exception
         transact.insert(networkParticipant);
         return transact.select(networkParticipant);

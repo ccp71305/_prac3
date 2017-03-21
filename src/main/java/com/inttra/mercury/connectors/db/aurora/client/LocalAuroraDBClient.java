@@ -19,7 +19,7 @@ import static com.wix.mysql.distribution.Version.v5_7_10;
 /**
  * Aurora DB Client & Connection Management
  */
-public class AuroraTestDBClient implements IAuroraDBClient {
+public class LocalAuroraDBClient implements IAuroraDBClient {
 
     private static String resource = "com/inttra/mercury/connectors/db/aurora/config/mybatis-config.xml";
 
@@ -37,7 +37,7 @@ public class AuroraTestDBClient implements IAuroraDBClient {
               .start();
     }
 
-    public AuroraTestDBClient() {
+    public LocalAuroraDBClient() {
         // Shutdown Hook provides - explicit mysqld.stop() not needed.
 
         try (InputStream inputStream = Resources.getResourceAsStream(resource)) {

@@ -118,10 +118,16 @@ public class TransactWithDocument<T> implements ITransact<T> {
      * @param t Object / POJO that contains the model
      */
     @Override
-    public T select(T t) throws ParseException {
+    public T select(T t) {
         IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass());
         final GetItemSpec spec = itemBuilder.buildGetItemSpec(t);
-        return (T) itemBuilder.buildObject(dynamoDB.getTable(itemBuilder.getTableName()).getItem(spec));
+        try {
+            return itemBuilder.buildObject(dynamoDB.getTable(itemBuilder.getTableName()).getItem(spec));
+        } catch (ParseException e) {
+            //TODO: Handle Exception
+            e.printStackTrace();
+            return null;
+        }
     }
 
     /**
@@ -134,7 +140,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
      * @return Array of POJO containing the model constructed from result set
      */
     @Override
-    public List<T> select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName) throws ParseException {
+    public List<T> select(T t, Map<String, String> queryCondition, Map<String, String> filterCondition, String indexName)  {
         IDynamoDBItemBuilder<T> itemBuilder = dynamoDBItemBuilderMap.get(t.getClass());
         final QuerySpec querySpec = itemBuilder.buildQuerySpec(t, queryCondition, filterCondition);
         ItemCollection<QueryOutcome> items = dynamoDB.getTable(itemBuilder.getTableName()).getIndex(indexName).query(querySpec);
@@ -147,7 +153,12 @@ public class TransactWithDocument<T> implements ITransact<T> {
         final List<T> a = new ArrayList<T>();
 
         while (iterator.hasNext()) {
-            a.add(itemBuilder.buildObject(iterator.next()));
+            try {
+                a.add(itemBuilder.buildObject(iterator.next()));
+            } catch (ParseException e) {
+                //TODO: Handle Exception
+                e.printStackTrace();
+            }
         }
         return a;
     }

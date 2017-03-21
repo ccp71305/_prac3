@@ -5,14 +5,11 @@ import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.connectors.db.aurora.client.AuroraDBClient;
-import com.inttra.mercury.connectors.db.aurora.client.AuroraTestDBClient;
 import com.inttra.mercury.connectors.db.aurora.client.IAuroraDBClient;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactWithSQL;
-import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
 import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
 import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
 import com.inttra.mercury.connectors.db.dynamodb.client.RemoteAmazonDynamoDBClient;
-import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithMapper;
 import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.connectors.db.mongo.MongoTransact;
 import com.inttra.mercury.model.aurora.builder.country.CountryMyBatisQueryBuilder;
@@ -49,10 +46,18 @@ import com.inttra.mercury.resources.impl.SubdivisionResource;
  */
 public class AppInjector extends AbstractModule {
 
+    private NetworkParticipantServiceConfiguration configuration;
+
+    public AppInjector(NetworkParticipantServiceConfiguration configuration) {
+        this.configuration = configuration;
+    }
+
     /**
      * Configures GUICE to know what to inject for each interface.
      */
     protected void configure() {
+
+        bind(NetworkParticipantServiceConfiguration.class).toInstance(configuration);
 
         bind(AuroraDBClient.class);bind(IAuroraDBClient.class).to(AuroraDBClient.class);
 

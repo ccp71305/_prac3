@@ -1,6 +1,8 @@
 package com.inttra.mercury.resources.impl;
 
 import com.codahale.metrics.annotation.Timed;
+import com.fasterxml.jackson.annotation.JsonRootName;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.country.Country;
@@ -9,15 +11,18 @@ import com.inttra.mercury.resources.ICountryResource;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
+import javax.xml.bind.annotation.XmlRootElement;
 import java.io.IOException;
 import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * {@inheritDoc}
  */
 @Singleton
-@Path("/network/reference/countries")
+@Path("/network/reference/country")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class CountryResource implements ICountryResource {
@@ -39,7 +44,7 @@ public class CountryResource implements ICountryResource {
     public Country addNewCountry(Country country) {
         try {
             return persistenceLayer.addNewCountry(country);
-        } catch (IOException | ParseException e) {
+        } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -57,7 +62,7 @@ public class CountryResource implements ICountryResource {
     public Country getCountryById(@PathParam("id") String id) {
         try {
             return persistenceLayer.getCountryById(id);
-        } catch (IOException | ParseException e) {
+        } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -70,13 +75,14 @@ public class CountryResource implements ICountryResource {
     @GET
     @Timed
     @Override
-    public Country getCountry(@QueryParam("standardName") String standardName) {
+    public List<Country> getCountry(@QueryParam("standardName") String standardName) {
         try {
             return persistenceLayer.getCountry(standardName);
-        } catch (IOException | ParseException e) {
+        } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
         }
     }
+
 }

@@ -146,8 +146,8 @@ public class SubdivisionDaoImplTest {
         persistenceLayer.addNewSubdivision(new Subdivision().setId(id)
                 .setStandardName("Subdivision"));
 
-        Subdivision subdivision = (Subdivision) persistenceLayer.getSubdivision("Subdivision");
-        assertEquals(subdivision.getStandardName(), "Subdivision");
+        List<Subdivision> subdivisions = persistenceLayer.getSubdivision("Subdivision");
+        assertEquals(subdivisions.get(0).getStandardName(), "Subdivision");
     }
 
 }

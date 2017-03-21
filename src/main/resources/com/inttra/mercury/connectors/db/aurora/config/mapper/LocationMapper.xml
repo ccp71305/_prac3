@@ -98,6 +98,12 @@
             <if test="standardName != null">
                 AND l.standardName like #{standardName}
             </if>
+            <if test="countryReference != null">
+                AND l.countryReferenceId like #{countryReference}
+            </if>
+            <if test="subdivisionReference != null">
+                AND l.subdivisionReferenceId like #{subdivisionReference}
+            </if>
         </where>
     </select>
 

@@ -5,7 +5,6 @@ import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.model.country.CountryIdentifierType;
-import com.inttra.mercury.model.location.FunctionIdentifierType;
 import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.model.location.LocationFunction;
 import com.inttra.mercury.model.location.LocationIdentifierType;
@@ -93,7 +92,7 @@ public class GeographyWebServiceTest {
         // deserialized as a Location.
         final Country result = resources
                 .client()
-                .target(String.format("/network/reference/countries/%s", SAMPLE_UUID_STRING))
+                .target(String.format("/network/reference/country/%s", SAMPLE_UUID_STRING))
                 .request()
                 .get(Country.class);
 
@@ -106,7 +105,7 @@ public class GeographyWebServiceTest {
         // deserialized as a Location.
         final Location result = resources
                 .client()
-                .target(String.format("/network/reference/locations/%s", SAMPLE_UUID_STRING))
+                .target(String.format("/network/reference/location/%s", SAMPLE_UUID_STRING))
                 .request()
                 .get(Location.class);
 
@@ -119,7 +118,7 @@ public class GeographyWebServiceTest {
         // deserialized as a Location.
         final Subdivision result = resources
                 .client()
-                .target(String.format("/network/reference/subdivisions/%s", SAMPLE_UUID_STRING))
+                .target(String.format("/network/reference/subdivision/%s", SAMPLE_UUID_STRING))
                 .request()
                 .get(Subdivision.class);
 

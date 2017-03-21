@@ -9,6 +9,7 @@ import com.inttra.mercury.resources.ILocationResource;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
+import javax.xml.bind.annotation.XmlRootElement;
 import java.io.IOException;
 import java.text.ParseException;
 import java.util.List;
@@ -18,7 +19,7 @@ import java.util.List;
  * {@inheritDoc}
  */
 @Singleton
-@Path("/network/reference/locations")
+@Path("/network/reference/location")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class LocationResource implements ILocationResource {
@@ -39,7 +40,7 @@ public class LocationResource implements ILocationResource {
     public Location addNewLocation(Location location) {
         try {
             return persistenceLayer.addNewLocation(location);
-        } catch (IOException | ParseException e) {
+        } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -76,7 +77,7 @@ public class LocationResource implements ILocationResource {
     public Location getLocationById(@PathParam("id") String id) {
         try {
             return persistenceLayer.getLocationById(id);
-        } catch (IOException | ParseException e) {
+        } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
@@ -89,15 +90,16 @@ public class LocationResource implements ILocationResource {
     @GET
     @Timed
     @Override
-    public Location getLocation(
+    public List<Location> getLocation(
             @QueryParam("standardName") String standardName,
+            @QueryParam("countryReference") String countryReference,
+            @QueryParam("subdivisionReference") String subdivisionReference,
             @QueryParam("perPage") Integer perPage,
-            @QueryParam("sort") String sort,
-            @QueryParam("countryReference") String countryReference) {
+            @QueryParam("sort") String sort){
         try {
-            List<Location> location = persistenceLayer.getLocation(standardName, perPage, sort, countryReference);
-            return location.get(0);
-        } catch (IOException | ParseException e) {
+            List<Location> location = persistenceLayer.getLocation(standardName, countryReference, subdivisionReference, perPage, sort);
+            return location;
+        } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;

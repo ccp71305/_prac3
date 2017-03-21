@@ -19,27 +19,27 @@ public class NetworkServiceApplicationTest {
 
     @ClassRule
     public static final DropwizardAppRule<NetworkParticipantServiceConfiguration> RULE =
-            new DropwizardAppRule<NetworkParticipantServiceConfiguration>(NetworkParticipantService.class);
+          new DropwizardAppRule<NetworkParticipantServiceConfiguration>(NetworkParticipantService.class,
+                ResourceHelpers.resourceFilePath("sample.yaml"));
 
 
     private static JerseyClient client;
 
     @BeforeClass
     public static void setUp() {
-
         client = new JerseyClientBuilder().build();
-
     }
     @Test
     public void testCors() {
         System.setProperty("sun.net.http.allowRestrictedHeaders", "true");
         String origin = "notlocalhost";
+
         Response response = client.target(
-                String.format("http://localhost:%d", RULE.getLocalPort()))
-                .path("network/reference/countries")
-                .request()
-                .header("Origin", origin)
-                .get();
+              String.format("http://localhost:%d", RULE.getLocalPort()))
+              .path("network/reference/country/123")
+              .request()
+              .header("Origin", origin)
+              .get();
 
         MultivaluedMap<String, Object> headers = response.getHeaders();
 
@@ -47,6 +47,7 @@ public class NetworkServiceApplicationTest {
 
         assertNotNull(origins);
         assertTrue(origins.contains(origin));
+
    /*     assertThat(headers.get());
         assertThat(headers).contains(MapEntry.entry(ACCESS_CONTROL_ALLOW_ORIGIN_HEADER, asList(GOOD_ORIGIN)));
         assertThat(headers).contains(MapEntry.entry(ACCESS_CONTROL_ALLOW_CREDENTIALS_HEADER, asList("true")));

@@ -2,6 +2,8 @@ package com.inttra.mercury.resources;
 
 import com.inttra.mercury.model.location.Location;
 
+import java.util.List;
+
 /**
  * Represents a web service resource that operates on Geography resource {@link Location} entity.
  */
@@ -32,10 +34,11 @@ public interface ILocationResource {
     /**
      * Fetch {@link Location} entity for a given Standard Name
      * @param standardName
+     * @param countryReference
+     * @param subdivisionReference
      * @param perPage
      * @param sort
-     * @param countryReference
      * @return{@link Location}
      */
-    Location getLocation(String standardName, Integer perPage, String sort, String countryReference);
+    List<Location> getLocation(String standardName, String countryReference, String subdivisionReference, Integer perPage, String sort);
 }
