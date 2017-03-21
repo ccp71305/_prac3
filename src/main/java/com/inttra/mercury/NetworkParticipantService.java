@@ -51,6 +51,7 @@ public class NetworkParticipantService extends Application<NetworkParticipantSer
         INetworkParticipantResource networkParticipantWebServiceResource = injector.getInstance(INetworkParticipantResource.class);
         ISubdivisionResource subdivisionWebServiceResource = injector.getInstance(ISubdivisionResource.class);
 
+
         FilterRegistration.Dynamic filter = environment.servlets().addFilter("CORSFilter", CrossOriginFilter.class);
         filter.addMappingForUrlPatterns(EnumSet.of(DispatcherType.REQUEST), false, environment.getApplicationContext().getContextPath() + "*");
         filter.setInitParameter("allowedOrigins", "*");

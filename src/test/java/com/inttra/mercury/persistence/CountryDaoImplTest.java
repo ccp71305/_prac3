@@ -3,7 +3,6 @@ package com.inttra.mercury.persistence;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.AppInjectorTest;
-
 import com.inttra.mercury.base.IntegrationTest;
 
 import com.inttra.mercury.model.Aka;
