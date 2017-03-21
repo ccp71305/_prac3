@@ -1,6 +1,7 @@
 package com.inttra.mercury.resources.impl;
 
 import com.codahale.metrics.annotation.Timed;
+import com.fasterxml.jackson.annotation.JsonRootName;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -24,7 +25,6 @@ import java.util.List;
 @Path("/network/reference/country")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-@XmlRootElement(name = "Countries")
 public class CountryResource implements ICountryResource {
 
     private final ICountryDao persistenceLayer;

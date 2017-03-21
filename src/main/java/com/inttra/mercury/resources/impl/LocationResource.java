@@ -22,7 +22,6 @@ import java.util.List;
 @Path("/network/reference/location")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-@XmlRootElement(name = "Locations")
 public class LocationResource implements ILocationResource {
 
     private final ILocationDao persistenceLayer;

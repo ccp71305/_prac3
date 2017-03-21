@@ -23,7 +23,6 @@ import java.util.List;
 @Path("/network/reference/subdivision")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-@XmlRootElement(name = "Subdivisions")
 public class SubdivisionResource implements ISubdivisionResource {
 
     private final ISubdivisionDao persistenceLayer;
