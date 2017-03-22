@@ -1,0 +1,51 @@
+package com.inttra.mercury.resources.impl;
+
+import static org.junit.Assert.assertEquals;
+
+import com.google.inject.AbstractModule;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
+import com.inttra.mercury.persistence.IIntegrationProfileDao;
+import com.inttra.mercury.resources.IIntegrationProfileResource;
+import java.io.IOException;
+import org.junit.Before;
+import org.junit.Test;
+
+/**
+ * Test for Network Participant Resource
+ */
+public class IntegrationProfileResourceTest {
+
+
+    private IIntegrationProfileResource instance;
+
+    @Before
+    public void setUp() throws Exception {
+        Injector injector = Guice.createInjector(new MyModule());
+        instance = injector.getInstance(IIntegrationProfileResource.class);
+    }
+
+    @Test
+    public void testGetIntegrationProfileById() throws Exception {
+        IntegrationProfile integrationProfile = instance
+              .getIntegrationProfileById("7a6786a9-3e83-4c60-84f9-3ea0b234a15c");
+        assertEquals("My Awesome Status", integrationProfile.getStatus());
+    }
+
+    private static class MyModule extends AbstractModule {
+        protected void configure() {
+            bind(IIntegrationProfileDao.class).to(FakeDao.class);
+            bind(IIntegrationProfileResource.class).to(IntegrationProfileResource.class);
+        }
+    }
+
+    private static class FakeDao implements IIntegrationProfileDao {
+        @Override
+        public IntegrationProfile getIntegrationProfileById(String id) throws IOException {
+            IntegrationProfile integrationProfile = new IntegrationProfile();
+            integrationProfile.setStatus("My Awesome Status");
+            return integrationProfile;
+        }
+    }
+}

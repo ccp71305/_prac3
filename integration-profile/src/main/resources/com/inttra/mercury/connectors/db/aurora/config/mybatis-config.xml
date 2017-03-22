@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+    <typeAliases>
+        <typeAlias alias="IntegrationProfile" type="com.inttra.mercury.model.integrationprofile.IntegrationProfile"/>
+        <typeAlias alias="Attribute" type="com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute"/>
+        <typeAlias alias="Format" type="com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat"/>
+        <typeAlias alias="FormatAttribute" type="com.inttra.mercury.model.integrationprofile.IntegrationProfileFormatAttribute"/>
+    </typeAliases>
+
+    <environments default="development">
+        <environment id="development">
+            <transactionManager type="JDBC"/>
+
+            <dataSource type="POOLED">
+                <property name="driver" value="com.mysql.jdbc.Driver"/>
+                <property name="url" value="jdbc:mysql://network.cwn04vp6nhxu.us-east-1.rds.amazonaws.com/Network"/>
+                <property name="username" value="admin"/>
+                <property name="password" value="password"/>
+            </dataSource>
+
+        </environment>
+        <environment id="local">
+            <transactionManager type="JDBC"/>
+
+            <dataSource type="POOLED">
+                <property name="driver" value="com.mysql.jdbc.Driver"/>
+                <property name="url" value="jdbc:mysql://localhost:3306/Network?noAccessToProcedureBodies=true"/>
+                <property name="username" value="admin"/>
+                <property name="password" value="password"/>
+            </dataSource>
+
+        </environment>
+    </environments>
+
+    <mappers>
+        <mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/IntegrationProfileMapper.xml"/>
+    </mappers>
+</configuration>
