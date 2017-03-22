@@ -1,0 +1,1 @@
+java -jar target\network-participant-web-service-1.0-SNAPSHOT.jar server sample.yaml
