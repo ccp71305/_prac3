@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.inttra.mercury.model.subdivision.SubdivisionMapper">
+
+    <resultMap id="SubdivisionMap" type="Subdivision">
+        <id column="Id" property="id"/>
+        <result column="standardName" property="standardName"/>
+        <result column="latitude" property="latitude"/>
+        <result column="longitude" property="longitude"/>
+        <result column="countryReferenceId" property="countryReference"/>
+        <result column="statusCode" property="status"/>
+        <result column="statusDate" property="statusDateUtc"/>
+        <result column="statusBy" property="statusBy"/>
+        <result column="createdDate" property="createdDateUtc"/>
+        <result column="createdBy" property="createdBy"/>
+        <result column="lastModifiedDate" property="lastModifiedDateUtc"/>
+        <result column="lastModifiedBy" property="lastModifiedBy"/>
+        <collection property="aka" ofType="com.inttra.mercury.model.Aka">
+            <id property="id" column="aka_id"/>
+            <result property="value" column="aka_alternativeName"/>
+            <result property="active" column="aka_active"/>
+            <result property="createdDateUtc" column="aka_createdDateUtc"/>
+            <result property="createdBy" column="aka_createdBy"/>
+            <result property="lastModifiedDateUtc" column="aka_lastModifiedDateUtc"/>
+            <result property="lastModifiedBy" column="aka_lastModifiedBy"/>
+        </collection>
+        <collection property="identifiers" ofType="com.inttra.mercury.model.Identifier">
+            <id property="id" column="identifiers_id"/>
+            <result javaType="com.inttra.mercury.model.subdivision.SubdivisionIdentifierType" property="type" column="identifiers_type"/>
+            <result property="value" column="identifiers_value"/>
+            <result property="effectiveFromUtc" column="identifiers_effectiveFromUtc"/>
+            <result property="effectiveUntilUtc" column="identifiers_effectiveUntilUtc"/>
+            <result property="createdDateUtc" column="identifiers_createdDateUtc"/>
+            <result property="createdBy" column="identifiers_createdBy"/>
+            <result property="lastModifiedDateUtc" column="identifiers_lastModifiedDateUtc"/>
+            <result property="lastModifiedBy" column="identifiers_lastModifiedBy"/>
+        </collection>
+    </resultMap>
+
+    <select id="SelectSubdivision" resultMap="SubdivisionMap" statementType="PREPARED" >
+        select s.Id,
+        s.standardName,
+        s.latitude,
+        s.longitude,
+        s.countryReferenceId,
+        s.statusCode,
+        s.statusDate,
+        s.statusBy,
+        s.createdDate,
+        s.createdBy,
+        s.lastModifiedDate,
+        s.lastModifiedBy,
+        i.Id as identifiers_id,
+        i.subdivisionReferenceId as identifiers_subdivisionReferenceId,
+        i.type as identifiers_type,
+        i.value as identifiers_value,
+        i.effectiveFrom as identifiers_effectiveFromUtc,
+        i.effectiveUntil as identifiers_effectiveUntilUtc,
+        i.createdDate as identifiers_createdDateUtc,
+        i.createdBy as identifiers_createdBy,
+        i.lastModifiedDate as identifiers_lastModifiedDateUtc,
+        i.lastModifiedBy as identifiers_lastModifiedBy,
+        a.Id as aka_id,
+        a.subdivisionReferenceId as aka_subdivisionReferenceId,
+        a.alternativeName as aka_alternativeName,
+        a.active as aka_active,
+        a.createdDate as aka_createdDateUtc,
+        a.createdBy as aka_createdBy,
+        a.lastModifiedDate as aka_lastModifiedDateUtc,
+        a.lastModifiedBy as aka_lastModifiedBy
+        from Subdivision s
+        left outer join SubdivisionIdentifier i on i.subdivisionReferenceId = s.Id
+        left outer join SubdivisionAKA a on a.subdivisionReferenceId = s.Id
+        <where>
+            <if test="id != null">
+                s.Id = #{id}
+            </if>
+            <if test="standardName != null">
+                AND s.standardName like #{standardName}
+            </if>
+        </where>
+    </select>
+
+    <insert id="InsertIntoSubdivision" statementType="CALLABLE" parameterType="java.util.Map">
+        {call insert_update_subdivision(
+          #{id, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{standardName, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{latitude, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{longitude, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{countryReference, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{statusCode, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{statusDate, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{statusBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{createdDate, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{createdBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{lastModifiedDate, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{lastModifiedBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{identifiers, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{aka, mode=IN, jdbcType=VARCHAR, javaType=String}
+          )
+        }
+    </insert>
+
+    <insert id="UpdateSubdivision" statementType="CALLABLE" parameterType="java.util.Map">
+        {call insert_update_subdivision(
+          #{id, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{standardName, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{latitude, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{longitude, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{countryReference, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{statusCode, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{statusDate, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{statusBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{createdDate, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{createdBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{lastModifiedDate, mode=IN, jdbcType=DATETIMEOFFSET, javaType=Date},
+          #{lastModifiedBy, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{identifiers, mode=IN, jdbcType=VARCHAR, javaType=String},
+          #{aka, mode=IN, jdbcType=VARCHAR, javaType=String}
+          )
+        }
+    </insert>
+
+    <delete id = "DeleteSubdivision" parameterType = "int">
+        {call sp_Subdivision_DELETE_byPK(
+        #{id, mode=IN, jdbcType=VARCHAR, javaType=String}
+        )
+        }
+    </delete>
+
+</mapper>
