@@ -6,32 +6,32 @@ import java.io.IOException;
 import java.text.ParseException;
 
 /**
- *
+ * Interface for persisting Network Participant Object
  */
 public interface INetworkParticipantDao {
 
-  /**
-   *
-   * @param id
-   * @return
-   */
-  NetworkParticipant getNetworkParticipantById(String id) throws IOException, ParseException;
+    /**
+     * Getting Network Participant by ID
+     * @param id
+     * @return NetworkParticipant
+     */
+    NetworkParticipant getNetworkParticipantById(String id) throws IOException;
 
-  /**
-   * 
-   * @param networkParticipant
-   * @return
-   * @throws IOException
-   */
-  void addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException;
+    /**
+     * Adding network participant
+     * @param networkParticipant
+     * @return NetworkParticipant
+     * @throws IOException
+     */
+    NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException;
 
 
-  /**
-   *
-   * @param networkParticipant
-   * @return
-   * @throws IOException
-   */
-  NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant)
-      throws IOException;
+    /**
+     * Replacing network participant
+     * @param networkParticipant
+     * @return NetworkParticipant
+     * @throws IOException
+     */
+    NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant)
+            throws IOException;
 }

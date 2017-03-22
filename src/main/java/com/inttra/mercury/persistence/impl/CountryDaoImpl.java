@@ -8,40 +8,54 @@ import com.inttra.mercury.persistence.ICountryDao;
 import java.io.IOException;
 import java.text.ParseException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
+/**
+ * {@inheritDoc}
+ */
 public class CountryDaoImpl implements ICountryDao {
 
-  private ITransact<Country> transact = null;
+    private ITransact<Country> transact = null;
 
-  @Inject
-  public CountryDaoImpl(ITransact<Country> transact) {
-    this.transact = transact;
-  }
+    @Inject
+    public CountryDaoImpl(ITransact<Country> transact) {
+        this.transact = transact;
+    }
 
-  @Override
-  public Country addNewCountry(Country country) throws IOException, ParseException {
-    transact.insert(country);
-    return (Country) transact.select(country);
-  }
 
-  @Override
-  public Country getCountryById(String id) throws IOException, ParseException {
-    final Country country = new Country().setId(id);
-    return (Country) transact.select(country);
-  }
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Country addNewCountry(Country country) throws IOException {
+        transact.insert(country);
+        return transact.select(country);
+    }
 
-  @Override
-  public Country getCountry(String standardName) throws IOException, ParseException {
-    final Country country = new Country().setStandardName(standardName);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Country getCountryById(String id) throws IOException {
+        final Country country = new Country().setId(id);
+        return transact.select(country);
+    }
 
-    Map<String, String> keyConditionMap = new HashMap<String, String>();
-    keyConditionMap.put("standardName", standardName);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<Country> getCountry(String standardName) throws IOException {
+        final Country country = new Country().setStandardName(standardName);
 
-    Map<String, String> filterConditionMap = new HashMap<String, String>();
-    keyConditionMap.put("standardName", standardName);
+        Map<String, String> keyConditionMap = new HashMap<String, String>();
+        keyConditionMap.put("standardName", standardName);
 
-    Country[] countryArray = transact.select(country, keyConditionMap, filterConditionMap, "standardName-index");
-    return countryArray[0];
-  }
+        Map<String, String> filterConditionMap = new HashMap<String, String>();
+        keyConditionMap.put("standardName", standardName);
+
+        return transact.select(country, keyConditionMap, filterConditionMap, "standardName-index");
+    }
+
 }

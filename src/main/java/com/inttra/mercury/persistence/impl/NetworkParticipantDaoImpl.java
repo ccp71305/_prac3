@@ -9,37 +9,45 @@ import com.inttra.mercury.persistence.INetworkParticipantDao;
 import java.io.IOException;
 import java.text.ParseException;
 
-
+/**
+ * {@inheritDoc}
+ */
 @Singleton
 public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
 
-  private ITransact<NetworkParticipant> transact = null;
+    private ITransact<NetworkParticipant> transact = null;
 
-  @Inject
-  public NetworkParticipantDaoImpl(ITransact<NetworkParticipant> transact) {
-    this.transact = transact;
-  }
+    @Inject
+    public NetworkParticipantDaoImpl(ITransact<NetworkParticipant> transact) {
+        this.transact = transact;
+    }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public NetworkParticipant getNetworkParticipantById(final String id) throws IOException {
+        final NetworkParticipant networkParticipant = new NetworkParticipant().setId(id);
+        return transact.select(networkParticipant);
+    }
 
-  /**
-   *
-   * @param id
-   *
-   * @return
-   */
-  public NetworkParticipant getNetworkParticipantById(final String id) throws IOException, ParseException {
-    final NetworkParticipant networkParticipant = new NetworkParticipant().setId(id);
-    return transact.select(networkParticipant);
-  }
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException {
+        //TODO: Need to relook at handling parse exception
+        transact.insert(networkParticipant);
+        return transact.select(networkParticipant);
+    }
 
-  public void addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException {
-    transact.insert(networkParticipant);
-  }
-
-  @Override
-  public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant)
-      throws IOException {
-    transact.insert(networkParticipant);
-    return networkParticipant;
-  }
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant)
+            throws IOException {
+        transact.insert(networkParticipant);
+        return networkParticipant;
+    }
 }

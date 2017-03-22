@@ -20,57 +20,57 @@ import java.nio.ByteBuffer;
 
 
 abstract class AbstractDao<T> {
-  protected Codec<Document> DOCUMENT_CODEC = new DocumentCodec();
+    protected Codec<Document> DOCUMENT_CODEC = new DocumentCodec();
 
-  protected ITransact transact = null;
+    protected ITransact transact = null;
 
-  @Inject
-  AbstractDao(ITransact transact) {
-    this.transact = transact;
-  }
-
-  abstract String getCollection();
-
-  protected T getItemById(final String id, final Class<T> clasz) throws IOException {
-    final Document document = transact.getDocumentById(getCollection(), id);
-    if (document != null) {
-      final ObjectMapper mapper = new ObjectMapper(new BsonFactory());
-
-      try (BasicOutputBuffer outputBuffer = new BasicOutputBuffer()) {
-        try (BsonBinaryWriter writer = new BsonBinaryWriter(outputBuffer)) {
-          final EncoderContext encoderContext = EncoderContext.builder()
-              .isEncodingCollectibleDocument(true)
-              .build();
-          DOCUMENT_CODEC.encode(writer, document, encoderContext);
-        }
-
-        try (ByteArrayInputStream inputStream = new ByteArrayInputStream(
-            outputBuffer.toByteArray())) {
-          return mapper.readValue(inputStream, clasz);
-        }
-      }
-    } else {
-      return null;
+    @Inject
+    AbstractDao(ITransact transact) {
+        this.transact = transact;
     }
-  }
 
+    abstract String getCollection();
 
-  protected T addNewItem(T item) throws IOException {
-    try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
-      ObjectMapper mapper = new ObjectMapper(new BsonFactory());
-      mapper.writeValue(outputStream, item);
+    protected T getItemById(final String id, final Class<T> clasz) throws IOException {
+        final Document document = transact.getDocumentById(getCollection(), id);
+        if (document != null) {
+            final ObjectMapper mapper = new ObjectMapper(new BsonFactory());
 
-      System.out.println(outputStream.toString());
+            try (BasicOutputBuffer outputBuffer = new BasicOutputBuffer()) {
+                try (BsonBinaryWriter writer = new BsonBinaryWriter(outputBuffer)) {
+                    final EncoderContext encoderContext = EncoderContext.builder()
+                            .isEncodingCollectibleDocument(true)
+                            .build();
+                    DOCUMENT_CODEC.encode(writer, document, encoderContext);
+                }
 
-      try (BsonBinaryReader bsonReader = new BsonBinaryReader(
-          ByteBuffer.wrap(outputStream.toByteArray()))) {
-        final Document document = DOCUMENT_CODEC
-            .decode(bsonReader, DecoderContext.builder().build());
-
-        transact.insertDocument(getCollection(), document);
-
-        return item;
-      }
+                try (ByteArrayInputStream inputStream = new ByteArrayInputStream(
+                        outputBuffer.toByteArray())) {
+                    return mapper.readValue(inputStream, clasz);
+                }
+            }
+        } else {
+            return null;
+        }
     }
-  }
+
+
+    protected T addNewItem(T item) throws IOException {
+        try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+            ObjectMapper mapper = new ObjectMapper(new BsonFactory());
+            mapper.writeValue(outputStream, item);
+
+            System.out.println(outputStream.toString());
+
+            try (BsonBinaryReader bsonReader = new BsonBinaryReader(
+                    ByteBuffer.wrap(outputStream.toByteArray()))) {
+                final Document document = DOCUMENT_CODEC
+                        .decode(bsonReader, DecoderContext.builder().build());
+
+                transact.insertDocument(getCollection(), document);
+
+                return item;
+            }
+        }
+    }
 }

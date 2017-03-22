@@ -24,7 +24,7 @@ public class TransactWithMapperTest {
 
     @AfterClass
     public static void tearDown() throws Exception {
-       System.out.println(transact.deleteAllDocumentsInCollection("testCollection"));
+        System.out.println(transact.deleteAllDocumentsInCollection("testCollection"));
     }
 
     @Test

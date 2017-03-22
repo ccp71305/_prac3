@@ -1,79 +1,174 @@
 package com.inttra.mercury.persistence;
 
-import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.google.inject.TypeLiteral;
-import com.google.inject.name.Names;
-import com.inttra.mercury.connectors.db.dynamodb.IAmazonDynamoDBClient;
-import com.inttra.mercury.connectors.db.dynamodb.RemoteAmazonDynamoDBClient;
-import com.inttra.mercury.connectors.db.dynamodb.TransactWithDocument;
-import com.inttra.mercury.model.DynamoItemBuilderFactory;
+import com.inttra.mercury.AppInjectorTest;
+import com.inttra.mercury.base.IntegrationTest;
+
+import com.inttra.mercury.model.Aka;
+import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.country.Country;
-import com.inttra.mercury.model.country.CountryItemBuilder;
-import com.inttra.mercury.model.location.LocationItemBuilder;
-import com.inttra.mercury.model.networkparticipant.NetworkParticipantItemBuilder;
-import com.inttra.mercury.model.subdivision.SubdivisionItemBuilder;
-import com.inttra.mercury.persistence.impl.CountryDaoImpl;
-import org.junit.Before;
+import com.inttra.mercury.model.country.CountryIdentifierType;
+import org.junit.BeforeClass;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import java.io.IOException;
 import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
+/**
+ * CountryDaoImplTest - Test for Country Resource Persistence via ICountryDao
+ */
+@Category(IntegrationTest.class)
 public class CountryDaoImplTest {
 
-  private static final String SAMPLE_UUID_STRING = "9705c61e-6152-46f0-9904-f2d05d1ad866";
-  private static final UUID SAMPLE_UUID = UUID.fromString(SAMPLE_UUID_STRING);
-  private ICountryDao persistenceLayer;
+    private static final String SAMPLE_UUID_STRING = "9705c61e-6152-46f0-9904-f2d05d1ad866";
+    private static final UUID SAMPLE_UUID = UUID.fromString(SAMPLE_UUID_STRING);
+    private static ICountryDao persistenceLayer;
 
-  @Before
-  public void beforeEach() {
-    final Injector injector = Guice.createInjector(new CountryDaoImplTest.MyModule());
-    persistenceLayer = injector.getInstance(ICountryDao.class);
-  }
-
-  @Test
-  public void addNewCountry() throws IOException, ParseException {
-    persistenceLayer.addNewCountry(new Country().setId(SAMPLE_UUID_STRING)
-            .setStandardName("Country"));
-  }
-
-  @Test
-  public void getCountryById() throws IOException, ParseException {
-    persistenceLayer.addNewCountry(new Country().setId(SAMPLE_UUID_STRING)
-            .setStandardName("Country"));
-
-    Country country = (Country) persistenceLayer.getCountryById(SAMPLE_UUID_STRING);
-    assertEquals(country.getStandardName(), "Country");
-  }
-
-  @Test
-  public void getCountry() throws IOException, ParseException {
-    persistenceLayer.addNewCountry(new Country().setId(SAMPLE_UUID_STRING)
-            .setStandardName("Country"));
-
-    Country country = (Country) persistenceLayer.getCountry("Country");
-    assertEquals(country.getStandardName(), "Country");
-  }
-
-
-  private static class MyModule extends AbstractModule {
-
-    protected void configure() {
-      bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
-
-      bind(ICountryDao.class).to(CountryDaoImpl.class);
-//      bind(ITransact.class).to(TransactWithMapper.class);
-      bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Country>>(){}).to(new TypeLiteral<TransactWithDocument<Country>>(){});
-      bind(DynamoItemBuilderFactory.class);
-      bind(NetworkParticipantItemBuilder.class).annotatedWith(Names.named("NetworkParticipantItemBuilder")).to(NetworkParticipantItemBuilder.class);
-      bind(CountryItemBuilder.class).annotatedWith(Names.named("CountryItemBuilder")).to(CountryItemBuilder.class);
-      bind(SubdivisionItemBuilder.class).annotatedWith(Names.named("SubdivisionItemBuilder")).to(SubdivisionItemBuilder.class);
-      bind(LocationItemBuilder.class).annotatedWith(Names.named("LocationItemBuilder")).to(LocationItemBuilder.class);
+    @BeforeClass
+    public static void before() {
+        //NOTE: Using generic Test AppInjector for Guice Configurations
+            // If different injector config needed for tests - create different injector here...
+        final Injector injector = Guice.createInjector(new AppInjectorTest());
+        persistenceLayer = injector.getInstance(ICountryDao.class);
     }
-  }
+
+    /**
+     * Unit test method to add a new Country
+     * @throws IOException
+     * @throws ParseException
+     */
+    @Test
+    public void addNewCountry() throws IOException, ParseException {
+        String id = UUID.randomUUID().toString();
+        String identifier_id = UUID.randomUUID().toString();
+        String aka_id = UUID.randomUUID().toString();
+
+        Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
+        countryIdentifierTypeIdentifier.setId(identifier_id).setValue("US").setType(CountryIdentifierType.ISOAlpha2);
+
+        List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
+        identifierList.add(countryIdentifierTypeIdentifier);
+
+        Aka aka = new Aka();
+        aka.setId(aka_id).setValue("USA").setActive(true);
+
+        List<Aka> akaList = new ArrayList<Aka>();
+        akaList.add(aka);
+
+        persistenceLayer.addNewCountry(new Country().setId(id)
+                .setStandardName("Country")
+                .setStatus("active")
+                .setIdentifiers(identifierList)
+                .setAka(akaList)
+        );
+
+        Country country = (Country) persistenceLayer.getCountryById(id);
+        assertEquals(country.getStandardName(), "Country");
+        assertEquals(country.getIdentifiers().get(0).getValue(), "US");
+        assertEquals(country.getAka().get(0).getValue(), "USA");
+    }
+
+    /**
+     * Unit test method for getting country by id
+     * @throws IOException
+     * @throws ParseException
+     */
+    @Test
+    public void getCountryById() throws IOException, ParseException {
+        String id = UUID.randomUUID().toString();
+        String identifier_id = UUID.randomUUID().toString();
+        String aka_id = UUID.randomUUID().toString();
+
+        Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
+        countryIdentifierTypeIdentifier.setId(identifier_id).setValue("US").setType(CountryIdentifierType.ISOAlpha2);
+
+        List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
+        identifierList.add(countryIdentifierTypeIdentifier);
+
+        Aka aka = new Aka();
+        aka.setId(aka_id).setValue("USA").setActive(true);
+
+        List<Aka> akaList = new ArrayList<Aka>();
+        akaList.add(aka);
+
+        persistenceLayer.addNewCountry(new Country().setId(id)
+              .setStandardName("Country")
+              .setStatus("active")
+              .setIdentifiers(identifierList)
+              .setAka(akaList)
+        );
+
+        Country country = (Country) persistenceLayer.getCountryById(id);
+        assertEquals(country.getStandardName(), "Country");
+        assertTrue(country.getIdentifiers().size() == 1);
+        assertTrue(country.getAka().size() == 1);
+        assertEquals(country.getIdentifiers().get(0).getValue(), "US");
+        assertEquals(country.getAka().get(0).getValue(), "USA");
+    }
+
+    /**
+     * Unit test method for getting a country by Standard Name
+     * @throws IOException
+     * @throws ParseException
+     */
+    @Test
+    public void getCountry() throws IOException, ParseException {
+        String id = UUID.randomUUID().toString();
+
+        persistenceLayer.addNewCountry(new Country().setId(id).setStandardName("Country"));
+
+        List<Country> country = persistenceLayer.getCountry("Country");
+        assertEquals(country.get(0).getStandardName(), "Country");
+    }
+
+    @Test
+    public void getAllCountries() throws Exception {
+
+        List<Country> preTestCountries = persistenceLayer.getCountry(null);
+
+        String id1 = UUID.randomUUID().toString();
+        String id2 = UUID.randomUUID().toString();
+        String identifier_id = UUID.randomUUID().toString();
+        String aka_id = UUID.randomUUID().toString();
+
+        Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
+        countryIdentifierTypeIdentifier.setId(identifier_id).setValue("US").setType(CountryIdentifierType.ISOAlpha2);
+
+        List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
+        identifierList.add(countryIdentifierTypeIdentifier);
+
+        Aka aka = new Aka();
+        aka.setId(aka_id).setValue("USA").setActive(true);
+
+        List<Aka> akaList = new ArrayList<Aka>();
+        akaList.add(aka);
+
+        persistenceLayer.addNewCountry(new Country().setId(id1)
+              .setStandardName("Country 1")
+              .setStatus("active")
+              .setIdentifiers(identifierList)
+              .setAka(akaList)
+        );
+
+        persistenceLayer.addNewCountry(new Country().setId(id2)
+              .setStandardName("Country 2")
+              .setStatus("active")
+              .setIdentifiers(identifierList)
+              .setAka(akaList)
+        );
+
+        List<Country> countries = persistenceLayer.getCountry(null);
+        System.out.println(countries.size());
+        assertTrue(countries.size() > preTestCountries.size());
+        assertTrue(preTestCountries.size() + 2 == countries.size());
+    }
+
 }
