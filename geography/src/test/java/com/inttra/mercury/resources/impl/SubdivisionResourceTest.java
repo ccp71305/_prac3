@@ -17,10 +17,8 @@ import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.model.dynamodb.builder.country.CountryItemBuilder;
 import com.inttra.mercury.model.dynamodb.builder.location.LocationItemBuilder;
-import com.inttra.mercury.model.dynamodb.builder.networkparticipant.NetworkParticipantItemBuilder;
 import com.inttra.mercury.model.dynamodb.builder.subdivision.SubdivisionItemBuilder;
 import com.inttra.mercury.model.location.Location;
-import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.model.subdivision.Subdivision;
 import com.inttra.mercury.model.subdivision.SubdivisionIdentifierType;
 import com.inttra.mercury.persistence.ISubdivisionDao;
@@ -31,7 +29,6 @@ import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import java.io.IOException;
-import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -129,7 +126,6 @@ public class SubdivisionResourceTest {
             bind(ISubdivisionDao.class).to(SubdivisionDaoImpl.class);
             bind(new TypeLiteral<ITransact<Subdivision>>() {}).to(new TypeLiteral<TransactWithDocument<Subdivision>>() {});
             MapBinder<Class, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), Class.class, IDynamoDBItemBuilder.class);
-            myBinder.addBinding(NetworkParticipant.class).to(NetworkParticipantItemBuilder.class);
             myBinder.addBinding(Country.class).to(CountryItemBuilder.class);
             myBinder.addBinding(Subdivision.class).to(SubdivisionItemBuilder.class);
             myBinder.addBinding(Location.class).to(LocationItemBuilder.class);

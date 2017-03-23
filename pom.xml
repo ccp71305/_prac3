@@ -12,6 +12,7 @@
     <modules>
         <module>commons</module>
         <module>network-participant</module>
+        <module>geography</module>
         <module>integration-profile</module>
         <module>server</module>
     </modules>
