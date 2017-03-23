@@ -1,1 +1,1 @@
-java -jar server\target\server-1.0.jar server server/sample.yaml
+java -jar server\target\Network-Services-1.0.jar server server/sample.yaml
