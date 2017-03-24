@@ -9,9 +9,9 @@ import java.util.List;
 @Data
 public class IntegrationProfileFormat {
 
-    private String integrationProfileID;
+    private String integrationProfileId;
 
-    private String formatID;
+    private String formatId;
 
     private String format;
 

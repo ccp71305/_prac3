@@ -44,8 +44,8 @@ public class IntegrationProfileDaoImplTest {
   @Test
   public void addIntegrationProfile() throws Exception {
     IntegrationProfile integrationProfile = new IntegrationProfile();
-    integrationProfile.setIntegrationProfileID(3);
-    integrationProfile.setNetworkParticipantID("0d1fef1f-fd9e-4cbb-a7e6-e7afe9efdf62");
+    integrationProfile.setIntegrationProfileId(3);
+    integrationProfile.setNetworkParticipantId("0d1fef1f-fd9e-4cbb-a7e6-e7afe9efdf62");
     integrationProfile.setName("APISimple Test");
     integrationProfile.setIntegrationProtocolCode("APISimple");
     integrationProfile.setStatus("Active");

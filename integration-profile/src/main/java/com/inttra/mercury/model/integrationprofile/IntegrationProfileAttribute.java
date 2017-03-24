@@ -1,12 +1,18 @@
 package com.inttra.mercury.model.integrationprofile;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
 import java.util.Date;
 
 @Data
 public class IntegrationProfileAttribute {
+
+    @JsonIgnore
+    private int integrationProfileId;
+
+    private int integrationProfileAttributeId;
 
     private String code;
 
@@ -18,6 +24,6 @@ public class IntegrationProfileAttribute {
 
     private String lastModifiedBy;
 
-    private Date lastModifiedDateUtc;
+    private Date lastModifiedByDateUtc;
 
 }
