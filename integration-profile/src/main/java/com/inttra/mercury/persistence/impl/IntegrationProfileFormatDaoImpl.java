@@ -9,7 +9,7 @@ import com.inttra.mercury.persistence.IIntegrationProfileFormatDao;
  */
 public class IntegrationProfileFormatDaoImpl implements IIntegrationProfileFormatDao {
     @Override
-    public IntegrationProfileFormat getIntegrationProfileFormatById(String id) {
+    public IntegrationProfileFormat getIntegrationProfileFormatById(int id) {
         return null; // TODO: Implement this.
     }
 }

@@ -37,7 +37,7 @@ public class IntegrationProfileFormatResource implements IIntegrationProfileForm
     @Path("/{id}")
     @Timed
     @Override
-    public IntegrationProfileFormat getIntegrationProfileFormatById(@PathParam("id") String id) {
+    public IntegrationProfileFormat getIntegrationProfileFormatById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getIntegrationProfileFormatById(id);
         } catch (IOException e) {

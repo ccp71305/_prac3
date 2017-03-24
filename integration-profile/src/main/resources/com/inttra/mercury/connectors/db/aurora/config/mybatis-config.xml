@@ -36,6 +36,6 @@
     </environments>
 
     <mappers>
-        <mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/IntegrationProfileMapper.xml"/>
+        <mapper class="com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileMapper"/>
     </mappers>
 </configuration>

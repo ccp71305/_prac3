@@ -9,5 +9,7 @@ import java.io.IOException;
  * A Data Access Object capable of interacting with Integration Profile objects.
  */
 public interface IIntegrationProfileDao {
-    IntegrationProfile getIntegrationProfileById(String id) throws IOException;
+    IntegrationProfile getIntegrationProfileById(int id) throws IOException;
+
+    IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile);
 }
