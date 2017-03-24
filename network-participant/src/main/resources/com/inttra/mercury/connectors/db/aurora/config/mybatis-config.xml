@@ -7,9 +7,6 @@
         <typeAlias alias="NetworkParticipant" type="com.inttra.mercury.model.networkparticipant.NetworkParticipant"/>
         <typeAlias alias="Address" type="com.inttra.mercury.model.networkparticipant.Address"/>
         <typeAlias alias="Identifier" type="com.inttra.mercury.model.networkparticipant.NetworkParticipantIdentifierType"/>
-        <typeAlias alias="Country" type="com.inttra.mercury.model.country.Country"/>
-        <typeAlias alias="Subdivision" type="com.inttra.mercury.model.subdivision.Subdivision"/>
-        <typeAlias alias="Location" type="com.inttra.mercury.model.location.Location"/>
     </typeAliases>
 
     <environments default="development">
@@ -39,8 +36,5 @@
 
     <mappers>
         <mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/NetworkMapper.xml"/>
-        <mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/CountryMapper.xml"/>
-        <mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/SubdivisionMapper.xml"/>
-        <mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/LocationMapper.xml"/>
     </mappers>
 </configuration>

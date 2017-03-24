@@ -8,14 +8,8 @@ import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
 import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
 import com.inttra.mercury.connectors.db.dynamodb.client.RemoteAmazonDynamoDBClient;
-import com.inttra.mercury.model.country.Country;
-import com.inttra.mercury.model.dynamodb.builder.country.CountryItemBuilder;
-import com.inttra.mercury.model.dynamodb.builder.location.LocationItemBuilder;
 import com.inttra.mercury.model.dynamodb.builder.networkparticipant.NetworkParticipantItemBuilder;
-import com.inttra.mercury.model.dynamodb.builder.subdivision.SubdivisionItemBuilder;
-import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
-import com.inttra.mercury.model.subdivision.Subdivision;
 import org.junit.BeforeClass;
 import org.junit.FixMethodOrder;
 import org.junit.runners.MethodSorters;
@@ -41,9 +35,6 @@ public class TransactWithMapperTest extends AbstractTransactTest {
             bind(com.inttra.mercury.connectors.db.ITransact.class).to(TransactWithMapper.class);
             MapBinder<Class, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), Class.class, IDynamoDBItemBuilder.class);
             myBinder.addBinding(NetworkParticipant.class).to(NetworkParticipantItemBuilder.class);
-            myBinder.addBinding(Country.class).to(CountryItemBuilder.class);
-            myBinder.addBinding(Subdivision.class).to(SubdivisionItemBuilder.class);
-            myBinder.addBinding(Location.class).to(LocationItemBuilder.class);
 
         }
     }

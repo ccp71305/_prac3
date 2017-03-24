@@ -3,8 +3,6 @@ package com.inttra.mercury.persistence;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.inttra.mercury.connectors.db.mongo.FakeMongoTransact;
-import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.persistence.impl.IntegrationProfileDaoImpl;
 import com.inttra.mercury.resources.IIntegrationProfileResource;
 import com.inttra.mercury.resources.impl.IntegrationProfileResource;
@@ -30,7 +28,6 @@ public class IntegrationProfileDaoImplTest {
     protected void configure() {
       bind(IIntegrationProfileDao.class).to(IntegrationProfileDaoImpl.class);
       bind(IIntegrationProfileResource.class).to(IntegrationProfileResource.class);
-      bind(ITransact.class).to(FakeMongoTransact.class);
     }
   }
 }
