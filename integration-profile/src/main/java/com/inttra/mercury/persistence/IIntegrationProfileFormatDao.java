@@ -8,5 +8,5 @@ import java.io.IOException;
  * A Data Access Object capable of interacting with Integration Profile Format objects.
  */
 public interface IIntegrationProfileFormatDao {
-    IntegrationProfileFormat getIntegrationProfileFormatById(String id) throws IOException;
+    IntegrationProfileFormat getIntegrationProfileFormatById(int id) throws IOException;
 }

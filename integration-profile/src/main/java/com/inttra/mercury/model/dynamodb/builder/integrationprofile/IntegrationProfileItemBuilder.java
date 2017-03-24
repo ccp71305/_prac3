@@ -33,7 +33,7 @@ public class IntegrationProfileItemBuilder
      */
     @Override
     public Item buildItem(IntegrationProfile integrationProfile) {
-        final Item item = new Item().withPrimaryKey("id", integrationProfile.getId());
+        final Item item = new Item().withPrimaryKey("id", integrationProfile.getIntegrationProfileID());
 
         final Class<IntegrationProfile> theClass = IntegrationProfile.class;
         final Field[] fields = theClass.getFields();
@@ -103,8 +103,8 @@ public class IntegrationProfileItemBuilder
     @Override
     public GetItemSpec buildGetItemSpec(IntegrationProfile integrationProfile) {
         GetItemSpec getItemSpec = null;
-        if (!Strings.isNullOrEmpty(integrationProfile.getId())) {
-            getItemSpec = new GetItemSpec().withPrimaryKey("id", integrationProfile.getId()).withConsistentRead(true);
+        if (integrationProfile.getIntegrationProfileID() != 0) {
+            getItemSpec = new GetItemSpec().withPrimaryKey("id", integrationProfile.getIntegrationProfileID()).withConsistentRead(true);
         }
         return getItemSpec;
     }
@@ -125,7 +125,7 @@ public class IntegrationProfileItemBuilder
     public UpdateItemSpec buildUpdateItemSpec(IntegrationProfile integrationProfile) {
         UpdateItemSpec updateItemSpec = new UpdateItemSpec();
 
-        updateItemSpec.withPrimaryKey("id", integrationProfile.getId());
+        updateItemSpec.withPrimaryKey("id", integrationProfile.getIntegrationProfileID());
         updateItemSpec.withReturnValues(ReturnValue.ALL_NEW);
 
         List<AttributeUpdate> attributeUpdates = new ArrayList<>();
@@ -165,7 +165,7 @@ public class IntegrationProfileItemBuilder
     public UpdateItemSpec buildUpdateItemSpecIgnoreNulls(IntegrationProfile integrationProfile) {
         UpdateItemSpec updateItemSpec = new UpdateItemSpec();
 
-        updateItemSpec.withPrimaryKey("id", integrationProfile.getId());
+        updateItemSpec.withPrimaryKey("id", integrationProfile.getIntegrationProfileID());
         updateItemSpec.withReturnValues(ReturnValue.ALL_NEW);
 
         List<AttributeUpdate> attributeUpdates = new ArrayList<AttributeUpdate>();
@@ -203,7 +203,7 @@ public class IntegrationProfileItemBuilder
      */
     @Override
     public DeleteItemSpec buildDeleteItemSpec(IntegrationProfile integrationProfile) {
-        DeleteItemSpec deleteItemSpec = new DeleteItemSpec().withPrimaryKey("id", integrationProfile.getId());
+        DeleteItemSpec deleteItemSpec = new DeleteItemSpec().withPrimaryKey("id", integrationProfile.getIntegrationProfileID());
         return deleteItemSpec;
     }
 

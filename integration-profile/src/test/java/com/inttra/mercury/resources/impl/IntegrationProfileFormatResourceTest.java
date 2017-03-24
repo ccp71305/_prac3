@@ -27,8 +27,8 @@ public class IntegrationProfileFormatResourceTest {
     @Test
     public void testGetIntegrationProfileFormatById() throws Exception {
         IntegrationProfileFormat integrationProfile = instance
-              .getIntegrationProfileFormatById("7a6786a9-3e83-4c60-84f9-3ea0b234a15c");
-        assertEquals("My Awesome Status", integrationProfile.getStatus());
+              .getIntegrationProfileFormatById(1);
+        assertEquals("My Awesome Status", integrationProfile.getFormat());
     }
 
     private static class MyModule extends AbstractModule {
@@ -40,9 +40,9 @@ public class IntegrationProfileFormatResourceTest {
 
     private static class FakeDao implements IIntegrationProfileFormatDao {
         @Override
-        public IntegrationProfileFormat getIntegrationProfileFormatById(String id) throws IOException {
+        public IntegrationProfileFormat getIntegrationProfileFormatById(int id) throws IOException {
             IntegrationProfileFormat integrationProfile = new IntegrationProfileFormat();
-            integrationProfile.setStatus("My Awesome Status");
+            integrationProfile.setFormat("My Awesome Status");
             return integrationProfile;
         }
     }
