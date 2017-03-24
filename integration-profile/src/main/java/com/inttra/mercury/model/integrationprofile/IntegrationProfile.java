@@ -12,9 +12,9 @@ import java.util.List;
 @Data
 public class IntegrationProfile {
 
-    private int integrationProfileID;
+    private int integrationProfileId;
 
-    private String networkParticipantID;
+    private String networkParticipantId;
 
     private String name;
 

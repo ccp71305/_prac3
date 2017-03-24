@@ -16,8 +16,8 @@ public interface IntegrationProfileMapper {
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
           "FROM Network.IntegrationProfile WHERE id = #{id}")
     @Results(id = "userResult", value = {
-          @Result(property = "integrationProfileID", column = "Id", id = true),
-          @Result(property = "networkParticipantID", column = "networkParticipantId"),
+          @Result(property = "integrationProfileId", column = "Id", id = true),
+          @Result(property = "networkParticipantId", column = "networkParticipantId"),
           @Result(property = "name", column = "name"),
           @Result(property = "integrationProtocolCode", column = "integrationProtocolCode"),
           @Result(property = "integrationProfileAttributes", column = "id", javaType = List.class,
@@ -48,16 +48,16 @@ public interface IntegrationProfileMapper {
 
     @Insert("INSERT INTO `Network`.`IntegrationProfile` " +
           "(`Id`, `networkParticipantId`, `name`, `integrationProtocolCode`, `status`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
-          "VALUES (#{integrationProfileID}, #{networkParticipantID}, #{name}, #{integrationProtocolCode}, #{status}, " +
+          "VALUES (null, #{networkParticipantId}, #{name}, #{integrationProtocolCode}, #{status}, " +
           "#{createdDateUtc}, #{createdBy}, #{lastModifiedByDateUtc}, #{lastModifiedBy})")
+    @Options(useGeneratedKeys=true, keyProperty="integrationProfileId")
     int insert(IntegrationProfile integrationProfile);
 
     @Insert("INSERT INTO `Network`.`IntegrationProfileAttribute` " +
-          "(`integrationProfileId`, `integrationProfileAttrTypeCode`, `value`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
-            "VALUES (#{integrationProfileId}, #{integrationProfileAttribute.code}, #{integrationProfileAttribute.value}, " +
-          "#{integrationProfileAttribute.createdDateUtc}, #{integrationProfileAttribute.createdBy}, " +
-          "#{integrationProfileAttribute.lastModifiedByDateUtc}, #{integrationProfileAttribute.lastModifiedBy})")
-    int insert(int integrationProfileId, IntegrationProfileAttribute integrationProfileAttribute);
+          "(`Id`, `integrationProfileId`, `integrationProfileAttrTypeCode`, `value`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+            "VALUES (null, #{integrationProfileId}, #{code}, #{value}, " + "#{createdDateUtc}, #{createdBy}, " + "#{lastModifiedByDateUtc}, #{lastModifiedBy})")
+    @Options(useGeneratedKeys=true, keyProperty="integrationProfileAttributeId")
+    int insertIPA(IntegrationProfileAttribute integrationProfileAttribute);
 
     void update(IntegrationProfile integrationProfile);
 

@@ -23,7 +23,7 @@ public class IntegrationProfileDaoImpl implements IIntegrationProfileDao {
     @Override
     public IntegrationProfile getIntegrationProfileById(int id) {
         IntegrationProfile integrationProfile = new IntegrationProfile();
-        integrationProfile.setIntegrationProfileID(id);
+        integrationProfile.setIntegrationProfileId(id);
         return transact.select(integrationProfile);
     }
 

@@ -26,10 +26,9 @@ public class IntegrationProfileJDBCTransact implements IMyBatisJDBCTransact<Inte
     public IntegrationProfile selectById(IntegrationProfile integrationProfile) {
         SqlSession session = sqlSessionFactory.openSession();
         IntegrationProfileMapper mapper = session.getMapper(IntegrationProfileMapper.class);
-        IntegrationProfile result = mapper.selectById(integrationProfile.getIntegrationProfileID());
-        session.commit();
-        session.close();
+        IntegrationProfile result = mapper.selectById(integrationProfile.getIntegrationProfileId());
 
+        session.close();
         return result;
     }
 
@@ -43,9 +42,14 @@ public class IntegrationProfileJDBCTransact implements IMyBatisJDBCTransact<Inte
         SqlSession session = sqlSessionFactory.openSession();
         IntegrationProfileMapper mapper = session.getMapper(IntegrationProfileMapper.class);
         mapper.insert(integrationProfile);
+        int integrationProfileId = integrationProfile.getIntegrationProfileId();
+        integrationProfile.setIntegrationProfileId(integrationProfileId);
 
-        for (IntegrationProfileAttribute integrationProfileAttribute : integrationProfile.getIntegrationProfileAttributes()) {
-            mapper.insert(integrationProfile.getIntegrationProfileID(), integrationProfileAttribute);
+        if (integrationProfile.getIntegrationProfileAttributes() != null) {
+            for (IntegrationProfileAttribute integrationProfileAttribute : integrationProfile.getIntegrationProfileAttributes()) {
+                integrationProfileAttribute.setIntegrationProfileId(integrationProfileId);
+                mapper.insertIPA(integrationProfileAttribute);
+            }
         }
 
         session.commit();

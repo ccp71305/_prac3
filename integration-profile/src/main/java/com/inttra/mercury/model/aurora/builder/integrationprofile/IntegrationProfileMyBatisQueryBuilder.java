@@ -56,7 +56,7 @@ public class IntegrationProfileMyBatisQueryBuilder implements IMyBatisQueryBuild
      */
     @Override
     public String getPrimaryKey(IntegrationProfile networkParticipant) {
-        return String.valueOf(networkParticipant.getIntegrationProfileID());
+        return String.valueOf(networkParticipant.getIntegrationProfileId());
     }
 
     /**
@@ -65,7 +65,7 @@ public class IntegrationProfileMyBatisQueryBuilder implements IMyBatisQueryBuild
     @Override
     public Map<String, Object> getObjectMap(IntegrationProfile networkParticipant) {
         HashMap<String, Object> objectMap = new HashMap<String, Object>();
-        objectMap.put("id", networkParticipant.getIntegrationProfileID());
+        objectMap.put("id", networkParticipant.getIntegrationProfileId());
         objectMap.put("name", networkParticipant.getName());
         return objectMap;
     }

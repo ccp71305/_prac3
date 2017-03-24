@@ -48,11 +48,11 @@ public class IntegrationProfileWebServiceTest {
     @Before
     public void setUp() {
         expectedResultNoUid = new IntegrationProfile();
-        expectedResultNoUid.setIntegrationProfileID(1);
+        expectedResultNoUid.setIntegrationProfileId(1);
         expectedResultNoUid.setName("Henry the Eighth, I am");
 
         expectedResult = new IntegrationProfile();
-        expectedResult.setIntegrationProfileID(1);
+        expectedResult.setIntegrationProfileId(1);
         expectedResult.setName("Henry the Eighth, I am");
 
 
