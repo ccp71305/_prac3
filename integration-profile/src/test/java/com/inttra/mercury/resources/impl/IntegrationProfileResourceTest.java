@@ -50,6 +50,11 @@ public class IntegrationProfileResourceTest {
         }
 
         @Override
+        public IntegrationProfile getIntegrationProfile(IntegrationProfile integrationProfile) {
+            return null;
+        }
+
+        @Override
         public IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile) {
             return integrationProfile;
         }

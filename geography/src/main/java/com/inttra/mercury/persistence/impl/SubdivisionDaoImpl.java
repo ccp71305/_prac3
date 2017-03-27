@@ -2,6 +2,7 @@ package com.inttra.mercury.persistence.impl;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.connectors.db.ITransact;
+import com.inttra.mercury.connectors.db.aurora.transact.TransactXMLImpl;
 import com.inttra.mercury.model.subdivision.Subdivision;
 import com.inttra.mercury.persistence.ISubdivisionDao;
 
@@ -19,7 +20,7 @@ public class SubdivisionDaoImpl implements ISubdivisionDao {
     private ITransact<Subdivision> transact = null;
 
     @Inject
-    public SubdivisionDaoImpl(ITransact<Subdivision> transact) {
+    public SubdivisionDaoImpl(@TransactXMLImpl ITransact<Subdivision> transact) {
         this.transact = transact;
     }
 
