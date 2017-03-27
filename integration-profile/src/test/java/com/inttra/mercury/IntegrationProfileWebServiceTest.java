@@ -124,7 +124,7 @@ public class IntegrationProfileWebServiceTest {
         // deserialized as a NetworkParticipant.
         final IntegrationProfileFormat result = resources
               .client()
-              .target(String.format("/network/participant/integrationProfile/format/%s", SAMPLE_UUID_STRING))
+              .target(String.format("/network/participant/integrationProfile/format/%s", 1))
               .request()
               .get(IntegrationProfileFormat.class);
 

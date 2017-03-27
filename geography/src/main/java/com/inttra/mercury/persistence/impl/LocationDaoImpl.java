@@ -3,6 +3,7 @@ package com.inttra.mercury.persistence.impl;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.connectors.db.ITransact;
+import com.inttra.mercury.connectors.db.aurora.transact.TransactXMLImpl;
 import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.persistence.ILocationDao;
 
@@ -24,7 +25,7 @@ public class LocationDaoImpl implements ILocationDao {
      * {@inheritDoc}
      */
     @Inject
-    public LocationDaoImpl(ITransact<Location> transact) {
+    public LocationDaoImpl(@TransactXMLImpl ITransact<Location> transact) {
         this.transact = transact;
     }
 

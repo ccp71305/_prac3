@@ -2,6 +2,7 @@ package com.inttra.mercury.persistence.impl;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.connectors.db.ITransact;
+import com.inttra.mercury.connectors.db.aurora.transact.TransactXMLImpl;
 import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.persistence.ICountryDao;
 
@@ -19,7 +20,7 @@ public class CountryDaoImpl implements ICountryDao {
     private ITransact<Country> transact = null;
 
     @Inject
-    public CountryDaoImpl(ITransact<Country> transact) {
+    public CountryDaoImpl(@TransactXMLImpl ITransact<Country> transact) {
         this.transact = transact;
     }
 

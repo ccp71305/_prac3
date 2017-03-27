@@ -7,6 +7,7 @@ import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisJDBCTransact;
 import com.inttra.mercury.connectors.db.aurora.client.IAuroraDBClient;
 import com.inttra.mercury.connectors.db.aurora.client.LocalAuroraDBClient;
 import com.inttra.mercury.connectors.db.aurora.transact.Transact;
+import com.inttra.mercury.connectors.db.aurora.transact.TransactJavaImpl;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.persistence.IIntegrationProfileDao;
@@ -21,6 +22,9 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+
 /**
  * Created by rnd001 on 3/24/2017.
  */
@@ -32,7 +36,7 @@ public class IntegrationProfileJDBCTransactTest {
     public static void setUp() throws Exception {
         final Injector injector = Guice.createInjector(new IntegrationProfileJDBCTransactTest.MyModule());
         transact = injector.getInstance(Key.get(new TypeLiteral<ITransact<IntegrationProfile>>() {
-        }));
+        }, TransactJavaImpl.class));
     }
 
     @AfterClass
@@ -81,6 +85,12 @@ public class IntegrationProfileJDBCTransactTest {
 
         transact.insert(integrationProfile);
 
+        IntegrationProfile integrationProfile1 = transact.select(integrationProfile);
+
+        assertEquals(integrationProfile.getNetworkParticipantId(), integrationProfile1.getNetworkParticipantId());
+        assertEquals(integrationProfile.getStatus(), integrationProfile1.getStatus());
+        assertNotNull(integrationProfile1.getIntegrationProfileId());
+
     }
 
     @Test
@@ -97,7 +107,7 @@ public class IntegrationProfileJDBCTransactTest {
 
         protected void configure() {
             bind(new TypeLiteral<ITransact<IntegrationProfile>>() {
-            })
+            }).annotatedWith(TransactJavaImpl.class)
                   .to(new TypeLiteral<Transact<IntegrationProfile>>() {
                   });
 
@@ -106,8 +116,8 @@ public class IntegrationProfileJDBCTransactTest {
             bind(IIntegrationProfileDao.class).to(IntegrationProfileDaoImpl.class);
             bind(IIntegrationProfileResource.class).to(IntegrationProfileResource.class);
 
-            MapBinder<Class, IMyBatisJDBCTransact> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisJDBCTransact.class);
-            myBatisQueryBuilderMap.addBinding(IntegrationProfile.class).to(IntegrationProfileJDBCTransact.class);
+            MapBinder<Class, IMyBatisJDBCTransact> jdbcTransactMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisJDBCTransact.class);
+            jdbcTransactMap.addBinding(IntegrationProfile.class).to(IntegrationProfileJDBCTransact.class);
         }
     }
 

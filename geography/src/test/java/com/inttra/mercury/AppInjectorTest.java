@@ -6,7 +6,10 @@ import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.connectors.db.aurora.client.IAuroraDBClient;
 import com.inttra.mercury.connectors.db.aurora.client.LocalAuroraDBClient;
+import com.inttra.mercury.connectors.db.aurora.transact.Transact;
+import com.inttra.mercury.connectors.db.aurora.transact.TransactJavaImpl;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactWithSQL;
+import com.inttra.mercury.connectors.db.aurora.transact.TransactXMLImpl;
 import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
 import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
 import com.inttra.mercury.connectors.db.dynamodb.client.RemoteAmazonDynamoDBClient;
@@ -51,28 +54,25 @@ public class AppInjectorTest extends AbstractModule {
         // Dynamo DB Connector Package
         bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
 
-        // Transact Implementation Type for Persistence
-        bind(com.inttra.mercury.connectors.db.ITransact.class).to(TransactWithSQL.class);
-
         //Instance of Transact for different models
 
         // Country
         bind(ICountryDao.class).to(CountryDaoImpl.class);
         bind(ICountryResource.class).to(CountryResource.class);
         bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Country>>() {})
-              .to(new TypeLiteral<TransactWithSQL<Country>>() {});
+              .annotatedWith(TransactXMLImpl.class).to(new TypeLiteral<TransactWithSQL<Country>>() {});
 
         // Location
         bind(ILocationDao.class).to(LocationDaoImpl.class);
         bind(ILocationResource.class).to(LocationResource.class);
         bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Location>>() {})
-              .to(new TypeLiteral<TransactWithSQL<Location>>() {});
+              .annotatedWith(TransactXMLImpl.class).to(new TypeLiteral<TransactWithSQL<Location>>() {});
 
         // Subdivision
         bind(ISubdivisionDao.class).to(SubdivisionDaoImpl.class);
         bind(ISubdivisionResource.class).to(SubdivisionResource.class);
         bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Subdivision>>() {})
-              .to(new TypeLiteral<TransactWithSQL<Subdivision>>() {});
+              .annotatedWith(TransactXMLImpl.class).to(new TypeLiteral<TransactWithSQL<Subdivision>>() {});
 
         // Map Binder for Dynamo DB Item Builder Implementations
         MapBinder<Class, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), Class.class, IDynamoDBItemBuilder.class);

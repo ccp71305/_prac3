@@ -3,6 +3,7 @@ package com.inttra.mercury.persistence.impl;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.connectors.db.ITransact;
+import com.inttra.mercury.connectors.db.aurora.transact.TransactXMLImpl;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.persistence.INetworkParticipantDao;
 
@@ -18,7 +19,7 @@ public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
     private ITransact<NetworkParticipant> transact = null;
 
     @Inject
-    public NetworkParticipantDaoImpl(ITransact<NetworkParticipant> transact) {
+    public NetworkParticipantDaoImpl(@TransactXMLImpl ITransact<NetworkParticipant> transact) {
         this.transact = transact;
     }
 

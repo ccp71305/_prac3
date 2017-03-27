@@ -11,5 +11,7 @@ import java.io.IOException;
 public interface IIntegrationProfileDao {
     IntegrationProfile getIntegrationProfileById(int id) throws IOException;
 
+    IntegrationProfile getIntegrationProfile(IntegrationProfile integrationProfile);
+
     IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile);
 }

@@ -43,4 +43,11 @@ public class IntegrationProfileResource implements IIntegrationProfileResource {
             return null;
         }
     }
+
+    @POST
+    @Timed
+    @Override
+    public IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile) {
+        return persistenceLayer.addIntegrationProfile(integrationProfile);
+    }
 }
