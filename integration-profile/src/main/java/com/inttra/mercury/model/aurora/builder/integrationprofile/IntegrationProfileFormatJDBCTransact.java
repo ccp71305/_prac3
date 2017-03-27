@@ -49,7 +49,7 @@ public class IntegrationProfileFormatJDBCTransact implements IMyBatisJDBCTransac
 
         if (integrationProfileFormat.getIntegrationProfileFormatAttributes() != null) {
             for (IntegrationProfileFormatAttribute integrationProfileFormatAttribute : integrationProfileFormat.getIntegrationProfileFormatAttributes()) {
-                integrationProfileFormatAttribute.setIntegrationProfileId(integrationProfileFormatId);
+                integrationProfileFormatAttribute.setIntegrationProfileFormatId(integrationProfileFormatId);
                 mapper.insertIPFA(integrationProfileFormatAttribute);
             }
         }

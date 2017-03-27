@@ -20,7 +20,7 @@ public interface IntegrationProfileFormatMapper {
           @Result(property = "integrationProfileFormatId", column = "Id", id = true),
           @Result(property = "integrationProfileId", column = "integrationProfileId"),
           @Result(property = "formatId", column = "formatId"),
-          @Result(property = "transformerName", column = "transformerName"),
+          @Result(property = "transformerName", column = "transformer"),
           @Result(property = "format", column = "formatId", javaType = String.class,
                 one = @One(select = "getFormat")),
           @Result(property = "integrationProfileFormatAttributes", column = "id", javaType = List.class,
@@ -54,13 +54,13 @@ public interface IntegrationProfileFormatMapper {
 
     @Insert("INSERT INTO `Network`.`IntegrationProfileFormat` " +
           "(`Id`, `integrationProfileId`, `formatId`, `transformerName`, `active`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
-          "VALUES (null, #{integrationProfileId}, #{formatId}, #{transformerName}, #{active}, " +
+          "VALUES (null, #{integrationProfileId}, #{formatId}, #{transformer}, #{active}, " +
           "#{createdDateUtc}, #{createdBy}, #{lastModifiedByDateUtc}, #{lastModifiedBy})")
-    @Options(useGeneratedKeys = true, keyProperty = "integrationProfileId")
+    @Options(useGeneratedKeys = true, keyProperty = "integrationProfileFormatId")
     int insert(IntegrationProfileFormat integrationProfileFormat);
 
     @Insert("INSERT INTO `Network`.`IntegrationProfileFormatAttribute` " +
-          "(`integrationProfileFormatId`, `integrationProfileFormatId`, `integrationProfileFormatAttrTypeCode`, `value`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+          "(`Id`, `integrationProfileFormatId`, `integrationProfileFormatAttrTypeCode`, `value`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
           "VALUES (null, #{integrationProfileFormatId}, #{code}, #{value}, " + "#{createdDateUtc}, #{createdBy}, " + "#{lastModifiedByDateUtc}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "integrationProfileFormatAttributeId")
     int insertIPFA(IntegrationProfileFormatAttribute integrationProfileFormatAttribute);

@@ -29,9 +29,9 @@ public class FormatResource {
 
     @GET
     @Path("/{id}")
-    public Format getFormatById(@PathParam("id") String id) {
+    public Format getFormatById(@PathParam("id") int id) {
         try {
-            Format format = formatDao.getFormatById(Integer.parseInt(id));
+            Format format = formatDao.getFormatById(id);
             if (format == null) {
                 throw new WebApplicationException(Response.Status.NOT_FOUND);
             }

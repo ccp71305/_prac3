@@ -158,6 +158,7 @@ CREATE TABLE IntegrationProfileFormat (
 );
 
 CREATE TABLE IntegrationProfileFormatAttribute (
+  Id                                   INT NOT NULL AUTO_INCREMENT,
   integrationProfileFormatId           INT,
   integrationProfileFormatAttrTypeCode VARCHAR(70),
   value                                VARCHAR(256),
@@ -165,7 +166,7 @@ CREATE TABLE IntegrationProfileFormatAttribute (
   createdBy                            INT,
   lastModifiedDate                     DATETIME,
   lastModifiedBy                       INT,
-  PRIMARY KEY (integrationProfileFormatAttrTypeCode),
+  PRIMARY KEY (Id),
   FOREIGN KEY (integrationProfileFormatId)
   REFERENCES IntegrationProfileFormat (Id),
   FOREIGN KEY (integrationProfileFormatAttrTypeCode)

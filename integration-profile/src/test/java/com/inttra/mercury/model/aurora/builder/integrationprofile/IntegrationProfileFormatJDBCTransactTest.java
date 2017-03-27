@@ -13,8 +13,12 @@ import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.persistence.IIntegrationProfileDao;
+import com.inttra.mercury.persistence.IIntegrationProfileFormatDao;
 import com.inttra.mercury.persistence.impl.IntegrationProfileDaoImpl;
+import com.inttra.mercury.persistence.impl.IntegrationProfileFormatDaoImpl;
+import com.inttra.mercury.resources.IIntegrationProfileFormatResource;
 import com.inttra.mercury.resources.IIntegrationProfileResource;
+import com.inttra.mercury.resources.impl.IntegrationProfileFormatResource;
 import com.inttra.mercury.resources.impl.IntegrationProfileResource;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -49,7 +53,7 @@ public class IntegrationProfileFormatJDBCTransactTest {
     @Test
     public void selectById() throws Exception {
         IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
-        integrationProfileFormat.setIntegrationProfileId(1);
+        integrationProfileFormat.setIntegrationProfileId(7);
         transact.select(integrationProfileFormat);
     }
 
@@ -62,7 +66,7 @@ public class IntegrationProfileFormatJDBCTransactTest {
     public void insert() throws Exception {
 
         IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
-        integrationProfileFormat.setIntegrationProfileFormatId(4);
+//        integrationProfileFormat.setIntegrationProfileFormatId(4);
         integrationProfileFormat.setIntegrationProfileId(6);
         integrationProfileFormat.setFormatId(2);
         integrationProfileFormat.setTransformer("APISimple");
@@ -108,18 +112,19 @@ public class IntegrationProfileFormatJDBCTransactTest {
     private static class MyModule extends AbstractModule {
 
         protected void configure() {
-            bind(new TypeLiteral<ITransact<IntegrationProfile>>() {
+            bind(new TypeLiteral<ITransact<IntegrationProfileFormat>>() {
             }).annotatedWith(TransactJavaImpl.class)
-                  .to(new TypeLiteral<Transact<IntegrationProfile>>() {
+                  .to(new TypeLiteral<Transact<IntegrationProfileFormat>>() {
                   });
 
             bind(IAuroraDBClient.class).to(LocalAuroraDBClient.class);
 
-            bind(IIntegrationProfileDao.class).to(IntegrationProfileDaoImpl.class);
-            bind(IIntegrationProfileResource.class).to(IntegrationProfileResource.class);
+            bind(IIntegrationProfileFormatDao.class).to(IntegrationProfileFormatDaoImpl.class);
+            bind(IIntegrationProfileFormatResource.class).to(IntegrationProfileFormatResource.class);
 
             MapBinder<Class, IMyBatisJDBCTransact> jdbcTransactMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisJDBCTransact.class);
             jdbcTransactMap.addBinding(IntegrationProfile.class).to(IntegrationProfileJDBCTransact.class);
+            jdbcTransactMap.addBinding(IntegrationProfileFormat.class).to(IntegrationProfileFormatJDBCTransact.class);
         }
     }
 

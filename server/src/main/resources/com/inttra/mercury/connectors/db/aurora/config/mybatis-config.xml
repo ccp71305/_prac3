@@ -43,5 +43,6 @@
         <mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/SubdivisionMapper.xml"/>
         <mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/LocationMapper.xml"/>
         <mapper class="com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileMapper"/>
+        <mapper class="com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileFormatMapper"/>
     </mappers>
 </configuration>

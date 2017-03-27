@@ -3,6 +3,7 @@ package com.inttra.mercury.resources.impl;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.persistence.IIntegrationProfileFormatDao;
 import com.inttra.mercury.resources.IIntegrationProfileFormatResource;
@@ -42,5 +43,12 @@ public class IntegrationProfileFormatResource implements IIntegrationProfileForm
             // TODO: Handle this.
             return null;
         }
+    }
+
+    @POST
+    @Timed
+    @Override
+    public IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+        return persistenceLayer.addIntegrationProfileFormat(integrationProfileFormat);
     }
 }

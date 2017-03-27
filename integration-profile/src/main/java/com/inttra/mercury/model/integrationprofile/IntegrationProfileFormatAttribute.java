@@ -9,7 +9,7 @@ import java.util.Date;
 public class IntegrationProfileFormatAttribute {
 
     @JsonIgnore
-    private int integrationProfileId;
+    private int integrationProfileFormatId;
 
     private int integrationProfileFormatAttributeId;
 

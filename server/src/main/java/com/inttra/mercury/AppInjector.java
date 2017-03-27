@@ -20,6 +20,7 @@ import com.inttra.mercury.connectors.db.mongo.MongoTransact;
 import com.inttra.mercury.message.model.Format;
 import com.inttra.mercury.message.persistence.FormatDao;
 import com.inttra.mercury.model.aurora.builder.country.CountryMyBatisQueryBuilder;
+import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileFormatJDBCTransact;
 import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileJDBCTransact;
 import com.inttra.mercury.model.aurora.builder.location.LocationMyBatisQueryBuilder;
 import com.inttra.mercury.model.aurora.builder.networkparticipant.NetworkParticipantMyBatisQueryBuilder;
@@ -142,6 +143,7 @@ public class AppInjector extends AbstractModule {
 
         MapBinder<Class, IMyBatisJDBCTransact> jdbcTransactMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisJDBCTransact.class);
         jdbcTransactMap.addBinding(IntegrationProfile.class).to(IntegrationProfileJDBCTransact.class);
+        jdbcTransactMap.addBinding(IntegrationProfileFormat.class).to(IntegrationProfileFormatJDBCTransact.class);
 
         // Message Format
         bind(Format.class);

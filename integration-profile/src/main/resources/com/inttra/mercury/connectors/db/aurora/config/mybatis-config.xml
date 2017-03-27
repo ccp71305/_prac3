@@ -38,5 +38,6 @@
 
     <mappers>
         <mapper class="com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileMapper"/>
+        <mapper class="com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileFormatMapper"/>
     </mappers>
 </configuration>
