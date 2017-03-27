@@ -10,17 +10,16 @@ import com.inttra.mercury.connectors.db.aurora.transact.Transact;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.persistence.IIntegrationProfileDao;
-import com.inttra.mercury.persistence.IntegrationProfileDaoImplTest;
 import com.inttra.mercury.persistence.impl.IntegrationProfileDaoImpl;
 import com.inttra.mercury.resources.IIntegrationProfileResource;
 import com.inttra.mercury.resources.impl.IntegrationProfileResource;
-import org.junit.*;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
-import static org.junit.Assert.*;
 
 /**
  * Created by rnd001 on 3/24/2017.
@@ -32,7 +31,8 @@ public class IntegrationProfileJDBCTransactTest {
     @BeforeClass
     public static void setUp() throws Exception {
         final Injector injector = Guice.createInjector(new IntegrationProfileJDBCTransactTest.MyModule());
-        transact = injector.getInstance(Key.get(new TypeLiteral<ITransact<IntegrationProfile>>(){}));
+        transact = injector.getInstance(Key.get(new TypeLiteral<ITransact<IntegrationProfile>>() {
+        }));
     }
 
     @AfterClass
@@ -96,8 +96,10 @@ public class IntegrationProfileJDBCTransactTest {
     private static class MyModule extends AbstractModule {
 
         protected void configure() {
-            bind(new TypeLiteral<ITransact<IntegrationProfile>>() {})
-                  .to(new TypeLiteral<Transact<IntegrationProfile>>() {});
+            bind(new TypeLiteral<ITransact<IntegrationProfile>>() {
+            })
+                  .to(new TypeLiteral<Transact<IntegrationProfile>>() {
+                  });
 
             bind(IAuroraDBClient.class).to(LocalAuroraDBClient.class);
 

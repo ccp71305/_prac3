@@ -1,12 +1,5 @@
 package com.inttra.mercury;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.mockito.Matchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.reset;
-import static org.mockito.Mockito.when;
-
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.persistence.IIntegrationProfileDao;
@@ -16,11 +9,17 @@ import com.inttra.mercury.persistence.impl.IntegrationProfileFormatDaoImpl;
 import com.inttra.mercury.resources.impl.IntegrationProfileFormatResource;
 import com.inttra.mercury.resources.impl.IntegrationProfileResource;
 import io.dropwizard.testing.junit.ResourceTestRule;
-import java.io.IOException;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
+
+import java.io.IOException;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.mockito.Matchers.eq;
+import static org.mockito.Mockito.*;
 
 
 /**

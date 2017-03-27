@@ -1,16 +1,17 @@
 package com.inttra.mercury.resources.impl;
 
-import static org.junit.Assert.assertEquals;
-
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.persistence.IIntegrationProfileFormatDao;
 import com.inttra.mercury.resources.IIntegrationProfileFormatResource;
-import java.io.IOException;
 import org.junit.Before;
 import org.junit.Test;
+
+import java.io.IOException;
+
+import static org.junit.Assert.assertEquals;
 
 /**
  * Test for Network Participant Resource

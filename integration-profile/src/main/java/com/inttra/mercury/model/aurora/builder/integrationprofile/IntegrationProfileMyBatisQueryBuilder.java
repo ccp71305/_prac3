@@ -2,6 +2,7 @@ package com.inttra.mercury.model.aurora.builder.integrationprofile;
 
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -37,19 +38,25 @@ public class IntegrationProfileMyBatisQueryBuilder implements IMyBatisQueryBuild
      * {@inheritDoc}
      */
     @Override
-    public String getInsertQuery() { return INSERT_INTO_NetworkParticipant; }
+    public String getInsertQuery() {
+        return INSERT_INTO_NetworkParticipant;
+    }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public String getUpdateQuery() { return UPDATE_NetworkParticipant; }
+    public String getUpdateQuery() {
+        return UPDATE_NetworkParticipant;
+    }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public String getDeleteQuery() { return DELETE_NetworkParticipant; }
+    public String getDeleteQuery() {
+        return DELETE_NetworkParticipant;
+    }
 
     /**
      * {@inheritDoc}

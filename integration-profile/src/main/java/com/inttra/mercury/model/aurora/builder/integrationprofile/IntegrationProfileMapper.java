@@ -1,6 +1,5 @@
 package com.inttra.mercury.model.aurora.builder.integrationprofile;
 
-import com.google.inject.Inject;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
 import org.apache.ibatis.annotations.*;
@@ -21,7 +20,7 @@ public interface IntegrationProfileMapper {
           @Result(property = "name", column = "name"),
           @Result(property = "integrationProtocolCode", column = "integrationProtocolCode"),
           @Result(property = "integrationProfileAttributes", column = "id", javaType = List.class,
-                many=@Many(select = "getIntegrationProfileAttributes")),
+                many = @Many(select = "getIntegrationProfileAttributes")),
           @Result(property = "status", column = "status"),
           @Result(property = "createdBy", column = "createdBy"),
           @Result(property = "createdDateUtc", column = "createdDate"),
@@ -50,13 +49,13 @@ public interface IntegrationProfileMapper {
           "(`Id`, `networkParticipantId`, `name`, `integrationProtocolCode`, `status`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
           "VALUES (null, #{networkParticipantId}, #{name}, #{integrationProtocolCode}, #{status}, " +
           "#{createdDateUtc}, #{createdBy}, #{lastModifiedByDateUtc}, #{lastModifiedBy})")
-    @Options(useGeneratedKeys=true, keyProperty="integrationProfileId")
+    @Options(useGeneratedKeys = true, keyProperty = "integrationProfileId")
     int insert(IntegrationProfile integrationProfile);
 
     @Insert("INSERT INTO `Network`.`IntegrationProfileAttribute` " +
           "(`Id`, `integrationProfileId`, `integrationProfileAttrTypeCode`, `value`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
-            "VALUES (null, #{integrationProfileId}, #{code}, #{value}, " + "#{createdDateUtc}, #{createdBy}, " + "#{lastModifiedByDateUtc}, #{lastModifiedBy})")
-    @Options(useGeneratedKeys=true, keyProperty="integrationProfileAttributeId")
+          "VALUES (null, #{integrationProfileId}, #{code}, #{value}, " + "#{createdDateUtc}, #{createdBy}, " + "#{lastModifiedByDateUtc}, #{lastModifiedBy})")
+    @Options(useGeneratedKeys = true, keyProperty = "integrationProfileAttributeId")
     int insertIPA(IntegrationProfileAttribute integrationProfileAttribute);
 
     void update(IntegrationProfile integrationProfile);

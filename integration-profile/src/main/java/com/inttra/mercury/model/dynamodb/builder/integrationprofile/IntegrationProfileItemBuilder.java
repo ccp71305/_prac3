@@ -23,11 +23,12 @@ import java.util.*;
  * Build Items/ Objects of type Country for Marshall/ Unmarshall using the Amazon Dynamo DB Document API
  */
 public class IntegrationProfileItemBuilder
-        extends AbstractDynamoDBItemBuilder<IntegrationProfile>
-        implements IDynamoDBItemBuilder<IntegrationProfile> {
+      extends AbstractDynamoDBItemBuilder<IntegrationProfile>
+      implements IDynamoDBItemBuilder<IntegrationProfile> {
 
     private static final String tableName = "IntegrationProfile";
 // TODO: Test that reflection actually works.
+
     /**
      * {@inheritdoc}
      */
@@ -37,7 +38,7 @@ public class IntegrationProfileItemBuilder
 
         final Class<IntegrationProfile> theClass = IntegrationProfile.class;
         final Field[] fields = theClass.getFields();
-        for (Field field: fields) {
+        for (Field field : fields) {
             final String fieldName = field.getName();
             final Class fieldType = field.getType();
             final String getterName = "get" + CaseFormat.LOWER_CAMEL.to(CaseFormat.UPPER_CAMEL, fieldName);
@@ -132,7 +133,7 @@ public class IntegrationProfileItemBuilder
 
         final Class<IntegrationProfile> theClass = IntegrationProfile.class;
         final Field[] fields = theClass.getFields();
-        for (Field field: fields) {
+        for (Field field : fields) {
             final String fieldName = field.getName();
             final Class fieldType = field.getType();
             final String getterName = "get" + CaseFormat.LOWER_CAMEL.to(CaseFormat.UPPER_CAMEL, fieldName);
@@ -172,7 +173,7 @@ public class IntegrationProfileItemBuilder
 
         final Class<IntegrationProfile> theClass = IntegrationProfile.class;
         final Field[] fields = theClass.getFields();
-        for (Field field: fields) {
+        for (Field field : fields) {
             final String fieldName = field.getName();
             final Class fieldType = field.getType();
             final String getterName = "get" + CaseFormat.LOWER_CAMEL.to(CaseFormat.UPPER_CAMEL, fieldName);
