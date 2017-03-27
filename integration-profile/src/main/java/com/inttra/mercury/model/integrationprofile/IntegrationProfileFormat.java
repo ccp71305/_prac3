@@ -9,9 +9,11 @@ import java.util.List;
 @Data
 public class IntegrationProfileFormat {
 
-    private String integrationProfileId;
+    private int integrationProfileFormatId;
 
-    private String formatId;
+    private int integrationProfileId;
+
+    private int formatId;
 
     private String format;
 
@@ -27,6 +29,6 @@ public class IntegrationProfileFormat {
 
     private String lastModifiedBy;
 
-    private Date lastModifiedDateUtc;
+    private Date lastModifiedByDateUtc;
 
 }
