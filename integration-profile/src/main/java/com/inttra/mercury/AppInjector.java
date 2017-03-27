@@ -15,13 +15,13 @@ import com.inttra.mercury.resources.impl.IntegrationProfileResource;
  */
 public class AppInjector extends AbstractModule {
 
-  protected void configure() {
+    protected void configure() {
 
-      // Integration Profile
-      bind(IIntegrationProfileDao.class).to(IntegrationProfileDaoImpl.class);
-      bind(IIntegrationProfileFormatDao.class).to(IntegrationProfileFormatDaoImpl.class);
-      bind(IIntegrationProfileResource.class).to(IntegrationProfileResource.class);
-      bind(IIntegrationProfileFormatResource.class).to(IntegrationProfileFormatResource.class);
+        // Integration Profile
+        bind(IIntegrationProfileDao.class).to(IntegrationProfileDaoImpl.class);
+        bind(IIntegrationProfileFormatDao.class).to(IntegrationProfileFormatDaoImpl.class);
+        bind(IIntegrationProfileResource.class).to(IntegrationProfileResource.class);
+        bind(IIntegrationProfileFormatResource.class).to(IntegrationProfileFormatResource.class);
 //      bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<IntegrationProfile>>() {})
 //            .to(new TypeLiteral<TransactWithDocument<IntegrationProfile>>() {});
 //
@@ -30,5 +30,5 @@ public class AppInjector extends AbstractModule {
 //            MapBinder.newMapBinder(binder(), Class.class, IDynamoDBItemBuilder.class);
 //      myBinder.addBinding(IntegrationProfile.class).to(IntegrationProfileItemBuilder.class);
 
-  }
+    }
 }

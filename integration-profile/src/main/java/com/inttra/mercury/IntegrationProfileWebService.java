@@ -32,7 +32,7 @@ public class IntegrationProfileWebService extends
      * Starts the instance of the service.
      *
      * @param configuration Unused.
-     * @param environment Operating environment in which the jersey web service is registered.
+     * @param environment   Operating environment in which the jersey web service is registered.
      * @throws Exception if something goes wrong.
      */
     public void run(

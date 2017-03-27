@@ -2,6 +2,7 @@ package com.inttra.mercury.persistence;
 
 
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
+
 import java.io.IOException;
 
 /**

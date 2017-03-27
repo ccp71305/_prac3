@@ -3,9 +3,7 @@ package com.inttra.mercury.persistence.impl;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.connectors.db.ITransact;
-import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.persistence.IIntegrationProfileDao;
 
 /**
