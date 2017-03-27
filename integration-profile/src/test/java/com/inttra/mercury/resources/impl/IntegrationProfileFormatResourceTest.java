@@ -46,5 +46,15 @@ public class IntegrationProfileFormatResourceTest {
             integrationProfile.setFormat("My Awesome Status");
             return integrationProfile;
         }
+
+        @Override
+        public IntegrationProfileFormat getIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+            return null;
+        }
+
+        @Override
+        public IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+            return null;
+        }
     }
 }
