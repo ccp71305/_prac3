@@ -34,7 +34,7 @@ public class SubdivisionMasterDataUpload {
     private static PreparedStatement st;
 
     public SubdivisionMasterDataUpload() {
-        final Injector injector = Guice.createInjector(new AppInjector(new NetworkParticipantServiceConfiguration()));
+        final Injector injector = Guice.createInjector(new AppInjector(new NetworkParticipantServiceConfiguration(), null));
         persistenceLayer = injector.getInstance(ISubdivisionDao.class);
 
         String url = "jdbc:mysql://network.cwn04vp6nhxu.us-east-1.rds.amazonaws.com/Network";

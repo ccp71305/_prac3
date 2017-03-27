@@ -1,17 +1,21 @@
 package com.inttra.mercury;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.Provides;
 import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
 import com.inttra.mercury.connectors.db.aurora.client.AuroraDBClient;
 import com.inttra.mercury.connectors.db.aurora.client.IAuroraDBClient;
+import com.inttra.mercury.connectors.db.aurora.client.LocalAuroraDBClient;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactWithSQL;
 import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
 import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
 import com.inttra.mercury.connectors.db.dynamodb.client.RemoteAmazonDynamoDBClient;
 import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.connectors.db.mongo.MongoTransact;
+import com.inttra.mercury.message.model.Format;
+import com.inttra.mercury.message.persistence.FormatDao;
 import com.inttra.mercury.model.aurora.builder.country.CountryMyBatisQueryBuilder;
 import com.inttra.mercury.model.aurora.builder.location.LocationMyBatisQueryBuilder;
 import com.inttra.mercury.model.aurora.builder.networkparticipant.NetworkParticipantMyBatisQueryBuilder;
@@ -40,6 +44,7 @@ import com.inttra.mercury.resources.impl.CountryResource;
 import com.inttra.mercury.resources.impl.LocationResource;
 import com.inttra.mercury.resources.impl.NetworkParticipantResource;
 import com.inttra.mercury.resources.impl.SubdivisionResource;
+import org.skife.jdbi.v2.DBI;
 
 /**
  * Configures GUICE to inject implementations for the specified interfaces.
@@ -47,9 +52,11 @@ import com.inttra.mercury.resources.impl.SubdivisionResource;
 public class AppInjector extends AbstractModule {
 
     private NetworkParticipantServiceConfiguration configuration;
+    private DBI dbi;
 
-    public AppInjector(NetworkParticipantServiceConfiguration configuration) {
+    public AppInjector(NetworkParticipantServiceConfiguration configuration, DBI dbi) {
         this.configuration = configuration;
+        this.dbi = dbi;
     }
 
     /**
@@ -59,7 +66,9 @@ public class AppInjector extends AbstractModule {
 
         bind(NetworkParticipantServiceConfiguration.class).toInstance(configuration);
 
-        bind(AuroraDBClient.class);bind(IAuroraDBClient.class).to(AuroraDBClient.class);
+        //bind(AuroraDBClient.class);
+
+        bind(IAuroraDBClient.class).to(AuroraDBClient.class);
 
         bind(ITransact.class).to(MongoTransact.class);
 
@@ -109,5 +118,15 @@ public class AppInjector extends AbstractModule {
         myBatisQueryBuilderMap.addBinding(Subdivision.class).to(SubdivisionMyBatisQueryBuilder.class);
         myBatisQueryBuilderMap.addBinding(Location.class).to(LocationMyBatisQueryBuilder.class);
 
+        // Message Format
+        bind(Format.class);
+        bind(FormatDao.class);
+        bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Format>>() {})
+                .to(new TypeLiteral<TransactWithSQL<Format>>() {});
+    }
+
+    @Provides
+    public DBI provideDBI() {
+        return dbi;
     }
 }
