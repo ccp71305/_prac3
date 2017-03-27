@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Date;
+
 @Builder
 @Data
 @NoArgsConstructor
@@ -62,4 +64,16 @@ public class Format {
     private boolean grouped;
 
     private boolean active;
+
+    /**
+     * Audit Fields
+     */
+    private Date createdDateUtc;
+
+    private String createdBy;
+
+    private Date lastModifiedDateUtc;
+
+    private String lastModifiedBy;
+
 }
