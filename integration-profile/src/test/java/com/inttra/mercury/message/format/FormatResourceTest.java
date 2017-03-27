@@ -39,31 +39,31 @@ public class FormatResourceTest {
      * Happy Path!
      */
     @Test
-    public void getcountryById() {
+    public void getFormatByID() {
         when(formatDao.getFormatById(anyInt())).thenReturn(Format.builder().id(anyInt()).build());
-        Format f = instance.getFormatById("0");
-        assert(f.getId() == 0);
+        Format f = instance.getFormatById("5");
+        assert(f.getId() == 5);
     }
 
     /**
      * No data
      */
     @Test
-    public void getCountryByIdNoResult() {
+    public void getFormatByIdNoResult() {
         expectedException.expect(WebApplicationException.class);
         expectedException.expectMessage("HTTP 404");
-        when(formatDao.getFormatById(0)).thenReturn(null);
-        Format f = instance.getFormatById("0");
+        when(formatDao.getFormatById(5)).thenReturn(null);
+        Format f = instance.getFormatById("5");
     }
 
     /**
      * Bad Input
      */
     @Test
-    public void getCountryByIdBadInput() {
+    public void getFormatByIdBadInput() {
         expectedException.expect(WebApplicationException.class);
         expectedException.expectMessage("HTTP 404");
-        when(formatDao.getFormatById(0)).thenReturn(null);
+        when(formatDao.getFormatById(5)).thenReturn(null);
         Format f = instance.getFormatById("notanumber");
     }
 }

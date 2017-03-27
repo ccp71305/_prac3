@@ -47,5 +47,4 @@ public class FormatQueryBuilder implements IMyBatisQueryBuilder<Format> {
         return objectMap;
     }
 
-
 }

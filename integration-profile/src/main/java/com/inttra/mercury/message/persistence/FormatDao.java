@@ -36,6 +36,4 @@ public class FormatDao {
         return f;
     }
 
-
-
 }

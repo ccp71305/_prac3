@@ -65,9 +65,8 @@ public class Format {
 
     private boolean active;
 
-    /**
-     * Audit Fields
-     */
+    //Audit Fields
+    
     private Date createdDateUtc;
 
     private String createdBy;
