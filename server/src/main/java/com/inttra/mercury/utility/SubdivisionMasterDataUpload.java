@@ -5,11 +5,7 @@ import com.google.inject.Injector;
 import com.inttra.mercury.AppInjector;
 import com.inttra.mercury.NetworkParticipantServiceConfiguration;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.model.country.Country;
-import com.inttra.mercury.model.country.CountryIdentifierType;
-import com.inttra.mercury.model.subdivision.Subdivision;
 import com.inttra.mercury.model.subdivision.SubdivisionIdentifierType;
-import com.inttra.mercury.persistence.ICountryDao;
 import com.inttra.mercury.persistence.ISubdivisionDao;
 import org.apache.ibatis.io.Resources;
 

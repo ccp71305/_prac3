@@ -1,16 +1,17 @@
 package com.inttra.mercury.resources.impl;
 
-import static org.junit.Assert.assertEquals;
-
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.persistence.IIntegrationProfileFormatDao;
 import com.inttra.mercury.resources.IIntegrationProfileFormatResource;
-import java.io.IOException;
 import org.junit.Before;
 import org.junit.Test;
+
+import java.io.IOException;
+
+import static org.junit.Assert.assertEquals;
 
 /**
  * Test for Network Participant Resource
@@ -27,8 +28,8 @@ public class IntegrationProfileFormatResourceTest {
     @Test
     public void testGetIntegrationProfileFormatById() throws Exception {
         IntegrationProfileFormat integrationProfile = instance
-              .getIntegrationProfileFormatById("7a6786a9-3e83-4c60-84f9-3ea0b234a15c");
-        assertEquals("My Awesome Status", integrationProfile.getStatus());
+              .getIntegrationProfileFormatById(1);
+        assertEquals("My Awesome Status", integrationProfile.getFormat());
     }
 
     private static class MyModule extends AbstractModule {
@@ -40,10 +41,20 @@ public class IntegrationProfileFormatResourceTest {
 
     private static class FakeDao implements IIntegrationProfileFormatDao {
         @Override
-        public IntegrationProfileFormat getIntegrationProfileFormatById(String id) throws IOException {
+        public IntegrationProfileFormat getIntegrationProfileFormatById(int id) throws IOException {
             IntegrationProfileFormat integrationProfile = new IntegrationProfileFormat();
-            integrationProfile.setStatus("My Awesome Status");
+            integrationProfile.setFormat("My Awesome Status");
             return integrationProfile;
+        }
+
+        @Override
+        public IntegrationProfileFormat getIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+            return null;
+        }
+
+        @Override
+        public IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+            return null;
         }
     }
 }

@@ -10,6 +10,7 @@ import com.inttra.mercury.resources.ICountryResource;
 import com.inttra.mercury.resources.ILocationResource;
 import com.inttra.mercury.resources.INetworkParticipantResource;
 import com.inttra.mercury.resources.ISubdivisionResource;
+import com.inttra.mercury.resources.*;
 import io.dropwizard.Application;
 import io.dropwizard.jdbi.DBIFactory;
 import io.dropwizard.setup.Environment;
@@ -52,11 +53,16 @@ public class NetworkParticipantService extends Application<NetworkParticipantSer
 
         final Injector injector = Guice.createInjector(new AppInjector(configuration, dbi));
 
+        INetworkParticipantResource networkParticipantWebServiceResource = injector.getInstance(INetworkParticipantResource.class);
+
         ICountryResource countryWebServiceResource = injector.getInstance(ICountryResource.class);
         ILocationResource locationWebServiceResource = injector.getInstance(ILocationResource.class);
-        INetworkParticipantResource networkParticipantWebServiceResource = injector.getInstance(INetworkParticipantResource.class);
         ISubdivisionResource subdivisionWebServiceResource = injector.getInstance(ISubdivisionResource.class);
+
         FormatResource formatResource = injector.getInstance(FormatResource.class);
+
+        IIntegrationProfileResource integrationProfileResource = injector.getInstance(IIntegrationProfileResource.class);
+        IIntegrationProfileFormatResource integrationProfileFormatResource = injector.getInstance(IIntegrationProfileFormatResource.class);
 
         FilterRegistration.Dynamic filter = environment.servlets().addFilter("CORSFilter", CrossOriginFilter.class);
         filter.addMappingForUrlPatterns(EnumSet.of(DispatcherType.REQUEST), false, environment.getApplicationContext().getContextPath() + "*");
@@ -64,11 +70,15 @@ public class NetworkParticipantService extends Application<NetworkParticipantSer
         filter.setInitParameter("allowedHeaders", "X-Requested-With,Content-Type,Accept,Origin");
         filter.setInitParameter("allowedMethods", "OPTIONS,GET,PUT,POST,DELETE,HEAD");
 
+        environment.jersey().register(networkParticipantWebServiceResource);
+
         environment.jersey().register(countryWebServiceResource);
         environment.jersey().register(locationWebServiceResource);
-        environment.jersey().register(networkParticipantWebServiceResource);
         environment.jersey().register(subdivisionWebServiceResource);
         environment.jersey().register(formatResource);
+
+        environment.jersey().register(integrationProfileResource);
+        environment.jersey().register(integrationProfileFormatResource);
 
         ITransact dbTransaction = injector.getInstance(ITransact.class);
 

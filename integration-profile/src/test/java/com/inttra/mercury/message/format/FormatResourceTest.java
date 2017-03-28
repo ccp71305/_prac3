@@ -40,8 +40,9 @@ public class FormatResourceTest {
      */
     @Test
     public void getFormatByID() {
-        when(formatDao.getFormatById(anyInt())).thenReturn(Format.builder().id(anyInt()).build());
-        Format f = instance.getFormatById("5");
+        when(formatDao.getFormatById(5)).thenReturn(Format.builder().id(5).build());
+        Format f = instance.getFormatById(5);
+        System.out.println(f.getId());
         assert(f.getId() == 5);
     }
 
@@ -53,7 +54,7 @@ public class FormatResourceTest {
         expectedException.expect(WebApplicationException.class);
         expectedException.expectMessage("HTTP 404");
         when(formatDao.getFormatById(5)).thenReturn(null);
-        Format f = instance.getFormatById("5");
+        Format f = instance.getFormatById(5);
     }
 
     /**
@@ -64,6 +65,6 @@ public class FormatResourceTest {
         expectedException.expect(WebApplicationException.class);
         expectedException.expectMessage("HTTP 404");
         when(formatDao.getFormatById(5)).thenReturn(null);
-        Format f = instance.getFormatById("notanumber");
+        Format f = instance.getFormatById(5);
     }
 }

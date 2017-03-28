@@ -3,16 +3,14 @@ package com.inttra.mercury.resources.impl;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.persistence.IIntegrationProfileFormatDao;
 import com.inttra.mercury.resources.IIntegrationProfileFormatResource;
-import java.io.IOException;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.GET;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
+
+import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
+import java.io.IOException;
 
 /**
  * A web service resource for retrieving and manipulating IntegrationProfileFormat resources.
@@ -37,7 +35,7 @@ public class IntegrationProfileFormatResource implements IIntegrationProfileForm
     @Path("/{id}")
     @Timed
     @Override
-    public IntegrationProfileFormat getIntegrationProfileFormatById(@PathParam("id") String id) {
+    public IntegrationProfileFormat getIntegrationProfileFormatById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getIntegrationProfileFormatById(id);
         } catch (IOException e) {
@@ -45,5 +43,12 @@ public class IntegrationProfileFormatResource implements IIntegrationProfileForm
             // TODO: Handle this.
             return null;
         }
+    }
+
+    @POST
+    @Timed
+    @Override
+    public IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+        return persistenceLayer.addIntegrationProfileFormat(integrationProfileFormat);
     }
 }

@@ -23,21 +23,22 @@ import java.util.*;
  * Build Items/ Objects of type Country for Marshall/ Unmarshall using the Amazon Dynamo DB Document API
  */
 public class IntegrationProfileItemBuilder
-        extends AbstractDynamoDBItemBuilder<IntegrationProfile>
-        implements IDynamoDBItemBuilder<IntegrationProfile> {
+      extends AbstractDynamoDBItemBuilder<IntegrationProfile>
+      implements IDynamoDBItemBuilder<IntegrationProfile> {
 
     private static final String tableName = "IntegrationProfile";
 // TODO: Test that reflection actually works.
+
     /**
      * {@inheritdoc}
      */
     @Override
     public Item buildItem(IntegrationProfile integrationProfile) {
-        final Item item = new Item().withPrimaryKey("id", integrationProfile.getId());
+        final Item item = new Item().withPrimaryKey("id", integrationProfile.getIntegrationProfileId());
 
         final Class<IntegrationProfile> theClass = IntegrationProfile.class;
         final Field[] fields = theClass.getFields();
-        for (Field field: fields) {
+        for (Field field : fields) {
             final String fieldName = field.getName();
             final Class fieldType = field.getType();
             final String getterName = "get" + CaseFormat.LOWER_CAMEL.to(CaseFormat.UPPER_CAMEL, fieldName);
@@ -103,8 +104,8 @@ public class IntegrationProfileItemBuilder
     @Override
     public GetItemSpec buildGetItemSpec(IntegrationProfile integrationProfile) {
         GetItemSpec getItemSpec = null;
-        if (!Strings.isNullOrEmpty(integrationProfile.getId())) {
-            getItemSpec = new GetItemSpec().withPrimaryKey("id", integrationProfile.getId()).withConsistentRead(true);
+        if (integrationProfile.getIntegrationProfileId() != 0) {
+            getItemSpec = new GetItemSpec().withPrimaryKey("id", integrationProfile.getIntegrationProfileId()).withConsistentRead(true);
         }
         return getItemSpec;
     }
@@ -125,14 +126,14 @@ public class IntegrationProfileItemBuilder
     public UpdateItemSpec buildUpdateItemSpec(IntegrationProfile integrationProfile) {
         UpdateItemSpec updateItemSpec = new UpdateItemSpec();
 
-        updateItemSpec.withPrimaryKey("id", integrationProfile.getId());
+        updateItemSpec.withPrimaryKey("id", integrationProfile.getIntegrationProfileId());
         updateItemSpec.withReturnValues(ReturnValue.ALL_NEW);
 
         List<AttributeUpdate> attributeUpdates = new ArrayList<>();
 
         final Class<IntegrationProfile> theClass = IntegrationProfile.class;
         final Field[] fields = theClass.getFields();
-        for (Field field: fields) {
+        for (Field field : fields) {
             final String fieldName = field.getName();
             final Class fieldType = field.getType();
             final String getterName = "get" + CaseFormat.LOWER_CAMEL.to(CaseFormat.UPPER_CAMEL, fieldName);
@@ -165,14 +166,14 @@ public class IntegrationProfileItemBuilder
     public UpdateItemSpec buildUpdateItemSpecIgnoreNulls(IntegrationProfile integrationProfile) {
         UpdateItemSpec updateItemSpec = new UpdateItemSpec();
 
-        updateItemSpec.withPrimaryKey("id", integrationProfile.getId());
+        updateItemSpec.withPrimaryKey("id", integrationProfile.getIntegrationProfileId());
         updateItemSpec.withReturnValues(ReturnValue.ALL_NEW);
 
         List<AttributeUpdate> attributeUpdates = new ArrayList<AttributeUpdate>();
 
         final Class<IntegrationProfile> theClass = IntegrationProfile.class;
         final Field[] fields = theClass.getFields();
-        for (Field field: fields) {
+        for (Field field : fields) {
             final String fieldName = field.getName();
             final Class fieldType = field.getType();
             final String getterName = "get" + CaseFormat.LOWER_CAMEL.to(CaseFormat.UPPER_CAMEL, fieldName);
@@ -203,7 +204,7 @@ public class IntegrationProfileItemBuilder
      */
     @Override
     public DeleteItemSpec buildDeleteItemSpec(IntegrationProfile integrationProfile) {
-        DeleteItemSpec deleteItemSpec = new DeleteItemSpec().withPrimaryKey("id", integrationProfile.getId());
+        DeleteItemSpec deleteItemSpec = new DeleteItemSpec().withPrimaryKey("id", integrationProfile.getIntegrationProfileId());
         return deleteItemSpec;
     }
 
