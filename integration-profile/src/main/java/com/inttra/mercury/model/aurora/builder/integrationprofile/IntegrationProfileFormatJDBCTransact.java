@@ -3,8 +3,6 @@ package com.inttra.mercury.model.aurora.builder.integrationprofile;
 import com.google.inject.Inject;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisJDBCTransact;
 import com.inttra.mercury.connectors.db.aurora.client.AuroraDBClient;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormatAttribute;
 import org.apache.ibatis.session.SqlSession;
@@ -50,7 +48,7 @@ public class IntegrationProfileFormatJDBCTransact implements IMyBatisJDBCTransac
         if (integrationProfileFormat.getIntegrationProfileFormatAttributes() != null) {
             for (IntegrationProfileFormatAttribute integrationProfileFormatAttribute : integrationProfileFormat.getIntegrationProfileFormatAttributes()) {
                 integrationProfileFormatAttribute.setIntegrationProfileFormatId(integrationProfileFormatId);
-                mapper.insertIPFA(integrationProfileFormatAttribute);
+                mapper.insertIntegrationProfileFormatAttribute(integrationProfileFormatAttribute);
             }
         }
 

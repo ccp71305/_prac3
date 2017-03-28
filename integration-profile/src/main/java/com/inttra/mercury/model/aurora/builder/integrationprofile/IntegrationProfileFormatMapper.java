@@ -63,7 +63,7 @@ public interface IntegrationProfileFormatMapper {
           "(`Id`, `integrationProfileFormatId`, `integrationProfileFormatAttrTypeCode`, `value`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
           "VALUES (null, #{integrationProfileFormatId}, #{code}, #{value}, " + "#{createdDateUtc}, #{createdBy}, " + "#{lastModifiedByDateUtc}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "integrationProfileFormatAttributeId")
-    int insertIPFA(IntegrationProfileFormatAttribute integrationProfileFormatAttribute);
+    int insertIntegrationProfileFormatAttribute(IntegrationProfileFormatAttribute integrationProfileFormatAttribute);
 
     void update(IntegrationProfile integrationProfile);
 

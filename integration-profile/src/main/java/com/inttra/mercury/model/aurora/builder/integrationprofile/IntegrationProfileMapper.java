@@ -56,7 +56,7 @@ public interface IntegrationProfileMapper {
           "(`Id`, `integrationProfileId`, `integrationProfileAttrTypeCode`, `value`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
           "VALUES (null, #{integrationProfileId}, #{code}, #{value}, " + "#{createdDateUtc}, #{createdBy}, " + "#{lastModifiedByDateUtc}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "integrationProfileAttributeId")
-    int insertIPA(IntegrationProfileAttribute integrationProfileAttribute);
+    int insertIntegrationProfileAttribute(IntegrationProfileAttribute integrationProfileAttribute);
 
     void update(IntegrationProfile integrationProfile);
 

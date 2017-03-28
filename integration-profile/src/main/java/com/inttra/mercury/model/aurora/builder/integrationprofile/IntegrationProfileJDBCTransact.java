@@ -48,7 +48,7 @@ public class IntegrationProfileJDBCTransact implements IMyBatisJDBCTransact<Inte
         if (integrationProfile.getIntegrationProfileAttributes() != null) {
             for (IntegrationProfileAttribute integrationProfileAttribute : integrationProfile.getIntegrationProfileAttributes()) {
                 integrationProfileAttribute.setIntegrationProfileId(integrationProfileId);
-                mapper.insertIPA(integrationProfileAttribute);
+                mapper.insertIntegrationProfileAttribute(integrationProfileAttribute);
             }
         }
 
