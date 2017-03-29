@@ -3,6 +3,9 @@ package com.inttra.mercury.model.aurora.builder.integrationprofile;
 import com.google.inject.Inject;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisJDBCTransact;
 import com.inttra.mercury.connectors.db.aurora.client.AuroraDBClient;
+import com.inttra.mercury.connectors.db.aurora.client.IAuroraDBClient;
+import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
+import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormatAttribute;
 import org.apache.ibatis.session.SqlSession;
@@ -18,7 +21,7 @@ public class IntegrationProfileFormatJDBCTransact implements IMyBatisJDBCTransac
     private static SqlSessionFactory sqlSessionFactory = null;
 
     @Inject
-    public IntegrationProfileFormatJDBCTransact(AuroraDBClient auroraDBClient) {
+    public IntegrationProfileFormatJDBCTransact(IAuroraDBClient auroraDBClient) {
         this.sqlSessionFactory = auroraDBClient.getSqlSessionFactory();
     }
 
@@ -34,7 +37,10 @@ public class IntegrationProfileFormatJDBCTransact implements IMyBatisJDBCTransac
 
     @Override
     public List<IntegrationProfileFormat> select(IntegrationProfileFormat integrationProfileFormat) {
-        return null;
+        SqlSession session = sqlSessionFactory.openSession();
+        IntegrationProfileFormatMapper mapper = session.getMapper(IntegrationProfileFormatMapper.class);
+        return mapper.selectList();
+
     }
 
     @Override
@@ -58,11 +64,36 @@ public class IntegrationProfileFormatJDBCTransact implements IMyBatisJDBCTransac
 
     @Override
     public void update(IntegrationProfileFormat integrationProfileFormat) {
+        SqlSession session = sqlSessionFactory.openSession();
 
+        IntegrationProfileFormatMapper mapper = session.getMapper(IntegrationProfileFormatMapper.class);
+        mapper.update(integrationProfileFormat);
+
+        if (integrationProfileFormat.getIntegrationProfileFormatAttributes() != null) {
+            for (IntegrationProfileFormatAttribute integrationProfileFormatAttribute : integrationProfileFormat.getIntegrationProfileFormatAttributes()) {
+                integrationProfileFormatAttribute.setIntegrationProfileFormatId(integrationProfileFormat.getIntegrationProfileFormatId());
+                if (integrationProfileFormatAttribute.getIntegrationProfileFormatAttributeId() == 0) {
+                    mapper.insertIntegrationProfileFormatAttribute(integrationProfileFormatAttribute);
+                }  else {
+                    mapper.updateIntegrationProfileFormatAttribute(integrationProfileFormatAttribute);
+                }
+
+            }
+        }
+
+        session.commit();
+        session.close();
     }
 
     @Override
     public void delete(IntegrationProfileFormat integrationProfileFormat) {
+        SqlSession session = sqlSessionFactory.openSession();
 
+        IntegrationProfileFormatMapper mapper = session.getMapper(IntegrationProfileFormatMapper.class);
+        mapper.deleteIntegrationProfileFormatAttribute(integrationProfileFormat.getIntegrationProfileId());
+        mapper.delete(integrationProfileFormat.getIntegrationProfileId());
+
+        session.commit();
+        session.close();
     }
 }

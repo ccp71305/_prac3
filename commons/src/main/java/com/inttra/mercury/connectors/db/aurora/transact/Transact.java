@@ -45,7 +45,8 @@ public class Transact<T> implements ITransact<T> {
      */
     @Override
     public void update(T t) {
-
+        IMyBatisJDBCTransact<T> myBatisJDBCTransact = jdbcTransactMap.get(t.getClass());
+        myBatisJDBCTransact.update(t);
     }
 
     /**
@@ -105,7 +106,8 @@ public class Transact<T> implements ITransact<T> {
      */
     @Override
     public void delete(T t) {
-
+        IMyBatisJDBCTransact<T> myBatisJDBCTransact = jdbcTransactMap.get(t.getClass());
+        myBatisJDBCTransact.delete(t);
     }
 
     /**

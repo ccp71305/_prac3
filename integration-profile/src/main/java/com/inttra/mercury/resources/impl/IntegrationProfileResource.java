@@ -9,7 +9,9 @@ import com.inttra.mercury.resources.IIntegrationProfileResource;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * A web service resource for retrieving and manipulating IntegrationProfile resources.
@@ -44,10 +46,41 @@ public class IntegrationProfileResource implements IIntegrationProfileResource {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @GET
+    @Timed
+    @Override
+    public List<IntegrationProfile> getIntegrationProfile() {
+        return persistenceLayer.getAllIntegrationProfiles();
+    }
+
     @POST
     @Timed
     @Override
     public IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile) {
         return persistenceLayer.addIntegrationProfile(integrationProfile);
     }
+
+    @PUT
+    @Path("/{id}")
+    @Timed
+    @Override
+    public IntegrationProfile updateIntegrationProfile(IntegrationProfile integrationProfile, @PathParam("id") int id) {
+        if (id == integrationProfile.getIntegrationProfileId()) {
+            return persistenceLayer.updateIntegrationProfile(integrationProfile);
+        } else {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+    }
+
+    @DELETE
+    @Path("/{id}")
+    @Timed
+    @Override
+    public void deleteIntegrationProfile(@PathParam("id") int id) {
+        persistenceLayer.deleteIntegrationProfile(id);
+    }
+
 }

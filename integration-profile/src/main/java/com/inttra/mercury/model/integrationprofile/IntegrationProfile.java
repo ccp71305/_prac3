@@ -1,6 +1,7 @@
 package com.inttra.mercury.model.integrationprofile;
 
 
+import lombok.Builder;
 import lombok.Data;
 
 import java.util.Date;

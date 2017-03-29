@@ -8,6 +8,8 @@ import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.persistence.IIntegrationProfileFormatDao;
 
+import java.util.List;
+
 /**
  * {@inheritDoc}
  */
@@ -27,6 +29,16 @@ public class IntegrationProfileFormatDaoImpl implements IIntegrationProfileForma
     }
 
     @Override
+    public List<IntegrationProfileFormat> getIntegrationProfileFormat() {
+        return transact.select(new IntegrationProfileFormat(), null, null, null);
+    }
+
+    @Override
+    public List<IntegrationProfileFormat> getAllIntegrationProfileFormats() {
+        return transact.select(new IntegrationProfileFormat(), null, null, null);
+    }
+
+    @Override
     public IntegrationProfileFormat getIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
         return transact.select(integrationProfileFormat);
     }
@@ -35,5 +47,18 @@ public class IntegrationProfileFormatDaoImpl implements IIntegrationProfileForma
     public IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
         transact.insert(integrationProfileFormat);
         return transact.select(integrationProfileFormat);
+    }
+
+    @Override
+    public IntegrationProfileFormat updateIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+        transact.update(integrationProfileFormat);
+        return transact.select(integrationProfileFormat);
+    }
+
+    @Override
+    public void deleteIntegrationProfileFormat(int id) {
+        IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
+        integrationProfileFormat.setIntegrationProfileFormatId(id);
+        transact.delete(integrationProfileFormat);
     }
 }

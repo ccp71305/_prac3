@@ -10,7 +10,9 @@ import com.inttra.mercury.resources.IIntegrationProfileFormatResource;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * A web service resource for retrieving and manipulating IntegrationProfileFormat resources.
@@ -50,5 +52,35 @@ public class IntegrationProfileFormatResource implements IIntegrationProfileForm
     @Override
     public IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
         return persistenceLayer.addIntegrationProfileFormat(integrationProfileFormat);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @GET
+    @Timed
+    @Override
+    public List<IntegrationProfileFormat> getIntegrationProfileFormat() {
+        return persistenceLayer.getAllIntegrationProfileFormats();
+    }
+
+    @PUT
+    @Path("/{id}")
+    @Timed
+    @Override
+    public IntegrationProfileFormat updateIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat, @PathParam("id") int id) {
+        if (id == integrationProfileFormat.getIntegrationProfileFormatId()) {
+            return persistenceLayer.updateIntegrationProfileFormat(integrationProfileFormat);
+        } else {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+    }
+
+    @DELETE
+    @Path("/{id}")
+    @Timed
+    @Override
+    public void deleteIntegrationProfileFormat(int id) {
+        persistenceLayer.deleteIntegrationProfileFormat(id);
     }
 }

@@ -20,7 +20,7 @@ public interface IntegrationProfileFormatMapper {
           @Result(property = "integrationProfileFormatId", column = "Id", id = true),
           @Result(property = "integrationProfileId", column = "integrationProfileId"),
           @Result(property = "formatId", column = "formatId"),
-          @Result(property = "transformerName", column = "transformer"),
+          @Result(property = "transformer", column = "transformerName"),
           @Result(property = "format", column = "formatId", javaType = String.class,
                 one = @One(select = "getFormat")),
           @Result(property = "integrationProfileFormatAttributes", column = "id", javaType = List.class,
@@ -40,6 +40,11 @@ public interface IntegrationProfileFormatMapper {
           "where integrationProfileFormatAttrTypeCode = #{integrationProfileFormatAttrTypeCode} and" +
           "value = #{value}) ")
     IntegrationProfileFormat select(String integrationProfileFormatAttrTypeCode, String value);
+
+    @Select("SELECT Id, integrationProfileId, formatId, transformerName, active, " +
+          "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+          "FROM Network.IntegrationProfileFormat")
+    List<IntegrationProfileFormat> selectList();
 
     @Select("SELECT integrationProfileFormatId, integrationProfileFormatAttrTypeCode, value, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
@@ -65,7 +70,24 @@ public interface IntegrationProfileFormatMapper {
     @Options(useGeneratedKeys = true, keyProperty = "integrationProfileFormatAttributeId")
     int insertIntegrationProfileFormatAttribute(IntegrationProfileFormatAttribute integrationProfileFormatAttribute);
 
-    void update(IntegrationProfile integrationProfile);
+    @Update("UPDATE `Network`.`IntegrationProfileFormat` " +
+          "SET `integrationProfileId` = #{integrationProfileId}, `formatId` = #{formatId}, `transformerName` = #{transformer}, " +
+          "`active` = #{active}, `createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, `lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
+          "WHERE `Id` = #{integrationProfileFormatId}")
+    void update(IntegrationProfileFormat integrationProfileFormat);
 
-    void delete(IntegrationProfile integrationProfile);
+    @Update("UPDATE `Network`.`IntegrationProfileFormatAttribute` " +
+          "SET `integrationProfileFormatId` = #{integrationProfileFormatId}, `integrationProfileFormatAttrTypeCode` = #{code}, " +
+          "`value` = #{value}, `createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, `lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy}  " +
+          "WHERE `Id` = #{integrationProfileFormatAttributeId}")
+    int updateIntegrationProfileFormatAttribute(IntegrationProfileFormatAttribute integrationProfileFormatAttribute);
+
+
+    @Delete("DELETE FROM `Network`.`IntegrationProfileFormat` " +
+          "WHERE Id = #{id}")
+    int delete(int id);
+
+    @Delete("DELETE FROM `Network`.`IntegrationProfileFormatAttribute` " +
+          "WHERE integrationProfileFormatId = #{id}")
+    int deleteIntegrationProfileFormatAttribute(int id);
 }
