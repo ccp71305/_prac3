@@ -3,6 +3,7 @@ package com.inttra.mercury.model.integrationprofile;
 
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.util.Date;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.List;
  * Integration Profile Object
  */
 @Data
+@EqualsAndHashCode
 public class IntegrationProfile {
 
     private int integrationProfileId;

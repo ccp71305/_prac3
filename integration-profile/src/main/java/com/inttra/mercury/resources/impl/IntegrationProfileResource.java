@@ -58,6 +58,14 @@ public class IntegrationProfileResource implements IIntegrationProfileResource {
 
     @POST
     @Timed
+    @Path("/search")
+    @Override
+    public IntegrationProfile searchIntegrationProfile(IntegrationProfile integrationProfile) {
+        return persistenceLayer.getIntegrationProfile(integrationProfile);
+    }
+
+    @POST
+    @Timed
     @Override
     public IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile) {
         return persistenceLayer.addIntegrationProfile(integrationProfile);
@@ -67,7 +75,7 @@ public class IntegrationProfileResource implements IIntegrationProfileResource {
     @Path("/{id}")
     @Timed
     @Override
-    public IntegrationProfile updateIntegrationProfile(IntegrationProfile integrationProfile, @PathParam("id") int id) {
+    public IntegrationProfile updateIntegrationProfile(@PathParam("id") int id, IntegrationProfile integrationProfile) {
         if (id == integrationProfile.getIntegrationProfileId()) {
             return persistenceLayer.updateIntegrationProfile(integrationProfile);
         } else {

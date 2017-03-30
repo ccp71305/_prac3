@@ -135,7 +135,29 @@ public class IntegrationProfileFormatJDBCTransactTest {
 
     @Test
     public void select() throws Exception {
-        //TODO: Implement the test
+        transact.insert(expectedIntegrationProfileFormatResult);
+        transact.insert(expectedUpdateIntegrationProfileFormatResult);
+
+        IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
+
+        IntegrationProfileFormatAttribute integrationProfileFormatAttribute1 = new IntegrationProfileFormatAttribute();
+        integrationProfileFormatAttribute1.setCode("FTP_ID");
+        integrationProfileFormatAttribute1.setValue("TestInsert");
+
+        IntegrationProfileFormatAttribute integrationProfileFormatAttribute2 = new IntegrationProfileFormatAttribute();
+//        integrationProfileFormatAttribute2.setIntegrationProfileFormatAttributeId(7);
+        integrationProfileFormatAttribute2.setCode("FTP_ID");
+        integrationProfileFormatAttribute2.setValue("TestInsertUpdate");
+
+        List<IntegrationProfileFormatAttribute> integrationProfileFormatAttributes1 = new ArrayList<>();
+        integrationProfileFormatAttributes1.add(integrationProfileFormatAttribute1);
+//        integrationProfileFormatAttributes1.add(integrationProfileFormatAttribute2);
+
+        integrationProfileFormat.setIntegrationProfileFormatAttributes(integrationProfileFormatAttributes1);
+
+        List<IntegrationProfileFormat> integrationProfileFormats = transact.select(integrationProfileFormat);
+        System.out.println(integrationProfileFormats.get(1).getIntegrationProfileFormatId());
+        System.out.println(integrationProfileFormats.get(1).getFormatId());
     }
 
     @Test

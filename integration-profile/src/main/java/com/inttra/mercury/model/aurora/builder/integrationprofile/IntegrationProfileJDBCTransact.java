@@ -6,10 +6,12 @@ import com.inttra.mercury.connectors.db.aurora.client.AuroraDBClient;
 import com.inttra.mercury.connectors.db.aurora.client.IAuroraDBClient;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
+import org.apache.ibatis.jdbc.SQL;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Integration Profile JDBC Implementation
@@ -36,9 +38,18 @@ public class IntegrationProfileJDBCTransact implements IMyBatisJDBCTransact<Inte
     @Override
     public List<IntegrationProfile> select(IntegrationProfile integrationProfile) {
         SqlSession session = sqlSessionFactory.openSession();
-        IntegrationProfileMapper mapper = session.getMapper(IntegrationProfileMapper.class);
-        return mapper.selectList();
+        List<IntegrationProfile> integrationProfiles = null;
 
+        IntegrationProfileMapper mapper = session.getMapper(IntegrationProfileMapper.class);
+
+        if (integrationProfile.equals(new IntegrationProfile())) {
+            integrationProfiles = mapper.selectAll();
+        } else {
+            integrationProfiles = mapper.select(integrationProfile);
+        }
+
+        session.close();
+        return integrationProfiles;
     }
 
     @Override
@@ -94,4 +105,5 @@ public class IntegrationProfileJDBCTransact implements IMyBatisJDBCTransact<Inte
         session.commit();
         session.close();
     }
+
 }

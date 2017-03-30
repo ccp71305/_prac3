@@ -133,7 +133,7 @@ public class IntegrationProfileResourceTest {
     @Test
     public void updateIntegrationProfile() throws Exception {
         when(integrationProfileDao.updateIntegrationProfile(expectedUpdateIntegrationProfileResult)).thenReturn(expectedUpdateIntegrationProfileResult);
-        IntegrationProfile integrationProfile = resource.updateIntegrationProfile(expectedUpdateIntegrationProfileResult, 17);
+        IntegrationProfile integrationProfile = resource.updateIntegrationProfile(17, expectedUpdateIntegrationProfileResult);
         assertTrue(2 == integrationProfile.getIntegrationProfileAttributes().size());
     }
 

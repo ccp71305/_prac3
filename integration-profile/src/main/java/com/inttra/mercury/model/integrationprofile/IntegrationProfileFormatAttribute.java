@@ -3,10 +3,12 @@ package com.inttra.mercury.model.integrationprofile;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.util.Date;
 
 @Data
+@EqualsAndHashCode
 public class IntegrationProfileFormatAttribute {
 
     @JsonIgnore

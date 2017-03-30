@@ -3,11 +3,13 @@ package com.inttra.mercury.model.integrationprofile;
 
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.util.Date;
 import java.util.List;
 
 @Data
+@EqualsAndHashCode
 public class IntegrationProfileFormat {
 
     private int integrationProfileFormatId;

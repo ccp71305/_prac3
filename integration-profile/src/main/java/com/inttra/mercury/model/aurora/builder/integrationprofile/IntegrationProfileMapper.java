@@ -1,8 +1,10 @@
 package com.inttra.mercury.model.aurora.builder.integrationprofile;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
 import org.apache.ibatis.annotations.*;
+import org.apache.ibatis.jdbc.SQL;
 
 import java.util.List;
 
@@ -31,24 +33,16 @@ public interface IntegrationProfileMapper {
 
     @Select("SELECT Id, networkParticipantId, name, integrationProtocolCode, status, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
-          "FROM Network.IntegrationProfile WHERE id in " +
-          "(Select integrationProfileId from IntegrationProfileAttribute " +
-          "where integrationProfileAttrTypeCode = #{integrationProfileAttrTypeCode} and" +
-          "value = #{value}) ")
-    IntegrationProfile select(String integrationProfileAttrTypeCode, String value);
-
-    @Select("SELECT Id, networkParticipantId, name, integrationProtocolCode, status, " +
-          "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
           "FROM Network.IntegrationProfile")
-    List<IntegrationProfile> selectList();
+    List<IntegrationProfile> selectAll();
+
+    @SelectProvider(type = IntegrationProfileSQLBuilder.class, method = "buildIntegrationProfileQuery")
+    List<IntegrationProfile> select(IntegrationProfile integrationProfile);
 
     @Select("SELECT integrationProfileAttrTypeCode, value, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
           "FROM Network.IntegrationProfileAttribute WHERE integrationProfileId = #{id}")
     List<IntegrationProfileAttribute> getIntegrationProfileAttributes(int id);
-
-
-    List<IntegrationProfile> select(IntegrationProfile integrationProfile);
 
     @Insert("INSERT INTO `Network`.`IntegrationProfile` " +
           "(`Id`, `networkParticipantId`, `name`, `integrationProtocolCode`, `status`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
@@ -82,4 +76,5 @@ public interface IntegrationProfileMapper {
     @Delete("DELETE FROM `Network`.`IntegrationProfileAttribute` " +
           "WHERE integrationProfileId = #{id}")
     int deleteIntegrationProfileAttribute(int id);
+
 }

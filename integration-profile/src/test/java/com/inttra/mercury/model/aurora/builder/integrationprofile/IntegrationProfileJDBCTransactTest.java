@@ -50,7 +50,7 @@ public class IntegrationProfileJDBCTransactTest {
         expectedIntegrationProfileResult = new IntegrationProfile();
 //        expectedIntegrationProfileResult.setIntegrationProfileId(16);
         expectedIntegrationProfileResult.setNetworkParticipantId("0d1fef1f-fd9e-4cbb-a7e6-e7afe9efdf63");
-        expectedIntegrationProfileResult.setName("APISimple Test Update");
+        expectedIntegrationProfileResult.setName("APISimple Test");
         expectedIntegrationProfileResult.setIntegrationProtocolCode("APISimple");
         expectedIntegrationProfileResult.setStatus("Active");
         expectedIntegrationProfileResult.setCreatedDateUtc(new Date());
@@ -59,7 +59,7 @@ public class IntegrationProfileJDBCTransactTest {
         expectedIntegrationProfileResult.setLastModifiedBy("100");
 
         IntegrationProfileAttribute integrationProfileAttribute1 = new IntegrationProfileAttribute();
-        integrationProfileAttribute1.setIntegrationProfileAttributeId(9);
+//        integrationProfileAttribute1.setIntegrationProfileAttributeId(9);
         integrationProfileAttribute1.setCode("FTP_ID");
         integrationProfileAttribute1.setValue("TestInsert");
         integrationProfileAttribute1.setCreatedDateUtc(new Date());
@@ -73,8 +73,8 @@ public class IntegrationProfileJDBCTransactTest {
         expectedIntegrationProfileResult.setIntegrationProfileAttributes(integrationProfileAttributes);
 
         expectedUpdateIntegrationProfileResult = new IntegrationProfile();
-        expectedUpdateIntegrationProfileResult.setIntegrationProfileId(17);
-        expectedUpdateIntegrationProfileResult.setNetworkParticipantId("0d1fef1f-fd9e-4cbb-a7e6-e7afe9efdf62");
+//        expectedUpdateIntegrationProfileResult.setIntegrationProfileId(17);
+        expectedUpdateIntegrationProfileResult.setNetworkParticipantId("0d1fef1f-fd9e-4cbb-a7e6-e7afe9efdf63");
         expectedUpdateIntegrationProfileResult.setName("APISimple Test Update");
         expectedUpdateIntegrationProfileResult.setIntegrationProtocolCode("APISimple");
         expectedUpdateIntegrationProfileResult.setStatus("Active");
@@ -84,22 +84,13 @@ public class IntegrationProfileJDBCTransactTest {
         expectedUpdateIntegrationProfileResult.setLastModifiedBy("100");
 
         IntegrationProfileAttribute integrationProfileAttribute2 = new IntegrationProfileAttribute();
-        integrationProfileAttribute2.setIntegrationProfileAttributeId(9);
         integrationProfileAttribute2.setCode("FTP_ID");
-        integrationProfileAttribute2.setValue("TestInsert");
-        integrationProfileAttribute2.setCreatedDateUtc(new Date());
-        integrationProfileAttribute2.setCreatedBy("100");
-        integrationProfileAttribute2.setLastModifiedByDateUtc(new Date());
-        integrationProfileAttribute2.setLastModifiedBy("100");
+        integrationProfileAttribute2.setValue("TestUpdate");
 
         IntegrationProfileAttribute integrationProfileAttribute3 = new IntegrationProfileAttribute();
-//        integrationProfileAttribute3.setIntegrationProfileAttributeId(10);
         integrationProfileAttribute3.setCode("FTP_ID");
         integrationProfileAttribute3.setValue("TestInsert");
-        integrationProfileAttribute3.setCreatedDateUtc(new Date());
-        integrationProfileAttribute3.setCreatedBy("100");
-        integrationProfileAttribute3.setLastModifiedByDateUtc(new Date());
-        integrationProfileAttribute3.setLastModifiedBy("100");
+
 
         List<IntegrationProfileAttribute> integrationProfileAttributes1 = new ArrayList<>();
         integrationProfileAttributes1.add(integrationProfileAttribute2);
@@ -132,7 +123,30 @@ public class IntegrationProfileJDBCTransactTest {
 
     @Test
     public void select() throws Exception {
-        //TODO: Implement the test
+        transact.insert(expectedIntegrationProfileResult);
+        transact.insert(expectedUpdateIntegrationProfileResult);
+
+        IntegrationProfile integrationProfile = new IntegrationProfile();
+
+        IntegrationProfileAttribute integrationProfileAttribute2 = new IntegrationProfileAttribute();
+//        integrationProfileAttribute2.setIntegrationProfileAttributeId(9);
+        integrationProfileAttribute2.setCode("FTP_ID");
+        integrationProfileAttribute2.setValue("TestUpdate");
+
+        IntegrationProfileAttribute integrationProfileAttribute3 = new IntegrationProfileAttribute();
+//        integrationProfileAttribute3.setIntegrationProfileAttributeId(10);
+        integrationProfileAttribute3.setCode("FTP_ID");
+        integrationProfileAttribute3.setValue("TestInsert");
+
+        List<IntegrationProfileAttribute> integrationProfileAttributes1 = new ArrayList<>();
+        integrationProfileAttributes1.add(integrationProfileAttribute2);
+//        integrationProfileAttributes1.add(integrationProfileAttribute3);
+
+        integrationProfile.setIntegrationProfileAttributes(integrationProfileAttributes1);
+
+        List<IntegrationProfile> integrationProfiles = transact.select(integrationProfile);
+        System.out.println(integrationProfiles.get(0).getIntegrationProfileId());
+        System.out.println(integrationProfiles.get(0).getName());
     }
 
     @Test
@@ -171,6 +185,7 @@ public class IntegrationProfileJDBCTransactTest {
         assertEquals(expectedUpdateIntegrationProfileResult.getName(), integrationProfile1.getName());
         assertNotNull(integrationProfile1.getIntegrationProfileId());
         assertTrue(integrationProfile1.getIntegrationProfileAttributes().size() == 2);
+
     }
 
     @Test

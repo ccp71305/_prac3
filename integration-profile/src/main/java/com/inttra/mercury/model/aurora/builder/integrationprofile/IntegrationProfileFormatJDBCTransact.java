@@ -38,9 +38,18 @@ public class IntegrationProfileFormatJDBCTransact implements IMyBatisJDBCTransac
     @Override
     public List<IntegrationProfileFormat> select(IntegrationProfileFormat integrationProfileFormat) {
         SqlSession session = sqlSessionFactory.openSession();
-        IntegrationProfileFormatMapper mapper = session.getMapper(IntegrationProfileFormatMapper.class);
-        return mapper.selectList();
+        List<IntegrationProfileFormat> integrationProfileFormats = null;
 
+        IntegrationProfileFormatMapper mapper = session.getMapper(IntegrationProfileFormatMapper.class);
+
+        if (integrationProfileFormat.equals(new IntegrationProfileFormat())) {
+            integrationProfileFormats = mapper.selectAll();
+        } else {
+            integrationProfileFormats = mapper.select(integrationProfileFormat);
+        }
+
+        session.close();
+        return integrationProfileFormats;
     }
 
     @Override

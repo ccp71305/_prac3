@@ -35,16 +35,11 @@ public interface IntegrationProfileFormatMapper {
 
     @Select("SELECT Id, integrationProfileId, formatId, transformerName, active, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
-          "FROM Network.IntegrationProfileFormat WHERE Id in " +
-          "(Select integrationProfileFormatId from IntegrationProfileFormatAttribute " +
-          "where integrationProfileFormatAttrTypeCode = #{integrationProfileFormatAttrTypeCode} and" +
-          "value = #{value}) ")
-    IntegrationProfileFormat select(String integrationProfileFormatAttrTypeCode, String value);
-
-    @Select("SELECT Id, integrationProfileId, formatId, transformerName, active, " +
-          "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
           "FROM Network.IntegrationProfileFormat")
-    List<IntegrationProfileFormat> selectList();
+    List<IntegrationProfileFormat> selectAll();
+
+    @SelectProvider(type = IntegrationProfileFormatSQLBuilder.class, method = "buildIntegrationProfileFormatQuery")
+    List<IntegrationProfileFormat> select(IntegrationProfileFormat integrationProfileFormat);
 
     @Select("SELECT integrationProfileFormatId, integrationProfileFormatAttrTypeCode, value, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
@@ -53,9 +48,6 @@ public interface IntegrationProfileFormatMapper {
 
     @Select("SELECT code FROM Network.Format WHERE Id = #{id}")
     String getFormat(int id);
-
-
-    List<IntegrationProfileFormat> select(IntegrationProfileFormat integrationProfileFormat);
 
     @Insert("INSERT INTO `Network`.`IntegrationProfileFormat` " +
           "(`Id`, `integrationProfileId`, `formatId`, `transformerName`, `active`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +

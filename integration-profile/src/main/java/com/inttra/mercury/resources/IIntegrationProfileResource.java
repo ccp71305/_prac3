@@ -13,9 +13,11 @@ public interface IIntegrationProfileResource {
 
     List<IntegrationProfile> getIntegrationProfile();
 
+    IntegrationProfile searchIntegrationProfile(IntegrationProfile integrationProfile);
+
     IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile);
 
-    IntegrationProfile updateIntegrationProfile(IntegrationProfile integrationProfile, int id);
+    IntegrationProfile updateIntegrationProfile(int id, IntegrationProfile integrationProfile);
 
     void deleteIntegrationProfile(int id);
 }
