@@ -93,7 +93,6 @@ public class TransactWithSQL<T>  implements ITransact<T>{
         try (SqlSession session = sqlSessionFactory.openSession()) {
             IMyBatisQueryBuilder<T> queryBuilder =  myBatisQueryBuilderMap.get(t.getClass());
             final T result = session.selectOne(queryBuilder.getSelectByPrimaryKeyQuery(), t);
-            session.commit();
             session.close();
             return result;
         }

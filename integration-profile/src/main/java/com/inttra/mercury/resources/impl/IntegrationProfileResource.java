@@ -34,7 +34,7 @@ public class IntegrationProfileResource implements IIntegrationProfileResource {
     @Path("/{id}")
     @Timed
     @Override
-    public IntegrationProfile getIntegrationProfileById(@PathParam("id") String id) {
+    public IntegrationProfile getIntegrationProfileById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getIntegrationProfileById(id);
         } catch (IOException e) {
@@ -42,5 +42,12 @@ public class IntegrationProfileResource implements IIntegrationProfileResource {
             // TODO: Handle this.
             return null;
         }
+    }
+
+    @POST
+    @Timed
+    @Override
+    public IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile) {
+        return persistenceLayer.addIntegrationProfile(integrationProfile);
     }
 }

@@ -7,7 +7,8 @@
         <typeAlias alias="IntegrationProfile" type="com.inttra.mercury.model.integrationprofile.IntegrationProfile"/>
         <typeAlias alias="Attribute" type="com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute"/>
         <typeAlias alias="Format" type="com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat"/>
-        <typeAlias alias="FormatAttribute" type="com.inttra.mercury.model.integrationprofile.IntegrationProfileFormatAttribute"/>
+        <typeAlias alias="FormatAttribute"
+                   type="com.inttra.mercury.model.integrationprofile.IntegrationProfileFormatAttribute"/>
     </typeAliases>
 
     <environments default="development">
@@ -36,6 +37,7 @@
     </environments>
 
     <mappers>
-        <mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/IntegrationProfileMapper.xml"/>
+        <mapper class="com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileMapper"/>
+        <mapper class="com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileFormatMapper"/>
     </mappers>
 </configuration>

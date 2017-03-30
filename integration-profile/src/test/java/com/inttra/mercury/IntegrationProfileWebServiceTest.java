@@ -1,12 +1,5 @@
 package com.inttra.mercury;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.mockito.Matchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.reset;
-import static org.mockito.Mockito.when;
-
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.persistence.IIntegrationProfileDao;
@@ -16,11 +9,17 @@ import com.inttra.mercury.persistence.impl.IntegrationProfileFormatDaoImpl;
 import com.inttra.mercury.resources.impl.IntegrationProfileFormatResource;
 import com.inttra.mercury.resources.impl.IntegrationProfileResource;
 import io.dropwizard.testing.junit.ResourceTestRule;
-import java.io.IOException;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
+
+import java.io.IOException;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.mockito.Matchers.eq;
+import static org.mockito.Mockito.*;
 
 
 /**
@@ -48,11 +47,11 @@ public class IntegrationProfileWebServiceTest {
     @Before
     public void setUp() {
         expectedResultNoUid = new IntegrationProfile();
-        expectedResultNoUid.setId(SAMPLE_UUID_STRING);
+        expectedResultNoUid.setIntegrationProfileId(1);
         expectedResultNoUid.setName("Henry the Eighth, I am");
 
         expectedResult = new IntegrationProfile();
-        expectedResult.setId(SAMPLE_UUID_STRING);
+        expectedResult.setIntegrationProfileId(1);
         expectedResult.setName("Henry the Eighth, I am");
 
 
@@ -71,14 +70,14 @@ public class IntegrationProfileWebServiceTest {
 
     @Test
     public void testIntegrationProfileGet() throws Exception {
-        when(integrationProfileDao.getIntegrationProfileById(eq(SAMPLE_UUID_STRING)))
+        when(integrationProfileDao.getIntegrationProfileById(eq(1)))
               .thenReturn(expectedResult);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
         // deserialized as a NetworkParticipant.
         final IntegrationProfile result = resources
               .client()
-              .target(String.format("/network/participant/integrationProfile/%s", SAMPLE_UUID_STRING))
+              .target(String.format("/network/participant/integrationProfile/%s", 1))
               .request()
               .get(IntegrationProfile.class);
 
@@ -87,13 +86,13 @@ public class IntegrationProfileWebServiceTest {
 
     @Test
     public void testIntegrationProfileGet_exception() throws Exception {
-        when(integrationProfileDao.getIntegrationProfileById(eq(SAMPLE_UUID_STRING))).thenThrow(IOException.class);
+        when(integrationProfileDao.getIntegrationProfileById(eq(1))).thenThrow(IOException.class);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
         // deserialized as a NetworkParticipant.
         final IntegrationProfile result = resources
               .client()
-              .target(String.format("/network/participant/integrationProfile/%s", SAMPLE_UUID_STRING))
+              .target(String.format("/network/participant/integrationProfile/%s", 1))
               .request()
               .get(IntegrationProfile.class);
 
@@ -103,14 +102,14 @@ public class IntegrationProfileWebServiceTest {
 
     @Test
     public void testIntegrationProfileFormatGet() throws Exception {
-        when(integrationProfileFormatDao.getIntegrationProfileFormatById(eq(SAMPLE_UUID_STRING)))
+        when(integrationProfileFormatDao.getIntegrationProfileFormatById(eq(1)))
               .thenReturn(expectedFormatResult);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
         // deserialized as a NetworkParticipant.
         final IntegrationProfileFormat result = resources
               .client()
-              .target(String.format("/network/participant/integrationProfile/format/%s", SAMPLE_UUID_STRING))
+              .target(String.format("/network/participant/integrationProfile/format/%s", 1))
               .request()
               .get(IntegrationProfileFormat.class);
 
@@ -119,13 +118,13 @@ public class IntegrationProfileWebServiceTest {
 
     @Test
     public void testIntegrationProfileFormatGet_exception() throws Exception {
-        when(integrationProfileFormatDao.getIntegrationProfileFormatById(eq(SAMPLE_UUID_STRING))).thenThrow(IOException.class);
+        when(integrationProfileFormatDao.getIntegrationProfileFormatById(eq(1))).thenThrow(IOException.class);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
         // deserialized as a NetworkParticipant.
         final IntegrationProfileFormat result = resources
               .client()
-              .target(String.format("/network/participant/integrationProfile/format/%s", SAMPLE_UUID_STRING))
+              .target(String.format("/network/participant/integrationProfile/format/%s", 1))
               .request()
               .get(IntegrationProfileFormat.class);
 

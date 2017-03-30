@@ -1,16 +1,17 @@
 package com.inttra.mercury.resources.impl;
 
-import static org.junit.Assert.assertEquals;
-
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.persistence.IIntegrationProfileDao;
 import com.inttra.mercury.resources.IIntegrationProfileResource;
-import java.io.IOException;
 import org.junit.Before;
 import org.junit.Test;
+
+import java.io.IOException;
+
+import static org.junit.Assert.assertEquals;
 
 /**
  * Test for Network Participant Resource
@@ -29,7 +30,7 @@ public class IntegrationProfileResourceTest {
     @Test
     public void testGetIntegrationProfileById() throws Exception {
         IntegrationProfile integrationProfile = instance
-              .getIntegrationProfileById("7a6786a9-3e83-4c60-84f9-3ea0b234a15c");
+              .getIntegrationProfileById(1);
         assertEquals("My Awesome Status", integrationProfile.getStatus());
     }
 
@@ -42,9 +43,19 @@ public class IntegrationProfileResourceTest {
 
     private static class FakeDao implements IIntegrationProfileDao {
         @Override
-        public IntegrationProfile getIntegrationProfileById(String id) throws IOException {
+        public IntegrationProfile getIntegrationProfileById(int id) throws IOException {
             IntegrationProfile integrationProfile = new IntegrationProfile();
             integrationProfile.setStatus("My Awesome Status");
+            return integrationProfile;
+        }
+
+        @Override
+        public IntegrationProfile getIntegrationProfile(IntegrationProfile integrationProfile) {
+            return null;
+        }
+
+        @Override
+        public IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile) {
             return integrationProfile;
         }
     }

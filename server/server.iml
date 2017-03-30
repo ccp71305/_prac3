@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <module org.jetbrains.idea.maven.project.MavenProjectsManager.isMavenModule="true" type="JAVA_MODULE" version="4">
-  <component name="NewModuleRootManager" LANGUAGE_LEVEL="JDK_1_8" inherit-compiler-output="false">
+  <component name="NewModuleRootManager" LANGUAGE_LEVEL="JDK_1_8">
     <output url="file://$MODULE_DIR$/target/classes" />
     <output-test url="file://$MODULE_DIR$/target/test-classes" />
     <content url="file://$MODULE_DIR$">
@@ -16,6 +16,12 @@
     <orderEntry type="module" module-name="network-participant" />
     <orderEntry type="module" module-name="geography" />
     <orderEntry type="module" module-name="integration-profile" />
+    <orderEntry type="library" name="Maven: io.dropwizard:dropwizard-jdbi:1.0.5" level="project" />
+    <orderEntry type="library" name="Maven: io.dropwizard:dropwizard-db:1.0.5" level="project" />
+    <orderEntry type="library" name="Maven: org.apache.tomcat:tomcat-jdbc:8.5.3" level="project" />
+    <orderEntry type="library" name="Maven: org.apache.tomcat:tomcat-juli:8.5.3" level="project" />
+    <orderEntry type="library" name="Maven: org.jdbi:jdbi:2.73" level="project" />
+    <orderEntry type="library" name="Maven: io.dropwizard.metrics:metrics-jdbi:3.1.2" level="project" />
     <orderEntry type="library" name="Maven: io.dropwizard:dropwizard-core:1.0.5" level="project" />
     <orderEntry type="library" name="Maven: io.dropwizard:dropwizard-util:1.0.5" level="project" />
     <orderEntry type="library" name="Maven: com.google.code.findbugs:jsr305:3.0.1" level="project" />
