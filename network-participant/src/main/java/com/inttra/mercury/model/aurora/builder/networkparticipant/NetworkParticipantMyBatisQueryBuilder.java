@@ -19,10 +19,10 @@ public class NetworkParticipantMyBatisQueryBuilder implements IMyBatisQueryBuild
     // <insert id="InsertIntoNetworkParticipant" from NetworkMapper.xml (MyBatis Configuration)
     private static String INSERT_INTO_NetworkParticipant = MAPPER_NAMESPACE + "InsertIntoNetworkParticipant";
 
-    // <update id="UpdateNetworkParticipant" from NetworkMapper.xml (MyBatis Configuration)
+    // <upsert id="UpdateNetworkParticipant" from NetworkMapper.xml (MyBatis Configuration)
     private static String UPDATE_NetworkParticipant = MAPPER_NAMESPACE + "UpdateNetworkParticipant";
 
-    // <update id="UpdateNetworkParticipant" from NetworkMapper.xml (MyBatis Configuration)
+    // <upsert id="UpdateNetworkParticipant" from NetworkMapper.xml (MyBatis Configuration)
     private static String DELETE_NetworkParticipant = MAPPER_NAMESPACE + "DeleteNetworkParticipant";
 
 

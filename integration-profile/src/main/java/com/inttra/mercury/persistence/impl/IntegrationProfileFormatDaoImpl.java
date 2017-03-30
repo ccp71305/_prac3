@@ -39,8 +39,8 @@ public class IntegrationProfileFormatDaoImpl implements IIntegrationProfileForma
     }
 
     @Override
-    public IntegrationProfileFormat getIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
-        return transact.select(integrationProfileFormat);
+    public List<IntegrationProfileFormat> getIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+        return transact.select(integrationProfileFormat, null, null, null);
     }
 
     @Override

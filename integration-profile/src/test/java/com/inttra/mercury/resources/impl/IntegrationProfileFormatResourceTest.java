@@ -116,7 +116,7 @@ public class IntegrationProfileFormatResourceTest {
     @Test
     public void getIntegrationProfileFormat() throws Exception {
         when(integrationProfileFormatDao.getAllIntegrationProfileFormats()).thenReturn(expectedIntegrationProfileFormatList);
-        List<IntegrationProfileFormat> integrationProfileFormats = resource.getIntegrationProfileFormat();
+        List<IntegrationProfileFormat> integrationProfileFormats = resource.getIntegrationProfileFormat(0, 0, null, null, null, null);
         assertTrue(2 == integrationProfileFormats.size());
     }
 

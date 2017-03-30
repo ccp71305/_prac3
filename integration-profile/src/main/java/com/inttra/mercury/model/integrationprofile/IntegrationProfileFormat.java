@@ -1,6 +1,7 @@
 package com.inttra.mercury.model.integrationprofile;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -17,7 +18,11 @@ public class IntegrationProfileFormat {
 
     private int formatId;
 
+    @JsonIgnore
     private String format;
+
+    @JsonIgnore
+    private String envelopeVersion;
 
     private String transformer;
 

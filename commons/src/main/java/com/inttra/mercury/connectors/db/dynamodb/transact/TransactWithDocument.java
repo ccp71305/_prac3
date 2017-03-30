@@ -63,7 +63,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
 
     /**
      * Update an Item/ Object in to Dynamo DB Table based on table name annotated in the Object
-     * Note: update method does full update of the record with matching primary key
+     * Note: upsert method does full upsert of the record with matching primary key
      * Equivalent of Update with set of all elements
      * <p>
      *
@@ -79,7 +79,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
 
     /**
      * Update an Item/ Object in to Dynamo DB Table based on table name annotated in the Object
-     * Note: update_SkipNulls method does incremental update of the record with matching primary key
+     * Note: update_SkipNulls method does incremental upsert of the record with matching primary key
      * Equivalent of Update with set for selective elements (Repeating Aggregates are updated as a whole)
      * <p>
      *
@@ -95,7 +95,7 @@ public class TransactWithDocument<T> implements ITransact<T> {
 
     /**
      * Update an Item/ Object in to Dynamo DB Table based on table name annotated in the Object
-     * Note: update_Append_SkipNulls method does incremental update of the record with matching primary key
+     * Note: update_Append_SkipNulls method does incremental upsert of the record with matching primary key
      * Equivalent of Update with set for selective elements (Repeating Aggregates are appended to)
      * <p>
      *

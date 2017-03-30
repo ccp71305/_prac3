@@ -119,7 +119,7 @@ public class IntegrationProfileResourceTest {
     @Test
     public void getIntegrationProfile() throws Exception {
         when(integrationProfileDao.getAllIntegrationProfiles()).thenReturn(expectedIntegrationProfileList);
-        List<IntegrationProfile> integrationProfiles = resource.getIntegrationProfile();
+        List<IntegrationProfile> integrationProfiles = resource.getIntegrationProfile(null, null, null, null,null, null);
         assertTrue(2 == integrationProfiles.size());
     }
 

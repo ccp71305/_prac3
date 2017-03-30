@@ -1,8 +1,11 @@
 package com.inttra.mercury.resources.impl;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
+import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.persistence.IIntegrationProfileFormatDao;
 import com.inttra.mercury.resources.IIntegrationProfileFormatResource;
@@ -11,6 +14,7 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -52,15 +56,29 @@ public class IntegrationProfileFormatResource implements IIntegrationProfileForm
     @GET
     @Timed
     @Override
-    public List<IntegrationProfileFormat> getIntegrationProfileFormat() {
-        return persistenceLayer.getAllIntegrationProfileFormats();
+    public List<IntegrationProfileFormat> getIntegrationProfileFormat(@QueryParam("integrationProfileId") int integrationProfileId,
+                                                                      @QueryParam("formatId") int formatId,
+                                                                      @QueryParam("format") String format,
+                                                                      @QueryParam("envelopeVersion") String envelopeVersion,
+                                                                      @QueryParam("transformer") String transformer,
+                                                                      @QueryParam("active") String active) {
+
+
+
+        if (integrationProfileId == 0 && formatId == 0 &&
+              Strings.isNullOrEmpty(format) && Strings.isNullOrEmpty(transformer)
+              && Strings.isNullOrEmpty(active) && Strings.isNullOrEmpty(envelopeVersion)) {
+            return persistenceLayer.getAllIntegrationProfileFormats();
+        } else {
+            return persistenceLayer.getIntegrationProfileFormat(buildIntegrationProfileFormat(integrationProfileId, formatId, format, envelopeVersion, transformer, active));
+        }
     }
 
     @POST
     @Timed
     @Path("/search")
     @Override
-    public IntegrationProfileFormat searchIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+    public List<IntegrationProfileFormat> searchIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
         return persistenceLayer.getIntegrationProfileFormat(integrationProfileFormat);
     }
 
@@ -89,5 +107,25 @@ public class IntegrationProfileFormatResource implements IIntegrationProfileForm
     @Override
     public void deleteIntegrationProfileFormat(int id) {
         persistenceLayer.deleteIntegrationProfileFormat(id);
+    }
+
+    private static IntegrationProfileFormat buildIntegrationProfileFormat(int integrationProfileId,
+                                                                          int formatId,
+                                                                          String format,
+                                                                          String envelopeVersion,
+                                                                          String transformer,
+                                                                          String active) {
+
+        boolean activeFlag = Boolean.getBoolean(active);
+
+        IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
+        integrationProfileFormat.setIntegrationProfileId(integrationProfileId);
+        integrationProfileFormat.setFormatId(formatId);
+        integrationProfileFormat.setFormat(format);
+        integrationProfileFormat.setTransformer(transformer);
+        integrationProfileFormat.setActive(Boolean.getBoolean(active));
+        integrationProfileFormat.setEnvelopeVersion(envelopeVersion);
+
+        return integrationProfileFormat;
     }
 }

@@ -33,15 +33,32 @@ public class IntegrationProfileFormatSQLBuilder {
                 WHERE("transformerName = #{transformer}");
             }
 
-            //TODO: Implement for Format & Active
-
-//            WHERE("active = #{active}");
+            if (integrationProfileFormat.isActive()) {
+                WHERE("active = #{active}");
+            }
 
             if (!Strings.isNullOrEmpty(attributesMap)) {
                 WHERE("Id in (Select integrationProfileFormatId from IntegrationProfileFormatAttribute where " + attributesMap + ")");
             }
 
+            if ((!Strings.isNullOrEmpty(integrationProfileFormat.getFormat())) ||  (!Strings.isNullOrEmpty(integrationProfileFormat.getEnvelopeVersion()))) {
+                WHERE("formatId in (" + buildFormatSubQuery(integrationProfileFormat) + ")");
+            }
+
         }}.toString();
+    }
+
+    private String buildFormatSubQuery(IntegrationProfileFormat integrationProfileFormat) {
+        return new SQL() {{
+            SELECT ("Id").FROM("Format");
+            if (!Strings.isNullOrEmpty(integrationProfileFormat.getFormat())) {
+                WHERE("format = #{format}");
+            }
+            if (!Strings.isNullOrEmpty(integrationProfileFormat.getEnvelopeVersion())) {
+                WHERE("envelopeVersion = #{envelopeVersion}");
+            }
+        }}.toString();
+
     }
 
     private String buildAttributesMap(IntegrationProfileFormat integrationProfileFormat) {

@@ -11,9 +11,11 @@ public interface IIntegrationProfileResource {
 
     IntegrationProfile getIntegrationProfileById(int id);
 
-    List<IntegrationProfile> getIntegrationProfile();
+    List<IntegrationProfile> getIntegrationProfile(String networkParticipantId, String name,
+                                                   String integrationProtocolCode, String status,
+                                                   String MFT_ID, String EDI_ID);
 
-    IntegrationProfile searchIntegrationProfile(IntegrationProfile integrationProfile);
+    List<IntegrationProfile> searchIntegrationProfile(IntegrationProfile integrationProfile);
 
     IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile);
 

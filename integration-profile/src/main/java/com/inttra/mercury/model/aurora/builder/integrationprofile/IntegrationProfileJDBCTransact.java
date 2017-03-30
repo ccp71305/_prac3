@@ -72,7 +72,7 @@ public class IntegrationProfileJDBCTransact implements IMyBatisJDBCTransact<Inte
     }
 
     @Override
-    public void update(IntegrationProfile integrationProfile) {
+    public void upsert(IntegrationProfile integrationProfile) {
         SqlSession session = sqlSessionFactory.openSession();
 
         IntegrationProfileMapper mapper = session.getMapper(IntegrationProfileMapper.class);

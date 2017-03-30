@@ -5,14 +5,12 @@ import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisJDBCTransact;
-import com.inttra.mercury.connectors.db.aurora.client.AuroraDBClient;
 import com.inttra.mercury.connectors.db.aurora.client.IAuroraDBClient;
 import com.inttra.mercury.connectors.db.aurora.client.LocalAuroraDBClient;
 import com.inttra.mercury.connectors.db.aurora.transact.Transact;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactJavaImpl;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.persistence.IIntegrationProfileDao;
 import com.inttra.mercury.persistence.impl.IntegrationProfileDaoImpl;
 import com.inttra.mercury.resources.IIntegrationProfileResource;
@@ -175,7 +173,7 @@ public class IntegrationProfileJDBCTransactTest {
         expectedUpdateIntegrationProfileResult.getIntegrationProfileAttributes().get(1)
               .setIntegrationProfileId((expectedIntegrationProfileResult.getIntegrationProfileId()));
 
-        transact.update(expectedUpdateIntegrationProfileResult);
+        transact.upsert(expectedUpdateIntegrationProfileResult);
 
         IntegrationProfile integrationProfile1 = transact.selectById(expectedUpdateIntegrationProfileResult);
 

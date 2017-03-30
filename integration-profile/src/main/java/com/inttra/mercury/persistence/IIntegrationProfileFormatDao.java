@@ -18,7 +18,7 @@ public interface IIntegrationProfileFormatDao {
 
     List<IntegrationProfileFormat> getAllIntegrationProfileFormats();
 
-    IntegrationProfileFormat getIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat);
+    List<IntegrationProfileFormat> getIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat);
 
     IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat);
 

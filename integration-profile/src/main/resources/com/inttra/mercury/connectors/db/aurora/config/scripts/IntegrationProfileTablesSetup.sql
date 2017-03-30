@@ -35,12 +35,16 @@ VALUES
 
 INSERT INTO `Network`.`IntegrationProfileAttributeType`
 (`code`, `integrationProtocolCode`, `description`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`)
-VALUES ('FTP_ID',"APISimple","Test Profile Attr",null,null,null,null);
+VALUES ('FTP_ID',"APISimple","Test Profile Attr",null,null,null,null),
+('mftIf',"APISimple","Test Profile Attr",null,null,null,null),
+('ediId',"APISimple","Test Profile Attr",null,null,null,null);
 
 INSERT INTO `Network`.`IntegrationProfileFormatAttrType`
 (`code`, `envelopeCode`, `description`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`)
 VALUES
-  ('FTP_ID','XML','blah',null,null,null,null);
+  ('FTP_ID','XML','blah',null,null,null,null),
+  ('mftId','XML','blah',null,null,null,null),
+  ('ediId','XML','blah',null,null,null,null);
 
 INSERT INTO `Network`.`IntegrationProfile`
 (`Id`, `networkParticipantId`, `name`, `integrationProtocolCode`, `status`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`)

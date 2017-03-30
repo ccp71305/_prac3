@@ -12,11 +12,9 @@ import java.util.List;
 public interface IIntegrationProfileDao {
     IntegrationProfile getIntegrationProfileById(int id) throws IOException;
 
-    List<IntegrationProfile> getIntegrationProfile();
-
     List<IntegrationProfile> getAllIntegrationProfiles();
 
-    IntegrationProfile getIntegrationProfile(IntegrationProfile integrationProfile);
+    List<IntegrationProfile> getIntegrationProfile(IntegrationProfile integrationProfile);
 
     IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile);
 

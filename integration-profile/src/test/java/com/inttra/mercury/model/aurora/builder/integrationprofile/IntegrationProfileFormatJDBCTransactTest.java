@@ -10,17 +10,12 @@ import com.inttra.mercury.connectors.db.aurora.client.LocalAuroraDBClient;
 import com.inttra.mercury.connectors.db.aurora.transact.Transact;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactJavaImpl;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormatAttribute;
-import com.inttra.mercury.persistence.IIntegrationProfileDao;
 import com.inttra.mercury.persistence.IIntegrationProfileFormatDao;
-import com.inttra.mercury.persistence.impl.IntegrationProfileDaoImpl;
 import com.inttra.mercury.persistence.impl.IntegrationProfileFormatDaoImpl;
 import com.inttra.mercury.resources.IIntegrationProfileFormatResource;
-import com.inttra.mercury.resources.IIntegrationProfileResource;
 import com.inttra.mercury.resources.impl.IntegrationProfileFormatResource;
-import com.inttra.mercury.resources.impl.IntegrationProfileResource;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -33,7 +28,6 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.when;
 
 /**
  * Created by rnd001 on 3/24/2017.
@@ -89,7 +83,7 @@ public class IntegrationProfileFormatJDBCTransactTest {
 
         IntegrationProfileFormatAttribute integrationProfileFormatAttribute1 = new IntegrationProfileFormatAttribute();
         integrationProfileFormatAttribute1.setCode("FTP_ID");
-        integrationProfileFormatAttribute1.setValue("TestInsert");
+        integrationProfileFormatAttribute1.setValue("TestAdditionalInsert");
         integrationProfileFormatAttribute1.setCreatedDateUtc(new Date());
         integrationProfileFormatAttribute1.setCreatedBy("100");
         integrationProfileFormatAttribute1.setLastModifiedByDateUtc(new Date());
@@ -156,8 +150,20 @@ public class IntegrationProfileFormatJDBCTransactTest {
         integrationProfileFormat.setIntegrationProfileFormatAttributes(integrationProfileFormatAttributes1);
 
         List<IntegrationProfileFormat> integrationProfileFormats = transact.select(integrationProfileFormat);
-        System.out.println(integrationProfileFormats.get(1).getIntegrationProfileFormatId());
-        System.out.println(integrationProfileFormats.get(1).getFormatId());
+        assertEquals(expectedIntegrationProfileFormatResult.getIntegrationProfileId(), integrationProfileFormats.get(0).getIntegrationProfileId());
+        assertEquals(expectedIntegrationProfileFormatResult.isActive(), integrationProfileFormats.get(0).isActive());
+        assertNotNull(integrationProfileFormats.get(0).getIntegrationProfileId());
+    }
+
+    @Test
+    public void selectAll() throws Exception {
+        transact.insert(expectedIntegrationProfileFormatResult);
+        transact.insert(expectedUpdateIntegrationProfileFormatResult);
+
+        IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
+
+        List<IntegrationProfileFormat> integrationProfileFormats = transact.select(integrationProfileFormat);
+        assertTrue(integrationProfileFormats.size() == 2);
     }
 
     @Test
@@ -186,7 +192,7 @@ public class IntegrationProfileFormatJDBCTransactTest {
         expectedUpdateIntegrationProfileFormatResult.getIntegrationProfileFormatAttributes().get(1)
               .setIntegrationProfileFormatId((expectedIntegrationProfileFormatResult.getIntegrationProfileFormatId()));
 
-        transact.update(expectedUpdateIntegrationProfileFormatResult);
+        transact.upsert(expectedUpdateIntegrationProfileFormatResult);
 
         IntegrationProfileFormat integrationProfileFormat1 = transact.selectById(expectedUpdateIntegrationProfileFormatResult);
 

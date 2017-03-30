@@ -44,7 +44,7 @@ public class TransactWithSQL<T>  implements ITransact<T>{
 
     /**
      * Update an Item/ Object in to a database Table
-     * Note: update method does full update of the record with matching primary key
+     * Note: upsert method does full upsert of the record with matching primary key
      * Equivalent of Update with set of all elements
      *
      * @param t - Object / POJO that contains the model
@@ -61,7 +61,7 @@ public class TransactWithSQL<T>  implements ITransact<T>{
 
     /**
      * Update an Item/ Object in to a database Table Note: update_SkipNulls method does
-     * incremental update of the record with matching primary key Equivalent of Update with set for
+     * incremental upsert of the record with matching primary key Equivalent of Update with set for
      * selective elements (Repeating Aggregates are updated as a whole)
      *
      * @param t - Object / POJO that contains the model
@@ -73,7 +73,7 @@ public class TransactWithSQL<T>  implements ITransact<T>{
 
     /**
      * Update an Item/ Object in to a database table Note: update_Append_SkipNulls method
-     * does incremental update of the record with matching primary key Equivalent of Update with set
+     * does incremental upsert of the record with matching primary key Equivalent of Update with set
      * for selective elements (Repeating Aggregates are appended to)
      *
      * @param t - Object / POJO that contains the model

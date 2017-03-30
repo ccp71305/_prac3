@@ -16,13 +16,11 @@ public interface IntegrationProfileFormatMapper {
     @Select("SELECT Id, integrationProfileId, formatId, transformerName, active, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
           "FROM Network.IntegrationProfileFormat WHERE Id = #{id}")
-    @Results(id = "integrationProfileFormatResult", value = {
+    @Results(value = {
           @Result(property = "integrationProfileFormatId", column = "Id", id = true),
           @Result(property = "integrationProfileId", column = "integrationProfileId"),
           @Result(property = "formatId", column = "formatId"),
           @Result(property = "transformer", column = "transformerName"),
-          @Result(property = "format", column = "formatId", javaType = String.class,
-                one = @One(select = "getFormat")),
           @Result(property = "integrationProfileFormatAttributes", column = "id", javaType = List.class,
                 many = @Many(select = "getIntegrationProfileFormatAttributes")),
           @Result(property = "active", column = "active"),
@@ -36,9 +34,35 @@ public interface IntegrationProfileFormatMapper {
     @Select("SELECT Id, integrationProfileId, formatId, transformerName, active, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
           "FROM Network.IntegrationProfileFormat")
+    @Results(value = {
+          @Result(property = "integrationProfileFormatId", column = "Id", id = true),
+          @Result(property = "integrationProfileId", column = "integrationProfileId"),
+          @Result(property = "formatId", column = "formatId"),
+          @Result(property = "transformer", column = "transformerName"),
+          @Result(property = "integrationProfileFormatAttributes", column = "id", javaType = List.class,
+                many = @Many(select = "getIntegrationProfileFormatAttributes")),
+          @Result(property = "active", column = "active"),
+          @Result(property = "createdBy", column = "createdBy"),
+          @Result(property = "createdDateUtc", column = "createdDate"),
+          @Result(property = "lastModifiedBy", column = "lastModifiedBy"),
+          @Result(property = "lastModifiedByDateUtc", column = "lastModifiedDate"),
+    })
     List<IntegrationProfileFormat> selectAll();
 
     @SelectProvider(type = IntegrationProfileFormatSQLBuilder.class, method = "buildIntegrationProfileFormatSearchQuery")
+    @Results(value = {
+          @Result(property = "integrationProfileFormatId", column = "Id", id = true),
+          @Result(property = "integrationProfileId", column = "integrationProfileId"),
+          @Result(property = "formatId", column = "formatId"),
+          @Result(property = "transformer", column = "transformerName"),
+          @Result(property = "integrationProfileFormatAttributes", column = "id", javaType = List.class,
+                many = @Many(select = "getIntegrationProfileFormatAttributes")),
+          @Result(property = "active", column = "active"),
+          @Result(property = "createdBy", column = "createdBy"),
+          @Result(property = "createdDateUtc", column = "createdDate"),
+          @Result(property = "lastModifiedBy", column = "lastModifiedBy"),
+          @Result(property = "lastModifiedByDateUtc", column = "lastModifiedDate"),
+    })
     List<IntegrationProfileFormat> select(IntegrationProfileFormat integrationProfileFormat);
 
     @Select("SELECT integrationProfileFormatId, integrationProfileFormatAttrTypeCode, value, " +

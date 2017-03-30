@@ -56,10 +56,10 @@ public class IntegrationProfileWebServiceTest {
 
 
         expectedFormatResultNoUid = new IntegrationProfileFormat();
-        expectedFormatResultNoUid.setFormat("Henry the Eighth, I am");
+        expectedFormatResultNoUid.setTransformer("Henry the Eighth, I am");
 
         expectedFormatResult = new IntegrationProfileFormat();
-        expectedFormatResult.setFormat("Henry the Eighth, I am");
+        expectedFormatResult.setTransformer("Henry the Eighth, I am");
     }
 
     @After

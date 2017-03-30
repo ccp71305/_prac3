@@ -13,7 +13,7 @@ public interface IMyBatisJDBCTransact<T> {
 
     void insert(T t);
 
-    void update(T t);
+    void upsert(T t);
 
     void delete(T t);
 }
