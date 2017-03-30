@@ -1,6 +1,7 @@
 package com.inttra.mercury.model.integrationprofile;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -34,6 +35,7 @@ public class IntegrationProfile {
 
     private Date lastModifiedByDateUtc;
 
+    @JsonIgnore
     private Long version;
 
 }
