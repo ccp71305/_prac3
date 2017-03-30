@@ -14,31 +14,31 @@ public class IntegrationProfileFormatSQLBuilder {
 
     public String buildIntegrationProfileFormatSearchQuery(IntegrationProfileFormat integrationProfileFormat) {
 
-        String attributesMap = buildAttributesMap(integrationProfileFormat);
-
         return new SQL(){{
             SELECT ("Id, integrationProfileId, formatId, transformerName, active, " +
-                  "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("Network.IntegrationProfileFormat");
+                  "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("Network.IntegrationProfileFormat ipf");
 
             if (integrationProfileFormat.getIntegrationProfileFormatId() != 0) {
-                WHERE("Id = #{integrationProfileFormatId}");
+                WHERE("ipf.Id = #{integrationProfileFormatId}");
             }
             if (integrationProfileFormat.getIntegrationProfileId() != 0) {
-                WHERE("integrationProfileId = #{integrationProfileId}");
+                WHERE("ipf.integrationProfileId = #{integrationProfileId}");
             }
             if (integrationProfileFormat.getFormatId() != 0) {
-                WHERE("formatId = #{formatId}");
+                WHERE("ipf.formatId = #{formatId}");
             }
             if (!Strings.isNullOrEmpty(integrationProfileFormat.getTransformer())) {
-                WHERE("transformerName = #{transformer}");
+                WHERE("ipf.transformerName = #{transformer}");
             }
 
             if (integrationProfileFormat.isActive()) {
-                WHERE("active = #{active}");
+                WHERE("ipf.active = #{active}");
             }
 
-            if (!Strings.isNullOrEmpty(attributesMap)) {
-                WHERE("Id in (Select integrationProfileFormatId from IntegrationProfileFormatAttribute where " + attributesMap + ")");
+            if (integrationProfileFormat.getIntegrationProfileFormatAttributes() != null) {
+                for (IntegrationProfileFormatAttribute integrationProfileFormatAttribute : integrationProfileFormat.getIntegrationProfileFormatAttributes()) {
+                    WHERE("exists (select 1 from IntegrationProfileFormatAttribute ipfa where integrationProfileFormatAttrTypeCode='"+ integrationProfileFormatAttribute.getCode() + "' and value='" + integrationProfileFormatAttribute.getValue() + "' and ipfa.integrationProfileFormatId = ipf.id)");
+                }
             }
 
             if ((!Strings.isNullOrEmpty(integrationProfileFormat.getFormat())) ||  (!Strings.isNullOrEmpty(integrationProfileFormat.getEnvelopeVersion()))) {
@@ -59,23 +59,6 @@ public class IntegrationProfileFormatSQLBuilder {
             }
         }}.toString();
 
-    }
-
-    private String buildAttributesMap(IntegrationProfileFormat integrationProfileFormat) {
-        StringBuffer attributesMap = new StringBuffer();
-
-        if (integrationProfileFormat.getIntegrationProfileFormatAttributes() != null) {
-            for (IntegrationProfileFormatAttribute integrationProfileFormatAttribute : integrationProfileFormat.getIntegrationProfileFormatAttributes()) {
-                attributesMap.append("integrationProfileFormatAttrTypeCode='")
-                      .append(integrationProfileFormatAttribute.getCode())
-                      .append("' and ")
-                      .append("value='" )
-                      .append(integrationProfileFormatAttribute.getValue())
-                      .append("'");
-            }
-        }
-
-        return attributesMap.toString();
     }
 
 }

@@ -136,22 +136,21 @@ public class IntegrationProfileFormatJDBCTransactTest {
 
         IntegrationProfileFormatAttribute integrationProfileFormatAttribute1 = new IntegrationProfileFormatAttribute();
         integrationProfileFormatAttribute1.setCode("FTP_ID");
-        integrationProfileFormatAttribute1.setValue("TestInsert");
+        integrationProfileFormatAttribute1.setValue("TestAdditionalInsert");
 
         IntegrationProfileFormatAttribute integrationProfileFormatAttribute2 = new IntegrationProfileFormatAttribute();
-//        integrationProfileFormatAttribute2.setIntegrationProfileFormatAttributeId(7);
         integrationProfileFormatAttribute2.setCode("FTP_ID");
         integrationProfileFormatAttribute2.setValue("TestInsertUpdate");
 
         List<IntegrationProfileFormatAttribute> integrationProfileFormatAttributes1 = new ArrayList<>();
         integrationProfileFormatAttributes1.add(integrationProfileFormatAttribute1);
-//        integrationProfileFormatAttributes1.add(integrationProfileFormatAttribute2);
+        integrationProfileFormatAttributes1.add(integrationProfileFormatAttribute2);
 
         integrationProfileFormat.setIntegrationProfileFormatAttributes(integrationProfileFormatAttributes1);
 
         List<IntegrationProfileFormat> integrationProfileFormats = transact.select(integrationProfileFormat);
-        assertEquals(expectedIntegrationProfileFormatResult.getIntegrationProfileId(), integrationProfileFormats.get(0).getIntegrationProfileId());
-        assertEquals(expectedIntegrationProfileFormatResult.isActive(), integrationProfileFormats.get(0).isActive());
+        assertEquals(expectedUpdateIntegrationProfileFormatResult.getIntegrationProfileId(), integrationProfileFormats.get(0).getIntegrationProfileId());
+        assertEquals(expectedUpdateIntegrationProfileFormatResult.isActive(), integrationProfileFormats.get(0).isActive());
         assertNotNull(integrationProfileFormats.get(0).getIntegrationProfileId());
     }
 

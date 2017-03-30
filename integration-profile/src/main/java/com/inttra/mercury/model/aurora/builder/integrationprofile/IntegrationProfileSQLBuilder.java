@@ -13,49 +13,32 @@ public class IntegrationProfileSQLBuilder {
 
     public String buildIntegrationProfileSearchQuery(IntegrationProfile integrationProfile) {
 
-        String attributesMap = buildAttributesMap(integrationProfile);
-
         return new SQL(){{
             SELECT ("Id, networkParticipantId, name, integrationProtocolCode, status, " +
-                  "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("Network.IntegrationProfile");
+                  "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("Network.IntegrationProfile ip");
 
             if (integrationProfile.getIntegrationProfileId() != 0) {
-                WHERE("Id = #{integrationProfileId}");
+                WHERE("ip.Id = #{integrationProfileId}");
             }
             if (!Strings.isNullOrEmpty(integrationProfile.getNetworkParticipantId())) {
-                WHERE("networkParticipantId = #{networkParticipantId}");
+                WHERE("ip.networkParticipantId = #{networkParticipantId}");
             }
             if (!Strings.isNullOrEmpty(integrationProfile.getName())) {
-                WHERE("name = #{name}");
+                WHERE("ip.name = #{name}");
             }
             if (!Strings.isNullOrEmpty(integrationProfile.getIntegrationProtocolCode())) {
-                WHERE("integrationProtocolCode = #{integrationProtocolCode}");
+                WHERE("ip.integrationProtocolCode = #{integrationProtocolCode}");
             }
             if (!Strings.isNullOrEmpty(integrationProfile.getStatus())) {
-                WHERE("status = #{status}");
+                WHERE("ip.status = #{status}");
             }
-            if (!Strings.isNullOrEmpty(attributesMap)) {
-                WHERE("Id in (Select integrationProfileId from IntegrationProfileAttribute where " + attributesMap + ")");
+            if (integrationProfile.getIntegrationProfileAttributes() != null) {
+                for (IntegrationProfileAttribute integrationProfileAttribute : integrationProfile.getIntegrationProfileAttributes()) {
+                    WHERE("exists (select 1 from IntegrationProfileAttribute ipa where integrationProfileAttrTypeCode='"+ integrationProfileAttribute.getCode() + "' and value='" + integrationProfileAttribute.getValue() + "' and ipa.integrationProfileId = ip.id)");
+                }
             }
 
         }}.toString();
-    }
-
-    private String buildAttributesMap(IntegrationProfile integrationProfile) {
-        StringBuffer attributesMap = new StringBuffer();
-
-        if (integrationProfile.getIntegrationProfileAttributes() != null) {
-            for (IntegrationProfileAttribute integrationProfileAttribute : integrationProfile.getIntegrationProfileAttributes()) {
-                attributesMap.append("integrationProfileAttrTypeCode='")
-                      .append(integrationProfileAttribute.getCode())
-                      .append("' and ")
-                      .append("value='" )
-                      .append(integrationProfileAttribute.getValue())
-                      .append("'");
-            }
-        }
-
-        return attributesMap.toString();
     }
 
 }

@@ -138,13 +138,14 @@ public class IntegrationProfileJDBCTransactTest {
 
         List<IntegrationProfileAttribute> integrationProfileAttributes1 = new ArrayList<>();
         integrationProfileAttributes1.add(integrationProfileAttribute2);
-//        integrationProfileAttributes1.add(integrationProfileAttribute3);
+        integrationProfileAttributes1.add(integrationProfileAttribute3);
 
         integrationProfile.setIntegrationProfileAttributes(integrationProfileAttributes1);
 
         List<IntegrationProfile> integrationProfiles = transact.select(integrationProfile);
-        System.out.println(integrationProfiles.get(0).getIntegrationProfileId());
-        System.out.println(integrationProfiles.get(0).getName());
+        assertEquals(expectedUpdateIntegrationProfileResult.getIntegrationProfileId(), integrationProfiles.get(0).getIntegrationProfileId());
+        assertEquals(expectedUpdateIntegrationProfileResult.getStatus(), integrationProfiles.get(0).getStatus());
+        assertNotNull(integrationProfiles.get(0).getIntegrationProfileId());
     }
 
     @Test

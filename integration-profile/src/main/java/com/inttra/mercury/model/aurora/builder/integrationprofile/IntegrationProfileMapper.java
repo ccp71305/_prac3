@@ -68,6 +68,16 @@ public interface IntegrationProfileMapper {
     @Select("SELECT integrationProfileAttrTypeCode, value, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
           "FROM Network.IntegrationProfileAttribute WHERE integrationProfileId = #{id}")
+    @Results(value = {
+          @Result(property = "integrationProfileAttributeId", column = "Id", id = true),
+          @Result(property = "integrationProfileId", column = "integrationProfileId"),
+          @Result(property = "code", column = "integrationProfileAttrTypeCode"),
+          @Result(property = "value", column = "value"),
+          @Result(property = "createdBy", column = "createdBy"),
+          @Result(property = "createdDateUtc", column = "createdDate"),
+          @Result(property = "lastModifiedBy", column = "lastModifiedBy"),
+          @Result(property = "lastModifiedByDateUtc", column = "lastModifiedDate"),
+    })
     List<IntegrationProfileAttribute> getIntegrationProfileAttributes(int id);
 
     @Insert("INSERT INTO `Network`.`IntegrationProfile` " +

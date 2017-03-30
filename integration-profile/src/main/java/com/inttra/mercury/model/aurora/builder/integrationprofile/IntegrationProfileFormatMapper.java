@@ -68,6 +68,16 @@ public interface IntegrationProfileFormatMapper {
     @Select("SELECT integrationProfileFormatId, integrationProfileFormatAttrTypeCode, value, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
           "FROM Network.IntegrationProfileFormatAttribute WHERE integrationProfileFormatId = #{id}")
+    @Results(value = {
+          @Result(property = "integrationProfileFormatAttributeId", column = "Id", id = true),
+          @Result(property = "integrationProfileFormatId", column = "integrationProfileFormatId"),
+          @Result(property = "code", column = "integrationProfileFormatAttrTypeCode"),
+          @Result(property = "value", column = "value"),
+          @Result(property = "createdBy", column = "createdBy"),
+          @Result(property = "createdDateUtc", column = "createdDate"),
+          @Result(property = "lastModifiedBy", column = "lastModifiedBy"),
+          @Result(property = "lastModifiedByDateUtc", column = "lastModifiedDate"),
+    })
     List<IntegrationProfileFormatAttribute> getIntegrationProfileFormatAttributes(int id);
 
     @Select("SELECT code FROM Network.Format WHERE Id = #{id}")
