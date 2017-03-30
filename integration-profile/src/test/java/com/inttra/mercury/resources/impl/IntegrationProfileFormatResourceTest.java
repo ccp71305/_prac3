@@ -6,6 +6,7 @@ import com.google.inject.Injector;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormatAttribute;
+import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormats;
 import com.inttra.mercury.persistence.IIntegrationProfileDao;
 import com.inttra.mercury.persistence.IIntegrationProfileFormatDao;
 import com.inttra.mercury.persistence.impl.IntegrationProfileDaoImpl;
@@ -116,8 +117,8 @@ public class IntegrationProfileFormatResourceTest {
     @Test
     public void getIntegrationProfileFormat() throws Exception {
         when(integrationProfileFormatDao.getAllIntegrationProfileFormats()).thenReturn(expectedIntegrationProfileFormatList);
-        List<IntegrationProfileFormat> integrationProfileFormats = resource.getIntegrationProfileFormat(0, 0, null, null, null, null);
-        assertTrue(2 == integrationProfileFormats.size());
+        IntegrationProfileFormats integrationProfileFormats = resource.getIntegrationProfileFormat(0, 0, null, null, null, null);
+        assertTrue(2 == integrationProfileFormats.getIntegrationProfileFormats().size());
     }
 
     @Test

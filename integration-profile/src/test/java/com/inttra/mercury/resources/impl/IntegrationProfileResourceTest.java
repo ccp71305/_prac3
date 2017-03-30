@@ -8,6 +8,7 @@ import com.inttra.mercury.message.persistence.FormatDao;
 import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
+import com.inttra.mercury.model.integrationprofile.IntegrationProfiles;
 import com.inttra.mercury.persistence.IIntegrationProfileDao;
 import com.inttra.mercury.persistence.impl.IntegrationProfileDaoImpl;
 import com.inttra.mercury.resources.IIntegrationProfileResource;
@@ -119,8 +120,8 @@ public class IntegrationProfileResourceTest {
     @Test
     public void getIntegrationProfile() throws Exception {
         when(integrationProfileDao.getAllIntegrationProfiles()).thenReturn(expectedIntegrationProfileList);
-        List<IntegrationProfile> integrationProfiles = resource.getIntegrationProfile(null, null, null, null,null, null);
-        assertTrue(2 == integrationProfiles.size());
+        IntegrationProfiles integrationProfiles = resource.getIntegrationProfile(null, null, null, null,null, null);
+        assertTrue(2 == integrationProfiles.getIntegrationProfiles().size());
     }
 
     @Test

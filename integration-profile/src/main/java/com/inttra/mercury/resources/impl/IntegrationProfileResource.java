@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
+import com.inttra.mercury.model.integrationprofile.IntegrationProfiles;
 import com.inttra.mercury.persistence.IIntegrationProfileDao;
 import com.inttra.mercury.resources.IIntegrationProfileResource;
 
@@ -55,20 +56,20 @@ public class IntegrationProfileResource implements IIntegrationProfileResource {
     @GET
     @Timed
     @Override
-    public List<IntegrationProfile> getIntegrationProfile(@QueryParam("networkParticipantId") String networkParticipantId,
-                                                          @QueryParam("name") String name,
-                                                          @QueryParam("integrationProtocolCode") String integrationProtocolCode,
-                                                          @QueryParam("status") String status,
-                                                          @QueryParam("mftId") String mftId,
-                                                          @QueryParam("ediId") String ediId) {
+    public IntegrationProfiles getIntegrationProfile(@QueryParam("networkParticipantId") String networkParticipantId,
+                                                     @QueryParam("name") String name,
+                                                     @QueryParam("integrationProtocolCode") String integrationProtocolCode,
+                                                     @QueryParam("status") String status,
+                                                     @QueryParam("mftId") String mftId,
+                                                     @QueryParam("ediId") String ediId) {
 
         if (Strings.isNullOrEmpty(networkParticipantId) && Strings.isNullOrEmpty(name) &&
               Strings.isNullOrEmpty(integrationProtocolCode) && Strings.isNullOrEmpty(status) &&
               Strings.isNullOrEmpty(mftId) && Strings.isNullOrEmpty(ediId)) {
 
-            return persistenceLayer.getAllIntegrationProfiles();
+            return new IntegrationProfiles(persistenceLayer.getAllIntegrationProfiles());
         } else {
-            return persistenceLayer.getIntegrationProfile(buildIntegrationProfile(networkParticipantId, name, integrationProtocolCode, status, mftId, ediId));
+            return new IntegrationProfiles(persistenceLayer.getIntegrationProfile(buildIntegrationProfile(networkParticipantId, name, integrationProtocolCode, status, mftId, ediId)));
         }
     }
 
@@ -76,8 +77,8 @@ public class IntegrationProfileResource implements IIntegrationProfileResource {
     @Timed
     @Path("/search")
     @Override
-    public List<IntegrationProfile> searchIntegrationProfile(IntegrationProfile integrationProfile) {
-        return persistenceLayer.getIntegrationProfile(integrationProfile);
+    public IntegrationProfiles searchIntegrationProfile(IntegrationProfile integrationProfile) {
+        return new IntegrationProfiles(persistenceLayer.getIntegrationProfile(integrationProfile));
     }
 
     @POST
