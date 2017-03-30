@@ -12,7 +12,6 @@ import java.util.List;
  * Integration Profile Object
  */
 @Data
-@EqualsAndHashCode
 public class IntegrationProfile {
 
     private int integrationProfileId;

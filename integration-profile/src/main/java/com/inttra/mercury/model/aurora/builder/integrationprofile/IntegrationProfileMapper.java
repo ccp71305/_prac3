@@ -36,7 +36,7 @@ public interface IntegrationProfileMapper {
           "FROM Network.IntegrationProfile")
     List<IntegrationProfile> selectAll();
 
-    @SelectProvider(type = IntegrationProfileSQLBuilder.class, method = "buildIntegrationProfileQuery")
+    @SelectProvider(type = IntegrationProfileSQLBuilder.class, method = "buildIntegrationProfileSearchQuery")
     List<IntegrationProfile> select(IntegrationProfile integrationProfile);
 
     @Select("SELECT integrationProfileAttrTypeCode, value, " +

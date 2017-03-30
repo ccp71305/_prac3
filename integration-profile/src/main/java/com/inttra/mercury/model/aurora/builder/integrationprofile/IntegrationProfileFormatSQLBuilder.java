@@ -12,7 +12,7 @@ import org.apache.ibatis.jdbc.SQL;
  */
 public class IntegrationProfileFormatSQLBuilder {
 
-    public String buildIntegrationProfileFormatQuery(IntegrationProfileFormat integrationProfileFormat) {
+    public String buildIntegrationProfileFormatSearchQuery(IntegrationProfileFormat integrationProfileFormat) {
 
         String attributesMap = buildAttributesMap(integrationProfileFormat);
 

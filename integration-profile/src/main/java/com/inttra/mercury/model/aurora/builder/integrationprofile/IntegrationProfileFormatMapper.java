@@ -38,7 +38,7 @@ public interface IntegrationProfileFormatMapper {
           "FROM Network.IntegrationProfileFormat")
     List<IntegrationProfileFormat> selectAll();
 
-    @SelectProvider(type = IntegrationProfileFormatSQLBuilder.class, method = "buildIntegrationProfileFormatQuery")
+    @SelectProvider(type = IntegrationProfileFormatSQLBuilder.class, method = "buildIntegrationProfileFormatSearchQuery")
     List<IntegrationProfileFormat> select(IntegrationProfileFormat integrationProfileFormat);
 
     @Select("SELECT integrationProfileFormatId, integrationProfileFormatAttrTypeCode, value, " +

@@ -9,7 +9,6 @@ import lombok.EqualsAndHashCode;
 import java.util.Date;
 
 @Data
-@EqualsAndHashCode
 public class IntegrationProfileAttribute {
 
     @JsonIgnore

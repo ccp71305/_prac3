@@ -11,7 +11,7 @@ import org.omg.CORBA.INTERNAL;
  */
 public class IntegrationProfileSQLBuilder {
 
-    public String buildIntegrationProfileQuery(IntegrationProfile integrationProfile) {
+    public String buildIntegrationProfileSearchQuery(IntegrationProfile integrationProfile) {
 
         String attributesMap = buildAttributesMap(integrationProfile);
 

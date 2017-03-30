@@ -9,7 +9,6 @@ import java.util.Date;
 import java.util.List;
 
 @Data
-@EqualsAndHashCode
 public class IntegrationProfileFormat {
 
     private int integrationProfileFormatId;
