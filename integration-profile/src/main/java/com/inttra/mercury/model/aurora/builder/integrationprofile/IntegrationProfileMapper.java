@@ -65,7 +65,7 @@ public interface IntegrationProfileMapper {
     })
     List<IntegrationProfile> select(IntegrationProfile integrationProfile);
 
-    @Select("SELECT integrationProfileAttrTypeCode, value, " +
+    @Select("SELECT Id, integrationProfileId, integrationProfileAttrTypeCode, value, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
           "FROM Network.IntegrationProfileAttribute WHERE integrationProfileId = #{id}")
     @Results(value = {

@@ -65,7 +65,7 @@ public interface IntegrationProfileFormatMapper {
     })
     List<IntegrationProfileFormat> select(IntegrationProfileFormat integrationProfileFormat);
 
-    @Select("SELECT integrationProfileFormatId, integrationProfileFormatAttrTypeCode, value, " +
+    @Select("SELECT Id, integrationProfileFormatId, integrationProfileFormatAttrTypeCode, value, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
           "FROM Network.IntegrationProfileFormatAttribute WHERE integrationProfileFormatId = #{id}")
     @Results(value = {
