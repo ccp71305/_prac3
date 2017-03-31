@@ -31,6 +31,7 @@ import static org.mockito.Mockito.when;
  * Test for Network Participant Resource
  */
 public class IntegrationProfileFormatResourceTest {
+
     @Mock
     private static IIntegrationProfileFormatDao integrationProfileFormatDao = mock(IntegrationProfileFormatDaoImpl.class);
     private static IIntegrationProfileFormatResource resource;
@@ -133,5 +134,15 @@ public class IntegrationProfileFormatResourceTest {
         when(integrationProfileFormatDao.updateIntegrationProfileFormat(expectedUpdateIntegrationProfileFormatResult)).thenReturn(expectedUpdateIntegrationProfileFormatResult);
         IntegrationProfileFormat integrationProfileFormat = resource.updateIntegrationProfileFormat(expectedUpdateIntegrationProfileFormatResult, 10);
         assertTrue(2 == integrationProfileFormat.getIntegrationProfileFormatAttributes().size());
+    }
+
+    @Test
+    public void searchIntegrationProfileFormat() throws Exception {
+        //TODO: Implement Test
+    }
+
+    @Test
+    public void deleteIntegrationProfileFormat() throws Exception {
+        resource.deleteIntegrationProfileFormat(10);
     }
 }

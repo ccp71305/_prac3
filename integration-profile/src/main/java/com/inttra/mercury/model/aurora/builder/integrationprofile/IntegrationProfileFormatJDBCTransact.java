@@ -99,8 +99,8 @@ public class IntegrationProfileFormatJDBCTransact implements IMyBatisJDBCTransac
         SqlSession session = sqlSessionFactory.openSession();
 
         IntegrationProfileFormatMapper mapper = session.getMapper(IntegrationProfileFormatMapper.class);
-        mapper.deleteIntegrationProfileFormatAttribute(integrationProfileFormat.getIntegrationProfileId());
-        mapper.delete(integrationProfileFormat.getIntegrationProfileId());
+        mapper.deleteIntegrationProfileFormatAttribute(integrationProfileFormat.getIntegrationProfileFormatId());
+        mapper.delete(integrationProfileFormat.getIntegrationProfileFormatId());
 
         session.commit();
         session.close();

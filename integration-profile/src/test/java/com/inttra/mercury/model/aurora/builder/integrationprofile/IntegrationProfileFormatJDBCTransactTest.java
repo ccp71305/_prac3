@@ -25,9 +25,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
 
 /**
  * Created by rnd001 on 3/24/2017.
@@ -204,9 +202,11 @@ public class IntegrationProfileFormatJDBCTransactTest {
 
     @Test
     public void delete() throws Exception {
+        transact.insert(expectedIntegrationProfileFormatResult);
         IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
-        integrationProfileFormat.setIntegrationProfileId(11);
+        integrationProfileFormat.setIntegrationProfileFormatId(expectedIntegrationProfileFormatResult.getIntegrationProfileFormatId());
         transact.delete(integrationProfileFormat);
+        assertTrue(transact.select(integrationProfileFormat).size() == 0);
     }
 
     private static class MyModule extends AbstractModule {
