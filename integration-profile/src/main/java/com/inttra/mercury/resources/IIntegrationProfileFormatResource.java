@@ -1,14 +1,25 @@
 package com.inttra.mercury.resources;
 
 
-import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
-
-import javax.ws.rs.POST;
+import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormats;
 
 public interface IIntegrationProfileFormatResource {
 
     IntegrationProfileFormat getIntegrationProfileFormatById(int id);
 
+    IntegrationProfileFormats getIntegrationProfileFormat(int integrationProfileId,
+                                                          int formatId,
+                                                          String format,
+                                                          String envelopeVersion,
+                                                          String transformer,
+                                                          String active);
+
+    IntegrationProfileFormats searchIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat);
+
     IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat);
+
+    IntegrationProfileFormat updateIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat, int id);
+
+    void deleteIntegrationProfileFormat(int id);
 }

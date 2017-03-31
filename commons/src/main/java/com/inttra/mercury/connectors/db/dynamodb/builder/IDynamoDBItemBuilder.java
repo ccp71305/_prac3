@@ -55,7 +55,7 @@ public interface IDynamoDBItemBuilder<T> {
 
     /**
      * Build UpdateItemSpec object for querying Amazon Dynamo DB using Document API
-     * Note: This method implementation should update NULLS in teh POJO to the document
+     * Note: This method implementation should upsert NULLS in teh POJO to the document
      *
      * @param t POJO representing the Model
      * @return UpdateItemSpec for updating an Item
@@ -64,7 +64,7 @@ public interface IDynamoDBItemBuilder<T> {
 
     /**
      * Build UpdateItemSpec object for querying Amazon Dynamo DB using Document API
-     * Note: This method implementation should not update NULLS in the POJO to the document
+     * Note: This method implementation should not upsert NULLS in the POJO to the document
      *
      * @param t POJO representing the Model
      * @return UpdateItemSpec for updating an Item
