@@ -14,7 +14,11 @@ import com.inttra.mercury.resources.*;
 import io.dropwizard.Application;
 import io.dropwizard.jdbi.DBIFactory;
 import io.dropwizard.setup.Environment;
+import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.eclipse.jetty.servlets.CrossOriginFilter;
+import org.mybatis.guice.MyBatisModule;
+import org.mybatis.guice.datasource.builtin.PooledDataSourceProvider;
+import org.mybatis.guice.datasource.helper.JdbcHelper;
 import org.skife.jdbi.v2.DBI;
 
 import javax.servlet.DispatcherType;
@@ -51,7 +55,17 @@ public class NetworkServices extends Application<NetworkServicesConfiguration> {
         final DBIFactory factory = new DBIFactory();
         final DBI dbi = factory.build(environment, configuration.getDataSourceFactory(), "mysql");
 
-        final Injector injector = Guice.createInjector(new AppInjector(configuration, dbi));
+        final Injector injector = Guice.createInjector(
+                new AppInjector(configuration, dbi),
+                new MyBatisModule() {
+                    @Override
+                    protected void initialize() {
+                        install(JdbcHelper.MySQL);
+                        bindDataSourceProviderType(PooledDataSourceProvider.class);
+                        bindTransactionFactoryType(JdbcTransactionFactory.class);
+                    }
+                }
+        );
 
         INetworkParticipantResource networkParticipantWebServiceResource = injector.getInstance(INetworkParticipantResource.class);
 
