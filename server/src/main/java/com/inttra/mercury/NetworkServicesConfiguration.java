@@ -7,9 +7,9 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 /**
- * NetworkParticipantServiceConfiguration
+ * NetworkServicesConfiguration
  */
-public class NetworkParticipantServiceConfiguration extends io.dropwizard.Configuration {
+public class NetworkServicesConfiguration extends io.dropwizard.Configuration {
 
     @Valid
     @NotNull
