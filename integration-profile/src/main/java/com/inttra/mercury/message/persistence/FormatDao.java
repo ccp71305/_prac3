@@ -7,6 +7,7 @@ import org.skife.jdbi.v2.StatementContext;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 
 public class FormatDao {
 
@@ -17,7 +18,12 @@ public class FormatDao {
         this.dbi = dbi;
     }
 
-    private final String selectById = "select id, format, description from messageformat where id = ?";
+    private final String selectById = "select id, code, format, directionCode, envelopeCode, contextCode, " +
+          "description, inttraVersion, envelopeVersion, grouped, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy from Format where id = ?";
+
+    private final String selectAll = "select id, code, format, directionCode, envelopeCode, contextCode, " +
+          "description, inttraVersion, envelopeVersion, grouped, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy from Format";
+
     public Format getFormatById(final int id) {
         return dbi.withHandle(h ->
             h.createQuery(selectById)
@@ -27,12 +33,32 @@ public class FormatDao {
         );
     }
 
+    public List<Format> getFormat() {
+        return dbi.withHandle(h ->
+              h.createQuery(selectAll)
+                    .map(this::map)
+                    .list()
+        );
+    }
+
     Format map(int index, ResultSet r, StatementContext ctx) throws SQLException {
         Format f = Format.builder()
-                .id(r.getInt("id"))
-                .format(r.getString("format"))
-                .description(r.getString("description"))
-                .build();
+              .id(r.getInt("id"))
+              .code(r.getString("code"))
+              .format(r.getString("format"))
+              .directionCode(r.getString("directionCode"))
+              .envelopeCode(r.getString("envelopeCode"))
+              .contextCode(r.getString("contextCode"))
+              .description(r.getString("description"))
+              .inttraVersion(r.getString("inttraVersion"))
+              .envelopeVersion(r.getString("envelopeVersion"))
+              .grouped(r.getBoolean("grouped"))
+              .active(r.getBoolean("active"))
+              .createdDateUtc(r.getDate("createdDate"))
+              .createdBy(r.getString("createdBy"))
+              .lastModifiedDateUtc(r.getDate("lastModifiedDate"))
+              .lastModifiedBy(r.getString("lastModifiedBy"))
+              .build();
         return f;
     }
 
