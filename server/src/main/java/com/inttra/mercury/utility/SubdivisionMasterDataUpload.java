@@ -3,7 +3,7 @@ package com.inttra.mercury.utility;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.AppInjector;
-import com.inttra.mercury.NetworkParticipantServiceConfiguration;
+import com.inttra.mercury.NetworkServicesConfiguration;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.subdivision.SubdivisionIdentifierType;
 import com.inttra.mercury.persistence.ISubdivisionDao;
@@ -30,7 +30,7 @@ public class SubdivisionMasterDataUpload {
     private static PreparedStatement st;
 
     public SubdivisionMasterDataUpload() {
-        final Injector injector = Guice.createInjector(new AppInjector(new NetworkParticipantServiceConfiguration(), null));
+        final Injector injector = Guice.createInjector(new AppInjector(new NetworkServicesConfiguration(), null));
         persistenceLayer = injector.getInstance(ISubdivisionDao.class);
 
         String url = "jdbc:mysql://network.cwn04vp6nhxu.us-east-1.rds.amazonaws.com/Network";

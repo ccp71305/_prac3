@@ -23,7 +23,7 @@
               <transformers>
                 <transformer />
                 <transformer>
-                  <mainClass>com.inttra.mercury.NetworkParticipantService</mainClass>
+                  <mainClass>com.inttra.mercury.NetworkServices</mainClass>
                 </transformer>
               </transformers>
             </configuration>

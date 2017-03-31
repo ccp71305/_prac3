@@ -25,7 +25,7 @@ import java.util.EnumSet;
  * Represents a DropWizard web service that operates on
  * {@link com.inttra.mercury.model.networkparticipant.NetworkParticipant} resources.
  */
-public class NetworkParticipantService extends Application<NetworkParticipantServiceConfiguration> {
+public class NetworkServices extends Application<NetworkServicesConfiguration> {
 
     /**
      * Main entry point to the service application.
@@ -34,7 +34,7 @@ public class NetworkParticipantService extends Application<NetworkParticipantSer
      * @throws Exception if something goes wrong.
      */
     public static void main(final String[] args) throws Exception {
-        new NetworkParticipantService().run(args);
+        new NetworkServices().run(args);
     }
 
 
@@ -46,7 +46,7 @@ public class NetworkParticipantService extends Application<NetworkParticipantSer
      * @throws Exception if something goes wrong.
      */
     public void run(
-          NetworkParticipantServiceConfiguration configuration,
+          NetworkServicesConfiguration configuration,
           Environment environment) throws Exception {
         final DBIFactory factory = new DBIFactory();
         final DBI dbi = factory.build(environment, configuration.getDataSourceFactory(), "mysql");

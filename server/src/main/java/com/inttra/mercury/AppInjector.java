@@ -62,10 +62,10 @@ import com.inttra.mercury.resources.impl.*;
  */
 public class AppInjector extends AbstractModule {
 
-    private NetworkParticipantServiceConfiguration configuration;
+    private NetworkServicesConfiguration configuration;
     private DBI dbi;
 
-    public AppInjector(NetworkParticipantServiceConfiguration configuration, DBI dbi) {
+    public AppInjector(NetworkServicesConfiguration configuration, DBI dbi) {
         this.configuration = configuration;
         this.dbi = dbi;
     }
@@ -75,7 +75,7 @@ public class AppInjector extends AbstractModule {
      */
     protected void configure() {
 
-        bind(NetworkParticipantServiceConfiguration.class).toInstance(configuration);
+        bind(NetworkServicesConfiguration.class).toInstance(configuration);
 
         //bind(AuroraDBClient.class);
 
