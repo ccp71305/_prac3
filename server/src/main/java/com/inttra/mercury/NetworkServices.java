@@ -2,6 +2,7 @@ package com.inttra.mercury;
 
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.google.inject.Scopes;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.health.AppHealthCheck;
 import com.inttra.mercury.health.PersistenceDBHealthCheck;
@@ -23,6 +24,7 @@ import org.skife.jdbi.v2.DBI;
 
 import javax.servlet.DispatcherType;
 import javax.servlet.FilterRegistration;
+import javax.sql.DataSource;
 import java.util.EnumSet;
 
 /**
@@ -55,13 +57,14 @@ public class NetworkServices extends Application<NetworkServicesConfiguration> {
         final DBIFactory factory = new DBIFactory();
         final DBI dbi = factory.build(environment, configuration.getDataSourceFactory(), "mysql");
 
+
         final Injector injector = Guice.createInjector(
                 new AppInjector(configuration, dbi),
                 new MyBatisModule() {
                     @Override
                     protected void initialize() {
                         install(JdbcHelper.MySQL);
-                        bindDataSourceProviderType(PooledDataSourceProvider.class);
+                        bind(DataSource.class).toProvider(NetworkDataSourceProvider.class).in(Scopes.SINGLETON);
                         bindTransactionFactoryType(JdbcTransactionFactory.class);
                     }
                 }
