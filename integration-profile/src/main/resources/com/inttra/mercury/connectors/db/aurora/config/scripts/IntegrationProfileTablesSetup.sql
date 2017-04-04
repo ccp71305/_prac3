@@ -173,7 +173,7 @@ VALUES
 INSERT INTO `Network`.`IntegrationProfileAttributeType`
 (`code`, `integrationProtocolCode`, `description`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`)
 VALUES ('FTP_ID',"APISimple","Test Profile Attr",null,null,null,null),
-  ('mftIf',"APISimple","Test Profile Attr",null,null,null,null),
+  ('mftId',"APISimple","Test Profile Attr",null,null,null,null),
   ('ediId',"APISimple","Test Profile Attr",null,null,null,null);
 
 INSERT INTO `Network`.`IntegrationProfileFormatAttrType`
