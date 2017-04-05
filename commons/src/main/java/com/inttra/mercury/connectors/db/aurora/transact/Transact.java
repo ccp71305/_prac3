@@ -6,7 +6,6 @@ import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisJDBCTransact;
 import com.inttra.mercury.connectors.db.aurora.client.AuroraDBClient;
 import org.apache.ibatis.session.SqlSessionFactory;
 
-import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
 
@@ -38,19 +37,20 @@ public class Transact<T> implements ITransact<T> {
 
     /**
      * Update an Item/ Object in to a database Table
-     * Note: update method does full update of the record with matching primary key
+     * Note: upsert method does full upsert of the record with matching primary key
      * Equivalent of Update with set of all elements
      *
      * @param t - Object / POJO that contains the model
      */
     @Override
     public void update(T t) {
-
+        IMyBatisJDBCTransact<T> myBatisJDBCTransact = jdbcTransactMap.get(t.getClass());
+        myBatisJDBCTransact.upsert(t);
     }
 
     /**
      * Update an Item/ Object in to a database Table Note: update_SkipNulls method does
-     * incremental update of the record with matching primary key Equivalent of Update with set for
+     * incremental upsert of the record with matching primary key Equivalent of Update with set for
      * selective elements (Repeating Aggregates are updated as a whole)
      *
      * @param t - Object / POJO that contains the model
@@ -62,7 +62,7 @@ public class Transact<T> implements ITransact<T> {
 
     /**
      * Update an Item/ Object in to a database table Note: update_Append_SkipNulls method
-     * does incremental update of the record with matching primary key Equivalent of Update with set
+     * does incremental upsert of the record with matching primary key Equivalent of Update with set
      * for selective elements (Repeating Aggregates are appended to)
      *
      * @param t - Object / POJO that contains the model
@@ -105,7 +105,8 @@ public class Transact<T> implements ITransact<T> {
      */
     @Override
     public void delete(T t) {
-
+        IMyBatisJDBCTransact<T> myBatisJDBCTransact = jdbcTransactMap.get(t.getClass());
+        myBatisJDBCTransact.delete(t);
     }
 
     /**

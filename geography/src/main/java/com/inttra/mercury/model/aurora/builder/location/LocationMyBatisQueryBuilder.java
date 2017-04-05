@@ -27,10 +27,10 @@ public class LocationMyBatisQueryBuilder extends AbstractGeoMyBatisQueryBuilder<
     // <insert id="InsertIntoLocation" from LocationMapper.xml (MyBatis Configuration)
     private static String INSERT_Location = MAPPER_NAMESPACE + "InsertIntoLocation";
 
-    // <update id="UpdateLocation" from LocationMapper.xml (MyBatis Configuration)
+    // <upsert id="UpdateLocation" from LocationMapper.xml (MyBatis Configuration)
     private static String UPDATE_Location = MAPPER_NAMESPACE + "UpdateLocation";
 
-    // <update id="DeleteLocation" from LocationMapper.xml (MyBatis Configuration)
+    // <upsert id="DeleteLocation" from LocationMapper.xml (MyBatis Configuration)
     private static String DELETE_Location = MAPPER_NAMESPACE + "DeleteLocation";
 
 

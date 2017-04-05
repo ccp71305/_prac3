@@ -30,10 +30,10 @@ public class CountryMyBatisQueryBuilder extends AbstractGeoMyBatisQueryBuilder<C
     // <insert id="InsertIntoCountry" from CountryMapper.xml (MyBatis Configuration)
     private static String INSERT_Country = MAPPER_NAMESPACE + "InsertIntoCountry";
 
-    // <update id="UpdateCountry" from CountryMapper.xml (MyBatis Configuration)
+    // <upsert id="UpdateCountry" from CountryMapper.xml (MyBatis Configuration)
     private static String UPDATE_Country = MAPPER_NAMESPACE + "UpdateCountry";
 
-    // <update id="DeleteCountry" from CountryMapper.xml (MyBatis Configuration)
+    // <upsert id="DeleteCountry" from CountryMapper.xml (MyBatis Configuration)
     private static String DELETE_Country = MAPPER_NAMESPACE + "DeleteCountry";
 
 

@@ -11,7 +11,6 @@ DROP TABLE IF EXISTS Format;
 DROP TABLE IF EXISTS Context;
 DROP TABLE IF EXISTS Module;
 
-
 CREATE TABLE Module (
   code             VARCHAR(70),
   description      VARCHAR(256),
@@ -47,8 +46,8 @@ CREATE TABLE Format (
     'XML',
     'EDIFACT',
     'X.12',
-    'CSV',
-    'JSON')),
+    'MIME',
+    'FF')),
   contextCode      VARCHAR(70),
   description      VARCHAR(256),
   inttraVersion    VARCHAR(35),
@@ -170,5 +169,5 @@ CREATE TABLE IntegrationProfileFormatAttribute (
   FOREIGN KEY (integrationProfileFormatId)
   REFERENCES IntegrationProfileFormat (Id),
   FOREIGN KEY (integrationProfileFormatAttrTypeCode)
-  REFERENCES IntegrationProfileFormatAttrType (Code)
+  REFERENCES IntegrationProfileFormatAttrType (code)
 );

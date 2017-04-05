@@ -13,14 +13,13 @@ import javax.ws.rs.core.Response;
 
 import java.util.List;
 
-import static org.junit.Assert.*;
 import static org.eclipse.jetty.servlets.CrossOriginFilter.*;
 
 public class NetworkServiceApplicationTest {
 
     @ClassRule
-    public static final DropwizardAppRule<NetworkParticipantServiceConfiguration> RULE =
-          new DropwizardAppRule<NetworkParticipantServiceConfiguration>(NetworkParticipantService.class,
+    public static final DropwizardAppRule<NetworkServicesConfiguration> RULE =
+          new DropwizardAppRule<NetworkServicesConfiguration>(NetworkServices.class,
                 ResourceHelpers.resourceFilePath("sample.yaml"));
 
 

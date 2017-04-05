@@ -26,10 +26,10 @@ public class SubdivisionMyBatisQueryBuilder extends AbstractGeoMyBatisQueryBuild
     // <insert id="InsertIntoSubdivision" from SubdivisionMapper.xml (MyBatis Configuration)
     private static String INSERT_Subdivision = MAPPER_NAMESPACE + "InsertIntoSubdivision";
 
-    // <update id="UpdateSubdivision" from SubdivisionMapper.xml (MyBatis Configuration)
+    // <upsert id="UpdateSubdivision" from SubdivisionMapper.xml (MyBatis Configuration)
     private static String UPDATE_Subdivision = MAPPER_NAMESPACE + "UpdateSubdivision";
 
-    // <update id="DeleteSubdivision" from SubdivisionMapper.xml (MyBatis Configuration)
+    // <upsert id="DeleteSubdivision" from SubdivisionMapper.xml (MyBatis Configuration)
     private static String DELETE_Subdivision = MAPPER_NAMESPACE + "DeleteSubdivision";
 
 
