@@ -10,7 +10,7 @@ import java.util.List;
  * A Data Access Object capable of interacting with Integration Profile objects.
  */
 public interface IIntegrationProfileDao {
-    IntegrationProfile getIntegrationProfileById(int id) throws IOException;
+    IntegrationProfile getIntegrationProfileById(int id);
 
     List<IntegrationProfile> getAllIntegrationProfiles();
 

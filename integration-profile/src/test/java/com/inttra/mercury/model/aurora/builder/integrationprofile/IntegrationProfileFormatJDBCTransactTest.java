@@ -223,7 +223,6 @@ public class IntegrationProfileFormatJDBCTransactTest {
             bind(IIntegrationProfileFormatResource.class).to(IntegrationProfileFormatResource.class);
 
             MapBinder<Class, IMyBatisJDBCTransact> jdbcTransactMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisJDBCTransact.class);
-            jdbcTransactMap.addBinding(IntegrationProfile.class).to(IntegrationProfileJDBCTransact.class);
             jdbcTransactMap.addBinding(IntegrationProfileFormat.class).to(IntegrationProfileFormatJDBCTransact.class);
         }
     }

@@ -86,7 +86,7 @@ public class IntegrationProfileWebServiceTest {
 
     @Test
     public void testIntegrationProfileGet_exception() throws Exception {
-        when(integrationProfileDao.getIntegrationProfileById(eq(1))).thenThrow(IOException.class);
+        when(integrationProfileDao.getIntegrationProfileById(eq(1))).thenThrow(RuntimeException.class);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
         // deserialized as a NetworkParticipant.
@@ -118,7 +118,7 @@ public class IntegrationProfileWebServiceTest {
 
     @Test
     public void testIntegrationProfileFormatGet_exception() throws Exception {
-        when(integrationProfileFormatDao.getIntegrationProfileFormatById(eq(1))).thenThrow(IOException.class);
+        when(integrationProfileFormatDao.getIntegrationProfileFormatById(eq(1))).thenThrow(RuntimeException.class);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
         // deserialized as a NetworkParticipant.

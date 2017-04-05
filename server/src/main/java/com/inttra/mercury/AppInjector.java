@@ -21,7 +21,6 @@ import com.inttra.mercury.message.model.Format;
 import com.inttra.mercury.message.persistence.FormatDao;
 import com.inttra.mercury.model.aurora.builder.country.CountryMyBatisQueryBuilder;
 import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileFormatJDBCTransact;
-import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileJDBCTransact;
 import com.inttra.mercury.model.aurora.builder.location.LocationMyBatisQueryBuilder;
 import com.inttra.mercury.model.aurora.builder.networkparticipant.NetworkParticipantMyBatisQueryBuilder;
 import com.inttra.mercury.model.aurora.builder.subdivision.SubdivisionMyBatisQueryBuilder;
@@ -35,27 +34,11 @@ import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.model.location.Location;
 import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.model.subdivision.Subdivision;
-import com.inttra.mercury.persistence.ICountryDao;
-import com.inttra.mercury.persistence.ILocationDao;
-import com.inttra.mercury.persistence.INetworkParticipantDao;
-import com.inttra.mercury.persistence.ISubdivisionDao;
-import com.inttra.mercury.persistence.impl.CountryDaoImpl;
-import com.inttra.mercury.persistence.impl.LocationDaoImpl;
-import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
-import com.inttra.mercury.persistence.impl.SubdivisionDaoImpl;
-import com.inttra.mercury.resources.ICountryResource;
-import com.inttra.mercury.resources.ILocationResource;
-import com.inttra.mercury.resources.INetworkParticipantResource;
-import com.inttra.mercury.resources.ISubdivisionResource;
-import com.inttra.mercury.resources.impl.CountryResource;
-import com.inttra.mercury.resources.impl.LocationResource;
-import com.inttra.mercury.resources.impl.NetworkParticipantResource;
-import com.inttra.mercury.resources.impl.SubdivisionResource;
-import org.skife.jdbi.v2.DBI;
 import com.inttra.mercury.persistence.*;
 import com.inttra.mercury.persistence.impl.*;
 import com.inttra.mercury.resources.*;
 import com.inttra.mercury.resources.impl.*;
+import org.skife.jdbi.v2.DBI;
 
 /**
  * Configures GUICE to inject implementations for the specified interfaces.
@@ -116,7 +99,6 @@ public class AppInjector extends AbstractModule {
               .annotatedWith(TransactXMLImpl.class).to(new TypeLiteral<TransactWithSQL<NetworkParticipant>>() {});
 
         //Integration Profile
-
         bind(IIntegrationProfileDao.class).to(IntegrationProfileDaoImpl.class);
         bind(IIntegrationProfileFormatDao.class).to(IntegrationProfileFormatDaoImpl.class);
         bind(IIntegrationProfileResource.class).to(IntegrationProfileResource.class);
@@ -142,7 +124,7 @@ public class AppInjector extends AbstractModule {
         myBatisQueryBuilderMap.addBinding(Location.class).to(LocationMyBatisQueryBuilder.class);
 
         MapBinder<Class, IMyBatisJDBCTransact> jdbcTransactMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisJDBCTransact.class);
-        jdbcTransactMap.addBinding(IntegrationProfile.class).to(IntegrationProfileJDBCTransact.class);
+        //jdbcTransactMap.addBinding(IntegrationProfile.class).to(IntegrationProfileJDBCTransact.class);
         jdbcTransactMap.addBinding(IntegrationProfileFormat.class).to(IntegrationProfileFormatJDBCTransact.class);
 
         // Message Format

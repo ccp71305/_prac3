@@ -111,6 +111,6 @@ public interface IntegrationProfileMapper {
 
     @Delete("DELETE FROM `Network`.`IntegrationProfileAttribute` " +
           "WHERE integrationProfileId = #{id}")
-    int deleteIntegrationProfileAttribute(int id);
+    int deleteIntegrationProfileAttribute(int integrationProfileId);
 
 }

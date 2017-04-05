@@ -7,6 +7,8 @@ import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.health.AppHealthCheck;
 import com.inttra.mercury.health.PersistenceDBHealthCheck;
 import com.inttra.mercury.message.resources.FormatResource;
+import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileFormatMapper;
+import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileMapper;
 import com.inttra.mercury.resources.ICountryResource;
 import com.inttra.mercury.resources.ILocationResource;
 import com.inttra.mercury.resources.INetworkParticipantResource;
@@ -18,13 +20,14 @@ import io.dropwizard.setup.Environment;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.eclipse.jetty.servlets.CrossOriginFilter;
 import org.mybatis.guice.MyBatisModule;
-import org.mybatis.guice.datasource.builtin.PooledDataSourceProvider;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 import org.skife.jdbi.v2.DBI;
 
 import javax.servlet.DispatcherType;
 import javax.servlet.FilterRegistration;
 import javax.sql.DataSource;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 
 /**
@@ -57,15 +60,22 @@ public class NetworkServices extends Application<NetworkServicesConfiguration> {
         final DBIFactory factory = new DBIFactory();
         final DBI dbi = factory.build(environment, configuration.getDataSourceFactory(), "mysql");
 
+        final AuroraDataSourceProvider dataSourceProvider = new AuroraDataSourceProvider(environment,
+                configuration.getDataSourceFactory(), "mysql");
 
         final Injector injector = Guice.createInjector(
                 new AppInjector(configuration, dbi),
                 new MyBatisModule() {
                     @Override
                     protected void initialize() {
+                        environmentId("development");
                         install(JdbcHelper.MySQL);
-                        bind(DataSource.class).toProvider(NetworkDataSourceProvider.class).in(Scopes.SINGLETON);
+                        bind(DataSource.class).toProvider(dataSourceProvider).in(Scopes.SINGLETON);
                         bindTransactionFactoryType(JdbcTransactionFactory.class);
+                        addMapperClasses(Arrays.asList(
+                                IntegrationProfileMapper.class,
+                                IntegrationProfileFormatMapper.class
+                        ));
                     }
                 }
         );

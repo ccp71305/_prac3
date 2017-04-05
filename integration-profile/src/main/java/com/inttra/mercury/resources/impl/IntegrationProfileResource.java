@@ -43,7 +43,7 @@ public class IntegrationProfileResource implements IIntegrationProfileResource {
     public IntegrationProfile getIntegrationProfileById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getIntegrationProfileById(id);
-        } catch (IOException e) {
+        } catch (RuntimeException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;

@@ -33,7 +33,7 @@ import static org.junit.Assert.assertTrue;
  */
 @Category(IntegrationTest.class)
 public class IntegrationProfileJDBCTransactTest {
-
+/*
     private static IntegrationProfileJDBCTransact transact = null;
 
     private static IntegrationProfile expectedIntegrationProfileResult = null;
@@ -212,5 +212,5 @@ public class IntegrationProfileJDBCTransactTest {
             jdbcTransactMap.addBinding(IntegrationProfile.class).to(IntegrationProfileJDBCTransact.class);
         }
     }
-
+*/
 }

@@ -12,16 +12,11 @@ import com.inttra.mercury.connectors.db.aurora.client.LocalAuroraDBClient;
 import com.inttra.mercury.connectors.db.aurora.transact.Transact;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactJavaImpl;
 import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileFormatJDBCTransact;
-import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileJDBCTransact;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormatAttribute;
-import com.inttra.mercury.persistence.IIntegrationProfileDao;
 import com.inttra.mercury.persistence.IIntegrationProfileFormatDao;
 import com.inttra.mercury.resources.IIntegrationProfileFormatResource;
-import com.inttra.mercury.resources.IIntegrationProfileResource;
 import com.inttra.mercury.resources.impl.IntegrationProfileFormatResource;
-import com.inttra.mercury.resources.impl.IntegrationProfileResource;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.mockito.Mock;
@@ -189,7 +184,6 @@ public class IntegrationProfileFormatDaoImplTest {
             bind(IIntegrationProfileFormatResource.class).to(IntegrationProfileFormatResource.class);
 
             MapBinder<Class, IMyBatisJDBCTransact> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisJDBCTransact.class);
-            myBatisQueryBuilderMap.addBinding(IntegrationProfile.class).to(IntegrationProfileJDBCTransact.class);
             myBatisQueryBuilderMap.addBinding(IntegrationProfileFormat.class).to(IntegrationProfileFormatJDBCTransact.class);
         }
     }
