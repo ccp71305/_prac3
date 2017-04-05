@@ -12,7 +12,7 @@ import java.util.List;
  */
 public interface IIntegrationProfileFormatDao {
 
-    IntegrationProfileFormat getIntegrationProfileFormatById(int id) throws IOException;
+    IntegrationProfileFormat getIntegrationProfileFormatById(int id);
 
     List<IntegrationProfileFormat> getIntegrationProfileFormat();
 

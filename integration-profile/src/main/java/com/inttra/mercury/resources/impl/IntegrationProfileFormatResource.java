@@ -40,7 +40,7 @@ public class IntegrationProfileFormatResource implements IIntegrationProfileForm
     public IntegrationProfileFormat getIntegrationProfileFormatById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getIntegrationProfileFormatById(id);
-        } catch (IOException e) {
+        } catch (RuntimeException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
