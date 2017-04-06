@@ -1,28 +1,7 @@
 package com.inttra.mercury.model.aurora.builder.integrationprofile;
 
-import com.google.inject.*;
-import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.connectors.db.ITransact;
-import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisJDBCTransact;
-import com.inttra.mercury.connectors.db.aurora.client.IAuroraDBClient;
-import com.inttra.mercury.connectors.db.aurora.client.LocalAuroraDBClient;
-import com.inttra.mercury.connectors.db.aurora.transact.Transact;
-import com.inttra.mercury.connectors.db.aurora.transact.TransactJavaImpl;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
-import com.inttra.mercury.persistence.IIntegrationProfileDao;
-import com.inttra.mercury.persistence.impl.IntegrationProfileDaoImpl;
-import com.inttra.mercury.resources.IIntegrationProfileResource;
-import com.inttra.mercury.resources.impl.IntegrationProfileResource;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
 import org.junit.experimental.categories.Category;
-
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;

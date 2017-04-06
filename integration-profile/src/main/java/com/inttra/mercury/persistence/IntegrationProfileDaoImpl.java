@@ -1,11 +1,10 @@
-package com.inttra.mercury.persistence.impl;
+package com.inttra.mercury.persistence;
 
 
 import com.google.inject.Inject;
 import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileMapper;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
-import com.inttra.mercury.persistence.IIntegrationProfileDao;
 import org.apache.ibatis.session.SqlSession;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -14,7 +13,7 @@ import java.util.List;
 /**
  * {@inheritDoc}
  */
-public class IntegrationProfileDaoImpl implements IIntegrationProfileDao {
+public class IntegrationProfileDaoImpl {
 
     private SqlSession sqlSession;
     private IntegrationProfileMapper mapper;
@@ -25,22 +24,18 @@ public class IntegrationProfileDaoImpl implements IIntegrationProfileDao {
         this.mapper = sqlSession.getMapper(IntegrationProfileMapper.class);
     }
 
-    @Override
     public IntegrationProfile getIntegrationProfileById(int id) {
         return mapper.selectById(id);
     }
 
-    @Override
     public List<IntegrationProfile> getAllIntegrationProfiles() {
         return mapper.selectAll();
     }
 
-    @Override
     public List<IntegrationProfile> getIntegrationProfile(IntegrationProfile integrationProfile) {
         return mapper.select(integrationProfile);
     }
 
-    @Override
     @Transactional
     public IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile) {
         mapper.insert(integrationProfile);
@@ -55,7 +50,6 @@ public class IntegrationProfileDaoImpl implements IIntegrationProfileDao {
         return integrationProfile;
     }
 
-    @Override
     @Transactional
     public IntegrationProfile updateIntegrationProfile(IntegrationProfile integrationProfile) {
         mapper.update(integrationProfile);
@@ -69,7 +63,7 @@ public class IntegrationProfileDaoImpl implements IIntegrationProfileDao {
                 attribute.setIntegrationProfileId(id);
                 if (attribute.getIntegrationProfileAttributeId() == 0) {
                     mapper.insertIntegrationProfileAttribute(attribute);
-                }  else {
+                } else {
                     mapper.updateIntegrationProfileAttribute(attribute);
                 }
 
@@ -77,7 +71,6 @@ public class IntegrationProfileDaoImpl implements IIntegrationProfileDao {
         }
     }
 
-    @Override
     @Transactional
     public void deleteIntegrationProfile(int id) {
         mapper.deleteIntegrationProfileAttribute(id);

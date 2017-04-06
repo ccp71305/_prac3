@@ -1,23 +1,14 @@
 package com.inttra.mercury.resources.impl;
 
-import com.google.inject.AbstractModule;
-import com.google.inject.Guice;
-import com.google.inject.Injector;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormats;
-import com.inttra.mercury.persistence.IIntegrationProfileDao;
-import com.inttra.mercury.persistence.IIntegrationProfileFormatDao;
-import com.inttra.mercury.persistence.impl.IntegrationProfileDaoImpl;
-import com.inttra.mercury.persistence.impl.IntegrationProfileFormatDaoImpl;
-import com.inttra.mercury.resources.IIntegrationProfileFormatResource;
-import com.inttra.mercury.resources.IIntegrationProfileResource;
+import com.inttra.mercury.persistence.IntegrationProfileFormatDaoImpl;
+import com.inttra.mercury.resources.IntegrationProfileFormatResource;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mock;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -33,8 +24,8 @@ import static org.mockito.Mockito.when;
 public class IntegrationProfileFormatResourceTest {
 
     @Mock
-    private static IIntegrationProfileFormatDao integrationProfileFormatDao = mock(IntegrationProfileFormatDaoImpl.class);
-    private static IIntegrationProfileFormatResource resource;
+    private static IntegrationProfileFormatDaoImpl integrationProfileFormatDao = mock(IntegrationProfileFormatDaoImpl.class);
+    private static IntegrationProfileFormatResource resource;
 
     private static IntegrationProfileFormat expectedIntegrationProfileFormatResult = null;
     private static IntegrationProfileFormat expectedUpdateIntegrationProfileFormatResult = null;

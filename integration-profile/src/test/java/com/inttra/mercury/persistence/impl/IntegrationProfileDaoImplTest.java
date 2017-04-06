@@ -2,14 +2,11 @@ package com.inttra.mercury.persistence.impl;
 
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.base.GuiceDatabaseRule;
-import com.inttra.mercury.connectors.db.aurora.client.IAuroraDBClient;
-import com.inttra.mercury.connectors.db.aurora.client.LocalAuroraDBClient;
 import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileMapper;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
-import com.inttra.mercury.persistence.IIntegrationProfileDao;
-import com.inttra.mercury.resources.IIntegrationProfileResource;
-import com.inttra.mercury.resources.impl.IntegrationProfileResource;
+import com.inttra.mercury.persistence.IntegrationProfileDaoImpl;
+import com.inttra.mercury.resources.IntegrationProfileResource;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -25,7 +22,7 @@ import static org.junit.Assert.*;
 
 public class IntegrationProfileDaoImplTest {
 
-    private static IIntegrationProfileDao persistenceLayer;
+    private static IntegrationProfileDaoImpl persistenceLayer;
 
     private static IntegrationProfile expectedIntegrationProfileResult = null;
     private static IntegrationProfile expectedUpdateIntegrationProfileResult = null;
@@ -35,7 +32,7 @@ public class IntegrationProfileDaoImplTest {
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Collections.singleton(IntegrationProfileMapper.class),
-            Collections.singleton(new MyModule())
+            Collections.emptyList()
     );
 
     @BeforeClass
@@ -158,12 +155,4 @@ public class IntegrationProfileDaoImplTest {
                 });
     }
 
-    private static class MyModule extends AbstractModule {
-
-        protected void configure() {
-            bind(IIntegrationProfileDao.class).to(IntegrationProfileDaoImpl.class);
-            bind(IIntegrationProfileResource.class).to(IntegrationProfileResource.class);
-
-        }
-    }
 }

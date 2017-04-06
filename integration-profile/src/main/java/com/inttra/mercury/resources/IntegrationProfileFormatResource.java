@@ -1,4 +1,4 @@
-package com.inttra.mercury.resources.impl;
+package com.inttra.mercury.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
@@ -6,13 +6,11 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormats;
-import com.inttra.mercury.persistence.IIntegrationProfileFormatDao;
-import com.inttra.mercury.resources.IIntegrationProfileFormatResource;
+import com.inttra.mercury.persistence.IntegrationProfileFormatDaoImpl;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.io.IOException;
 
 /**
  * A web service resource for retrieving and manipulating IntegrationProfileFormat resources.
@@ -21,12 +19,12 @@ import java.io.IOException;
 @Path("/network/participant/integrationProfile/format")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-public class IntegrationProfileFormatResource implements IIntegrationProfileFormatResource {
+public class IntegrationProfileFormatResource {
 
-    private final IIntegrationProfileFormatDao persistenceLayer;
+    private final IntegrationProfileFormatDaoImpl persistenceLayer;
 
     @Inject
-    public IntegrationProfileFormatResource(IIntegrationProfileFormatDao persistenceLayer) {
+    public IntegrationProfileFormatResource(IntegrationProfileFormatDaoImpl persistenceLayer) {
         this.persistenceLayer = persistenceLayer;
     }
 
@@ -36,8 +34,7 @@ public class IntegrationProfileFormatResource implements IIntegrationProfileForm
     @GET
     @Path("/{id}")
     @Timed
-    @Override
-    public IntegrationProfileFormat getIntegrationProfileFormatById(@PathParam("id") int id) {
+        public IntegrationProfileFormat getIntegrationProfileFormatById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getIntegrationProfileFormatById(id);
         } catch (RuntimeException e) {
@@ -52,8 +49,7 @@ public class IntegrationProfileFormatResource implements IIntegrationProfileForm
      */
     @GET
     @Timed
-    @Override
-    public IntegrationProfileFormats getIntegrationProfileFormat(@QueryParam("integrationProfileId") int integrationProfileId,
+        public IntegrationProfileFormats getIntegrationProfileFormat(@QueryParam("integrationProfileId") int integrationProfileId,
                                                                  @QueryParam("formatId") int formatId,
                                                                  @QueryParam("format") String format,
                                                                  @QueryParam("envelopeVersion") String envelopeVersion,
@@ -74,23 +70,20 @@ public class IntegrationProfileFormatResource implements IIntegrationProfileForm
     @POST
     @Timed
     @Path("/search")
-    @Override
-    public IntegrationProfileFormats searchIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+        public IntegrationProfileFormats searchIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
         return new IntegrationProfileFormats(persistenceLayer.getIntegrationProfileFormat(integrationProfileFormat));
     }
 
     @POST
     @Timed
-    @Override
-    public IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+        public IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
         return persistenceLayer.addIntegrationProfileFormat(integrationProfileFormat);
     }
 
     @PUT
     @Path("/{id}")
     @Timed
-    @Override
-    public IntegrationProfileFormat updateIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat, @PathParam("id") int id) {
+        public IntegrationProfileFormat updateIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat, @PathParam("id") int id) {
         if (id == integrationProfileFormat.getIntegrationProfileFormatId()) {
             return persistenceLayer.updateIntegrationProfileFormat(integrationProfileFormat);
         } else {
@@ -101,8 +94,7 @@ public class IntegrationProfileFormatResource implements IIntegrationProfileForm
     @DELETE
     @Path("/{id}")
     @Timed
-    @Override
-    public void deleteIntegrationProfileFormat(int id) {
+        public void deleteIntegrationProfileFormat(int id) {
         persistenceLayer.deleteIntegrationProfileFormat(id);
     }
 

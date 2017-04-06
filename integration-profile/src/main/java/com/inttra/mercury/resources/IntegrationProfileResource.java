@@ -1,4 +1,4 @@
-package com.inttra.mercury.resources.impl;
+package com.inttra.mercury.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
@@ -7,13 +7,11 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfiles;
-import com.inttra.mercury.persistence.IIntegrationProfileDao;
-import com.inttra.mercury.resources.IIntegrationProfileResource;
+import com.inttra.mercury.persistence.IntegrationProfileDaoImpl;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,12 +22,12 @@ import java.util.List;
 @Path("/network/participant/integrationProfile")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-public class IntegrationProfileResource implements IIntegrationProfileResource {
+public class IntegrationProfileResource {
 
-    private final IIntegrationProfileDao persistenceLayer;
+    private final IntegrationProfileDaoImpl persistenceLayer;
 
     @Inject
-    public IntegrationProfileResource(IIntegrationProfileDao persistenceLayer) {
+    public IntegrationProfileResource(IntegrationProfileDaoImpl persistenceLayer) {
         this.persistenceLayer = persistenceLayer;
     }
 
@@ -39,8 +37,7 @@ public class IntegrationProfileResource implements IIntegrationProfileResource {
     @GET
     @Path("/{id}")
     @Timed
-    @Override
-    public IntegrationProfile getIntegrationProfileById(@PathParam("id") int id) {
+        public IntegrationProfile getIntegrationProfileById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getIntegrationProfileById(id);
         } catch (RuntimeException e) {
@@ -55,8 +52,7 @@ public class IntegrationProfileResource implements IIntegrationProfileResource {
      */
     @GET
     @Timed
-    @Override
-    public IntegrationProfiles getIntegrationProfile(@QueryParam("networkParticipantId") String networkParticipantId,
+        public IntegrationProfiles getIntegrationProfile(@QueryParam("networkParticipantId") String networkParticipantId,
                                                      @QueryParam("name") String name,
                                                      @QueryParam("integrationProtocolCode") String integrationProtocolCode,
                                                      @QueryParam("status") String status,
@@ -76,23 +72,20 @@ public class IntegrationProfileResource implements IIntegrationProfileResource {
     @POST
     @Timed
     @Path("/search")
-    @Override
-    public IntegrationProfiles searchIntegrationProfile(IntegrationProfile integrationProfile) {
+        public IntegrationProfiles searchIntegrationProfile(IntegrationProfile integrationProfile) {
         return new IntegrationProfiles(persistenceLayer.getIntegrationProfile(integrationProfile));
     }
 
     @POST
     @Timed
-    @Override
-    public IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile) {
+        public IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile) {
         return persistenceLayer.addIntegrationProfile(integrationProfile);
     }
 
     @PUT
     @Path("/{id}")
     @Timed
-    @Override
-    public IntegrationProfile updateIntegrationProfile(@PathParam("id") int id, IntegrationProfile integrationProfile) {
+        public IntegrationProfile updateIntegrationProfile(@PathParam("id") int id, IntegrationProfile integrationProfile) {
         if (id == integrationProfile.getIntegrationProfileId()) {
             return persistenceLayer.updateIntegrationProfile(integrationProfile);
         } else {
@@ -103,8 +96,7 @@ public class IntegrationProfileResource implements IIntegrationProfileResource {
     @DELETE
     @Path("/{id}")
     @Timed
-    @Override
-    public void deleteIntegrationProfile(@PathParam("id") int id) {
+        public void deleteIntegrationProfile(@PathParam("id") int id) {
         persistenceLayer.deleteIntegrationProfile(id);
     }
 

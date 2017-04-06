@@ -2,19 +2,15 @@ package com.inttra.mercury;
 
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
-import com.inttra.mercury.persistence.IIntegrationProfileDao;
-import com.inttra.mercury.persistence.IIntegrationProfileFormatDao;
-import com.inttra.mercury.persistence.impl.IntegrationProfileDaoImpl;
-import com.inttra.mercury.persistence.impl.IntegrationProfileFormatDaoImpl;
-import com.inttra.mercury.resources.impl.IntegrationProfileFormatResource;
-import com.inttra.mercury.resources.impl.IntegrationProfileResource;
+import com.inttra.mercury.persistence.IntegrationProfileDaoImpl;
+import com.inttra.mercury.persistence.IntegrationProfileFormatDaoImpl;
+import com.inttra.mercury.resources.IntegrationProfileFormatResource;
+import com.inttra.mercury.resources.IntegrationProfileResource;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
-
-import java.io.IOException;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
@@ -27,8 +23,8 @@ import static org.mockito.Mockito.*;
  */
 public class IntegrationProfileWebServiceTest {
 
-    private static final IIntegrationProfileDao integrationProfileDao = mock(IntegrationProfileDaoImpl.class);
-    private static final IIntegrationProfileFormatDao integrationProfileFormatDao = mock(IntegrationProfileFormatDaoImpl.class);
+    private static final IntegrationProfileDaoImpl integrationProfileDao = mock(IntegrationProfileDaoImpl.class);
+    private static final IntegrationProfileFormatDaoImpl integrationProfileFormatDao = mock(IntegrationProfileFormatDaoImpl.class);
 
     @ClassRule
     public static final ResourceTestRule resources = ResourceTestRule.builder()
