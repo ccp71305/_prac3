@@ -15,14 +15,8 @@ import java.util.List;
  */
 public class IntegrationProfileDao {
 
-    private SqlSession sqlSession;
-    private IntegrationProfileMapper mapper;
-
     @Inject
-    public IntegrationProfileDao(SqlSession sqlSession) {
-        this.sqlSession = sqlSession;
-        this.mapper = sqlSession.getMapper(IntegrationProfileMapper.class);
-    }
+    private IntegrationProfileMapper mapper;
 
     public IntegrationProfile getIntegrationProfileById(int id) {
         return mapper.selectById(id);

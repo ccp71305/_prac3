@@ -17,22 +17,13 @@ import java.util.List;
  * {@inheritDoc}
  */
 public class IntegrationProfileFormatDao {
-    private SqlSession sqlSession;
-    private IntegrationProfileFormatMapper mapper;
 
     @Inject
-    public IntegrationProfileFormatDao(SqlSession sqlSession) {
-        this.sqlSession = sqlSession;
-        this.mapper = sqlSession.getMapper(IntegrationProfileFormatMapper.class);
-    }
+    private IntegrationProfileFormatMapper mapper;
 
     public IntegrationProfileFormat getIntegrationProfileFormatById(int id) {
         return mapper.selectById(id);
     }
-
-/*    public List<IntegrationProfileFormat> getIntegrationProfileFormat() {
-        return transact.select(new IntegrationProfileFormat(), null, null, null);
-    }*/
 
     public List<IntegrationProfileFormat> getAllIntegrationProfileFormats() {
         List<IntegrationProfileFormat> integrationProfileFormats = null;
