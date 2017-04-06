@@ -1,10 +1,6 @@
 package com.inttra.mercury.persistence.impl;
 
-import com.google.inject.AbstractModule;
-import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.base.GuiceDatabaseRule;
-import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisJDBCTransact;
-import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileFormatJDBCTransact;
 import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileFormatMapper;
 import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileMapper;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
@@ -186,12 +182,4 @@ public class IntegrationProfileFormatDaoTest {
         persistenceLayer.deleteIntegrationProfileFormat(id);
         assertNull(persistenceLayer.getIntegrationProfileFormatById(id));
     }
-
-    private static class MyModule extends AbstractModule {
-        protected void configure() {
-            MapBinder<Class, IMyBatisJDBCTransact> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisJDBCTransact.class);
-            myBatisQueryBuilderMap.addBinding(IntegrationProfileFormat.class).to(IntegrationProfileFormatJDBCTransact.class);
-        }
-    }
-
 }
