@@ -1,20 +1,16 @@
 package com.inttra.mercury;
 
-import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
-import com.inttra.mercury.persistence.IIntegrationProfileDao;
-import com.inttra.mercury.persistence.IIntegrationProfileFormatDao;
-import com.inttra.mercury.persistence.impl.IntegrationProfileDaoImpl;
-import com.inttra.mercury.persistence.impl.IntegrationProfileFormatDaoImpl;
-import com.inttra.mercury.resources.impl.IntegrationProfileFormatResource;
-import com.inttra.mercury.resources.impl.IntegrationProfileResource;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
+import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
+import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
+import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
+import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
+import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
-
-import java.io.IOException;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
@@ -27,8 +23,8 @@ import static org.mockito.Mockito.*;
  */
 public class IntegrationProfileWebServiceTest {
 
-    private static final IIntegrationProfileDao integrationProfileDao = mock(IntegrationProfileDaoImpl.class);
-    private static final IIntegrationProfileFormatDao integrationProfileFormatDao = mock(IntegrationProfileFormatDaoImpl.class);
+    private static final IntegrationProfileDao integrationProfileDao = mock(IntegrationProfileDao.class);
+    private static final IntegrationProfileFormatDao integrationProfileFormatDao = mock(IntegrationProfileFormatDao.class);
 
     @ClassRule
     public static final ResourceTestRule resources = ResourceTestRule.builder()
@@ -86,7 +82,7 @@ public class IntegrationProfileWebServiceTest {
 
     @Test
     public void testIntegrationProfileGet_exception() throws Exception {
-        when(integrationProfileDao.getIntegrationProfileById(eq(1))).thenThrow(IOException.class);
+        when(integrationProfileDao.getIntegrationProfileById(eq(1))).thenThrow(RuntimeException.class);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
         // deserialized as a NetworkParticipant.
@@ -118,7 +114,7 @@ public class IntegrationProfileWebServiceTest {
 
     @Test
     public void testIntegrationProfileFormatGet_exception() throws Exception {
-        when(integrationProfileFormatDao.getIntegrationProfileFormatById(eq(1))).thenThrow(IOException.class);
+        when(integrationProfileFormatDao.getIntegrationProfileFormatById(eq(1))).thenThrow(RuntimeException.class);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
         // deserialized as a NetworkParticipant.

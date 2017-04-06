@@ -183,7 +183,7 @@ VALUES
   ('mftId','XML','blah',null,null,null,null),
   ('ediId','XML','blah',null,null,null,null);
 
-INSERT INTO `Network`.`IntegrationProfile`
-(`Id`, `networkParticipantId`, `name`, `integrationProtocolCode`, `status`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`)
-VALUES
-  (null,'0d1fef1f-fd9e-4cbb-a7e6-e7afe9efdf63','sample','APISimple','Active',null,null,null,null);
+-- INSERT INTO `Network`.`IntegrationProfile`
+-- (`Id`, `networkParticipantId`, `name`, `integrationProtocolCode`, `status`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`)
+-- VALUES
+--  (null,'0d1fef1f-fd9e-4cbb-a7e6-e7afe9efdf63','sample','APISimple','Active',null,null,null,null);

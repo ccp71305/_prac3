@@ -1,0 +1,44 @@
+package com.inttra.mercury.integrationprofileformat.model;
+
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.Data;
+
+import java.util.Date;
+import java.util.List;
+
+@Data
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class IntegrationProfileFormat {
+
+    private int integrationProfileFormatId;
+
+    private int integrationProfileId;
+
+    private int formatId;
+
+    @JsonIgnore
+    private String format;
+
+    @JsonIgnore
+    private String envelopeVersion;
+
+    private String transformer;
+
+    private boolean active;
+
+    private List<IntegrationProfileFormatAttribute> integrationProfileFormatAttributes;
+
+    private String createdBy;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date createdDateUtc;
+
+    private String lastModifiedBy;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date lastModifiedByDateUtc;
+
+}

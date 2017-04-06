@@ -1,0 +1,71 @@
+package com.inttra.mercury.integrationprofileformat.persistence;
+
+
+import com.google.inject.Inject;
+import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
+import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
+import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
+import org.mybatis.guice.transactional.Transactional;
+
+import java.util.List;
+
+/**
+ * {@inheritDoc}
+ */
+public class IntegrationProfileFormatDao {
+
+    @Inject
+    private IntegrationProfileFormatMapper mapper;
+
+    public IntegrationProfileFormat getIntegrationProfileFormatById(int id) {
+        return mapper.selectById(id);
+    }
+
+    public List<IntegrationProfileFormat> getAllIntegrationProfileFormats() {
+        List<IntegrationProfileFormat> integrationProfileFormats = null;
+        return mapper.selectAll();
+    }
+
+    public List<IntegrationProfileFormat> getIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+        return mapper.select(integrationProfileFormat);
+    }
+
+    @Transactional
+    public IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+        mapper.insert(integrationProfileFormat);
+        int integrationProfileFormatId = integrationProfileFormat.getIntegrationProfileFormatId();
+        integrationProfileFormat.setIntegrationProfileFormatId(integrationProfileFormatId);
+
+        if (integrationProfileFormat.getIntegrationProfileFormatAttributes() != null) {
+            for (IntegrationProfileFormatAttribute integrationProfileFormatAttribute : integrationProfileFormat.getIntegrationProfileFormatAttributes()) {
+                integrationProfileFormatAttribute.setIntegrationProfileFormatId(integrationProfileFormatId);
+                mapper.insertIntegrationProfileFormatAttribute(integrationProfileFormatAttribute);
+            }
+        }
+        return mapper.selectById(integrationProfileFormat.getIntegrationProfileFormatId());
+    }
+
+    @Transactional
+    public IntegrationProfileFormat updateIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+        mapper.update(integrationProfileFormat);
+
+        if (integrationProfileFormat.getIntegrationProfileFormatAttributes() != null) {
+            for (IntegrationProfileFormatAttribute integrationProfileFormatAttribute : integrationProfileFormat.getIntegrationProfileFormatAttributes()) {
+                integrationProfileFormatAttribute.setIntegrationProfileFormatId(integrationProfileFormat.getIntegrationProfileFormatId());
+                if (integrationProfileFormatAttribute.getIntegrationProfileFormatAttributeId() == 0) {
+                    mapper.insertIntegrationProfileFormatAttribute(integrationProfileFormatAttribute);
+                }  else {
+                    mapper.updateIntegrationProfileFormatAttribute(integrationProfileFormatAttribute);
+                }
+
+            }
+        }
+        return mapper.selectById(integrationProfileFormat.getIntegrationProfileFormatId());
+    }
+
+    @Transactional
+    public void deleteIntegrationProfileFormat(int id) {
+        mapper.deleteIntegrationProfileFormatAttribute(id);
+        mapper.delete(id);
+    }
+}
