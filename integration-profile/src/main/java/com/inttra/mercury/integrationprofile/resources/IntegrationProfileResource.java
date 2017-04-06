@@ -1,13 +1,13 @@
-package com.inttra.mercury.resources;
+package com.inttra.mercury.integrationprofile.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfiles;
-import com.inttra.mercury.persistence.IntegrationProfileDao;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfiles;
+import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;

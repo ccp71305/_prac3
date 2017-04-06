@@ -1,14 +1,14 @@
 package com.inttra.mercury.persistence.impl;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
-import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileFormatMapper;
-import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileMapper;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormatAttribute;
-import com.inttra.mercury.persistence.IntegrationProfileDao;
-import com.inttra.mercury.persistence.IntegrationProfileFormatDao;
+import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
+import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
+import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
+import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
+import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
+import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;

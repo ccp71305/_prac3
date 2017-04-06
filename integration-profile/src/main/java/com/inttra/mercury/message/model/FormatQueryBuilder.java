@@ -2,7 +2,6 @@ package com.inttra.mercury.message.model;
 
 
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 
 import java.util.HashMap;
 import java.util.Map;

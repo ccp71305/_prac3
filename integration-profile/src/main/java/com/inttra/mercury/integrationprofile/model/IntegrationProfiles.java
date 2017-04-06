@@ -1,4 +1,4 @@
-package com.inttra.mercury.model.integrationprofile;
+package com.inttra.mercury.integrationprofile.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

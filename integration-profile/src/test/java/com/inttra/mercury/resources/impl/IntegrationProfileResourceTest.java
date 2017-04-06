@@ -1,10 +1,10 @@
 package com.inttra.mercury.resources.impl;
 
-import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfiles;
-import com.inttra.mercury.persistence.IntegrationProfileDao;
-import com.inttra.mercury.resources.IntegrationProfileResource;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfiles;
+import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
+import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.mockito.Mock;

@@ -1,10 +1,9 @@
-package com.inttra.mercury.model.aurora.builder.integrationprofile;
+package com.inttra.mercury.integrationprofile.persistence.mapper.aurora;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
 import org.apache.ibatis.jdbc.SQL;
-import org.omg.CORBA.INTERNAL;
 
 /**
  *

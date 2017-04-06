@@ -1,11 +1,10 @@
-package com.inttra.mercury.persistence;
+package com.inttra.mercury.integrationprofile.persistence;
 
 
 import com.google.inject.Inject;
-import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileMapper;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
-import org.apache.ibatis.session.SqlSession;
+import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.util.List;

@@ -1,4 +1,4 @@
-package com.inttra.mercury.model.integrationprofile;
+package com.inttra.mercury.integrationprofileformat.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
