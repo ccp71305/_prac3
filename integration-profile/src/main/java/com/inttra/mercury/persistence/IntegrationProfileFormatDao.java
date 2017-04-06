@@ -16,12 +16,12 @@ import java.util.List;
 /**
  * {@inheritDoc}
  */
-public class IntegrationProfileFormatDaoImpl {
+public class IntegrationProfileFormatDao {
     private SqlSession sqlSession;
     private IntegrationProfileFormatMapper mapper;
 
     @Inject
-    public IntegrationProfileFormatDaoImpl(SqlSession sqlSession) {
+    public IntegrationProfileFormatDao(SqlSession sqlSession) {
         this.sqlSession = sqlSession;
         this.mapper = sqlSession.getMapper(IntegrationProfileFormatMapper.class);
     }

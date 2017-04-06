@@ -88,8 +88,8 @@ public class NetworkServices extends Application<NetworkServicesConfiguration> {
 
         FormatResource formatResource = injector.getInstance(FormatResource.class);
 
-        IIntegrationProfileResource integrationProfileResource = injector.getInstance(IIntegrationProfileResource.class);
-        IIntegrationProfileFormatResource integrationProfileFormatResource = injector.getInstance(IIntegrationProfileFormatResource.class);
+        IntegrationProfileResource integrationProfileResource = injector.getInstance(IntegrationProfileResource.class);
+        IntegrationProfileFormatResource integrationProfileFormatResource = injector.getInstance(IntegrationProfileFormatResource.class);
 
         FilterRegistration.Dynamic filter = environment.servlets().addFilter("CORSFilter", CrossOriginFilter.class);
         filter.addMappingForUrlPatterns(EnumSet.of(DispatcherType.REQUEST), false, environment.getApplicationContext().getContextPath() + "*");

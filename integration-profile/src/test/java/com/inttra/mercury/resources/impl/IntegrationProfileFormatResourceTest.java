@@ -3,7 +3,7 @@ package com.inttra.mercury.resources.impl;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormats;
-import com.inttra.mercury.persistence.IntegrationProfileFormatDaoImpl;
+import com.inttra.mercury.persistence.IntegrationProfileFormatDao;
 import com.inttra.mercury.resources.IntegrationProfileFormatResource;
 import org.junit.Before;
 import org.junit.Test;
@@ -24,7 +24,7 @@ import static org.mockito.Mockito.when;
 public class IntegrationProfileFormatResourceTest {
 
     @Mock
-    private static IntegrationProfileFormatDaoImpl integrationProfileFormatDao = mock(IntegrationProfileFormatDaoImpl.class);
+    private static IntegrationProfileFormatDao integrationProfileFormatDao = mock(IntegrationProfileFormatDao.class);
     private static IntegrationProfileFormatResource resource;
 
     private static IntegrationProfileFormat expectedIntegrationProfileFormatResult = null;

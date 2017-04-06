@@ -1,17 +1,9 @@
 package com.inttra.mercury.persistence.impl;
 
 import com.google.inject.AbstractModule;
-import com.google.inject.Guice;
-import com.google.inject.Injector;
-import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
 import com.inttra.mercury.base.GuiceDatabaseRule;
-import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisJDBCTransact;
-import com.inttra.mercury.connectors.db.aurora.client.IAuroraDBClient;
-import com.inttra.mercury.connectors.db.aurora.client.LocalAuroraDBClient;
-import com.inttra.mercury.connectors.db.aurora.transact.Transact;
-import com.inttra.mercury.connectors.db.aurora.transact.TransactJavaImpl;
 import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileFormatJDBCTransact;
 import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileFormatMapper;
 import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileMapper;
@@ -19,30 +11,30 @@ import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormatAttribute;
-import com.inttra.mercury.persistence.IntegrationProfileDaoImpl;
-import com.inttra.mercury.persistence.IntegrationProfileFormatDaoImpl;
-import com.inttra.mercury.resources.IntegrationProfileFormatResource;
+import com.inttra.mercury.persistence.IntegrationProfileDao;
+import com.inttra.mercury.persistence.IntegrationProfileFormatDao;
+import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
-import org.mockito.Mock;
 
 import java.util.*;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * Created by rnd001 on 3/28/2017.
  */
-public class IntegrationProfileFormatDaoImplTest {
+public class IntegrationProfileFormatDaoTest {
 
-    private static IntegrationProfileFormatDaoImpl persistenceLayer;
-
+    private static IntegrationProfileFormatDao persistenceLayer;
     private static IntegrationProfileFormat expectedIntegrationProfileFormatResult = null;
     private static IntegrationProfileFormat expectedUpdateIntegrationProfileFormatResult = null;
     private static List<IntegrationProfileFormat> expectedIntegrationProfileFormatList = null;
+
+    private static IntegrationProfile integrationProfile;
+    private static IntegrationProfileDao integrationProfileDao;
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -52,9 +44,9 @@ public class IntegrationProfileFormatDaoImplTest {
 
     @BeforeClass
     public static void before() {
-        persistenceLayer = databaseRule.getInstance(IntegrationProfileFormatDaoImpl.class);
+        persistenceLayer = databaseRule.getInstance(IntegrationProfileFormatDao.class);
 
-        IntegrationProfile integrationProfile = new IntegrationProfile();
+        integrationProfile = new IntegrationProfile();
         integrationProfile.setNetworkParticipantId("0d1fef1f-fd9e-4cbb-a7e6-e7afe9efdf63");
 
         integrationProfile.setName("APISimple Test Update");
@@ -76,7 +68,7 @@ public class IntegrationProfileFormatDaoImplTest {
         List<IntegrationProfileAttribute> integrationProfileAttributes = new ArrayList<>();
         integrationProfileAttributes.add(integrationProfileAttribute1);
 
-        IntegrationProfileDaoImpl integrationProfileDao = databaseRule.getInstance(IntegrationProfileDaoImpl.class);
+        integrationProfileDao = databaseRule.getInstance(IntegrationProfileDao.class);
         integrationProfile = integrationProfileDao.addIntegrationProfile(integrationProfile);
 
         expectedIntegrationProfileFormatResult = new IntegrationProfileFormat();
@@ -142,6 +134,13 @@ public class IntegrationProfileFormatDaoImplTest {
         expectedIntegrationProfileFormatList.add(expectedUpdateIntegrationProfileFormatResult);
     }
 
+    @AfterClass
+    public static void after() {
+        expectedIntegrationProfileFormatList.forEach(
+                profile -> persistenceLayer.deleteIntegrationProfileFormat(profile.getIntegrationProfileFormatId()));
+        integrationProfileDao.deleteIntegrationProfile(integrationProfile.getIntegrationProfileId());
+    }
+
     @Test
     public void addIntegrationProfileFormat() throws Exception {
         IntegrationProfileFormat integrationProfile1 = persistenceLayer.addIntegrationProfileFormat(expectedIntegrationProfileFormatResult);
@@ -170,19 +169,22 @@ public class IntegrationProfileFormatDaoImplTest {
         assertEquals(expectedUpdateIntegrationProfileFormatResult.isActive(), integrationProfile1.isActive());
         assertEquals(expectedUpdateIntegrationProfileFormatResult.getTransformer(), integrationProfile1.getTransformer());
         assertNotNull(integrationProfile1.getIntegrationProfileFormatId());
-        assertTrue(integrationProfile1.getIntegrationProfileFormatAttributes().size() == 2);
+        assertEquals(integrationProfile1.getIntegrationProfileFormatAttributes().size(), 2);
     }
+
 
     @Test
     public void getAllIntegrationProfileFormats() throws Exception {
         List<IntegrationProfileFormat> integrationProfileList = persistenceLayer.getAllIntegrationProfileFormats();
+        //TODO Improve brittle test, depends on tables being empty.
         assertEquals(integrationProfileList.size(), 2);
     }
 
     @Test
     public void deleteIntegrationProfileFormat() throws Exception {
-        persistenceLayer.deleteIntegrationProfileFormat(21);
-        assertNull(persistenceLayer.getIntegrationProfileFormatById(21));
+        int id = expectedIntegrationProfileFormatResult.getIntegrationProfileFormatId();
+        persistenceLayer.deleteIntegrationProfileFormat(id);
+        assertNull(persistenceLayer.getIntegrationProfileFormatById(id));
     }
 
     private static class MyModule extends AbstractModule {

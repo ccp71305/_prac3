@@ -1,12 +1,10 @@
 package com.inttra.mercury.persistence.impl;
 
-import com.google.inject.AbstractModule;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileMapper;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
-import com.inttra.mercury.persistence.IntegrationProfileDaoImpl;
-import com.inttra.mercury.resources.IntegrationProfileResource;
+import com.inttra.mercury.persistence.IntegrationProfileDao;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -20,9 +18,9 @@ import java.util.List;
 import static org.junit.Assert.*;
 
 
-public class IntegrationProfileDaoImplTest {
+public class IntegrationProfileDaoTest {
 
-    private static IntegrationProfileDaoImpl persistenceLayer;
+    private static IntegrationProfileDao persistenceLayer;
 
     private static IntegrationProfile expectedIntegrationProfileResult = null;
     private static IntegrationProfile expectedUpdateIntegrationProfileResult = null;
@@ -37,7 +35,7 @@ public class IntegrationProfileDaoImplTest {
 
     @BeforeClass
     public static void before() {
-        persistenceLayer = databaseRule.getInstance(IntegrationProfileDaoImpl.class);
+        persistenceLayer = databaseRule.getInstance(IntegrationProfileDao.class);
 
         expectedIntegrationProfileResult = new IntegrationProfile();
         expectedIntegrationProfileResult.setNetworkParticipantId("0d1fef1f-fd9e-4cbb-a7e6-e7afe9efdf63");

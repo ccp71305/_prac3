@@ -2,8 +2,8 @@ package com.inttra.mercury;
 
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
-import com.inttra.mercury.persistence.IntegrationProfileDaoImpl;
-import com.inttra.mercury.persistence.IntegrationProfileFormatDaoImpl;
+import com.inttra.mercury.persistence.IntegrationProfileDao;
+import com.inttra.mercury.persistence.IntegrationProfileFormatDao;
 import com.inttra.mercury.resources.IntegrationProfileFormatResource;
 import com.inttra.mercury.resources.IntegrationProfileResource;
 import io.dropwizard.testing.junit.ResourceTestRule;
@@ -23,8 +23,8 @@ import static org.mockito.Mockito.*;
  */
 public class IntegrationProfileWebServiceTest {
 
-    private static final IntegrationProfileDaoImpl integrationProfileDao = mock(IntegrationProfileDaoImpl.class);
-    private static final IntegrationProfileFormatDaoImpl integrationProfileFormatDao = mock(IntegrationProfileFormatDaoImpl.class);
+    private static final IntegrationProfileDao integrationProfileDao = mock(IntegrationProfileDao.class);
+    private static final IntegrationProfileFormatDao integrationProfileFormatDao = mock(IntegrationProfileFormatDao.class);
 
     @ClassRule
     public static final ResourceTestRule resources = ResourceTestRule.builder()

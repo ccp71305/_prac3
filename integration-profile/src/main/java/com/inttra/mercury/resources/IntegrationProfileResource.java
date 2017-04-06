@@ -7,7 +7,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfiles;
-import com.inttra.mercury.persistence.IntegrationProfileDaoImpl;
+import com.inttra.mercury.persistence.IntegrationProfileDao;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
@@ -24,10 +24,10 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 public class IntegrationProfileResource {
 
-    private final IntegrationProfileDaoImpl persistenceLayer;
+    private final IntegrationProfileDao persistenceLayer;
 
     @Inject
-    public IntegrationProfileResource(IntegrationProfileDaoImpl persistenceLayer) {
+    public IntegrationProfileResource(IntegrationProfileDao persistenceLayer) {
         this.persistenceLayer = persistenceLayer;
     }
 

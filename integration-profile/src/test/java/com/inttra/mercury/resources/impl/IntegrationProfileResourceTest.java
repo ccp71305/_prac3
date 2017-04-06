@@ -3,7 +3,7 @@ package com.inttra.mercury.resources.impl;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfiles;
-import com.inttra.mercury.persistence.IntegrationProfileDaoImpl;
+import com.inttra.mercury.persistence.IntegrationProfileDao;
 import com.inttra.mercury.resources.IntegrationProfileResource;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -24,7 +24,7 @@ import static org.mockito.Mockito.when;
 public class IntegrationProfileResourceTest {
 
     @Mock
-    private static IntegrationProfileDaoImpl integrationProfileDao = mock(IntegrationProfileDaoImpl.class);
+    private static IntegrationProfileDao integrationProfileDao = mock(IntegrationProfileDao.class);
     private static IntegrationProfileResource resource;
 
     private static IntegrationProfile expectedIntegrationProfileResult = null;

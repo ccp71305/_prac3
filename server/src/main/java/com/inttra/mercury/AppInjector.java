@@ -98,17 +98,6 @@ public class AppInjector extends AbstractModule {
         bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<NetworkParticipant>>() {})
               .annotatedWith(TransactXMLImpl.class).to(new TypeLiteral<TransactWithSQL<NetworkParticipant>>() {});
 
-        //Integration Profile
-        bind(IIntegrationProfileDao.class).to(IntegrationProfileDaoImpl.class);
-        bind(IIntegrationProfileFormatDao.class).to(IntegrationProfileFormatDaoImpl.class);
-        bind(IIntegrationProfileResource.class).to(IntegrationProfileResource.class);
-        bind(IIntegrationProfileFormatResource.class).to(IntegrationProfileFormatResource.class);
-        bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<IntegrationProfile>>() {})
-              .annotatedWith(TransactJavaImpl.class).to(new TypeLiteral<Transact<IntegrationProfile>>() {});
-        bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<IntegrationProfileFormat>>() {})
-              .annotatedWith(TransactJavaImpl.class).to(new TypeLiteral<Transact<IntegrationProfileFormat>>() {});
-
-
         // Map Binder for Dynamo DB Item Builder Implementations
         MapBinder<Class, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), Class.class, IDynamoDBItemBuilder.class);
         myBinder.addBinding(NetworkParticipant.class).to(NetworkParticipantItemBuilder.class);
@@ -123,15 +112,9 @@ public class AppInjector extends AbstractModule {
         myBatisQueryBuilderMap.addBinding(Subdivision.class).to(SubdivisionMyBatisQueryBuilder.class);
         myBatisQueryBuilderMap.addBinding(Location.class).to(LocationMyBatisQueryBuilder.class);
 
-        MapBinder<Class, IMyBatisJDBCTransact> jdbcTransactMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisJDBCTransact.class);
-        //jdbcTransactMap.addBinding(IntegrationProfile.class).to(IntegrationProfileJDBCTransact.class);
-        jdbcTransactMap.addBinding(IntegrationProfileFormat.class).to(IntegrationProfileFormatJDBCTransact.class);
-
         // Message Format
         bind(Format.class);
         bind(FormatDao.class);
-        bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<Format>>() {})
-                .to(new TypeLiteral<TransactWithSQL<Format>>() {});
     }
 
     @Provides

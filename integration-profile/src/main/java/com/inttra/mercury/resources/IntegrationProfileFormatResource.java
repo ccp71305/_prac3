@@ -6,7 +6,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormat;
 import com.inttra.mercury.model.integrationprofile.IntegrationProfileFormats;
-import com.inttra.mercury.persistence.IntegrationProfileFormatDaoImpl;
+import com.inttra.mercury.persistence.IntegrationProfileFormatDao;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
@@ -21,10 +21,10 @@ import javax.ws.rs.core.Response;
 @Consumes(MediaType.APPLICATION_JSON)
 public class IntegrationProfileFormatResource {
 
-    private final IntegrationProfileFormatDaoImpl persistenceLayer;
+    private final IntegrationProfileFormatDao persistenceLayer;
 
     @Inject
-    public IntegrationProfileFormatResource(IntegrationProfileFormatDaoImpl persistenceLayer) {
+    public IntegrationProfileFormatResource(IntegrationProfileFormatDao persistenceLayer) {
         this.persistenceLayer = persistenceLayer;
     }
 

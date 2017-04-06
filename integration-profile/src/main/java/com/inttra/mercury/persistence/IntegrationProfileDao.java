@@ -13,13 +13,13 @@ import java.util.List;
 /**
  * {@inheritDoc}
  */
-public class IntegrationProfileDaoImpl {
+public class IntegrationProfileDao {
 
     private SqlSession sqlSession;
     private IntegrationProfileMapper mapper;
 
     @Inject
-    public IntegrationProfileDaoImpl(SqlSession sqlSession) {
+    public IntegrationProfileDao(SqlSession sqlSession) {
         this.sqlSession = sqlSession;
         this.mapper = sqlSession.getMapper(IntegrationProfileMapper.class);
     }
