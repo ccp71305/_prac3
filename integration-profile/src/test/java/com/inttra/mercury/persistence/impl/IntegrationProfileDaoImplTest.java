@@ -1,9 +1,7 @@
 package com.inttra.mercury.persistence.impl;
 
-import com.codahale.metrics.MetricRegistry;
 import com.google.inject.AbstractModule;
-import com.google.inject.Guice;
-import com.google.inject.Injector;
+import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.connectors.db.aurora.client.IAuroraDBClient;
 import com.inttra.mercury.connectors.db.aurora.client.LocalAuroraDBClient;
 import com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileMapper;
@@ -12,16 +10,13 @@ import com.inttra.mercury.model.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.persistence.IIntegrationProfileDao;
 import com.inttra.mercury.resources.IIntegrationProfileResource;
 import com.inttra.mercury.resources.impl.IntegrationProfileResource;
-import io.dropwizard.db.DataSourceFactory;
-import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
+import org.junit.ClassRule;
 import org.junit.Test;
-import org.mybatis.guice.MyBatisModule;
-import org.mybatis.guice.datasource.helper.JdbcHelper;
 
-import javax.sql.DataSource;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -36,31 +31,16 @@ public class IntegrationProfileDaoImplTest {
     private static IntegrationProfile expectedUpdateIntegrationProfileResult = null;
     private static List<IntegrationProfile> expectedIntegrationProfileList = null;
 
+
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+            Collections.singleton(IntegrationProfileMapper.class),
+            Collections.singleton(new MyModule())
+    );
+
     @BeforeClass
     public static void before() {
-        DataSourceFactory dataSourceFactory = new DataSourceFactory();
-        dataSourceFactory.setDriverClass("com.mysql.jdbc.Driver");
-        dataSourceFactory.setUrl("jdbc:mysql://localhost:3306/Network");
-        dataSourceFactory.setUser("root");
-
-        final DataSource dataSource = dataSourceFactory.build(new MetricRegistry(), "test");
-        final Injector injector = Guice.createInjector(
-                new IntegrationProfileDaoImplTest.MyModule(),
-                new MyBatisModule() {
-                    @Override
-                    protected void initialize() {
-                        environmentId("development");
-                        install(JdbcHelper.MySQL);
-
-                        bind(DataSource.class).toInstance(dataSource);
-                        bindTransactionFactoryType(JdbcTransactionFactory.class);
-
-                        addMapperClass(IntegrationProfileMapper.class);
-                    }
-                }
-        );
-
-        persistenceLayer = injector.getInstance(IntegrationProfileDaoImpl.class);
+        persistenceLayer = databaseRule.getInstance(IntegrationProfileDaoImpl.class);
 
         expectedIntegrationProfileResult = new IntegrationProfile();
         expectedIntegrationProfileResult.setNetworkParticipantId("0d1fef1f-fd9e-4cbb-a7e6-e7afe9efdf63");
@@ -88,7 +68,7 @@ public class IntegrationProfileDaoImplTest {
 
         expectedUpdateIntegrationProfileResult = new IntegrationProfile();
         expectedUpdateIntegrationProfileResult.setNetworkParticipantId("0d1fef1f-fd9e-4cbb-a7e6-e7afe9efdf63");
-        expectedUpdateIntegrationProfileResult.setName("APISimple Test Update");
+        expectedUpdateIntegrationProfileResult.setName("APISimple Test Insert");
         expectedUpdateIntegrationProfileResult.setIntegrationProtocolCode("APISimple");
         expectedUpdateIntegrationProfileResult.setStatus("Active");
         expectedUpdateIntegrationProfileResult.setCreatedDateUtc(new Date());
@@ -121,34 +101,11 @@ public class IntegrationProfileDaoImplTest {
         expectedIntegrationProfileList = new ArrayList<>();
         expectedIntegrationProfileList.add(expectedIntegrationProfileResult);
         expectedIntegrationProfileList.add(expectedUpdateIntegrationProfileResult);
-        expectedIntegrationProfileResult = persistenceLayer.addIntegrationProfile(expectedIntegrationProfileResult);
-        expectedUpdateIntegrationProfileResult = persistenceLayer.addIntegrationProfile(expectedUpdateIntegrationProfileResult);
-
     }
 
     @AfterClass
     public static void after() {
         expectedIntegrationProfileList.forEach(profile -> persistenceLayer.deleteIntegrationProfile(profile.getIntegrationProfileId()));
-    }
-
-    @Test
-    public void getIntegrationProfileById() throws Exception {
-        persistenceLayer.addIntegrationProfile(expectedIntegrationProfileResult);
-        IntegrationProfile integrationProfile1 = persistenceLayer.getIntegrationProfileById(expectedIntegrationProfileResult.getIntegrationProfileId());
-        assertEquals(expectedIntegrationProfileResult.getNetworkParticipantId(), integrationProfile1.getNetworkParticipantId());
-        assertEquals(expectedIntegrationProfileResult.getStatus(), integrationProfile1.getStatus());
-        assertNotNull(integrationProfile1.getIntegrationProfileId());
-    }
-
-    @Test
-    public void getIntegrationProfile() throws Exception {
-        //TODO: Implement this test
-    }
-
-    @Test
-    public void getAllIntegrationProfiles() throws Exception {
-        List<IntegrationProfile> integrationProfileList = persistenceLayer.getAllIntegrationProfiles();
-        assertEquals(expectedIntegrationProfileList.size(), integrationProfileList.size());
     }
 
     @Test
@@ -161,7 +118,24 @@ public class IntegrationProfileDaoImplTest {
     }
 
     @Test
+    public void getIntegrationProfileById() throws Exception {
+        IntegrationProfile integrationProfile1 = persistenceLayer.getIntegrationProfileById(expectedIntegrationProfileResult.getIntegrationProfileId());
+        assertEquals(expectedIntegrationProfileResult.getNetworkParticipantId(), integrationProfile1.getNetworkParticipantId());
+        assertEquals(expectedIntegrationProfileResult.getStatus(), integrationProfile1.getStatus());
+        assertNotNull(integrationProfile1.getIntegrationProfileId());
+    }
+
+    @Test
+    public void getAllIntegrationProfiles() throws Exception {
+        List<IntegrationProfile> integrationProfileList = persistenceLayer.getAllIntegrationProfiles();
+        assertEquals(integrationProfileList.size(), 1);
+    }
+
+    @Test
     public void updateIntegrationProfile() throws Exception {
+        expectedUpdateIntegrationProfileResult = persistenceLayer.addIntegrationProfile(expectedUpdateIntegrationProfileResult);
+
+        expectedUpdateIntegrationProfileResult.setName("API Simple Test Update");
         IntegrationProfile integrationProfile1 = persistenceLayer.updateIntegrationProfile(expectedUpdateIntegrationProfileResult);
 
         assertEquals(expectedUpdateIntegrationProfileResult.getNetworkParticipantId(), integrationProfile1.getNetworkParticipantId());
@@ -187,13 +161,6 @@ public class IntegrationProfileDaoImplTest {
     private static class MyModule extends AbstractModule {
 
         protected void configure() {
-            bind(IAuroraDBClient.class).to(LocalAuroraDBClient.class);
-
-/*            bind(new TypeLiteral<ITransact<IntegrationProfile>>() {
-            }).annotatedWith(TransactJavaImpl.class)
-                  .to(new TypeLiteral<Transact<IntegrationProfile>>() {
-                  });*/
-
             bind(IIntegrationProfileDao.class).to(IntegrationProfileDaoImpl.class);
             bind(IIntegrationProfileResource.class).to(IntegrationProfileResource.class);
 
