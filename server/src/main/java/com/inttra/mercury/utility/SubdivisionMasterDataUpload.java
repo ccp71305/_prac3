@@ -5,8 +5,10 @@ import com.google.inject.Injector;
 import com.inttra.mercury.AppInjector;
 import com.inttra.mercury.NetworkServicesConfiguration;
 import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.model.subdivision.Subdivision;
 import com.inttra.mercury.model.subdivision.SubdivisionIdentifierType;
 import com.inttra.mercury.persistence.ISubdivisionDao;
+import lombok.extern.java.Log;
 import org.apache.ibatis.io.Resources;
 
 import java.io.BufferedReader;
@@ -22,10 +24,11 @@ import java.util.UUID;
 /**
  * Class for uploading Country Master Data
  */
+@Log
 public class SubdivisionMasterDataUpload {
 
     private static ISubdivisionDao persistenceLayer;
-    private static String csvFile = "masterdata/geography/country/GeographySubdivision.csv";
+    private static String csvFile = "masterdata/geography/GeographySubdivision.csv";
     private static String query = "SELECT Id FROM Country where Id = (select countryReferenceId from CountryIdentifier where value = ?)";
     private static PreparedStatement st;
 
@@ -57,10 +60,20 @@ public class SubdivisionMasterDataUpload {
             while ((line = br.readLine()) != null) {
                 // use comma as separator
                 String[] subdivision = line.split(csvSplitBy);
-                addNewSubdivision(subdivision[0], subdivision[2], getCountryID(subdivision[1]));
+
+                if (subdivision[0].equals("1")) {
+                    String subdivisionName = subdivision[3] + "," + subdivision[4];
+                    log.info(subdivisionName);
+                    addNewSubdivision(subdivision[3], subdivision[2], getCountryID(subdivision[1]));
+                } else {
+                    log.info(subdivision[3]);
+                    addNewSubdivision(subdivision[3], subdivision[2], getCountryID(subdivision[1]));
+                }
+
+
             }
 
-        } catch (IOException | SQLException | ParseException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -88,7 +101,7 @@ public class SubdivisionMasterDataUpload {
         List<Identifier<SubdivisionIdentifierType>> identifierList = new ArrayList<Identifier<SubdivisionIdentifierType>>();
         identifierList.add(createSubdivisionIdentifier(SubdivisionIdentifierType.ISO3166_2, ISO3166Code));
 
-/*        persistenceLayer.addNewSubdivision(new Subdivision()
+        persistenceLayer.addNewSubdivision(new Subdivision()
               .setId(id)
               .setCountryReference(CountryId)
               .setStandardName(subdivisionName)
@@ -100,7 +113,7 @@ public class SubdivisionMasterDataUpload {
               .setStatusBy("admin")
               .setStatusDateUtc(date)
               .setIdentifiers(identifierList)
-        ); */
+        );
     }
 
     private Identifier<SubdivisionIdentifierType> createSubdivisionIdentifier(SubdivisionIdentifierType code, String value) {

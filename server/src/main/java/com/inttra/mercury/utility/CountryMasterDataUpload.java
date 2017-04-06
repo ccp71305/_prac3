@@ -8,6 +8,7 @@ import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.model.country.CountryIdentifierType;
 import com.inttra.mercury.persistence.ICountryDao;
+import lombok.extern.java.Log;
 import org.apache.ibatis.io.Resources;
 
 import java.io.BufferedReader;
@@ -19,10 +20,11 @@ import java.util.*;
 /**
  * Class for uploading Country Master Data
  */
+@Log
 public class CountryMasterDataUpload {
 
     private static ICountryDao persistenceLayer;
-    private static String csvFile = "masterdata/geography/country/GeographyCountry.csv";
+    private static String csvFile = "masterdata/geography/GeographyCountry.csv";
 
     public CountryMasterDataUpload() {
         final Injector injector = Guice.createInjector(new AppInjector(new NetworkServicesConfiguration(), null));
@@ -37,7 +39,16 @@ public class CountryMasterDataUpload {
             while ((line = br.readLine()) != null) {
                 // use comma as separator
                 String[] country = line.split(csvSplitBy);
-                addNewCountry(country[0], country[1], country[2], country[3] );
+                log.info("first char:" + country[0]);
+                if (country[0].equals("1")) {
+                    String countryName=country[1] + "," + country[2];
+                    countryName = countryName.replace("\"", "");
+                    log.info("Country Name:" + countryName);
+                    addNewCountry(countryName, country[3], country[4], country[5]);
+                } else {
+                    log.info("Country Name:" + country[1]);
+                    addNewCountry(country[1], country[2], country[3], country[4]);
+                }
             }
 
         } catch (IOException e) {
