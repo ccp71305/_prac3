@@ -1,4 +1,4 @@
-package com.inttra.mercury;
+package com.inttra.mercury.config;
 
 import lombok.Data;
 

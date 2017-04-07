@@ -3,7 +3,7 @@ package com.inttra.mercury.utility;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.AppInjector;
-import com.inttra.mercury.NetworkServicesConfiguration;
+import com.inttra.mercury.config.NetworkServicesConfiguration;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.model.country.CountryIdentifierType;

@@ -1,5 +1,6 @@
 package com.inttra.mercury;
 
+import com.inttra.mercury.config.NetworkServicesConfiguration;
 import io.dropwizard.testing.ResourceHelpers;
 import io.dropwizard.testing.junit.DropwizardAppRule;
 import org.glassfish.jersey.client.JerseyClient;
