@@ -33,18 +33,18 @@ public class GuiceDatabaseRule extends ExternalResource {
     private Injector injector;
     private final Collection<Class<?>> mappers;
     private final Collection<Module> modules;
-    private static NetworkServicesConfiguration testConfiguration;
+    private static TestConfiguration testConfiguration;
 
     static {
         try {
             String resource = ResourceHelpers.resourceFilePath("sample.yaml");
             ObjectMapper mapper = Jackson.newObjectMapper(new YAMLFactory());
-            testConfiguration = mapper.readValue(new File(resource), NetworkServicesConfiguration.class);
+            testConfiguration = mapper.readValue(new File(resource), TestConfiguration.class);
             System.out.println(testConfiguration.toString());
         } catch (Exception e) {
             e.printStackTrace();
             //No config file, go with default embedded.
-            testConfiguration = new NetworkServicesConfiguration();
+            testConfiguration = new TestConfiguration();
             testConfiguration.setEmbedded(true);
             DataSourceFactory factory = new DataSourceFactory();
             testConfiguration.setDataSourceFactory(factory);
