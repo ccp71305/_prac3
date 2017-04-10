@@ -6,9 +6,10 @@ import com.inttra.mercury.AppInjectorTest;
 import com.inttra.mercury.base.IntegrationTest;
 
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.model.networkparticipant.Address;
-import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
-import com.inttra.mercury.model.networkparticipant.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
@@ -21,19 +22,19 @@ import static org.junit.Assert.assertEquals;
 
 
 /**
- * NetworkParticipantDaoImplTest - Test class for Network Participant Persistence via INetworkParticipantDao
+ * NetworkParticipantDaoTest - Test class for Network Participant Persistence via INetworkParticipantDao
  */
 @Category(IntegrationTest.class)
-public class NetworkParticipantDaoImplTest {
+public class NetworkParticipantDaoTest {
 
-    private static INetworkParticipantDao persistenceLayer;
+    private static NetworkParticipantDao persistenceLayer;
 
     @BeforeClass
     public static void before() {
         //NOTE: Using generic Test AppInjector for Guice Configurations
         // If different injector config needed for tests - create different injector here...
         final Injector injector = Guice.createInjector(new AppInjectorTest());
-        persistenceLayer = injector.getInstance(INetworkParticipantDao.class);
+        persistenceLayer = injector.getInstance(NetworkParticipantDao.class);
     }
 
     @Test

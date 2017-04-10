@@ -12,9 +12,10 @@ import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileF
 import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import com.inttra.mercury.resources.ICountryResource;
 import com.inttra.mercury.resources.ILocationResource;
-import com.inttra.mercury.resources.INetworkParticipantResource;
 import com.inttra.mercury.resources.ISubdivisionResource;
 import io.dropwizard.Application;
 import io.dropwizard.jdbi.DBIFactory;
@@ -33,7 +34,7 @@ import java.util.EnumSet;
 
 /**
  * Represents a DropWizard web service that operates on
- * {@link com.inttra.mercury.model.networkparticipant.NetworkParticipant} resources.
+ * {@link NetworkParticipant} resources.
  */
 public class NetworkServices extends Application<NetworkServicesConfiguration> {
 
@@ -81,7 +82,7 @@ public class NetworkServices extends Application<NetworkServicesConfiguration> {
                 }
         );
 
-        INetworkParticipantResource networkParticipantWebServiceResource = injector.getInstance(INetworkParticipantResource.class);
+        NetworkParticipantResource networkParticipantWebServiceResource = injector.getInstance(NetworkParticipantResource.class);
 
         ICountryResource countryWebServiceResource = injector.getInstance(ICountryResource.class);
         ILocationResource locationWebServiceResource = injector.getInstance(ILocationResource.class);

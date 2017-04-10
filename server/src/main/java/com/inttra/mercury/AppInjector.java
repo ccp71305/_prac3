@@ -24,10 +24,9 @@ import com.inttra.mercury.model.aurora.builder.subdivision.SubdivisionMyBatisQue
 import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.model.dynamodb.builder.country.CountryItemBuilder;
 import com.inttra.mercury.model.dynamodb.builder.location.LocationItemBuilder;
-import com.inttra.mercury.model.dynamodb.builder.networkparticipant.NetworkParticipantItemBuilder;
 import com.inttra.mercury.model.dynamodb.builder.subdivision.SubdivisionItemBuilder;
 import com.inttra.mercury.model.location.Location;
-import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.model.subdivision.Subdivision;
 import com.inttra.mercury.persistence.*;
 import com.inttra.mercury.persistence.impl.*;
@@ -88,14 +87,12 @@ public class AppInjector extends AbstractModule {
               .annotatedWith(TransactXMLImpl.class).to(new TypeLiteral<TransactWithSQL<Subdivision>>() {});
 
         // Network Participant
-        bind(INetworkParticipantDao.class).to(NetworkParticipantDaoImpl.class);
-        bind(INetworkParticipantResource.class).to(NetworkParticipantResource.class);
+
         bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<NetworkParticipant>>() {})
               .annotatedWith(TransactXMLImpl.class).to(new TypeLiteral<TransactWithSQL<NetworkParticipant>>() {});
 
         // Map Binder for Dynamo DB Item Builder Implementations
         MapBinder<Class, IDynamoDBItemBuilder> myBinder = MapBinder.newMapBinder(binder(), Class.class, IDynamoDBItemBuilder.class);
-        myBinder.addBinding(NetworkParticipant.class).to(NetworkParticipantItemBuilder.class);
         myBinder.addBinding(Country.class).to(CountryItemBuilder.class);
         myBinder.addBinding(Subdivision.class).to(SubdivisionItemBuilder.class);
         myBinder.addBinding(Location.class).to(LocationItemBuilder.class);

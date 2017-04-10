@@ -1,41 +1,41 @@
-package com.inttra.mercury.persistence.impl;
+package com.inttra.mercury.networkparticipant.persistence;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactXMLImpl;
-import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
-import com.inttra.mercury.persistence.INetworkParticipantDao;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 
 import java.io.IOException;
-import java.text.ParseException;
 
 /**
  * {@inheritDoc}
  */
 @Singleton
-public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
+public class NetworkParticipantDao {
 
     private ITransact<NetworkParticipant> transact = null;
 
     @Inject
-    public NetworkParticipantDaoImpl(@TransactXMLImpl ITransact<NetworkParticipant> transact) {
+    public NetworkParticipantDao(@TransactXMLImpl ITransact<NetworkParticipant> transact) {
         this.transact = transact;
     }
 
     /**
-     * {@inheritDoc}
+     * Getting Network Participant by ID
+     * @param id
+     * @return NetworkParticipant
      */
-    @Override
     public NetworkParticipant getNetworkParticipantById(final String id) throws IOException {
         final NetworkParticipant networkParticipant = new NetworkParticipant().setId(id);
         return transact.select(networkParticipant);
     }
 
     /**
-     * {@inheritDoc}
+     * Replace {@link NetworkParticipant} for the matching Id
+     * @param networkParticipant
+     * @return {@link NetworkParticipant}
      */
-    @Override
     public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException {
         //TODO: Need to relook at handling parse exception
         transact.insert(networkParticipant);
@@ -43,9 +43,11 @@ public class NetworkParticipantDaoImpl implements INetworkParticipantDao {
     }
 
     /**
-     * {@inheritDoc}
+     * Replacing network participant
+     * @param networkParticipant
+     * @return NetworkParticipant
+     * @throws IOException
      */
-    @Override
     public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant)
             throws IOException {
         transact.insert(networkParticipant);

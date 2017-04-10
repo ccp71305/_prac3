@@ -1,4 +1,4 @@
-package com.inttra.mercury.model.networkparticipant;
+package com.inttra.mercury.networkparticipant.model;
 
 public enum NetworkParticipantIdentifierType {
     Empty

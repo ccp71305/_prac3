@@ -1,8 +1,7 @@
-package com.inttra.mercury.model.networkparticipant;
+package com.inttra.mercury.networkparticipant.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.document.Item;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
