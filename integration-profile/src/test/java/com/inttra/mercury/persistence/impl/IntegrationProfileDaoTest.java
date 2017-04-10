@@ -1,10 +1,10 @@
 package com.inttra.mercury.persistence.impl;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
-import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
 import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
+import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -25,7 +25,6 @@ public class IntegrationProfileDaoTest {
     private static IntegrationProfile expectedIntegrationProfileResult = null;
     private static IntegrationProfile expectedUpdateIntegrationProfileResult = null;
     private static List<IntegrationProfile> expectedIntegrationProfileList = null;
-
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(

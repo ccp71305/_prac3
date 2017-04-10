@@ -3,6 +3,7 @@ package com.inttra.mercury;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Scopes;
+import com.inttra.mercury.config.NetworkServicesConfiguration;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.health.AppHealthCheck;
 import com.inttra.mercury.health.PersistenceDBHealthCheck;

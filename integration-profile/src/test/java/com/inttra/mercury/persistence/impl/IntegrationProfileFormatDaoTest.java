@@ -168,7 +168,6 @@ public class IntegrationProfileFormatDaoTest {
         assertEquals(integrationProfile1.getIntegrationProfileFormatAttributes().size(), 2);
     }
 
-
     @Test
     public void getAllIntegrationProfileFormats() throws Exception {
         List<IntegrationProfileFormat> integrationProfileList = persistenceLayer.getAllIntegrationProfileFormats();
