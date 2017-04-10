@@ -48,9 +48,6 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
         }
     }
 
-
-
-
     /**
      * {@inheritDoc}
      */

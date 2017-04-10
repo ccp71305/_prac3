@@ -43,17 +43,11 @@ public class GuiceDatabaseRule extends ExternalResource {
             System.out.println(testConfiguration.toString());
         } catch (Exception e) {
             e.printStackTrace();
-            //No config file, go with default embedded.
-            testConfiguration = new TestConfiguration();
-            testConfiguration.setEmbedded(true);
-            DataSourceFactory factory = new DataSourceFactory();
-            testConfiguration.setDataSourceFactory(factory);
-            factory.setDriverClass("com.mysql.cj.jdbc.Driver");
-            factory.setUrl("jdbc:mysql://localhost:3306/Network");
-            factory.setUser("admin");
-            factory.setPassword("password");
+            startEmbeddedServer();
         }
+    }
 
+    private static void startEmbeddedServer() {
         if (testConfiguration == null || testConfiguration.isEmbedded()) {
             MysqldConfig config = aMysqldConfig(v5_7_10)
                     .withPort(3306)
@@ -64,6 +58,16 @@ public class GuiceDatabaseRule extends ExternalResource {
                     .addSchema("Network", classPathScripts("com/inttra/mercury/connectors/db/aurora/config/scripts/*.sql"))
                     .start();
         }
+
+        //No config file, go with default embedded.
+        testConfiguration = new TestConfiguration();
+        testConfiguration.setEmbedded(true);
+        DataSourceFactory factory = new DataSourceFactory();
+        testConfiguration.setDataSourceFactory(factory);
+        factory.setDriverClass("com.mysql.cj.jdbc.Driver");
+        factory.setUrl("jdbc:mysql://localhost:3306/Network");
+        factory.setUser("admin");
+        factory.setPassword("password");
     }
 
     public GuiceDatabaseRule(Collection<Class<?>> mappers, Collection<Module> modules) {
@@ -74,11 +78,6 @@ public class GuiceDatabaseRule extends ExternalResource {
     @Override
     protected void before() throws Throwable {
         DataSourceFactory dataSourceFactory = testConfiguration.getDataSourceFactory();
-
-        dataSourceFactory.setDriverClass(dataSourceFactory.getDriverClass());
-        dataSourceFactory.setUrl(dataSourceFactory.getUrl());
-        dataSourceFactory.setUser(dataSourceFactory.getUser());
-        dataSourceFactory.setPassword(dataSourceFactory.getPassword());
 
         final DataSource dataSource = dataSourceFactory.build(new MetricRegistry(), "test");
         Collection<Module> allModules = new ArrayList<Module>();
