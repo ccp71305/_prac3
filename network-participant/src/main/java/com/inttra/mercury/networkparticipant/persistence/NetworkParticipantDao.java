@@ -27,7 +27,8 @@ public class NetworkParticipantDao {
      * @return NetworkParticipant
      */
     public NetworkParticipant getNetworkParticipantById(final String id) throws IOException {
-        final NetworkParticipant networkParticipant = new NetworkParticipant().setId(id);
+        final NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setId(id);
         return transact.select(networkParticipant);
     }
 
