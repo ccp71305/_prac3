@@ -4,9 +4,9 @@
         "http://mybatis.org/dtd/mybatis-3-config.dtd">
 <configuration>
     <typeAliases>
-        <typeAlias alias="NetworkParticipant" type="com.inttra.mercury.model.networkparticipant.NetworkParticipant"/>
-        <typeAlias alias="Address" type="com.inttra.mercury.model.networkparticipant.Address"/>
-        <typeAlias alias="Identifier" type="com.inttra.mercury.model.networkparticipant.NetworkParticipantIdentifierType"/>
+        <typeAlias alias="NetworkParticipant" type="com.inttra.mercury.networkparticipant.model.NetworkParticipant"/>
+        <typeAlias alias="Address" type="com.inttra.mercury.networkparticipant.model.Address"/>
+        <typeAlias alias="Identifier" type="com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType"/>
         <typeAlias alias="Country" type="com.inttra.mercury.model.country.Country"/>
         <typeAlias alias="Subdivision" type="com.inttra.mercury.model.subdivision.Subdivision"/>
         <typeAlias alias="Location" type="com.inttra.mercury.model.location.Location"/>
@@ -42,7 +42,7 @@
         <mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/CountryMapper.xml"/>
         <mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/SubdivisionMapper.xml"/>
         <mapper resource="com/inttra/mercury/connectors/db/aurora/config/mapper/LocationMapper.xml"/>
-        <mapper class="com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileMapper"/>
-        <mapper class="com.inttra.mercury.model.aurora.builder.integrationprofile.IntegrationProfileFormatMapper"/>
+        <mapper class="com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper"/>
+        <mapper class="com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper"/>
     </mappers>
 </configuration>

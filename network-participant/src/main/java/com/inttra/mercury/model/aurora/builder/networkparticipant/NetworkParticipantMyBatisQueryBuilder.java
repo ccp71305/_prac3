@@ -1,7 +1,7 @@
 package com.inttra.mercury.model.aurora.builder.networkparticipant;
 
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
-import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 
 import java.util.HashMap;
 import java.util.Map;

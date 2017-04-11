@@ -1,8 +1,8 @@
 package com.inttra.mercury.connectors.db.dynamodb.transact;
 
 import com.inttra.mercury.connectors.db.ITransact;
-import com.inttra.mercury.model.networkparticipant.Address;
-import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import org.junit.FixMethodOrder;
 import org.junit.Test;
 import org.junit.runners.MethodSorters;
