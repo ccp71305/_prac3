@@ -1,9 +1,8 @@
 package com.inttra.mercury;
 
-import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
-import com.inttra.mercury.persistence.INetworkParticipantDao;
-import com.inttra.mercury.persistence.impl.NetworkParticipantDaoImpl;
-import com.inttra.mercury.resources.impl.NetworkParticipantResource;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
+import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import org.junit.*;
 import org.mockito.Matchers;
@@ -15,7 +14,6 @@ import java.io.IOException;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.mockito.Matchers.eq;
-import static org.mockito.Mockito.*;
 
 
 /**
@@ -23,7 +21,7 @@ import static org.mockito.Mockito.*;
  */
 public class NetworkParticipantWebServiceTest {
 
-    private static final INetworkParticipantDao dao = Mockito.mock(NetworkParticipantDaoImpl.class);
+    private static final NetworkParticipantDao dao = Mockito.mock(NetworkParticipantDao.class);
 
     @ClassRule
     public static final ResourceTestRule resources = ResourceTestRule.builder()

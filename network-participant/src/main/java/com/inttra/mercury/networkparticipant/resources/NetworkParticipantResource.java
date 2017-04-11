@@ -1,17 +1,15 @@
-package com.inttra.mercury.resources.impl;
+package com.inttra.mercury.networkparticipant.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.model.networkparticipant.NetworkParticipant;
-import com.inttra.mercury.persistence.INetworkParticipantDao;
-import com.inttra.mercury.resources.INetworkParticipantResource;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
-import java.text.ParseException;
 
 
 /**
@@ -21,12 +19,12 @@ import java.text.ParseException;
 @Path("/network/reference/participants")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-public class NetworkParticipantResource implements INetworkParticipantResource {
+public class NetworkParticipantResource {
 
-    private final INetworkParticipantDao persistenceLayer;
+    private final NetworkParticipantDao persistenceLayer;
 
     @Inject
-    public NetworkParticipantResource(INetworkParticipantDao persistenceLayer) {
+    public NetworkParticipantResource(NetworkParticipantDao persistenceLayer) {
         this.persistenceLayer = persistenceLayer;
     }
 
@@ -37,7 +35,6 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
     @GET
     @Timed
     @Path("/{id}")
-    @Override
     public NetworkParticipant getNetworkParticipant(@PathParam("id") String id) {
         try {
             return persistenceLayer.getNetworkParticipantById(id);
@@ -54,7 +51,6 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
     @GET
     @Timed
     @Path("/ping")
-    @Override
     public Response ping() {
         return Response.ok("{\"healthy\":\"true\"}", MediaType.APPLICATION_JSON).build();
     }
@@ -67,7 +63,6 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
      */
     @PUT
     @Timed
-    @Override
     public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant) {
         try {
             return persistenceLayer.replaceNetworkParticipant(networkParticipant);
@@ -85,7 +80,6 @@ public class NetworkParticipantResource implements INetworkParticipantResource {
      */
     @POST
     @Timed
-    @Override
     public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) {
         try {
             return persistenceLayer.addNetworkParticipant(networkParticipant);

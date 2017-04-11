@@ -4,9 +4,9 @@
         "http://mybatis.org/dtd/mybatis-3-config.dtd">
 <configuration>
     <typeAliases>
-        <typeAlias alias="NetworkParticipant" type="com.inttra.mercury.model.networkparticipant.NetworkParticipant"/>
-        <typeAlias alias="Address" type="com.inttra.mercury.model.networkparticipant.Address"/>
-        <typeAlias alias="Identifier" type="com.inttra.mercury.model.networkparticipant.NetworkParticipantIdentifierType"/>
+        <typeAlias alias="NetworkParticipant" type="com.inttra.mercury.networkparticipant.model.NetworkParticipant"/>
+        <typeAlias alias="Address" type="com.inttra.mercury.networkparticipant.model.Address"/>
+        <typeAlias alias="Identifier" type="com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType"/>
     </typeAliases>
 
     <environments default="development">

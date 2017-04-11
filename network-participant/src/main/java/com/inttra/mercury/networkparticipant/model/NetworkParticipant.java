@@ -1,4 +1,4 @@
-package com.inttra.mercury.model.networkparticipant;
+package com.inttra.mercury.networkparticipant.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.google.common.base.MoreObjects;
