@@ -58,18 +58,7 @@ public class NetworkParticipantDaoTest {
     }
 
     private void addNetworkParticipant(String id, String addressId) throws IOException, ParseException {
-        NetworkParticipant participant = new NetworkParticipant()
-                        .setId(id)
-                        .setName("Jeff Corporation")
-                        .setIdentifier(new Identifier<NetworkParticipantIdentifierType>()
-                                .setType(NetworkParticipantIdentifierType.Empty)
-                                .setCreatedBy("Jeffrey Getzin")
-                                .setValue("Fred"))
-                        .setAddress(new Address().setId(addressId)
-                                .setCity("Parsippany")
-                                .setSubdivision("New Jersey")
-                                .setCountry("United States"));
-
+        NetworkParticipant participant = buildNetworkParticipant(id, addressId);
         assertEquals(participant.getId(), persistenceLayer.addNetworkParticipant(participant).getId());
     }
 
@@ -80,18 +69,28 @@ public class NetworkParticipantDaoTest {
 
         addNetworkParticipant(id, addressId);
 
-        NetworkParticipant participant1 = new NetworkParticipant()
-                .setId(id)
-                .setName("Test Corporation")
-                .setIdentifier(new Identifier<NetworkParticipantIdentifierType>()
-                        .setType(NetworkParticipantIdentifierType.Empty)
-                        .setCreatedBy("Jeffrey Getzin")
-                        .setValue("Fred"))
-                .setAddress(new Address().setId(addressId)
-                        .setCity("Parsippany")
-                        .setSubdivision("New Jersey")
-                        .setCountry("United States"));
+        NetworkParticipant participant1 = buildNetworkParticipant(id, addressId);
         assertEquals(participant1.getName(), persistenceLayer.replaceNetworkParticipant(participant1).getName());
+    }
+
+    private NetworkParticipant buildNetworkParticipant(String id, String addressId) {
+        Address address = new Address();
+        address.setId(addressId);
+        address.setCity("Parsippany");
+        address.setSubdivision("New Jersey");
+        address.setCountry("United States");
+
+        Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier = new Identifier<NetworkParticipantIdentifierType>();
+        networkParticipantIdentifierTypeIdentifier.setType(NetworkParticipantIdentifierType.Empty);
+        networkParticipantIdentifierTypeIdentifier.setCreatedBy("Jeffrey Getzin");
+        networkParticipantIdentifierTypeIdentifier.setValue("Fred");
+
+        NetworkParticipant participant = new NetworkParticipant();
+        participant.setId(id);
+        participant.setName("Jeff Corporation");
+        participant.setIdentifier(networkParticipantIdentifierTypeIdentifier);
+        participant.setAddress(address);
+        return participant;
     }
 
 }

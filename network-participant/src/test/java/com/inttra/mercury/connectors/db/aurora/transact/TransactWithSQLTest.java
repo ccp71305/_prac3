@@ -43,29 +43,33 @@ public class TransactWithSQLTest {
     }
 
     private void insert(String id, String addressId) throws java.text.ParseException {
-        NetworkParticipant networkParticipant = new NetworkParticipant()
-              .setId(id)
-              .setType("Type 1")
-              .setGlobalId("Globe Theater")
-              .setName("Name")
-              .setName1("Name 1")
-              .setName2("Name 2")
-              .setStatus("Status")
-              .setStatusDateUtc(new GregorianCalendar(1967, 11, 29).getTime())
-              .setCreatedDateUtc(new GregorianCalendar(2017, 11, 29).getTime())
-              .setCreatedBy("Created By")
-              .setLastModifiedDateUtc(new GregorianCalendar(2027, 11, 29).getTime())
-              .setLastModifiedBy("Modified By")
-              .setAddress(new Address().setId(addressId).setStreet1("1313 Mockingbird Lane"));
+        Address address = new Address();
+        address.setId(addressId);
+        address.setStreet1("1313 Mockingbird Lane");
+
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setId(id);
+        networkParticipant.setType("Type 1");
+        networkParticipant.setGlobalId("Globe Theater");
+        networkParticipant.setName("Name");
+        networkParticipant.setName1("Name 1");
+        networkParticipant.setName2("Name 2");
+        networkParticipant.setStatus("Status");
+        networkParticipant.setStatusDateUtc(new GregorianCalendar(1967, 11, 29).getTime());
+        networkParticipant.setCreatedDateUtc(new GregorianCalendar(2017, 11, 29).getTime());
+        networkParticipant.setCreatedBy("Created By");
+        networkParticipant.setLastModifiedDateUtc(new GregorianCalendar(2027, 11, 29).getTime());
+        networkParticipant.setLastModifiedBy("Modified By");
+        networkParticipant.setAddress(address);
 
         // Insert in to Dynamo
         transact.insert(networkParticipant);
 
-        // Retrieve Network Participant to assert insert in to Dynamo DB
-        NetworkParticipant networkParticipant2 = new NetworkParticipant()
-              .setId(id);
+        // Retrieve Network Participant to assert insert in to DB
+        NetworkParticipant networkParticipant2 = new NetworkParticipant();
+        networkParticipant2.setId(id);
 
-        NetworkParticipant networkParticipant1 = (NetworkParticipant) transact.select(networkParticipant2);
+        NetworkParticipant networkParticipant1 = transact.select(networkParticipant2);
 
         assertEquals(networkParticipant.getId(), networkParticipant1.getId());
         assertEquals(networkParticipant1.getName1(), "Name 1");
@@ -79,23 +83,27 @@ public class TransactWithSQLTest {
         // Build Network Participant
         insert(id, addressId);
 
-        NetworkParticipant networkParticipant = new NetworkParticipant()
-              .setId(id)
-              .setType("Type 1")
-              .setGlobalId("New Id")
-              .setName("Name")
-              .setName1("Name 1")
-              .setName2("Name 2")
-              .setStatus("Status")
-              .setStatusDateUtc(new GregorianCalendar(1967, 11, 29).getTime())
-              .setLastModifiedDateUtc(new GregorianCalendar(2027, 11, 29).getTime())
-              .setLastModifiedBy("Modified By")
-              .setAddress(new Address().setId(addressId).setStreet1("35 WinterHill Dr"));
+        Address address = new Address();
+        address.setId(addressId);
+        address.setStreet1("35 WinterHill Dr");
+
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setId(id);
+        networkParticipant.setType("Type 1");
+        networkParticipant.setGlobalId("New Id");
+        networkParticipant.setName("Name");
+        networkParticipant.setName1("Name 1");
+        networkParticipant.setName2("Name 2");
+        networkParticipant.setStatus("Status");
+        networkParticipant.setStatusDateUtc(new GregorianCalendar(1967, 11, 29).getTime());
+        networkParticipant.setLastModifiedDateUtc(new GregorianCalendar(2027, 11, 29).getTime());
+        networkParticipant.setLastModifiedBy("Modified By");
+        networkParticipant.setAddress(address);
 
         transact.update(networkParticipant);
 
-        NetworkParticipant networkParticipant2 = new NetworkParticipant()
-              .setId(id);
+        NetworkParticipant networkParticipant2 = new NetworkParticipant();
+        networkParticipant2.setId(id);
 
         NetworkParticipant networkParticipant1 = (NetworkParticipant) transact.select(networkParticipant2);
 
@@ -125,8 +133,8 @@ public class TransactWithSQLTest {
 
     @Test
     public void selectMultiple() throws Exception {
-        NetworkParticipant networkParticipant2 = new NetworkParticipant()
-              .setName("Name");
+        NetworkParticipant networkParticipant2 = new NetworkParticipant();
+        networkParticipant2.setName("Name");
 
         List<NetworkParticipant> networkParticipantList = transact.select(networkParticipant2, new HashMap<String, String>(), new HashMap<String, String>(), "");
         assertTrue(networkParticipantList.size() > 1);
@@ -141,7 +149,8 @@ public class TransactWithSQLTest {
         insert(id, addressId);
 
         // Retrieve Network Participant to assert insert in to Aurora
-        NetworkParticipant networkParticipant2 = new NetworkParticipant().setId(id);
+        NetworkParticipant networkParticipant2 = new NetworkParticipant();
+        networkParticipant2.setId(id);
 
         // Delete
         transact.delete(networkParticipant2);
