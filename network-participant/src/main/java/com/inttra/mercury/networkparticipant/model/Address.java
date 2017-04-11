@@ -1,6 +1,8 @@
 package com.inttra.mercury.networkparticipant.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,9 +17,13 @@ import java.util.Date;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class Address {
 
-    private String id;
+    private int id;
+
+    @JsonIgnore
+    private int networkParticipantId;
 
     @Size(max = 35)
     private String type;

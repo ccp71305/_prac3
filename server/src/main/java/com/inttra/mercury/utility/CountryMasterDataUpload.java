@@ -89,19 +89,18 @@ public class CountryMasterDataUpload {
 
         final Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
 
-        countryIdentifierTypeIdentifier
-              .setId(identifier_id)
-              .setType(code)
-              .setValue(value)
-              .setEffectiveFromUtc(date)
-              .setEffectiveUntilUtc(date)
-              .setCreatedBy("admin")
-              .setCreatedDateUtc(date)
-              .setLastModifiedBy("admin")
-              .setLastModifiedDateUtc(date)
-              .setStatus("active")
-              .setStatusBy("admin")
-              .setStatusDateUtc(date);
+        countryIdentifierTypeIdentifier.setId(identifier_id);
+        countryIdentifierTypeIdentifier.setType(code);
+        countryIdentifierTypeIdentifier.setValue(value);
+        countryIdentifierTypeIdentifier.setEffectiveFromUtc(date);
+        countryIdentifierTypeIdentifier.setEffectiveUntilUtc(date);
+        countryIdentifierTypeIdentifier.setCreatedBy("admin");
+        countryIdentifierTypeIdentifier.setCreatedDateUtc(date);
+        countryIdentifierTypeIdentifier.setLastModifiedBy("admin");
+        countryIdentifierTypeIdentifier.setLastModifiedDateUtc(date);
+        countryIdentifierTypeIdentifier.setStatus("active");
+        countryIdentifierTypeIdentifier.setStatusBy("admin");
+        countryIdentifierTypeIdentifier.setStatusDateUtc(date);
 
         return countryIdentifierTypeIdentifier;
     }

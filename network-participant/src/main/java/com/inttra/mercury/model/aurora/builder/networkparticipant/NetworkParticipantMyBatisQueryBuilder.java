@@ -57,7 +57,7 @@ public class NetworkParticipantMyBatisQueryBuilder implements IMyBatisQueryBuild
      */
     @Override
     public String getPrimaryKey(NetworkParticipant networkParticipant) {
-        return networkParticipant.getId();
+        return String.valueOf(networkParticipant.getId());
     }
 
     /**

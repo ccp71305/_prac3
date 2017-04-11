@@ -35,7 +35,7 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     @Path("/{id}")
-    public NetworkParticipant getNetworkParticipant(@PathParam("id") String id) {
+    public NetworkParticipant getNetworkParticipant(@PathParam("id") int id) {
         try {
             return persistenceLayer.getNetworkParticipantById(id);
         } catch (IOException e) {

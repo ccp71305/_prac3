@@ -35,11 +35,11 @@ public class NetworkParticipantWebServiceTest {
     @Before
     public void setUp() {
         expectedResultNoUid = new NetworkParticipant();
-        expectedResultNoUid.setId(SAMPLE_UUID_STRING);
+        expectedResultNoUid.setId(1);
         expectedResultNoUid.setName("Henry the Eighth, I am");
 
         expectedResult = new NetworkParticipant();
-        expectedResult.setId(SAMPLE_UUID_STRING);
+        expectedResult.setId(1);
         expectedResult.setName("Henry the Eighth, I am");
     }
 
@@ -50,14 +50,14 @@ public class NetworkParticipantWebServiceTest {
 
     @Test
     public void testGet() throws Exception {
-        Mockito.when(dao.getNetworkParticipantById(Matchers.eq(SAMPLE_UUID_STRING)))
+        Mockito.when(dao.getNetworkParticipantById(Matchers.eq(1)))
                 .thenReturn(expectedResult);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
         // deserialized as a NetworkParticipant.
         final NetworkParticipant result = resources
                 .client()
-                .target(String.format("/network/reference/participants/%s", SAMPLE_UUID_STRING))
+                .target(String.format("/network/reference/participants/%s", 1))
                 .request()
                 .get(NetworkParticipant.class);
 
@@ -66,13 +66,13 @@ public class NetworkParticipantWebServiceTest {
 
     @Test
     public void testGet_exception() throws Exception {
-        Mockito.when(dao.getNetworkParticipantById(Matchers.eq(SAMPLE_UUID_STRING))).thenThrow(IOException.class);
+        Mockito.when(dao.getNetworkParticipantById(Matchers.eq(1))).thenThrow(IOException.class);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
         // deserialized as a NetworkParticipant.
         final NetworkParticipant result = resources
                 .client()
-                .target(String.format("/network/reference/participants/%s", SAMPLE_UUID_STRING))
+                .target(String.format("/network/reference/participants/%s", 1))
                 .request()
                 .get(NetworkParticipant.class);
 

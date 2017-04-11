@@ -50,7 +50,7 @@ public class NetworkParticipantResourceTest {
 
         assertEquals(participant.getId(), instance.addNetworkParticipant(participant).getId());
 
-        NetworkParticipant participant1 = instance.getNetworkParticipant(id);
+        NetworkParticipant participant1 = instance.getNetworkParticipant(1);
         assertEquals(participant.getId(), participant1.getId());
         assertEquals(participant.getName(), participant1.getName());
     }
@@ -75,18 +75,18 @@ public class NetworkParticipantResourceTest {
 
     private NetworkParticipant buildNetworkParticipant(String id, String addressId) {
         Address address = new Address();
-        address.setId(addressId);
+        address.setId(1);
         address.setCity("Parsippany");
         address.setSubdivision("New Jersey");
         address.setCountry("United States");
 
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier = new Identifier<NetworkParticipantIdentifierType>();
-        networkParticipantIdentifierTypeIdentifier.setType(NetworkParticipantIdentifierType.Empty);
+        networkParticipantIdentifierTypeIdentifier.setType(NetworkParticipantIdentifierType.Sample);
         networkParticipantIdentifierTypeIdentifier.setCreatedBy("Jeffrey Getzin");
         networkParticipantIdentifierTypeIdentifier.setValue("Fred");
 
         NetworkParticipant participant = new NetworkParticipant();
-        participant.setId(id);
+        participant.setId(1);
         participant.setName("Jeff Corporation");
         participant.setIdentifier(networkParticipantIdentifierTypeIdentifier);
         participant.setAddress(address);

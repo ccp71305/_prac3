@@ -5,7 +5,7 @@ DROP TABLE IF EXISTS Address;
 DROP TABLE IF EXISTS NetworkParticipant;
 
 CREATE TABLE NetworkParticipant (
-  Id               VARCHAR(36),
+  Id               INT NOT NULL AUTO_INCREMENT,
   type             VARCHAR(35),
   globalId         VARCHAR(35),
   name             VARCHAR(70),
@@ -22,8 +22,8 @@ CREATE TABLE NetworkParticipant (
 );
 
 CREATE TABLE Address (
-  Id                   VARCHAR(36),
-  NetworkParticipantId VARCHAR(36),
+  Id                   INT NOT NULL AUTO_INCREMENT,
+  NetworkParticipantId INT,
   type                 VARCHAR(35),
   street1              VARCHAR(35),
   street2              VARCHAR(35),
@@ -46,8 +46,8 @@ CREATE TABLE Address (
 );
 
 CREATE TABLE Identifier (
-  Id                   VARCHAR(36),
-  NetworkParticipantId VARCHAR(36),
+  Id                   INT NOT NULL AUTO_INCREMENT,
+  NetworkParticipantId INT,
   type                 VARCHAR(35),
   effectiveFrom        DATETIME,
   effectiveUntil       DATETIME,

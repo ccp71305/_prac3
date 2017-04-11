@@ -13,6 +13,7 @@ import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import com.inttra.mercury.resources.ICountryResource;
 import com.inttra.mercury.resources.ILocationResource;
@@ -75,8 +76,9 @@ public class NetworkServices extends Application<NetworkServicesConfiguration> {
                         bind(DataSource.class).toProvider(dataSourceProvider).in(Scopes.SINGLETON);
                         bindTransactionFactoryType(JdbcTransactionFactory.class);
                         addMapperClasses(Arrays.asList(
-                                IntegrationProfileMapper.class,
-                                IntegrationProfileFormatMapper.class
+                              IntegrationProfileMapper.class,
+                              IntegrationProfileFormatMapper.class,
+                              NetworkParticipantMapper.class
                         ));
                     }
                 }

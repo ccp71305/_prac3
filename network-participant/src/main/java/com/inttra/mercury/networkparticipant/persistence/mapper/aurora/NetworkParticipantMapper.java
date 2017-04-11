@@ -1,0 +1,71 @@
+package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import org.apache.ibatis.annotations.*;
+
+import java.util.List;
+
+/**
+ * Persist Network Participant to MySQL using MyBatis
+ */
+public interface NetworkParticipantMapper {
+
+    @Select("select n.Id, n.type, n.globalId, n.name, n.name1, n.name2, n.status, n.statusDate, n.statusBy, " +
+          "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.id = #{id}")
+    @Results(value = {
+          @Result(column = "id", property = "id", id = true),
+          @Result(column = "type", property = "type"),
+          @Result(column = "globalId", property = "globalId"),
+          @Result(column = "name", property = "name"),
+          @Result(column = "name1", property = "name1"),
+          @Result(column = "name2", property = "name2"),
+          @Result(column = "status", property = "status"),
+          @Result(column = "statusDate", property = "statusDateUtc"),
+          @Result(column = "statusBy", property = "statusBy"),
+          @Result(column = "createdDate", property = "createdDateUtc"),
+          @Result(column = "createdBy", property = "createdBy"),
+          @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+          @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+          @Result(property = "address", column = "id", javaType = Address.class,
+                one = @One(select = "getAddress")),
+          @Result(property = "identifier", column = "id", javaType = Identifier.class,
+                one = @One(select = "getIdentifier"))
+    })
+    NetworkParticipant selectById(int id);
+
+    @Select("select a.Id as id, a.NetworkParticipantId as networkParticipantId, a.type as type, " +
+          "a.street1 as street1, a.street2 as street2, a.street3 as street3, a.street4 as street4," +
+          "a.city as city, a.subdivision as subdivision, a.country as country, a.latitude as latitude, " +
+          "a.longitude as longitude, a.geoLocationId as geoLocationId, a.url as url, a.createdDate as createdDateUtc, " +
+          "a.createdBy as createdBy, a.lastModifiedDate as lastModifiedDateUtc, a.lastModifiedBy as lastModifiedBy from Address a " +
+          "where a.NetworkParticipantId = #{id}")
+    Address getAddress(int id);
+
+    @Select("select i.id, i.type, i.effectiveFrom, i.effectiveUntil, i.value, i.createdDate, i.createdBy, i.lastModifiedDate, " +
+          "i.lastModifiedBy from Identifier i where i.networkParticipantId = #{id}")
+    Identifier<NetworkParticipantIdentifierType> getIdentifier(int id);
+
+    @Insert("INSERT INTO `Network`.`NetworkParticipant` (`Id`, `type`, `globalId`, `name`, `name1`, `name2`, " + 
+          "`status`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+    "VALUES (null, #{type}, #{globalId}, #{name}, #{name1}, #{name2}, #{status}, " +
+          "#{statusDateUtc}, #{statusBy}, #{createdDateUtc}, #{createdBy}, #{lastModifiedDateUtc}, #{lastModifiedBy})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insert(NetworkParticipant networkParticipant);
+
+    @Insert("INSERT INTO `Network`.`Address` (`Id`, `networkParticipantId`, `type`, `street1`, `street2`, `street3`, `street4`, " +
+          "`city`, `subdivision`, `country`, `latitude`, `longitude`, `geoLocationId`, `url`, " +
+          "`createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+          "VALUES (null, #{networkParticipantId, jdbcType=INTEGER}, #{type}, #{street1}, #{street2}, #{street3}, #{street4}, #{city}, #{subdivision}, #{country}, " +
+          "#{latitude}, #{longitude}, #{geoLocationId}, #{url}, #{createdDateUtc}, #{createdBy}, " +
+          "#{lastModifiedDateUtc}, #{lastModifiedBy})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertAddress(Address address);
+
+
+
+
+}

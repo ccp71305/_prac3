@@ -44,11 +44,11 @@ public class TransactWithSQLTest {
 
     private void insert(String id, String addressId) throws java.text.ParseException {
         Address address = new Address();
-        address.setId(addressId);
+//        address.setId(addressId);
         address.setStreet1("1313 Mockingbird Lane");
 
         NetworkParticipant networkParticipant = new NetworkParticipant();
-        networkParticipant.setId(id);
+//        networkParticipant.setId(id);
         networkParticipant.setType("Type 1");
         networkParticipant.setGlobalId("Globe Theater");
         networkParticipant.setName("Name");
@@ -67,7 +67,7 @@ public class TransactWithSQLTest {
 
         // Retrieve Network Participant to assert insert in to DB
         NetworkParticipant networkParticipant2 = new NetworkParticipant();
-        networkParticipant2.setId(id);
+        networkParticipant2.setId(1);
 
         NetworkParticipant networkParticipant1 = transact.select(networkParticipant2);
 
@@ -84,11 +84,11 @@ public class TransactWithSQLTest {
         insert(id, addressId);
 
         Address address = new Address();
-        address.setId(addressId);
+        address.setId(1);
         address.setStreet1("35 WinterHill Dr");
 
         NetworkParticipant networkParticipant = new NetworkParticipant();
-        networkParticipant.setId(id);
+        networkParticipant.setId(1);
         networkParticipant.setType("Type 1");
         networkParticipant.setGlobalId("New Id");
         networkParticipant.setName("Name");
@@ -103,7 +103,7 @@ public class TransactWithSQLTest {
         transact.update(networkParticipant);
 
         NetworkParticipant networkParticipant2 = new NetworkParticipant();
-        networkParticipant2.setId(id);
+        networkParticipant2.setId(1);
 
         NetworkParticipant networkParticipant1 = (NetworkParticipant) transact.select(networkParticipant2);
 
@@ -150,7 +150,7 @@ public class TransactWithSQLTest {
 
         // Retrieve Network Participant to assert insert in to Aurora
         NetworkParticipant networkParticipant2 = new NetworkParticipant();
-        networkParticipant2.setId(id);
+        networkParticipant2.setId(1);
 
         // Delete
         transact.delete(networkParticipant2);
