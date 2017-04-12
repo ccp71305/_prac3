@@ -1,8 +1,5 @@
 package com.inttra.mercury.networkparticipant.persistence;
 
-import com.google.inject.Guice;
-import com.google.inject.Injector;
-import com.inttra.mercury.AppInjectorTest;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 
@@ -10,7 +7,6 @@ import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
-import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;

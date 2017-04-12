@@ -19,7 +19,7 @@ public class IntegrationProfileSQLBuilder {
             if (integrationProfile.getIntegrationProfileId() != 0) {
                 WHERE("ip.Id = #{integrationProfileId}");
             }
-            if (!Strings.isNullOrEmpty(integrationProfile.getNetworkParticipantId())) {
+            if (integrationProfile.getNetworkParticipantId() != 0) {
                 WHERE("ip.networkParticipantId = #{networkParticipantId}");
             }
             if (!Strings.isNullOrEmpty(integrationProfile.getName())) {

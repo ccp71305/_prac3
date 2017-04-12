@@ -1,13 +1,10 @@
 package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
 
-import com.google.inject.Inject;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import org.apache.ibatis.annotations.*;
-import org.apache.ibatis.type.EnumTypeHandler;
-import org.mybatis.guice.configuration.MappingTypeHandlers;
 
 import java.util.List;
 
@@ -18,7 +15,7 @@ public interface NetworkParticipantMapper {
 
     @Select("select n.Id, n.type, n.globalId, n.name, n.name1, n.name2, n.status, n.statusDate, n.statusBy, " +
           "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.id = #{id}")
-    @Results(value = {
+    @Results(id="NetworkParticipantResult", value = {
           @Result(column = "id", property = "id", id = true),
           @Result(column = "type", property = "type"),
           @Result(column = "globalId", property = "globalId"),
@@ -38,6 +35,11 @@ public interface NetworkParticipantMapper {
                 many = @Many(select = "getIdentifier"))
     })
     NetworkParticipant selectById(int id);
+
+    @Select("select n.Id, n.type, n.globalId, n.name, n.name1, n.name2, n.status, n.statusDate, n.statusBy, " +
+          "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant")
+    @ResultMap("NetworkParticipantResult")
+    List<NetworkParticipant> selectAll();
 
     @Select("select a.Id as id, a.NetworkParticipantId as networkParticipantId, a.type as type, " +
           "a.street1 as street1, a.street2 as street2, a.street3 as street3, a.street4 as street4," +

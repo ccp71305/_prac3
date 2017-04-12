@@ -14,7 +14,7 @@ public interface IntegrationProfileMapper {
     @Select("SELECT Id, networkParticipantId, name, integrationProtocolCode, status, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
           "FROM Network.IntegrationProfile WHERE id = #{id}")
-    @Results(value = {
+    @Results(id = "IntegrationProfileResult", value = {
           @Result(property = "integrationProfileId", column = "Id", id = true),
           @Result(property = "networkParticipantId", column = "networkParticipantId"),
           @Result(property = "name", column = "name"),
@@ -32,35 +32,11 @@ public interface IntegrationProfileMapper {
     @Select("SELECT Id, networkParticipantId, name, integrationProtocolCode, status, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
           "FROM Network.IntegrationProfile")
-    @Results(value = {
-          @Result(property = "integrationProfileId", column = "Id", id = true),
-          @Result(property = "networkParticipantId", column = "networkParticipantId"),
-          @Result(property = "name", column = "name"),
-          @Result(property = "integrationProtocolCode", column = "integrationProtocolCode"),
-          @Result(property = "integrationProfileAttributes", column = "id", javaType = List.class,
-                many = @Many(select = "getIntegrationProfileAttributes")),
-          @Result(property = "status", column = "status"),
-          @Result(property = "createdBy", column = "createdBy"),
-          @Result(property = "createdDateUtc", column = "createdDate"),
-          @Result(property = "lastModifiedBy", column = "lastModifiedBy"),
-          @Result(property = "lastModifiedByDateUtc", column = "lastModifiedDate"),
-    })
+    @ResultMap("IntegrationProfileResult")
     List<IntegrationProfile> selectAll();
 
     @SelectProvider(type = IntegrationProfileSQLBuilder.class, method = "buildIntegrationProfileSearchQuery")
-    @Results(value = {
-          @Result(property = "integrationProfileId", column = "Id", id = true),
-          @Result(property = "networkParticipantId", column = "networkParticipantId"),
-          @Result(property = "name", column = "name"),
-          @Result(property = "integrationProtocolCode", column = "integrationProtocolCode"),
-          @Result(property = "integrationProfileAttributes", column = "id", javaType = List.class,
-                many = @Many(select = "getIntegrationProfileAttributes")),
-          @Result(property = "status", column = "status"),
-          @Result(property = "createdBy", column = "createdBy"),
-          @Result(property = "createdDateUtc", column = "createdDate"),
-          @Result(property = "lastModifiedBy", column = "lastModifiedBy"),
-          @Result(property = "lastModifiedByDateUtc", column = "lastModifiedDate"),
-    })
+    @ResultMap("IntegrationProfileResult")
     List<IntegrationProfile> select(IntegrationProfile integrationProfile);
 
     @Select("SELECT Id, integrationProfileId, integrationProfileAttrTypeCode, value, " +

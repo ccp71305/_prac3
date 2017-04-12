@@ -10,6 +10,7 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
+import java.util.List;
 
 
 /**
@@ -38,6 +39,21 @@ public class NetworkParticipantResource {
     public NetworkParticipant getNetworkParticipant(@PathParam("id") int id) {
         try {
             return persistenceLayer.getNetworkParticipantById(id);
+        } catch (IOException e) {
+            e.printStackTrace();
+            // TODO: Handle this.
+            return null;
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @GET
+    @Timed
+    public List<NetworkParticipant> getAllNetworkParticipants() {
+        try {
+            return persistenceLayer.getAllNetworkParticipants();
         } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.

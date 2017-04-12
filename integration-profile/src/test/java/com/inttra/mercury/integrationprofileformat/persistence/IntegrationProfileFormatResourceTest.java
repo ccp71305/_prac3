@@ -1,4 +1,4 @@
-package com.inttra.mercury.resources;
+package com.inttra.mercury.integrationprofileformat.persistence;
 
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
@@ -35,63 +35,29 @@ public class IntegrationProfileFormatResourceTest {
     public void setUp() throws Exception {
         resource = new IntegrationProfileFormatResource(integrationProfileFormatDao);
 
-        expectedIntegrationProfileFormatResult = new IntegrationProfileFormat();
-        expectedIntegrationProfileFormatResult.setIntegrationProfileFormatId(4);
-        expectedIntegrationProfileFormatResult.setIntegrationProfileId(6);
-        expectedIntegrationProfileFormatResult.setFormatId(2);
-        expectedIntegrationProfileFormatResult.setTransformer("APISimple");
-        expectedIntegrationProfileFormatResult.setActive(true);
-        expectedIntegrationProfileFormatResult.setCreatedDateUtc(new Date());
-        expectedIntegrationProfileFormatResult.setCreatedBy("100");
-        expectedIntegrationProfileFormatResult.setLastModifiedByDateUtc(new Date());
-        expectedIntegrationProfileFormatResult.setLastModifiedBy("100");
-
-        IntegrationProfileFormatAttribute integrationProfileFormatAttribute = new IntegrationProfileFormatAttribute();
-        integrationProfileFormatAttribute.setCode("FTP_ID");
-        integrationProfileFormatAttribute.setValue("TestInsert");
-        integrationProfileFormatAttribute.setCreatedDateUtc(new Date());
-        integrationProfileFormatAttribute.setCreatedBy("100");
-        integrationProfileFormatAttribute.setLastModifiedByDateUtc(new Date());
-        integrationProfileFormatAttribute.setLastModifiedBy("100");
+        IntegrationProfileFormatAttribute integrationProfileFormatAttribute = IntegrationProfileFormatAttribute.builder()
+              .code("FTP_ID").value("TestInsert").createdDateUtc(new Date()).createdBy("100").lastModifiedByDateUtc(new Date()).lastModifiedBy("100").build();
 
         List<IntegrationProfileFormatAttribute> integrationProfileFormatAttributes = new ArrayList<>();
         integrationProfileFormatAttributes.add(integrationProfileFormatAttribute);
 
-        expectedIntegrationProfileFormatResult.setIntegrationProfileFormatAttributes(integrationProfileFormatAttributes);
+        expectedIntegrationProfileFormatResult = IntegrationProfileFormat.builder().integrationProfileFormatId(4)
+              .integrationProfileId(6).formatId(2).transformer("APISimple").active(true).integrationProfileFormatAttributes(integrationProfileFormatAttributes)
+              .createdDateUtc(new Date()).createdBy("100").lastModifiedByDateUtc(new Date()).lastModifiedBy("100").build();
 
-        expectedUpdateIntegrationProfileFormatResult = new IntegrationProfileFormat();
-        expectedUpdateIntegrationProfileFormatResult.setIntegrationProfileFormatId(10);
-        expectedUpdateIntegrationProfileFormatResult.setIntegrationProfileId(6);
-        expectedUpdateIntegrationProfileFormatResult.setFormatId(2);
-        expectedUpdateIntegrationProfileFormatResult.setTransformer("APISimpleUpdate");
-        expectedUpdateIntegrationProfileFormatResult.setActive(true);
-        expectedUpdateIntegrationProfileFormatResult.setCreatedDateUtc(new Date());
-        expectedUpdateIntegrationProfileFormatResult.setCreatedBy("100");
-        expectedUpdateIntegrationProfileFormatResult.setLastModifiedByDateUtc(new Date());
-        expectedUpdateIntegrationProfileFormatResult.setLastModifiedBy("100");
+        IntegrationProfileFormatAttribute integrationProfileFormatAttribute1 = IntegrationProfileFormatAttribute.builder()
+              .code("FTP_ID").value("TestInsert").createdDateUtc(new Date()).createdBy("100").lastModifiedByDateUtc(new Date()).lastModifiedBy("100").build();
 
-        IntegrationProfileFormatAttribute integrationProfileFormatAttribute1 = new IntegrationProfileFormatAttribute();
-        integrationProfileFormatAttribute1.setCode("FTP_ID");
-        integrationProfileFormatAttribute1.setValue("TestInsert");
-        integrationProfileFormatAttribute1.setCreatedDateUtc(new Date());
-        integrationProfileFormatAttribute1.setCreatedBy("100");
-        integrationProfileFormatAttribute1.setLastModifiedByDateUtc(new Date());
-        integrationProfileFormatAttribute1.setLastModifiedBy("100");
-
-        IntegrationProfileFormatAttribute integrationProfileFormatAttribute2 = new IntegrationProfileFormatAttribute();
-        integrationProfileFormatAttribute2.setIntegrationProfileFormatAttributeId(7);
-        integrationProfileFormatAttribute2.setCode("FTP_ID");
-        integrationProfileFormatAttribute2.setValue("TestInsertUpdate");
-        integrationProfileFormatAttribute2.setCreatedDateUtc(new Date());
-        integrationProfileFormatAttribute2.setCreatedBy("100");
-        integrationProfileFormatAttribute2.setLastModifiedByDateUtc(new Date());
-        integrationProfileFormatAttribute2.setLastModifiedBy("100");
+        IntegrationProfileFormatAttribute integrationProfileFormatAttribute2 = IntegrationProfileFormatAttribute.builder().integrationProfileFormatAttributeId(7)
+              .code("FTP_ID").value("TestInsertUpdate").createdDateUtc(new Date()).createdBy("100").lastModifiedByDateUtc(new Date()).lastModifiedBy("100").build();
 
         List<IntegrationProfileFormatAttribute> integrationProfileFormatAttributes1 = new ArrayList<>();
         integrationProfileFormatAttributes1.add(integrationProfileFormatAttribute1);
         integrationProfileFormatAttributes1.add(integrationProfileFormatAttribute2);
 
-        expectedUpdateIntegrationProfileFormatResult.setIntegrationProfileFormatAttributes(integrationProfileFormatAttributes1);
+        expectedUpdateIntegrationProfileFormatResult = IntegrationProfileFormat.builder().integrationProfileFormatId(10)
+              .integrationProfileId(6).formatId(2).transformer("APISimpleUpdate").active(true).integrationProfileFormatAttributes(integrationProfileFormatAttributes1)
+              .createdDateUtc(new Date()).createdBy("100").lastModifiedByDateUtc(new Date()).lastModifiedBy("100").build();
 
         expectedIntegrationProfileFormatList = new ArrayList<>();
         expectedIntegrationProfileFormatList.add(expectedIntegrationProfileFormatResult);
@@ -123,7 +89,7 @@ public class IntegrationProfileFormatResourceTest {
     @Test
     public void updateIntegrationProfileFormat() throws Exception {
         when(integrationProfileFormatDao.updateIntegrationProfileFormat(expectedUpdateIntegrationProfileFormatResult)).thenReturn(expectedUpdateIntegrationProfileFormatResult);
-        IntegrationProfileFormat integrationProfileFormat = resource.updateIntegrationProfileFormat(expectedUpdateIntegrationProfileFormatResult, 10);
+        IntegrationProfileFormat integrationProfileFormat = resource.updateIntegrationProfileFormat(expectedUpdateIntegrationProfileFormatResult, expectedUpdateIntegrationProfileFormatResult.getIntegrationProfileFormatId());
         assertTrue(2 == integrationProfileFormat.getIntegrationProfileFormatAttributes().size());
     }
 

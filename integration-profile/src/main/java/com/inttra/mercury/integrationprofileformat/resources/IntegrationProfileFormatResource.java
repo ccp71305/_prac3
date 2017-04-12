@@ -34,7 +34,7 @@ public class IntegrationProfileFormatResource {
     @GET
     @Path("/{id}")
     @Timed
-        public IntegrationProfileFormat getIntegrationProfileFormatById(@PathParam("id") int id) {
+    public IntegrationProfileFormat getIntegrationProfileFormatById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getIntegrationProfileFormatById(id);
         } catch (RuntimeException e) {
@@ -49,7 +49,7 @@ public class IntegrationProfileFormatResource {
      */
     @GET
     @Timed
-        public IntegrationProfileFormats getIntegrationProfileFormat(@QueryParam("integrationProfileId") int integrationProfileId,
+    public IntegrationProfileFormats getIntegrationProfileFormat(@QueryParam("integrationProfileId") int integrationProfileId,
                                                                  @QueryParam("formatId") int formatId,
                                                                  @QueryParam("format") String format,
                                                                  @QueryParam("envelopeVersion") String envelopeVersion,
@@ -70,20 +70,20 @@ public class IntegrationProfileFormatResource {
     @POST
     @Timed
     @Path("/search")
-        public IntegrationProfileFormats searchIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+    public IntegrationProfileFormats searchIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
         return new IntegrationProfileFormats(persistenceLayer.getIntegrationProfileFormat(integrationProfileFormat));
     }
 
     @POST
     @Timed
-        public IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+    public IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
         return persistenceLayer.addIntegrationProfileFormat(integrationProfileFormat);
     }
 
     @PUT
     @Path("/{id}")
     @Timed
-        public IntegrationProfileFormat updateIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat, @PathParam("id") int id) {
+    public IntegrationProfileFormat updateIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat, @PathParam("id") int id) {
         if (id == integrationProfileFormat.getIntegrationProfileFormatId()) {
             return persistenceLayer.updateIntegrationProfileFormat(integrationProfileFormat);
         } else {
@@ -94,7 +94,7 @@ public class IntegrationProfileFormatResource {
     @DELETE
     @Path("/{id}")
     @Timed
-        public void deleteIntegrationProfileFormat(int id) {
+    public void deleteIntegrationProfileFormat(int id) {
         persistenceLayer.deleteIntegrationProfileFormat(id);
     }
 
@@ -105,13 +105,8 @@ public class IntegrationProfileFormatResource {
                                                                           String transformer,
                                                                           String active) {
 
-        IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
-        integrationProfileFormat.setIntegrationProfileId(integrationProfileId);
-        integrationProfileFormat.setFormatId(formatId);
-        integrationProfileFormat.setFormat(format);
-        integrationProfileFormat.setTransformer(transformer);
-        integrationProfileFormat.setActive(Boolean.getBoolean(active));
-        integrationProfileFormat.setEnvelopeVersion(envelopeVersion);
+        IntegrationProfileFormat integrationProfileFormat = IntegrationProfileFormat.builder().integrationProfileId(integrationProfileId)
+              .formatId(formatId).format(format).transformer(transformer).active(Boolean.getBoolean(active)).envelopeVersion(envelopeVersion).build();
 
         return integrationProfileFormat;
     }

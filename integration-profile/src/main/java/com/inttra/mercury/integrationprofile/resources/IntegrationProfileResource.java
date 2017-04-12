@@ -37,7 +37,7 @@ public class IntegrationProfileResource {
     @GET
     @Path("/{id}")
     @Timed
-        public IntegrationProfile getIntegrationProfileById(@PathParam("id") int id) {
+    public IntegrationProfile getIntegrationProfileById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getIntegrationProfileById(id);
         } catch (RuntimeException e) {
@@ -52,14 +52,14 @@ public class IntegrationProfileResource {
      */
     @GET
     @Timed
-        public IntegrationProfiles getIntegrationProfile(@QueryParam("networkParticipantId") String networkParticipantId,
+    public IntegrationProfiles getIntegrationProfile(@QueryParam("networkParticipantId") int networkParticipantId,
                                                      @QueryParam("name") String name,
                                                      @QueryParam("integrationProtocolCode") String integrationProtocolCode,
                                                      @QueryParam("status") String status,
                                                      @QueryParam("mftId") String mftId,
                                                      @QueryParam("ediId") String ediId) {
 
-        if (Strings.isNullOrEmpty(networkParticipantId) && Strings.isNullOrEmpty(name) &&
+        if (networkParticipantId == 0 && Strings.isNullOrEmpty(name) &&
               Strings.isNullOrEmpty(integrationProtocolCode) && Strings.isNullOrEmpty(status) &&
               Strings.isNullOrEmpty(mftId) && Strings.isNullOrEmpty(ediId)) {
 
@@ -72,20 +72,20 @@ public class IntegrationProfileResource {
     @POST
     @Timed
     @Path("/search")
-        public IntegrationProfiles searchIntegrationProfile(IntegrationProfile integrationProfile) {
+    public IntegrationProfiles searchIntegrationProfile(IntegrationProfile integrationProfile) {
         return new IntegrationProfiles(persistenceLayer.getIntegrationProfile(integrationProfile));
     }
 
     @POST
     @Timed
-        public IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile) {
+    public IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile) {
         return persistenceLayer.addIntegrationProfile(integrationProfile);
     }
 
     @PUT
     @Path("/{id}")
     @Timed
-        public IntegrationProfile updateIntegrationProfile(@PathParam("id") int id, IntegrationProfile integrationProfile) {
+    public IntegrationProfile updateIntegrationProfile(@PathParam("id") int id, IntegrationProfile integrationProfile) {
         if (id == integrationProfile.getIntegrationProfileId()) {
             return persistenceLayer.updateIntegrationProfile(integrationProfile);
         } else {
@@ -96,16 +96,16 @@ public class IntegrationProfileResource {
     @DELETE
     @Path("/{id}")
     @Timed
-        public void deleteIntegrationProfile(@PathParam("id") int id) {
+    public void deleteIntegrationProfile(@PathParam("id") int id) {
         persistenceLayer.deleteIntegrationProfile(id);
     }
 
-    private static IntegrationProfile buildIntegrationProfile(String networkParticipantId, String name, String integrationProtocolCode, String status, String MFT_ID, String EDI_ID) {
-        IntegrationProfile integrationProfile = new IntegrationProfile();
-        integrationProfile.setNetworkParticipantId(networkParticipantId);
-        integrationProfile.setName(name);
-        integrationProfile.setIntegrationProtocolCode(integrationProtocolCode);
-        integrationProfile.setStatus(status);
+    private static IntegrationProfile buildIntegrationProfile(int networkParticipantId, String name,
+                                                              String integrationProtocolCode, String status,
+                                                              String MFT_ID, String EDI_ID) {
+
+        IntegrationProfile integrationProfile = IntegrationProfile.builder().networkParticipantId(networkParticipantId)
+              .name(name).integrationProtocolCode(integrationProtocolCode).status(status).build();
 
         List<IntegrationProfileAttribute> integrationProfileAttributes = new ArrayList<>();
 

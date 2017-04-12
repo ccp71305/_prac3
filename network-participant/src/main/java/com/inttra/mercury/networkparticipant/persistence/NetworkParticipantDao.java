@@ -11,6 +11,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierT
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 
 import java.io.IOException;
+import java.util.List;
 
 /**
  * {@inheritDoc}
@@ -28,6 +29,10 @@ public class NetworkParticipantDao {
      */
     public NetworkParticipant getNetworkParticipantById(final int id) throws IOException {
         return mapper.selectById(id);
+    }
+
+    public List<NetworkParticipant> getAllNetworkParticipants() throws IOException {
+        return mapper.selectAll();
     }
 
     /**
