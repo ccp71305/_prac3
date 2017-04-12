@@ -21,6 +21,8 @@ import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
@@ -83,16 +85,22 @@ public class NetworkParticipantResourceTest {
         address.setSubdivision("New Jersey");
         address.setCountry("United States");
 
+        List<Address> addresses = new ArrayList<>();
+        addresses.add(address);
+
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier = new Identifier<NetworkParticipantIdentifierType>();
         networkParticipantIdentifierTypeIdentifier.setType(NetworkParticipantIdentifierType.Sample);
         networkParticipantIdentifierTypeIdentifier.setCreatedBy("Jeffrey Getzin");
         networkParticipantIdentifierTypeIdentifier.setValue("Fred");
 
+        List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
+        identifiers.add(networkParticipantIdentifierTypeIdentifier);
+
         NetworkParticipant participant = new NetworkParticipant();
         participant.setId(1);
         participant.setName("Jeff Corporation");
-        participant.setIdentifier(networkParticipantIdentifierTypeIdentifier);
-        participant.setAddress(address);
+        participant.setIdentifier(identifiers);
+        participant.setAddress(addresses);
         return participant;
     }
 

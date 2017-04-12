@@ -12,7 +12,6 @@ import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
 import com.inttra.mercury.connectors.db.dynamodb.client.RemoteAmazonDynamoDBClient;
 import com.inttra.mercury.connectors.db.mongo.ITransact;
 import com.inttra.mercury.connectors.db.mongo.MongoTransact;
-import com.inttra.mercury.model.aurora.builder.networkparticipant.NetworkParticipantMyBatisQueryBuilder;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 
 /**
@@ -40,12 +39,6 @@ public class AppInjectorTest extends AbstractModule {
         // Network Participant
         bind(new TypeLiteral<com.inttra.mercury.connectors.db.ITransact<NetworkParticipant>>() {})
               .annotatedWith(TransactXMLImpl.class).to(new TypeLiteral<TransactWithSQL<NetworkParticipant>>() {});
-
-        // Map Binder for Aurora DB MyBatis Query Builder Implementations
-        MapBinder<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisQueryBuilder.class);
-        myBatisQueryBuilderMap.addBinding(NetworkParticipant.class).to(NetworkParticipantMyBatisQueryBuilder.class);
-
-
 
     }
 }

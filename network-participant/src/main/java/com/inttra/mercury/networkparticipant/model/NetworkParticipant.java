@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.Size;
 import java.util.Date;
+import java.util.List;
 
 
 /**
@@ -37,9 +38,9 @@ public class NetworkParticipant {
     @Size(max = 35)
     private String name2;
 
-    private Address address;
+    private List<Address> address;
 
-    private Identifier<NetworkParticipantIdentifierType> identifier;
+    private List<Identifier<NetworkParticipantIdentifierType>> identifier;
 
     @Size(max = 35)
     private String status;

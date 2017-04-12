@@ -4,7 +4,10 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactXMLImpl;
+import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 
 import java.io.IOException;
@@ -36,11 +39,15 @@ public class NetworkParticipantDao {
 
         mapper.insert(networkParticipant);
 
-        networkParticipant.getAddress().setNetworkParticipantId(networkParticipant.getId());
-        mapper.insertAddress(networkParticipant.getAddress());
+        for (Address address : networkParticipant.getAddress()) {
+            address.setNetworkParticipantId(networkParticipant.getId());
+            mapper.insertAddress(address);
+        }
 
-        networkParticipant.getIdentifier().setParentId(networkParticipant.getId());
-//        mapper.insertIdentifiers(networkParticipant.getIdentifier());
+        for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
+            identifier.setParentId(networkParticipant.getId());
+            mapper.insertIdentifiers(identifier);
+        }
 
         return networkParticipant;
     }

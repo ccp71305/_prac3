@@ -6,6 +6,8 @@ import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import org.apache.ibatis.annotations.*;
+import org.apache.ibatis.type.EnumTypeHandler;
+import org.mybatis.guice.configuration.MappingTypeHandlers;
 
 import java.util.List;
 
@@ -30,10 +32,10 @@ public interface NetworkParticipantMapper {
           @Result(column = "createdBy", property = "createdBy"),
           @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
           @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
-          @Result(property = "address", column = "id", javaType = Address.class,
-                one = @One(select = "getAddress")),
-          @Result(property = "identifier", column = "id", javaType = Identifier.class,
-                one = @One(select = "getIdentifier"))
+          @Result(property = "address", column = "id", javaType = List.class,
+                many = @Many(select = "getAddress")),
+          @Result(property = "identifier", column = "id", javaType = List.class,
+                many = @Many(select = "getIdentifier"))
     })
     NetworkParticipant selectById(int id);
 
@@ -66,6 +68,11 @@ public interface NetworkParticipantMapper {
     int insertAddress(Address address);
 
 
-
+    @Insert("INSERT INTO `Network`.`Identifier` (`Id`, `NetworkParticipantId`, `type`, `effectiveFrom`, `effectiveUntil`, `value`, " +
+          "`createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+          "VALUES (#{id}, #{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
+          "#{createdDateUtc}, #{createdBy}, #{lastModifiedDateUtc}, #{lastModifiedBy});")
+//    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertIdentifiers(Identifier<NetworkParticipantIdentifierType> identifier);
 
 }
