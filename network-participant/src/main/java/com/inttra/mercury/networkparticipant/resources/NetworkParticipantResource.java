@@ -47,17 +47,6 @@ public class NetworkParticipantResource {
 
     /**
      * {@inheritDoc}
-     */
-    @GET
-    @Timed
-    @Path("/ping")
-    public Response ping() {
-        return Response.ok("{\"healthy\":\"true\"}", MediaType.APPLICATION_JSON).build();
-    }
-
-
-    /**
-     * {@inheritDoc}
      * <p>
      * {@see https://stormpath.com/blog/put-or-post}
      */

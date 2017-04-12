@@ -18,6 +18,7 @@ import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResourc
 import com.inttra.mercury.resources.ICountryResource;
 import com.inttra.mercury.resources.ILocationResource;
 import com.inttra.mercury.resources.ISubdivisionResource;
+import com.inttra.mercury.resources.NetworkServicesResource;
 import io.dropwizard.Application;
 import io.dropwizard.jdbi.DBIFactory;
 import io.dropwizard.setup.Environment;
@@ -85,6 +86,7 @@ public class NetworkServices extends Application<NetworkServicesConfiguration> {
         );
 
         NetworkParticipantResource networkParticipantWebServiceResource = injector.getInstance(NetworkParticipantResource.class);
+        NetworkServicesResource networkServicesResource = injector.getInstance(NetworkServicesResource.class);
 
         ICountryResource countryWebServiceResource = injector.getInstance(ICountryResource.class);
         ILocationResource locationWebServiceResource = injector.getInstance(ILocationResource.class);
@@ -101,6 +103,7 @@ public class NetworkServices extends Application<NetworkServicesConfiguration> {
         filter.setInitParameter("allowedHeaders", "X-Requested-With,Content-Type,Accept,Origin");
         filter.setInitParameter("allowedMethods", "OPTIONS,GET,PUT,POST,DELETE,HEAD");
 
+        environment.jersey().register(networkServicesResource);
         environment.jersey().register(networkParticipantWebServiceResource);
 
         environment.jersey().register(countryWebServiceResource);
