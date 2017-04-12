@@ -1,4 +1,4 @@
-package com.inttra.mercury.persistence.impl;
+package com.inttra.mercury.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;

@@ -1,4 +1,4 @@
-package com.inttra.mercury.resources.impl;
+package com.inttra.mercury.resources;
 
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;

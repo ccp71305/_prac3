@@ -1,4 +1,4 @@
-package com.inttra.mercury.persistence;
+package com.inttra.mercury.networkparticipant.persistence;
 
 import com.google.inject.Guice;
 import com.google.inject.Injector;

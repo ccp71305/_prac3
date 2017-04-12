@@ -1,4 +1,4 @@
-package com.inttra.mercury.impl;
+package com.inttra.mercury.networkparticipant.resources;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
@@ -14,7 +14,6 @@ import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
-import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -50,6 +49,7 @@ public class NetworkParticipantResourceTest {
         String addressId = UUID.randomUUID().toString();
 
         NetworkParticipant participant = buildNetworkParticipant(id, addressId);
+
         assertEquals(participant.getId(), instance.addNetworkParticipant(participant).getId());
 
         NetworkParticipant participant1 = instance.getNetworkParticipant(1);
@@ -70,9 +70,6 @@ public class NetworkParticipantResourceTest {
     public void replaceNetworkParticipant() throws Exception {
         String id = UUID.randomUUID().toString();
         String addressId = UUID.randomUUID().toString();
-
-        NetworkParticipant participant = buildNetworkParticipant(id, addressId);
-        assertEquals(participant.getId(), instance.addNetworkParticipant(participant).getId());
 
         NetworkParticipant participant1 = buildNetworkParticipant(id, addressId);
         assertEquals(participant1.getName(), instance.addNetworkParticipant(participant1).getName());
@@ -109,12 +106,13 @@ public class NetworkParticipantResourceTest {
      */
     private static class MyModule extends AbstractModule {
         protected void configure() {
-            bind(NetworkParticipantResource.class).to(NetworkParticipantResource.class);
             bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
 
-            bind(NetworkParticipantDao.class).to(NetworkParticipantDao.class);
             bind(new TypeLiteral<ITransact<NetworkParticipant>>() {}).to(new TypeLiteral<TransactWithDocument<NetworkParticipant>>() {});
+
+
         }
     }
+
 
 }
