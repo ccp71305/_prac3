@@ -1,3 +1,4 @@
+CREATE DATABASE IF NOT EXISTS Network;
 USE Network;
 
 DROP TABLE IF EXISTS Identifier;

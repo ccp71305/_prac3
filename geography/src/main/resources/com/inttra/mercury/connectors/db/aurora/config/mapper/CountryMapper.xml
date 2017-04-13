@@ -27,7 +27,7 @@
         </collection>
         <collection property="identifiers" ofType="com.inttra.mercury.model.Identifier">
             <id property="id" column="identifiers_id"/>
-            <result javaType="com.inttra.mercury.model.country.CountryIdentifierType" property="type" column="identifiers_type"/>
+            <result javaType="com.inttra.mercury.country.model.CountryIdentifierType" property="type" column="identifiers_type"/>
             <result property="value" column="identifiers_value"/>
             <result property="effectiveFromUtc" column="identifiers_effectiveFromUtc"/>
             <result property="effectiveUntilUtc" column="identifiers_effectiveUntilUtc"/>

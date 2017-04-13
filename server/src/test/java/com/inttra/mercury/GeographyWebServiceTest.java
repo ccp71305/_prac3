@@ -3,22 +3,19 @@ package com.inttra.mercury;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.model.country.Country;
-import com.inttra.mercury.model.country.CountryIdentifierType;
-import com.inttra.mercury.model.location.Location;
-import com.inttra.mercury.model.location.LocationFunction;
-import com.inttra.mercury.model.location.LocationIdentifierType;
-import com.inttra.mercury.model.subdivision.Subdivision;
-import com.inttra.mercury.model.subdivision.SubdivisionIdentifierType;
-import com.inttra.mercury.persistence.ICountryDao;
-import com.inttra.mercury.persistence.ILocationDao;
-import com.inttra.mercury.persistence.ISubdivisionDao;
-import com.inttra.mercury.persistence.impl.CountryDaoImpl;
-import com.inttra.mercury.persistence.impl.LocationDaoImpl;
-import com.inttra.mercury.persistence.impl.SubdivisionDaoImpl;
-import com.inttra.mercury.resources.impl.CountryResource;
-import com.inttra.mercury.resources.impl.LocationResource;
-import com.inttra.mercury.resources.impl.SubdivisionResource;
+import com.inttra.mercury.country.model.Country;
+import com.inttra.mercury.country.model.CountryIdentifierType;
+import com.inttra.mercury.location.model.Location;
+import com.inttra.mercury.location.model.LocationFunction;
+import com.inttra.mercury.location.model.LocationIdentifierType;
+import com.inttra.mercury.subdivision.model.Subdivision;
+import com.inttra.mercury.subdivision.model.SubdivisionIdentifierType;
+import com.inttra.mercury.country.persistence.CountryDao;
+import com.inttra.mercury.location.persistence.LocationDao;
+import com.inttra.mercury.subdivision.persistence.SubdivisionDao;
+import com.inttra.mercury.country.resources.CountryResource;
+import com.inttra.mercury.location.resources.LocationResource;
+import com.inttra.mercury.subdivision.resources.SubdivisionResource;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import org.junit.*;
 import org.mockito.Matchers;
@@ -28,7 +25,6 @@ import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Matchers.eq;
-import static org.mockito.Mockito.*;
 
 
 /**
@@ -36,9 +32,9 @@ import static org.mockito.Mockito.*;
  */
 public class GeographyWebServiceTest {
 
-    private static final ICountryDao mockCountryDao = Mockito.mock(CountryDaoImpl.class);
-    private static final ILocationDao mockLocationDao = Mockito.mock(LocationDaoImpl.class);
-    private static final ISubdivisionDao mockSubdivisionDao = Mockito.mock(SubdivisionDaoImpl.class);
+    private static final ICountryDao mockCountryDao = Mockito.mock(CountryDao.class);
+    private static final ILocationDao mockLocationDao = Mockito.mock(LocationDao.class);
+    private static final ISubdivisionDao mockSubdivisionDao = Mockito.mock(SubdivisionDao.class);
     @ClassRule
     public static final ResourceTestRule resources = ResourceTestRule.builder()
             .addResource(new CountryResource(mockCountryDao))

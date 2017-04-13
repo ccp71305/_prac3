@@ -5,9 +5,8 @@ import com.google.inject.Injector;
 import com.inttra.mercury.AppInjector;
 import com.inttra.mercury.config.NetworkServicesConfiguration;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.model.subdivision.Subdivision;
-import com.inttra.mercury.model.subdivision.SubdivisionIdentifierType;
-import com.inttra.mercury.persistence.ISubdivisionDao;
+import com.inttra.mercury.subdivision.model.Subdivision;
+import com.inttra.mercury.subdivision.model.SubdivisionIdentifierType;
 import lombok.extern.java.Log;
 import org.apache.ibatis.io.Resources;
 

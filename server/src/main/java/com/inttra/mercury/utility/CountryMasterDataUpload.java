@@ -5,9 +5,8 @@ import com.google.inject.Injector;
 import com.inttra.mercury.AppInjector;
 import com.inttra.mercury.config.NetworkServicesConfiguration;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.model.country.Country;
-import com.inttra.mercury.model.country.CountryIdentifierType;
-import com.inttra.mercury.persistence.ICountryDao;
+import com.inttra.mercury.country.model.Country;
+import com.inttra.mercury.country.model.CountryIdentifierType;
 import lombok.extern.java.Log;
 import org.apache.ibatis.io.Resources;
 
