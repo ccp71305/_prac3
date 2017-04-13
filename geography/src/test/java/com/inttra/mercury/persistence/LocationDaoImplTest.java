@@ -55,7 +55,9 @@ public class LocationDaoImplTest {
         String function_id = UUID.randomUUID().toString();
 
         Identifier<LocationIdentifierType> locationIdentifierTypeIdentifier = new Identifier<LocationIdentifierType>();
-        locationIdentifierTypeIdentifier.setId(identifier_id).setValue("lizport").setType(LocationIdentifierType.ISO3166Alpha2);
+        locationIdentifierTypeIdentifier.setId(identifier_id);
+        locationIdentifierTypeIdentifier.setValue("lizport");
+        locationIdentifierTypeIdentifier.setType(LocationIdentifierType.ISO3166Alpha2);
 
         List<Identifier<LocationIdentifierType>> identifierList = new ArrayList<Identifier<LocationIdentifierType>>();
         identifierList.add(locationIdentifierTypeIdentifier);
@@ -103,7 +105,9 @@ public class LocationDaoImplTest {
         String function_id = UUID.randomUUID().toString();
 
         Identifier<LocationIdentifierType> locationIdentifierTypeIdentifier = new Identifier<LocationIdentifierType>();
-        locationIdentifierTypeIdentifier.setId(identifier_id).setValue("lizport").setType(LocationIdentifierType.ISO3166Alpha2);
+        locationIdentifierTypeIdentifier.setId(identifier_id);
+        locationIdentifierTypeIdentifier.setValue("lizport");
+        locationIdentifierTypeIdentifier.setType(LocationIdentifierType.ISO3166Alpha2);
 
         List<Identifier<LocationIdentifierType>> identifierList = new ArrayList<Identifier<LocationIdentifierType>>();
         identifierList.add(locationIdentifierTypeIdentifier);

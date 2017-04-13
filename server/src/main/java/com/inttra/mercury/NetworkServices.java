@@ -13,10 +13,12 @@ import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import com.inttra.mercury.resources.ICountryResource;
 import com.inttra.mercury.resources.ILocationResource;
 import com.inttra.mercury.resources.ISubdivisionResource;
+import com.inttra.mercury.resources.NetworkServicesResource;
 import io.dropwizard.Application;
 import io.dropwizard.jdbi.DBIFactory;
 import io.dropwizard.setup.Environment;
@@ -75,14 +77,16 @@ public class NetworkServices extends Application<NetworkServicesConfiguration> {
                         bind(DataSource.class).toProvider(dataSourceProvider).in(Scopes.SINGLETON);
                         bindTransactionFactoryType(JdbcTransactionFactory.class);
                         addMapperClasses(Arrays.asList(
-                                IntegrationProfileMapper.class,
-                                IntegrationProfileFormatMapper.class
+                              IntegrationProfileMapper.class,
+                              IntegrationProfileFormatMapper.class,
+                              NetworkParticipantMapper.class
                         ));
                     }
                 }
         );
 
         NetworkParticipantResource networkParticipantWebServiceResource = injector.getInstance(NetworkParticipantResource.class);
+        NetworkServicesResource networkServicesResource = injector.getInstance(NetworkServicesResource.class);
 
         ICountryResource countryWebServiceResource = injector.getInstance(ICountryResource.class);
         ILocationResource locationWebServiceResource = injector.getInstance(ILocationResource.class);
@@ -99,6 +103,7 @@ public class NetworkServices extends Application<NetworkServicesConfiguration> {
         filter.setInitParameter("allowedHeaders", "X-Requested-With,Content-Type,Accept,Origin");
         filter.setInitParameter("allowedMethods", "OPTIONS,GET,PUT,POST,DELETE,HEAD");
 
+        environment.jersey().register(networkServicesResource);
         environment.jersey().register(networkParticipantWebServiceResource);
 
         environment.jersey().register(countryWebServiceResource);

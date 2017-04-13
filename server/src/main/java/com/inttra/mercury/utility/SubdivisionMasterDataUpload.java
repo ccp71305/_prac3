@@ -122,19 +122,18 @@ public class SubdivisionMasterDataUpload {
 
         final Identifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new Identifier<SubdivisionIdentifierType>();
 
-        subdivisionIdentifierTypeIdentifier
-              .setId(identifier_id)
-              .setType(code)
-              .setValue(value)
-              .setEffectiveFromUtc(date)
-              .setEffectiveUntilUtc(date)
-              .setCreatedBy("admin")
-              .setCreatedDateUtc(date)
-              .setLastModifiedBy("admin")
-              .setLastModifiedDateUtc(date)
-              .setStatus("active")
-              .setStatusBy("admin")
-              .setStatusDateUtc(date);
+        subdivisionIdentifierTypeIdentifier.setId(identifier_id);
+        subdivisionIdentifierTypeIdentifier.setType(code);
+        subdivisionIdentifierTypeIdentifier.setValue(value);
+        subdivisionIdentifierTypeIdentifier.setEffectiveFromUtc(date);
+        subdivisionIdentifierTypeIdentifier.setEffectiveUntilUtc(date);
+        subdivisionIdentifierTypeIdentifier.setCreatedBy("admin");
+        subdivisionIdentifierTypeIdentifier.setCreatedDateUtc(date);
+        subdivisionIdentifierTypeIdentifier.setLastModifiedBy("admin");
+        subdivisionIdentifierTypeIdentifier.setLastModifiedDateUtc(date);
+        subdivisionIdentifierTypeIdentifier.setStatus("active");
+        subdivisionIdentifierTypeIdentifier.setStatusBy("admin");
+        subdivisionIdentifierTypeIdentifier.setStatusDateUtc(date);
 
         return subdivisionIdentifierTypeIdentifier;
     }

@@ -3,11 +3,13 @@ package com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora;
 import com.google.common.base.Strings;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
+import lombok.extern.java.Log;
 import org.apache.ibatis.jdbc.SQL;
 
 /**
  *
  */
+@Log
 public class IntegrationProfileFormatSQLBuilder {
 
     public String buildIntegrationProfileFormatSearchQuery(IntegrationProfileFormat integrationProfileFormat) {

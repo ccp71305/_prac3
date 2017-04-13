@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
+import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.util.List;
@@ -12,6 +13,7 @@ import java.util.List;
 /**
  * {@inheritDoc}
  */
+@Log
 public class IntegrationProfileDao {
 
     @Inject

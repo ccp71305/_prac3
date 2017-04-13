@@ -19,7 +19,6 @@ import com.inttra.mercury.message.model.Format;
 import com.inttra.mercury.message.persistence.FormatDao;
 import com.inttra.mercury.model.aurora.builder.country.CountryMyBatisQueryBuilder;
 import com.inttra.mercury.model.aurora.builder.location.LocationMyBatisQueryBuilder;
-import com.inttra.mercury.model.aurora.builder.networkparticipant.NetworkParticipantMyBatisQueryBuilder;
 import com.inttra.mercury.model.aurora.builder.subdivision.SubdivisionMyBatisQueryBuilder;
 import com.inttra.mercury.model.country.Country;
 import com.inttra.mercury.model.dynamodb.builder.country.CountryItemBuilder;
@@ -99,7 +98,6 @@ public class AppInjector extends AbstractModule {
 
         // Map Binder for Aurora DB MyBatis Query Builder Implementations
         MapBinder<Class, IMyBatisQueryBuilder> myBatisQueryBuilderMap = MapBinder.newMapBinder(binder(), Class.class, IMyBatisQueryBuilder.class);
-        myBatisQueryBuilderMap.addBinding(NetworkParticipant.class).to(NetworkParticipantMyBatisQueryBuilder.class);
         myBatisQueryBuilderMap.addBinding(Country.class).to(CountryMyBatisQueryBuilder.class);
         myBatisQueryBuilderMap.addBinding(Subdivision.class).to(SubdivisionMyBatisQueryBuilder.class);
         myBatisQueryBuilderMap.addBinding(Location.class).to(LocationMyBatisQueryBuilder.class);

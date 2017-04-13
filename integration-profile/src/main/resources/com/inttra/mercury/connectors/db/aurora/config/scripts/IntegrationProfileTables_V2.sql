@@ -92,7 +92,7 @@ CREATE TABLE IntegrationProfileAttributeType (
 
 CREATE TABLE IntegrationProfile (
   Id                      INT NOT NULL AUTO_INCREMENT,
-  networkParticipantId    VARCHAR(36), -- noted that this will change to an int in a subsequent pass
+  networkParticipantId    INT,
   name                    VARCHAR(256),
   integrationProtocolCode VARCHAR(70),
   status                  VARCHAR(35) CHECK (status IN ('Pending', 'Inactive', 'Suspended', 'Active')),
@@ -176,7 +176,7 @@ INSERT INTO `Network`.`NetworkParticipant`
 (Id, type, globalId, name, name1, name2, status, statusDate, statusBy,
  createdDate, createdBy, lastModifiedDate, lastModifiedBy)
 VALUES
-  ('0d1fef1f-fd9e-4cbb-a7e6-e7afe9efdf63', 'Type 1', 'Globe Theater',
+  (null, 'Type 1', 'Globe Theater',
                                            'Name', 'Name 1', 'Name 2', 'Status', '1967-12-29 05:00:00', NULL,
                                            '2017-12-29 05:00:00', 'Created By', '2027-12-29 05:00:00', 'Modified By');
 
@@ -355,7 +355,7 @@ VALUES
   ('mftId','XML','blah',null,null,null,null),
   ('ediId','XML','blah',null,null,null,null);
 
--- INSERT INTO `Network`.`IntegrationProfile`
--- (`Id`, `networkParticipantId`, `name`, `integrationProtocolCode`, `status`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`)
--- VALUES
---  (null,'0d1fef1f-fd9e-4cbb-a7e6-e7afe9efdf63','sample','APISimple','Active',null,null,null,null);
+INSERT INTO `Network`.`IntegrationProfile`
+(`Id`, `networkParticipantId`, `name`, `integrationProtocolCode`, `status`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`)
+VALUES
+  (null,1,'sample','APISimple','Active',null,null,null,null);

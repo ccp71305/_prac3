@@ -67,7 +67,9 @@ public class SubdivisionResourceTest {
         instance = new SubdivisionResource(mockSubdivisionDao);
 
         Identifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new Identifier<SubdivisionIdentifierType>();
-        subdivisionIdentifierTypeIdentifier.setId(identifier_id).setValue("NJ").setType(SubdivisionIdentifierType.ISO3166_2);
+        subdivisionIdentifierTypeIdentifier.setId(identifier_id);
+        subdivisionIdentifierTypeIdentifier.setValue("NJ");
+        subdivisionIdentifierTypeIdentifier.setType(SubdivisionIdentifierType.ISO3166_2);
 
         List<Identifier<SubdivisionIdentifierType>> identifierList = new ArrayList<Identifier<SubdivisionIdentifierType>>();
         identifierList.add(subdivisionIdentifierTypeIdentifier);

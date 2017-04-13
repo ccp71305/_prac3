@@ -161,19 +161,18 @@ public class LocationMasterDataUpload {
 
         final Identifier<LocationIdentifierType> locationIdentifierTypeIdentifier = new Identifier<LocationIdentifierType>();
 
-        locationIdentifierTypeIdentifier
-              .setId(identifier_id)
-              .setType(code)
-              .setValue(value)
-              .setEffectiveFromUtc(date)
-              .setEffectiveUntilUtc(date)
-              .setCreatedBy("admin")
-              .setCreatedDateUtc(date)
-              .setLastModifiedBy("admin")
-              .setLastModifiedDateUtc(date)
-              .setStatus("active")
-              .setStatusBy("admin")
-              .setStatusDateUtc(date);
+        locationIdentifierTypeIdentifier.setId(identifier_id);
+        locationIdentifierTypeIdentifier.setType(code);
+        locationIdentifierTypeIdentifier.setValue(value);
+        locationIdentifierTypeIdentifier.setEffectiveFromUtc(date);
+        locationIdentifierTypeIdentifier.setEffectiveUntilUtc(date);
+        locationIdentifierTypeIdentifier.setCreatedBy("admin");
+        locationIdentifierTypeIdentifier.setCreatedDateUtc(date);
+        locationIdentifierTypeIdentifier.setLastModifiedBy("admin");
+        locationIdentifierTypeIdentifier.setLastModifiedDateUtc(date);
+        locationIdentifierTypeIdentifier.setStatus("active");
+        locationIdentifierTypeIdentifier.setStatusBy("admin");
+        locationIdentifierTypeIdentifier.setStatusDateUtc(date);
 
         return locationIdentifierTypeIdentifier;
     }

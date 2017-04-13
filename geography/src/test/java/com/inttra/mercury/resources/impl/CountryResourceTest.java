@@ -54,8 +54,10 @@ public class CountryResourceTest {
 //        instance = injector.getInstance(ICountryResource.class);
         instance = new CountryResource(mockCountryDao);
 
-        Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>()
-              .setId(identifier_id).setValue("US").setType(CountryIdentifierType.ISOAlpha2);
+        Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
+        countryIdentifierTypeIdentifier.setId(identifier_id);
+        countryIdentifierTypeIdentifier.setValue("US");
+        countryIdentifierTypeIdentifier.setType(CountryIdentifierType.ISOAlpha2);
         Aka aka = new Aka().setValue("USA").setActive(true).setId(aka_id);
 
         List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();

@@ -1,4 +1,4 @@
-package com.inttra.mercury.persistence.impl;
+package com.inttra.mercury.integrationprofile.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
@@ -36,71 +36,39 @@ public class IntegrationProfileDaoTest {
     public static void before() {
         persistenceLayer = databaseRule.getInstance(IntegrationProfileDao.class);
 
-        expectedIntegrationProfileResult = new IntegrationProfile();
-        expectedIntegrationProfileResult.setNetworkParticipantId("0d1fef1f-fd9e-4cbb-a7e6-e7afe9efdf63");
-
-        expectedIntegrationProfileResult.setName("APISimple Test Update");
-        expectedIntegrationProfileResult.setIntegrationProtocolCode("APISimple");
-        expectedIntegrationProfileResult.setStatus("Active");
-        expectedIntegrationProfileResult.setCreatedDateUtc(new Date());
-        expectedIntegrationProfileResult.setCreatedBy("100");
-        expectedIntegrationProfileResult.setLastModifiedByDateUtc(new Date());
-        expectedIntegrationProfileResult.setLastModifiedBy("100");
-
-        IntegrationProfileAttribute integrationProfileAttribute1 = new IntegrationProfileAttribute();
-        integrationProfileAttribute1.setCode("FTP_ID");
-        integrationProfileAttribute1.setValue("TestInsert");
-        integrationProfileAttribute1.setCreatedDateUtc(new Date());
-        integrationProfileAttribute1.setCreatedBy("100");
-        integrationProfileAttribute1.setLastModifiedByDateUtc(new Date());
-        integrationProfileAttribute1.setLastModifiedBy("100");
+        IntegrationProfileAttribute integrationProfileAttribute1 = IntegrationProfileAttribute.builder().code("FTP_ID").value("TestInsert")
+              .createdDateUtc(new Date()).createdBy("100").lastModifiedByDateUtc(new Date()).lastModifiedBy("100").build();
 
         List<IntegrationProfileAttribute> integrationProfileAttributes = new ArrayList<>();
         integrationProfileAttributes.add(integrationProfileAttribute1);
 
-        expectedIntegrationProfileResult.setIntegrationProfileAttributes(integrationProfileAttributes);
+        expectedIntegrationProfileResult = IntegrationProfile.builder().networkParticipantId(1)
+              .name("APISimple Test Update").integrationProtocolCode("APISimple").integrationProfileAttributes(integrationProfileAttributes).status("Active")
+              .createdDateUtc(new Date()).createdBy("100").lastModifiedByDateUtc(new Date()).lastModifiedBy("100").build();
 
-        expectedUpdateIntegrationProfileResult = new IntegrationProfile();
-        expectedUpdateIntegrationProfileResult.setNetworkParticipantId("0d1fef1f-fd9e-4cbb-a7e6-e7afe9efdf63");
-        expectedUpdateIntegrationProfileResult.setName("APISimple Test Insert");
-        expectedUpdateIntegrationProfileResult.setIntegrationProtocolCode("APISimple");
-        expectedUpdateIntegrationProfileResult.setStatus("Active");
-        expectedUpdateIntegrationProfileResult.setCreatedDateUtc(new Date());
-        expectedUpdateIntegrationProfileResult.setCreatedBy("100");
-        expectedUpdateIntegrationProfileResult.setLastModifiedByDateUtc(new Date());
-        expectedUpdateIntegrationProfileResult.setLastModifiedBy("100");
+        IntegrationProfileAttribute integrationProfileAttribute2 = IntegrationProfileAttribute.builder().code("FTP_ID").value("TestInsert")
+              .createdDateUtc(new Date()).createdBy("100").lastModifiedByDateUtc(new Date()).lastModifiedBy("100").build();
 
-        IntegrationProfileAttribute integrationProfileAttribute2 = new IntegrationProfileAttribute();
-        integrationProfileAttribute2.setCode("FTP_ID");
-        integrationProfileAttribute2.setValue("TestInsert");
-        integrationProfileAttribute2.setCreatedDateUtc(new Date());
-        integrationProfileAttribute2.setCreatedBy("100");
-        integrationProfileAttribute2.setLastModifiedByDateUtc(new Date());
-        integrationProfileAttribute2.setLastModifiedBy("100");
-
-        IntegrationProfileAttribute integrationProfileAttribute3 = new IntegrationProfileAttribute();
-        integrationProfileAttribute3.setCode("FTP_ID");
-        integrationProfileAttribute3.setValue("TestInsert");
-        integrationProfileAttribute3.setCreatedDateUtc(new Date());
-        integrationProfileAttribute3.setCreatedBy("100");
-        integrationProfileAttribute3.setLastModifiedByDateUtc(new Date());
-        integrationProfileAttribute3.setLastModifiedBy("100");
+        IntegrationProfileAttribute integrationProfileAttribute3 = IntegrationProfileAttribute.builder().code("FTP_ID").value("TestInsert")
+              .createdDateUtc(new Date()).createdBy("100").lastModifiedByDateUtc(new Date()).lastModifiedBy("100").build();
 
         List<IntegrationProfileAttribute> integrationProfileAttributes1 = new ArrayList<>();
         integrationProfileAttributes1.add(integrationProfileAttribute2);
         integrationProfileAttributes1.add(integrationProfileAttribute3);
 
-        expectedUpdateIntegrationProfileResult.setIntegrationProfileAttributes(integrationProfileAttributes1);
+        expectedUpdateIntegrationProfileResult = IntegrationProfile.builder().networkParticipantId(1)
+              .name("APISimple Test Insert").integrationProtocolCode("APISimple").integrationProfileAttributes(integrationProfileAttributes1).status("Active")
+              .createdDateUtc(new Date()).createdBy("100").lastModifiedByDateUtc(new Date()).lastModifiedBy("100").build();
 
         expectedIntegrationProfileList = new ArrayList<>();
         expectedIntegrationProfileList.add(expectedIntegrationProfileResult);
         expectedIntegrationProfileList.add(expectedUpdateIntegrationProfileResult);
     }
 
-    @AfterClass
+/*    @AfterClass
     public static void after() {
         expectedIntegrationProfileList.forEach(profile -> persistenceLayer.deleteIntegrationProfile(profile.getIntegrationProfileId()));
-    }
+    }*/
 
     @Test
     public void addIntegrationProfile() throws Exception {
@@ -122,7 +90,7 @@ public class IntegrationProfileDaoTest {
     @Test
     public void getAllIntegrationProfiles() throws Exception {
         List<IntegrationProfile> integrationProfileList = persistenceLayer.getAllIntegrationProfiles();
-        assertEquals(integrationProfileList.size(), 1);
+        assertEquals(integrationProfileList.size(), 2);
     }
 
     @Test
