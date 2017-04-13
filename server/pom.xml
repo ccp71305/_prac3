@@ -134,7 +134,7 @@
         </repository>
     </repositories>
     <build>
-        <finalName>Network-Services-${project.version}</finalName>
+        <finalName>network-services-${project.version}</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
