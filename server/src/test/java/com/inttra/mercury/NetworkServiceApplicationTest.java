@@ -1,5 +1,6 @@
 package com.inttra.mercury;
 
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.config.NetworkServicesConfiguration;
 import io.dropwizard.testing.ResourceHelpers;
 import io.dropwizard.testing.junit.DropwizardAppRule;
@@ -9,6 +10,8 @@ import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
+
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 
@@ -16,6 +19,7 @@ import java.util.List;
 
 import static org.eclipse.jetty.servlets.CrossOriginFilter.*;
 
+@Category(IntegrationTest.class)
 public class NetworkServiceApplicationTest {
 
     @ClassRule
