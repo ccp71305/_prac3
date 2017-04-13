@@ -37,7 +37,7 @@ public interface NetworkParticipantMapper {
     NetworkParticipant selectById(int id);
 
     @Select("select n.Id, n.type, n.globalId, n.name, n.name1, n.name2, n.status, n.statusDate, n.statusBy, " +
-          "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant")
+          "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n")
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> selectAll();
 
@@ -69,12 +69,44 @@ public interface NetworkParticipantMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertAddress(Address address);
 
-
     @Insert("INSERT INTO `Network`.`Identifier` (`Id`, `NetworkParticipantId`, `type`, `effectiveFrom`, `effectiveUntil`, `value`, " +
           "`createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
           "VALUES (#{id}, #{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
-          "#{createdDateUtc}, #{createdBy}, #{lastModifiedDateUtc}, #{lastModifiedBy});")
+          "#{createdDateUtc}, #{createdBy}, #{lastModifiedDateUtc}, #{lastModifiedBy})")
 //    @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertIdentifiers(Identifier<NetworkParticipantIdentifierType> identifier);
+
+    @Update("UPDATE `Network`.`NetworkParticipant` SET `type` = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, `globalId` = #{globalId}, " +
+          "`name` = #{name}, `name1` = #{name1}, `name2` = #{name2}, " +
+          "`status` = #{status}, `statusDate` = #{statusDateUtc}, `statusBy` = #{statusBy}, " +
+          "`createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, `lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
+          "WHERE `Id` = #{id}")
+    int update(NetworkParticipant networkParticipant);
+
+    @Update("UPDATE `Network`.`Address` SET `Id` = #{id}, `NetworkParticipantId` = #{networkParticipantId}, `type` = #{type}, " +
+          "`street1` = #{street1}, `street2` = #{street2}, `street3` = #{street3}, `street4` = #{street4}, " +
+          "`city` = #{city}, `subdivision` = #{subdivision}, `country` = #{country}, `latitude` = #{latitude}, `longitude` = #{longitude}, " +
+          "`geoLocationId` = #{geoLocationId}, `url` = #{url}, `createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, " +
+          "`lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
+          "WHERE `Id` = #{id}")
+    int updateAddress(Address address);
+
+    @Update("UPDATE `Network`.`Identifier` SET `Id` = #{id}, `NetworkParticipantId` = #{networkParticipantId}, `type` = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
+          "`effectiveFrom` = #{effectiveFrom}, `effectiveUntil` = #{effectiveUntil}, `value` = #{value}, `createdDate` = #{createdDateUtc}, " +
+          "`createdBy` = #{createdBy}, `lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
+          "WHERE `Id` = #{id}")
+    int updateIdentifiers(Identifier<NetworkParticipantIdentifierType> identifier);
+
+    @Delete("DELETE FROM `Network`.`NetworkParticipant` " +
+          "WHERE Id = #{id}")
+    int delete(int id);
+
+    @Delete("DELETE FROM `Network`.`Address` " +
+          "WHERE networkParticipantId = #{id}")
+    int deleteAddress(int id);
+
+    @Delete("DELETE FROM `Network`.`Identifier` " +
+          "WHERE networkParticipantId = #{id}")
+    int deleteIdentifiers(int id);
 
 }

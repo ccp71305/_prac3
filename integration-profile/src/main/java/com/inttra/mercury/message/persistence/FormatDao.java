@@ -2,6 +2,7 @@ package com.inttra.mercury.message.persistence;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.message.model.Format;
+import lombok.extern.java.Log;
 import org.skife.jdbi.v2.DBI;
 import org.skife.jdbi.v2.StatementContext;
 
@@ -9,6 +10,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
+@Log
 public class FormatDao {
 
     private DBI dbi;

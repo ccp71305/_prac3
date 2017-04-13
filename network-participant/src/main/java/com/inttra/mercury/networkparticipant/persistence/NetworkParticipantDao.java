@@ -9,6 +9,8 @@ import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
+import lombok.extern.java.Log;
+import org.mybatis.guice.transactional.Transactional;
 
 import java.io.IOException;
 import java.util.List;
@@ -17,6 +19,7 @@ import java.util.List;
  * {@inheritDoc}
  */
 @Singleton
+@Log
 public class NetworkParticipantDao {
 
     @Inject
@@ -31,7 +34,7 @@ public class NetworkParticipantDao {
         return mapper.selectById(id);
     }
 
-    public List<NetworkParticipant> getAllNetworkParticipants() throws IOException {
+    public List<NetworkParticipant> getAllNetworkParticipants() {
         return mapper.selectAll();
     }
 
@@ -40,7 +43,8 @@ public class NetworkParticipantDao {
      * @param networkParticipant
      * @return {@link NetworkParticipant}
      */
-    public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException {
+    @Transactional
+    public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) {
 
         mapper.insert(networkParticipant);
 
@@ -58,13 +62,40 @@ public class NetworkParticipantDao {
     }
 
     /**
-     * Replacing network participant
+     * Updating network participant
      * @param networkParticipant
      * @return NetworkParticipant
      * @throws IOException
      */
-    public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant) throws IOException {
-//        transact.insert(networkParticipant);
+    @Transactional
+    public NetworkParticipant upsertNetworkParticipant(NetworkParticipant networkParticipant) {
+
+        mapper.update(networkParticipant);
+
+        for (Address address : networkParticipant.getAddress()) {
+            if(address.getId() == 0 ) {
+                mapper.insertAddress(address);
+            } else {
+                mapper.updateAddress(address);
+            }
+        }
+
+        for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
+            if(identifier.getId() == null) {
+                mapper.insertIdentifiers(identifier);
+            } else {
+                mapper.updateIdentifiers(identifier);
+            }
+
+        }
+
         return networkParticipant;
+    }
+
+    @Transactional
+    public int deleteNetworkParticipant(int id) {
+        mapper.deleteIdentifiers(id);
+        mapper.deleteAddress(id);
+        return mapper.delete(id);
     }
 }

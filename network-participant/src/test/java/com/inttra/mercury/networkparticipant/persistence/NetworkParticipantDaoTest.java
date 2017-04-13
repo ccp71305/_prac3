@@ -18,7 +18,6 @@ import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 
@@ -44,10 +43,16 @@ public class NetworkParticipantDaoTest {
 
     @Test
     public void getNetworkParticipant() throws Exception {
-        String id = UUID.randomUUID().toString();
-        String addressId = UUID.randomUUID().toString();
+        NetworkParticipant networkParticipant1 = addNetworkParticipant();
 
-        NetworkParticipant networkParticipant1 = addNetworkParticipant((String) id, (String) addressId);
+        final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipantById(networkParticipant1.getId());
+        final int networkParticipantId = networkParticipant.getId();
+        assertEquals(1, networkParticipantId);
+    }
+
+    @Test
+    public void getAllNetworkParticipants() throws Exception {
+        NetworkParticipant networkParticipant1 = addNetworkParticipant();
 
         final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipantById(networkParticipant1.getId());
         final int networkParticipantId = networkParticipant.getId();
@@ -56,35 +61,33 @@ public class NetworkParticipantDaoTest {
 
 
     @Test
-    public void addNetworkParticipant() throws Exception {
-        String id = UUID.randomUUID().toString();
-        String addressId = UUID.randomUUID().toString();
-        addNetworkParticipant(id, addressId);
+    public void addNetworkParticipantTest() throws Exception {
+        addNetworkParticipant();
     }
 
-    private NetworkParticipant addNetworkParticipant(String id, String addressId) throws IOException, ParseException {
-        NetworkParticipant participant = buildNetworkParticipant(id, addressId);
+    private NetworkParticipant addNetworkParticipant() throws IOException, ParseException {
+        NetworkParticipant participant = buildNetworkParticipant();
         assertEquals(participant.getId(), persistenceLayer.addNetworkParticipant(participant).getId());
         return participant;
     }
 
     @Test
-    public void replaceNetworkParticipant() throws Exception {
-        String id = UUID.randomUUID().toString();
-        String addressId = UUID.randomUUID().toString();
-
-        addNetworkParticipant(id, addressId);
-
-        NetworkParticipant participant1 = buildNetworkParticipant(id, addressId);
-        assertEquals(participant1.getName(), persistenceLayer.replaceNetworkParticipant(participant1).getName());
+    public void deleteNetworkParticipant() throws Exception {
+        NetworkParticipant networkParticipant = addNetworkParticipant();
+        assertEquals(1, persistenceLayer.deleteNetworkParticipant(networkParticipant.getId()));
     }
 
-    private NetworkParticipant buildNetworkParticipant(String id, String addressId) {
-        Address address = new Address();
-        address.setId(1);
-        address.setCity("Parsippany");
-        address.setSubdivision("New Jersey");
-        address.setCountry("United States");
+    @Test
+    public void updateNetworkParticipant() throws Exception {
+        NetworkParticipant networkParticipant = addNetworkParticipant();
+
+        networkParticipant.setName("Sample Update");
+        NetworkParticipant networkParticipant1 = persistenceLayer.upsertNetworkParticipant(networkParticipant);
+        assertEquals("Sample Update" , networkParticipant1.getName());
+    }
+
+    private NetworkParticipant buildNetworkParticipant() {
+        Address address = Address.builder().id(1).city("Parsippany").subdivision("New Jersey").country("United States").build();
 
         List<Address> addresses = new ArrayList<>();
         addresses.add(address);
@@ -97,11 +100,7 @@ public class NetworkParticipantDaoTest {
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
         identifiers.add(networkParticipantIdentifierTypeIdentifier);
 
-        NetworkParticipant participant = new NetworkParticipant();
-        participant.setId(1);
-        participant.setName("Sample Corporation");
-        participant.setIdentifier(identifiers);
-        participant.setAddress(addresses);
+        NetworkParticipant participant = NetworkParticipant.builder().id(1).name("Sample Corporation").identifier(identifiers).address(addresses).build();
         return participant;
     }
 

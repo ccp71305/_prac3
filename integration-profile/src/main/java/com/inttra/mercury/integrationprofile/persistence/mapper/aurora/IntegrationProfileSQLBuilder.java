@@ -3,11 +3,13 @@ package com.inttra.mercury.integrationprofile.persistence.mapper.aurora;
 import com.google.common.base.Strings;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
+import lombok.extern.java.Log;
 import org.apache.ibatis.jdbc.SQL;
 
 /**
  *
  */
+@Log
 public class IntegrationProfileSQLBuilder {
 
     public String buildIntegrationProfileSearchQuery(IntegrationProfile integrationProfile) {
@@ -33,7 +35,9 @@ public class IntegrationProfileSQLBuilder {
             }
             if (integrationProfile.getIntegrationProfileAttributes() != null) {
                 for (IntegrationProfileAttribute integrationProfileAttribute : integrationProfile.getIntegrationProfileAttributes()) {
-                    WHERE("exists (select 1 from IntegrationProfileAttribute ipa where integrationProfileAttrTypeCode='"+ integrationProfileAttribute.getCode() + "' and value='" + integrationProfileAttribute.getValue() + "' and ipa.integrationProfileId = ip.id)");
+                    WHERE("exists (select 1 from IntegrationProfileAttribute ipa where integrationProfileAttrTypeCode='"
+                          + integrationProfileAttribute.getCode() + "' and value='" + integrationProfileAttribute.getValue()
+                          + "' and ipa.integrationProfileId = ip.id)");
                 }
             }
 

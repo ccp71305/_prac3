@@ -7,6 +7,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormats;
 import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
+import lombok.extern.java.Log;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
@@ -19,6 +20,7 @@ import javax.ws.rs.core.Response;
 @Path("/network/participant/integrationProfile/format")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@Log
 public class IntegrationProfileFormatResource {
 
     private final IntegrationProfileFormatDao persistenceLayer;
@@ -94,7 +96,7 @@ public class IntegrationProfileFormatResource {
     @DELETE
     @Path("/{id}")
     @Timed
-    public void deleteIntegrationProfileFormat(int id) {
+    public void deleteIntegrationProfileFormat(@PathParam("id") int id) {
         persistenceLayer.deleteIntegrationProfileFormat(id);
     }
 

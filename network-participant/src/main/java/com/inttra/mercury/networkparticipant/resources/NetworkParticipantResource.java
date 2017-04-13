@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
+import lombok.extern.java.Log;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
@@ -20,6 +21,7 @@ import java.util.List;
 @Path("/network/reference/participants")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@Log
 public class NetworkParticipantResource {
 
     private final NetworkParticipantDao persistenceLayer;
@@ -52,30 +54,7 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     public List<NetworkParticipant> getAllNetworkParticipants() {
-        try {
-            return persistenceLayer.getAllNetworkParticipants();
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        }
-    }
-
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@see https://stormpath.com/blog/put-or-post}
-     */
-    @PUT
-    @Timed
-    public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant) {
-        try {
-            return persistenceLayer.replaceNetworkParticipant(networkParticipant);
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        }
+        return persistenceLayer.getAllNetworkParticipants();
     }
 
     /**
@@ -86,13 +65,29 @@ public class NetworkParticipantResource {
     @POST
     @Timed
     public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) {
-        try {
-            return persistenceLayer.addNetworkParticipant(networkParticipant);
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        }
+        return persistenceLayer.addNetworkParticipant(networkParticipant);
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * {@see https://stormpath.com/blog/put-or-post}
+     */
+    @PUT
+    @Timed
+    public NetworkParticipant updateNetworkParticipant(NetworkParticipant networkParticipant) {
+        return persistenceLayer.upsertNetworkParticipant(networkParticipant);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * {@see https://stormpath.com/blog/put-or-post}
+     */
+    @DELETE
+    @Path("/{id}")
+    @Timed
+    public void deleteNetworkParticipant(@PathParam("id") int id) {
+         persistenceLayer.deleteNetworkParticipant(id);
+    }
 }
