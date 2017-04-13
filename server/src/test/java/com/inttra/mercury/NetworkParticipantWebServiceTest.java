@@ -79,7 +79,6 @@ public class NetworkParticipantWebServiceTest {
         Assert.assertNull(result);
     }
 
-
     @Test
     public void testPut() throws Exception {
         Mockito.when(dao.upsertNetworkParticipant(expectedResultNoUid)).thenReturn(expectedResult);
@@ -94,7 +93,6 @@ public class NetworkParticipantWebServiceTest {
 
         Assert.assertEquals(expectedResult, result);
     }
-
 
     //TODO: Removing the test temporarily until Exception Handling cleanup
     public void testPut_exception() throws Exception {
