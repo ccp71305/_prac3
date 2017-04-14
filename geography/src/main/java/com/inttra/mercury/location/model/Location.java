@@ -1,10 +1,7 @@
 package com.inttra.mercury.location.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.google.common.base.MoreObjects;
-import com.google.common.base.Objects;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import lombok.AllArgsConstructor;
@@ -30,7 +27,7 @@ public class Location {
     /**
      * id - Unique Identifier of the Location
      */
-    private String id;
+    private int id;
 
     @Size(max = 256)
     private String standardName;
@@ -45,9 +42,9 @@ public class Location {
 
     private List<LocationFunction> functions;
 
-    private String countryReference;
+    private int countryReference;
 
-    private String subdivisionReference;
+    private int subdivisionReference;
 
     private String status;
 

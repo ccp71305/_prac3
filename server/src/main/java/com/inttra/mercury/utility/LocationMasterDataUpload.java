@@ -141,7 +141,6 @@ public class LocationMasterDataUpload {
         identifierList.add(createLocationIdentifier(LocationIdentifierType.ISO3166Alpha5, ISOAlpha5Code));
 
         persistenceLayer.addNewLocation(Location.builder()
-              .id(id)
               .standardName(locationName)
               .createdBy("admin")
               .createdDateUtc(date)

@@ -70,7 +70,6 @@ public class CountryMasterDataUpload {
         identifierList.add(createCountryIdentifier(CountryIdentifierType.ISONumericUNM49, ISONumericUNM49));
 
         persistenceLayer.addNewCountry(Country.builder()
-              .id(id)
               .standardName(countryName)
               .createdBy("admin")
               .createdDateUtc(date)

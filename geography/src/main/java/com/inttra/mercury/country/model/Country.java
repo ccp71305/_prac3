@@ -1,10 +1,7 @@
 package com.inttra.mercury.country.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.google.common.base.MoreObjects;
-import com.google.common.base.Objects;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import lombok.AllArgsConstructor;
@@ -29,7 +26,7 @@ public class Country {
     /**
      * id - Unique Identifier of the Country
      */
-    private String id;
+    private int id;
 
     /**
      * standardName - Standard Name of the Country

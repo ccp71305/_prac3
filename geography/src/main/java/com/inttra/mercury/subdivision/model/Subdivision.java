@@ -1,13 +1,7 @@
 package com.inttra.mercury.subdivision.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.google.common.base.MoreObjects;
-import com.google.common.base.Objects;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import lombok.AllArgsConstructor;
@@ -29,7 +23,7 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Subdivision {
 
-    private String id;
+    private int id;
 
     @Size(max = 256)
     private String standardName;
@@ -42,7 +36,7 @@ public class Subdivision {
 
     private List<Aka> aka;
 
-    private String countryReference;
+    private int countryReference;
 
     private String status;
 

@@ -42,7 +42,7 @@ CREATE TABLE CountryIdentifierType (
 );
 
 CREATE TABLE Country (
-  Id               VARCHAR(36),
+  Id               INT NOT NULL AUTO_INCREMENT,
   standardName     VARCHAR(70),
   latitude         VARCHAR(35),
   longitude        VARCHAR(35),
@@ -59,8 +59,8 @@ CREATE TABLE Country (
 );
 
 CREATE TABLE CountryIdentifier (
-  countryReferenceId VARCHAR(36), -- fk, Integer?
-  Id                 VARCHAR(36), -- PK, integer?
+  countryReferenceId INT,
+  Id                 INT NOT NULL AUTO_INCREMENT,
   type               VARCHAR(35), -- fk, integer?
   value              VARCHAR(35),
   effectiveFrom      DATETIME,
@@ -77,8 +77,8 @@ CREATE TABLE CountryIdentifier (
 );
 
 CREATE TABLE CountryAKA (-- see PK, FK questions above
-  countryReferenceId VARCHAR(36),
-  Id                 VARCHAR(36),
+  countryReferenceId INT,
+  Id                 INT NOT NULL AUTO_INCREMENT,
   alternativeName    VARCHAR(70),
   active             BOOLEAN,
   createdDate        DATETIME,
@@ -102,8 +102,8 @@ CREATE TABLE SubdivisionIdentifierType (-- see PK, FK questions above
 );
 
 CREATE TABLE Subdivision (-- see PK, FK questions above
-  Id                 VARCHAR(36),
-  countryReferenceId VARCHAR(36),
+  Id                 INT NOT NULL AUTO_INCREMENT,
+  countryReferenceId INT,
   standardName       VARCHAR(70),
   latitude           VARCHAR(35),
   longitude          VARCHAR(35),
@@ -122,8 +122,8 @@ CREATE TABLE Subdivision (-- see PK, FK questions above
 );
 
 CREATE TABLE SubdivisionIdentifier (-- see PK, FK questions above
-  subdivisionReferenceId VARCHAR(36),
-  Id                     VARCHAR(36),
+  subdivisionReferenceId INT,
+  Id                     INT NOT NULL AUTO_INCREMENT,
   type                   VARCHAR(35),
   value                  VARCHAR(35),
   effectiveFrom          DATETIME,
@@ -140,8 +140,8 @@ CREATE TABLE SubdivisionIdentifier (-- see PK, FK questions above
 );
 
 CREATE TABLE SubdivisionAKA (-- see PK, FK questions above
-  subdivisionReferenceId VARCHAR(36),
-  Id                     VARCHAR(36),
+  subdivisionReferenceId INT,
+  Id                     INT NOT NULL AUTO_INCREMENT,
   alternativeName        VARCHAR(70),
   active                 BOOLEAN,
   createdDate            DATETIME,
@@ -176,9 +176,9 @@ CREATE TABLE Function (
 );
 
 CREATE TABLE Location (-- see PK, FK questions above
-  Id                     VARCHAR(36),
-  countryReferenceId     VARCHAR(36),
-  subdivisionReferenceId VARCHAR(36),
+  Id                     INT NOT NULL AUTO_INCREMENT,
+  countryReferenceId     INT,
+  subdivisionReferenceId INT,
   standardName           VARCHAR(256),
   latitude               VARCHAR(35),
   longitude              VARCHAR(35),
@@ -199,8 +199,8 @@ CREATE TABLE Location (-- see PK, FK questions above
 );
 
 CREATE TABLE LocationIdentifier (-- see PK, FK questions above
-  locationReferenceId VARCHAR(36),
-  Id                  VARCHAR(36),
+  locationReferenceId INT,
+  Id                  INT NOT NULL AUTO_INCREMENT,
   type                VARCHAR(35),
   value               VARCHAR(35),
   effectiveFrom       DATETIME,
@@ -217,8 +217,8 @@ CREATE TABLE LocationIdentifier (-- see PK, FK questions above
 );
 
 CREATE TABLE LocationFunction (-- Location Function
-  locationReferenceId VARCHAR(36),
-  Id                  VARCHAR(36),
+  locationReferenceId INT,
+  Id                  INT NOT NULL AUTO_INCREMENT,
   functionCode        VARCHAR(35), -- Just a single column, Function ID, FK to Location Function Reference table
   createdDate         DATETIME,
   createdBy           VARCHAR(35), -- FK to User
@@ -232,8 +232,8 @@ CREATE TABLE LocationFunction (-- Location Function
 );
 
 CREATE TABLE LocationAKA (
-  locationReferenceId VARCHAR(36),
-  Id                  VARCHAR(36),
+  locationReferenceId INT,
+  Id                  INT NOT NULL AUTO_INCREMENT,
   alternativeName     VARCHAR(256),
   active              BOOLEAN,
   createdDate         DATETIME,

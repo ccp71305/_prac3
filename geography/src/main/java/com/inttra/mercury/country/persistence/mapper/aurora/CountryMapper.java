@@ -1,0 +1,83 @@
+package com.inttra.mercury.country.persistence.mapper.aurora;
+
+import com.inttra.mercury.country.model.Country;
+import com.inttra.mercury.country.model.CountryIdentifierType;
+import com.inttra.mercury.model.Identifier;
+
+import org.apache.ibatis.annotations.*;
+
+import java.util.List;
+
+/**
+ * Persist Network Participant to MySQL using MyBatis
+ */
+public interface CountryMapper {
+
+    @Select("select n.Id, n.type, n.globalId, n.name, n.name1, n.name2, n.status, n.statusDate, n.statusBy, " +
+          "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.id = #{id}")
+    @Results(id="NetworkParticipantResult", value = {
+          @Result(column = "id", property = "id", id = true),
+          @Result(column = "type", property = "type"),
+          @Result(column = "globalId", property = "globalId"),
+          @Result(column = "name", property = "name"),
+          @Result(column = "name1", property = "name1"),
+          @Result(column = "name2", property = "name2"),
+          @Result(column = "status", property = "status"),
+          @Result(column = "statusDate", property = "statusDateUtc"),
+          @Result(column = "statusBy", property = "statusBy"),
+          @Result(column = "createdDate", property = "createdDateUtc"),
+          @Result(column = "createdBy", property = "createdBy"),
+          @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+          @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+          @Result(property = "address", column = "id", javaType = List.class,
+                many = @Many(select = "getAddress")),
+          @Result(property = "identifier", column = "id", javaType = List.class,
+                many = @Many(select = "getIdentifier"))
+    })
+    Country selectById(int id);
+
+    @Select("select n.Id, n.type, n.globalId, n.name, n.name1, n.name2, n.status, n.statusDate, n.statusBy, " +
+          "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n")
+    @ResultMap("NetworkParticipantResult")
+    List<Country> selectAll();
+
+    @Select("select i.id, i.type, i.effectiveFrom, i.effectiveUntil, i.value, i.createdDate, i.createdBy, i.lastModifiedDate, " +
+          "i.lastModifiedBy from Identifier i where i.networkParticipantId = #{id}")
+    Identifier<CountryIdentifierType> getIdentifier(int id);
+
+    @Insert("INSERT INTO `Network`.`NetworkParticipant` (`Id`, `type`, `globalId`, `name`, `name1`, `name2`, " +
+          "`status`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+    "VALUES (null, #{type}, #{globalId}, #{name}, #{name1}, #{name2}, #{status}, " +
+          "#{statusDateUtc}, #{statusBy}, #{createdDateUtc}, #{createdBy}, #{lastModifiedDateUtc}, #{lastModifiedBy})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insert(Country country);
+
+    @Insert("INSERT INTO `Network`.`Identifier` (`Id`, `NetworkParticipantId`, `type`, `effectiveFrom`, `effectiveUntil`, `value`, " +
+          "`createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+          "VALUES (#{id}, #{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
+          "#{createdDateUtc}, #{createdBy}, #{lastModifiedDateUtc}, #{lastModifiedBy})")
+//    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertIdentifiers(Identifier<CountryIdentifierType> identifier);
+
+    @Update("UPDATE `Network`.`NetworkParticipant` SET `type` = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, `globalId` = #{globalId}, " +
+          "`name` = #{name}, `name1` = #{name1}, `name2` = #{name2}, " +
+          "`status` = #{status}, `statusDate` = #{statusDateUtc}, `statusBy` = #{statusBy}, " +
+          "`createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, `lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
+          "WHERE `Id` = #{id}")
+    int update(Country country);
+
+    @Update("UPDATE `Network`.`Identifier` SET `Id` = #{id}, `NetworkParticipantId` = #{networkParticipantId}, `type` = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
+          "`effectiveFrom` = #{effectiveFrom}, `effectiveUntil` = #{effectiveUntil}, `value` = #{value}, `createdDate` = #{createdDateUtc}, " +
+          "`createdBy` = #{createdBy}, `lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
+          "WHERE `Id` = #{id}")
+    int updateIdentifiers(Identifier<CountryIdentifierType> identifier);
+
+    @Delete("DELETE FROM `Network`.`NetworkParticipant` " +
+          "WHERE Id = #{id}")
+    int delete(int id);
+
+    @Delete("DELETE FROM `Network`.`Identifier` " +
+          "WHERE networkParticipantId = #{id}")
+    int deleteIdentifiers(int id);
+
+}

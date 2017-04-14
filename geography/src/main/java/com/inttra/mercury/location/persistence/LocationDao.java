@@ -44,7 +44,7 @@ public class LocationDao {
     /**
      * {@inheritDoc}
      */
-    public Location getLocationById(String id) throws IOException {
+    public Location getLocationById(int id) throws IOException {
         final Location location = Location.builder().id(id).build();
         return transact.select(location);
     }
@@ -52,7 +52,7 @@ public class LocationDao {
     /**
      * {@inheritDoc}
      */
-    public List<Location> getLocation(String standardName, String countryReference, String subdivisionReference, Integer perPage, String sort) throws IOException {
+    public List<Location> getLocation(String standardName, int countryReference, int subdivisionReference, Integer perPage, String sort) throws IOException {
         final Location location = Location.builder().standardName(standardName).countryReference(countryReference).subdivisionReference(subdivisionReference).build();
 
         return transact.select(location, null, null, "standardName-index");

@@ -67,7 +67,7 @@ public class CountryResourceTest {
         expectedCountryResult = Country.builder()
               .standardName("Country")
               .status("active")
-              .id(SAMPLE_UUID_STRING)
+              .id(1)
               .identifiers(identifierList)
               .aka(akaList).build();
 
@@ -75,7 +75,7 @@ public class CountryResourceTest {
         expectedCountryResultList.add(expectedCountryResult);
         expectedCountryResultList.add(expectedCountryResult);
 
-        when(mockCountryDao.getCountryById(eq(SAMPLE_UUID_STRING)))
+        when(mockCountryDao.getCountryById(eq(1)))
               .thenReturn(expectedCountryResult);
         when(mockCountryDao.getCountry(eq(expectedCountryResult.getStandardName())))
               .thenReturn(expectedCountryResultList);
@@ -95,7 +95,7 @@ public class CountryResourceTest {
 
     @Test
     public void getCountryById() throws Exception {
-        Country country = instance.getCountryById(SAMPLE_UUID_STRING);
+        Country country = instance.getCountryById(1);
         assertEquals(country.getStandardName(), "Country");
     }
 

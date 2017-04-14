@@ -80,10 +80,10 @@ public class LocationResourceTest {
         List<LocationFunction> functionList = new ArrayList<LocationFunction>();
         functionList.add(function);
 
-        expectedLocationResult = Location.builder().id(SAMPLE_UUID_STRING)
+        expectedLocationResult = Location.builder().id(1)
               .standardName("Elizabeth Port")
-              .countryReference("123")
-              .subdivisionReference("456")
+              .countryReference(123)
+              .subdivisionReference(456)
               .status("active")
               .identifiers(identifierList)
               .aka(akaList)
@@ -93,7 +93,7 @@ public class LocationResourceTest {
         expectedLocationResultList.add(expectedLocationResult);
         expectedLocationResultList.add(expectedLocationResult);
 
-        when(mockLocationDao.getLocationById(eq(SAMPLE_UUID_STRING)))
+        when(mockLocationDao.getLocationById(eq(1)))
               .thenReturn(expectedLocationResult);
         when(mockLocationDao.getLocation(eq(expectedLocationResult.getStandardName()),
               eq(expectedLocationResult.getCountryReference()),
@@ -111,14 +111,14 @@ public class LocationResourceTest {
 
     @Test
     public void getLocationById() throws Exception {
-        Location location = Location.builder().id(SAMPLE_UUID_STRING)
+        Location location = Location.builder().id(1)
                 .standardName("Elizabeth Port").build();
         assertEquals(location.getStandardName(), "Elizabeth Port");
     }
 
     @Test
     public void getLocation() throws Exception {
-        List<Location> location = instance.getLocation("Elizabeth Port", "123", "456", 10, "Ascending");
+        List<Location> location = instance.getLocation("Elizabeth Port", 123, 456, 10, "Ascending");
         assertEquals(location.get(0).getStandardName(), "Elizabeth Port");
     }
 

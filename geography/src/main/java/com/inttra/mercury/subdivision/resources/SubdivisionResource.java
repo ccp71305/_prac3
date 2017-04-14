@@ -51,7 +51,7 @@ public class SubdivisionResource {
     @GET
     @Path("/{id}")
     @Timed
-    public Subdivision getSubdivisionById(@PathParam("id") String id) {
+    public Subdivision getSubdivisionById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getSubdivisionById(id);
         } catch (IOException e) {

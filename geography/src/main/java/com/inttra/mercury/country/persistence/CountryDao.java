@@ -34,7 +34,7 @@ public class CountryDao {
     /**
      * {@inheritDoc}
      */
-    public Country getCountryById(String id) throws IOException {
+    public Country getCountryById(int id) throws IOException {
         final Country country = Country.builder().id(id).build();
         return transact.select(country);
     }

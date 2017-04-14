@@ -76,7 +76,7 @@ public class SubdivisionResourceTest {
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);
 
-        expectedSubdivisionResult = Subdivision.builder().id(SAMPLE_UUID_STRING)
+        expectedSubdivisionResult = Subdivision.builder().id(1)
               .standardName("New Jersey")
               .status("active")
               .identifiers(identifierList)
@@ -86,7 +86,7 @@ public class SubdivisionResourceTest {
         expectedSubdivisionResultList.add(expectedSubdivisionResult);
         expectedSubdivisionResultList.add(expectedSubdivisionResult);
 
-        when(mockSubdivisionDao.getSubdivisionById(eq(SAMPLE_UUID_STRING)))
+        when(mockSubdivisionDao.getSubdivisionById(eq(1)))
               .thenReturn(expectedSubdivisionResult);
         when(mockSubdivisionDao.getSubdivision(eq(expectedSubdivisionResult.getStandardName())))
               .thenReturn(expectedSubdivisionResultList);
@@ -103,7 +103,7 @@ public class SubdivisionResourceTest {
 
     @Test
     public void getSubdivisionById() throws Exception {
-        Subdivision subdivision = (Subdivision) instance.getSubdivisionById(SAMPLE_UUID_STRING);
+        Subdivision subdivision = (Subdivision) instance.getSubdivisionById(1);
         assertEquals(subdivision.getStandardName(), "New Jersey");
     }
 

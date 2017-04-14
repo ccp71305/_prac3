@@ -78,20 +78,20 @@ public class SubdivisionMasterDataUpload {
         }
     }
 
-    private String getCountryID(String countryCode) throws SQLException {
-        String id = "";
+    private int getCountryID(String countryCode) throws SQLException {
+        int id = 0;
 
         st.setString(new Integer(1), countryCode);
 
         ResultSet rs = st.executeQuery();
         while (rs.next()) {
-            id = rs.getString("Id");
+            id = rs.getInt("Id");
         }
 
         return id;
     }
 
-    public void addNewSubdivision(String subdivisionName, String ISO3166Code, String CountryId) throws IOException, ParseException {
+    public void addNewSubdivision(String subdivisionName, String ISO3166Code, int CountryId) throws IOException, ParseException {
         String id = UUID.randomUUID().toString();
 
         final Date date = new Date();
@@ -102,7 +102,6 @@ public class SubdivisionMasterDataUpload {
         identifierList.add(createSubdivisionIdentifier(SubdivisionIdentifierType.ISO3166_2, ISO3166Code));
 
         persistenceLayer.addNewSubdivision(Subdivision.builder()
-              .id(id)
               .countryReference(CountryId)
               .standardName(subdivisionName)
               .createdBy("admin")

@@ -76,7 +76,7 @@ public class LocationDaoTest {
         List<LocationFunction> functionList = new ArrayList<LocationFunction>();
         functionList.add(function);
 
-        persistenceLayer.addNewLocation(Location.builder().id(id)
+        persistenceLayer.addNewLocation(Location.builder().id(1)
               .standardName("Elizabeth Port")
               .status("active")
               .identifiers(identifierList)
@@ -84,7 +84,7 @@ public class LocationDaoTest {
               .functions(functionList).build()
         );
 
-        Location location = (Location) persistenceLayer.getLocationById(id);
+        Location location = (Location) persistenceLayer.getLocationById(1);
         assertEquals(location.getStandardName(), "Elizabeth Port");
         assertEquals(location.getIdentifiers().size(), 1);
         assertEquals(location.getAka().size(), 1);
@@ -127,7 +127,7 @@ public class LocationDaoTest {
         List<LocationFunction> functionList = new ArrayList<LocationFunction>();
         functionList.add(function);
 
-        persistenceLayer.addNewLocation(Location.builder().id(id)
+        persistenceLayer.addNewLocation(Location.builder().id(1)
               .standardName("Elizabeth Port")
               .status("active")
               .identifiers(identifierList)
@@ -135,7 +135,7 @@ public class LocationDaoTest {
               .functions(functionList).build()
         );
 
-        Location location = (Location) persistenceLayer.getLocationById(id);
+        Location location = (Location) persistenceLayer.getLocationById(1);
         assertEquals(location.getStandardName(), "Elizabeth Port");
         assertEquals(location.getIdentifiers().size(), 1);
         assertEquals(location.getAka().size(), 1);
@@ -154,9 +154,9 @@ public class LocationDaoTest {
     public void getLocation() throws IOException, ParseException {
         String id = UUID.randomUUID().toString();
 
-        persistenceLayer.addNewLocation(Location.builder().id(id).standardName("Location").build());
+        persistenceLayer.addNewLocation(Location.builder().id(1).standardName("Location").build());
 
-        List<Location> location = persistenceLayer.getLocation("Location", null, null, 10, "Ascending");
+        List<Location> location = persistenceLayer.getLocation("Location", 0, 0, 10, "Ascending");
         assertEquals(location.get(0).getStandardName(), "Location");
     }
 

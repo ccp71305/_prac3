@@ -66,14 +66,14 @@ public class CountryDaoTest {
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);
 
-        persistenceLayer.addNewCountry(Country.builder().id(id)
+        persistenceLayer.addNewCountry(Country.builder().id(1)
                 .standardName("Country")
                 .status("active")
                 .identifiers(identifierList)
                 .aka(akaList).build()
         );
 
-        Country country = (Country) persistenceLayer.getCountryById(id);
+        Country country = (Country) persistenceLayer.getCountryById(1);
         assertEquals(country.getStandardName(), "Country");
         assertEquals(country.getIdentifiers().get(0).getValue(), "US");
         assertEquals(country.getAka().get(0).getValue(), "USA");
@@ -104,14 +104,14 @@ public class CountryDaoTest {
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);
 
-        persistenceLayer.addNewCountry(Country.builder().id(id)
+        persistenceLayer.addNewCountry(Country.builder().id(1)
               .standardName("Country")
               .status("active")
               .identifiers(identifierList)
               .aka(akaList).build()
         );
 
-        Country country = (Country) persistenceLayer.getCountryById(id);
+        Country country = (Country) persistenceLayer.getCountryById(1);
         assertEquals(country.getStandardName(), "Country");
         assertTrue(country.getIdentifiers().size() == 1);
         assertTrue(country.getAka().size() == 1);
@@ -128,7 +128,7 @@ public class CountryDaoTest {
     public void getCountry() throws IOException, ParseException {
         String id = UUID.randomUUID().toString();
 
-        persistenceLayer.addNewCountry(Country.builder().id(id).standardName("Country").build());
+        persistenceLayer.addNewCountry(Country.builder().id(1).standardName("Country").build());
 
         List<Country> country = persistenceLayer.getCountry("Country");
         assertEquals(country.get(0).getStandardName(), "Country");
@@ -158,14 +158,14 @@ public class CountryDaoTest {
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);
 
-        persistenceLayer.addNewCountry(Country.builder().id(id1)
+        persistenceLayer.addNewCountry(Country.builder().id(1)
               .standardName("Country 1")
               .status("active")
               .identifiers(identifierList)
               .aka(akaList).build()
         );
 
-        persistenceLayer.addNewCountry(Country.builder().id(id2)
+        persistenceLayer.addNewCountry(Country.builder().id(2)
               .standardName("Country 2")
               .status("active")
               .identifiers(identifierList)

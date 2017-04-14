@@ -42,34 +42,34 @@ public class GeographyWebServiceTest {
     private static final UUID SAMPLE_UUID = UUID.fromString(SAMPLE_UUID_STRING);
     private final Country expectedCountryResult = Country.builder()
             .status("My Status")
-            .id(SAMPLE_UUID_STRING)
+            .id(1)
             .identifiers(ImmutableList.<Identifier<CountryIdentifierType>>of())
             .aka(ImmutableList.<Aka>of())
             .standardName("I'm Henry the Eighth, I am").build();
     private final Location expectedLocationResult = Location.builder()
             .status("My Status")
-            .id(SAMPLE_UUID_STRING)
-            .countryReference(UUID.randomUUID().toString())
-            .subdivisionReference(UUID.randomUUID().toString())
+            .id(1)
+            .countryReference(1)
+            .subdivisionReference(1)
             .identifiers(ImmutableList.<Identifier<LocationIdentifierType>>of())
             .functions(ImmutableList.<LocationFunction>of())
             .aka(ImmutableList.<Aka>of())
             .standardName("Henry the Eighth, I am, I am").build();
     private final Subdivision expectedSubdivisionResult = Subdivision.builder()
             .status("My Status")
-            .id(SAMPLE_UUID_STRING)
-            .countryReference(UUID.randomUUID().toString())
+            .id(1)
+            .countryReference(1)
             .identifiers(ImmutableList.<Identifier<SubdivisionIdentifierType>>of())
             .aka(ImmutableList.<Aka>of())
             .standardName("I got married to the widow next door").build();
 
     @Before
     public void setUp() throws Exception {
-        Mockito.when(mockCountryDao.getCountryById(Matchers.eq(SAMPLE_UUID_STRING)))
+        Mockito.when(mockCountryDao.getCountryById(Matchers.eq(1)))
                 .thenReturn(expectedCountryResult);
-        Mockito.when(mockLocationDao.getLocationById(Matchers.eq(SAMPLE_UUID.toString())))
+        Mockito.when(mockLocationDao.getLocationById(Matchers.eq(1)))
                 .thenReturn(expectedLocationResult);
-        Mockito.when(mockSubdivisionDao.getSubdivisionById(Matchers.eq(SAMPLE_UUID_STRING)))
+        Mockito.when(mockSubdivisionDao.getSubdivisionById(1))
                 .thenReturn(expectedSubdivisionResult);
     }
 

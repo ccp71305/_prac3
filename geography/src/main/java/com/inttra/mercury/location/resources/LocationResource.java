@@ -68,7 +68,7 @@ public class LocationResource {
     @GET
     @Path("/{id}")
     @Timed
-    public Location getLocationById(@PathParam("id") String id) {
+    public Location getLocationById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getLocationById(id);
         } catch (IOException e) {
@@ -85,8 +85,8 @@ public class LocationResource {
     @Timed
     public List<Location> getLocation(
             @QueryParam("standardName") String standardName,
-            @QueryParam("countryReference") String countryReference,
-            @QueryParam("subdivisionReference") String subdivisionReference,
+            @QueryParam("countryReference") int countryReference,
+            @QueryParam("subdivisionReference") int subdivisionReference,
             @QueryParam("perPage") Integer perPage,
             @QueryParam("sort") String sort){
         try {

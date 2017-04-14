@@ -51,7 +51,7 @@ public class CountryResource {
     @GET
     @Path("/{id}")
     @Timed
-    public Country getCountryById(@PathParam("id") String id) {
+    public Country getCountryById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getCountryById(id);
         } catch (IOException e) {

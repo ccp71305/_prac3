@@ -33,7 +33,7 @@ public class SubdivisionDao {
     /**
      * {@inheritDoc}
      */
-    public Subdivision getSubdivisionById(String id) throws IOException {
+    public Subdivision getSubdivisionById(int id) throws IOException {
         final Subdivision subdivision = Subdivision.builder().id(id).build();
         return transact.select(subdivision);
     }
