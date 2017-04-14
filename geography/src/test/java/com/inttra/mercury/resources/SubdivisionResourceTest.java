@@ -76,11 +76,11 @@ public class SubdivisionResourceTest {
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);
 
-        expectedSubdivisionResult = new Subdivision().setId(SAMPLE_UUID_STRING)
-              .setStandardName("New Jersey")
-              .setStatus("active")
-              .setIdentifiers(identifierList)
-              .setAka(akaList);
+        expectedSubdivisionResult = Subdivision.builder().id(SAMPLE_UUID_STRING)
+              .standardName("New Jersey")
+              .status("active")
+              .identifiers(identifierList)
+              .aka(akaList).build();
 
         expectedSubdivisionResultList = new ArrayList<Subdivision>();
         expectedSubdivisionResultList.add(expectedSubdivisionResult);

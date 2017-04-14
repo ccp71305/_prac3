@@ -76,11 +76,12 @@ public class LocationDaoTest {
         List<LocationFunction> functionList = new ArrayList<LocationFunction>();
         functionList.add(function);
 
-        persistenceLayer.addNewLocation(new Location().setId(id)
-          .setStandardName("Elizabeth Port")
-          .setStatus("active")
-          .setIdentifiers(identifierList)
-          .setAka(akaList).setFunctions(functionList)
+        persistenceLayer.addNewLocation(Location.builder().id(id)
+              .standardName("Elizabeth Port")
+              .status("active")
+              .identifiers(identifierList)
+              .aka(akaList)
+              .functions(functionList).build()
         );
 
         Location location = (Location) persistenceLayer.getLocationById(id);
@@ -126,11 +127,12 @@ public class LocationDaoTest {
         List<LocationFunction> functionList = new ArrayList<LocationFunction>();
         functionList.add(function);
 
-        persistenceLayer.addNewLocation(new Location().setId(id)
-              .setStandardName("Elizabeth Port")
-              .setStatus("active")
-              .setIdentifiers(identifierList)
-              .setAka(akaList).setFunctions(functionList)
+        persistenceLayer.addNewLocation(Location.builder().id(id)
+              .standardName("Elizabeth Port")
+              .status("active")
+              .identifiers(identifierList)
+              .aka(akaList)
+              .functions(functionList).build()
         );
 
         Location location = (Location) persistenceLayer.getLocationById(id);
@@ -152,8 +154,7 @@ public class LocationDaoTest {
     public void getLocation() throws IOException, ParseException {
         String id = UUID.randomUUID().toString();
 
-        persistenceLayer.addNewLocation(new Location().setId(id)
-                .setStandardName("Location"));
+        persistenceLayer.addNewLocation(Location.builder().id(id).standardName("Location").build());
 
         List<Location> location = persistenceLayer.getLocation("Location", null, null, 10, "Ascending");
         assertEquals(location.get(0).getStandardName(), "Location");

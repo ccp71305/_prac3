@@ -64,12 +64,12 @@ public class CountryResourceTest {
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);
 
-        expectedCountryResult = new Country()
-              .setStandardName("Country")
-              .setStatus("active")
-              .setId(SAMPLE_UUID_STRING)
-              .setIdentifiers(identifierList)
-              .setAka(akaList);
+        expectedCountryResult = Country.builder()
+              .standardName("Country")
+              .status("active")
+              .id(SAMPLE_UUID_STRING)
+              .identifiers(identifierList)
+              .aka(akaList).build();
 
         expectedCountryResultList = new ArrayList<Country>();
         expectedCountryResultList.add(expectedCountryResult);

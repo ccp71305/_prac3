@@ -34,7 +34,7 @@ public class SubdivisionDao {
      * {@inheritDoc}
      */
     public Subdivision getSubdivisionById(String id) throws IOException {
-        final Subdivision subdivision = new Subdivision().setId(id);
+        final Subdivision subdivision = Subdivision.builder().id(id).build();
         return transact.select(subdivision);
     }
 
@@ -42,7 +42,7 @@ public class SubdivisionDao {
      * {@inheritDoc}
      */
     public List<Subdivision> getSubdivision(String standardName) throws IOException {
-        final Subdivision subdivision = new Subdivision().setStandardName(standardName);
+        final Subdivision subdivision = Subdivision.builder().standardName(standardName).build();
 
         Map<String, String> keyConditionMap = new HashMap<String, String>();
         keyConditionMap.put("standardName", standardName);

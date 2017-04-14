@@ -80,13 +80,14 @@ public class LocationResourceTest {
         List<LocationFunction> functionList = new ArrayList<LocationFunction>();
         functionList.add(function);
 
-        expectedLocationResult = new Location().setId(SAMPLE_UUID_STRING)
-              .setStandardName("Elizabeth Port")
-              .setCountryReference("123")
-              .setSubdivisionReference("456")
-              .setStatus("active")
-              .setIdentifiers(identifierList)
-              .setAka(akaList).setFunctions(functionList);
+        expectedLocationResult = Location.builder().id(SAMPLE_UUID_STRING)
+              .standardName("Elizabeth Port")
+              .countryReference("123")
+              .subdivisionReference("456")
+              .status("active")
+              .identifiers(identifierList)
+              .aka(akaList)
+              .functions(functionList).build();
 
         expectedLocationResultList = new ArrayList<Location>();
         expectedLocationResultList.add(expectedLocationResult);
@@ -110,8 +111,8 @@ public class LocationResourceTest {
 
     @Test
     public void getLocationById() throws Exception {
-        Location location = new Location().setId(SAMPLE_UUID_STRING)
-                .setStandardName("Elizabeth Port");
+        Location location = Location.builder().id(SAMPLE_UUID_STRING)
+                .standardName("Elizabeth Port").build();
         assertEquals(location.getStandardName(), "Elizabeth Port");
     }
 

@@ -35,7 +35,7 @@ public class CountryDao {
      * {@inheritDoc}
      */
     public Country getCountryById(String id) throws IOException {
-        final Country country = new Country().setId(id);
+        final Country country = Country.builder().id(id).build();
         return transact.select(country);
     }
 
@@ -43,7 +43,7 @@ public class CountryDao {
      * {@inheritDoc}
      */
     public List<Country> getCountry(String standardName) throws IOException {
-        final Country country = new Country().setStandardName(standardName);
+        final Country country = Country.builder().standardName(standardName).build();
 
         Map<String, String> keyConditionMap = new HashMap<String, String>();
         keyConditionMap.put("standardName", standardName);

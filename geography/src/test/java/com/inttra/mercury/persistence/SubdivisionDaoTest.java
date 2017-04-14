@@ -77,11 +77,11 @@ public class SubdivisionDaoTest {
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);
 
-        persistenceLayer.addNewSubdivision(new Subdivision().setId(id)
-              .setStandardName("New Jersey")
-              .setStatus("active")
-              .setIdentifiers(identifierList)
-              .setAka(akaList)
+        persistenceLayer.addNewSubdivision(Subdivision.builder().id(id)
+              .standardName("New Jersey")
+              .status("active")
+              .identifiers(identifierList)
+              .aka(akaList).build()
         );
     }
 
@@ -119,8 +119,7 @@ public class SubdivisionDaoTest {
     public void getSubdivision() throws IOException, ParseException {
         String id = UUID.randomUUID().toString();
 
-        persistenceLayer.addNewSubdivision(new Subdivision().setId(id)
-                .setStandardName("Subdivision"));
+        persistenceLayer.addNewSubdivision(Subdivision.builder().id(id).standardName("Subdivision").build());
 
         List<Subdivision> subdivisions = persistenceLayer.getSubdivision("Subdivision");
         assertEquals(subdivisions.get(0).getStandardName(), "Subdivision");

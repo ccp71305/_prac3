@@ -66,11 +66,11 @@ public class CountryDaoTest {
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);
 
-        persistenceLayer.addNewCountry(new Country().setId(id)
-                .setStandardName("Country")
-                .setStatus("active")
-                .setIdentifiers(identifierList)
-                .setAka(akaList)
+        persistenceLayer.addNewCountry(Country.builder().id(id)
+                .standardName("Country")
+                .status("active")
+                .identifiers(identifierList)
+                .aka(akaList).build()
         );
 
         Country country = (Country) persistenceLayer.getCountryById(id);
@@ -104,11 +104,11 @@ public class CountryDaoTest {
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);
 
-        persistenceLayer.addNewCountry(new Country().setId(id)
-              .setStandardName("Country")
-              .setStatus("active")
-              .setIdentifiers(identifierList)
-              .setAka(akaList)
+        persistenceLayer.addNewCountry(Country.builder().id(id)
+              .standardName("Country")
+              .status("active")
+              .identifiers(identifierList)
+              .aka(akaList).build()
         );
 
         Country country = (Country) persistenceLayer.getCountryById(id);
@@ -128,7 +128,7 @@ public class CountryDaoTest {
     public void getCountry() throws IOException, ParseException {
         String id = UUID.randomUUID().toString();
 
-        persistenceLayer.addNewCountry(new Country().setId(id).setStandardName("Country"));
+        persistenceLayer.addNewCountry(Country.builder().id(id).standardName("Country").build());
 
         List<Country> country = persistenceLayer.getCountry("Country");
         assertEquals(country.get(0).getStandardName(), "Country");
@@ -158,18 +158,18 @@ public class CountryDaoTest {
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);
 
-        persistenceLayer.addNewCountry(new Country().setId(id1)
-              .setStandardName("Country 1")
-              .setStatus("active")
-              .setIdentifiers(identifierList)
-              .setAka(akaList)
+        persistenceLayer.addNewCountry(Country.builder().id(id1)
+              .standardName("Country 1")
+              .status("active")
+              .identifiers(identifierList)
+              .aka(akaList).build()
         );
 
-        persistenceLayer.addNewCountry(new Country().setId(id2)
-              .setStandardName("Country 2")
-              .setStatus("active")
-              .setIdentifiers(identifierList)
-              .setAka(akaList)
+        persistenceLayer.addNewCountry(Country.builder().id(id2)
+              .standardName("Country 2")
+              .status("active")
+              .identifiers(identifierList)
+              .aka(akaList).build()
         );
 
         List<Country> countries = persistenceLayer.getCountry(null);
