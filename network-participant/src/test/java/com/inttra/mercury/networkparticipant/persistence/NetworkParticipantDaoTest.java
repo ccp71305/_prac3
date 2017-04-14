@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 
 /**
@@ -47,7 +48,7 @@ public class NetworkParticipantDaoTest {
 
         final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipantById(networkParticipant1.getId());
         final int networkParticipantId = networkParticipant.getId();
-        assertEquals(1, networkParticipantId);
+        assertEquals(networkParticipant1.getId(), networkParticipantId);
     }
 
     @Test
@@ -56,7 +57,7 @@ public class NetworkParticipantDaoTest {
 
         final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipantById(networkParticipant1.getId());
         final int networkParticipantId = networkParticipant.getId();
-        assertEquals(1, networkParticipantId);
+        assertEquals(networkParticipant1.getId(), networkParticipantId);
     }
 
 
@@ -67,14 +68,14 @@ public class NetworkParticipantDaoTest {
 
     private NetworkParticipant addNetworkParticipant() throws IOException, ParseException {
         NetworkParticipant participant = buildNetworkParticipant();
-        assertEquals(participant.getId(), persistenceLayer.addNetworkParticipant(participant).getId());
+        assertTrue(persistenceLayer.addNetworkParticipant(participant).getId() != 0);
         return participant;
     }
 
     @Test
     public void deleteNetworkParticipant() throws Exception {
         NetworkParticipant networkParticipant = addNetworkParticipant();
-        assertEquals(1, persistenceLayer.deleteNetworkParticipant(networkParticipant.getId()));
+        assertTrue(persistenceLayer.deleteNetworkParticipant(networkParticipant.getId()) != 0);
     }
 
     @Test
@@ -100,7 +101,7 @@ public class NetworkParticipantDaoTest {
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
         identifiers.add(networkParticipantIdentifierTypeIdentifier);
 
-        NetworkParticipant participant = NetworkParticipant.builder().id(1).name("Sample Corporation").identifier(identifiers).address(addresses).build();
+        NetworkParticipant participant = NetworkParticipant.builder().name("Sample Corporation").identifier(identifiers).address(addresses).build();
         return participant;
     }
 

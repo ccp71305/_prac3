@@ -29,7 +29,7 @@
         </collection>
         <collection property="identifiers" ofType="com.inttra.mercury.model.Identifier">
             <id property="id" column="identifiers_id"/>
-            <result javaType="com.inttra.mercury.model.location.LocationIdentifierType" property="type" column="identifiers_type"/>
+            <result javaType="com.inttra.mercury.location.model.LocationIdentifierType" property="type" column="identifiers_type"/>
             <result property="value" column="identifiers_value"/>
             <result property="effectiveFromUtc" column="identifiers_effectiveFromUtc"/>
             <result property="effectiveUntilUtc" column="identifiers_effectiveUntilUtc"/>
@@ -38,7 +38,7 @@
             <result property="lastModifiedDateUtc" column="identifiers_lastModifiedDateUtc"/>
             <result property="lastModifiedBy" column="identifiers_lastModifiedBy"/>
         </collection>
-        <collection property="functions" ofType="com.inttra.mercury.model.location.LocationFunction">
+        <collection property="functions" ofType="com.inttra.mercury.location.model.LocationFunction">
             <id property="id" column="function_id"/>
             <result property="functionCode" column="function_functionCode"/>
             <result property="createdDateUtc" column="function_createdDateUtc"/>

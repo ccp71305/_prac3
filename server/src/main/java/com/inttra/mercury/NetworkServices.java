@@ -15,10 +15,10 @@ import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.Integrati
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
-import com.inttra.mercury.resources.ICountryResource;
-import com.inttra.mercury.resources.ILocationResource;
-import com.inttra.mercury.resources.ISubdivisionResource;
+import com.inttra.mercury.country.resources.CountryResource;
+import com.inttra.mercury.location.resources.LocationResource;
 import com.inttra.mercury.resources.NetworkServicesResource;
+import com.inttra.mercury.subdivision.resources.SubdivisionResource;
 import io.dropwizard.Application;
 import io.dropwizard.jdbi.DBIFactory;
 import io.dropwizard.setup.Environment;
@@ -88,9 +88,9 @@ public class NetworkServices extends Application<NetworkServicesConfiguration> {
         NetworkParticipantResource networkParticipantWebServiceResource = injector.getInstance(NetworkParticipantResource.class);
         NetworkServicesResource networkServicesResource = injector.getInstance(NetworkServicesResource.class);
 
-        ICountryResource countryWebServiceResource = injector.getInstance(ICountryResource.class);
-        ILocationResource locationWebServiceResource = injector.getInstance(ILocationResource.class);
-        ISubdivisionResource subdivisionWebServiceResource = injector.getInstance(ISubdivisionResource.class);
+        CountryResource countryWebServiceResource = injector.getInstance(CountryResource.class);
+        LocationResource locationWebServiceResource = injector.getInstance(LocationResource.class);
+        SubdivisionResource subdivisionWebServiceResource = injector.getInstance(SubdivisionResource.class);
 
         FormatResource formatResource = injector.getInstance(FormatResource.class);
 

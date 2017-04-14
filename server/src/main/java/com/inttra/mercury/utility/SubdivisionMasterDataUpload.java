@@ -5,9 +5,9 @@ import com.google.inject.Injector;
 import com.inttra.mercury.AppInjector;
 import com.inttra.mercury.config.NetworkServicesConfiguration;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.model.subdivision.Subdivision;
-import com.inttra.mercury.model.subdivision.SubdivisionIdentifierType;
-import com.inttra.mercury.persistence.ISubdivisionDao;
+import com.inttra.mercury.subdivision.model.Subdivision;
+import com.inttra.mercury.subdivision.model.SubdivisionIdentifierType;
+import com.inttra.mercury.subdivision.persistence.SubdivisionDao;
 import lombok.extern.java.Log;
 import org.apache.ibatis.io.Resources;
 
@@ -27,14 +27,14 @@ import java.util.UUID;
 @Log
 public class SubdivisionMasterDataUpload {
 
-    private static ISubdivisionDao persistenceLayer;
+    private static SubdivisionDao persistenceLayer;
     private static String csvFile = "masterdata/geography/GeographySubdivision.csv";
     private static String query = "SELECT Id FROM Country where Id = (select countryReferenceId from CountryIdentifier where value = ?)";
     private static PreparedStatement st;
 
     public SubdivisionMasterDataUpload() {
         final Injector injector = Guice.createInjector(new AppInjector(new NetworkServicesConfiguration(), null));
-        persistenceLayer = injector.getInstance(ISubdivisionDao.class);
+        persistenceLayer = injector.getInstance(SubdivisionDao.class);
 
         String url = "jdbc:mysql://network.cwn04vp6nhxu.us-east-1.rds.amazonaws.com/Network";
         String username = "admin";
@@ -101,18 +101,18 @@ public class SubdivisionMasterDataUpload {
         List<Identifier<SubdivisionIdentifierType>> identifierList = new ArrayList<Identifier<SubdivisionIdentifierType>>();
         identifierList.add(createSubdivisionIdentifier(SubdivisionIdentifierType.ISO3166_2, ISO3166Code));
 
-        persistenceLayer.addNewSubdivision(new Subdivision()
-              .setId(id)
-              .setCountryReference(CountryId)
-              .setStandardName(subdivisionName)
-              .setCreatedBy("admin")
-              .setCreatedDateUtc(date)
-              .setLastModifiedBy("admin")
-              .setLastModifiedDateUtc(date)
-              .setStatus("active")
-              .setStatusBy("admin")
-              .setStatusDateUtc(date)
-              .setIdentifiers(identifierList)
+        persistenceLayer.addNewSubdivision(Subdivision.builder()
+              .id(id)
+              .countryReference(CountryId)
+              .standardName(subdivisionName)
+              .createdBy("admin")
+              .createdDateUtc(date)
+              .lastModifiedBy("admin")
+              .lastModifiedDateUtc(date)
+              .status("active")
+              .statusBy("admin")
+              .statusDateUtc(date)
+              .identifiers(identifierList).build()
         );
     }
 
