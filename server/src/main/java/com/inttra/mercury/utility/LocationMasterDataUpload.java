@@ -4,6 +4,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.AppInjector;
 import com.inttra.mercury.config.NetworkServicesConfiguration;
+import com.inttra.mercury.location.persistence.LocationDao;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.location.model.Location;
 import com.inttra.mercury.location.model.LocationFunction;
@@ -25,7 +26,7 @@ import java.util.Date;
 @Log(topic = "LocationMasterDataUpload")
 public class LocationMasterDataUpload {
 
-    private static ILocationDao persistenceLayer;
+    private static LocationDao persistenceLayer;
     private static String csvFile = "masterdata/geography/GeographyLocation.csv";
 
 //    private static String query = "SELECT Id FROM Country where Id = (select countryReferenceId from CountryIdentifier where value = ?)";
@@ -36,7 +37,7 @@ public class LocationMasterDataUpload {
 
     public LocationMasterDataUpload() {
         final Injector injector = Guice.createInjector(new AppInjector(new NetworkServicesConfiguration(), null));
-        persistenceLayer = injector.getInstance(ILocationDao.class);
+        persistenceLayer = injector.getInstance(LocationDao.class);
 
         String url = "jdbc:mysql://network.cwn04vp6nhxu.us-east-1.rds.amazonaws.com/Network";
         String username = "admin";
@@ -139,18 +140,18 @@ public class LocationMasterDataUpload {
         identifierList.add(createLocationIdentifier(LocationIdentifierType.ISO3166Alpha3, ISOAlpha3Code));
         identifierList.add(createLocationIdentifier(LocationIdentifierType.ISO3166Alpha5, ISOAlpha5Code));
 
-        persistenceLayer.addNewLocation(new Location()
-              .setId(id)
-              .setStandardName(locationName)
-              .setCreatedBy("admin")
-              .setCreatedDateUtc(date)
-              .setLastModifiedBy("admin")
-              .setLastModifiedDateUtc(date)
-              .setStatus("active")
-              .setStatusBy("admin")
-              .setStatusDateUtc(date)
-              .setIdentifiers(identifierList)
-              .setFunctions(createLocationFunction(functions))
+        persistenceLayer.addNewLocation(Location.builder()
+              .id(id)
+              .standardName(locationName)
+              .createdBy("admin")
+              .createdDateUtc(date)
+              .lastModifiedBy("admin")
+              .lastModifiedDateUtc(date)
+              .status("active")
+              .statusBy("admin")
+              .statusDateUtc(date)
+              .identifiers(identifierList)
+              .functions(createLocationFunction(functions)).build()
         );
     }
 

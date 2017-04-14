@@ -4,6 +4,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.AppInjector;
 import com.inttra.mercury.config.NetworkServicesConfiguration;
+import com.inttra.mercury.country.persistence.CountryDao;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.country.model.Country;
 import com.inttra.mercury.country.model.CountryIdentifierType;
@@ -22,12 +23,12 @@ import java.util.*;
 @Log
 public class CountryMasterDataUpload {
 
-    private static ICountryDao persistenceLayer;
+    private static CountryDao persistenceLayer;
     private static String csvFile = "masterdata/geography/GeographyCountry.csv";
 
     public CountryMasterDataUpload() {
         final Injector injector = Guice.createInjector(new AppInjector(new NetworkServicesConfiguration(), null));
-        persistenceLayer = injector.getInstance(ICountryDao.class);
+        persistenceLayer = injector.getInstance(CountryDao.class);
     }
 
     public void readFile() throws ParseException {
@@ -68,17 +69,17 @@ public class CountryMasterDataUpload {
         identifierList.add(createCountryIdentifier(CountryIdentifierType.ISOAlpha3, ISOAlpha3Code));
         identifierList.add(createCountryIdentifier(CountryIdentifierType.ISONumericUNM49, ISONumericUNM49));
 
-        persistenceLayer.addNewCountry(new Country()
-              .setId(id)
-              .setStandardName(countryName)
-              .setCreatedBy("admin")
-              .setCreatedDateUtc(date)
-              .setLastModifiedBy("admin")
-              .setLastModifiedDateUtc(date)
-              .setStatus("active")
-              .setStatusBy("admin")
-              .setStatusDateUtc(date)
-              .setIdentifiers(identifierList)
+        persistenceLayer.addNewCountry(Country.builder()
+              .id(id)
+              .standardName(countryName)
+              .createdBy("admin")
+              .createdDateUtc(date)
+              .lastModifiedBy("admin")
+              .lastModifiedDateUtc(date)
+              .status("active")
+              .statusBy("admin")
+              .statusDateUtc(date)
+              .identifiers(identifierList).build()
         );
     }
 

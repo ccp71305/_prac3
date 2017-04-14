@@ -22,7 +22,6 @@ import com.inttra.mercury.subdivision.persistence.mapper.aurora.SubdivisionMyBat
 import com.inttra.mercury.country.model.Country;
 import com.inttra.mercury.location.model.Location;
 import com.inttra.mercury.subdivision.model.Subdivision;
-import com.inttra.mercury.persistence.impl.*;
 import org.skife.jdbi.v2.DBI;
 
 /**
