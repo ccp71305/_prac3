@@ -51,20 +51,23 @@ public class CountryDao {
     public Country upsertCountry(Country country) throws IOException {
         mapper.update(country);
 
-        for (Identifier<CountryIdentifierType> identifier : country.getIdentifiers()) {
-            if (identifier.getId() == 0) {
-                mapper.insertIdentifiers(identifier);
-            } else {
-                mapper.updateIdentifiers(identifier);
+        if (country.getIdentifiers() != null) {
+            for (Identifier<CountryIdentifierType> identifier : country.getIdentifiers()) {
+                if (identifier.getId() == 0) {
+                    mapper.insertIdentifiers(identifier);
+                } else {
+                    mapper.updateIdentifiers(identifier);
+                }
             }
-
         }
 
-        for (Aka aka : country.getAka()) {
-            if (aka.getId() == 0) {
-                mapper.insertAka(aka);
-            } else {
-                mapper.updateAka(aka);
+        if (country.getAka() != null) {
+            for (Aka aka : country.getAka()) {
+                if (aka.getId() == 0) {
+                    mapper.insertAka(aka);
+                } else {
+                    mapper.updateAka(aka);
+                }
             }
         }
 

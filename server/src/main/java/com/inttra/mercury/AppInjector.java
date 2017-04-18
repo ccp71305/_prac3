@@ -38,14 +38,7 @@ public class AppInjector extends AbstractModule {
      * Configures GUICE to know what to inject for each interface.
      */
     protected void configure() {
-
         bind(NetworkServicesConfiguration.class).toInstance(configuration);
-
-        bind(IAuroraDBClient.class).to(AuroraDBClient.class);
-
-        // Transact Implementation Type for Persistence
-        bind(com.inttra.mercury.connectors.db.ITransact.class).to(TransactWithSQL.class);
-
     }
 
     @Provides

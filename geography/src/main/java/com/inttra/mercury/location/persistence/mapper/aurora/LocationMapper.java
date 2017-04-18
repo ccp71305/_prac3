@@ -1,0 +1,126 @@
+package com.inttra.mercury.location.persistence.mapper.aurora;
+
+import com.inttra.mercury.location.model.LocationFunction;
+import com.inttra.mercury.model.Aka;
+import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.location.model.Location;
+import com.inttra.mercury.location.model.LocationIdentifierType;
+import org.apache.ibatis.annotations.*;
+
+import java.util.List;
+
+/**
+ * Persist Network Participant to MySQL using MyBatis
+ */
+public interface LocationMapper {
+
+    @Select("SELECT `Id`, `countryReferenceId`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
+          "FROM `Network`.`Location` where Id = #{id}")
+    @Results(id="LocationResult", value = {
+          @Result(column = "Id", property = "id", id = true),
+          @Result(column = "standardName", property = "standardName"),
+          @Result(column = "countryReferenceId", property = "countryReference"),
+          @Result(column = "subdivisionReferenceId", property = "subdivisionReference"),
+          @Result(column = "latitude", property = "latitude"),
+          @Result(column = "longitude", property = "longitude"),
+          @Result(column = "statusCode", property = "status"),
+          @Result(column = "statusDate", property = "statusDateUtc"),
+          @Result(column = "statusBy", property = "statusBy"),
+          @Result(column = "createdDate", property = "createdDateUtc"),
+          @Result(column = "createdBy", property = "createdBy"),
+          @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+          @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+          @Result(property = "aka", column = "id", javaType = List.class,
+                many = @Many(select = "getAka")),
+          @Result(property = "identifiers", column = "id", javaType = List.class,
+                many = @Many(select = "getIdentifier")),
+          @Result(property = "functions", column = "id", javaType = List.class,
+                many = @Many(select = "getFunction"))
+    })
+    Location selectById(int id);
+
+    @Select("SELECT `Id`, `countryReferenceId`, `subdivisionReferenceId`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
+          "FROM `Network`.`Location`")
+    @ResultMap("LocationResult")
+    List<Location> selectAll();
+
+    @SelectProvider(type = LocationSQLBuilder.class, method = "buildLocationSearchQuery")
+    @ResultMap("LocationResult")
+    List<Location> select(Location location);
+
+    @Select("select i.id, i.type, i.value, i.effectiveFrom effectiveFromUtc, i.effectiveUntil effectiveUntilUtc, i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
+          "i.lastModifiedBy from LocationIdentifier i where i.locationReferenceId = #{id}")
+    Identifier<LocationIdentifierType> getIdentifier(int id);
+
+    @Select("select a.id, a.alternativeName as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
+          "a.lastModifiedBy from LocationAka a where a.locationReferenceId = #{id}")
+    Aka getAka(int id);
+
+    @Select("select a.id, a.functionCode, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
+          "a.lastModifiedBy from LocationFunction a where a.locationReferenceId = #{id}")
+    LocationFunction getFunction(int id);
+
+    @Insert("INSERT INTO `Network`.`Location` (`Id`, `countryReferenceId`, `subdivisionReferenceId`, `standardName`, `latitude`, `longitude`, " +
+          "`statusCode`, `statusDate`, `statusBy`, `createdBy`, `lastModifiedBy`) " +
+          "VALUES (null, #{countryReference}, #{subdivisionReference}, #{standardName}, #{latitude}, #{longitude}, #{status}, #{statusDateUtc}, " +
+          "#{statusBy}, #{createdBy}, #{lastModifiedBy});")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insert(Location location);
+
+    @Insert("INSERT INTO `Network`.`LocationIdentifier` (`Id`, `locationReferenceId`, `type`, `effectiveFrom`, `effectiveUntil`, `value`, " +
+          "`createdBy`, `lastModifiedBy`) " +
+          "VALUES (null, #{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
+          "#{createdBy}, #{lastModifiedBy})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertIdentifiers(Identifier<LocationIdentifierType> identifier);
+
+    @Insert("INSERT INTO `Network`.`LocationAKA` (`Id`, `locationReferenceId`, `alternativeName`, `active`, " +
+          "`createdBy`, `lastModifiedBy`) " +
+          "VALUES (null, #{parentId}, #{value}, #{active}, #{createdBy}, #{lastModifiedBy})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertAka(Aka aka);
+
+    @Insert("INSERT INTO `Network`.`LocationFunction` (`Id`, `locationReferenceId`, `functionCode`, " +
+          "`createdBy`, `lastModifiedBy`) " +
+          "VALUES (null, #{locationReferenceId}, #{functionCode}, #{createdBy}, #{lastModifiedBy})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertLocationFunction(LocationFunction locationFunction);
+
+    @Update("UPDATE `Network`.`Location` SET `countryReferenceId` = #{countryReference}, `subdivisionReferenceId` = #{subdivisionReference},`standardName` = #{standardName}, `latitude` = #{latitude}, `longitude` = #{longitude}, " +
+          "`statusCode` = #{status}, `statusDate` = #{statusDateUtc}, `statusBy` = #{statusBy}, " +
+          "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} WHERE `Id` = #{id}")
+    int update(Location location);
+
+    @Update("UPDATE `Network`.`LocationIdentifier` SET `type` = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
+          "`effectiveFrom` = #{effectiveFromUtc}, `effectiveUntil` = #{effectiveUntilUtc}, `value` = #{value}, " +
+          "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
+          "WHERE `Id` = #{id}")
+    int updateIdentifiers(Identifier<LocationIdentifierType> identifier);
+
+    @Update("UPDATE `Network`.`LocationAka` SET `alternativeName` = #{value}, `active` = #{active}," +
+          "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
+          "WHERE `Id` = #{id}")
+    int updateAka(Aka aka);
+
+    @Update("UPDATE `Network`.`LocationFunction` SET `functionCode` = #{functionCode}, " +
+          "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
+          "WHERE `Id` = #{id}")
+    int updateLocationFunction(LocationFunction locationFunction);
+
+    @Delete("DELETE FROM `Network`.`Location` " +
+          "WHERE Id = #{id}")
+    int delete(int id);
+
+    @Delete("DELETE FROM `Network`.`LocationIdentifier` " +
+          "WHERE locationReferenceId = #{id}")
+    int deleteIdentifiers(int id);
+
+    @Delete("DELETE FROM `Network`.`LocationAka` " +
+          "WHERE locationReferenceId = #{id}")
+    int deleteAka(int id);
+
+    @Delete("DELETE FROM `Network`.`LocationFunction` " +
+          "WHERE locationReferenceId = #{id}")
+    int deleteLocationFunction(int id);
+
+}

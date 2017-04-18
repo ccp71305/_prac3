@@ -1,34 +1,23 @@
 package com.inttra.mercury.resources;
 
-import com.google.inject.AbstractModule;
-import com.google.inject.Guice;
-import com.google.inject.Injector;
-import com.google.inject.TypeLiteral;
-import com.google.inject.multibindings.MapBinder;
-import com.inttra.mercury.AppInjectorTest;
+import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.connectors.db.ITransact;
-import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
-import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
-import com.inttra.mercury.connectors.db.dynamodb.client.RemoteAmazonDynamoDBClient;
-import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
-import com.inttra.mercury.country.model.CountryIdentifierType;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.country.model.Country;
-import com.inttra.mercury.location.model.Location;
 import com.inttra.mercury.subdivision.model.Subdivision;
 import com.inttra.mercury.subdivision.model.SubdivisionIdentifierType;
 import com.inttra.mercury.subdivision.persistence.SubdivisionDao;
+import com.inttra.mercury.subdivision.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.subdivision.resources.SubdivisionResource;
 import org.junit.BeforeClass;
+import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Matchers.eq;
@@ -41,26 +30,24 @@ import static org.mockito.Mockito.when;
  */
 @Category(IntegrationTest.class)
 public class SubdivisionResourceTest {
-
-
     private static final SubdivisionDao mockSubdivisionDao = mock(SubdivisionDao.class);
-
-
-    private static final String SAMPLE_UUID_STRING = "9705c61e-6152-46f0-9904-f2d05d1ad866";
-    private static final String identifier_id = UUID.randomUUID().toString();
-    private static final String aka_id = UUID.randomUUID().toString();
 
     private static SubdivisionResource instance;
 
     private static Subdivision expectedSubdivisionResult = null;
     private static List<Subdivision> expectedSubdivisionResultList = null;
 
+
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+          Collections.singleton(SubdivisionMapper.class),
+          Collections.emptyList()
+    );
+
     @BeforeClass
     public static void before() throws IOException {
-        //NOTE: Using generic Test AppInjector for Guice Configurations
-        // If different injector config needed for tests - create different injector here...
-        final Injector injector = Guice.createInjector(new AppInjectorTest());
-//        instance = injector.getInstance(ISubdivisionResource.class);
+        instance = databaseRule.getInstance(SubdivisionResource.class);
+
         instance = new SubdivisionResource(mockSubdivisionDao);
 
         Identifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new Identifier<SubdivisionIdentifierType>();

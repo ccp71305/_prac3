@@ -56,20 +56,23 @@ public class SubdivisionDao {
     public Subdivision upsertSubdivision(Subdivision subdivision) throws IOException {
         mapper.update(subdivision);
 
-        for (Identifier<SubdivisionIdentifierType> identifier : subdivision.getIdentifiers()) {
-            if (identifier.getId() == 0) {
-                mapper.insertIdentifiers(identifier);
-            } else {
-                mapper.updateIdentifiers(identifier);
+        if (subdivision.getIdentifiers() != null) {
+            for (Identifier<SubdivisionIdentifierType> identifier : subdivision.getIdentifiers()) {
+                if (identifier.getId() == 0) {
+                    mapper.insertIdentifiers(identifier);
+                } else {
+                    mapper.updateIdentifiers(identifier);
+                }
             }
-
         }
 
-        for (Aka aka : subdivision.getAka()) {
-            if (aka.getId() == 0) {
-                mapper.insertAka(aka);
-            } else {
-                mapper.updateAka(aka);
+        if (subdivision.getAka() != null) {
+            for (Aka aka : subdivision.getAka()) {
+                if (aka.getId() == 0) {
+                    mapper.insertAka(aka);
+                } else {
+                    mapper.updateAka(aka);
+                }
             }
         }
 

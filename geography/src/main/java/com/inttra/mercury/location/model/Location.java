@@ -32,9 +32,9 @@ public class Location {
     @Size(max = 256)
     private String standardName;
 
-    private Double latitude;
+    private String latitude;
 
-    private Double longitude;
+    private String longitude;
 
     private List<Identifier<LocationIdentifierType>> identifiers;
 

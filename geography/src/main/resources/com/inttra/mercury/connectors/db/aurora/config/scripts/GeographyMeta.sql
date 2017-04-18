@@ -39,3 +39,6 @@ VALUES('Port', 'Port', true, null, null, null, null),
 INSERT INTO `Network`.`Country` (`Id`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`)
 VALUES (null, 'standardName', 'latitude', 'longitude', 'Active', now(), 'Admin', now(), 'Admin', now(), 'Admin');
 
+INSERT INTO `Network`.`Subdivision` (`Id`, `countryReferenceId`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`)
+VALUES (null, 1, 'standardName', 'latitude', 'longitude', 'Active', now(), 'Admin', now(), 'Admin', now(), 'Admin');
+

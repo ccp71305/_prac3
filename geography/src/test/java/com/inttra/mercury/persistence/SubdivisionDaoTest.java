@@ -1,12 +1,7 @@
 package com.inttra.mercury.persistence;
 
-import com.google.inject.Guice;
-import com.google.inject.Injector;
-import com.inttra.mercury.AppInjectorTest;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.country.persistence.CountryDao;
-import com.inttra.mercury.country.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.subdivision.model.Subdivision;
@@ -23,7 +18,6 @@ import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 

@@ -1,6 +1,7 @@
 package com.inttra.mercury.location.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.google.common.base.Objects;
 import lombok.AllArgsConstructor;
@@ -21,7 +22,10 @@ import java.util.Date;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class LocationFunction {
 
-    private String id;
+    private int id;
+
+    @JsonIgnore
+    private int locationReferenceId;
 
     private String functionCode;
 

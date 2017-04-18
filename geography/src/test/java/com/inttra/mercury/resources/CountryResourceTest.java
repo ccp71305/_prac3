@@ -1,10 +1,9 @@
 package com.inttra.mercury.resources;
 
-import com.google.inject.Guice;
-import com.google.inject.Injector;
-import com.inttra.mercury.AppInjectorTest;
+import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 
+import com.inttra.mercury.country.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.country.resources.CountryResource;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
@@ -12,13 +11,14 @@ import com.inttra.mercury.country.model.Country;
 import com.inttra.mercury.country.model.CountryIdentifierType;
 import com.inttra.mercury.country.persistence.CountryDao;
 import org.junit.BeforeClass;
+import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -41,12 +41,15 @@ public class CountryResourceTest {
     private static List<Country> expectedCountryResultList = null;
 
 
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+          Collections.singleton(CountryMapper.class),
+          Collections.emptyList()
+    );
+
     @BeforeClass
     public static void before() throws IOException {
-        //NOTE: Using generic Test AppInjector for Guice Configurations
-        // If different injector config needed for tests - create different injector here...
-        final Injector injector = Guice.createInjector(new AppInjectorTest());
-//        instance = injector.getInstance(ICountryResource.class);
+        instance = databaseRule.getInstance(CountryResource.class);
         instance = new CountryResource(mockCountryDao);
 
         Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();

@@ -183,7 +183,6 @@ public class LocationMasterDataUpload {
             final Date date = new Date();
 
             LocationFunction locationFunction = new LocationFunction();
-            locationFunction.setId(identifier_id);
             locationFunction.setFunctionCode(function);
             locationFunction.setCreatedBy("admin");
             locationFunction.setCreatedDateUtc(date);

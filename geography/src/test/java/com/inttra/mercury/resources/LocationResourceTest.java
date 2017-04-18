@@ -1,16 +1,14 @@
 package com.inttra.mercury.resources;
 
 import com.google.inject.AbstractModule;
-import com.google.inject.Guice;
-import com.google.inject.Injector;
 import com.google.inject.TypeLiteral;
-import com.google.inject.multibindings.MapBinder;
-import com.inttra.mercury.AppInjectorTest;
+import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
 import com.inttra.mercury.connectors.db.dynamodb.client.RemoteAmazonDynamoDBClient;
 import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
+import com.inttra.mercury.location.persistence.mapper.aurora.LocationMapper;
 import com.inttra.mercury.location.resources.LocationResource;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
@@ -19,13 +17,14 @@ import com.inttra.mercury.location.model.LocationFunction;
 import com.inttra.mercury.location.model.LocationIdentifierType;
 import com.inttra.mercury.location.persistence.LocationDao;
 import org.junit.BeforeClass;
+import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Matchers.eq;
@@ -43,19 +42,19 @@ public class LocationResourceTest {
 
     private static LocationResource instance;
 
-    private static final String SAMPLE_UUID_STRING = "2640e74a-9217-40d5-a5c3-114e70b86aef";
-    private static final String identifier_id = UUID.randomUUID().toString();
-    private static final String aka_id = UUID.randomUUID().toString();
-
     private static Location expectedLocationResult = null;
     private static List<Location> expectedLocationResultList = null;
 
+
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+          Collections.singleton(LocationMapper.class),
+          Collections.emptyList()
+    );
+
     @BeforeClass
     public static void before() throws IOException {
-        //NOTE: Using generic Test AppInjector for Guice Configurations
-        // If different injector config needed for tests - create different injector here...
-        final Injector injector = Guice.createInjector(new AppInjectorTest());
-//        instance = injector.getInstance(ILocationResource.class);
+        instance = databaseRule.getInstance(LocationResource.class);
 
         instance = new LocationResource(mockLocationDao);
 
@@ -75,7 +74,6 @@ public class LocationResourceTest {
         akaList.add(aka);
 
         LocationFunction function = new LocationFunction();
-        function.setId(aka_id);
         function.setFunctionCode("port");
 
         List<LocationFunction> functionList = new ArrayList<LocationFunction>();
@@ -96,9 +94,9 @@ public class LocationResourceTest {
 
         when(mockLocationDao.getLocationById(eq(1)))
               .thenReturn(expectedLocationResult);
-        when(mockLocationDao.getLocation(eq(expectedLocationResult.getStandardName()),
-              eq(expectedLocationResult.getCountryReference()),
-              eq(expectedLocationResult.getSubdivisionReference()), eq(10), eq("Ascending")))
+        when(mockLocationDao.getLocation(eq(expectedLocationResult)))
+              .thenReturn(expectedLocationResultList);
+        when(mockLocationDao.getAllLocation())
               .thenReturn(expectedLocationResultList);
         when(mockLocationDao.addNewLocation(eq(expectedLocationResult)))
               .thenReturn(expectedLocationResult);
@@ -119,7 +117,7 @@ public class LocationResourceTest {
 
     @Test
     public void getLocation() throws Exception {
-        List<Location> location = instance.getLocation("Elizabeth Port", 123, 456, 10, "Ascending");
+        List<Location> location = instance.getLocation(null,0,0,null,null,null,null,null, null, null);
         assertEquals(location.get(0).getStandardName(), "Elizabeth Port");
     }
 
