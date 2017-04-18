@@ -12,6 +12,7 @@ import com.inttra.mercury.connectors.db.dynamodb.builder.IDynamoDBItemBuilder;
 import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
 import com.inttra.mercury.connectors.db.dynamodb.client.RemoteAmazonDynamoDBClient;
 import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
+import com.inttra.mercury.country.model.CountryIdentifierType;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.country.model.Country;
@@ -89,7 +90,7 @@ public class SubdivisionResourceTest {
 
         when(mockSubdivisionDao.getSubdivisionById(eq(1)))
               .thenReturn(expectedSubdivisionResult);
-        when(mockSubdivisionDao.getSubdivision(eq(expectedSubdivisionResult.getStandardName())))
+        when(mockSubdivisionDao.getSubdivision(eq(Subdivision.builder().standardName("New Jersey").identifiers(new ArrayList<Identifier<SubdivisionIdentifierType>>()).aka(new ArrayList<Aka>()).build())))
               .thenReturn(expectedSubdivisionResultList);
         when(mockSubdivisionDao.addNewSubdivision(eq(expectedSubdivisionResult)))
               .thenReturn(expectedSubdivisionResult);
@@ -110,20 +111,8 @@ public class SubdivisionResourceTest {
 
     @Test
     public void getSubdivision() throws Exception {
-        List<Subdivision> subdivision = instance.getSubdivision("New Jersey");
+        List<Subdivision> subdivision = instance.getSubdivision("New Jersey", 0, null, null, null, null, null);
         assertEquals(subdivision.get(0).getStandardName(), "New Jersey");
-    }
-
-    /**
-     * Guice Setup
-     */
-    private static class MyModule extends AbstractModule {
-        protected void configure() {
-            bind(SubdivisionResource.class).to(SubdivisionResource.class);
-            bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
-
-            bind(new TypeLiteral<ITransact<Subdivision>>() {}).to(new TypeLiteral<TransactWithDocument<Subdivision>>() {});
-        }
     }
 
 }

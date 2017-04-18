@@ -35,3 +35,7 @@ VALUES('Port', 'Port', true, null, null, null, null),
 ('MultiModalICD', 'Multi Modal ICD', true, null, null, null, null),
 ('FixedTransportFunctions', 'Fixed Transport Functions', true, null, null, null, null),
 ('BorderCrossing', 'Border Crossing', true, null, null, null, null);
+
+INSERT INTO `Network`.`Country` (`Id`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`)
+VALUES (null, 'standardName', 'latitude', 'longitude', 'Active', now(), 'Admin', now(), 'Admin', now(), 'Admin');
+

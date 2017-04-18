@@ -28,9 +28,9 @@ public class Subdivision {
     @Size(max = 256)
     private String standardName;
 
-    private Double latitude;
+    private String latitude;
 
-    private Double longitude;
+    private String longitude;
 
     private List<Identifier<SubdivisionIdentifierType>> identifiers;
 

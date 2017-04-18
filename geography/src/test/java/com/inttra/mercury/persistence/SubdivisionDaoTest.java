@@ -3,19 +3,25 @@ package com.inttra.mercury.persistence;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.AppInjectorTest;
+import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.country.persistence.CountryDao;
+import com.inttra.mercury.country.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.subdivision.model.Subdivision;
 import com.inttra.mercury.subdivision.model.SubdivisionIdentifierType;
 import com.inttra.mercury.subdivision.persistence.SubdivisionDao;
+import com.inttra.mercury.subdivision.persistence.mapper.aurora.SubdivisionMapper;
 import org.junit.BeforeClass;
+import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import java.io.IOException;
 import java.text.ParseException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -28,16 +34,17 @@ import static org.junit.Assert.assertEquals;
 @Category(IntegrationTest.class)
 public class SubdivisionDaoTest {
 
-    private static final String SAMPLE_UUID_STRING = "9705c61e-6152-46f0-9904-f2d05d1ad866";
-    private static final UUID SAMPLE_UUID = UUID.fromString(SAMPLE_UUID_STRING);
     private static SubdivisionDao persistenceLayer;
+
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+          Collections.singleton(SubdivisionMapper.class),
+          Collections.emptyList()
+    );
 
     @BeforeClass
     public static void before() {
-        //NOTE: Using generic Test AppInjector for Guice Configurations
-        // If different injector config needed for tests - create different injector here...
-        final Injector injector = Guice.createInjector(new AppInjectorTest());
-        persistenceLayer = injector.getInstance(SubdivisionDao.class);
+        persistenceLayer = databaseRule.getInstance(SubdivisionDao.class);
     }
 
     /**
@@ -47,13 +54,9 @@ public class SubdivisionDaoTest {
      */
     @Test
     public void addNewSubdivision() throws IOException, ParseException {
-        String id = UUID.randomUUID().toString();
-        String identifier_id = UUID.randomUUID().toString();
-        String aka_id = UUID.randomUUID().toString();
+        Subdivision subdivision1 = addSubdivision();
 
-        addSubdivision(id, identifier_id, aka_id);
-
-        Subdivision subdivision = getSubdivision(id);
+        Subdivision subdivision = getSubdivision(subdivision1.getId());
 
         assertEquals(subdivision.getStandardName(), "New Jersey");
         assertEquals(subdivision.getIdentifiers().size(), 1);
@@ -62,7 +65,7 @@ public class SubdivisionDaoTest {
         assertEquals(subdivision.getAka().get(0).getValue(), "New J");
     }
 
-    private void addSubdivision(String id, String identifier_id, String aka_id) throws IOException, ParseException {
+    private Subdivision addSubdivision() throws IOException, ParseException {
         Identifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new Identifier<SubdivisionIdentifierType>();
         subdivisionIdentifierTypeIdentifier.setValue("NJ");
         subdivisionIdentifierTypeIdentifier.setType(SubdivisionIdentifierType.ISO3166_2);
@@ -77,7 +80,7 @@ public class SubdivisionDaoTest {
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);
 
-        persistenceLayer.addNewSubdivision(Subdivision.builder().id(1)
+        return persistenceLayer.addNewSubdivision(Subdivision.builder().countryReference(1)
               .standardName("New Jersey")
               .status("active")
               .identifiers(identifierList)
@@ -92,13 +95,9 @@ public class SubdivisionDaoTest {
      */
     @Test
     public void getSubdivisionById() throws IOException, ParseException {
-        String id = UUID.randomUUID().toString();
-        String identifier_id = UUID.randomUUID().toString();
-        String aka_id = UUID.randomUUID().toString();
+        Subdivision subdivision1 = addSubdivision();
 
-        addSubdivision(id, identifier_id, aka_id);
-
-        Subdivision subdivision = getSubdivision(id);
+        Subdivision subdivision = getSubdivision(subdivision1.getId());
         assertEquals(subdivision.getStandardName(), "New Jersey");
         assertEquals(subdivision.getIdentifiers().size(), 1);
         assertEquals(subdivision.getAka().size(), 1);
@@ -106,8 +105,8 @@ public class SubdivisionDaoTest {
         assertEquals(subdivision.getAka().get(0).getValue(), "New J");
     }
 
-    private Subdivision getSubdivision(String id) throws IOException, ParseException {
-        return (Subdivision) persistenceLayer.getSubdivisionById(1);
+    private Subdivision getSubdivision(int id) throws IOException, ParseException {
+        return (Subdivision) persistenceLayer.getSubdivisionById(id);
     }
 
     /**
@@ -117,12 +116,34 @@ public class SubdivisionDaoTest {
      */
     @Test
     public void getSubdivision() throws IOException, ParseException {
-        String id = UUID.randomUUID().toString();
+        persistenceLayer.addNewSubdivision(Subdivision.builder().countryReference(1).standardName("Subdivision").build());
 
-        persistenceLayer.addNewSubdivision(Subdivision.builder().id(1).standardName("Subdivision").build());
-
-        List<Subdivision> subdivisions = persistenceLayer.getSubdivision("Subdivision");
+        List<Subdivision> subdivisions = persistenceLayer.getSubdivision(Subdivision.builder().standardName("Subdivision").build());
         assertEquals(subdivisions.get(0).getStandardName(), "Subdivision");
+    }
+
+    @Test
+    public void upsertSubdivision() throws IOException, ParseException {
+        Subdivision subdivision1 = addSubdivision();
+
+        subdivision1.setStandardName("New York");
+
+        Subdivision subdivision = persistenceLayer.upsertSubdivision(subdivision1);
+
+        assertEquals(subdivision.getStandardName(), "New York");
+        assertEquals(subdivision.getIdentifiers().size(), 1);
+        assertEquals(subdivision.getAka().size(), 1);
+        assertEquals(subdivision.getIdentifiers().get(0).getValue(), "NJ");
+        assertEquals(subdivision.getAka().get(0).getValue(), "New J");
+    }
+
+    @Test
+    public void deleteSubdivision() throws IOException, ParseException {
+        Subdivision subdivision1 = addSubdivision();
+
+        int result = persistenceLayer.deleteSubdivision(subdivision1.getId());
+
+        assertEquals(1, result);
     }
 
 }

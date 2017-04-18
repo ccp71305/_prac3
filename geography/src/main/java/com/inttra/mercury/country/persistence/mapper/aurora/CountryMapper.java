@@ -14,7 +14,7 @@ import java.util.List;
  */
 public interface CountryMapper {
 
-    @Select("SELECT `Id`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`\n" +
+    @Select("SELECT `Id`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
           "FROM `Network`.`Country` where Id = #{id}")
     @Results(id="CountryResult", value = {
           @Result(column = "Id", property = "id", id = true),
@@ -35,7 +35,7 @@ public interface CountryMapper {
     })
     Country selectById(int id);
 
-    @Select("SELECT `Id`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`\n" +
+    @Select("SELECT `Id`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
           "FROM `Network`.`Country`")
     @ResultMap("CountryResult")
     List<Country> selectAll();
