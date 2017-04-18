@@ -53,10 +53,12 @@ public class CountryResourceTest {
         instance = new CountryResource(mockCountryDao);
 
         Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
-        countryIdentifierTypeIdentifier.setId(identifier_id);
+//        countryIdentifierTypeIdentifier.setId(identifier_id);
         countryIdentifierTypeIdentifier.setValue("US");
         countryIdentifierTypeIdentifier.setType(CountryIdentifierType.ISOAlpha2);
-        Aka aka = new Aka().setValue("USA").setActive(true).setId(aka_id);
+        Aka aka = new Aka();
+        aka.setValue("USA");
+        aka.setActive(true);
 
         List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
         identifierList.add(countryIdentifierTypeIdentifier);
@@ -66,7 +68,7 @@ public class CountryResourceTest {
 
         expectedCountryResult = Country.builder()
               .standardName("Country")
-              .status("active")
+              .status("Active")
               .id(1)
               .identifiers(identifierList)
               .aka(akaList).build();
@@ -77,9 +79,9 @@ public class CountryResourceTest {
 
         when(mockCountryDao.getCountryById(eq(1)))
               .thenReturn(expectedCountryResult);
-        when(mockCountryDao.getCountry(eq(expectedCountryResult.getStandardName())))
+        when(mockCountryDao.getCountry(Country.builder().standardName("Country").status("Active").identifiers(new ArrayList<Identifier<CountryIdentifierType>>()).aka(new ArrayList<Aka>()).build()))
               .thenReturn(expectedCountryResultList);
-        when(mockCountryDao.getCountry(eq(null)))
+        when(mockCountryDao.getAllCountry())
               .thenReturn(expectedCountryResultList);
         when(mockCountryDao.addNewCountry(eq(expectedCountryResult)))
               .thenReturn(expectedCountryResult);
@@ -101,13 +103,13 @@ public class CountryResourceTest {
 
     @Test
     public void getCountry() throws Exception {
-        Country country = instance.getCountry("Country").get(0);
-        assertEquals(country.getStandardName(), "Country");
+        List<Country> country = instance.getCountry("Country", null, null, "Active", null, null, null, null);
+        assertEquals(country.get(0).getStandardName(), "Country");
     }
 
     @Test
     public void getAllCountries() throws Exception {
-        List<Country> countries = instance.getCountry(null);
+        List<Country> countries = instance.getCountry(null, null, null, null, null, null, null, null);
         assertTrue(countries.size() == 2);
     }
 

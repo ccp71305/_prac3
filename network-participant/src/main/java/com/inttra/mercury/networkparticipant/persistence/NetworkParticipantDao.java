@@ -81,7 +81,7 @@ public class NetworkParticipantDao {
         }
 
         for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
-            if(identifier.getId() == null) {
+            if(identifier.getId() == 0) {
                 mapper.insertIdentifiers(identifier);
             } else {
                 mapper.updateIdentifiers(identifier);

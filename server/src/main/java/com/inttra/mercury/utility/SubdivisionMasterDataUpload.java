@@ -116,20 +116,16 @@ public class SubdivisionMasterDataUpload {
     }
 
     private Identifier<SubdivisionIdentifierType> createSubdivisionIdentifier(SubdivisionIdentifierType code, String value) {
-        final String identifier_id = UUID.randomUUID().toString();
         final Date date = new Date();
 
         final Identifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new Identifier<SubdivisionIdentifierType>();
 
-        subdivisionIdentifierTypeIdentifier.setId(identifier_id);
         subdivisionIdentifierTypeIdentifier.setType(code);
         subdivisionIdentifierTypeIdentifier.setValue(value);
         subdivisionIdentifierTypeIdentifier.setEffectiveFromUtc(date);
         subdivisionIdentifierTypeIdentifier.setEffectiveUntilUtc(date);
         subdivisionIdentifierTypeIdentifier.setCreatedBy("admin");
-        subdivisionIdentifierTypeIdentifier.setCreatedDateUtc(date);
         subdivisionIdentifierTypeIdentifier.setLastModifiedBy("admin");
-        subdivisionIdentifierTypeIdentifier.setLastModifiedDateUtc(date);
         subdivisionIdentifierTypeIdentifier.setStatus("active");
         subdivisionIdentifierTypeIdentifier.setStatusBy("admin");
         subdivisionIdentifierTypeIdentifier.setStatusDateUtc(date);

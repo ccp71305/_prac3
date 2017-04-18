@@ -2,7 +2,10 @@ USE Network;
 
 INSERT INTO `Network`.`GeographyStatusCode`
 (`statusCode`, `statusCodeDef`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`)
-VALUES ('active', 'status active code', null, null, null, null);
+VALUES ('Active', 'status active code', null, null, null, null),
+  ('Inactive', 'status active code', null, null, null, null),
+  ('Pending', 'status active code', null, null, null, null),
+  ('Suspended', 'status active code', null, null, null, null);
 
 INSERT INTO `Network`.`CountryIdentifierType`
 (`countryIdentifierType`, `countryIdentifierTypeDef`, `active`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`)
@@ -24,12 +27,11 @@ VALUES('ISO3166Alpha2', 'ISO3166Alpha2', null, null, null, null, null),
 
 INSERT INTO `Network`.`Function`
 (`functionCode`, `functionDef`, `active`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`)
-VALUES('unknown', 'unknown', true, null, null, null, null),
-('port', 'port', true, null, null, null, null),
-('railTerminal', 'railTerminal', true, null, null, null, null),
-('roadTerminal', 'roadTerminal', true, null, null, null, null),
-('airport', 'airport', true, null, null, null, null),
-('postExchangeOffice', 'postExchangeOffice', true, null, null, null, null),
-('multiModalICD', 'multiModalICD', true, null, null, null, null),
-('fixedTransportFunctions', 'fixedTransportFunctions', true, null, null, null, null),
-('borderCrossing', 'borderCrossing', true, null, null, null, null);
+VALUES('Port', 'Port', true, null, null, null, null),
+('RailTerminal', 'Rail Terminal', true, null, null, null, null),
+('RoadTerminal', 'Road Terminal', true, null, null, null, null),
+('Airport', 'Airport', true, null, null, null, null),
+('PostExchangeOffice', 'Post Exchange Office', true, null, null, null, null),
+('MultiModalICD', 'Multi Modal ICD', true, null, null, null, null),
+('FixedTransportFunctions', 'Fixed Transport Functions', true, null, null, null, null),
+('BorderCrossing', 'Border Crossing', true, null, null, null, null);

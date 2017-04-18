@@ -64,7 +64,6 @@ public class SubdivisionDaoTest {
 
     private void addSubdivision(String id, String identifier_id, String aka_id) throws IOException, ParseException {
         Identifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new Identifier<SubdivisionIdentifierType>();
-        subdivisionIdentifierTypeIdentifier.setId(identifier_id);
         subdivisionIdentifierTypeIdentifier.setValue("NJ");
         subdivisionIdentifierTypeIdentifier.setType(SubdivisionIdentifierType.ISO3166_2);
 
@@ -72,7 +71,8 @@ public class SubdivisionDaoTest {
         identifierList.add(subdivisionIdentifierTypeIdentifier);
 
         Aka aka = new Aka();
-        aka.setId(aka_id).setValue("New J").setActive(true);
+        aka.setValue("New J");
+        aka.setActive(true);
 
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);

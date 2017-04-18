@@ -83,12 +83,10 @@ public class CountryMasterDataUpload {
     }
 
     private Identifier<CountryIdentifierType> createCountryIdentifier(CountryIdentifierType code, String value) {
-        final String identifier_id = UUID.randomUUID().toString();
         final Date date = new Date();
 
         final Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
 
-        countryIdentifierTypeIdentifier.setId(identifier_id);
         countryIdentifierTypeIdentifier.setType(code);
         countryIdentifierTypeIdentifier.setValue(value);
         countryIdentifierTypeIdentifier.setEffectiveFromUtc(date);

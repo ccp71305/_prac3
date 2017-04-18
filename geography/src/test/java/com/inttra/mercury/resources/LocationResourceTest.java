@@ -60,7 +60,7 @@ public class LocationResourceTest {
         instance = new LocationResource(mockLocationDao);
 
         Identifier<LocationIdentifierType> locationIdentifierTypeIdentifier = new Identifier<LocationIdentifierType>();
-        locationIdentifierTypeIdentifier.setId(identifier_id);
+//        locationIdentifierTypeIdentifier.setId(identifier_id);
         locationIdentifierTypeIdentifier.setValue("lizport");
         locationIdentifierTypeIdentifier.setType(LocationIdentifierType.ISO3166Alpha2);
 
@@ -68,7 +68,8 @@ public class LocationResourceTest {
         identifierList.add(locationIdentifierTypeIdentifier);
 
         Aka aka = new Aka();
-        aka.setId(aka_id).setValue("Elizabeth").setActive(true);
+        aka.setValue("Elizabeth");
+        aka.setActive(true);
 
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);

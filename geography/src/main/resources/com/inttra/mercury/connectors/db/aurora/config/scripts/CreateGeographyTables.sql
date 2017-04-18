@@ -23,9 +23,9 @@ DROP TABLE IF EXISTS GeographyStatusCode;
 CREATE TABLE GeographyStatusCode (
   statusCode       VARCHAR(35),
   statusCodeDef    VARCHAR(256),
-  createdDate      DATETIME,
+  createdDate      DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy        VARCHAR(35), -- FK to User
-  lastModifiedDate DATETIME,
+  lastModifiedDate DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy   VARCHAR(35), -- FK to User
   PRIMARY KEY (statusCode)
 );
@@ -34,9 +34,9 @@ CREATE TABLE CountryIdentifierType (
   countryIdentifierType    VARCHAR(35),
   countryIdentifierTypeDef VARCHAR(256),
   active                   BOOLEAN,
-  createdDate              DATETIME,
+  createdDate              DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy                VARCHAR(35), -- FK to User
-  lastModifiedDate         DATETIME,
+  lastModifiedDate         DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy           VARCHAR(35), -- FK to User
   PRIMARY KEY (countryIdentifierType)
 );
@@ -47,11 +47,11 @@ CREATE TABLE Country (
   latitude         VARCHAR(35),
   longitude        VARCHAR(35),
   statusCode       VARCHAR(35), -- FK to Status Code table? Would be ID, integer?
-  statusDate       DATETIME,
+  statusDate       DATETIME DEFAULT CURRENT_TIMESTAMP,
   statusBy         VARCHAR(35), -- FK to User, Integer?
-  createdDate      DATETIME,
+  createdDate      DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy        VARCHAR(35), -- FK to User, Integer?
-  lastModifiedDate DATETIME,
+  lastModifiedDate DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy   VARCHAR(35), -- FK to User, Integer?
   PRIMARY KEY (Id),
   FOREIGN KEY (statusCode)
@@ -65,9 +65,9 @@ CREATE TABLE CountryIdentifier (
   value              VARCHAR(35),
   effectiveFrom      DATETIME,
   effectiveUntil     DATETIME,
-  createdDate        DATETIME,
+  createdDate        DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy          VARCHAR(35), -- FK to User
-  lastModifiedDate   DATETIME,
+  lastModifiedDate   DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy     VARCHAR(35), -- FK to User
   PRIMARY KEY (Id),
   FOREIGN KEY (countryReferenceId)
@@ -81,9 +81,9 @@ CREATE TABLE CountryAKA (-- see PK, FK questions above
   Id                 INT NOT NULL AUTO_INCREMENT,
   alternativeName    VARCHAR(70),
   active             BOOLEAN,
-  createdDate        DATETIME,
+  createdDate        DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy          VARCHAR(35), -- FK to User
-  lastModifiedDate   DATETIME,
+  lastModifiedDate   DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy     VARCHAR(35), -- FK to User
   PRIMARY KEY (Id),
   FOREIGN KEY (countryReferenceId) -- User
@@ -94,9 +94,9 @@ CREATE TABLE SubdivisionIdentifierType (-- see PK, FK questions above
   subdivisionIdentifierType    VARCHAR(35),
   subdivisionIdentifierTypeDef VARCHAR(256),
   active                       BOOLEAN,
-  createdDate                  DATETIME,
+  createdDate                  DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy                    VARCHAR(35), -- FK to User
-  lastModifiedDate             DATETIME,
+  lastModifiedDate             DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy               VARCHAR(35), -- FK to User
   PRIMARY KEY (subdivisionIdentifierType)
 );
@@ -108,11 +108,11 @@ CREATE TABLE Subdivision (-- see PK, FK questions above
   latitude           VARCHAR(35),
   longitude          VARCHAR(35),
   statusCode         VARCHAR(35),
-  statusDate         DATETIME,
+  statusDate         DATETIME DEFAULT CURRENT_TIMESTAMP,
   statusBy           VARCHAR(35), -- FK to User
-  createdDate        DATETIME,
+  createdDate        DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy          VARCHAR(35), -- FK to User
-  lastModifiedDate   DATETIME,
+  lastModifiedDate   DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy     VARCHAR(35), -- FK to User
   PRIMARY KEY (Id),
   FOREIGN KEY (statusCode)
@@ -128,9 +128,9 @@ CREATE TABLE SubdivisionIdentifier (-- see PK, FK questions above
   value                  VARCHAR(35),
   effectiveFrom          DATETIME,
   effectiveUntil         DATETIME,
-  createdDate            DATETIME,
+  createdDate            DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy              VARCHAR(35), -- FK to User
-  lastModifiedDate       DATETIME,
+  lastModifiedDate       DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy         VARCHAR(35), -- FK to User
   PRIMARY KEY (Id),
   FOREIGN KEY (subdivisionReferenceId)
@@ -144,9 +144,9 @@ CREATE TABLE SubdivisionAKA (-- see PK, FK questions above
   Id                     INT NOT NULL AUTO_INCREMENT,
   alternativeName        VARCHAR(70),
   active                 BOOLEAN,
-  createdDate            DATETIME,
+  createdDate            DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy              VARCHAR(35), -- FK to User
-  lastModifiedDate       DATETIME,
+  lastModifiedDate       DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy         VARCHAR(35), -- FK to User
   PRIMARY KEY (Id),
   FOREIGN KEY (subdivisionReferenceId)
@@ -156,10 +156,10 @@ CREATE TABLE SubdivisionAKA (-- see PK, FK questions above
 CREATE TABLE LocationIdentifierType (
   locationIdentifierType    VARCHAR(35),
   locationIdentifierTypeDef VARCHAR(256),
-  active                    BOOLEAN,
-  createdDate               DATETIME,
+  active                    BOOLEAN ,
+  createdDate               DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy                 VARCHAR(35), -- FK to User
-  lastModifiedDate          DATETIME,
+  lastModifiedDate          DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy            VARCHAR(35), -- FK to User
   PRIMARY KEY (locationIdentifierType)
 );
@@ -168,9 +168,9 @@ CREATE TABLE Function (
   functionCode     VARCHAR(35),
   functionDef      VARCHAR(256),
   active           BOOLEAN,
-  createdDate      DATETIME,
+  createdDate      DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy        VARCHAR(35), -- FK to User
-  lastModifiedDate DATETIME,
+  lastModifiedDate DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy   VARCHAR(35), -- FK to User
   PRIMARY KEY (functionCode)
 );
@@ -185,9 +185,9 @@ CREATE TABLE Location (-- see PK, FK questions above
   statusCode             VARCHAR(35),
   statusDate             DATETIME,
   statusBy               VARCHAR(35), -- FK to User
-  createdDate            DATETIME,
+  createdDate            DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy              VARCHAR(35), -- FK to User
-  lastModifiedDate       DATETIME,
+  lastModifiedDate       DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy         VARCHAR(35), -- FK to User
   PRIMARY KEY (Id),
   FOREIGN KEY (statusCode) -- User?
@@ -205,9 +205,9 @@ CREATE TABLE LocationIdentifier (-- see PK, FK questions above
   value               VARCHAR(35),
   effectiveFrom       DATETIME,
   effectiveUntil      DATETIME,
-  createdDate         DATETIME,
+  createdDate         DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy           VARCHAR(35), -- FK to User
-  lastModifiedDate    DATETIME,
+  lastModifiedDate    DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy      VARCHAR(35), -- FK to User
   PRIMARY KEY (Id),
   FOREIGN KEY (locationReferenceId) -- User?
@@ -220,9 +220,9 @@ CREATE TABLE LocationFunction (-- Location Function
   locationReferenceId INT,
   Id                  INT NOT NULL AUTO_INCREMENT,
   functionCode        VARCHAR(35), -- Just a single column, Function ID, FK to Location Function Reference table
-  createdDate         DATETIME,
+  createdDate         DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy           VARCHAR(35), -- FK to User
-  lastModifiedDate    DATETIME,
+  lastModifiedDate    DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy      VARCHAR(35), -- FK to User
   PRIMARY KEY (Id),
   FOREIGN KEY (locationReferenceId)
@@ -236,9 +236,9 @@ CREATE TABLE LocationAKA (
   Id                  INT NOT NULL AUTO_INCREMENT,
   alternativeName     VARCHAR(256),
   active              BOOLEAN,
-  createdDate         DATETIME,
+  createdDate         DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy           VARCHAR(35), -- FK to User
-  lastModifiedDate    DATETIME,
+  lastModifiedDate    DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy      VARCHAR(35), -- FK to User
   PRIMARY KEY (Id),
   FOREIGN KEY (locationReferenceId)

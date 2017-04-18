@@ -155,12 +155,10 @@ public class LocationMasterDataUpload {
     }
 
     private Identifier<LocationIdentifierType> createLocationIdentifier(LocationIdentifierType code, String value) {
-        final String identifier_id = UUID.randomUUID().toString();
         final Date date = new Date();
 
         final Identifier<LocationIdentifierType> locationIdentifierTypeIdentifier = new Identifier<LocationIdentifierType>();
 
-        locationIdentifierTypeIdentifier.setId(identifier_id);
         locationIdentifierTypeIdentifier.setType(code);
         locationIdentifierTypeIdentifier.setValue(value);
         locationIdentifierTypeIdentifier.setEffectiveFromUtc(date);
