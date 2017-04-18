@@ -167,4 +167,58 @@ public class CountryDaoTest {
         assertTrue(preTestCountries.size() + 2 == countries.size());
     }
 
+    @Test
+    public void upsertCountry() throws Exception {
+        Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
+        countryIdentifierTypeIdentifier.setValue("US");
+        countryIdentifierTypeIdentifier.setType(CountryIdentifierType.ISOAlpha2);
+
+        List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
+        identifierList.add(countryIdentifierTypeIdentifier);
+
+        Aka aka = new Aka();
+        aka.setValue("USA");
+        aka.setActive(true);
+
+        List<Aka> akaList = new ArrayList<Aka>();
+        akaList.add(aka);
+
+        Country countryNew = persistenceLayer.addNewCountry(Country.builder()
+              .standardName("Country")
+              .status("active")
+              .identifiers(identifierList)
+              .aka(akaList).build()
+        );
+
+        countryNew.setStandardName("CountryUpdate");
+        Country countryUpdated = persistenceLayer.upsertCountry(countryNew);
+        assertEquals(countryUpdated.getStandardName(), countryNew.getStandardName());
+    }
+
+    @Test
+    public void deleteCountry() throws Exception {
+        Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
+        countryIdentifierTypeIdentifier.setValue("US");
+        countryIdentifierTypeIdentifier.setType(CountryIdentifierType.ISOAlpha2);
+
+        List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
+        identifierList.add(countryIdentifierTypeIdentifier);
+
+        Aka aka = new Aka();
+        aka.setValue("USA");
+        aka.setActive(true);
+
+        List<Aka> akaList = new ArrayList<Aka>();
+        akaList.add(aka);
+
+        Country countryNew = persistenceLayer.addNewCountry(Country.builder()
+              .standardName("Country")
+              .status("active")
+              .identifiers(identifierList)
+              .aka(akaList).build()
+        );
+
+        assertEquals(1, persistenceLayer.deleteCountry(countryNew.getId()));
+    }
+
 }

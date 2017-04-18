@@ -72,18 +72,18 @@ public interface CountryMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertAka(Aka aka);
 
-    @Update("UPDATE `Network`.`Country` SET `Id` = #{Id}, `standardName` = #{standardName}, `latitude` = #{latitude}, `longitude` = #{longitude}, " +
+    @Update("UPDATE `Network`.`Country` SET `standardName` = #{standardName}, `latitude` = #{latitude}, `longitude` = #{longitude}, " +
           "`statusCode` = #{status}, `statusDate` = #{statusDateUtc}, `statusBy` = #{statusBy}, " +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} WHERE `Id` = #{id}")
     int update(Country country);
 
     @Update("UPDATE `Network`.`CountryIdentifier` SET `type` = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
-          "`effectiveFrom` = #{effectiveFrom}, `effectiveUntil` = #{effectiveUntil}, `value` = #{value}, " +
+          "`effectiveFrom` = #{effectiveFromUtc}, `effectiveUntil` = #{effectiveUntilUtc}, `value` = #{value}, " +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
     int updateIdentifiers(Identifier<CountryIdentifierType> identifier);
 
-    @Update("UPDATE `Network`.`CountryAka` SET `alternativeName` = #{alternativeName}, `active` = #{active}," +
+    @Update("UPDATE `Network`.`CountryAka` SET `alternativeName` = #{value}, `active` = #{active}," +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
     int updateAka(Aka aka);

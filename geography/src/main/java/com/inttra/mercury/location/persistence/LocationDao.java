@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactXMLImpl;
 import com.inttra.mercury.location.model.Location;
+import org.mybatis.guice.transactional.Transactional;
 
 import java.io.IOException;
 import java.util.List;
@@ -28,6 +29,7 @@ public class LocationDao {
     /**
      * {@inheritDoc}
      */
+    @Transactional
     public Location addNewLocation(Location location) throws IOException {
         transact.insert(location);
         return transact.select(location);
@@ -36,6 +38,7 @@ public class LocationDao {
     /**
      * {@inheritDoc}
      */
+    @Transactional
     public Location updateExistingLocation(String id, Location location) throws IOException {
         // TODO: Implement this
         return null;

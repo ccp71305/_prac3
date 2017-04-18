@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.aurora.transact.TransactXMLImpl;
 import com.inttra.mercury.subdivision.model.Subdivision;
+import org.mybatis.guice.transactional.Transactional;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -25,6 +26,7 @@ public class SubdivisionDao {
     /**
      * {@inheritDoc}
      */
+    @Transactional
     public Subdivision addNewSubdivision(Subdivision subdivision) throws IOException {
         transact.insert(subdivision);
         return transact.select(subdivision);

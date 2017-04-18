@@ -8,6 +8,7 @@ import com.inttra.mercury.country.model.CountryIdentifierType;
 import com.inttra.mercury.country.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
+import org.mybatis.guice.transactional.Transactional;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -25,6 +26,7 @@ public class CountryDao {
     /**
      * {@inheritDoc}
      */
+    @Transactional
     public Country addNewCountry(Country country) throws IOException {
         mapper.insert(country);
 
@@ -45,6 +47,7 @@ public class CountryDao {
         return country;
     }
 
+    @Transactional
     public Country upsertCountry(Country country) throws IOException {
         mapper.update(country);
 
@@ -79,10 +82,11 @@ public class CountryDao {
         return mapper.selectAll();
     }
 
-    public void deleteCountry(int id){
+    @Transactional
+    public int deleteCountry(int id){
         mapper.deleteIdentifiers(id);
         mapper.deleteAka(id);
-        mapper.delete(id);
+        return mapper.delete(id);
     }
 
     /**

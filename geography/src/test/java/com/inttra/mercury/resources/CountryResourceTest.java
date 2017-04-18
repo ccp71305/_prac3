@@ -36,9 +36,6 @@ public class CountryResourceTest {
     private static final CountryDao mockCountryDao = mock(CountryDao.class);
 
     private static CountryResource instance = null;
-    private static final String SAMPLE_UUID_STRING = "2640e74a-9217-40d5-a5c3-114e70b86aef";
-    private static final String identifier_id = UUID.randomUUID().toString();
-    private static final String aka_id = UUID.randomUUID().toString();
 
     private static Country expectedCountryResult = null;
     private static List<Country> expectedCountryResultList = null;

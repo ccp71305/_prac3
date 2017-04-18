@@ -61,6 +61,13 @@ public class CountryResource {
         }
     }
 
+    @DELETE
+    @Path("/{id}")
+    @Timed
+    public void delete(@PathParam("id") int id) {
+        persistenceLayer.deleteCountry(id);
+    }
+
 
     /**
      * {@inheritDoc}
