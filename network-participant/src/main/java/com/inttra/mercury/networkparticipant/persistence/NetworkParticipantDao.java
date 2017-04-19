@@ -11,6 +11,7 @@ import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.io.IOException;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -71,13 +72,14 @@ public class NetworkParticipantDao {
      */
     @Transactional
     public NetworkParticipant upsertNetworkParticipant(NetworkParticipant networkParticipant) {
-
+        networkParticipant.setLastModifiedDateUtc(new Date());
         mapper.update(networkParticipant);
 
         for (Address address : networkParticipant.getAddress()) {
             if(address.getId() == 0 ) {
                 mapper.insertAddress(address);
             } else {
+                address.setLastModifiedDateUtc(new Date());
                 mapper.updateAddress(address);
             }
         }
@@ -86,6 +88,7 @@ public class NetworkParticipantDao {
             if(identifier.getId() == 0) {
                 mapper.insertIdentifiers(identifier);
             } else {
+                identifier.setLastModifiedDateUtc(new Date());
                 mapper.updateIdentifiers(identifier);
             }
 

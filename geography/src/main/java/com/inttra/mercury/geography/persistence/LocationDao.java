@@ -11,6 +11,7 @@ import com.inttra.mercury.model.Identifier;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.io.IOException;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -55,6 +56,7 @@ public class LocationDao {
 
     @Transactional
     public Location upsertLocation(Location location) throws IOException {
+        location.setLastModifiedDateUtc(new Date());
         mapper.update(location);
 
         if (location.getIdentifiers() != null) {
@@ -62,6 +64,7 @@ public class LocationDao {
                 if (identifier.getId() == 0) {
                     mapper.insertIdentifiers(identifier);
                 } else {
+                    identifier.setLastModifiedDateUtc(new Date());
                     mapper.updateIdentifiers(identifier);
                 }
             }
@@ -72,6 +75,7 @@ public class LocationDao {
                 if (aka.getId() == 0) {
                     mapper.insertAka(aka);
                 } else {
+                    aka.setLastModifiedDateUtc(new Date());
                     mapper.updateAka(aka);
                 }
             }
@@ -82,6 +86,7 @@ public class LocationDao {
                 if (locationFunction.getId() == 0) {
                     mapper.insertLocationFunction(locationFunction);
                 } else {
+                    locationFunction.setLastModifiedDateUtc(new Date());
                     mapper.updateLocationFunction(locationFunction);
                 }
             }

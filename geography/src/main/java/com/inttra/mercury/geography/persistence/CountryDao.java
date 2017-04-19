@@ -9,6 +9,7 @@ import com.inttra.mercury.model.Identifier;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.io.IOException;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -45,6 +46,7 @@ public class CountryDao {
 
     @Transactional
     public Country upsertCountry(Country country) throws IOException {
+        country.setLastModifiedDateUtc(new Date());
         mapper.update(country);
 
         if (country.getIdentifiers() != null) {
@@ -52,6 +54,7 @@ public class CountryDao {
                 if (identifier.getId() == 0) {
                     mapper.insertIdentifiers(identifier);
                 } else {
+                    identifier.setLastModifiedDateUtc(new Date());
                     mapper.updateIdentifiers(identifier);
                 }
             }
@@ -62,6 +65,7 @@ public class CountryDao {
                 if (aka.getId() == 0) {
                     mapper.insertAka(aka);
                 } else {
+                    aka.setLastModifiedDateUtc(new Date());
                     mapper.updateAka(aka);
                 }
             }

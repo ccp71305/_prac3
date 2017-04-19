@@ -8,6 +8,7 @@ import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.Integrati
 import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -47,6 +48,7 @@ public class IntegrationProfileDao {
 
     @Transactional
     public IntegrationProfile updateIntegrationProfile(IntegrationProfile integrationProfile) {
+        integrationProfile.setLastModifiedByDateUtc(new Date());
         mapper.update(integrationProfile);
         upsertIntegrationAttributes(integrationProfile.getIntegrationProfileId(), integrationProfile.getIntegrationProfileAttributes());
         return integrationProfile;
@@ -59,6 +61,7 @@ public class IntegrationProfileDao {
                 if (attribute.getIntegrationProfileAttributeId() == 0) {
                     mapper.insertIntegrationProfileAttribute(attribute);
                 } else {
+                    attribute.setLastModifiedByDateUtc(new Date());
                     mapper.updateIntegrationProfileAttribute(attribute);
                 }
 
