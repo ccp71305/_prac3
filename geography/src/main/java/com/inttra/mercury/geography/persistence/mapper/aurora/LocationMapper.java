@@ -53,7 +53,7 @@ public interface LocationMapper {
     Identifier<LocationIdentifierType> getIdentifier(int id);
 
     @Select("select a.id, a.alternativeName as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
-          "a.lastModifiedBy from LocationAka a where a.locationReferenceId = #{id}")
+          "a.lastModifiedBy from LocationAKA a where a.locationReferenceId = #{id}")
     Aka getAka(int id);
 
     @Select("select a.id, a.functionCode, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
@@ -97,7 +97,7 @@ public interface LocationMapper {
           "WHERE `Id` = #{id}")
     int updateIdentifiers(Identifier<LocationIdentifierType> identifier);
 
-    @Update("UPDATE `Network`.`LocationAka` SET `alternativeName` = #{value}, `active` = #{active}," +
+    @Update("UPDATE `Network`.`LocationAKA` SET `alternativeName` = #{value}, `active` = #{active}," +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
     int updateAka(Aka aka);
