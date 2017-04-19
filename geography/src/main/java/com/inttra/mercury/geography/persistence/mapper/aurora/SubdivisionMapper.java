@@ -49,7 +49,7 @@ public interface SubdivisionMapper {
     Identifier<SubdivisionIdentifierType> getIdentifier(int id);
 
     @Select("select a.id, a.alternativeName as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
-          "a.lastModifiedBy from SubdivisionAka a where a.subdivisionReferenceId = #{id}")
+          "a.lastModifiedBy from SubdivisionAKA a where a.subdivisionReferenceId = #{id}")
     Aka getAka(int id);
 
     @Insert("INSERT INTO `Network`.`Subdivision` (`Id`, `countryReferenceId`, `standardName`, `latitude`, `longitude`, " +
@@ -83,7 +83,7 @@ public interface SubdivisionMapper {
           "WHERE `Id` = #{id}")
     int updateIdentifiers(Identifier<SubdivisionIdentifierType> identifier);
 
-    @Update("UPDATE `Network`.`SubdivisionAka` SET `alternativeName` = #{value}, `active` = #{active}," +
+    @Update("UPDATE `Network`.`SubdivisionAKA` SET `alternativeName` = #{value}, `active` = #{active}," +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
     int updateAka(Aka aka);
