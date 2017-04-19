@@ -96,7 +96,7 @@ public interface SubdivisionMapper {
           "WHERE subdivisionReferenceId = #{id}")
     int deleteIdentifiers(int id);
 
-    @Delete("DELETE FROM `Network`.`SubdivisionAka` " +
+    @Delete("DELETE FROM `Network`.`SubdivisionAKA` " +
           "WHERE subdivisionReferenceId = #{id}")
     int deleteAka(int id);
 
