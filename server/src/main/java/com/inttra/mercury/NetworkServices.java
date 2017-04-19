@@ -5,6 +5,9 @@ import com.google.inject.Injector;
 import com.google.inject.Scopes;
 import com.inttra.mercury.config.NetworkServicesConfiguration;
 import com.inttra.mercury.connectors.db.ITransact;
+import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.health.AppHealthCheck;
 import com.inttra.mercury.health.PersistenceDBHealthCheck;
 import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
@@ -15,10 +18,10 @@ import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.Integrati
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
-import com.inttra.mercury.country.resources.CountryResource;
-import com.inttra.mercury.location.resources.LocationResource;
+import com.inttra.mercury.geography.resources.CountryResource;
+import com.inttra.mercury.geography.resources.LocationResource;
 import com.inttra.mercury.resources.NetworkServicesResource;
-import com.inttra.mercury.subdivision.resources.SubdivisionResource;
+import com.inttra.mercury.geography.resources.SubdivisionResource;
 import io.dropwizard.Application;
 import io.dropwizard.jdbi.DBIFactory;
 import io.dropwizard.setup.Environment;
@@ -79,7 +82,10 @@ public class NetworkServices extends Application<NetworkServicesConfiguration> {
                         addMapperClasses(Arrays.asList(
                               IntegrationProfileMapper.class,
                               IntegrationProfileFormatMapper.class,
-                              NetworkParticipantMapper.class
+                              NetworkParticipantMapper.class,
+                              CountryMapper.class,
+                              SubdivisionMapper.class,
+                              LocationMapper.class
                         ));
                     }
                 }

@@ -3,25 +3,23 @@ package com.inttra.mercury;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.country.model.Country;
-import com.inttra.mercury.country.model.CountryIdentifierType;
-import com.inttra.mercury.location.model.Location;
-import com.inttra.mercury.location.model.LocationFunction;
-import com.inttra.mercury.location.model.LocationIdentifierType;
-import com.inttra.mercury.subdivision.model.Subdivision;
-import com.inttra.mercury.subdivision.model.SubdivisionIdentifierType;
-import com.inttra.mercury.country.persistence.CountryDao;
-import com.inttra.mercury.location.persistence.LocationDao;
-import com.inttra.mercury.subdivision.persistence.SubdivisionDao;
-import com.inttra.mercury.country.resources.CountryResource;
-import com.inttra.mercury.location.resources.LocationResource;
-import com.inttra.mercury.subdivision.resources.SubdivisionResource;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.Location;
+import com.inttra.mercury.geography.model.LocationFunction;
+import com.inttra.mercury.geography.model.LocationIdentifierType;
+import com.inttra.mercury.geography.model.Subdivision;
+import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
+import com.inttra.mercury.geography.persistence.CountryDao;
+import com.inttra.mercury.geography.persistence.LocationDao;
+import com.inttra.mercury.geography.persistence.SubdivisionDao;
+import com.inttra.mercury.geography.resources.CountryResource;
+import com.inttra.mercury.geography.resources.LocationResource;
+import com.inttra.mercury.geography.resources.SubdivisionResource;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import org.junit.*;
 import org.mockito.Matchers;
 import org.mockito.Mockito;
-
-import java.util.UUID;
 
 
 /**

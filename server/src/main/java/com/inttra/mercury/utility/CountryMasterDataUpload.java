@@ -4,10 +4,10 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.AppInjector;
 import com.inttra.mercury.config.NetworkServicesConfiguration;
-import com.inttra.mercury.country.persistence.CountryDao;
+import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.country.model.Country;
-import com.inttra.mercury.country.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryIdentifierType;
 import lombok.extern.java.Log;
 import org.apache.ibatis.io.Resources;
 

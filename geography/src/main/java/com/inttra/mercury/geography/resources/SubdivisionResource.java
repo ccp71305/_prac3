@@ -1,0 +1,137 @@
+package com.inttra.mercury.geography.resources;
+
+import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.geography.model.Subdivision;
+import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
+import com.inttra.mercury.model.Aka;
+import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.geography.persistence.SubdivisionDao;
+
+import javax.ws.rs.*;
+import javax.ws.rs.core.MediaType;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+
+/**
+ * {@inheritDoc}
+ */
+@Singleton
+@Path("/network/reference/subdivision")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public class SubdivisionResource {
+
+    private final SubdivisionDao persistenceLayer;
+
+    @Inject
+    public SubdivisionResource(SubdivisionDao persistenceLayer) {
+        this.persistenceLayer = persistenceLayer;
+    }
+
+
+    /**
+     * {@inheritDoc}
+     */
+    @POST
+    @Timed
+    public Subdivision addNewSubdivision(Subdivision subdivision) {
+        try {
+            return persistenceLayer.addNewSubdivision(subdivision);
+        } catch (IOException e) {
+            e.printStackTrace();
+            // TODO: Handle this.
+            return null;
+        }
+    }
+
+    @PUT
+    @Timed
+    public Subdivision updateSubdivision(Subdivision subdivision) {
+        try {
+            return persistenceLayer.upsertSubdivision(subdivision);
+        } catch (IOException e) {
+            e.printStackTrace();
+            // TODO: Handle this.
+            return null;
+        }
+    }
+
+    @DELETE
+    @Path("/{id}")
+    @Timed
+    public void delete(@PathParam("id") int id) {
+        persistenceLayer.deleteSubdivision(id);
+    }
+
+
+    /**
+     * {@inheritDoc}
+     */
+    @GET
+    @Path("/{id}")
+    @Timed
+    public Subdivision getSubdivisionById(@PathParam("id") int id) {
+        try {
+            return persistenceLayer.getSubdivisionById(id);
+        } catch (IOException e) {
+            e.printStackTrace();
+            // TODO: Handle this.
+            return null;
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @GET
+    @Timed
+    public List<Subdivision> getSubdivision(@QueryParam("standardName") String standardName,
+                                            @QueryParam("countryReference") int countryReference,
+                                            @QueryParam("latitude") String latitude,
+                                            @QueryParam("longitude") String longitude,
+                                            @QueryParam("status") String status,
+                                            @QueryParam("ISO3166Code") String ISO3166,
+                                            @QueryParam("alternativeName") String alternativeName) {
+
+        try {
+            if (countryReference == 0 && Strings.isNullOrEmpty(standardName) && Strings.isNullOrEmpty(latitude) && Strings.isNullOrEmpty(longitude)
+                  && Strings.isNullOrEmpty(status) &&  Strings.isNullOrEmpty(ISO3166) && Strings.isNullOrEmpty(alternativeName)) {
+                return persistenceLayer.getAllSubdivision();
+            } else {
+                return persistenceLayer.getSubdivision(buildSubdivision(countryReference, standardName, latitude, longitude, status, ISO3166, alternativeName));
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            // TODO: Handle this.
+            return null;
+        }
+    }
+
+    private Subdivision buildSubdivision(int countryReference, String standardName, String latitude, String longitude, String status, String ISO3166, String alternativeName) {
+
+        List<Identifier<SubdivisionIdentifierType>> identifiers = new ArrayList<>();
+
+        if (!Strings.isNullOrEmpty(ISO3166)) {
+            Identifier<SubdivisionIdentifierType> ISOAlpha2Identifier  = new Identifier();
+            ISOAlpha2Identifier.setType(SubdivisionIdentifierType.ISO3166_2);
+            ISOAlpha2Identifier.setValue(ISO3166);
+            identifiers.add(ISOAlpha2Identifier);
+        }
+
+        List<Aka> akas = new ArrayList<>();
+
+        if (!Strings.isNullOrEmpty(alternativeName)) {
+            Aka aka = new Aka();
+            aka.setValue(alternativeName);
+            akas.add(aka);
+        }
+
+        return Subdivision.builder().countryReference(countryReference).standardName(standardName).latitude(latitude).longitude(longitude)
+              .status(status).identifiers(identifiers).aka(akas).build();
+    }
+}
