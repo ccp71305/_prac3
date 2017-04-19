@@ -115,7 +115,7 @@ public interface LocationMapper {
           "WHERE locationReferenceId = #{id}")
     int deleteIdentifiers(int id);
 
-    @Delete("DELETE FROM `Network`.`LocationAka` " +
+    @Delete("DELETE FROM `Network`.`LocationAKA` " +
           "WHERE locationReferenceId = #{id}")
     int deleteAka(int id);
 
