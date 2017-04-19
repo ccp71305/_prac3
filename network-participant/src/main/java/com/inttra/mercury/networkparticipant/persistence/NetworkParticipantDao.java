@@ -2,8 +2,6 @@ package com.inttra.mercury.networkparticipant.persistence;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.connectors.db.ITransact;
-import com.inttra.mercury.connectors.db.aurora.transact.TransactXMLImpl;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;

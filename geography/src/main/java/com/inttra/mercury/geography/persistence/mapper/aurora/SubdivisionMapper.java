@@ -1,9 +1,9 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
-import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
+import com.inttra.mercury.model.Aka;
+import com.inttra.mercury.model.Identifier;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;

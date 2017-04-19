@@ -4,10 +4,10 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationFunction;
-import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
+import com.inttra.mercury.model.Aka;
+import com.inttra.mercury.model.Identifier;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.io.IOException;

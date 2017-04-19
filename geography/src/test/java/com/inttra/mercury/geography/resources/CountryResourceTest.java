@@ -2,14 +2,12 @@ package com.inttra.mercury.geography.resources;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-
-import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
-import com.inttra.mercury.geography.resources.CountryResource;
-import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
 import com.inttra.mercury.geography.persistence.CountryDao;
+import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
+import com.inttra.mercury.model.Aka;
+import com.inttra.mercury.model.Identifier;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;

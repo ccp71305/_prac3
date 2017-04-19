@@ -6,9 +6,9 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
+import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.geography.persistence.SubdivisionDao;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;

@@ -1,21 +1,14 @@
 package com.inttra.mercury.geography.resources;
 
-import com.google.inject.AbstractModule;
-import com.google.inject.TypeLiteral;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.connectors.db.ITransact;
-import com.inttra.mercury.connectors.db.dynamodb.client.IAmazonDynamoDBClient;
-import com.inttra.mercury.connectors.db.dynamodb.client.RemoteAmazonDynamoDBClient;
-import com.inttra.mercury.connectors.db.dynamodb.transact.TransactWithDocument;
-import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
-import com.inttra.mercury.geography.resources.LocationResource;
-import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationFunction;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.LocationDao;
+import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
+import com.inttra.mercury.model.Aka;
+import com.inttra.mercury.model.Identifier;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -119,18 +112,6 @@ public class LocationResourceTest {
     public void getLocation() throws Exception {
         List<Location> location = instance.getLocation(null,0,0,null,null,null,null,null, null, null);
         assertEquals(location.get(0).getStandardName(), "Elizabeth Port");
-    }
-
-    /**
-     * Guice Setup
-     */
-    private static class MyModule extends AbstractModule {
-        protected void configure() {
-            bind(LocationResource.class).to(LocationResource.class);
-            bind(IAmazonDynamoDBClient.class).to(RemoteAmazonDynamoDBClient.class);
-
-            bind(new TypeLiteral<ITransact<Location>>() {}).to(new TypeLiteral<TransactWithDocument<Location>>() {});
-        }
     }
 
 }

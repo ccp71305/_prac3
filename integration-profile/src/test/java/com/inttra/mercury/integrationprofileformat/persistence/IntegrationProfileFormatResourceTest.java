@@ -3,7 +3,6 @@ package com.inttra.mercury.integrationprofileformat.persistence;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormats;
-import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
 import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
 import org.junit.Before;
 import org.junit.Test;

@@ -4,7 +4,6 @@ import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
-
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;

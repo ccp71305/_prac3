@@ -4,7 +4,6 @@ import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfiles;
 import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
-import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.mockito.Mock;

@@ -1,10 +1,10 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
+import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationFunction;
+import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.geography.model.Location;
-import com.inttra.mercury.geography.model.LocationIdentifierType;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;

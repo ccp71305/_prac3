@@ -1,6 +1,5 @@
 package com.inttra.mercury.connectors.db;
 
-import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
 
@@ -9,6 +8,7 @@ import java.util.Map;
  *      @param<T> The Concrete Implementation of Transact (Mongo/ Dynamo DB/ Aurora)
  * <p>
  */
+@Deprecated
 public interface ITransact<T> {
 
     /**

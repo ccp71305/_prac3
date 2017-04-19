@@ -2,11 +2,11 @@ package com.inttra.mercury.geography.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
+import com.inttra.mercury.model.Aka;
+import com.inttra.mercury.model.Identifier;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;

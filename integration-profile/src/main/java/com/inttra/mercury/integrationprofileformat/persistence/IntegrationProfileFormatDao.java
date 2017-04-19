@@ -2,9 +2,9 @@ package com.inttra.mercury.integrationprofileformat.persistence;
 
 
 import com.google.inject.Inject;
-import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
+import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
 import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 

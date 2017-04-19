@@ -11,10 +11,6 @@ import org.mockito.Mockito;
 import javax.ws.rs.client.Entity;
 import java.io.IOException;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.mockito.Matchers.eq;
-
 
 /**
  * Unit Test for Network Participant Service

@@ -1,10 +1,10 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
+import com.inttra.mercury.model.Aka;
+import com.inttra.mercury.model.Identifier;
 import lombok.extern.java.Log;
 import org.apache.ibatis.jdbc.SQL;
 

@@ -6,7 +6,6 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
-import com.inttra.mercury.config.NetworkServicesConfiguration;
 import com.inttra.mercury.testing.TestConfiguration;
 import com.wix.mysql.EmbeddedMysql;
 import com.wix.mysql.config.MysqldConfig;
@@ -55,7 +54,7 @@ public class GuiceDatabaseRule extends ExternalResource {
                     .build();
 
             EmbeddedMysql mysqld = anEmbeddedMysql(config)
-                    .addSchema("Network", classPathScripts("com/inttra/mercury/connectors/db/aurora/config/scripts/*.sql"))
+                    .addSchema("Network", classPathScripts("com/inttra/mercury/db/scripts/*.sql"))
                     .start();
         }
 
