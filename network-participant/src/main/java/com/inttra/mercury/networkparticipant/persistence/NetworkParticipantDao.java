@@ -2,8 +2,6 @@ package com.inttra.mercury.networkparticipant.persistence;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.connectors.db.ITransact;
-import com.inttra.mercury.connectors.db.aurora.transact.TransactXMLImpl;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -13,6 +11,7 @@ import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.io.IOException;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -36,6 +35,10 @@ public class NetworkParticipantDao {
 
     public List<NetworkParticipant> getAllNetworkParticipants() {
         return mapper.selectAll();
+    }
+
+    public List<NetworkParticipant> getNetworkParticipant(NetworkParticipant networkParticipant) {
+        return mapper.select(networkParticipant);
     }
 
     /**
@@ -69,21 +72,23 @@ public class NetworkParticipantDao {
      */
     @Transactional
     public NetworkParticipant upsertNetworkParticipant(NetworkParticipant networkParticipant) {
-
+        networkParticipant.setLastModifiedDateUtc(new Date());
         mapper.update(networkParticipant);
 
         for (Address address : networkParticipant.getAddress()) {
             if(address.getId() == 0 ) {
                 mapper.insertAddress(address);
             } else {
+                address.setLastModifiedDateUtc(new Date());
                 mapper.updateAddress(address);
             }
         }
 
         for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
-            if(identifier.getId() == null) {
+            if(identifier.getId() == 0) {
                 mapper.insertIdentifiers(identifier);
             } else {
+                identifier.setLastModifiedDateUtc(new Date());
                 mapper.updateIdentifiers(identifier);
             }
 

@@ -3,12 +3,10 @@ package com.inttra.mercury.connectors.db.aurora.transact;
 import com.google.inject.Inject;
 import com.inttra.mercury.connectors.db.ITransact;
 import com.inttra.mercury.connectors.db.aurora.builder.IMyBatisQueryBuilder;
-import com.inttra.mercury.connectors.db.aurora.client.AuroraDBClient;
 import com.inttra.mercury.connectors.db.aurora.client.IAuroraDBClient;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 
-import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
 

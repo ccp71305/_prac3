@@ -1,27 +1,19 @@
 package com.inttra.mercury;
 
 import com.google.common.collect.ImmutableList;
+import com.inttra.mercury.geography.model.*;
+import com.inttra.mercury.geography.persistence.CountryDao;
+import com.inttra.mercury.geography.persistence.LocationDao;
+import com.inttra.mercury.geography.persistence.SubdivisionDao;
+import com.inttra.mercury.geography.resources.CountryResource;
+import com.inttra.mercury.geography.resources.LocationResource;
+import com.inttra.mercury.geography.resources.SubdivisionResource;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.country.model.Country;
-import com.inttra.mercury.country.model.CountryIdentifierType;
-import com.inttra.mercury.location.model.Location;
-import com.inttra.mercury.location.model.LocationFunction;
-import com.inttra.mercury.location.model.LocationIdentifierType;
-import com.inttra.mercury.subdivision.model.Subdivision;
-import com.inttra.mercury.subdivision.model.SubdivisionIdentifierType;
-import com.inttra.mercury.country.persistence.CountryDao;
-import com.inttra.mercury.location.persistence.LocationDao;
-import com.inttra.mercury.subdivision.persistence.SubdivisionDao;
-import com.inttra.mercury.country.resources.CountryResource;
-import com.inttra.mercury.location.resources.LocationResource;
-import com.inttra.mercury.subdivision.resources.SubdivisionResource;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import org.junit.*;
 import org.mockito.Matchers;
 import org.mockito.Mockito;
-
-import java.util.UUID;
 
 
 /**
@@ -38,38 +30,37 @@ public class GeographyWebServiceTest {
             .addResource(new LocationResource(mockLocationDao))
             .addResource(new SubdivisionResource(mockSubdivisionDao))
             .build();
-    private static final String SAMPLE_UUID_STRING = "2640e74a-9217-40d5-a5c3-114e70b86aef";
-    private static final UUID SAMPLE_UUID = UUID.fromString(SAMPLE_UUID_STRING);
+
     private final Country expectedCountryResult = Country.builder()
             .status("My Status")
-            .id(SAMPLE_UUID_STRING)
+            .id(1)
             .identifiers(ImmutableList.<Identifier<CountryIdentifierType>>of())
             .aka(ImmutableList.<Aka>of())
             .standardName("I'm Henry the Eighth, I am").build();
     private final Location expectedLocationResult = Location.builder()
             .status("My Status")
-            .id(SAMPLE_UUID_STRING)
-            .countryReference(UUID.randomUUID().toString())
-            .subdivisionReference(UUID.randomUUID().toString())
+            .id(1)
+            .countryReference(1)
+            .subdivisionReference(1)
             .identifiers(ImmutableList.<Identifier<LocationIdentifierType>>of())
             .functions(ImmutableList.<LocationFunction>of())
             .aka(ImmutableList.<Aka>of())
             .standardName("Henry the Eighth, I am, I am").build();
     private final Subdivision expectedSubdivisionResult = Subdivision.builder()
             .status("My Status")
-            .id(SAMPLE_UUID_STRING)
-            .countryReference(UUID.randomUUID().toString())
+            .id(1)
+            .countryReference(1)
             .identifiers(ImmutableList.<Identifier<SubdivisionIdentifierType>>of())
             .aka(ImmutableList.<Aka>of())
             .standardName("I got married to the widow next door").build();
 
     @Before
     public void setUp() throws Exception {
-        Mockito.when(mockCountryDao.getCountryById(Matchers.eq(SAMPLE_UUID_STRING)))
+        Mockito.when(mockCountryDao.getCountryById(Matchers.eq(1)))
                 .thenReturn(expectedCountryResult);
-        Mockito.when(mockLocationDao.getLocationById(Matchers.eq(SAMPLE_UUID.toString())))
+        Mockito.when(mockLocationDao.getLocationById(Matchers.eq(1)))
                 .thenReturn(expectedLocationResult);
-        Mockito.when(mockSubdivisionDao.getSubdivisionById(Matchers.eq(SAMPLE_UUID_STRING)))
+        Mockito.when(mockSubdivisionDao.getSubdivisionById(1))
                 .thenReturn(expectedSubdivisionResult);
     }
 
@@ -84,7 +75,7 @@ public class GeographyWebServiceTest {
         // deserialized as a Location.
         final Country result = resources
                 .client()
-                .target(String.format("/network/reference/country/%s", SAMPLE_UUID_STRING))
+                .target(String.format("/network/reference/country/%s", 1))
                 .request()
                 .get(Country.class);
 
@@ -97,7 +88,7 @@ public class GeographyWebServiceTest {
         // deserialized as a Location.
         final Location result = resources
                 .client()
-                .target(String.format("/network/reference/location/%s", SAMPLE_UUID_STRING))
+                .target(String.format("/network/reference/location/%s", 1))
                 .request()
                 .get(Location.class);
 
@@ -110,7 +101,7 @@ public class GeographyWebServiceTest {
         // deserialized as a Location.
         final Subdivision result = resources
                 .client()
-                .target(String.format("/network/reference/subdivision/%s", SAMPLE_UUID_STRING))
+                .target(String.format("/network/reference/subdivision/%s", 1))
                 .request()
                 .get(Subdivision.class);
 

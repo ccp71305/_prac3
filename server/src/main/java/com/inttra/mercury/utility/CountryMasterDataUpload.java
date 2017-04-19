@@ -4,10 +4,10 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.AppInjector;
 import com.inttra.mercury.config.NetworkServicesConfiguration;
-import com.inttra.mercury.country.persistence.CountryDao;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.country.model.Country;
-import com.inttra.mercury.country.model.CountryIdentifierType;
 import lombok.extern.java.Log;
 import org.apache.ibatis.io.Resources;
 
@@ -15,7 +15,10 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.text.ParseException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.UUID;
 
 /**
  * Class for uploading Country Master Data
@@ -70,7 +73,6 @@ public class CountryMasterDataUpload {
         identifierList.add(createCountryIdentifier(CountryIdentifierType.ISONumericUNM49, ISONumericUNM49));
 
         persistenceLayer.addNewCountry(Country.builder()
-              .id(id)
               .standardName(countryName)
               .createdBy("admin")
               .createdDateUtc(date)
@@ -84,12 +86,10 @@ public class CountryMasterDataUpload {
     }
 
     private Identifier<CountryIdentifierType> createCountryIdentifier(CountryIdentifierType code, String value) {
-        final String identifier_id = UUID.randomUUID().toString();
         final Date date = new Date();
 
         final Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
 
-        countryIdentifierTypeIdentifier.setId(identifier_id);
         countryIdentifierTypeIdentifier.setType(code);
         countryIdentifierTypeIdentifier.setValue(value);
         countryIdentifierTypeIdentifier.setEffectiveFromUtc(date);

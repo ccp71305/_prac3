@@ -52,7 +52,7 @@ public class NetworkParticipantResourceTest {
     public void getAllNetworkParticipant() throws Exception {
         NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant());
 
-        List<NetworkParticipant>  allNetworkParticipants = instance.getAllNetworkParticipants();
+        List<NetworkParticipant>  allNetworkParticipants = instance.getNetworkParticipant(null,null,null,null,null,null,null);
         assertTrue(allNetworkParticipants.size() > 0);
     }
 
@@ -83,7 +83,7 @@ public class NetworkParticipantResourceTest {
         addresses.add(address);
 
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier = new Identifier<NetworkParticipantIdentifierType>();
-        networkParticipantIdentifierTypeIdentifier.setType(NetworkParticipantIdentifierType.Sample);
+        networkParticipantIdentifierTypeIdentifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
         networkParticipantIdentifierTypeIdentifier.setCreatedBy("Jeffrey Getzin");
         networkParticipantIdentifierTypeIdentifier.setValue("Fred");
 

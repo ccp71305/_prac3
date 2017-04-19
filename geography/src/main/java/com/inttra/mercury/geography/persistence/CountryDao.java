@@ -1,0 +1,101 @@
+package com.inttra.mercury.geography.persistence;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
+import com.inttra.mercury.model.Aka;
+import com.inttra.mercury.model.Identifier;
+import org.mybatis.guice.transactional.Transactional;
+
+import java.io.IOException;
+import java.util.Date;
+import java.util.List;
+
+/**
+ * {@inheritDoc}
+ */
+public class CountryDao {
+
+    @Inject
+    private CountryMapper mapper;
+
+    /**
+     * {@inheritDoc}
+     */
+    @Transactional
+    public Country addNewCountry(Country country) throws IOException {
+        mapper.insert(country);
+
+        if (country.getIdentifiers() != null) {
+            for (Identifier<CountryIdentifierType> identifier : country.getIdentifiers()) {
+                identifier.setParentId(country.getId());
+                mapper.insertIdentifiers(identifier);
+            }
+        }
+
+        if (country.getAka() != null) {
+            for (Aka aka : country.getAka()) {
+                aka.setParentId(country.getId());
+                mapper.insertAka(aka);
+            }
+        }
+
+        return country;
+    }
+
+    @Transactional
+    public Country upsertCountry(Country country) throws IOException {
+        country.setLastModifiedDateUtc(new Date());
+        mapper.update(country);
+
+        if (country.getIdentifiers() != null) {
+            for (Identifier<CountryIdentifierType> identifier : country.getIdentifiers()) {
+                if (identifier.getId() == 0) {
+                    mapper.insertIdentifiers(identifier);
+                } else {
+                    identifier.setLastModifiedDateUtc(new Date());
+                    mapper.updateIdentifiers(identifier);
+                }
+            }
+        }
+
+        if (country.getAka() != null) {
+            for (Aka aka : country.getAka()) {
+                if (aka.getId() == 0) {
+                    mapper.insertAka(aka);
+                } else {
+                    aka.setLastModifiedDateUtc(new Date());
+                    mapper.updateAka(aka);
+                }
+            }
+        }
+
+        return country;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public Country getCountryById(int id) throws IOException {
+        return mapper.selectById(id);
+    }
+
+    public List<Country> getAllCountry() throws IOException {
+        return mapper.selectAll();
+    }
+
+    @Transactional
+    public int deleteCountry(int id){
+        mapper.deleteIdentifiers(id);
+        mapper.deleteAka(id);
+        return mapper.delete(id);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public List<Country> getCountry(Country country) throws IOException {
+        return mapper.select(country);
+    }
+}

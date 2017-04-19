@@ -1,0 +1,156 @@
+package com.inttra.mercury.geography.resources;
+
+import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.persistence.CountryDao;
+import com.inttra.mercury.model.Aka;
+import com.inttra.mercury.model.Identifier;
+
+import javax.ws.rs.*;
+import javax.ws.rs.core.MediaType;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+
+/**
+ * {@inheritDoc}
+ */
+@Singleton
+@Path("/network/reference/country")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public class CountryResource {
+
+    private final CountryDao persistenceLayer;
+
+    @Inject
+    public CountryResource(CountryDao persistenceLayer) {
+        this.persistenceLayer = persistenceLayer;
+    }
+
+
+    /**
+     * {@inheritDoc}
+     */
+    @POST
+    @Timed
+    public Country addNewCountry(Country country) {
+        try {
+            return persistenceLayer.addNewCountry(country);
+        } catch (IOException e) {
+            e.printStackTrace();
+            // TODO: Handle this.
+            return null;
+        }
+    }
+
+    @PUT
+    @Timed
+    public Country updateCountry(Country country) {
+        try {
+            return persistenceLayer.upsertCountry(country);
+        } catch (IOException e) {
+            e.printStackTrace();
+            // TODO: Handle this.
+            return null;
+        }
+    }
+
+    @DELETE
+    @Path("/{id}")
+    @Timed
+    public void delete(@PathParam("id") int id) {
+        persistenceLayer.deleteCountry(id);
+    }
+
+
+    /**
+     * {@inheritDoc}
+     */
+    @GET
+    @Path("/{id}")
+    @Timed
+    public Country getCountryById(@PathParam("id") int id) {
+        try {
+            return persistenceLayer.getCountryById(id);
+        } catch (IOException e) {
+            e.printStackTrace();
+            // TODO: Handle this.
+            return null;
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @GET
+    @Timed
+    public List<Country> getCountry(@QueryParam("standardName") String standardName,
+                                    @QueryParam("latitude") String latitude,
+                                    @QueryParam("longitude") String longitude,
+                                    @QueryParam("status") String status,
+                                    @QueryParam("ISOAlpha2Code") String ISOAlpha2,
+                                    @QueryParam("ISOAlpha3Code") String ISOAlpha3,
+                                    @QueryParam("ISONumericCode") String ISONumericUNM49,
+                                    @QueryParam("alternativeName") String alternativeName) {
+
+        try {
+            if (Strings.isNullOrEmpty(standardName) && Strings.isNullOrEmpty(latitude) && Strings.isNullOrEmpty(longitude)
+                  && Strings.isNullOrEmpty(status) &&  Strings.isNullOrEmpty(ISOAlpha2) && Strings.isNullOrEmpty(ISOAlpha3)
+                  && Strings.isNullOrEmpty(ISONumericUNM49) && Strings.isNullOrEmpty(alternativeName)) {
+                return persistenceLayer.getAllCountry();
+            } else {
+                return persistenceLayer.getCountry(buildCountry(standardName, latitude, longitude, status, ISOAlpha2, ISOAlpha3, ISONumericUNM49, alternativeName));
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            // TODO: Handle this.
+            return null;
+        }
+    }
+
+    private Country buildCountry(String standardName, String latitude, String longitude, String status, String ISOAlpha2, String ISOAlpha3, String ISONumericUNM49, String alternativeName) {
+
+        List<Identifier<CountryIdentifierType>> identifiers = new ArrayList<>();
+
+        if (!Strings.isNullOrEmpty(ISOAlpha2)) {
+            Identifier<CountryIdentifierType> ISOAlpha2Identifier  = new Identifier();
+            ISOAlpha2Identifier.setType(CountryIdentifierType.ISOAlpha2);
+            ISOAlpha2Identifier.setValue(ISOAlpha2);
+            identifiers.add(ISOAlpha2Identifier);
+        }
+
+
+        if (!Strings.isNullOrEmpty(ISOAlpha3)) {
+            Identifier<CountryIdentifierType> ISOAlpha3Identifier = new Identifier();
+            ISOAlpha3Identifier.setType(CountryIdentifierType.ISOAlpha3);
+            ISOAlpha3Identifier.setValue(ISOAlpha3);
+            identifiers.add(ISOAlpha3Identifier);
+        }
+
+        if (!Strings.isNullOrEmpty(ISONumericUNM49)) {
+            Identifier<CountryIdentifierType> ISONumericIdentifier = new Identifier();
+            ISONumericIdentifier.setType(CountryIdentifierType.ISONumericUNM49);
+            ISONumericIdentifier.setValue(ISONumericUNM49);
+            identifiers.add(ISONumericIdentifier);
+        }
+
+
+        List<Aka> akas = new ArrayList<>();
+
+        if (!Strings.isNullOrEmpty(alternativeName)) {
+            Aka aka = new Aka();
+            aka.setValue(alternativeName);
+            akas.add(aka);
+        }
+
+        return Country.builder().standardName(standardName).latitude(latitude).longitude(longitude)
+              .status(status).identifiers(identifiers).aka(akas).build();
+    }
+
+}

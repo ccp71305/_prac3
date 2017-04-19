@@ -14,10 +14,9 @@ import org.junit.experimental.categories.Category;
 
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
-
 import java.util.List;
 
-import static org.eclipse.jetty.servlets.CrossOriginFilter.*;
+import static org.eclipse.jetty.servlets.CrossOriginFilter.ACCESS_CONTROL_ALLOW_ORIGIN_HEADER;
 
 @Category(IntegrationTest.class)
 public class NetworkServiceApplicationTest {

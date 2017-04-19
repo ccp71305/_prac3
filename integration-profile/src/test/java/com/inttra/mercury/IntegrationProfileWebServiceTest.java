@@ -1,11 +1,11 @@
 package com.inttra.mercury;
 
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
-import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
+import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
+import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
 import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
-import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import org.junit.After;
 import org.junit.Before;

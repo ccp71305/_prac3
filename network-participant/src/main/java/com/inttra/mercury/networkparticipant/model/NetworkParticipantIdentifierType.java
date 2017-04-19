@@ -1,5 +1,5 @@
 package com.inttra.mercury.networkparticipant.model;
 
 public enum NetworkParticipantIdentifierType {
-    Sample
+    inttraCompanyId
 }

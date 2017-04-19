@@ -4,10 +4,10 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.AppInjector;
 import com.inttra.mercury.config.NetworkServicesConfiguration;
+import com.inttra.mercury.geography.model.Subdivision;
+import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
+import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.subdivision.model.Subdivision;
-import com.inttra.mercury.subdivision.model.SubdivisionIdentifierType;
-import com.inttra.mercury.subdivision.persistence.SubdivisionDao;
 import lombok.extern.java.Log;
 import org.apache.ibatis.io.Resources;
 
@@ -78,20 +78,20 @@ public class SubdivisionMasterDataUpload {
         }
     }
 
-    private String getCountryID(String countryCode) throws SQLException {
-        String id = "";
+    private int getCountryID(String countryCode) throws SQLException {
+        int id = 0;
 
         st.setString(new Integer(1), countryCode);
 
         ResultSet rs = st.executeQuery();
         while (rs.next()) {
-            id = rs.getString("Id");
+            id = rs.getInt("Id");
         }
 
         return id;
     }
 
-    public void addNewSubdivision(String subdivisionName, String ISO3166Code, String CountryId) throws IOException, ParseException {
+    public void addNewSubdivision(String subdivisionName, String ISO3166Code, int CountryId) throws IOException, ParseException {
         String id = UUID.randomUUID().toString();
 
         final Date date = new Date();
@@ -102,7 +102,6 @@ public class SubdivisionMasterDataUpload {
         identifierList.add(createSubdivisionIdentifier(SubdivisionIdentifierType.ISO3166_2, ISO3166Code));
 
         persistenceLayer.addNewSubdivision(Subdivision.builder()
-              .id(id)
               .countryReference(CountryId)
               .standardName(subdivisionName)
               .createdBy("admin")
@@ -117,20 +116,16 @@ public class SubdivisionMasterDataUpload {
     }
 
     private Identifier<SubdivisionIdentifierType> createSubdivisionIdentifier(SubdivisionIdentifierType code, String value) {
-        final String identifier_id = UUID.randomUUID().toString();
         final Date date = new Date();
 
         final Identifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new Identifier<SubdivisionIdentifierType>();
 
-        subdivisionIdentifierTypeIdentifier.setId(identifier_id);
         subdivisionIdentifierTypeIdentifier.setType(code);
         subdivisionIdentifierTypeIdentifier.setValue(value);
         subdivisionIdentifierTypeIdentifier.setEffectiveFromUtc(date);
         subdivisionIdentifierTypeIdentifier.setEffectiveUntilUtc(date);
         subdivisionIdentifierTypeIdentifier.setCreatedBy("admin");
-        subdivisionIdentifierTypeIdentifier.setCreatedDateUtc(date);
         subdivisionIdentifierTypeIdentifier.setLastModifiedBy("admin");
-        subdivisionIdentifierTypeIdentifier.setLastModifiedDateUtc(date);
         subdivisionIdentifierTypeIdentifier.setStatus("active");
         subdivisionIdentifierTypeIdentifier.setStatusBy("admin");
         subdivisionIdentifierTypeIdentifier.setStatusDateUtc(date);

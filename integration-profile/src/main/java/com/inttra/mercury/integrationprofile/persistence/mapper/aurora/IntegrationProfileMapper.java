@@ -55,27 +55,27 @@ public interface IntegrationProfileMapper {
     List<IntegrationProfileAttribute> getIntegrationProfileAttributes(int id);
 
     @Insert("INSERT INTO `Network`.`IntegrationProfile` " +
-          "(`Id`, `networkParticipantId`, `name`, `integrationProtocolCode`, `status`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+          "(`Id`, `networkParticipantId`, `name`, `integrationProtocolCode`, `status`, `createdBy`, `lastModifiedBy`) " +
           "VALUES (null, #{networkParticipantId}, #{name}, #{integrationProtocolCode}, #{status}, " +
-          "#{createdDateUtc}, #{createdBy}, #{lastModifiedByDateUtc}, #{lastModifiedBy})")
+          "#{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "integrationProfileId")
     int insert(IntegrationProfile integrationProfile);
 
     @Insert("INSERT INTO `Network`.`IntegrationProfileAttribute` " +
-          "(`Id`, `integrationProfileId`, `integrationProfileAttrTypeCode`, `value`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
-          "VALUES (null, #{integrationProfileId}, #{code}, #{value}, " + "#{createdDateUtc}, #{createdBy}, " + "#{lastModifiedByDateUtc}, #{lastModifiedBy})")
+          "(`Id`, `integrationProfileId`, `integrationProfileAttrTypeCode`, `value`, `createdBy`, `lastModifiedBy`) " +
+          "VALUES (null, #{integrationProfileId}, #{code}, #{value}, #{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "integrationProfileAttributeId")
     int insertIntegrationProfileAttribute(IntegrationProfileAttribute integrationProfileAttribute);
 
     @Update("UPDATE `Network`.`IntegrationProfile` " +
           "SET `networkParticipantId` = #{networkParticipantId}, `name` = #{name}, `integrationProtocolCode` = #{integrationProtocolCode}, " +
-          "`status` = #{status}, `createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, `lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
+          "`status` = #{status}, `lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy}  " +
           "WHERE `Id` = #{integrationProfileId}")
     int update(IntegrationProfile integrationProfile);
 
     @Update("UPDATE `Network`.`IntegrationProfileAttribute` " +
           "SET `integrationProfileId` = #{integrationProfileId}, `integrationProfileAttrTypeCode` = #{code}, " +
-          "`value` = #{value}, `createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, `lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy}  " +
+          "`value` = #{value}, `lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy}  " +
           "WHERE `Id` = #{integrationProfileAttributeId}")
     int updateIntegrationProfileAttribute(IntegrationProfileAttribute integrationProfileAttribute);
 

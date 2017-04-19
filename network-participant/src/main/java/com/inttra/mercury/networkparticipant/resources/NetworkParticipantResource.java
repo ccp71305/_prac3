@@ -1,16 +1,19 @@
 package com.inttra.mercury.networkparticipant.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import lombok.extern.java.Log;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -53,8 +56,38 @@ public class NetworkParticipantResource {
      */
     @GET
     @Timed
-    public List<NetworkParticipant> getAllNetworkParticipants() {
-        return persistenceLayer.getAllNetworkParticipants();
+    public List<NetworkParticipant> getNetworkParticipant(@QueryParam("type") String type,
+                                                    @QueryParam("globalId") String globalId,
+                                                    @QueryParam("name") String name,
+                                                    @QueryParam("name1") String name1,
+                                                    @QueryParam("name2") String name2,
+                                                    @QueryParam("status") String status,
+                                                    @QueryParam("inttraCompanyId") String inttraCompanyId) {
+
+        if (Strings.isNullOrEmpty(type) && Strings.isNullOrEmpty(globalId) && Strings.isNullOrEmpty(name) &&
+              Strings.isNullOrEmpty(name1) && Strings.isNullOrEmpty(name2) && Strings.isNullOrEmpty(status) &&
+              Strings.isNullOrEmpty(inttraCompanyId)) {
+            return persistenceLayer.getAllNetworkParticipants();
+        } else {
+            return persistenceLayer.getNetworkParticipant(buildNetworkParticipant(type, globalId, name,
+                  name1, name2, status, inttraCompanyId));
+        }
+    }
+
+    public NetworkParticipant buildNetworkParticipant(String type, String globalId, String name,
+                                                      String name1, String name2, String status, String inttraCompanyId) {
+
+        Identifier<NetworkParticipantIdentifierType> identifier = new Identifier<>();
+        identifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
+        identifier.setValue(inttraCompanyId);
+
+        List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
+        identifiers.add(identifier);
+
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().type(type).globalId(globalId).name(name)
+              .name1(name1).name2(name2).status(status).identifier(identifiers).build();
+
+        return networkParticipant;
     }
 
     /**

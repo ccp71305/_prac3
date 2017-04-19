@@ -4,11 +4,11 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.AppInjector;
 import com.inttra.mercury.config.NetworkServicesConfiguration;
-import com.inttra.mercury.location.persistence.LocationDao;
+import com.inttra.mercury.geography.model.Location;
+import com.inttra.mercury.geography.model.LocationFunction;
+import com.inttra.mercury.geography.model.LocationIdentifierType;
+import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.location.model.Location;
-import com.inttra.mercury.location.model.LocationFunction;
-import com.inttra.mercury.location.model.LocationIdentifierType;
 import lombok.extern.java.Log;
 import org.apache.ibatis.io.Resources;
 
@@ -141,7 +141,6 @@ public class LocationMasterDataUpload {
         identifierList.add(createLocationIdentifier(LocationIdentifierType.ISO3166Alpha5, ISOAlpha5Code));
 
         persistenceLayer.addNewLocation(Location.builder()
-              .id(id)
               .standardName(locationName)
               .createdBy("admin")
               .createdDateUtc(date)
@@ -156,12 +155,10 @@ public class LocationMasterDataUpload {
     }
 
     private Identifier<LocationIdentifierType> createLocationIdentifier(LocationIdentifierType code, String value) {
-        final String identifier_id = UUID.randomUUID().toString();
         final Date date = new Date();
 
         final Identifier<LocationIdentifierType> locationIdentifierTypeIdentifier = new Identifier<LocationIdentifierType>();
 
-        locationIdentifierTypeIdentifier.setId(identifier_id);
         locationIdentifierTypeIdentifier.setType(code);
         locationIdentifierTypeIdentifier.setValue(value);
         locationIdentifierTypeIdentifier.setEffectiveFromUtc(date);
@@ -186,7 +183,6 @@ public class LocationMasterDataUpload {
             final Date date = new Date();
 
             LocationFunction locationFunction = new LocationFunction();
-            locationFunction.setId(identifier_id);
             locationFunction.setFunctionCode(function);
             locationFunction.setCreatedBy("admin");
             locationFunction.setCreatedDateUtc(date);
