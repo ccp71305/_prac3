@@ -95,14 +95,14 @@ public class CountryDaoTest {
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);
 
-        persistenceLayer.addNewCountry(Country.builder().id(1)
+        Country country1 = persistenceLayer.addNewCountry(Country.builder()
               .standardName("Country")
               .status("active")
               .identifiers(identifierList)
               .aka(akaList).build()
         );
 
-        Country country = (Country) persistenceLayer.getCountryById(1);
+        Country country = (Country) persistenceLayer.getCountryById(country1.getId());
         assertEquals(country.getStandardName(), "Country");
         assertTrue(country.getIdentifiers().size() == 1);
         assertTrue(country.getAka().size() == 1);

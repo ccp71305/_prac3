@@ -36,6 +36,10 @@ public class NetworkParticipantDao {
         return mapper.selectAll();
     }
 
+    public List<NetworkParticipant> getNetworkParticipant(NetworkParticipant networkParticipant) {
+        return mapper.select(networkParticipant);
+    }
+
     /**
      * Replace {@link NetworkParticipant} for the matching Id
      * @param networkParticipant

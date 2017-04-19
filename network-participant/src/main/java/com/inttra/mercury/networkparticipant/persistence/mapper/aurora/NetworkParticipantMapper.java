@@ -41,6 +41,10 @@ public interface NetworkParticipantMapper {
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> selectAll();
 
+    @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantSearchQuery")
+    @ResultMap("NetworkParticipantResult")
+    List<NetworkParticipant> select(NetworkParticipant networkParticipant);
+
     @Select("select a.Id as id, a.NetworkParticipantId as networkParticipantId, a.type as type, " +
           "a.street1 as street1, a.street2 as street2, a.street3 as street3, a.street4 as street4," +
           "a.city as city, a.subdivision as subdivision, a.country as country, a.latitude as latitude, " +
@@ -54,46 +58,43 @@ public interface NetworkParticipantMapper {
     Identifier<NetworkParticipantIdentifierType> getIdentifier(int id);
 
     @Insert("INSERT INTO `Network`.`NetworkParticipant` (`Id`, `type`, `globalId`, `name`, `name1`, `name2`, " + 
-          "`status`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+          "`status`, `statusDate`, `statusBy`, `createdBy`, `lastModifiedBy`) " +
     "VALUES (null, #{type}, #{globalId}, #{name}, #{name1}, #{name2}, #{status}, " +
-          "#{statusDateUtc}, #{statusBy}, #{createdDateUtc}, #{createdBy}, #{lastModifiedDateUtc}, #{lastModifiedBy})")
+          "#{statusDateUtc}, #{statusBy}, #{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(NetworkParticipant networkParticipant);
 
     @Insert("INSERT INTO `Network`.`Address` (`Id`, `networkParticipantId`, `type`, `street1`, `street2`, `street3`, `street4`, " +
           "`city`, `subdivision`, `country`, `latitude`, `longitude`, `geoLocationId`, `url`, " +
-          "`createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+          "`createdBy`, `lastModifiedBy`) " +
           "VALUES (null, #{networkParticipantId, jdbcType=INTEGER}, #{type}, #{street1}, #{street2}, #{street3}, #{street4}, #{city}, #{subdivision}, #{country}, " +
-          "#{latitude}, #{longitude}, #{geoLocationId}, #{url}, #{createdDateUtc}, #{createdBy}, " +
-          "#{lastModifiedDateUtc}, #{lastModifiedBy})")
+          "#{latitude}, #{longitude}, #{geoLocationId}, #{url}, #{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertAddress(Address address);
 
     @Insert("INSERT INTO `Network`.`Identifier` (`Id`, `NetworkParticipantId`, `type`, `effectiveFrom`, `effectiveUntil`, `value`, " +
-          "`createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+          "`createdBy`, `lastModifiedBy`) " +
           "VALUES (#{id}, #{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
-          "#{createdDateUtc}, #{createdBy}, #{lastModifiedDateUtc}, #{lastModifiedBy})")
+          "#{createdBy}, #{lastModifiedBy})")
 //    @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertIdentifiers(Identifier<NetworkParticipantIdentifierType> identifier);
 
     @Update("UPDATE `Network`.`NetworkParticipant` SET `type` = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, `globalId` = #{globalId}, " +
           "`name` = #{name}, `name1` = #{name1}, `name2` = #{name2}, " +
           "`status` = #{status}, `statusDate` = #{statusDateUtc}, `statusBy` = #{statusBy}, " +
-          "`createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, `lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
+          "`lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
     int update(NetworkParticipant networkParticipant);
 
     @Update("UPDATE `Network`.`Address` SET `Id` = #{id}, `NetworkParticipantId` = #{networkParticipantId}, `type` = #{type}, " +
           "`street1` = #{street1}, `street2` = #{street2}, `street3` = #{street3}, `street4` = #{street4}, " +
           "`city` = #{city}, `subdivision` = #{subdivision}, `country` = #{country}, `latitude` = #{latitude}, `longitude` = #{longitude}, " +
-          "`geoLocationId` = #{geoLocationId}, `url` = #{url}, `createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, " +
-          "`lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
+          "`geoLocationId` = #{geoLocationId}, `url` = #{url}, `lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
     int updateAddress(Address address);
 
     @Update("UPDATE `Network`.`Identifier` SET `Id` = #{id}, `NetworkParticipantId` = #{networkParticipantId}, `type` = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
-          "`effectiveFrom` = #{effectiveFrom}, `effectiveUntil` = #{effectiveUntil}, `value` = #{value}, `createdDate` = #{createdDateUtc}, " +
-          "`createdBy` = #{createdBy}, `lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
+          "`effectiveFrom` = #{effectiveFrom}, `effectiveUntil` = #{effectiveUntil}, `value` = #{value}, `lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
     int updateIdentifiers(Identifier<NetworkParticipantIdentifierType> identifier);
 

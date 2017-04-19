@@ -42,65 +42,75 @@ public class NetworkParticipantDaoTest {
     }
 
     @Test
-    public void getNetworkParticipant() throws Exception {
-        NetworkParticipant networkParticipant1 = addNetworkParticipant();
+    public void getNetworkParticipantbyId() throws Exception {
+        NetworkParticipant networkParticipant1 = addNetworkParticipant("Sample Corporation");
 
         final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipantById(networkParticipant1.getId());
         final int networkParticipantId = networkParticipant.getId();
+        assertEquals(networkParticipant1.getId(), networkParticipantId);
+    }
+
+    @Test
+    public void getNetworkParticipant() throws Exception {
+        NetworkParticipant networkParticipant1 = addNetworkParticipant("test");
+
+        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(networkParticipant1);
+        final int networkParticipantId = networkParticipants.get(0).getId();
         assertEquals(networkParticipant1.getId(), networkParticipantId);
     }
 
     @Test
     public void getAllNetworkParticipants() throws Exception {
-        NetworkParticipant networkParticipant1 = addNetworkParticipant();
+        final List<NetworkParticipant> networkParticipants = persistenceLayer.getAllNetworkParticipants();
 
-        final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipantById(networkParticipant1.getId());
-        final int networkParticipantId = networkParticipant.getId();
-        assertEquals(networkParticipant1.getId(), networkParticipantId);
+        NetworkParticipant networkParticipant1 = addNetworkParticipant("Sample Corporation");
+
+        final List<NetworkParticipant> networkParticipants1 = persistenceLayer.getAllNetworkParticipants();
+        assertEquals(networkParticipants.size()+1, networkParticipants1.size());
     }
 
 
     @Test
     public void addNetworkParticipantTest() throws Exception {
-        addNetworkParticipant();
+        addNetworkParticipant("Sample Corporation");
     }
 
-    private NetworkParticipant addNetworkParticipant() throws IOException, ParseException {
-        NetworkParticipant participant = buildNetworkParticipant();
+    private NetworkParticipant addNetworkParticipant(String name) throws IOException, ParseException {
+        NetworkParticipant participant = buildNetworkParticipant(name);
         assertTrue(persistenceLayer.addNetworkParticipant(participant).getId() != 0);
         return participant;
     }
 
     @Test
     public void deleteNetworkParticipant() throws Exception {
-        NetworkParticipant networkParticipant = addNetworkParticipant();
+        NetworkParticipant networkParticipant = addNetworkParticipant("Sample Corporation");
         assertTrue(persistenceLayer.deleteNetworkParticipant(networkParticipant.getId()) != 0);
     }
 
     @Test
     public void updateNetworkParticipant() throws Exception {
-        NetworkParticipant networkParticipant = addNetworkParticipant();
+        NetworkParticipant networkParticipant = addNetworkParticipant("Sample Corporation");
 
         networkParticipant.setName("Sample Update");
         NetworkParticipant networkParticipant1 = persistenceLayer.upsertNetworkParticipant(networkParticipant);
         assertEquals("Sample Update" , networkParticipant1.getName());
     }
 
-    private NetworkParticipant buildNetworkParticipant() {
-        Address address = Address.builder().id(1).city("Parsippany").subdivision("New Jersey").country("United States").build();
+    private NetworkParticipant buildNetworkParticipant(String name) {
+        Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States").build();
 
         List<Address> addresses = new ArrayList<>();
         addresses.add(address);
 
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier = new Identifier<NetworkParticipantIdentifierType>();
-        networkParticipantIdentifierTypeIdentifier.setType(NetworkParticipantIdentifierType.Sample);
+        networkParticipantIdentifierTypeIdentifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
         networkParticipantIdentifierTypeIdentifier.setCreatedBy("Admin");
         networkParticipantIdentifierTypeIdentifier.setValue("Fred");
 
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
         identifiers.add(networkParticipantIdentifierTypeIdentifier);
 
-        NetworkParticipant participant = NetworkParticipant.builder().name("Sample Corporation").identifier(identifiers).address(addresses).build();
+        NetworkParticipant participant = NetworkParticipant.builder().name(name).identifier(identifiers).address(addresses).build();
         return participant;
     }
 

@@ -55,27 +55,27 @@ public interface IntegrationProfileFormatMapper {
     List<IntegrationProfileFormatAttribute> getIntegrationProfileFormatAttributes(int id);
 
     @Insert("INSERT INTO `Network`.`IntegrationProfileFormat` " +
-          "(`Id`, `integrationProfileId`, `formatId`, `transformerName`, `active`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+          "(`Id`, `integrationProfileId`, `formatId`, `transformerName`, `active`, `createdBy`, `lastModifiedBy`) " +
           "VALUES (null, #{integrationProfileId}, #{formatId}, #{transformer}, #{active}, " +
-          "#{createdDateUtc}, #{createdBy}, #{lastModifiedByDateUtc}, #{lastModifiedBy})")
+          "#{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "integrationProfileFormatId")
     int insert(IntegrationProfileFormat integrationProfileFormat);
 
     @Insert("INSERT INTO `Network`.`IntegrationProfileFormatAttribute` " +
-          "(`Id`, `integrationProfileFormatId`, `integrationProfileFormatAttrTypeCode`, `value`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
-          "VALUES (null, #{integrationProfileFormatId}, #{code}, #{value}, " + "#{createdDateUtc}, #{createdBy}, " + "#{lastModifiedByDateUtc}, #{lastModifiedBy})")
+          "(`Id`, `integrationProfileFormatId`, `integrationProfileFormatAttrTypeCode`, `value`, `createdBy`, `lastModifiedBy`) " +
+          "VALUES (null, #{integrationProfileFormatId}, #{code}, #{value}, #{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "integrationProfileFormatAttributeId")
     int insertIntegrationProfileFormatAttribute(IntegrationProfileFormatAttribute integrationProfileFormatAttribute);
 
     @Update("UPDATE `Network`.`IntegrationProfileFormat` " +
           "SET `integrationProfileId` = #{integrationProfileId}, `formatId` = #{formatId}, `transformerName` = #{transformer}, " +
-          "`active` = #{active}, `createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, `lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
+          "`active` = #{active}, `lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy}  " +
           "WHERE `Id` = #{integrationProfileFormatId}")
     void update(IntegrationProfileFormat integrationProfileFormat);
 
     @Update("UPDATE `Network`.`IntegrationProfileFormatAttribute` " +
           "SET `integrationProfileFormatId` = #{integrationProfileFormatId}, `integrationProfileFormatAttrTypeCode` = #{code}, " +
-          "`value` = #{value}, `createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, `lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy}  " +
+          "`value` = #{value}, `lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy}  " +
           "WHERE `Id` = #{integrationProfileFormatAttributeId}")
     int updateIntegrationProfileFormatAttribute(IntegrationProfileFormatAttribute integrationProfileFormatAttribute);
 

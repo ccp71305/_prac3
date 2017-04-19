@@ -1,3 +1,4 @@
+CREATE DATABASE IF NOT EXISTS Network;
 USE Network;
 
 DROP TABLE IF EXISTS Identifier;
@@ -14,9 +15,9 @@ CREATE TABLE NetworkParticipant (
   status           VARCHAR(35),
   statusDate       DATETIME,
   statusBy         VARCHAR(35),
-  createdDate      DATETIME,
+  createdDate      DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy        VARCHAR(35),
-  lastModifiedDate DATETIME,
+  lastModifiedDate DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy   VARCHAR(35),
   PRIMARY KEY (Id)
 );
@@ -36,9 +37,9 @@ CREATE TABLE Address (
   longitude            VARCHAR(35),
   geoLocationId        VARCHAR(35),
   url                  VARCHAR(256),
-  createdDate          DATETIME,
+  createdDate          DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy            VARCHAR(35),
-  lastModifiedDate     DATETIME,
+  lastModifiedDate     DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy       VARCHAR(35),
   PRIMARY KEY (Id),
   FOREIGN KEY (NetworkParticipantId)
@@ -52,9 +53,9 @@ CREATE TABLE Identifier (
   effectiveFrom        DATETIME,
   effectiveUntil       DATETIME,
   value                VARCHAR(35),
-  createdDate          DATETIME,
+  createdDate          DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy            VARCHAR(35),
-  lastModifiedDate     DATETIME,
+  lastModifiedDate     DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy       VARCHAR(35),
   PRIMARY KEY (Id),
   FOREIGN KEY (NetworkParticipantId)
