@@ -42,13 +42,7 @@ public class NetworkParticipantResource {
     @Timed
     @Path("/{id}")
     public NetworkParticipant getNetworkParticipant(@PathParam("id") int id) {
-        try {
-            return persistenceLayer.getNetworkParticipantById(id);
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        }
+        return persistenceLayer.getNetworkParticipantById(id);
     }
 
     /**

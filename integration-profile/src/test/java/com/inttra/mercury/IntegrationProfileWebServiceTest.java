@@ -70,7 +70,7 @@ public class IntegrationProfileWebServiceTest {
               .thenReturn(expectedResult);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
-        // deserialized as a NetworkParticipant.
+        // de-serialized as a NetworkParticipant.
         final IntegrationProfile result = resources
               .client()
               .target(String.format("/network/participant/integrationProfile/%s", 1))
@@ -85,7 +85,7 @@ public class IntegrationProfileWebServiceTest {
         when(integrationProfileDao.getIntegrationProfileById(eq(1))).thenThrow(RuntimeException.class);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
-        // deserialized as a NetworkParticipant.
+        // de-serialized as a NetworkParticipant.
         final IntegrationProfile result = resources
               .client()
               .target(String.format("/network/participant/integrationProfile/%s", 1))
@@ -102,7 +102,7 @@ public class IntegrationProfileWebServiceTest {
               .thenReturn(expectedFormatResult);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
-        // deserialized as a NetworkParticipant.
+        // de-serialized as a NetworkParticipant.
         final IntegrationProfileFormat result = resources
               .client()
               .target(String.format("/network/participant/integrationProfile/format/%s", 1))
@@ -117,7 +117,7 @@ public class IntegrationProfileWebServiceTest {
         when(integrationProfileFormatDao.getIntegrationProfileFormatById(eq(1))).thenThrow(RuntimeException.class);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
-        // deserialized as a NetworkParticipant.
+        // de-serialized as a NetworkParticipant.
         final IntegrationProfileFormat result = resources
               .client()
               .target(String.format("/network/participant/integrationProfile/format/%s", 1))
@@ -133,7 +133,7 @@ public class IntegrationProfileWebServiceTest {
 //        when(integrationProfileDao.replaceIntegrationProfile(expectedResultNoUid)).thenReturn(expectedResult);
 //
 //        // Create an actual client for the web service, go to the specified URL, and get the result
-//        // deserialized as a NetworkParticipant.
+//        // de-serialized as a NetworkParticipant.
 //        final IntegrationProfile result = resources
 //              .client()
 //              .target("/network/reference/participants")

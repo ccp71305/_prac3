@@ -43,7 +43,7 @@ public class IntegrationProfileDao {
             }
         }
 
-        return integrationProfile;
+        return getIntegrationProfileById(integrationProfile.getIntegrationProfileId());
     }
 
     @Transactional
@@ -51,7 +51,7 @@ public class IntegrationProfileDao {
         integrationProfile.setLastModifiedByDateUtc(new Date());
         mapper.update(integrationProfile);
         upsertIntegrationAttributes(integrationProfile.getIntegrationProfileId(), integrationProfile.getIntegrationProfileAttributes());
-        return integrationProfile;
+        return getIntegrationProfileById(integrationProfile.getIntegrationProfileId());
     }
 
     private void upsertIntegrationAttributes(int id, List<IntegrationProfileAttribute> attributes) {
