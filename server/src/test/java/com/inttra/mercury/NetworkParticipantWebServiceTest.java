@@ -50,7 +50,7 @@ public class NetworkParticipantWebServiceTest {
                 .thenReturn(expectedResult);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
-        // deserialized as a NetworkParticipant.
+        // de-serialized as a NetworkParticipant.
         final NetworkParticipant result = resources
                 .client()
                 .target(String.format("/network/reference/participants/%s", 1))
@@ -62,10 +62,10 @@ public class NetworkParticipantWebServiceTest {
 
     @Test
     public void testGet_exception() throws Exception {
-        Mockito.when(dao.getNetworkParticipantById(Matchers.eq(1))).thenThrow(IOException.class);
+        Mockito.when(dao.getNetworkParticipantById(Matchers.eq(1))).thenReturn(null);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
-        // deserialized as a NetworkParticipant.
+        // de-serialized as a NetworkParticipant.
         final NetworkParticipant result = resources
                 .client()
                 .target(String.format("/network/reference/participants/%s", 1))
@@ -80,7 +80,7 @@ public class NetworkParticipantWebServiceTest {
         Mockito.when(dao.upsertNetworkParticipant(expectedResultNoUid)).thenReturn(expectedResult);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
-        // deserialized as a NetworkParticipant.
+        // de-serialized as a NetworkParticipant.
         final NetworkParticipant result = resources
                 .client()
                 .target("/network/reference/participants")
@@ -95,7 +95,7 @@ public class NetworkParticipantWebServiceTest {
         Mockito.when(dao.upsertNetworkParticipant(expectedResultNoUid)).thenThrow(IOException.class);
 
         // Create an actual client for the web service, go to the specified URL, and get the result
-        // deserialized as a NetworkParticipant.
+        // de-serialized as a NetworkParticipant.
         final NetworkParticipant result = resources
                 .client()
                 .target("/network/reference/participants")

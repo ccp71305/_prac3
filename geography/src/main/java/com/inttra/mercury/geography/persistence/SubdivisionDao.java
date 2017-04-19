@@ -41,7 +41,7 @@ public class SubdivisionDao {
             }
         }
 
-        return subdivision;
+        return getSubdivisionById(subdivision.getId());
     }
 
     @Transactional
@@ -71,7 +71,7 @@ public class SubdivisionDao {
             }
         }
 
-        return subdivision;
+        return getSubdivisionById(subdivision.getId());
     }
 
     /**

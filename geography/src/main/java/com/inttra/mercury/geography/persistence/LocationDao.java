@@ -51,7 +51,7 @@ public class LocationDao {
             }
         }
 
-        return location;
+        return getLocationById(location.getId());
     }
 
     @Transactional
@@ -92,7 +92,7 @@ public class LocationDao {
             }
         }
 
-        return location;
+        return getLocationById(location.getId());
     }
 
     /**

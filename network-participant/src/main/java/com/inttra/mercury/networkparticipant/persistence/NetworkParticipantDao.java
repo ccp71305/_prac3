@@ -29,7 +29,7 @@ public class NetworkParticipantDao {
      * @param id
      * @return NetworkParticipant
      */
-    public NetworkParticipant getNetworkParticipantById(final int id) throws IOException {
+    public NetworkParticipant getNetworkParticipantById(final int id) {
         return mapper.selectById(id);
     }
 
@@ -61,7 +61,7 @@ public class NetworkParticipantDao {
             mapper.insertIdentifiers(identifier);
         }
 
-        return networkParticipant;
+        return getNetworkParticipantById(networkParticipant.getId());
     }
 
     /**
@@ -94,7 +94,7 @@ public class NetworkParticipantDao {
 
         }
 
-        return networkParticipant;
+        return getNetworkParticipantById(networkParticipant.getId());
     }
 
     @Transactional

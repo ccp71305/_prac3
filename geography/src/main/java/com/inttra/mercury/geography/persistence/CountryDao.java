@@ -41,7 +41,7 @@ public class CountryDao {
             }
         }
 
-        return country;
+        return getCountryById(country.getId());
     }
 
     @Transactional
@@ -71,7 +71,7 @@ public class CountryDao {
             }
         }
 
-        return country;
+        return getCountryById(country.getId());
     }
 
     /**
