@@ -12,6 +12,7 @@ import com.inttra.mercury.model.Identifier;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,10 +51,15 @@ public class CountryResource {
     }
 
     @PUT
+    @Path("/{id}")
     @Timed
-    public Country updateCountry(Country country) {
+    public Country updateCountry(Country country, @PathParam("id") int id) {
         try {
-            return persistenceLayer.upsertCountry(country);
+            if (id == country.getId()) {
+                return persistenceLayer.upsertCountry(country);
+            } else {
+                throw new WebApplicationException(Response.Status.NOT_FOUND);
+            }
         } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.

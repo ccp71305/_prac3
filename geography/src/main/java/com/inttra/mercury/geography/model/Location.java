@@ -42,9 +42,9 @@ public class Location {
 
     private List<LocationFunction> functions;
 
-    private int countryReference;
+    private Integer countryReference;
 
-    private int subdivisionReference;
+    private Integer subdivisionReference;
 
     private String status;
 

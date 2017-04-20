@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.LocationDao;
@@ -12,6 +13,7 @@ import com.inttra.mercury.model.Identifier;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,16 +52,22 @@ public class LocationResource {
     }
 
     @PUT
+    @Path("/{id}")
     @Timed
-    public Location updateLocation(Location location) {
+    public Location updateLocation(Location location, @PathParam("id") int id) {
         try {
-            return persistenceLayer.upsertLocation(location);
+            if (id == location.getId()) {
+                return persistenceLayer.upsertLocation(location);
+            } else {
+                throw new WebApplicationException(Response.Status.NOT_FOUND);
+            }
         } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
         }
     }
+
 
     @DELETE
     @Path("/{id}")

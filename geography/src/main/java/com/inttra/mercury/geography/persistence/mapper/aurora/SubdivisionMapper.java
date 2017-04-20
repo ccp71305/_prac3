@@ -65,7 +65,7 @@ public interface SubdivisionMapper {
 
     @Insert("INSERT INTO `Network`.`Subdivision` (`Id`, `countryReferenceId`, `standardName`, `latitude`, `longitude`, " +
           "`statusCode`, `statusDate`, `statusBy`, `createdBy`, `lastModifiedBy`) " +
-          "VALUES (null, #{countryReference, jdbcType=NUMERIC}, #{standardName}, #{latitude}, #{longitude}, #{status}, #{statusDateUtc}, " +
+          "VALUES (null, #{countryReference, jdbcType=INTEGER, typeHandler=org.apache.ibatis.type.IntegerTypeHandler}, #{standardName}, #{latitude}, #{longitude}, #{status}, #{statusDateUtc}, " +
           "#{statusBy}, #{createdBy}, #{lastModifiedBy});")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(Subdivision subdivision);
