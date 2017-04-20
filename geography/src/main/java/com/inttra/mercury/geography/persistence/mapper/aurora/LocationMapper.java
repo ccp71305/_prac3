@@ -48,7 +48,7 @@ public interface LocationMapper {
     @ResultMap("LocationResult")
     List<Location> select(Location location);
 
-    @Select("select i.id, i.type, i.value, i.effectiveFrom effectiveFromUtc, i.effectiveUntil effectiveUntilUtc, i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
+    @Select("select i.id, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
           "i.lastModifiedBy from LocationIdentifier i where i.locationReferenceId = #{id}")
     Identifier<LocationIdentifierType> getIdentifier(int id);
 

@@ -17,8 +17,8 @@ public class CountrySQLBuilder {
     public String buildCountrySearchQuery(Country country) {
 
         return new SQL(){{
-            SELECT ("Id, standardName, latitude, longitude, statusCode, statusDate, statusBy, " +
-                  "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("Network.Country c");
+            SELECT ("Id, standardName, latitude, longitude, statusCode as status, statusDate as statusDateUtc, statusBy, " +
+                  "createdDate as createdDateUtc, createdBy, lastModifiedDate as lastModifiedDateUtc, lastModifiedBy").FROM ("Network.Country c");
 
             if (country.getId() != 0) {
                 WHERE("c.Id = #{id}");
@@ -33,7 +33,7 @@ public class CountrySQLBuilder {
                 WHERE("c.longitude = #{longitude}");
             }
             if (!Strings.isNullOrEmpty(country.getStatus())) {
-                WHERE("c.status = #{status}");
+                WHERE("c.statusCode = #{status}");
             }
             if (country.getIdentifiers() != null) {
                 for (Identifier<CountryIdentifierType> identifier : country.getIdentifiers()) {

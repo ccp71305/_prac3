@@ -78,6 +78,7 @@ public class NetworkParticipantDaoTest {
     private NetworkParticipant addNetworkParticipant(String name) throws IOException, ParseException {
         NetworkParticipant participant = buildNetworkParticipant(name);
         assertTrue(persistenceLayer.addNetworkParticipant(participant).getId() != 0);
+        System.out.println(participant.getIdentifier().get(0).getType());
         return participant;
     }
 

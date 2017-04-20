@@ -39,7 +39,7 @@ public class LocationSQLBuilder {
                 WHERE("s.longitude = #{longitude}");
             }
             if (!Strings.isNullOrEmpty(location.getStatus())) {
-                WHERE("s.status = #{status}");
+                WHERE("s.statusCode = #{status}");
             }
             if (location.getIdentifiers() != null) {
                 for (Identifier<LocationIdentifierType> identifier : location.getIdentifiers()) {

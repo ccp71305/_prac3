@@ -53,7 +53,7 @@ public interface NetworkParticipantMapper {
           "where a.NetworkParticipantId = #{id}")
     Address getAddress(int id);
 
-    @Select("select i.id, i.type, i.effectiveFrom, i.effectiveUntil, i.value, i.createdDate, i.createdBy, i.lastModifiedDate, " +
+    @Select("select i.id, i.type, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.value, i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
           "i.lastModifiedBy from Identifier i where i.networkParticipantId = #{id}")
     Identifier<NetworkParticipantIdentifierType> getIdentifier(int id);
 
