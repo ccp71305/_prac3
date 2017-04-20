@@ -36,7 +36,7 @@ public class Subdivision {
 
     private List<Aka> aka;
 
-    private int countryReference;
+    private Integer countryReference;
 
     private String status;
 
