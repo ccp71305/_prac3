@@ -18,10 +18,10 @@ import java.util.Date;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Aka {
 
-    private int id;
-
     @JsonIgnore
     private int parentId;
+
+    private int id;
 
     private String value;
 

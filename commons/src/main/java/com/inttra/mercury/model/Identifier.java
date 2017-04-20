@@ -18,14 +18,15 @@ import java.util.Date;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Identifier<T extends Enum<T>> {
 
+    @JsonIgnore
+    private int parentId;
+
     private int id;
 
+    @JsonInclude
     private T type;
 
     private String value;
-
-    @JsonIgnore
-    private int parentId;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date effectiveFromUtc;

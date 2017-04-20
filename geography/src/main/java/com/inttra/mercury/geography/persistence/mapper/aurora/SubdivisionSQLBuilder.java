@@ -36,7 +36,7 @@ public class SubdivisionSQLBuilder {
                 WHERE("s.longitude = #{longitude}");
             }
             if (!Strings.isNullOrEmpty(subdivision.getStatus())) {
-                WHERE("s.status = #{status}");
+                WHERE("s.statusCode = #{status}");
             }
             if (subdivision.getIdentifiers() != null) {
                 for (Identifier<SubdivisionIdentifierType> identifier : subdivision.getIdentifiers()) {

@@ -69,6 +69,9 @@ public class CountryDaoTest {
         );
 
         Country country = (Country) persistenceLayer.getCountryById(countryNew.getId());
+
+        System.out.println(country.getIdentifiers().get(0).getType());
+
         assertEquals(country.getStandardName(), "Country");
         assertEquals(country.getIdentifiers().get(0).getValue(), "US");
         assertEquals(country.getAka().get(0).getValue(), "USA");

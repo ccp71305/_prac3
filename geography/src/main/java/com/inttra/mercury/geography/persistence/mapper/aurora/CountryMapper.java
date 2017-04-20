@@ -44,11 +44,11 @@ public interface CountryMapper {
     @ResultMap("CountryResult")
     List<Country> select(Country country);
 
-    @Select("select i.id, i.type, i.value, i.effectiveFrom effectiveFromUtc, i.effectiveUntil effectiveUntilUtc, i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
+    @Select("select i.id, i.countryReferenceId as parentId, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
           "i.lastModifiedBy from CountryIdentifier i where i.countryReferenceId = #{id}")
     Identifier<CountryIdentifierType> getIdentifier(int id);
 
-    @Select("select a.id, a.alternativeName as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
+    @Select("select a.id, a.countryReferenceId as parentId, a.alternativeName as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
           "a.lastModifiedBy from CountryAKA a where a.countryReferenceId = #{id}")
     Aka getAka(int id);
 
