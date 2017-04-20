@@ -1,5 +1,6 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
+import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.model.Aka;
@@ -46,6 +47,16 @@ public interface SubdivisionMapper {
 
     @Select("select i.id, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
           "i.lastModifiedBy from SubdivisionIdentifier i where i.subdivisionReferenceId = #{id}")
+    @Results(id="SubdivisionIdentifierResult", value = {
+          @Result(column = "Id", property = "id", id = true),
+          @Result(column = "type", property = "type", javaType = SubdivisionIdentifierType.class),
+          @Result(column = "effectiveFrom", property = "effectiveFromUtc"),
+          @Result(column = "effectiveUntil", property = "effectiveUntilUtc"),
+          @Result(column = "createdDate", property = "createdDateUtc"),
+          @Result(column = "createdBy", property = "createdBy"),
+          @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+          @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+    })
     Identifier<SubdivisionIdentifierType> getIdentifier(int id);
 
     @Select("select a.id, a.alternativeName as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
@@ -54,7 +65,7 @@ public interface SubdivisionMapper {
 
     @Insert("INSERT INTO `Network`.`Subdivision` (`Id`, `countryReferenceId`, `standardName`, `latitude`, `longitude`, " +
           "`statusCode`, `statusDate`, `statusBy`, `createdBy`, `lastModifiedBy`) " +
-          "VALUES (null, #{countryReference}, #{standardName}, #{latitude}, #{longitude}, #{status}, #{statusDateUtc}, " +
+          "VALUES (null, #{countryReference, jdbcType=NUMERIC}, #{standardName}, #{latitude}, #{longitude}, #{status}, #{statusDateUtc}, " +
           "#{statusBy}, #{createdBy}, #{lastModifiedBy});")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(Subdivision subdivision);

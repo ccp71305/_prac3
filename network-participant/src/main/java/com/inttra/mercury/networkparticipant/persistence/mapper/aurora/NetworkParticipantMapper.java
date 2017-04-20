@@ -55,6 +55,16 @@ public interface NetworkParticipantMapper {
 
     @Select("select i.id, i.type, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.value, i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
           "i.lastModifiedBy from Identifier i where i.networkParticipantId = #{id}")
+    @Results(id="NetworkParticipantIdentifierResult", value = {
+          @Result(column = "Id", property = "id", id = true),
+          @Result(column = "type", property = "type", javaType = NetworkParticipantIdentifierType.class),
+          @Result(column = "effectiveFrom", property = "effectiveFromUtc"),
+          @Result(column = "effectiveUntil", property = "effectiveUntilUtc"),
+          @Result(column = "createdDate", property = "createdDateUtc"),
+          @Result(column = "createdBy", property = "createdBy"),
+          @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+          @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+    })
     Identifier<NetworkParticipantIdentifierType> getIdentifier(int id);
 
     @Insert("INSERT INTO `Network`.`NetworkParticipant` (`Id`, `type`, `globalId`, `name`, `name1`, `name2`, " + 
@@ -76,7 +86,7 @@ public interface NetworkParticipantMapper {
           "`createdBy`, `lastModifiedBy`) " +
           "VALUES (#{id}, #{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
           "#{createdBy}, #{lastModifiedBy})")
-//    @Options(useGeneratedKeys = true, keyProperty = "id")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertIdentifiers(Identifier<NetworkParticipantIdentifierType> identifier);
 
     @Update("UPDATE `Network`.`NetworkParticipant` SET `type` = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, `globalId` = #{globalId}, " +

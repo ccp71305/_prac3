@@ -40,6 +40,7 @@ public class Subdivision {
 
     private String status;
 
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date statusDateUtc;
 
     @Size(max = 35)

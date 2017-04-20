@@ -44,8 +44,18 @@ public interface CountryMapper {
     @ResultMap("CountryResult")
     List<Country> select(Country country);
 
-    @Select("select i.id, i.countryReferenceId as parentId, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
+    @Select("select i.id, i.type, i.value, i.effectiveFrom, i.effectiveUntil, i.createdDate, i.createdBy, i.lastModifiedDate, " +
           "i.lastModifiedBy from CountryIdentifier i where i.countryReferenceId = #{id}")
+    @Results(id="CountryIdentifierResult", value = {
+          @Result(column = "Id", property = "id", id = true),
+          @Result(column = "type", property = "type", javaType = CountryIdentifierType.class),
+          @Result(column = "effectiveFrom", property = "effectiveFromUtc"),
+          @Result(column = "effectiveUntil", property = "effectiveUntilUtc"),
+          @Result(column = "createdDate", property = "createdDateUtc"),
+          @Result(column = "createdBy", property = "createdBy"),
+          @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+          @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+    })
     Identifier<CountryIdentifierType> getIdentifier(int id);
 
     @Select("select a.id, a.countryReferenceId as parentId, a.alternativeName as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +

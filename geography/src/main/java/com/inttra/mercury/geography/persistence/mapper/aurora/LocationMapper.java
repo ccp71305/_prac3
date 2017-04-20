@@ -1,5 +1,6 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
+import com.inttra.mercury.geography.model.CountryIdentifierType;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationFunction;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
@@ -20,7 +21,7 @@ public interface LocationMapper {
           @Result(column = "Id", property = "id", id = true),
           @Result(column = "standardName", property = "standardName"),
           @Result(column = "countryReferenceId", property = "countryReference"),
-          @Result(column = "subdivisionReferenceId", property = "subdivisionReference"),
+          @Result(column = "subdivisionReferenceId", property = "subdivisionReference" ),
           @Result(column = "latitude", property = "latitude"),
           @Result(column = "longitude", property = "longitude"),
           @Result(column = "statusCode", property = "status"),
@@ -50,6 +51,16 @@ public interface LocationMapper {
 
     @Select("select i.id, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
           "i.lastModifiedBy from LocationIdentifier i where i.locationReferenceId = #{id}")
+    @Results(id="LocationIdentifierResult", value = {
+          @Result(column = "Id", property = "id", id = true),
+          @Result(column = "type", property = "type", javaType = LocationIdentifierType.class),
+          @Result(column = "effectiveFrom", property = "effectiveFromUtc"),
+          @Result(column = "effectiveUntil", property = "effectiveUntilUtc"),
+          @Result(column = "createdDate", property = "createdDateUtc"),
+          @Result(column = "createdBy", property = "createdBy"),
+          @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+          @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+    })
     Identifier<LocationIdentifierType> getIdentifier(int id);
 
     @Select("select a.id, a.alternativeName as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
@@ -62,7 +73,7 @@ public interface LocationMapper {
 
     @Insert("INSERT INTO `Network`.`Location` (`Id`, `countryReferenceId`, `subdivisionReferenceId`, `standardName`, `latitude`, `longitude`, " +
           "`statusCode`, `statusDate`, `statusBy`, `createdBy`, `lastModifiedBy`) " +
-          "VALUES (null, #{countryReference}, #{subdivisionReference}, #{standardName}, #{latitude}, #{longitude}, #{status}, #{statusDateUtc}, " +
+          "VALUES (null, #{countryReference, jdbcType=INTEGER, typeHandler=org.apache.ibatis.type.IntegerTypeHandler}, #{subdivisionReference, jdbcType=INTEGER, typeHandler=org.apache.ibatis.type.IntegerTypeHandler}, #{standardName}, #{latitude}, #{longitude}, #{status}, #{statusDateUtc}, " +
           "#{statusBy}, #{createdBy}, #{lastModifiedBy});")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(Location location);
