@@ -51,6 +51,7 @@ public class SubdivisionDao {
 
         if (subdivision.getIdentifiers() != null) {
             for (Identifier<SubdivisionIdentifierType> identifier : subdivision.getIdentifiers()) {
+                identifier.setParentId(subdivision.getId());
                 if (identifier.getId() == 0) {
                     mapper.insertIdentifiers(identifier);
                 } else {
@@ -62,6 +63,7 @@ public class SubdivisionDao {
 
         if (subdivision.getAka() != null) {
             for (Aka aka : subdivision.getAka()) {
+                aka.setParentId(subdivision.getId());
                 if (aka.getId() == 0) {
                     mapper.insertAka(aka);
                 } else {

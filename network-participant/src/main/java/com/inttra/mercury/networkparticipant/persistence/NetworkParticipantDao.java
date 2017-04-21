@@ -76,6 +76,7 @@ public class NetworkParticipantDao {
         mapper.update(networkParticipant);
 
         for (Address address : networkParticipant.getAddress()) {
+            address.setNetworkParticipantId(networkParticipant.getId());
             if(address.getId() == 0 ) {
                 mapper.insertAddress(address);
             } else {
@@ -85,6 +86,7 @@ public class NetworkParticipantDao {
         }
 
         for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
+            identifier.setParentId(networkParticipant.getId());
             if(identifier.getId() == 0) {
                 mapper.insertIdentifiers(identifier);
             } else {

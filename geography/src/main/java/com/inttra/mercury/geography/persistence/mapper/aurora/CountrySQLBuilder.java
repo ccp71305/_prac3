@@ -35,7 +35,7 @@ public class CountrySQLBuilder {
             if (!Strings.isNullOrEmpty(country.getStatus())) {
                 WHERE("c.statusCode = #{status}");
             }
-            if (country.getIdentifiers() != null) {
+            if (country.getIdentifiers() != null && country.getIdentifiers().size() > 0) {
                 for (Identifier<CountryIdentifierType> identifier : country.getIdentifiers()) {
                     WHERE("exists (select 1 from CountryIdentifier ci where type='"
                           + identifier.getType() + "' and value='" + identifier.getValue()
@@ -43,7 +43,7 @@ public class CountrySQLBuilder {
                 }
             }
 
-            if (country.getAka() != null) {
+            if (country.getAka() != null && country.getAka().size() > 0 ) {
                 for (Aka aka : country.getAka()) {
                     WHERE("exists (select 1 from CountryAka ca where alternativeName='"
                           + aka.getValue() + "' and ca.countryReferenceId = c.id)");

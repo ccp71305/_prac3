@@ -89,7 +89,7 @@ public interface NetworkParticipantMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertIdentifiers(Identifier<NetworkParticipantIdentifierType> identifier);
 
-    @Update("UPDATE `Network`.`NetworkParticipant` SET `type` = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, `globalId` = #{globalId}, " +
+    @Update("UPDATE `Network`.`NetworkParticipant` SET `type` = #{type}, `globalId` = #{globalId}, " +
           "`name` = #{name}, `name1` = #{name1}, `name2` = #{name2}, " +
           "`status` = #{status}, `statusDate` = #{statusDateUtc}, `statusBy` = #{statusBy}, " +
           "`lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
@@ -103,8 +103,8 @@ public interface NetworkParticipantMapper {
           "WHERE `Id` = #{id}")
     int updateAddress(Address address);
 
-    @Update("UPDATE `Network`.`Identifier` SET `Id` = #{id}, `NetworkParticipantId` = #{networkParticipantId}, `type` = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
-          "`effectiveFrom` = #{effectiveFrom}, `effectiveUntil` = #{effectiveUntil}, `value` = #{value}, `lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
+    @Update("UPDATE `Network`.`Identifier` SET `Id` = #{id}, `NetworkParticipantId` = #{parentId}, `type` = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
+          "`effectiveFrom` = #{effectiveFromUtc}, `effectiveUntil` = #{effectiveUntilUtc}, `value` = #{value}, `lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
     int updateIdentifiers(Identifier<NetworkParticipantIdentifierType> identifier);
 

@@ -31,7 +31,7 @@ public class NetworkParticipantWebServiceTest {
     @Before
     public void setUp() {
         expectedResultNoUid = new NetworkParticipant();
-//        expectedResultNoUid.setId(1);
+        expectedResultNoUid.setId(1);
         expectedResultNoUid.setName("Henry the Eighth, I am");
 
         expectedResult = new NetworkParticipant();
@@ -83,7 +83,7 @@ public class NetworkParticipantWebServiceTest {
         // de-serialized as a NetworkParticipant.
         final NetworkParticipant result = resources
                 .client()
-                .target("/network/reference/participants")
+                .target(String.format("/network/reference/participants/%s", 1))
                 .request()
                 .put(Entity.json(expectedResultNoUid)).readEntity(NetworkParticipant.class);
 
@@ -98,7 +98,7 @@ public class NetworkParticipantWebServiceTest {
         // de-serialized as a NetworkParticipant.
         final NetworkParticipant result = resources
                 .client()
-                .target("/network/reference/participants")
+                .target(String.format("/network/reference/participants/%s", 1))
                 .request()
                 .put(Entity.json(expectedResultNoUid)).readEntity(NetworkParticipant.class);
 

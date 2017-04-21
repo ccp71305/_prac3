@@ -1,4 +1,4 @@
-package com.inttra.mercury.integrationprofileformat.resources;
+package com.inttra.mercury.integrationprofileformat.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
@@ -80,7 +80,7 @@ public class IntegrationProfileFormatDaoTest {
         IntegrationProfileFormat integrationProfile1 = persistenceLayer.addIntegrationProfileFormat(expectedIntegrationProfileFormatResult);
 
         assertEquals(expectedIntegrationProfileFormatResult.getIntegrationProfileId(), integrationProfile1.getIntegrationProfileId());
-        assertEquals(expectedIntegrationProfileFormatResult.isActive(), integrationProfile1.isActive());
+        assertEquals(expectedIntegrationProfileFormatResult.getActive(), integrationProfile1.getActive());
         assertNotNull(integrationProfile1.getIntegrationProfileFormatId());
     }
 
@@ -88,7 +88,7 @@ public class IntegrationProfileFormatDaoTest {
     public void getIntegrationProfileFormatById() throws Exception {
         IntegrationProfileFormat integrationProfileFormat1 = persistenceLayer.getIntegrationProfileFormatById(expectedIntegrationProfileFormatResult.getIntegrationProfileFormatId());
         assertEquals(expectedIntegrationProfileFormatResult.getIntegrationProfileId(), integrationProfileFormat1.getIntegrationProfileId());
-        assertEquals(expectedIntegrationProfileFormatResult.isActive(), integrationProfileFormat1.isActive());
+        assertEquals(expectedIntegrationProfileFormatResult.getActive(), integrationProfileFormat1.getActive());
         assertNotNull(integrationProfileFormat1.getIntegrationProfileId());
     }
 
@@ -100,7 +100,7 @@ public class IntegrationProfileFormatDaoTest {
         IntegrationProfileFormat integrationProfile1 = persistenceLayer.updateIntegrationProfileFormat(expectedUpdateIntegrationProfileFormatResult);
 
         assertEquals(expectedUpdateIntegrationProfileFormatResult.getIntegrationProfileId(), integrationProfile1.getIntegrationProfileId());
-        assertEquals(expectedUpdateIntegrationProfileFormatResult.isActive(), integrationProfile1.isActive());
+        assertEquals(expectedUpdateIntegrationProfileFormatResult.getActive(), integrationProfile1.getActive());
         assertEquals(expectedUpdateIntegrationProfileFormatResult.getTransformer(), integrationProfile1.getTransformer());
         assertNotNull(integrationProfile1.getIntegrationProfileFormatId());
         assertEquals(integrationProfile1.getIntegrationProfileFormatAttributes().size(), 2);

@@ -12,6 +12,7 @@ import lombok.extern.java.Log;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -63,20 +64,22 @@ public class NetworkParticipantResource {
               Strings.isNullOrEmpty(inttraCompanyId)) {
             return persistenceLayer.getAllNetworkParticipants();
         } else {
-            return persistenceLayer.getNetworkParticipant(buildNetworkParticipant(type, globalId, name,
-                  name1, name2, status, inttraCompanyId));
+            return persistenceLayer.getNetworkParticipant(buildNetworkParticipant(type, globalId, name, name1, name2, status, inttraCompanyId));
         }
     }
 
     public NetworkParticipant buildNetworkParticipant(String type, String globalId, String name,
                                                       String name1, String name2, String status, String inttraCompanyId) {
 
-        Identifier<NetworkParticipantIdentifierType> identifier = new Identifier<>();
-        identifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
-        identifier.setValue(inttraCompanyId);
+        List<Identifier<NetworkParticipantIdentifierType>> identifiers = null;
 
-        List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
-        identifiers.add(identifier);
+        if (!Strings.isNullOrEmpty(inttraCompanyId)) {
+            identifiers = new ArrayList<>();
+            Identifier<NetworkParticipantIdentifierType> identifier = new Identifier<>();
+            identifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
+            identifier.setValue(inttraCompanyId);
+            identifiers.add(identifier);
+        }
 
         NetworkParticipant networkParticipant = NetworkParticipant.builder().type(type).globalId(globalId).name(name)
               .name1(name1).name2(name2).status(status).identifier(identifiers).build();
@@ -101,9 +104,15 @@ public class NetworkParticipantResource {
      * {@see https://stormpath.com/blog/put-or-post}
      */
     @PUT
+    @Path("/{id}")
     @Timed
-    public NetworkParticipant updateNetworkParticipant(NetworkParticipant networkParticipant) {
-        return persistenceLayer.upsertNetworkParticipant(networkParticipant);
+    public NetworkParticipant updateNetworkParticipant(NetworkParticipant networkParticipant, @PathParam("id") int id) {
+        if (id == networkParticipant.getId()) {
+            return persistenceLayer.upsertNetworkParticipant(networkParticipant);
+        } else {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+
     }
 
     /**

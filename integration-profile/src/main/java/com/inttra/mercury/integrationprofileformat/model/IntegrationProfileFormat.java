@@ -22,7 +22,7 @@ public class IntegrationProfileFormat {
 
     private int integrationProfileFormatId;
 
-    private int integrationProfileId;
+    private Integer integrationProfileId;
 
     private int formatId;
 
@@ -34,7 +34,7 @@ public class IntegrationProfileFormat {
 
     private String transformer;
 
-    private boolean active;
+    private Boolean active;
 
     private List<IntegrationProfileFormatAttribute> integrationProfileFormatAttributes;
 

@@ -41,7 +41,7 @@ public class LocationSQLBuilder {
             if (!Strings.isNullOrEmpty(location.getStatus())) {
                 WHERE("s.statusCode = #{status}");
             }
-            if (location.getIdentifiers() != null) {
+            if (location.getIdentifiers() != null && location.getIdentifiers().size() > 0) {
                 for (Identifier<LocationIdentifierType> identifier : location.getIdentifiers()) {
                     WHERE("exists (select 1 from LocationIdentifier si where type='"
                           + identifier.getType() + "' and value='" + identifier.getValue()
@@ -49,7 +49,7 @@ public class LocationSQLBuilder {
                 }
             }
 
-            if (location.getAka() != null) {
+            if (location.getAka() != null && location.getAka().size() > 0) {
                 for (Aka aka : location.getAka()) {
                     WHERE("exists (select 1 from LocationAka ca where alternativeName='"
                           + aka.getValue() + "' and ca.locationReferenceId = s.id)");
