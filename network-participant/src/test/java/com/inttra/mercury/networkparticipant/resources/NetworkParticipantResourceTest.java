@@ -43,9 +43,9 @@ public class NetworkParticipantResourceTest {
     public void getNetworkParticipant() throws Exception {
         NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant());
 
-        NetworkParticipant participant1 = instance.getNetworkParticipant(networkParticipant.getId());
-        assertEquals(networkParticipant.getId(), participant1.getId());
-        assertEquals(networkParticipant.getName(), participant1.getName());
+        List<NetworkParticipant> participant1 = instance.getNetworkParticipant(null,null, networkParticipant.getName(),null,null,null,null);
+        assertEquals(networkParticipant.getId(), participant1.get(0).getId());
+        assertEquals(networkParticipant.getName(), participant1.get(0).getName());
     }
 
     @Test
@@ -73,7 +73,7 @@ public class NetworkParticipantResourceTest {
         NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant());
 
         networkParticipant.setName("Sample Update");
-        NetworkParticipant networkParticipant1 = instance.updateNetworkParticipant(networkParticipant);
+        NetworkParticipant networkParticipant1 = instance.updateNetworkParticipant(networkParticipant, networkParticipant.getId());
         assertEquals("Sample Update" , networkParticipant1.getName());
     }
 

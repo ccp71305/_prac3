@@ -38,7 +38,7 @@ public class SubdivisionSQLBuilder {
             if (!Strings.isNullOrEmpty(subdivision.getStatus())) {
                 WHERE("s.statusCode = #{status}");
             }
-            if (subdivision.getIdentifiers() != null) {
+            if (subdivision.getIdentifiers() != null && subdivision.getIdentifiers().size() > 0) {
                 for (Identifier<SubdivisionIdentifierType> identifier : subdivision.getIdentifiers()) {
                     WHERE("exists (select 1 from SubdivisionIdentifier si where type='"
                           + identifier.getType() + "' and value='" + identifier.getValue()
@@ -46,7 +46,7 @@ public class SubdivisionSQLBuilder {
                 }
             }
 
-            if (subdivision.getAka() != null) {
+            if (subdivision.getAka() != null && subdivision.getAka().size() > 0) {
                 for (Aka aka : subdivision.getAka()) {
                     WHERE("exists (select 1 from SubdivisionAka ca where alternativeName='"
                           + aka.getValue() + "' and ca.subdivisionReferenceId = s.id)");

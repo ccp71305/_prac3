@@ -61,6 +61,7 @@ public class LocationDao {
 
         if (location.getIdentifiers() != null) {
             for (Identifier<LocationIdentifierType> identifier : location.getIdentifiers()) {
+                identifier.setParentId(location.getId());
                 if (identifier.getId() == 0) {
                     mapper.insertIdentifiers(identifier);
                 } else {
@@ -72,6 +73,7 @@ public class LocationDao {
 
         if (location.getAka() != null) {
             for (Aka aka : location.getAka()) {
+                aka.setParentId(location.getId());
                 if (aka.getId() == 0) {
                     mapper.insertAka(aka);
                 } else {

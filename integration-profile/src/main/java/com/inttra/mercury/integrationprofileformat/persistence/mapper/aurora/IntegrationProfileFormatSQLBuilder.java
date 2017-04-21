@@ -31,7 +31,7 @@ public class IntegrationProfileFormatSQLBuilder {
                 WHERE("ipf.transformerName = #{transformer}");
             }
 
-            if (integrationProfileFormat.isActive()) {
+            if (integrationProfileFormat.getActive() != null) {
                 WHERE("ipf.active = #{active}");
             }
 

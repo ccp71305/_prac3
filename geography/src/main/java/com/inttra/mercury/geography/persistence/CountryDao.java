@@ -51,6 +51,7 @@ public class CountryDao {
 
         if (country.getIdentifiers() != null) {
             for (Identifier<CountryIdentifierType> identifier : country.getIdentifiers()) {
+                identifier.setParentId(country.getId());
                 if (identifier.getId() == 0) {
                     mapper.insertIdentifiers(identifier);
                 } else {
@@ -62,6 +63,7 @@ public class CountryDao {
 
         if (country.getAka() != null) {
             for (Aka aka : country.getAka()) {
+                aka.setParentId(country.getId());
                 if (aka.getId() == 0) {
                     mapper.insertAka(aka);
                 } else {

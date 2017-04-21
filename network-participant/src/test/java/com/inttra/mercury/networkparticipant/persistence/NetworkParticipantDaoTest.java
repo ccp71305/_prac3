@@ -28,6 +28,10 @@ import static org.junit.Assert.assertTrue;
 @Category(IntegrationTest.class)
 public class NetworkParticipantDaoTest {
 
+    @Test
+    public void upsertNetworkParticipant() throws Exception {
+    }
+
     private static NetworkParticipantDao persistenceLayer;
 
     @ClassRule
@@ -54,7 +58,7 @@ public class NetworkParticipantDaoTest {
     public void getNetworkParticipant() throws Exception {
         NetworkParticipant networkParticipant1 = addNetworkParticipant("test");
 
-        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(networkParticipant1);
+        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(NetworkParticipant.builder().name("test").build());
         final int networkParticipantId = networkParticipants.get(0).getId();
         assertEquals(networkParticipant1.getId(), networkParticipantId);
     }
