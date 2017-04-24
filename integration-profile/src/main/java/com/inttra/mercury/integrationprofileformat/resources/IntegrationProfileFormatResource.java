@@ -107,8 +107,14 @@ public class IntegrationProfileFormatResource {
                                                                           String transformer,
                                                                           String active) {
 
+        Boolean activeFlag = null;
+
+        if (!Strings.isNullOrEmpty(active)) {
+            activeFlag = Boolean.valueOf(active);
+        }
+
         IntegrationProfileFormat integrationProfileFormat = IntegrationProfileFormat.builder().integrationProfileId(integrationProfileId)
-              .formatId(formatId).format(format).transformer(transformer).active(Boolean.valueOf(active)).envelopeVersion(envelopeVersion).build();
+              .formatId(formatId).format(format).transformer(transformer).active(activeFlag).envelopeVersion(envelopeVersion).build();
 
         System.out.println(integrationProfileFormat.getActive());
 
