@@ -100,9 +100,9 @@ public class CountryResource {
                                     @QueryParam("latitude") String latitude,
                                     @QueryParam("longitude") String longitude,
                                     @QueryParam("status") String status,
-                                    @QueryParam("ISOAlpha2Code") String ISOAlpha2,
-                                    @QueryParam("ISOAlpha3Code") String ISOAlpha3,
-                                    @QueryParam("ISONumericCode") String ISONumericUNM49,
+                                    @QueryParam("ISOAlpha2") String ISOAlpha2,
+                                    @QueryParam("ISOAlpha3") String ISOAlpha3,
+                                    @QueryParam("ISONumeric") String ISONumericUNM49,
                                     @QueryParam("alternativeName") String alternativeName) {
 
         try {
