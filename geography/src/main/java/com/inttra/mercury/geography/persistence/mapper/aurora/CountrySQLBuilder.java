@@ -39,13 +39,13 @@ public class CountrySQLBuilder {
                 for (Identifier<CountryIdentifierType> identifier : country.getIdentifiers()) {
                     WHERE("exists (select 1 from CountryIdentifier ci where type='"
                           + identifier.getType() + "' and value='" + identifier.getValue()
-                          + "' and ca.countryReferenceId = c.id)");
+                          + "' and ci.countryReferenceId = c.id)");
                 }
             }
 
             if (country.getAka() != null && country.getAka().size() > 0 ) {
                 for (Aka aka : country.getAka()) {
-                    WHERE("exists (select 1 from CountryAka ca where alternativeName='"
+                    WHERE("exists (select 1 from CountryAKA ca where alternativeName='"
                           + aka.getValue() + "' and ca.countryReferenceId = c.id)");
                 }
             }

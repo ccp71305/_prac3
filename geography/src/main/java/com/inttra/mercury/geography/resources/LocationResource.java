@@ -103,9 +103,9 @@ public class LocationResource {
                                       @QueryParam("latitude") String latitude,
                                       @QueryParam("longitude") String longitude,
                                       @QueryParam("status") String status,
-                                      @QueryParam("ISO3166Alpha2") String ISO3166Alpha2,
-                                      @QueryParam("ISO3166Alpha3") String ISO3166Alpha3,
-                                      @QueryParam("ISO3166Alpha5") String ISO3166Alpha5,
+                                      @QueryParam("ISO3166Alpha2Code") String ISO3166Alpha2,
+                                      @QueryParam("ISO3166Alpha3Code") String ISO3166Alpha3,
+                                      @QueryParam("ISO3166Alpha5Code") String ISO3166Alpha5,
                                       @QueryParam("alternativeName") String alternativeName) {
 
         try {
