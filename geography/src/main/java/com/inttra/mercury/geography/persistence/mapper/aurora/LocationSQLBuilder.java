@@ -43,9 +43,9 @@ public class LocationSQLBuilder {
             }
             if (location.getIdentifiers() != null && location.getIdentifiers().size() > 0) {
                 for (Identifier<LocationIdentifierType> identifier : location.getIdentifiers()) {
-                    WHERE("exists (select 1 from LocationIdentifier si where type='"
+                    WHERE("exists (select 1 from LocationIdentifier li where type='"
                           + identifier.getType() + "' and value='" + identifier.getValue()
-                          + "' and ca.locationReferenceId = s.id)");
+                          + "' and li.locationReferenceId = s.id)");
                 }
             }
 

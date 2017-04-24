@@ -42,7 +42,7 @@ public class SubdivisionSQLBuilder {
                 for (Identifier<SubdivisionIdentifierType> identifier : subdivision.getIdentifiers()) {
                     WHERE("exists (select 1 from SubdivisionIdentifier si where type='"
                           + identifier.getType() + "' and value='" + identifier.getValue()
-                          + "' and ca.subdivisionReferenceId = s.id)");
+                          + "' and si.subdivisionReferenceId = s.id)");
                 }
             }
 
