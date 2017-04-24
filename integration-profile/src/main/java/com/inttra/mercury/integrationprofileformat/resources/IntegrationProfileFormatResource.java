@@ -108,7 +108,9 @@ public class IntegrationProfileFormatResource {
                                                                           String active) {
 
         IntegrationProfileFormat integrationProfileFormat = IntegrationProfileFormat.builder().integrationProfileId(integrationProfileId)
-              .formatId(formatId).format(format).transformer(transformer).active(Boolean.getBoolean(active)).envelopeVersion(envelopeVersion).build();
+              .formatId(formatId).format(format).transformer(transformer).active(Boolean.valueOf(active)).envelopeVersion(envelopeVersion).build();
+
+        System.out.println(integrationProfileFormat.getActive());
 
         return integrationProfileFormat;
     }

@@ -2,6 +2,7 @@ package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import lombok.extern.java.Log;
@@ -37,12 +38,17 @@ public class NetworkParticipantSQLBuilder {
             if (!Strings.isNullOrEmpty(networkParticipant.getStatus())) {
                 WHERE("n.status = #{status}");
             }
-
             if (networkParticipant.getIdentifier() != null) {
                 for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
                     WHERE("exists (select 1 from Identifier i where type='"
                           + identifier.getType() + "' and value='" + identifier.getValue()
                           + "' and i.networkParticipantId = n.Id)");
+                }
+            }
+            if (networkParticipant.getNetworkFunction() != null) {
+                for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
+                    WHERE("exists (select 1 from NetworkFunction i where functionCode='"
+                          + networkFunction.getFunctionCode() + "' and i.networkParticipantId = n.Id)");
                 }
             }
         }}.toString();

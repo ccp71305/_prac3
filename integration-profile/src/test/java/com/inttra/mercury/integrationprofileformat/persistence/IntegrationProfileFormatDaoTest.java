@@ -93,6 +93,17 @@ public class IntegrationProfileFormatDaoTest {
     }
 
     @Test
+    public void getIntegrationProfileFormat() throws Exception {
+        IntegrationProfileFormat integrationProfile1 = persistenceLayer.addIntegrationProfileFormat(expectedIntegrationProfileFormatResult);
+
+        List<IntegrationProfileFormat> integrationProfileFormat1 = persistenceLayer.getIntegrationProfileFormat(integrationProfile1);
+        assertEquals(expectedIntegrationProfileFormatResult.getIntegrationProfileId(), integrationProfileFormat1.get(0).getIntegrationProfileId());
+        assertEquals(expectedIntegrationProfileFormatResult.getActive(), integrationProfileFormat1.get(0).getActive());
+        assertNotNull(integrationProfileFormat1.get(0).getIntegrationProfileId());
+    }
+
+
+    @Test
     public void updateIntegrationProfileFormat() throws Exception {
         expectedUpdateIntegrationProfileFormatResult = persistenceLayer.addIntegrationProfileFormat(expectedUpdateIntegrationProfileFormatResult);
         expectedUpdateIntegrationProfileFormatResult.setTransformer("API Update");

@@ -2,6 +2,7 @@ package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
 
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import org.apache.ibatis.annotations.*;
@@ -32,7 +33,9 @@ public interface NetworkParticipantMapper {
           @Result(property = "address", column = "id", javaType = List.class,
                 many = @Many(select = "getAddress")),
           @Result(property = "identifier", column = "id", javaType = List.class,
-                many = @Many(select = "getIdentifier"))
+                many = @Many(select = "getIdentifier")),
+          @Result(property = "networkFunction", column = "id", javaType = List.class,
+                many = @Many(select = "getFunction"))
     })
     NetworkParticipant selectById(int id);
 
@@ -67,6 +70,10 @@ public interface NetworkParticipantMapper {
     })
     Identifier<NetworkParticipantIdentifierType> getIdentifier(int id);
 
+    @Select("select a.id, a.functionCode, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
+          "a.lastModifiedBy from NetworkFunction a where a.networkParticipantId = #{id}")
+    NetworkFunction getFunction(int id);
+
     @Insert("INSERT INTO `Network`.`NetworkParticipant` (`Id`, `type`, `globalId`, `name`, `name1`, `name2`, " + 
           "`status`, `statusDate`, `statusBy`, `createdBy`, `lastModifiedBy`) " +
     "VALUES (null, #{type}, #{globalId}, #{name}, #{name1}, #{name2}, #{status}, " +
@@ -89,6 +96,12 @@ public interface NetworkParticipantMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertIdentifiers(Identifier<NetworkParticipantIdentifierType> identifier);
 
+    @Insert("INSERT INTO `Network`.`NetworkFunction` (`Id`, `networkParticipantId`, `functionCode`, " +
+          "`createdBy`, `lastModifiedBy`) " +
+          "VALUES (null, #{networkParticipantId}, #{functionCode}, #{createdBy}, #{lastModifiedBy})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertNetworkFunction(NetworkFunction networkFunction);
+
     @Update("UPDATE `Network`.`NetworkParticipant` SET `type` = #{type}, `globalId` = #{globalId}, " +
           "`name` = #{name}, `name1` = #{name1}, `name2` = #{name2}, " +
           "`status` = #{status}, `statusDate` = #{statusDateUtc}, `statusBy` = #{statusBy}, " +
@@ -107,6 +120,11 @@ public interface NetworkParticipantMapper {
           "`effectiveFrom` = #{effectiveFromUtc}, `effectiveUntil` = #{effectiveUntilUtc}, `value` = #{value}, `lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
     int updateIdentifiers(Identifier<NetworkParticipantIdentifierType> identifier);
+
+    @Update("UPDATE `Network`.`NetworkFunction` SET `functionCode` = #{functionCode}, " +
+          "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
+          "WHERE `Id` = #{id}")
+    int updateNetworkFunction(NetworkFunction networkFunction);
 
     @Delete("DELETE FROM `Network`.`NetworkParticipant` " +
           "WHERE Id = #{id}")
