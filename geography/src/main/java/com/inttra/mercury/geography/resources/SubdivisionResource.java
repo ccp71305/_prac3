@@ -102,7 +102,7 @@ public class SubdivisionResource {
                                             @QueryParam("latitude") String latitude,
                                             @QueryParam("longitude") String longitude,
                                             @QueryParam("status") String status,
-                                            @QueryParam("ISO3166Code") String ISO3166,
+                                            @QueryParam("ISO3166") String ISO3166,
                                             @QueryParam("alternativeName") String alternativeName) {
 
         try {
