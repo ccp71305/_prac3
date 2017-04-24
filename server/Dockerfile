@@ -1,9 +1,9 @@
 FROM openjdk:8
 
-ADD target/network-participant-web-service-1.0-SNAPSHOT.jar /app/network-participant-web-service-1.0-SNAPSHOT.jar
+ADD target/network-services-1.0.jar /app/network-services.jar
 
-ADD sample.yaml /app/sample.yaml
+ADD conf/local/config.yaml /app/config.yaml
 
-CMD java -jar /app/network-participant-web-service-1.0-SNAPSHOT.jar server /app/sample.yaml
+CMD java -jar /app/network-services.jar server /app/config.yaml
 
 EXPOSE 8080 8081
