@@ -62,4 +62,17 @@ CREATE TABLE Identifier (
   REFERENCES NetworkParticipant (Id)
 );
 
+CREATE TABLE NetworkFunction (-- Location Function
+  networkParticipantId INT,
+  Id                  INT NOT NULL AUTO_INCREMENT,
+  functionCode        VARCHAR(35), -- Just a single column, Function ID, FK to Location Function Reference table
+  createdDate         DATETIME DEFAULT CURRENT_TIMESTAMP,
+  createdBy           VARCHAR(35), -- FK to User
+  lastModifiedDate    DATETIME DEFAULT CURRENT_TIMESTAMP,
+  lastModifiedBy      VARCHAR(35), -- FK to User
+  PRIMARY KEY (Id),
+  FOREIGN KEY (networkParticipantId)
+  REFERENCES NetworkParticipant (Id)
+);
+
 

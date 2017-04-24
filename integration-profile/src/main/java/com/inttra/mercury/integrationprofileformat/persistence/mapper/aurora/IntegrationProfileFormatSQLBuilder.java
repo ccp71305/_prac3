@@ -18,9 +18,6 @@ public class IntegrationProfileFormatSQLBuilder {
             SELECT ("Id, integrationProfileId, formatId, transformerName, active, " +
                   "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("Network.IntegrationProfileFormat ipf");
 
-            if (integrationProfileFormat.getIntegrationProfileFormatId() != 0) {
-                WHERE("ipf.Id = #{integrationProfileFormatId}");
-            }
             if (integrationProfileFormat.getIntegrationProfileId() != 0) {
                 WHERE("ipf.integrationProfileId = #{integrationProfileId}");
             }
@@ -30,17 +27,14 @@ public class IntegrationProfileFormatSQLBuilder {
             if (!Strings.isNullOrEmpty(integrationProfileFormat.getTransformer())) {
                 WHERE("ipf.transformerName = #{transformer}");
             }
-
             if (integrationProfileFormat.getActive() != null) {
                 WHERE("ipf.active = #{active}");
             }
-
             if (integrationProfileFormat.getIntegrationProfileFormatAttributes() != null) {
                 for (IntegrationProfileFormatAttribute integrationProfileFormatAttribute : integrationProfileFormat.getIntegrationProfileFormatAttributes()) {
                     WHERE("exists (select 1 from IntegrationProfileFormatAttribute ipfa where integrationProfileFormatAttrTypeCode='"+ integrationProfileFormatAttribute.getCode() + "' and value='" + integrationProfileFormatAttribute.getValue() + "' and ipfa.integrationProfileFormatId = ipf.id)");
                 }
             }
-
             if ((!Strings.isNullOrEmpty(integrationProfileFormat.getFormat())) ||  (!Strings.isNullOrEmpty(integrationProfileFormat.getEnvelopeVersion()))) {
                 WHERE("formatId in (" + buildFormatSubQuery(integrationProfileFormat) + ")");
             }

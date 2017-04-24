@@ -44,6 +44,8 @@ public class NetworkParticipant {
 
     private List<Identifier<NetworkParticipantIdentifierType>> identifier;
 
+    private List<NetworkFunction> networkFunction;
+
     @Size(max = 35)
     private String status;
 

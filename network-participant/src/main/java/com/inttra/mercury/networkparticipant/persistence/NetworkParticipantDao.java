@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
@@ -61,6 +62,11 @@ public class NetworkParticipantDao {
             mapper.insertIdentifiers(identifier);
         }
 
+        for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
+            networkFunction.setNetworkParticipantId(networkParticipant.getId());
+            mapper.insertNetworkFunction(networkFunction);
+        }
+
         return getNetworkParticipantById(networkParticipant.getId());
     }
 
@@ -92,6 +98,17 @@ public class NetworkParticipantDao {
             } else {
                 identifier.setLastModifiedDateUtc(new Date());
                 mapper.updateIdentifiers(identifier);
+            }
+
+        }
+
+        for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
+            networkFunction.setNetworkParticipantId(networkParticipant.getId());
+            if(networkFunction.getId() == 0) {
+                mapper.insertNetworkFunction(networkFunction);
+            } else {
+                networkFunction.setLastModifiedDateUtc(new Date());
+                mapper.updateNetworkFunction(networkFunction);
             }
 
         }

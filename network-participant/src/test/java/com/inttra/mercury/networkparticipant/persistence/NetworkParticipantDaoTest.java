@@ -4,6 +4,7 @@ import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
@@ -58,7 +59,11 @@ public class NetworkParticipantDaoTest {
     public void getNetworkParticipant() throws Exception {
         NetworkParticipant networkParticipant1 = addNetworkParticipant("test");
 
-        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(NetworkParticipant.builder().name("test").build());
+        NetworkFunction networkFunction = NetworkFunction.builder().functionCode("carrier").build();
+        List<NetworkFunction> networkFunctions = new ArrayList<>();
+        networkFunctions.add(networkFunction);
+
+        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(NetworkParticipant.builder().name("test").networkFunction(networkFunctions).build());
         final int networkParticipantId = networkParticipants.get(0).getId();
         assertEquals(networkParticipant1.getId(), networkParticipantId);
     }
@@ -72,7 +77,6 @@ public class NetworkParticipantDaoTest {
         final List<NetworkParticipant> networkParticipants1 = persistenceLayer.getAllNetworkParticipants();
         assertEquals(networkParticipants.size()+1, networkParticipants1.size());
     }
-
 
     @Test
     public void addNetworkParticipantTest() throws Exception {
@@ -115,7 +119,11 @@ public class NetworkParticipantDaoTest {
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
         identifiers.add(networkParticipantIdentifierTypeIdentifier);
 
-        NetworkParticipant participant = NetworkParticipant.builder().name(name).identifier(identifiers).address(addresses).build();
+        NetworkFunction networkFunction = NetworkFunction.builder().functionCode("carrier").build();
+        List<NetworkFunction> networkFunctions = new ArrayList<>();
+        networkFunctions.add(networkFunction);
+
+        NetworkParticipant participant = NetworkParticipant.builder().name(name).identifier(identifiers).address(addresses).networkFunction(networkFunctions).build();
         return participant;
     }
 

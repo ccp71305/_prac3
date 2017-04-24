@@ -5,6 +5,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
@@ -52,24 +53,26 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     public List<NetworkParticipant> getNetworkParticipant(@QueryParam("type") String type,
-                                                    @QueryParam("globalId") String globalId,
-                                                    @QueryParam("name") String name,
-                                                    @QueryParam("name1") String name1,
-                                                    @QueryParam("name2") String name2,
-                                                    @QueryParam("status") String status,
-                                                    @QueryParam("inttraCompanyId") String inttraCompanyId) {
+                                                          @QueryParam("globalId") String globalId,
+                                                          @QueryParam("name") String name,
+                                                          @QueryParam("name1") String name1,
+                                                          @QueryParam("name2") String name2,
+                                                          @QueryParam("status") String status,
+                                                          @QueryParam("inttraCompanyId") String inttraCompanyId,
+                                                          @QueryParam("networkFunctionCode") String networkFunctionCode
+                                                          ) {
 
         if (Strings.isNullOrEmpty(type) && Strings.isNullOrEmpty(globalId) && Strings.isNullOrEmpty(name) &&
               Strings.isNullOrEmpty(name1) && Strings.isNullOrEmpty(name2) && Strings.isNullOrEmpty(status) &&
-              Strings.isNullOrEmpty(inttraCompanyId)) {
+              Strings.isNullOrEmpty(inttraCompanyId) && Strings.isNullOrEmpty(networkFunctionCode)) {
             return persistenceLayer.getAllNetworkParticipants();
         } else {
-            return persistenceLayer.getNetworkParticipant(buildNetworkParticipant(type, globalId, name, name1, name2, status, inttraCompanyId));
+            return persistenceLayer.getNetworkParticipant(buildNetworkParticipant(type, globalId, name, name1, name2, status, inttraCompanyId, networkFunctionCode));
         }
     }
 
     public NetworkParticipant buildNetworkParticipant(String type, String globalId, String name,
-                                                      String name1, String name2, String status, String inttraCompanyId) {
+                                                      String name1, String name2, String status, String inttraCompanyId, String networkFunctionCode) {
 
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = null;
 
@@ -83,6 +86,10 @@ public class NetworkParticipantResource {
 
         NetworkParticipant networkParticipant = NetworkParticipant.builder().type(type).globalId(globalId).name(name)
               .name1(name1).name2(name2).status(status).identifier(identifiers).build();
+
+        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(networkFunctionCode).build();
+        List<NetworkFunction> networkFunctions = new ArrayList<>();
+        networkFunctions.add(networkFunction);
 
         return networkParticipant;
     }
