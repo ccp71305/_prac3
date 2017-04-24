@@ -91,7 +91,7 @@ public interface NetworkParticipantMapper {
 
     @Insert("INSERT INTO `Network`.`Identifier` (`Id`, `NetworkParticipantId`, `type`, `effectiveFrom`, `effectiveUntil`, `value`, " +
           "`createdBy`, `lastModifiedBy`) " +
-          "VALUES (#{id}, #{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
+          "VALUES (null, #{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
           "#{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertIdentifiers(Identifier<NetworkParticipantIdentifierType> identifier);

@@ -64,7 +64,6 @@ public class IntegrationProfileDao {
                     attribute.setLastModifiedByDateUtc(new Date());
                     mapper.updateIntegrationProfileAttribute(attribute);
                 }
-
             }
         }
     }
