@@ -112,6 +112,7 @@ public class LocationDao {
     public int deleteLocation(int id){
         mapper.deleteIdentifiers(id);
         mapper.deleteAka(id);
+        mapper.deleteLocationFunction(id);
         return mapper.delete(id);
     }
 
