@@ -23,7 +23,8 @@ public class NetworkFunction {
 
     private Integer networkParticipantId;
 
-    private String functionCode;
+    // Carrier_VO, Shipper, Forwarder, Carrier_NVO, NotifyParty, Consignee, Requestor, Agent, UltimateConsignee, OriginalShipper, Supplier, Manufacturer, CustomsBroker
+    private NetworkFunctionCodeType functionCode;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDateUtc;

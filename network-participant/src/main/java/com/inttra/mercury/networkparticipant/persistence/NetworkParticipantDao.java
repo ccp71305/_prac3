@@ -130,6 +130,7 @@ public class NetworkParticipantDao {
     public int deleteNetworkParticipant(int id) {
         mapper.deleteIdentifiers(id);
         mapper.deleteAddress(id);
+        mapper.deleteNetworkFunction(id);
         return mapper.delete(id);
     }
 }

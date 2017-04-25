@@ -3,10 +3,7 @@ package com.inttra.mercury.networkparticipant.persistence;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.networkparticipant.model.Address;
-import com.inttra.mercury.networkparticipant.model.NetworkFunction;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.*;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -59,7 +56,7 @@ public class NetworkParticipantDaoTest {
     public void getNetworkParticipant() throws Exception {
         NetworkParticipant networkParticipant1 = addNetworkParticipant("test");
 
-        NetworkFunction networkFunction = NetworkFunction.builder().functionCode("carrier").build();
+        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build();
         List<NetworkFunction> networkFunctions = new ArrayList<>();
         networkFunctions.add(networkFunction);
 
@@ -119,7 +116,7 @@ public class NetworkParticipantDaoTest {
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
         identifiers.add(networkParticipantIdentifierTypeIdentifier);
 
-        NetworkFunction networkFunction = NetworkFunction.builder().functionCode("carrier").build();
+        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build();
         List<NetworkFunction> networkFunctions = new ArrayList<>();
         networkFunctions.add(networkFunction);
 

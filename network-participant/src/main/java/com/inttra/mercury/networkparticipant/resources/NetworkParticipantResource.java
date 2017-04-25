@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
@@ -84,12 +85,17 @@ public class NetworkParticipantResource {
             identifiers.add(identifier);
         }
 
-        NetworkParticipant networkParticipant = NetworkParticipant.builder().type(type).globalId(globalId).name(name)
-              .name1(name1).name2(name2).status(status).identifier(identifiers).build();
-
-        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(networkFunctionCode).build();
         List<NetworkFunction> networkFunctions = new ArrayList<>();
-        networkFunctions.add(networkFunction);
+
+        try {
+            NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.valueOf(networkFunctionCode)).build();
+            networkFunctions.add(networkFunction);
+        } catch (IllegalArgumentException e) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().type(type).globalId(globalId).name(name)
+              .name1(name1).name2(name2).status(status).identifier(identifiers).networkFunction(networkFunctions).build();
 
         return networkParticipant;
     }

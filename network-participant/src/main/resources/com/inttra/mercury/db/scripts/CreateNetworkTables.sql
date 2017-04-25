@@ -65,7 +65,20 @@ CREATE TABLE Identifier (
 CREATE TABLE NetworkFunction (-- Location Function
   networkParticipantId INT,
   Id                  INT NOT NULL AUTO_INCREMENT,
-  functionCode        VARCHAR(35), -- Just a single column, Function ID, FK to Location Function Reference table
+  functionCode        VARCHAR(35) CHECK (functionCode IN (
+    'Carrier_VO',
+    'Shipper',
+    'Forwarder',
+    'Carrier_NVO',
+    'NotifyParty',
+    'Consignee',
+    'Requestor',
+    'Agent',
+    'UltimateConsignee',
+    'OriginalShipper',
+    'Supplier',
+    'Manufacturer',
+    'CustomsBroker')),
   createdDate         DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy           VARCHAR(35), -- FK to User
   lastModifiedDate    DATETIME DEFAULT CURRENT_TIMESTAMP,
