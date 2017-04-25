@@ -8,6 +8,7 @@ import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.Integrati
 import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
+import javax.inject.Singleton;
 import java.util.Date;
 import java.util.List;
 

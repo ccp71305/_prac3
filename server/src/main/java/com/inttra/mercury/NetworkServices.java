@@ -15,19 +15,18 @@ import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.Integrati
 import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
 import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
+import com.inttra.mercury.message.persistence.FormatMapper;
 import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import com.inttra.mercury.resources.NetworkServicesResource;
 import io.dropwizard.Application;
-import io.dropwizard.jdbi.DBIFactory;
 import io.dropwizard.setup.Environment;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.eclipse.jetty.servlets.CrossOriginFilter;
 import org.mybatis.guice.MyBatisModule;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
-import org.skife.jdbi.v2.DBI;
 
 import javax.servlet.DispatcherType;
 import javax.servlet.FilterRegistration;
@@ -62,14 +61,12 @@ public class NetworkServices extends Application<NetworkServicesConfiguration> {
     public void run(
           NetworkServicesConfiguration configuration,
           Environment environment) throws Exception {
-        final DBIFactory factory = new DBIFactory();
-        final DBI dbi = factory.build(environment, configuration.getDataSourceFactory(), "mysql");
 
         final AuroraDataSourceProvider dataSourceProvider = new AuroraDataSourceProvider(environment,
                 configuration.getDataSourceFactory(), "mysql");
 
         final Injector injector = Guice.createInjector(
-                new AppInjector(configuration, dbi),
+                new AppInjector(configuration),
                 new MyBatisModule() {
                     @Override
                     protected void initialize() {
@@ -78,12 +75,13 @@ public class NetworkServices extends Application<NetworkServicesConfiguration> {
                         bind(DataSource.class).toProvider(dataSourceProvider).in(Scopes.SINGLETON);
                         bindTransactionFactoryType(JdbcTransactionFactory.class);
                         addMapperClasses(Arrays.asList(
-                              IntegrationProfileMapper.class,
-                              IntegrationProfileFormatMapper.class,
-                              NetworkParticipantMapper.class,
-                              CountryMapper.class,
-                              SubdivisionMapper.class,
-                              LocationMapper.class
+                                IntegrationProfileMapper.class,
+                                IntegrationProfileFormatMapper.class,
+                                NetworkParticipantMapper.class,
+                                CountryMapper.class,
+                                SubdivisionMapper.class,
+                                LocationMapper.class,
+                                FormatMapper.class
                         ));
                     }
                 }

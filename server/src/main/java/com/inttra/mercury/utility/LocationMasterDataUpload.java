@@ -36,7 +36,7 @@ public class LocationMasterDataUpload {
     HashMap<Integer, String> functions = new HashMap();
 
     public LocationMasterDataUpload() {
-        final Injector injector = Guice.createInjector(new AppInjector(new NetworkServicesConfiguration(), null));
+        final Injector injector = Guice.createInjector(new AppInjector(new NetworkServicesConfiguration()));
         persistenceLayer = injector.getInstance(LocationDao.class);
 
         String url = "jdbc:mysql://network.cwn04vp6nhxu.us-east-1.rds.amazonaws.com/Network";
