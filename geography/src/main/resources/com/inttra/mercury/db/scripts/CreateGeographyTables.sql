@@ -220,6 +220,7 @@ CREATE TABLE LocationFunction (-- Location Function
   locationReferenceId INT,
   Id                  INT NOT NULL AUTO_INCREMENT,
   functionCode        VARCHAR(35), -- Just a single column, Function ID, FK to Location Function Reference table
+  active              BOOLEAN,
   createdDate         DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy           VARCHAR(35), -- FK to User
   lastModifiedDate    DATETIME DEFAULT CURRENT_TIMESTAMP,

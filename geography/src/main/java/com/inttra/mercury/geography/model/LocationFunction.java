@@ -30,6 +30,8 @@ public class LocationFunction {
 
     private String functionCode;
 
+    private Boolean active;
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDateUtc;
 

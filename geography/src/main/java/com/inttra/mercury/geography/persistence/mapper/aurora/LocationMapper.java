@@ -67,7 +67,7 @@ public interface LocationMapper {
           "a.lastModifiedBy from LocationAKA a where a.locationReferenceId = #{id}")
     Aka getAka(int id);
 
-    @Select("select a.id, a.functionCode, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
+    @Select("select a.id, a.functionCode, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
           "a.lastModifiedBy from LocationFunction a where a.locationReferenceId = #{id}")
     LocationFunction getFunction(int id);
 
@@ -91,9 +91,9 @@ public interface LocationMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertAka(Aka aka);
 
-    @Insert("INSERT INTO `Network`.`LocationFunction` (`Id`, `locationReferenceId`, `functionCode`, " +
+    @Insert("INSERT INTO `Network`.`LocationFunction` (`Id`, `locationReferenceId`, `functionCode`, `active`, " +
           "`createdBy`, `lastModifiedBy`) " +
-          "VALUES (null, #{locationReferenceId}, #{functionCode}, #{createdBy}, #{lastModifiedBy})")
+          "VALUES (null, #{locationReferenceId}, #{functionCode}, #{active}, #{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertLocationFunction(LocationFunction locationFunction);
 
@@ -113,7 +113,7 @@ public interface LocationMapper {
           "WHERE `Id` = #{id}")
     int updateAka(Aka aka);
 
-    @Update("UPDATE `Network`.`LocationFunction` SET `functionCode` = #{functionCode}, " +
+    @Update("UPDATE `Network`.`LocationFunction` SET `functionCode` = #{functionCode}, `active` = #{active}," +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
     int updateLocationFunction(LocationFunction locationFunction);
