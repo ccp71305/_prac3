@@ -10,6 +10,7 @@ import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
+import io.dropwizard.validation.Validated;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
@@ -41,7 +42,7 @@ public class SubdivisionResource {
      */
     @POST
     @Timed
-    public Subdivision addNewSubdivision(Subdivision subdivision) {
+    public Subdivision addNewSubdivision(@Validated Subdivision subdivision) {
         try {
             return persistenceLayer.addNewSubdivision(subdivision);
         } catch (IOException e) {
@@ -54,7 +55,7 @@ public class SubdivisionResource {
     @PUT
     @Path("/{id}")
     @Timed
-    public Subdivision updateSubdivision(Subdivision subdivision, @PathParam("id") int id) {
+    public Subdivision updateSubdivision(@Validated Subdivision subdivision, @PathParam("id") int id) {
         try {
             if (id == subdivision.getId()) {
                 return persistenceLayer.upsertSubdivision(subdivision);

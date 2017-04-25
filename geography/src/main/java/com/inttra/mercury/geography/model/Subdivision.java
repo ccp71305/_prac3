@@ -8,6 +8,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.constraints.Size;
 import java.util.Date;
@@ -26,6 +27,7 @@ public class Subdivision {
     private int id;
 
     @Size(max = 256)
+    @NotEmpty
     private String standardName;
 
     private String latitude;
@@ -38,6 +40,7 @@ public class Subdivision {
 
     private Integer countryReference;
 
+    @NotEmpty
     private String status;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")

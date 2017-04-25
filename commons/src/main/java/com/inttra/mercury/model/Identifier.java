@@ -8,6 +8,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.validator.constraints.NotBlank;
+import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.constraints.Size;
 import java.util.Date;
@@ -26,14 +28,22 @@ public class Identifier<T extends Enum<T>> {
     private int id;
 
     @JsonInclude
+    @NotBlank
+    @NotEmpty
     private T type;
 
+    @NotBlank
+    @NotEmpty
     private String value;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    @NotBlank
+    @NotEmpty
     private Date effectiveFromUtc;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    @NotBlank
+    @NotEmpty
     private Date effectiveUntilUtc;
 
     private String status;

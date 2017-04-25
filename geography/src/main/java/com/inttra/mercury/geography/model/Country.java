@@ -8,6 +8,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.validator.constraints.NotBlank;
+import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.constraints.Size;
 import java.util.Date;
@@ -32,6 +34,8 @@ public class Country {
      * standardName - Standard Name of the Country
      */
     @Size(max = 256)
+    @NotBlank
+    @NotEmpty
     private String standardName;
 
     private String latitude;
@@ -42,6 +46,8 @@ public class Country {
 
     private List<Aka> aka;
 
+    @NotBlank
+    @NotEmpty
     protected String status;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")

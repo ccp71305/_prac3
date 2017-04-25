@@ -8,6 +8,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.validator.constraints.NotBlank;
+import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.constraints.Size;
 import java.util.Date;
@@ -25,8 +27,12 @@ public class Aka {
 
     private int id;
 
+    @NotBlank
+    @NotEmpty
     private String value;
 
+    @NotBlank
+    @NotEmpty
     private boolean active;
 
     private String status;

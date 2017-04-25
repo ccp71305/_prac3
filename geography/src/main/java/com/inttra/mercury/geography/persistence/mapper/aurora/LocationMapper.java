@@ -15,7 +15,7 @@ import java.util.List;
  */
 public interface LocationMapper {
 
-    @Select("SELECT `Id`, `countryReferenceId`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
+    @Select("SELECT `Id`, `countryReferenceId`, `subdivisionReferenceId`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
           "FROM `Network`.`Location` where Id = #{id}")
     @Results(id="LocationResult", value = {
           @Result(column = "Id", property = "id", id = true),
