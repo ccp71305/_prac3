@@ -63,7 +63,7 @@ public class GuiceDatabaseRule extends ExternalResource {
         testConfiguration.setEmbedded(true);
         DataSourceFactory factory = new DataSourceFactory();
         testConfiguration.setDataSourceFactory(factory);
-        factory.setDriverClass("com.mysql.cj.jdbc.Driver");
+        factory.setDriverClass("com.mysql.jdbc.Driver");
         factory.setUrl("jdbc:mysql://localhost:3306/Network");
         factory.setUser("admin");
         factory.setPassword("password");
