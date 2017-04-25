@@ -346,7 +346,10 @@ INSERT INTO `Network`.`IntegrationProfileAttributeType`
 (`code`, `integrationProtocolCode`, `description`, `createdBy`, `lastModifiedBy`)
 VALUES ('FTP_ID',"APISimple","Test Profile Attr",'Admin', 'Admin'),
   ('mftId',"APISimple","Test Profile Attr",'Admin', 'Admin'),
-  ('ediId',"APISimple","Test Profile Attr",'Admin', 'Admin');
+  ('ediId',"APISimple","Test Profile Attr",'Admin', 'Admin'),
+  ('senderId',"APISimple","Test Profile Attr",'Admin', 'Admin'),
+  ('directoryRoot',"APISimple","Test Profile Attr",'Admin', 'Admin');
+
 
 INSERT INTO `Network`.`IntegrationProfileFormatAttrType`
 (`code`, `envelopeCode`, `description`, `createdBy`, `lastModifiedBy`)
