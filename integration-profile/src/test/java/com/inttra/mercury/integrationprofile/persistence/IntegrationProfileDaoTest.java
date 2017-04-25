@@ -1,12 +1,15 @@
 package com.inttra.mercury.integrationprofile.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
+import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -15,7 +18,7 @@ import java.util.List;
 
 import static org.junit.Assert.*;
 
-
+@Category(IntegrationTest.class)
 public class IntegrationProfileDaoTest {
 
     private static IntegrationProfileDao persistenceLayer;
@@ -63,10 +66,10 @@ public class IntegrationProfileDaoTest {
         expectedIntegrationProfileList.add(expectedUpdateIntegrationProfileResult);
     }
 
-/*    @AfterClass
+    @AfterClass
     public static void after() {
         expectedIntegrationProfileList.forEach(profile -> persistenceLayer.deleteIntegrationProfile(profile.getIntegrationProfileId()));
-    }*/
+    }
 
     @Test
     public void addIntegrationProfile() throws Exception {
@@ -88,7 +91,7 @@ public class IntegrationProfileDaoTest {
     @Test
     public void getAllIntegrationProfiles() throws Exception {
         List<IntegrationProfile> integrationProfileList = persistenceLayer.getAllIntegrationProfiles();
-        assertEquals(integrationProfileList.size(), 2);
+        assertEquals(2, integrationProfileList.size());
     }
 
     @Test
