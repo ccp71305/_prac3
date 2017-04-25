@@ -30,7 +30,7 @@ public class CountryMasterDataUpload {
     private static String csvFile = "masterdata/geography/GeographyCountry.csv";
 
     public CountryMasterDataUpload() {
-        final Injector injector = Guice.createInjector(new AppInjector(new NetworkServicesConfiguration(), null));
+        final Injector injector = Guice.createInjector(new AppInjector(new NetworkServicesConfiguration()));
         persistenceLayer = injector.getInstance(CountryDao.class);
     }
 

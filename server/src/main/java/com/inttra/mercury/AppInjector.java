@@ -1,9 +1,7 @@
 package com.inttra.mercury;
 
 import com.google.inject.AbstractModule;
-import com.google.inject.Provides;
 import com.inttra.mercury.config.NetworkServicesConfiguration;
-import org.skife.jdbi.v2.DBI;
 
 /**
  * Configures GUICE to inject implementations for the specified interfaces.
@@ -11,11 +9,9 @@ import org.skife.jdbi.v2.DBI;
 public class AppInjector extends AbstractModule {
 
     private NetworkServicesConfiguration configuration;
-    private DBI dbi;
 
-    public AppInjector(NetworkServicesConfiguration configuration, DBI dbi) {
+    public AppInjector(NetworkServicesConfiguration configuration) {
         this.configuration = configuration;
-        this.dbi = dbi;
     }
 
     /**
@@ -25,8 +21,4 @@ public class AppInjector extends AbstractModule {
         bind(NetworkServicesConfiguration.class).toInstance(configuration);
     }
 
-    @Provides
-    public DBI provideDBI() {
-        return dbi;
-    }
 }
