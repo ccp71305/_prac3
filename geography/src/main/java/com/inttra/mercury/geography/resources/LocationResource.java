@@ -10,6 +10,7 @@ import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
+import io.dropwizard.validation.Validated;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
@@ -41,7 +42,7 @@ public class LocationResource {
      */
     @POST
     @Timed
-    public Location addNewLocation(Location location) {
+    public Location addNewLocation(@Validated Location location) {
         try {
             return persistenceLayer.addNewLocation(location);
         } catch (IOException e) {
@@ -54,7 +55,7 @@ public class LocationResource {
     @PUT
     @Path("/{id}")
     @Timed
-    public Location updateLocation(Location location, @PathParam("id") int id) {
+    public Location updateLocation(@Validated Location location, @PathParam("id") int id) {
         try {
             if (id == location.getId()) {
                 return persistenceLayer.upsertLocation(location);

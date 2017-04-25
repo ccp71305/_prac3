@@ -51,7 +51,7 @@ public class LocationSQLBuilder {
 
             if (location.getAka() != null && location.getAka().size() > 0) {
                 for (Aka aka : location.getAka()) {
-                    WHERE("exists (select 1 from LocationAka ca where alternativeName='"
+                    WHERE("exists (select 1 from LocationAKA ca where alternativeName='"
                           + aka.getValue() + "' and ca.locationReferenceId = s.id)");
                 }
             }

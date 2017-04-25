@@ -9,7 +9,9 @@ import com.inttra.mercury.geography.model.CountryIdentifierType;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
+import io.dropwizard.validation.Validated;
 
+import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -40,7 +42,7 @@ public class CountryResource {
      */
     @POST
     @Timed
-    public Country addNewCountry(Country country) {
+    public Country addNewCountry(@Validated Country country) {
         try {
             return persistenceLayer.addNewCountry(country);
         } catch (IOException e) {
@@ -53,7 +55,7 @@ public class CountryResource {
     @PUT
     @Path("/{id}")
     @Timed
-    public Country updateCountry(Country country, @PathParam("id") int id) {
+    public Country updateCountry(@Validated Country country, @PathParam("id") int id) {
         try {
             if (id == country.getId()) {
                 return persistenceLayer.upsertCountry(country);
