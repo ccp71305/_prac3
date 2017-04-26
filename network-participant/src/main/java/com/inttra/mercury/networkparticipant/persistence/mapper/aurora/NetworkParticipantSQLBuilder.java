@@ -38,14 +38,14 @@ public class NetworkParticipantSQLBuilder {
             if (!Strings.isNullOrEmpty(networkParticipant.getStatus())) {
                 WHERE("n.status = #{status}");
             }
-            if (networkParticipant.getIdentifier() != null) {
+            if (networkParticipant.getIdentifier() != null && networkParticipant.getIdentifier().size() > 0) {
                 for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
                     WHERE("exists (select 1 from Identifier i where type='"
                           + identifier.getType() + "' and value='" + identifier.getValue()
                           + "' and i.networkParticipantId = n.Id)");
                 }
             }
-            if (networkParticipant.getNetworkFunction() != null) {
+            if (networkParticipant.getNetworkFunction() != null && networkParticipant.getNetworkFunction().size() > 0) {
                 for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
                     WHERE("exists (select 1 from NetworkFunction i where functionCode='"
                           + networkFunction.getFunctionCode() + "' and i.networkParticipantId = n.Id)");
