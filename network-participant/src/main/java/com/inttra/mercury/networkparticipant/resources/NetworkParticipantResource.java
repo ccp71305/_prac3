@@ -87,11 +87,13 @@ public class NetworkParticipantResource {
 
         List<NetworkFunction> networkFunctions = new ArrayList<>();
 
-        try {
-            NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.valueOf(networkFunctionCode)).build();
-            networkFunctions.add(networkFunction);
-        } catch (IllegalArgumentException e) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        if (!Strings.isNullOrEmpty(networkFunctionCode)) {
+            try {
+                NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.valueOf(networkFunctionCode)).build();
+                networkFunctions.add(networkFunction);
+            } catch (IllegalArgumentException e) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
         }
 
         NetworkParticipant networkParticipant = NetworkParticipant.builder().type(type).globalId(globalId).name(name)
