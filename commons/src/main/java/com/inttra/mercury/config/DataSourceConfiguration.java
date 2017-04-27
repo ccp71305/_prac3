@@ -7,18 +7,9 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 /**
- * NetworkServicesConfiguration
+ * DataSourceConfiguration
  */
-public class NetworkServicesConfiguration extends io.dropwizard.Configuration {
-
-    @Valid
-    @NotNull
-    @JsonProperty
-    private ApplicationConfiguration applicationConfiguration = new ApplicationConfiguration();
-
-    public ApplicationConfiguration getApplicationConfiguration() {
-        return applicationConfiguration;
-    }
+public class DataSourceConfiguration extends io.dropwizard.Configuration {
 
     @Valid
     @NotNull

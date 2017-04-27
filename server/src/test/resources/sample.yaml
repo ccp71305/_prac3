@@ -7,8 +7,7 @@ server:
   connector:
     type: http
     port: 9080
-applicationConfiguration:
-  environment: development
+
 # Database settings.
 database:
   # the name of the JDBC driver, mysql in our case
