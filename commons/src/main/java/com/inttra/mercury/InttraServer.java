@@ -5,10 +5,10 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.inttra.mercury.config.DataSourceConfiguration;
+import com.inttra.mercury.database.AuroraDataSourceProvider;
+import com.inttra.mercury.database.MyBatisConfigModule;
 import io.dropwizard.Application;
-import io.dropwizard.Configuration;
 import io.dropwizard.setup.Environment;
-import lombok.Setter;
 import org.eclipse.jetty.servlets.CrossOriginFilter;
 
 import javax.servlet.DispatcherType;
