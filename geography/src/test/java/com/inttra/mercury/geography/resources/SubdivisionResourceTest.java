@@ -97,8 +97,9 @@ public class SubdivisionResourceTest {
 
     @Test
     public void getSubdivision() throws Exception {
-        List<Subdivision> subdivision = instance.getSubdivision("New Jersey", 0, null, null, null, null, null);
-        assertEquals(subdivision.get(0).getStandardName(), "New Jersey");
+        instance.addNewSubdivision(expectedSubdivisionResult);
+        List<Subdivision> subdivision = instance.getSubdivision(expectedSubdivisionResult.getStandardName(), null, null, null, null, null, null);
+        assertEquals(subdivision.get(0).getStandardName(), expectedSubdivisionResult.getStandardName());
     }
 
 }
