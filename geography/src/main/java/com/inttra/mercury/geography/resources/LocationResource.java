@@ -99,8 +99,8 @@ public class LocationResource {
     @GET
     @Timed
     public List<Location> getLocation(@QueryParam("standardName") String standardName,
-                                      @QueryParam("countryReference") int countryReference,
-                                      @QueryParam("subdivisionReference") int subdivisionReference,
+                                      @QueryParam("countryReference") Integer countryReference,
+                                      @QueryParam("subdivisionReference") Integer subdivisionReference,
                                       @QueryParam("latitude") String latitude,
                                       @QueryParam("longitude") String longitude,
                                       @QueryParam("status") String status,
@@ -110,7 +110,7 @@ public class LocationResource {
                                       @QueryParam("alternativeName") String alternativeName) {
 
         try {
-            if (countryReference == 0 && subdivisionReference == 0 && Strings.isNullOrEmpty(standardName) && Strings.isNullOrEmpty(latitude) && Strings.isNullOrEmpty(longitude)
+            if (countryReference != null && subdivisionReference != null && Strings.isNullOrEmpty(standardName) && Strings.isNullOrEmpty(latitude) && Strings.isNullOrEmpty(longitude)
                   && Strings.isNullOrEmpty(status) &&  Strings.isNullOrEmpty(ISO3166Alpha2) &&  Strings.isNullOrEmpty(ISO3166Alpha3) &&  Strings.isNullOrEmpty(ISO3166Alpha5)
                   && Strings.isNullOrEmpty(alternativeName)) {
                 return persistenceLayer.getAllLocation();
@@ -124,7 +124,7 @@ public class LocationResource {
         }
     }
 
-    private Location buildLocation(int countryReference, int subdivisionReference, String standardName, String latitude, String longitude, String status, String ISO3166Alpha2, String ISO3166Alpha3, String ISO3166Alpha5, String alternativeName) {
+    private Location buildLocation(Integer countryReference, Integer subdivisionReference, String standardName, String latitude, String longitude, String status, String ISO3166Alpha2, String ISO3166Alpha3, String ISO3166Alpha5, String alternativeName) {
 
         List<Identifier<LocationIdentifierType>> identifiers = new ArrayList<>();
 

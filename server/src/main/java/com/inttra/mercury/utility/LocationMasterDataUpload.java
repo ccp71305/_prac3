@@ -1,9 +1,6 @@
 package com.inttra.mercury.utility;
 
-import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.inttra.mercury.AppInjector;
-import com.inttra.mercury.config.NetworkServicesConfiguration;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationFunction;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
@@ -36,7 +33,7 @@ public class LocationMasterDataUpload {
     HashMap<Integer, String> functions = new HashMap();
 
     public LocationMasterDataUpload() {
-        final Injector injector = Guice.createInjector(new AppInjector(new NetworkServicesConfiguration()));
+        final Injector injector = null;//Guice.createInjector(new AppInjector(new DataSourceConfiguration()));
         persistenceLayer = injector.getInstance(LocationDao.class);
 
         String url = "jdbc:mysql://network.cwn04vp6nhxu.us-east-1.rds.amazonaws.com/Network";

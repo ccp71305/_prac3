@@ -1,4 +1,4 @@
-package com.inttra.mercury;
+package com.inttra.mercury.database;
 
 import com.google.inject.Inject;
 import com.google.inject.Provider;
