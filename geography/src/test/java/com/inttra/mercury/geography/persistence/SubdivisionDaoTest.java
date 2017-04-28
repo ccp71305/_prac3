@@ -111,7 +111,7 @@ public class SubdivisionDaoTest {
     public void getSubdivision() throws IOException, ParseException {
         persistenceLayer.addNewSubdivision(Subdivision.builder().countryReference(1).standardName("Subdivision").build());
 
-        List<Subdivision> subdivisions = persistenceLayer.getSubdivision(Subdivision.builder().standardName("Subdivision").build());
+        List<Subdivision> subdivisions = persistenceLayer.getSubdivision(Subdivision.builder().standardName("Subdivision").countryReference(1).build());
         assertEquals(subdivisions.get(0).getStandardName(), "Subdivision");
     }
 

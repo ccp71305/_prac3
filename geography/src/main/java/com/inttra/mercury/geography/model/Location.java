@@ -44,9 +44,9 @@ public class Location {
 
     private List<LocationFunction> functions;
 
-    private Integer countryReference;
+    private int countryReference;
 
-    private Integer subdivisionReference;
+    private int subdivisionReference;
 
     @NotEmpty
     private String status;

@@ -23,10 +23,10 @@ public class LocationSQLBuilder {
             if (location.getId() != 0) {
                 WHERE("s.Id = #{id}");
             }
-            if (location.getCountryReference() != null && location.getCountryReference().intValue() != 0) {
+            if (location.getCountryReference() != 0) {
                 WHERE("s.countryReferenceId = #{countryReference}");
             }
-            if (location.getSubdivisionReference() != null && location.getSubdivisionReference().intValue() != 0) {
+            if (location.getSubdivisionReference() != 0) {
                 WHERE("s.subdivisionReferenceId = #{subdivisionReference}");
             }
             if (!Strings.isNullOrEmpty(location.getStandardName())) {
