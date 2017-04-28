@@ -1,19 +1,19 @@
 package com.inttra.mercury.geography.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import org.junit.*;
+import org.junit.experimental.categories.Category;
 
 import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.*;
 
-/**
- * Created by rnd001 on 4/28/2017.
- */
+@Category(IntegrationTest.class)
 public class GeographyDaoTest {
 
     private static GeographyDao persistenceLayer;

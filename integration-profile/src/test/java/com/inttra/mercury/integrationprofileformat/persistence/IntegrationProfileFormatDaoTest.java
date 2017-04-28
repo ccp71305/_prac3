@@ -19,7 +19,7 @@ import java.util.*;
 
 import static org.junit.Assert.*;
 
-//@Category(IntegrationTest.class)
+@Category(IntegrationTest.class)
 public class IntegrationProfileFormatDaoTest {
 
     private static IntegrationProfileFormatDao persistenceLayer;
