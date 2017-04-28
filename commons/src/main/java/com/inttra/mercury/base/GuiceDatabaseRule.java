@@ -36,7 +36,7 @@ public class GuiceDatabaseRule extends ExternalResource {
 
     static {
         try {
-            String resource = ResourceHelpers.resourceFilePath("sample.yaml");
+            String resource = ResourceHelpers.resourceFilePath("local.yaml");
             ObjectMapper mapper = Jackson.newObjectMapper(new YAMLFactory());
             testConfiguration = mapper.readValue(new File(resource), TestConfiguration.class);
             System.out.println(testConfiguration.toString());
