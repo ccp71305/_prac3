@@ -98,6 +98,7 @@ public class SubdivisionDao {
      * {@inheritDoc}
      */
     public List<Subdivision> getSubdivision(Subdivision subdivision) throws IOException {
+        System.out.println("Before: " + subdivision.getCountryReference() );
         return mapper.select(subdivision);
     }
 }

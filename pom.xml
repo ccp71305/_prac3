@@ -15,5 +15,6 @@
         <module>geography</module>
         <module>integration-profile</module>
         <module>server</module>
+        <module>oceanschedules</module>
     </modules>
 </project>

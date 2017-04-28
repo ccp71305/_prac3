@@ -23,7 +23,7 @@ public class SubdivisionSQLBuilder {
             if (subdivision.getId() != 0) {
                 WHERE("s.Id = #{id}");
             }
-            if (subdivision.getCountryReference() != null && subdivision.getCountryReference().intValue() != 0) {
+            if (subdivision.getCountryReference() != 0) {
                 WHERE("s.countryReferenceId = #{countryReference}");
             }
             if (!Strings.isNullOrEmpty(subdivision.getStandardName())) {

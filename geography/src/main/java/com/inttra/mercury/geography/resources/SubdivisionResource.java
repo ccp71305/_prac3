@@ -98,7 +98,7 @@ public class SubdivisionResource {
     @GET
     @Timed
     public List<Subdivision> getSubdivision(@QueryParam("standardName") String standardName,
-                                            @QueryParam("countryReference") Integer countryReference,
+                                            @QueryParam("countryReference") int countryReference,
                                             @QueryParam("latitude") String latitude,
                                             @QueryParam("longitude") String longitude,
                                             @QueryParam("status") String status,
@@ -106,7 +106,7 @@ public class SubdivisionResource {
                                             @QueryParam("alternativeName") String alternativeName) {
 
         try {
-            if (countryReference != null && Strings.isNullOrEmpty(standardName) && Strings.isNullOrEmpty(latitude) && Strings.isNullOrEmpty(longitude)
+            if (countryReference != 0 && Strings.isNullOrEmpty(standardName) && Strings.isNullOrEmpty(latitude) && Strings.isNullOrEmpty(longitude)
                   && Strings.isNullOrEmpty(status) &&  Strings.isNullOrEmpty(ISO3166) && Strings.isNullOrEmpty(alternativeName)) {
                 return persistenceLayer.getAllSubdivision();
             } else {
@@ -119,7 +119,7 @@ public class SubdivisionResource {
         }
     }
 
-    private Subdivision buildSubdivision(Integer countryReference, String standardName, String latitude, String longitude, String status, String ISO3166, String alternativeName) {
+    private Subdivision buildSubdivision(int countryReference, String standardName, String latitude, String longitude, String status, String ISO3166, String alternativeName) {
 
         List<Identifier<SubdivisionIdentifierType>> identifiers = new ArrayList<>();
 

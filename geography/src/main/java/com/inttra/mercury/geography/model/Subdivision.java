@@ -38,7 +38,7 @@ public class Subdivision {
 
     private List<Aka> aka;
 
-    private Integer countryReference;
+    private int countryReference;
 
     @NotEmpty
     private String status;
