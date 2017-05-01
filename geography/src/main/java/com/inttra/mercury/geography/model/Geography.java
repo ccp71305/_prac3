@@ -18,7 +18,7 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Geography {
 
-    private int id;
+    private int locationId;
 
     private String locationName;
 
@@ -29,8 +29,6 @@ public class Geography {
     private List<Identifier<LocationIdentifierType>> identifiers;
 
     private List<LocationFunction> functions;
-
-    private String status;
 
 }
 

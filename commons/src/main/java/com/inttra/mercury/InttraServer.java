@@ -9,6 +9,7 @@ import com.inttra.mercury.database.AuroraDataSourceProvider;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import io.dropwizard.Application;
 import io.dropwizard.setup.Environment;
+import lombok.Setter;
 import org.eclipse.jetty.servlets.CrossOriginFilter;
 
 import javax.servlet.DispatcherType;
@@ -16,26 +17,26 @@ import javax.servlet.FilterRegistration;
 import java.util.*;
 
 /**
- * Inttra Services
+ * Inttra Server
  */
 public class InttraServer extends Application<DataSourceConfiguration> {
 
     private Injector injector = null;
     private Environment environment = null;
 
-    private List<Module> guiceModules = new ArrayList<>();
-    private List<Class> resourceList = null;
-    private HashMap<String, HealthCheck> healthCheckMap = null;
-    private List<Class<?>> myBatisMapperClasses = null;
+    protected List<Module> guiceModules = new ArrayList<>();
+    protected List<Class> resourceList = null;
+    protected HashMap<String, HealthCheck> healthCheckMap = null;
+    protected List<Class<?>> myBatisMapperClasses = null;
 
-    public static void start(String[] args, List<Module> guiceModules, List<Class> resourceList, HashMap<String, HealthCheck> healthCheckMap, List<Class<?>> myBatisMapperClasses) throws Exception {
+    public static InttraServer build(List<Module> guiceModules, List<Class> resourceList, HashMap<String, HealthCheck> healthCheckMap, List<Class<?>> myBatisMapperClasses) throws Exception {
         InttraServer inttraServer = new InttraServer();
         inttraServer.guiceModules = guiceModules;
         inttraServer.resourceList = resourceList;
         inttraServer.healthCheckMap = healthCheckMap;
         inttraServer.myBatisMapperClasses = myBatisMapperClasses;
 
-        inttraServer.run(args);
+        return inttraServer;
     }
 
     /**

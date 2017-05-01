@@ -3,9 +3,11 @@ package com.inttra.mercury;
 import com.codahale.metrics.health.HealthCheck;
 import com.inttra.mercury.config.DataSourceConfiguration;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.geography.resources.CountryResource;
+import com.inttra.mercury.geography.resources.GeographyResource;
 import com.inttra.mercury.geography.resources.LocationResource;
 import com.inttra.mercury.geography.resources.SubdivisionResource;
 import com.inttra.mercury.health.AppHealthCheck;
@@ -36,13 +38,14 @@ public class NetworkServices {
      */
     public static void main(final String[] args) throws Exception {
         List<Class<?>> myBatisMapperClasses = Arrays.asList(
-              IntegrationProfileMapper.class,
-              IntegrationProfileFormatMapper.class,
-              NetworkParticipantMapper.class,
-              CountryMapper.class,
-              SubdivisionMapper.class,
-              LocationMapper.class,
-              FormatMapper.class);
+                IntegrationProfileMapper.class,
+                IntegrationProfileFormatMapper.class,
+                NetworkParticipantMapper.class,
+                CountryMapper.class,
+                SubdivisionMapper.class,
+                LocationMapper.class,
+                GeographyMapper.class,
+                FormatMapper.class);
 
         List<Class> resourceList = new ArrayList<>();
 
@@ -51,6 +54,7 @@ public class NetworkServices {
         resourceList.add(CountryResource.class);
         resourceList.add(SubdivisionResource.class);
         resourceList.add(LocationResource.class);
+        resourceList.add(GeographyResource.class);
         resourceList.add(FormatResource.class);
         resourceList.add(IntegrationProfileResource.class);
         resourceList.add(IntegrationProfileFormatResource.class);
@@ -58,7 +62,7 @@ public class NetworkServices {
         HashMap<String, HealthCheck> healthCheckMap = new HashMap<>();
         healthCheckMap.put("Basic functionality", new AppHealthCheck());
 
-        InttraServer.start(args, new ArrayList<>(), resourceList, healthCheckMap, myBatisMapperClasses);
+        InttraServer.build(new ArrayList<>(), resourceList, healthCheckMap, myBatisMapperClasses).run(args);
     }
 
 }

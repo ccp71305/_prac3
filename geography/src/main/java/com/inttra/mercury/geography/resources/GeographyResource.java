@@ -19,6 +19,7 @@ import javax.ws.rs.core.Response;
 import java.awt.geom.GeneralPath;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 
@@ -42,53 +43,40 @@ public class GeographyResource {
      * {@inheritDoc}
      */
     @GET
+    @Path("/all")
     @Timed
-    public List<Geography> getGeography(@QueryParam("standardName") String standardName,
-                                       @QueryParam("status") String status,
-                                       @QueryParam("ISO3166Alpha2") String ISO3166Alpha2,
-                                       @QueryParam("ISO3166Alpha3") String ISO3166Alpha3,
-                                       @QueryParam("ISO3166Alpha5") String ISO3166Alpha5,
-                                       @QueryParam("alternativeName") String alternativeName) {
+    public List<Geography> getAllGeography() {
 
         try {
-            if (Strings.isNullOrEmpty(standardName) && Strings.isNullOrEmpty(status) &&  Strings.isNullOrEmpty(ISO3166Alpha2)
-                  &&  Strings.isNullOrEmpty(ISO3166Alpha3) &&  Strings.isNullOrEmpty(ISO3166Alpha5) && Strings.isNullOrEmpty(alternativeName)) {
-                return persistenceLayer.getAllGeography();
-            } else {
-                return persistenceLayer.getGeography(buildGeography(standardName, status, ISO3166Alpha2, ISO3166Alpha3, ISO3166Alpha5, alternativeName));
-            }
+            return persistenceLayer.getAllGeography();
         } catch (IOException e) {
             e.printStackTrace();
-            // TODO: Handle this.
-            return null;
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
     }
 
-    private Geography buildGeography(String standardName, String status, String ISO3166Alpha2, String ISO3166Alpha3, String ISO3166Alpha5, String alternativeName) {
+    @GET
+    @Path("/search")
+    @Timed
+    public List<Geography> searchGeography(@QueryParam("standardName") String standardName,
+                                           @QueryParam("status") String status,
+                                           @QueryParam("ISO3166Alpha2") String ISO3166Alpha2,
+                                           @QueryParam("ISO3166Alpha3") String ISO3166Alpha3,
+                                           @QueryParam("ISO3166Alpha5") String ISO3166Alpha5,
+                                           @QueryParam("alternativeName") String alternativeName) {
 
-        List<Identifier<LocationIdentifierType>> identifiers = new ArrayList<>();
-
-        if (!Strings.isNullOrEmpty(ISO3166Alpha2)) {
-            Identifier<LocationIdentifierType> ISOAlpha2Identifier  = new Identifier();
-            ISOAlpha2Identifier.setType(LocationIdentifierType.ISO3166Alpha2);
-            ISOAlpha2Identifier.setValue(ISO3166Alpha2);
-            identifiers.add(ISOAlpha2Identifier);
+        try {
+            if (Strings.isNullOrEmpty(standardName) && Strings.isNullOrEmpty(status)
+                    &&  Strings.isNullOrEmpty(ISO3166Alpha2)  &&  Strings.isNullOrEmpty(ISO3166Alpha3)
+                    &&  Strings.isNullOrEmpty(ISO3166Alpha5) && Strings.isNullOrEmpty(alternativeName)) {
+                return Collections.emptyList();
+            } else {
+                return persistenceLayer.getGeography(standardName, status, ISO3166Alpha2,
+                        ISO3166Alpha3, ISO3166Alpha5, alternativeName);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
-
-        if (!Strings.isNullOrEmpty(ISO3166Alpha3)) {
-            Identifier<LocationIdentifierType> ISOAlpha2Identifier  = new Identifier();
-            ISOAlpha2Identifier.setType(LocationIdentifierType.ISO3166Alpha3);
-            ISOAlpha2Identifier.setValue(ISO3166Alpha3);
-            identifiers.add(ISOAlpha2Identifier);
-        }
-
-        if (!Strings.isNullOrEmpty(ISO3166Alpha5)) {
-            Identifier<LocationIdentifierType> ISOAlpha2Identifier  = new Identifier();
-            ISOAlpha2Identifier.setType(LocationIdentifierType.ISO3166Alpha5);
-            ISOAlpha2Identifier.setValue(ISO3166Alpha5);
-            identifiers.add(ISOAlpha2Identifier);
-        }
-
-        return Geography.builder().locationName(standardName).status(status).identifiers(identifiers).build();
     }
 }
