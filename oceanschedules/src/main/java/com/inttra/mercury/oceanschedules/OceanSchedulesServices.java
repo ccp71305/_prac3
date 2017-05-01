@@ -24,7 +24,7 @@ public class OceanSchedulesServices {
         List<Class> resourceList = new ArrayList<>();
         resourceList.add(OceanSchedulesResource.class);
 
-        InttraServer.start(args, new ArrayList<>(), resourceList, new HashMap<>(), new ArrayList<>());
+        InttraServer.build(new ArrayList<>(), resourceList, new HashMap<>(), new ArrayList<>()).run(args);
     }
 
 }
