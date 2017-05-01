@@ -1,0 +1,59 @@
+package com.inttra.mercury.oceanschedules.exception;
+
+import com.inttra.mercury.exception.MercuryUuidException;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * This exception holds messages which will be mapped to 400 level rest
+ * responses
+ *
+ */
+public class MercuryOSRequestException extends MercuryUuidException {
+
+    public static enum MER_OSREQ_EX {
+
+        INVALID_REQUEST_PAYLOAD(4100, "Invalid request payload.");
+
+        private final int errorCode;
+        private final String errorMessage;
+        private static Map<String, String> mapError;
+
+        private MER_OSREQ_EX(int code, String message) {
+            this.errorCode = code;
+            this.errorMessage = message;
+        }
+
+        public int getErrorCode() {
+            return errorCode;
+        }
+
+        public String getErrorMessage() {
+            return errorMessage;
+        }
+
+        public static String getErrorMessage(int errorCode) {
+            String code = Integer.toString(errorCode);
+            if (mapError == null) {
+                initializeMap();
+            }
+            if (mapError.containsKey(code)) {
+                return mapError.get(code);
+            }
+            return null;
+        }
+
+        private static void initializeMap() {
+            mapError = new HashMap<>();
+            for (MER_OSREQ_EX s : MER_OSREQ_EX.values()) {
+                mapError.put(Integer.toString(s.errorCode), s.errorMessage);
+            }
+        }
+    }
+
+    public MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX merSecEx) {
+        super(UUID.randomUUID(), merSecEx.getErrorCode(), merSecEx.getErrorMessage());
+    }
+}

@@ -3,16 +3,12 @@ package com.inttra.mercury.message.format;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.config.DataSourceConfiguration;
+import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.message.model.Format;
-import com.inttra.mercury.message.persistence.FormatDao;
 import com.inttra.mercury.message.persistence.FormatMapper;
 import com.inttra.mercury.message.resources.FormatResource;
-import com.inttra.mercury.testing.TestConfiguration;
-import io.dropwizard.testing.DropwizardTestSupport;
 import io.dropwizard.testing.ResourceHelpers;
 import io.dropwizard.testing.junit.DropwizardAppRule;
-import io.dropwizard.testing.junit.ResourceTestRule;
 import org.glassfish.jersey.client.JerseyClientBuilder;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -20,7 +16,6 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.junit.rules.ExpectedException;
-import org.junit.rules.RuleChain;
 
 import javax.ws.rs.WebApplicationException;
 import java.util.ArrayList;
@@ -50,7 +45,6 @@ public class FormatResourceIT {
     public static void before() {
         instance = databaseRule.getInstance(FormatResource.class);
     }
-
 
     @Test
     public void testGetAllFormat() throws Exception {

@@ -1,7 +1,10 @@
 package com.inttra.mercury.oceanschedules;
 
+import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
-import com.inttra.mercury.oceanschedules.resources.OceanSchedulesResource;
+import com.inttra.mercury.oceanschedules.config.MercuryOceanSchedulesAppInjector;
+import com.inttra.mercury.oceanschedules.resources.MonitorResource;
+import com.inttra.mercury.oceanschedules.resources.ScheduleResource;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,9 +25,13 @@ public class OceanSchedulesServices {
     public static void main(final String[] args) throws Exception {
 
         List<Class> resourceList = new ArrayList<>();
-        resourceList.add(OceanSchedulesResource.class);
+        resourceList.add(MonitorResource.class);
+        resourceList.add(ScheduleResource.class);
 
-        InttraServer.build(new ArrayList<>(), resourceList, new ArrayList<>(), new HashMap<>(), new ArrayList<>()).run(args);
+        List<Module> guiceModules = new ArrayList<>();
+        guiceModules.add(new MercuryOceanSchedulesAppInjector());
+
+        InttraServer.build(guiceModules, resourceList, new ArrayList<>(), new HashMap<>(), new ArrayList<>()).run(args);
     }
 
 }

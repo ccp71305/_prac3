@@ -3,6 +3,7 @@ package com.inttra.mercury.database;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
+import com.inttra.mercury.config.ApplicationConfiguration;
 import io.dropwizard.db.PooledDataSourceFactory;
 import io.dropwizard.setup.Environment;
 
@@ -16,6 +17,11 @@ public class AuroraDataSourceProvider implements Provider<DataSource> {
     public AuroraDataSourceProvider(Environment environment, PooledDataSourceFactory configuration, String name) {
         dataSource = configuration.build(environment.metrics(), name);
     }
+
+    public static AuroraDataSourceProvider getAuroraDataSourceProvider(Environment environment, ApplicationConfiguration configuration) {
+        return new AuroraDataSourceProvider(environment, configuration.getDataSourceFactory(), "mysql");
+    }
+
 
     @Override
     public DataSource get() {

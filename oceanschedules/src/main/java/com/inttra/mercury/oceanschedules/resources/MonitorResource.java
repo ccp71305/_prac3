@@ -14,10 +14,10 @@ import javax.ws.rs.core.Response;
  * Resource for Admin Use
  */
 @Singleton
-@Path("/oceanschedules/services")
+@Path("/services")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-public class OceanSchedulesResource {
+public class MonitorResource {
 
     /**
      * {@inheritDoc}
