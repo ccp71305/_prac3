@@ -38,16 +38,8 @@ public class CountryResourceTest {
     private static Country expectedCountryResult = null;
     private static List<Country> expectedCountryResultList = null;
 
-
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-          Collections.singleton(CountryMapper.class),
-          Collections.emptyList()
-    );
-
     @BeforeClass
     public static void before() throws IOException {
-        instance = databaseRule.getInstance(CountryResource.class);
         instance = new CountryResource(mockCountryDao);
 
         Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
