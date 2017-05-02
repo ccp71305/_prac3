@@ -1,16 +1,12 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
-import com.google.common.base.Strings;
 import com.inttra.mercury.geography.model.Geography;
-import com.inttra.mercury.geography.model.Location;
-import com.inttra.mercury.geography.model.LocationFunction;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
-import com.inttra.mercury.geography.persistence.GeographyDao;
-import com.inttra.mercury.model.Aka;
+import com.inttra.mercury.geography.persistence.GeographySqlBuilder;
 import com.inttra.mercury.model.Identifier;
 import org.apache.ibatis.annotations.*;
-import org.apache.ibatis.jdbc.SQL;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -18,31 +14,44 @@ import java.util.List;
  */
 public interface GeographyMapper {
 
-    @Select("select l.id as id, c.standardname as countryName, s.standardName as subdivisionName, l.standardName as locationName, l.statusCode as status " +
-          "from Network.Location l Left Join (Network.Country c, Network.Subdivision s) ON  (l.countryReferenceId = c.Id and l.subdivisionReferenceId = s.Id) where l.Id = #{id}")
-    @Results(id="GeographyResult", value = {
-          @Result(column = "id", property = "locationId", id = true),
-          @Result(column = "locationName", property = "locationName"),
-          @Result(column = "subdivisionName", property = "subdivisionName"),
-          @Result(column = "countryName", property = "countryName" ),
-          @Result(column = "status", property = "status" ),
-          @Result(column = "id", property = "identifiers", javaType = List.class,
-                many = @Many(select = "getIdentifier"))
+    String GEOGRAPHY_PROJECTION = "select l.id as id, c.standardname as countryName, s.standardName as subdivisionName, l.standardName as locationName, l.statusCode as status " +
+            "from Network.Location l Left Join (Network.Country c, Network.Subdivision s) ON  (l.countryReferenceId = c.Id and l.subdivisionReferenceId = s.Id)";
+
+    @Select(GEOGRAPHY_PROJECTION + " where l.Id = #{id}")
+    @Results(id = "GeographyResult", value = {
+            @Result(column = "id", property = "locationId", id = true),
+            @Result(column = "locationName", property = "locationName"),
+            @Result(column = "subdivisionName", property = "subdivisionName"),
+            @Result(column = "countryName", property = "countryName"),
+            @Result(column = "id", property = "identifiers", javaType = List.class,
+                    one = @One(select = "getIdentifier"))
     })
     Geography selectById(int id);
 
-    @Select("select l.id as id, c.standardname as countryName, s.standardName as subdivisionName, l.standardName as locationName, l.statusCode as status " +
-          "from Network.Location l Left Join (Network.Country c, Network.Subdivision s) ON  (l.countryReferenceId = c.Id and l.subdivisionReferenceId = s.Id)")
+    @Select(GEOGRAPHY_PROJECTION)
     @ResultMap("GeographyResult")
     List<Geography> selectAll();
 
-    @SelectProvider(type = GeographyDao.GeographySqlBuilder.class, method = "buildCompositeSearchQuery")
+    @SelectProvider(type = GeographySqlBuilder.class, method = "buildLocationCodeQuery")
+    @Results(value = {
+            @Result(column = "id", property = "locationId", id = true),
+            @Result(column = "locationName", property = "locationName"),
+            @Result(column = "subdivisionName", property = "subdivisionName"),
+            @Result(column = "countryName", property = "countryName"),
+            @Result(column = "identifierId", property = "identifiers", javaType = List.class,
+                    one = @One(select = "getIdentifierByValueDate"))
+    })
+    Geography selectByLocationCode(String locationCode, LocalDate effectiveDate);
+
+    @SelectProvider(type = GeographySqlBuilder.class, method = "buildCompositeSearchQuery")
     @ResultMap("GeographyResult")
     List<Geography> select(String standardName, String status, String ISO3166Alpha2,
                            String ISO3166Alpha3, String ISO3166Alpha5, String alternativeName);
 
-    @Select("select i.id, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
-          "i.lastModifiedBy from LocationIdentifier i where i.locationReferenceId = #{id}")
+    @Select("select i.id, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, " +
+            "i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
+          "i.lastModifiedBy from LocationIdentifier i where i.locationReferenceId = #{id} " +
+            "and i.effectiveUntil is null ")
     @Results(id="LocationIdentifierResult", value = {
           @Result(column = "Id", property = "id", id = true),
           @Result(column = "type", property = "type", javaType = LocationIdentifierType.class),
@@ -54,5 +63,11 @@ public interface GeographyMapper {
           @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
     })
     Identifier<LocationIdentifierType> getIdentifier(int id);
+
+    @Select("select i.id, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, " +
+            "i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
+            "i.lastModifiedBy from LocationIdentifier i where i.id = #{id} ")
+    @ResultMap("LocationIdentifierResult")
+    Identifier<LocationIdentifierType> getIdentifierByValueDate(int id);
 
 }

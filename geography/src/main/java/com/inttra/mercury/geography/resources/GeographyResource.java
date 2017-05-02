@@ -5,20 +5,13 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.Geography;
-import com.inttra.mercury.geography.model.Location;
-import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.GeographyDao;
-import com.inttra.mercury.geography.persistence.LocationDao;
-import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
-import io.dropwizard.validation.Validated;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.awt.geom.GeneralPath;
 import java.io.IOException;
-import java.util.ArrayList;
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 
@@ -39,16 +32,29 @@ public class GeographyResource {
         this.persistenceLayer = persistenceLayer;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @GET
     @Path("/all")
     @Timed
-    public List<Geography> getAllGeography() {
+    public List<Geography> getAll() {
 
         try {
-            return persistenceLayer.getAllGeography();
+            return persistenceLayer.getAll();
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+    }
+
+    @GET
+    @Path("/{code}")
+    @Timed
+    public Geography getByLocationCode(@PathParam("code") String code,
+                                             @QueryParam("effectiveDate") LocalDate date) {
+        try {
+            if (Strings.isNullOrEmpty(code)) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+            return persistenceLayer.getByLocationCode(code, date);
         } catch (IOException e) {
             e.printStackTrace();
             throw new WebApplicationException(Response.Status.NOT_FOUND);
@@ -58,23 +64,15 @@ public class GeographyResource {
     @GET
     @Path("/search")
     @Timed
-    public List<Geography> searchGeography(@QueryParam("standardName") String standardName,
-                                           @QueryParam("status") String status,
-                                           @QueryParam("ISO3166Alpha2") String ISO3166Alpha2,
-                                           @QueryParam("ISO3166Alpha3") String ISO3166Alpha3,
-                                           @QueryParam("ISO3166Alpha5") String ISO3166Alpha5,
-                                           @QueryParam("alternativeName") String alternativeName) {
-
+    public List<Geography> search(@QueryParam("input") String input) {
         try {
-            if (Strings.isNullOrEmpty(standardName) && Strings.isNullOrEmpty(status)
-                    &&  Strings.isNullOrEmpty(ISO3166Alpha2)  &&  Strings.isNullOrEmpty(ISO3166Alpha3)
-                    &&  Strings.isNullOrEmpty(ISO3166Alpha5) && Strings.isNullOrEmpty(alternativeName)) {
+            if (!Strings.isNullOrEmpty(input)) {
                 return Collections.emptyList();
             } else {
-                return persistenceLayer.getGeography(standardName, status, ISO3166Alpha2,
-                        ISO3166Alpha3, ISO3166Alpha5, alternativeName);
+                return Collections.emptyList();
+
             }
-        } catch (IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }

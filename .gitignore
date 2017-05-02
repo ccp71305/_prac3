@@ -5,3 +5,4 @@ out/
 target/
 local/
 local.yaml
+.DS_Store
