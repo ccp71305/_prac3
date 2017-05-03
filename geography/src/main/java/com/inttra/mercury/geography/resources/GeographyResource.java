@@ -6,14 +6,19 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.persistence.GeographyDao;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Collectors;
 
 
 /**
@@ -23,9 +28,15 @@ import java.util.List;
 @Path("/network/reference/geography")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@Slf4j
 public class GeographyResource {
 
     private final GeographyDao persistenceLayer;
+
+    private final static String GEO_CACHE = "GEO_CACHE";
+
+    private final static ConcurrentHashMap<String, Object> cache = new ConcurrentHashMap<>();
+    private static AtomicBoolean cacheLoaded = new AtomicBoolean(false);
 
     @Inject
     public GeographyResource(GeographyDao persistenceLayer) {
@@ -36,7 +47,6 @@ public class GeographyResource {
     @Path("/all")
     @Timed
     public List<Geography> getAll() {
-
         try {
             return persistenceLayer.getAll();
         } catch (IOException e) {
@@ -66,11 +76,28 @@ public class GeographyResource {
     @Timed
     public List<Geography> search(@QueryParam("input") String input) {
         try {
+            final String textinput = input.toUpperCase();
+            String[] geokeys;
             if (!Strings.isNullOrEmpty(input)) {
-                return Collections.emptyList();
+                if (cacheLoaded.compareAndSet(false,true)) {
+                    List<Geography> geographies = getAll();
+                    geokeys = new String[geographies.size()];
+                    cache.put(GEO_CACHE, geokeys);
+                    for (int i = 0; i < geographies.size(); i++) {
+                        Geography geo = geographies.get(i);
+                        geokeys[i] = geo.toString().toUpperCase();
+                        cache.put(geokeys[i], geo);
+                    }
+                } else {
+                    geokeys = (String[])cache.get(GEO_CACHE);
+                }
+
+                return Arrays.stream(geokeys)
+                        .filter(g -> g.contains(textinput))
+                        .map(g -> (Geography)cache.get(g))
+                        .collect(Collectors.toList());
             } else {
                 return Collections.emptyList();
-
             }
         } catch (Exception e) {
             e.printStackTrace();
