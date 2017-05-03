@@ -5,6 +5,7 @@ import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.*;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
+import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -26,6 +27,8 @@ import static org.junit.Assert.assertTrue;
 @Category(IntegrationTest.class)
 public class NetworkParticipantDaoTest {
 
+    private static List<Integer> npIds = null;
+
     @Test
     public void upsertNetworkParticipant() throws Exception {
     }
@@ -38,9 +41,17 @@ public class NetworkParticipantDaoTest {
           Collections.emptyList()
     );
 
+    @AfterClass
+    public static void after() {
+        for (Integer npId : npIds) {
+            persistenceLayer.deleteNetworkParticipant(npId);
+        }
+    }
+
     @BeforeClass
     public static void before() {
         persistenceLayer = databaseRule.getInstance(NetworkParticipantDao.class);
+        npIds = new ArrayList<>();
     }
 
     @Test
@@ -82,7 +93,10 @@ public class NetworkParticipantDaoTest {
 
     private NetworkParticipant addNetworkParticipant(String name) throws IOException, ParseException {
         NetworkParticipant participant = buildNetworkParticipant(name);
-        assertTrue(persistenceLayer.addNetworkParticipant(participant).getId() != 0);
+        final NetworkParticipant networkParticipant = persistenceLayer.addNetworkParticipant(participant);
+        npIds.add(networkParticipant.getId());
+
+        assertTrue(networkParticipant.getId() != 0);
         System.out.println(participant.getIdentifier().get(0).getType());
         return participant;
     }

@@ -7,6 +7,7 @@ import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
+import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -28,6 +29,8 @@ public class NetworkParticipantResourceTest {
 
     private static NetworkParticipantResource instance;
 
+    private static List<Integer> npIds = null;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
           Collections.singleton(NetworkParticipantMapper.class),
@@ -37,12 +40,20 @@ public class NetworkParticipantResourceTest {
     @BeforeClass
     public static void before() {
         instance = databaseRule.getInstance(NetworkParticipantResource.class);
+        npIds = new ArrayList<>();
+    }
+
+    @AfterClass
+    public static void after() {
+        for (Integer npId : npIds) {
+            instance.deleteNetworkParticipant(npId);
+        }
     }
 
     @Test
     public void getNetworkParticipant() throws Exception {
         NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Get Test"));
-
+        npIds.add(networkParticipant.getId());
         List<NetworkParticipant> participant1 = instance.getNetworkParticipant(null,null, networkParticipant.getName(),null,null,null,null, null);
         assertEquals(networkParticipant.getId(), participant1.get(0).getId());
         assertEquals(networkParticipant.getName(), participant1.get(0).getName());
@@ -51,7 +62,7 @@ public class NetworkParticipantResourceTest {
     @Test
     public void getAllNetworkParticipant() throws Exception {
         NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Jeff Corporation"));
-
+        npIds.add(networkParticipant.getId());
         List<NetworkParticipant>  allNetworkParticipants = instance.getNetworkParticipant(null,null,null,null,null,null,null, null);
         assertTrue(allNetworkParticipants.size() > 0);
     }
@@ -59,7 +70,10 @@ public class NetworkParticipantResourceTest {
     @Test
     public void addNetworkParticipant() throws Exception {
         NetworkParticipant participant = buildNetworkParticipant("Jeff Corporation");
-        assertEquals(participant.getName(), instance.addNetworkParticipant(participant).getName());
+
+        final NetworkParticipant networkParticipant = instance.addNetworkParticipant(participant);
+        npIds.add(networkParticipant.getId());
+        assertEquals(participant.getName(), networkParticipant.getName());
     }
 
     @Test
@@ -71,7 +85,7 @@ public class NetworkParticipantResourceTest {
     @Test
     public void updateNetworkParticipant() throws Exception {
         NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Jeff Corporation"));
-
+        npIds.add(networkParticipant.getId());
         networkParticipant.setName("Sample Update");
         NetworkParticipant networkParticipant1 = instance.updateNetworkParticipant(networkParticipant, networkParticipant.getId());
         assertEquals("Sample Update" , networkParticipant1.getName());
