@@ -7,6 +7,7 @@ import com.inttra.mercury.geography.model.CountryIdentifierType;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
+import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -28,6 +29,7 @@ import static org.junit.Assert.assertTrue;
 public class CountryDaoTest {
 
     private static CountryDao persistenceLayer;
+    private static List<Integer> countryIds = null;
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -38,7 +40,16 @@ public class CountryDaoTest {
     @BeforeClass
     public static void before() {
         persistenceLayer = databaseRule.getInstance(CountryDao.class);
+        countryIds = new ArrayList<>();
     }
+
+    @AfterClass
+    public static void after() {
+        for (Integer countryId : countryIds) {
+            persistenceLayer.deleteCountry(countryId);
+        }
+    }
+
 
     /**
      * Unit test method to add a new Country
@@ -67,6 +78,8 @@ public class CountryDaoTest {
                 .identifiers(identifierList)
                 .aka(akaList).build()
         );
+
+        countryIds.add(countryNew.getId());
 
         Country country = (Country) persistenceLayer.getCountryById(countryNew.getId());
 
@@ -105,6 +118,8 @@ public class CountryDaoTest {
               .aka(akaList).build()
         );
 
+        countryIds.add(country1.getId());
+
         Country country = (Country) persistenceLayer.getCountryById(country1.getId());
         assertEquals(country.getStandardName(), "Country");
         assertTrue(country.getIdentifiers().size() == 1);
@@ -122,6 +137,8 @@ public class CountryDaoTest {
     public void getCountry() throws IOException, ParseException {
         Country country = Country.builder().standardName("Country").build();
         persistenceLayer.addNewCountry(country);
+
+        countryIds.add(country.getId());
 
         List<Country> countries = persistenceLayer.getCountry(country);
         assertEquals(countries.get(0).getStandardName(), "Country");
@@ -144,19 +161,23 @@ public class CountryDaoTest {
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);
 
-        persistenceLayer.addNewCountry(Country.builder()
+        Country country1 = persistenceLayer.addNewCountry(Country.builder()
               .standardName("Country 1")
               .status("active")
               .identifiers(identifierList)
               .aka(akaList).build()
         );
 
-        persistenceLayer.addNewCountry(Country.builder()
+        countryIds.add(country1.getId());
+
+        Country country2 = persistenceLayer.addNewCountry(Country.builder()
               .standardName("Country 2")
               .status("active")
               .identifiers(identifierList)
               .aka(akaList).build()
         );
+
+        countryIds.add(country2.getId());
 
         List<Country> countries = persistenceLayer.getAllCountry();
         System.out.println(countries.size());
@@ -186,6 +207,8 @@ public class CountryDaoTest {
               .identifiers(identifierList)
               .aka(akaList).build()
         );
+
+        countryIds.add(countryNew.getId());
 
         countryNew.setStandardName("CountryUpdate");
         Country countryUpdated = persistenceLayer.upsertCountry(countryNew);

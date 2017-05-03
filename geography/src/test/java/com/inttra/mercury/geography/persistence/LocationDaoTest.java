@@ -8,6 +8,7 @@ import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
+import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -29,6 +30,7 @@ import static org.junit.Assert.assertEquals;
 public class LocationDaoTest {
 
     private static LocationDao persistenceLayer;
+    private static List<Integer> locationIds = null;
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -39,8 +41,15 @@ public class LocationDaoTest {
     @BeforeClass
     public static void before() {
         persistenceLayer = databaseRule.getInstance(LocationDao.class);
+        locationIds = new ArrayList<>();
     }
 
+    @AfterClass
+    public static void after() {
+        for (Integer locationId : locationIds) {
+            persistenceLayer.deleteLocation(locationId);
+        }
+    }
 
     /**
      * Unit test for adding new Location & Get Location by Id
@@ -79,6 +88,8 @@ public class LocationDaoTest {
               .functions(functionList).build()
         );
 
+        locationIds.add(location1.getId());
+
         Location location = (Location) persistenceLayer.getLocationById(location1.getId());
         assertEquals(location.getStandardName(), "Elizabeth Port");
         assertEquals(location.getIdentifiers().size(), 1);
@@ -96,7 +107,9 @@ public class LocationDaoTest {
      */
     @Test
     public void getLocation() throws IOException, ParseException {
-        persistenceLayer.addNewLocation(Location.builder().standardName("Location").countryReference(1).subdivisionReference(1).build());
+        Location location1 = persistenceLayer.addNewLocation(Location.builder().standardName("Location").countryReference(1).subdivisionReference(1).build());
+
+        locationIds.add(location1.getId());
 
         List<Location> location = persistenceLayer.getLocation(Location.builder().standardName("Location").build());
         assertEquals(location.get(0).getStandardName(), "Location");
@@ -133,6 +146,8 @@ public class LocationDaoTest {
               .aka(akaList)
               .functions(functionList).build()
         );
+
+        locationIds.add(location1.getId());
 
         location1.setStandardName("Liberty Port");
 

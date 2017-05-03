@@ -7,6 +7,7 @@ import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
+import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -28,6 +29,7 @@ import static org.junit.Assert.assertEquals;
 public class SubdivisionDaoTest {
 
     private static SubdivisionDao persistenceLayer;
+    private static List<Integer> subdivisionIds = null;
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -38,7 +40,16 @@ public class SubdivisionDaoTest {
     @BeforeClass
     public static void before() {
         persistenceLayer = databaseRule.getInstance(SubdivisionDao.class);
+        subdivisionIds = new ArrayList<>();
     }
+
+    @AfterClass
+    public static void after() {
+        for (Integer subdivisionId : subdivisionIds) {
+            persistenceLayer.deleteSubdivision(subdivisionId);
+        }
+    }
+
 
     /**
      * Unit test for adding Sub Division
@@ -73,12 +84,15 @@ public class SubdivisionDaoTest {
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);
 
-        return persistenceLayer.addNewSubdivision(Subdivision.builder().countryReference(1)
+        Subdivision subdivision =
+              persistenceLayer.addNewSubdivision(Subdivision.builder().countryReference(1)
               .standardName("New Jersey")
               .status("active")
               .identifiers(identifierList)
               .aka(akaList).build()
         );
+        subdivisionIds.add(subdivision.getId());
+        return  subdivision;
     }
 
     /**
