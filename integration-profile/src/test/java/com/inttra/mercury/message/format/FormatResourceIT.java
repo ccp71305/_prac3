@@ -41,7 +41,7 @@ public class FormatResourceIT {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Collections.singleton(FormatResource.class),
+            Collections.singleton(FormatMapper.class),
             Collections.emptyList()
     );
 
