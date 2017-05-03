@@ -47,7 +47,7 @@ public class FormatResource {
 
     @GET
     @Timed
-    public List<Format> getFormatById() {
+    public List<Format> getAll() {
         try {
             List<Format> format = formatDao.getFormat();
             if (format == null) {

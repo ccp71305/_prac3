@@ -14,6 +14,7 @@ import io.dropwizard.testing.ResourceHelpers;
 import io.dropwizard.testing.junit.DropwizardAppRule;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import org.glassfish.jersey.client.JerseyClientBuilder;
+import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -22,6 +23,7 @@ import org.junit.rules.ExpectedException;
 import org.junit.rules.RuleChain;
 
 import javax.ws.rs.WebApplicationException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -36,29 +38,25 @@ public class FormatResourceIT {
     @Rule
     public ExpectedException expectedException = ExpectedException.none();
 
-   public static class FormatTestServer extends InttraServer {
-       public FormatTestServer() {
-            this.resourceList = Collections.singletonList(FormatResource.class);
-            this.myBatisMapperClasses = Collections.singletonList(FormatMapper.class);
-       }
-    }
 
     @ClassRule
-    public static final DropwizardAppRule<DataSourceConfiguration> RULE =
-            new DropwizardAppRule<DataSourceConfiguration>(FormatTestServer.class,
-                    ResourceHelpers.resourceFilePath("local.yaml"));
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+            Collections.singleton(FormatResource.class),
+            Collections.emptyList()
+    );
+
+    static FormatResource instance;
+    @BeforeClass
+    public static void before() {
+        instance = databaseRule.getInstance(FormatResource.class);
+    }
+
 
     @Test
     public void testGetAllFormat() throws Exception {
         // Create an actual client for the web service, go to the specified URL, and get the result
         // de-serialized as a NetworkParticipant.
-
-        final List<Format> result = new JerseyClientBuilder()
-                .build()
-                .target(String.format("http://localhost:%d", RULE.getLocalPort()))
-                .path("/network/message/format")
-                .request()
-                .get(List.class);
+        final List<Format> result = instance.getAll();
         assertNotNull(result);
     }
 
@@ -67,13 +65,7 @@ public class FormatResourceIT {
      */
     @Test
     public void getFormatByID() {
-        Format f = new JerseyClientBuilder()
-                .build()
-                .target(String.format("http://localhost:%d", RULE.getLocalPort()))
-                .path(String.format("/network/message/format/%s", 1))
-                .request()
-                .get(Format.class);
-
+        Format f = instance.getFormatById(1);
         System.out.println(f.getId());
         assert(f.getId() == 1);
     }
@@ -85,12 +77,7 @@ public class FormatResourceIT {
     public void getFormatByIdNoResult() {
         expectedException.expect(WebApplicationException.class);
         expectedException.expectMessage("HTTP 404");
-        Format f = new JerseyClientBuilder()
-                .build()
-                .target(String.format("http://localhost:%d", RULE.getLocalPort()))
-                .path(String.format("/network/message/format/abc"))
-                .request()
-                .get(Format.class);
+        Format f = instance.getFormatById(-5);
     }
 
 }
