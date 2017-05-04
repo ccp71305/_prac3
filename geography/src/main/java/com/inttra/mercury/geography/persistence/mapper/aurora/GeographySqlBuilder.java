@@ -1,4 +1,4 @@
-package com.inttra.mercury.geography.persistence;
+package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.geography.model.LocationIdentifierType;

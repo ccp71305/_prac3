@@ -2,7 +2,6 @@ package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
-import com.inttra.mercury.geography.persistence.GeographySqlBuilder;
 import com.inttra.mercury.model.Identifier;
 import org.apache.ibatis.annotations.*;
 
