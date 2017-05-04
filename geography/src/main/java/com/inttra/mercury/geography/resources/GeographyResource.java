@@ -13,8 +13,10 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -59,12 +61,12 @@ public class GeographyResource {
     @Path("/{code}")
     @Timed
     public Geography getByLocationCode(@PathParam("code") String code,
-                                             @QueryParam("effectiveDate") LocalDate date) {
+                                             @QueryParam("effectiveDate") Date date) {
         try {
             if (Strings.isNullOrEmpty(code)) {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
-            return persistenceLayer.getByLocationCode(code, date);
+            return persistenceLayer.getByLocationCode(code, date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate());
         } catch (IOException e) {
             e.printStackTrace();
             throw new WebApplicationException(Response.Status.NOT_FOUND);
