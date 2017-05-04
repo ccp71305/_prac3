@@ -66,7 +66,12 @@ public class GeographyResource {
             if (Strings.isNullOrEmpty(code)) {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
-            return persistenceLayer.getByLocationCode(code, date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate());
+            LocalDate localDate = null;
+
+            if (date != null) {
+                localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+            }
+            return persistenceLayer.getByLocationCode(code, localDate);
         } catch (IOException e) {
             e.printStackTrace();
             throw new WebApplicationException(Response.Status.NOT_FOUND);
