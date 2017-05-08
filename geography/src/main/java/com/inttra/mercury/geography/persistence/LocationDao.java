@@ -120,6 +120,8 @@ public class LocationDao {
      * {@inheritDoc}
      */
     public List<Location> getLocation(Location location) throws IOException {
+        System.out.println("Works" + location.getCountryReference());
+
         return mapper.select(location);
     }
 }

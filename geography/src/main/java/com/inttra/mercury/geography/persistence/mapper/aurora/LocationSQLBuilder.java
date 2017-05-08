@@ -31,6 +31,7 @@ public class LocationSQLBuilder {
             }
             if (!Strings.isNullOrEmpty(location.getStandardName())) {
                 WHERE("s.standardName = #{standardName}");
+
             }
             if (!Strings.isNullOrEmpty(location.getLatitude())) {
                 WHERE("s.latitude = #{latitude}");

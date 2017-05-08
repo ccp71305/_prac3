@@ -99,8 +99,8 @@ public class LocationResource {
     @GET
     @Timed
     public List<Location> getLocation(@QueryParam("standardName") String standardName,
-                                      @QueryParam("countryReference") Integer countryReference,
-                                      @QueryParam("subdivisionReference") Integer subdivisionReference,
+                                      @QueryParam("countryReference") int countryReference,
+                                      @QueryParam("subdivisionReference") int subdivisionReference,
                                       @QueryParam("latitude") String latitude,
                                       @QueryParam("longitude") String longitude,
                                       @QueryParam("status") String status,
@@ -116,6 +116,8 @@ public class LocationResource {
                 return persistenceLayer.getAllLocation();
             } else {
                 final Location location = buildLocation(countryReference, subdivisionReference, standardName, latitude, longitude, status, ISO3166Alpha2, ISO3166Alpha3, ISO3166Alpha5, alternativeName);
+                System.out.println("Works" + location.getCountryReference());
+
                 return persistenceLayer.getLocation(location);
             }
         } catch (Exception e) {

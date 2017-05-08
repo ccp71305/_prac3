@@ -93,6 +93,8 @@ public class LocationResourceTest {
               .thenReturn(expectedLocationResultList);
         when(mockLocationDao.addNewLocation(eq(expectedLocationResult)))
               .thenReturn(expectedLocationResult);
+        when(mockLocationDao.getLocation(eq(Location.builder().standardName(expectedLocationResult.getStandardName()).aka(new ArrayList<>()).identifiers(new ArrayList<>()).build())))
+              .thenReturn(expectedLocationResultList);
     }
 
     @Test
