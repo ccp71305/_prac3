@@ -103,15 +103,20 @@ public class LocationResourceTest {
 
     @Test
     public void getLocationById() throws Exception {
-        Location location = Location.builder().id(1)
-                .standardName("Elizabeth Port").build();
-        assertEquals(location.getStandardName(), "Elizabeth Port");
+
+        Location location = instance.addNewLocation(expectedLocationResult);
+        Location location1 = instance.getLocationById(expectedLocationResult.getId());
+
+        assertEquals(location1.getStandardName(), "Elizabeth Port");
     }
 
     @Test
     public void getLocation() throws Exception {
-        List<Location> location = instance.getLocation(null,0,0,null,null,null,null,null, null, null);
-        assertEquals(location.get(0).getStandardName(), "Elizabeth Port");
+
+        Location location = instance.addNewLocation(expectedLocationResult);
+
+        List<Location> location1 = instance.getLocation(location.getStandardName(),0,0,null,null,null,null,null, null, null);
+        assertEquals(location1.get(0).getStandardName(), "Elizabeth Port");
     }
 
 }

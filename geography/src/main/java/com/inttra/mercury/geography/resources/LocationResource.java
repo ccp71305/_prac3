@@ -115,16 +115,17 @@ public class LocationResource {
                   && Strings.isNullOrEmpty(alternativeName)) {
                 return persistenceLayer.getAllLocation();
             } else {
-                return persistenceLayer.getLocation(buildLocation(countryReference, subdivisionReference, standardName, latitude, longitude, status, ISO3166Alpha2, ISO3166Alpha3, ISO3166Alpha5, alternativeName));
+                final Location location = buildLocation(countryReference, subdivisionReference, standardName, latitude, longitude, status, ISO3166Alpha2, ISO3166Alpha3, ISO3166Alpha5, alternativeName);
+                return persistenceLayer.getLocation(location);
             }
-        } catch (IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
         }
     }
 
-    private Location buildLocation(Integer countryReference, Integer subdivisionReference, String standardName, String latitude, String longitude, String status, String ISO3166Alpha2, String ISO3166Alpha3, String ISO3166Alpha5, String alternativeName) {
+    private Location buildLocation(int countryReference, int subdivisionReference, String standardName, String latitude, String longitude, String status, String ISO3166Alpha2, String ISO3166Alpha3, String ISO3166Alpha5, String alternativeName) {
 
         List<Identifier<LocationIdentifierType>> identifiers = new ArrayList<>();
 
