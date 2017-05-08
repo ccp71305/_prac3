@@ -110,7 +110,7 @@ public class LocationResource {
                                       @QueryParam("alternativeName") String alternativeName) {
 
         try {
-            if (countryReference != null && subdivisionReference != null && Strings.isNullOrEmpty(standardName) && Strings.isNullOrEmpty(latitude) && Strings.isNullOrEmpty(longitude)
+            if (countryReference != 0 && subdivisionReference != 0 && Strings.isNullOrEmpty(standardName) && Strings.isNullOrEmpty(latitude) && Strings.isNullOrEmpty(longitude)
                   && Strings.isNullOrEmpty(status) &&  Strings.isNullOrEmpty(ISO3166Alpha2) &&  Strings.isNullOrEmpty(ISO3166Alpha3) &&  Strings.isNullOrEmpty(ISO3166Alpha5)
                   && Strings.isNullOrEmpty(alternativeName)) {
                 return persistenceLayer.getAllLocation();
