@@ -39,7 +39,7 @@ public class RecentSearchService {
         //TODO: vessel search
         val searchType = SearchType.ByLocation;
         // get recent searches from db
-        List<LocationSearch> recentSearchesFromDb = this.getRecentSearch(userId, searchType);
+        val recentSearchesFromDb = this.getRecentSearch(userId, searchType);
 
         // remove duplicate if exists and skip if have more than 12
         val skipped = Math.max(0, recentSearchesFromDb.size() - MAX_RESULT_SIZE + 1);
