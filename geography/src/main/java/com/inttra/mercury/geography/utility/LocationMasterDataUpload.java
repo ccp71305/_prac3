@@ -1,17 +1,22 @@
 package com.inttra.mercury.geography.utility;
 
+import com.google.common.collect.ImmutableMultimap;
+import com.google.inject.Inject;
 import com.google.inject.Injector;
-import com.inttra.mercury.geography.model.Location;
-import com.inttra.mercury.geography.model.LocationFunction;
-import com.inttra.mercury.geography.model.LocationIdentifierType;
+import com.inttra.mercury.geography.model.*;
 import com.inttra.mercury.geography.persistence.LocationDao;
+import com.inttra.mercury.geography.resources.CountryResource;
+import com.inttra.mercury.geography.resources.LocationResource;
+import com.inttra.mercury.geography.resources.SubdivisionResource;
 import com.inttra.mercury.model.Identifier;
+import io.dropwizard.servlets.tasks.Task;
 import lombok.extern.java.Log;
 import org.apache.ibatis.io.Resources;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.PrintWriter;
 import java.sql.*;
 import java.text.ParseException;
 import java.util.*;
@@ -21,35 +26,23 @@ import java.util.Date;
  * Utility to upload Location Master Data
  */
 @Log(topic = "LocationMasterDataUpload")
-public class LocationMasterDataUpload {
+public class LocationMasterDataUpload extends Task {
 
-    private static LocationDao persistenceLayer;
-    private static String csvFile = "masterdata/geography/GeographyLocation.csv";
+    @Inject
+    private CountryResource countryResource;
 
-//    private static String query = "SELECT Id FROM Country where Id = (select countryReferenceId from CountryIdentifier where value = ?)";
-    private static String query = "SELECT Id FROM Country where lower(standardName) = lower(?)";
-    private static PreparedStatement st;
+    @Inject
+    private SubdivisionResource subdivisionResource;
 
-    HashMap<Integer, String> functions = new HashMap();
+    @Inject
+    private LocationResource instance;
 
-    public LocationMasterDataUpload() {
-        final Injector injector = null;//Guice.createInjector(new AppInjector(new DataSourceConfiguration()));
-        persistenceLayer = injector.getInstance(LocationDao.class);
+    private static String csvFile = "com/inttra/mercury/geography/masterdata/GeographyLocation.csv";
 
-        String url = "jdbc:mysql://network.cwn04vp6nhxu.us-east-1.rds.amazonaws.com/Network";
-        String username = "admin";
-        String password = "password";
+    private static HashMap<Integer, String> functions = new HashMap();
 
-        System.out.println("Connecting database...");
-
-        try {
-            Connection connection = DriverManager.getConnection(url, username, password);
-
-            st = connection.prepareStatement(query);
-            System.out.println("Database connected!");
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+    public LocationMasterDataUpload(){
+        super("LocationMasterDataUpload");
 
         functions.put(9, "unknown");
         functions.put(10, "port");
@@ -60,7 +53,11 @@ public class LocationMasterDataUpload {
         functions.put(15, "multiModalICD");
         functions.put(16, "fixedTransportFunctions");
         functions.put(17, "borderCrossing");
+    }
 
+    @Override
+    public void execute(ImmutableMultimap<String, String> parameters, PrintWriter printWriter) throws Exception {
+        readFile();
     }
 
     public void readFile() throws ParseException {
@@ -104,31 +101,41 @@ public class LocationMasterDataUpload {
         }
     }
 
-    private String getSubdivisionId(String s) {
-        return null;
+    private int getSubdivisionId(String subdivisionCode) {
+        int id = 0;
+
+        System.out.println("Subdivision Code: " + subdivisionCode);
+
+        List<Subdivision> subdivisions = subdivisionResource.getSubdivision(null, 0,null,null, null, subdivisionCode,null);
+
+        if (subdivisions!=null && subdivisions.size() > 0) {
+            id = subdivisions.get(0).getId();
+        }
+
+        System.out.println("Subdivision Id: " + id);
+
+        return id;
     }
 
-    private String getCountryId(String countryName) throws SQLException {
-        String id = "";
+    private int getCountryId(String countryName) throws SQLException {
+        int id = 0;
 
-        log.info(countryName);
+        System.out.println("Country Name: " + countryName);
 
-        st.setString(1, countryName);
+        List<Country> country = countryResource.getCountry(countryName,null,null,null, null, null,null, null);
 
-        ResultSet rs = st.executeQuery();
-
-        while (rs.next()) {
-            id = rs.getString("Id");
+        if (country!=null && country.size() > 0) {
+            id = country.get(0).getId();
         }
+
+        System.out.println("Country Id: " + id);
 
         return id;
     }
 
     public void addNewLocation(String locationName, String ISOAlpha2Code, String ISOAlpha3Code, String ISOAlpha5Code,
-                               String subdivisionId, String countryId, List<String> functions, String latitude, String longitude, String status)
+                               int subdivisionId, int countryId, List<String> functions, String latitude, String longitude, String status)
           throws IOException, ParseException {
-        String id = UUID.randomUUID().toString();
-        String aka_id = UUID.randomUUID().toString();
 
         final Date date = new Date();
 
@@ -137,7 +144,7 @@ public class LocationMasterDataUpload {
         identifierList.add(createLocationIdentifier(LocationIdentifierType.ISO3166Alpha3, ISOAlpha3Code));
         identifierList.add(createLocationIdentifier(LocationIdentifierType.ISO3166Alpha5, ISOAlpha5Code));
 
-        persistenceLayer.addNewLocation(Location.builder()
+        instance.addNewLocation(Location.builder()
               .standardName(locationName)
               .createdBy("admin")
               .createdDateUtc(date)
@@ -176,7 +183,6 @@ public class LocationMasterDataUpload {
         List<LocationFunction> locationFunctions = new ArrayList<>();
 
         functions.forEach(function -> {
-            final String identifier_id = UUID.randomUUID().toString();
             final Date date = new Date();
 
             LocationFunction locationFunction = new LocationFunction();

@@ -11,6 +11,7 @@ import com.inttra.mercury.geography.resources.GeographyResource;
 import com.inttra.mercury.geography.resources.LocationResource;
 import com.inttra.mercury.geography.resources.SubdivisionResource;
 import com.inttra.mercury.geography.utility.CountryMasterDataUpload;
+import com.inttra.mercury.geography.utility.LocationMasterDataUpload;
 import com.inttra.mercury.geography.utility.SubdivisionMasterDataUpload;
 import com.inttra.mercury.health.AppHealthCheck;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
@@ -67,6 +68,7 @@ public class NetworkServices {
         List<Class> taskList = new ArrayList<>();
         taskList.add(CountryMasterDataUpload.class);
         taskList.add(SubdivisionMasterDataUpload.class);
+        taskList.add(LocationMasterDataUpload.class);
 
         InttraServer.build(new ArrayList<>(), resourceList, taskList, healthCheckMap, myBatisMapperClasses).run(args);
     }
