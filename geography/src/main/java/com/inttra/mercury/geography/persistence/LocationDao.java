@@ -124,4 +124,12 @@ public class LocationDao {
 
         return mapper.select(location);
     }
+
+    @Transactional
+    public int deleteAllLocation(){
+        mapper.deleteAllIdentifiers();
+        mapper.deleteAllAka();
+        mapper.deleteAllLocationFunction();
+        return mapper.deleteAll();
+    }
 }

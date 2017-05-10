@@ -110,4 +110,16 @@ public interface CountryMapper {
           "WHERE countryReferenceId = #{id}")
     int deleteAka(int id);
 
+    @Delete("DELETE FROM `Network`.`Country` " +
+          "WHERE 1 = 1")
+    int deleteAll();
+
+    @Delete("DELETE FROM `Network`.`CountryIdentifier` " +
+          "WHERE 1 = 1")
+    int deleteAllIdentifiers();
+
+    @Delete("DELETE FROM `Network`.`CountryAKA` " +
+          "WHERE 1 = 1")
+    int deleteAllAka();
+
 }

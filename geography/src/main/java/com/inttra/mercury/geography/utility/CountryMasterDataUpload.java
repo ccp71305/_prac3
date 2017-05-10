@@ -4,6 +4,9 @@ import com.google.common.collect.ImmutableMultimap;
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.persistence.CountryDao;
+import com.inttra.mercury.geography.persistence.LocationDao;
+import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.geography.resources.CountryResource;
 import com.inttra.mercury.model.Identifier;
 import io.dropwizard.servlets.tasks.Task;
@@ -26,6 +29,15 @@ public class CountryMasterDataUpload extends Task{
     @Inject
     private CountryResource instance;
 
+    @Inject
+    private CountryDao countryDao;
+
+    @Inject
+    private SubdivisionDao subdivisionDao;
+
+    @Inject
+    private LocationDao locationDao;
+
     private static String csvFile = "com/inttra/mercury/geography/masterdata/GeographyCountry.csv";
 
 
@@ -36,6 +48,10 @@ public class CountryMasterDataUpload extends Task{
     @Override
     public void execute(ImmutableMultimap<String, String> parameters, PrintWriter printWriter) throws Exception {
         try {
+            locationDao.deleteAllLocation();
+            subdivisionDao.deleteAllSubdivision();
+            countryDao.deleteAllCountry();
+
             readFile();
         } catch (ParseException e) {
             e.printStackTrace();

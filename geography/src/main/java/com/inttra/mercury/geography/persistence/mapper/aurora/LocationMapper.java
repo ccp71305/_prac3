@@ -134,4 +134,20 @@ public interface LocationMapper {
           "WHERE locationReferenceId = #{id}")
     int deleteLocationFunction(int id);
 
+    @Delete("DELETE FROM `Network`.`Location` " +
+          "WHERE 1 = 1")
+    int deleteAll();
+
+    @Delete("DELETE FROM `Network`.`LocationIdentifier` " +
+          "WHERE 1 = 1")
+    int deleteAllIdentifiers();
+
+    @Delete("DELETE FROM `Network`.`LocationAKA` " +
+          "WHERE 1 = 1")
+    int deleteAllAka();
+
+    @Delete("DELETE FROM `Network`.`LocationFunction` " +
+          "WHERE 1 = 1")
+    int deleteAllLocationFunction();
+
 }
