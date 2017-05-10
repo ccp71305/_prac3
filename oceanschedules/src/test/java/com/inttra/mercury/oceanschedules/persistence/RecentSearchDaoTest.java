@@ -1,39 +1,29 @@
 package com.inttra.mercury.oceanschedules.persistence;
 
-import com.inttra.mercury.base.GuiceDatabaseRule;
-import com.inttra.mercury.base.IntegrationTest;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.ClassRule;
+import com.inttra.mercury.oceanschedules.domain.SearchType;
+import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.RecentSearchMapper;
+import org.junit.Before;
 import org.junit.Test;
-import org.junit.experimental.categories.Category;
 
-import java.io.IOException;
-import java.text.ParseException;
-import java.util.Collections;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
-@Category(IntegrationTest.class)
 public class RecentSearchDaoTest {
 
-    private static RecentSearchDao recentSearchDao;
+    private RecentSearchDao recentSearchDao;
+    private RecentSearchMapper mockedRecentSearchMapper;
 
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Collections.singleton(RecentSearchDao.class),
-            Collections.emptyList()
-    );
-
-    @BeforeClass
-    public static void before() {
-        recentSearchDao = databaseRule.getInstance(RecentSearchDao.class);
+    @Before
+    public void before() {
+        mockedRecentSearchMapper = mock(RecentSearchMapper.class);
+        recentSearchDao = new RecentSearchDao(mockedRecentSearchMapper);
     }
-
-    @AfterClass
-    public static void after() {
-    }
-
 
     @Test
-    public void addRecentSearch() throws IOException, ParseException {
+    public void getRecentSearchJson() {
+        // no exception happens
+        when(mockedRecentSearchMapper.selectRecentSearch(1, SearchType.ByLocation)).thenReturn(null);
+        recentSearchDao.getRecentSearchJson(1, SearchType.ByLocation);
     }
+
 }
