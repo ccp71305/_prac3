@@ -1,4 +1,4 @@
-package com.inttra.mercury.utility;
+package com.inttra.mercury.geography.utility;
 
 import com.google.inject.Injector;
 import com.inttra.mercury.geography.model.Location;
