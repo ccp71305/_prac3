@@ -41,22 +41,20 @@ public class RecentSearchService {
         // get recent searches from db
         List<LocationSearch> recentSearchesFromDb = this.getRecentSearch(userId, searchType);
 
-        // appended to the end and remove duplicate if exists
+        // remove duplicate if exists and skip if have more than 12
+        val skipped = Math.max(0, recentSearchesFromDb.size() - MAX_RESULT_SIZE + 1);
         val filteredRecentSearches = recentSearchesFromDb.stream()
+                .skip(skipped)
                 .filter(e -> !inputLocationSearch.equals(e))
                 .collect(Collectors.toList());
         inputLocationSearch.setUpdateTimestamp(new Date());
         filteredRecentSearches.add(inputLocationSearch);
 
-        // get last 12 records at most
-        int size = filteredRecentSearches.size();
-        val updatedRecentSearches = filteredRecentSearches.subList(Math.max(size - MAX_RESULT_SIZE, 0), size);
-
         try (val out = new ByteArrayOutputStream()) {
 
             // convert to json
             val jsonMapper = new ObjectMapper();
-            jsonMapper.writeValue(out, updatedRecentSearches);
+            jsonMapper.writeValue(out, filteredRecentSearches);
             val json = out.toString();
             log.debug(json);
 
