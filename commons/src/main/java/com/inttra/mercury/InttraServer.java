@@ -1,14 +1,14 @@
 package com.inttra.mercury;
 
 import com.codahale.metrics.health.HealthCheck;
-import com.google.inject.Guice;
-import com.google.inject.Injector;
-import com.google.inject.Module;
-import com.inttra.mercury.config.DataSourceConfiguration;
+import com.google.inject.*;
+import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.database.AuroraDataSourceProvider;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import io.dropwizard.Application;
 import io.dropwizard.servlets.tasks.Task;
+import io.dropwizard.assets.AssetsBundle;
+import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
 import org.eclipse.jetty.servlets.CrossOriginFilter;
 
@@ -16,10 +16,12 @@ import javax.servlet.DispatcherType;
 import javax.servlet.FilterRegistration;
 import java.util.*;
 
+import com.inttra.mercury.exception.MercuryExceptionMapper;
+
 /**
  * Inttra Server
  */
-public class InttraServer extends Application<DataSourceConfiguration> {
+public class InttraServer extends Application<ApplicationConfiguration> {
 
     private Injector injector = null;
     private Environment environment = null;
@@ -49,18 +51,22 @@ public class InttraServer extends Application<DataSourceConfiguration> {
      * @throws Exception if something goes wrong.
      */
     public void run(
-          DataSourceConfiguration configuration,
+          ApplicationConfiguration configuration,
           Environment environment) throws Exception {
 
         this.environment = environment;
 
         if (myBatisMapperClasses != null) {
-            MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(myBatisMapperClasses, getAuroraDataSourceProvider(configuration));
+            ApplicationConfiguration applicationConfiguration = (ApplicationConfiguration) configuration;
+            MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(myBatisMapperClasses, AuroraDataSourceProvider.getAuroraDataSourceProvider(environment, applicationConfiguration));
             guiceModules.add(myBatisConfigModule);
         }
 
+        guiceModules.add(new ApplicationConfigurationInjector(configuration));
+
         registerGuiceModules(guiceModules);
         registerCORSFilter();
+        registerExceptions();
         registerResources(resourceList);
         registerHealthChecks(healthCheckMap);
         registerTasks(taskList);
@@ -74,6 +80,14 @@ public class InttraServer extends Application<DataSourceConfiguration> {
                 environment.admin().addTask(task1);
             }
         }
+    }
+    @Override
+    public void initialize(final Bootstrap<ApplicationConfiguration> bootstrap) {
+        bootstrap.addBundle(new AssetsBundle("/apidocs", "/inttra/mercury/apidocs", "index.html"));
+    }
+
+    private void registerExceptions() {
+        environment.jersey().register(new MercuryExceptionMapper());
     }
 
     private void registerGuiceModules(List<Module> guiceModules) {
@@ -103,9 +117,20 @@ public class InttraServer extends Application<DataSourceConfiguration> {
         filter.setInitParameter("allowedHeaders", "X-Requested-With,Content-Type,Accept,Origin");
         filter.setInitParameter("allowedMethods", "OPTIONS,GET,PUT,POST,DELETE,HEAD");
     }
+    
+    private class ApplicationConfigurationInjector extends AbstractModule {
 
-    private AuroraDataSourceProvider getAuroraDataSourceProvider(DataSourceConfiguration configuration) {
-        return new AuroraDataSourceProvider(environment, configuration.getDataSourceFactory(), "mysql");
+        ApplicationConfiguration applicationConfiguration = null;
+
+        public ApplicationConfigurationInjector(ApplicationConfiguration configuration) {
+            this.applicationConfiguration = configuration;
+        }
+
+        @Override
+        protected void configure() {
+            bind(ApplicationConfiguration.class).toInstance(applicationConfiguration);
+        }
+
     }
 
 }

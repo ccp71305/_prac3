@@ -6,3 +6,8 @@ target/
 local/
 local.yaml
 .DS_Store
+/oceanschedules/nbproject/
+/oceanschedules/nbactions.xml
+/oceanschedules/mvnw
+/oceanschedules/mvnw.cmd
+/oceanschedules/.mvn/

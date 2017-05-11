@@ -1,7 +1,7 @@
 package com.inttra.mercury;
 
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.config.DataSourceConfiguration;
+import com.inttra.mercury.config.ApplicationConfiguration;
 import io.dropwizard.testing.ResourceHelpers;
 import io.dropwizard.testing.junit.DropwizardAppRule;
 import org.glassfish.jersey.client.JerseyClient;
@@ -21,9 +21,14 @@ import static org.eclipse.jetty.servlets.CrossOriginFilter.ACCESS_CONTROL_ALLOW_
 @Category(IntegrationTest.class)
 public class NetworkServiceApplicationTest {
 
+    public static class NPTestServer extends InttraServer {
+        public NPTestServer() {
+        }
+    }
+
     @ClassRule
-    public static final DropwizardAppRule<DataSourceConfiguration> RULE =
-          new DropwizardAppRule<DataSourceConfiguration>(InttraServer.class,
+    public static final DropwizardAppRule<ApplicationConfiguration> RULE =
+          new DropwizardAppRule(NPTestServer.class,
                 ResourceHelpers.resourceFilePath("sample.yaml"));
 
 

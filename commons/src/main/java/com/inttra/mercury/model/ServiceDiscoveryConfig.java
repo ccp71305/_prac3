@@ -1,0 +1,24 @@
+package com.inttra.mercury.model;
+
+import lombok.Data;
+
+import java.util.Map;
+
+/**
+ * rest contract object holding rest api details
+ *
+ */
+@Data
+public class ServiceDiscoveryConfig {
+
+    private String type;
+    private String scac;
+    private String method;
+    private String protocol;
+    private String domain;
+    private String port;
+    private String baseUri;
+    private String path;
+    private Map<String, String> queryParams;
+
+}

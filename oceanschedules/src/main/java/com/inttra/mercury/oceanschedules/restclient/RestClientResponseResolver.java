@@ -1,0 +1,100 @@
+package com.inttra.mercury.oceanschedules.restclient;
+
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JavaType;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import java.io.IOException;
+import java.util.List;
+import javax.ws.rs.core.Response;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * Handles success responses encountered by the jersey rest client
+ *
+ */
+@Slf4j
+public class RestClientResponseResolver {
+
+    private static final ObjectMapper objectMapper = new ObjectMapper().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
+
+    //valid response, OK
+    public static <T> List<T> resolveGetResponse(Response response, Class<T> responseClass) {
+        if (null != responseClass) {
+            if (null != response) {
+                int status = response.getStatus();
+                if (Response.Status.OK.getStatusCode() == status) {
+                    return mapResponseEntity(response, responseClass);
+                }
+            }
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_GET_FAILURE);
+        } else {
+            return null;
+        }
+    }
+
+    //valid responses, CREATED and NO_CONTENT, but mapping not required if NO_CONTENT
+    public static <T> List<T> resolvePostResponse(Response response, Class<T> responseClass) {
+        if (null != responseClass) {
+            if (null != response) {
+                int status = response.getStatus();
+                if (Response.Status.CREATED.getStatusCode() == status) {
+                    return mapResponseEntity(response, responseClass);
+                } else if (Response.Status.NO_CONTENT.getStatusCode() == status) {
+                    return null;
+                }
+            }
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
+        } else {
+            return null;
+        }
+    }
+
+    //valid responses, OK and NO_CONTENT, but mapping not required if NO_CONTENT
+    public static <T> List<T> resolvePutResponse(Response response, Class<T> responseClass) {
+        if (null != responseClass) {
+            if (null != response) {
+                int status = response.getStatus();
+                if (Response.Status.OK.getStatusCode() == status) {
+                    return mapResponseEntity(response, responseClass);
+                } else if (Response.Status.NO_CONTENT.getStatusCode() == status) {
+                    return null;
+                }
+            }
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_PUT_FAILURE);
+        } else {
+            return null;
+        }
+    }
+
+    //valid responses, OK, ACCEPTED, and NO_CONTENT, but mapping not required if NO_CONTENT
+    public static <T> List<T> resolveDeleteResponse(Response response, Class<T> responseClass) {
+        if (null != responseClass) {
+            if (null != response) {
+                int status = response.getStatus();
+                if (Response.Status.OK.getStatusCode() == status
+                        || Response.Status.ACCEPTED.getStatusCode() == status) {
+                    return mapResponseEntity(response, responseClass);
+                }
+            }
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_DELETE_FAILURE);
+        } else {
+            return null;
+        }
+    }
+
+    private static <T> List<T> mapResponseEntity(Response response, Class<T> responseClass) {
+        if (null != response && null != responseClass) {
+            String responseString = response.readEntity(String.class);
+            try {
+                JavaType type = objectMapper.getTypeFactory().constructCollectionType(List.class, responseClass);
+                return objectMapper.readValue(responseString, type);
+            } catch (IOException ex) {
+                log.error("mapResponseEntity() -> " + ex.getMessage());
+                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESPONSE_MAPPING_ERROR);
+            }
+        } else {
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESPONSE_MAPPING_ERROR);
+        }
+    }
+}
