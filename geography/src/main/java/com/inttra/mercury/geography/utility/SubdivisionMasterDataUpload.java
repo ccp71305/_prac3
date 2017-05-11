@@ -120,7 +120,6 @@ public class SubdivisionMasterDataUpload extends Task {
         subdivisionIdentifierTypeIdentifier.setType(code);
         subdivisionIdentifierTypeIdentifier.setValue(value);
         subdivisionIdentifierTypeIdentifier.setEffectiveFromUtc(date);
-        subdivisionIdentifierTypeIdentifier.setEffectiveUntilUtc(date);
         subdivisionIdentifierTypeIdentifier.setCreatedBy("admin");
         subdivisionIdentifierTypeIdentifier.setLastModifiedBy("admin");
         subdivisionIdentifierTypeIdentifier.setStatus("active");

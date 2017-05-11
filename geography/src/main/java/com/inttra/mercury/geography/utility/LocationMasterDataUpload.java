@@ -1,5 +1,6 @@
 package com.inttra.mercury.geography.utility;
 
+import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.inject.Inject;
 import com.google.inject.Injector;
@@ -101,12 +102,16 @@ public class LocationMasterDataUpload extends Task {
         }
     }
 
-    private int getSubdivisionId(String subdivisionCode) {
-        int id = 0;
+    private Integer getSubdivisionId(String subdivisionCode) {
+        Integer id = null;
 
         System.out.println("Subdivision Code: " + subdivisionCode);
 
-        List<Subdivision> subdivisions = subdivisionResource.getSubdivision(null, 0,null,null, null, subdivisionCode,null);
+        List<Subdivision> subdivisions = null;
+
+        if (!Strings.isNullOrEmpty(subdivisionCode)) {
+            subdivisions = subdivisionResource.getSubdivision(null, 0, null, null, null, subdivisionCode, null);
+        }
 
         if (subdivisions!=null && subdivisions.size() > 0) {
             id = subdivisions.get(0).getId();
@@ -134,7 +139,7 @@ public class LocationMasterDataUpload extends Task {
     }
 
     public void addNewLocation(String locationName, String ISOAlpha2Code, String ISOAlpha3Code, String ISOAlpha5Code,
-                               int subdivisionId, int countryId, List<String> functions, String latitude, String longitude, String status)
+                               Integer subdivisionId, int countryId, List<String> functions, String latitude, String longitude, String status)
           throws IOException, ParseException {
 
         final Date date = new Date();
@@ -168,7 +173,6 @@ public class LocationMasterDataUpload extends Task {
         locationIdentifierTypeIdentifier.setType(code);
         locationIdentifierTypeIdentifier.setValue(value);
         locationIdentifierTypeIdentifier.setEffectiveFromUtc(date);
-        locationIdentifierTypeIdentifier.setEffectiveUntilUtc(date);
         locationIdentifierTypeIdentifier.setCreatedBy("admin");
         locationIdentifierTypeIdentifier.setCreatedDateUtc(date);
         locationIdentifierTypeIdentifier.setLastModifiedBy("admin");
