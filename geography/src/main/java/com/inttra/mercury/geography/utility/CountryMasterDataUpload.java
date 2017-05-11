@@ -112,7 +112,6 @@ public class CountryMasterDataUpload extends Task{
         countryIdentifierTypeIdentifier.setType(code);
         countryIdentifierTypeIdentifier.setValue(value);
         countryIdentifierTypeIdentifier.setEffectiveFromUtc(date);
-        countryIdentifierTypeIdentifier.setEffectiveUntilUtc(date);
         countryIdentifierTypeIdentifier.setCreatedBy("admin");
         countryIdentifierTypeIdentifier.setCreatedDateUtc(date);
         countryIdentifierTypeIdentifier.setLastModifiedBy("admin");
