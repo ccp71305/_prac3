@@ -81,9 +81,11 @@ public class LocationMasterDataUpload extends Task {
                     locationName = locationName.replace("\"", "");
                     log.info("Location Name:" + locationName);
                     log.info("Country Name:" + location[9]);
-                    log.info(locationName + "," + location[2] + "," + location[3] + "," + location[4] + "," + getSubdivisionId(location[8]) + "," + getCountryId(location[10]) + "," + functionList + "," + null + "," + null + "," + null);
+                    int countryId = getCountryId(location[2]);
+
+                    log.info(locationName + "," + location[2] + "," + location[3] + "," + location[4] + "," + getSubdivisionId(location[8], countryId) + "," + countryId + "," + functionList + "," + null + "," + null + "," + null);
                     //addNewLocation(location[5], location[2], location[3], location[4], getSubdivisionId(location[6]), getCountryId(location[8]), functionList, location[21], location[22], location[18] );
-                    addNewLocation(locationName,location[2],location[3],location[4],getSubdivisionId(location[8]),getCountryId(location[10]),functionList,null,null,null);
+                    addNewLocation(locationName,location[2],location[3],location[4],getSubdivisionId(location[8], countryId),countryId,functionList,null,null,null);
                 } else {
                     for (int i = 11; i < 19; i++) {
                         if (!location[i].equals("-")) {
@@ -92,9 +94,10 @@ public class LocationMasterDataUpload extends Task {
                     }
                     log.info("Location Name:" + location[5]);
                     log.info("Country Name:" + location[9]);
-                    log.info(location[5] + "," + location[2] + "," + location[3] + "," + location[4] + "," + getSubdivisionId(location[7]) + "," + getCountryId(location[9]) + "," + functionList + "," + null + "," + null + "," + null);
+                    int countryId = getCountryId(location[2]);
+                    log.info(location[5] + "," + location[2] + "," + location[3] + "," + location[4] + "," + getSubdivisionId(location[7], countryId) + "," + countryId + "," + functionList + "," + null + "," + null + "," + null);
                     //addNewLocation(location[5], location[2], location[3], location[4], getSubdivisionId(location[6]), getCountryId(location[8]), functionList, location[21], location[22], location[18] );
-                    addNewLocation(location[5],location[2],location[3],location[4],getSubdivisionId(location[7]),getCountryId(location[9]),functionList,null,null,null);
+                    addNewLocation(location[5],location[2],location[3],location[4],getSubdivisionId(location[7], countryId ), countryId,functionList,null,null,null);
                 }
             }
         } catch (IOException | SQLException e) {
@@ -102,7 +105,7 @@ public class LocationMasterDataUpload extends Task {
         }
     }
 
-    private Integer getSubdivisionId(String subdivisionCode) {
+    private Integer getSubdivisionId(String subdivisionCode, int countryId) {
         Integer id = null;
 
         System.out.println("Subdivision Code: " + subdivisionCode);
@@ -110,7 +113,7 @@ public class LocationMasterDataUpload extends Task {
         List<Subdivision> subdivisions = null;
 
         if (!Strings.isNullOrEmpty(subdivisionCode)) {
-            subdivisions = subdivisionResource.getSubdivision(null, 0, null, null, null, subdivisionCode, null);
+            subdivisions = subdivisionResource.getSubdivision(null, countryId, null, null, null, subdivisionCode, null);
         }
 
         if (subdivisions!=null && subdivisions.size() > 0) {
@@ -122,12 +125,12 @@ public class LocationMasterDataUpload extends Task {
         return id;
     }
 
-    private int getCountryId(String countryName) throws SQLException {
+    private int getCountryId(String countryCode) throws SQLException {
         int id = 0;
 
-        System.out.println("Country Name: " + countryName);
+        System.out.println("Country Name: " + countryCode);
 
-        List<Country> country = countryResource.getCountry(countryName,null,null,null, null, null,null, null);
+        List<Country> country = countryResource.getCountry(null,null,null,null, countryCode, null,null, null);
 
         if (country!=null && country.size() > 0) {
             id = country.get(0).getId();
