@@ -1,37 +1,64 @@
-package com.inttra.mercury.utility;
+package com.inttra.mercury.geography.utility;
 
-import com.google.inject.Injector;
+import com.google.common.collect.ImmutableMultimap;
+import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
 import com.inttra.mercury.geography.persistence.CountryDao;
+import com.inttra.mercury.geography.persistence.LocationDao;
+import com.inttra.mercury.geography.persistence.SubdivisionDao;
+import com.inttra.mercury.geography.resources.CountryResource;
 import com.inttra.mercury.model.Identifier;
+import io.dropwizard.servlets.tasks.Task;
 import lombok.extern.java.Log;
 import org.apache.ibatis.io.Resources;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.PrintWriter;
 import java.text.ParseException;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Class for uploading Country Master Data
  */
 @Log
-public class CountryMasterDataUpload {
+public class CountryMasterDataUpload extends Task{
 
-    private static CountryDao persistenceLayer;
-    private static String csvFile = "masterdata/geography/GeographyCountry.csv";
+    @Inject
+    private CountryResource instance;
 
-    public CountryMasterDataUpload() {
-        final Injector injector = null;//Guice.createInjector(new AppInjector(new DataSourceConfiguration()));
-        persistenceLayer = injector.getInstance(CountryDao.class);
+    @Inject
+    private CountryDao countryDao;
+
+    @Inject
+    private SubdivisionDao subdivisionDao;
+
+    @Inject
+    private LocationDao locationDao;
+
+    private static String csvFile = "com/inttra/mercury/geography/masterdata/GeographyCountry.csv";
+
+
+    public CountryMasterDataUpload(){
+        super("CountryMasterDataUpload");
     }
 
-    public void readFile() throws ParseException {
+    @Override
+    public void execute(ImmutableMultimap<String, String> parameters, PrintWriter printWriter) throws Exception {
+        try {
+            locationDao.deleteAllLocation();
+            subdivisionDao.deleteAllSubdivision();
+            countryDao.deleteAllCountry();
+
+            readAndLoadFile();
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void readAndLoadFile() throws ParseException {
         String line = "";
         String csvSplitBy = ",";
         //TODO: manage the resources
@@ -57,19 +84,14 @@ public class CountryMasterDataUpload {
     }
 
     public void addNewCountry(String countryName, String ISOAlpha2Code, String ISOAlpha3Code, String ISONumericUNM49) throws IOException, ParseException {
-        String id = UUID.randomUUID().toString();
-        String aka_id = UUID.randomUUID().toString();
-
         final Date date = new Date();
-
-        Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = createCountryIdentifier(CountryIdentifierType.ISOAlpha2, ISOAlpha2Code);
 
         List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
         identifierList.add(createCountryIdentifier(CountryIdentifierType.ISOAlpha2, ISOAlpha2Code));
         identifierList.add(createCountryIdentifier(CountryIdentifierType.ISOAlpha3, ISOAlpha3Code));
         identifierList.add(createCountryIdentifier(CountryIdentifierType.ISONumericUNM49, ISONumericUNM49));
 
-        persistenceLayer.addNewCountry(Country.builder()
+        instance.addNewCountry(Country.builder()
               .standardName(countryName)
               .createdBy("admin")
               .createdDateUtc(date)
@@ -100,15 +122,6 @@ public class CountryMasterDataUpload {
         countryIdentifierTypeIdentifier.setStatusDateUtc(date);
 
         return countryIdentifierTypeIdentifier;
-    }
-
-    public static void main(String args[]) {
-        CountryMasterDataUpload countryMasterDataUpload = new CountryMasterDataUpload();
-        try {
-            countryMasterDataUpload.readFile();
-        } catch (ParseException e) {
-            e.printStackTrace();
-        }
     }
 
 }

@@ -80,7 +80,6 @@ public class LocationDaoTest {
 
         Location location1 = persistenceLayer.addNewLocation(Location.builder()
               .countryReference(1)
-              .subdivisionReference(1)
               .standardName("Elizabeth Port")
               .status("active")
               .identifiers(identifierList)

@@ -101,4 +101,11 @@ public class SubdivisionDao {
         System.out.println("Before: " + subdivision.getCountryReference() );
         return mapper.select(subdivision);
     }
+
+    @Transactional
+    public int deleteAllSubdivision(){
+        mapper.deleteAllIdentifiers();
+        mapper.deleteAllAka();
+        return mapper.deleteAll();
+    }
 }

@@ -100,4 +100,13 @@ public class CountryDao {
     public List<Country> getCountry(Country country) throws IOException {
         return mapper.select(country);
     }
+
+    @Transactional
+    public int deleteAllCountry(){
+        mapper.deleteAllIdentifiers();
+        mapper.deleteAllAka();
+        return mapper.deleteAll();
+    }
+
+
 }

@@ -1,16 +1,25 @@
-package com.inttra.mercury.utility;
+package com.inttra.mercury.geography.utility;
 
+import com.google.common.collect.ImmutableMultimap;
+import com.google.inject.Inject;
 import com.google.inject.Injector;
+import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
+import com.inttra.mercury.geography.resources.CountryResource;
+import com.inttra.mercury.geography.resources.SubdivisionResource;
 import com.inttra.mercury.model.Identifier;
+import io.dropwizard.servlets.tasks.Task;
 import lombok.extern.java.Log;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.io.Resources;
 
+import javax.sound.midi.SysexMessage;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.PrintWriter;
 import java.sql.*;
 import java.text.ParseException;
 import java.util.ArrayList;
@@ -22,35 +31,27 @@ import java.util.UUID;
  * Class for uploading Country Master Data
  */
 @Log
-public class SubdivisionMasterDataUpload {
+public class SubdivisionMasterDataUpload extends Task {
 
-    private static SubdivisionDao persistenceLayer;
-    private static String csvFile = "masterdata/geography/GeographySubdivision.csv";
-    private static String query = "SELECT Id FROM Country where Id = (select countryReferenceId from CountryIdentifier where value = ?)";
-    private static PreparedStatement st;
+    @Inject
+    private CountryResource countryResource;
 
-    public SubdivisionMasterDataUpload() {
-        final Injector injector = null;//Guice.createInjector(new AppInjector(new DataSourceConfiguration()));
-        persistenceLayer = injector.getInstance(SubdivisionDao.class);
+    @Inject
+    private SubdivisionResource instance;
 
-        String url = "jdbc:mysql://network.cwn04vp6nhxu.us-east-1.rds.amazonaws.com/Network";
-        String username = "admin";
-        String password = "password";
+    private static String csvFile = "com/inttra/mercury/geography/masterdata/GeographySubdivision.csv";
 
-        System.out.println("Connecting database...");
 
-        try {
-            Connection connection = DriverManager.getConnection(url, username, password);
-
-            st = connection.prepareStatement(query);
-            System.out.println("Database connected!");
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-
+    public SubdivisionMasterDataUpload(){
+        super("SubdivisionMasterDataUpload");
     }
 
-    public void readFile() {
+    @Override
+    public void execute(ImmutableMultimap<String, String> parameters, PrintWriter printWriter) throws Exception {
+        readAndLoadFile();
+    }
+
+    public void readAndLoadFile() {
         String line = "";
         String csvSplitBy = ",";
         try (BufferedReader br = new BufferedReader(new InputStreamReader(Resources.getResourceAsStream(csvFile)))) {
@@ -60,10 +61,10 @@ public class SubdivisionMasterDataUpload {
 
                 if (subdivision[0].equals("1")) {
                     String subdivisionName = subdivision[3] + "," + subdivision[4];
-                    log.info(subdivisionName);
-                    addNewSubdivision(subdivision[3], subdivision[2], getCountryID(subdivision[1]));
+                    System.out.println(subdivisionName);
+                    addNewSubdivision(subdivisionName, subdivision[2], getCountryID(subdivision[1]));
                 } else {
-                    log.info(subdivision[3]);
+                    System.out.println(subdivision[3]);
                     addNewSubdivision(subdivision[3], subdivision[2], getCountryID(subdivision[1]));
                 }
 
@@ -78,27 +79,26 @@ public class SubdivisionMasterDataUpload {
     private int getCountryID(String countryCode) throws SQLException {
         int id = 0;
 
-        st.setString(new Integer(1), countryCode);
+        System.out.println("Country Code: " + countryCode);
 
-        ResultSet rs = st.executeQuery();
-        while (rs.next()) {
-            id = rs.getInt("Id");
+        List<Country> country = countryResource.getCountry(null,null,null,null, countryCode, null,null, null);
+
+        if (country!=null && country.size() > 0) {
+            id = country.get(0).getId();
         }
+
+        System.out.println("Country Id: " + id);
 
         return id;
     }
 
     public void addNewSubdivision(String subdivisionName, String ISO3166Code, int CountryId) throws IOException, ParseException {
-        String id = UUID.randomUUID().toString();
-
         final Date date = new Date();
-
-        Identifier<SubdivisionIdentifierType>  subdivisionIdentifierTypeIdentifier = createSubdivisionIdentifier(SubdivisionIdentifierType.ISO3166_2, ISO3166Code);
 
         List<Identifier<SubdivisionIdentifierType>> identifierList = new ArrayList<Identifier<SubdivisionIdentifierType>>();
         identifierList.add(createSubdivisionIdentifier(SubdivisionIdentifierType.ISO3166_2, ISO3166Code));
 
-        persistenceLayer.addNewSubdivision(Subdivision.builder()
+        instance.addNewSubdivision(Subdivision.builder()
               .countryReference(CountryId)
               .standardName(subdivisionName)
               .createdBy("admin")
@@ -128,11 +128,6 @@ public class SubdivisionMasterDataUpload {
         subdivisionIdentifierTypeIdentifier.setStatusDateUtc(date);
 
         return subdivisionIdentifierTypeIdentifier;
-    }
-
-    public static void main(String args[]) {
-        SubdivisionMasterDataUpload countryMasterDataUpload = new SubdivisionMasterDataUpload();
-        countryMasterDataUpload.readFile();
     }
 
 }

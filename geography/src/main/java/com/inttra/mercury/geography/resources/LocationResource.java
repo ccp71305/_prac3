@@ -160,7 +160,13 @@ public class LocationResource {
             akas.add(aka);
         }
 
-        return Location.builder().countryReference(countryReference).subdivisionReference(subdivisionReference).standardName(standardName).latitude(latitude).longitude(longitude)
+        Integer subDivRef = null;
+
+        if (subdivisionReference != 0) {
+            subDivRef = subdivisionReference;
+        }
+
+        return Location.builder().countryReference(countryReference).subdivisionReference(subDivRef).standardName(standardName).latitude(latitude).longitude(longitude)
               .status(status).identifiers(identifiers).aka(akas).build();
     }
 }

@@ -46,7 +46,7 @@ public class Location {
 
     private int countryReference;
 
-    private int subdivisionReference;
+    private Integer subdivisionReference;
 
     @NotEmpty
     private String status;

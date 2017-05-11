@@ -10,6 +10,9 @@ import com.inttra.mercury.geography.resources.CountryResource;
 import com.inttra.mercury.geography.resources.GeographyResource;
 import com.inttra.mercury.geography.resources.LocationResource;
 import com.inttra.mercury.geography.resources.SubdivisionResource;
+import com.inttra.mercury.geography.utility.CountryMasterDataUpload;
+import com.inttra.mercury.geography.utility.LocationMasterDataUpload;
+import com.inttra.mercury.geography.utility.SubdivisionMasterDataUpload;
 import com.inttra.mercury.health.AppHealthCheck;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
@@ -21,6 +24,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import com.inttra.mercury.resources.NetworkServicesResource;
+import io.dropwizard.servlets.tasks.Task;
 
 import java.util.*;
 
@@ -62,7 +66,12 @@ public class NetworkServices {
         HashMap<String, HealthCheck> healthCheckMap = new HashMap<>();
         healthCheckMap.put("Basic functionality", new AppHealthCheck());
 
-        InttraServer.build(new ArrayList<>(), resourceList, healthCheckMap, myBatisMapperClasses).run(args);
+        List<Task> taskList = new ArrayList<>();
+        taskList.add(new CountryMasterDataUpload());
+        taskList.add(new SubdivisionMasterDataUpload());
+        taskList.add(new LocationMasterDataUpload());
+
+        InttraServer.build(new ArrayList<>(), resourceList, taskList, healthCheckMap, myBatisMapperClasses).run(args);
     }
 
 }
