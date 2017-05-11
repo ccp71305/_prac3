@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.service;
 import com.inttra.mercury.oceanschedules.domain.LocationSearch;
 import com.inttra.mercury.oceanschedules.domain.ScheduleRecentSearchJson;
 import com.inttra.mercury.oceanschedules.domain.SearchType;
-import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.RecentSearchMapper;
+import com.inttra.mercury.oceanschedules.persistence.RecentSearchDao;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -19,7 +19,7 @@ public class RecentSearchServiceTest {
 
     private RecentSearchService recentSearchService;
 
-    private RecentSearchMapper mockedRecentSearchMapper;
+    private RecentSearchDao mockedRecentSearchDao;
 
     private LocationSearch testLocationSearch = new LocationSearch(
             "origin",
@@ -54,8 +54,8 @@ public class RecentSearchServiceTest {
 
     @Before
     public void setUp() throws Exception {
-        mockedRecentSearchMapper = mock(RecentSearchMapper.class);
-        recentSearchService = new RecentSearchService(mockedRecentSearchMapper);
+        mockedRecentSearchDao = mock(RecentSearchDao.class);
+        recentSearchService = new RecentSearchService(mockedRecentSearchDao);
     }
 
     /**
@@ -64,7 +64,7 @@ public class RecentSearchServiceTest {
     @Test
     public void saveRecentLocationSearchWithSameRecord() throws Exception {
         // CASE : save additional record
-        when(mockedRecentSearchMapper.select(1, SearchType.ByLocation))
+        when(mockedRecentSearchDao.select(1, SearchType.ByLocation))
                 .thenReturn(ScheduleRecentSearchJson.builder()
                         .userId(1)
                         .searchType(SearchType.ByLocation)
@@ -73,7 +73,7 @@ public class RecentSearchServiceTest {
                 );
         // CASE : save one same record, size should remain the same.
         recentSearchService.saveRecentLocationSearch(testSaveSameLocationSearch, 1);
-        verify(mockedRecentSearchMapper, times(1))
+        verify(mockedRecentSearchDao, times(1))
                 .insertOrUpdate(ScheduleRecentSearchJson.builder()
                         .userId(1)
                         .searchType(SearchType.ByLocation)
@@ -90,7 +90,7 @@ public class RecentSearchServiceTest {
     public void saveRecentLocationSearchWithDifferentRecord() throws Exception {
         // CASE : save additional record
         String expectedJson = "[{\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"startDate\":null,\"weeksOut\":7,\"searchByType\":\"ByDepartureDate\",\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"carriers\":[\"Alliance Name\",\"Maersk Line\"],\"services\":null,\"updateTimestamp\":1494522179989,\"directSearchesOnly\":true},{\"origin\":\"origin\",\"destination\":\"destination\",\"startDate\":1494524833225,\"weeksOut\":1,\"searchByType\":\"ByArrivalDate\",\"originPort\":\"origin port\",\"destinationPort\":\"destination port\",\"carriers\":[],\"services\":null,\"updateTimestamp\":1494524834907,\"directSearchesOnly\":true}]";
-        when(mockedRecentSearchMapper.select(1, SearchType.ByLocation))
+        when(mockedRecentSearchDao.select(1, SearchType.ByLocation))
                 .thenReturn(ScheduleRecentSearchJson.builder()
                         .userId(1)
                         .searchType(SearchType.ByLocation)
@@ -98,7 +98,7 @@ public class RecentSearchServiceTest {
                         .build()
                 );
         recentSearchService.saveRecentLocationSearch(testLocationSearch, 1);
-        verify(mockedRecentSearchMapper, times(1))
+        verify(mockedRecentSearchDao, times(1))
                 .insertOrUpdate(ScheduleRecentSearchJson.builder()
                         .userId(1)
                         .searchType(SearchType.ByLocation)
@@ -113,7 +113,7 @@ public class RecentSearchServiceTest {
     @Test
     public void getRecentSearchTestNoRecordReturned() throws Exception {
         // CASE : no exception when no record found
-        when(mockedRecentSearchMapper.select(1, SearchType.ByLocation)).thenReturn(null);
+        when(mockedRecentSearchDao.select(1, SearchType.ByLocation)).thenReturn(null);
         recentSearchService.getRecentSearch(1, SearchType.ByLocation);
     }
 
@@ -124,7 +124,7 @@ public class RecentSearchServiceTest {
     public void getRecentSearchTestException() throws Exception {
         boolean thrown = false;
         try {
-            when(mockedRecentSearchMapper.select(1, SearchType.ByLocation))
+            when(mockedRecentSearchDao.select(1, SearchType.ByLocation))
                     .thenReturn(ScheduleRecentSearchJson.builder()
                             .userId(1)
                             .searchType(SearchType.ByLocation)
@@ -144,7 +144,7 @@ public class RecentSearchServiceTest {
     @Test
     public void getRecentSearchDeserializeEmptyJson() throws Exception {
         // CASE :
-        when(mockedRecentSearchMapper.select(1, SearchType.ByLocation))
+        when(mockedRecentSearchDao.select(1, SearchType.ByLocation))
                 .thenReturn(ScheduleRecentSearchJson.builder()
                         .userId(1)
                         .searchType(SearchType.ByLocation)
@@ -161,7 +161,7 @@ public class RecentSearchServiceTest {
      */
     @Test
     public void getRecentSearchDeserializeJsonObject() throws Exception {
-        when(mockedRecentSearchMapper.select(1, SearchType.ByLocation))
+        when(mockedRecentSearchDao.select(1, SearchType.ByLocation))
                 .thenReturn(ScheduleRecentSearchJson.builder()
                         .userId(1)
                         .searchType(SearchType.ByLocation)

@@ -8,7 +8,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.domain.LocationSearch;
 import com.inttra.mercury.oceanschedules.domain.ScheduleRecentSearchJson;
 import com.inttra.mercury.oceanschedules.domain.SearchType;
-import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.RecentSearchMapper;
+import com.inttra.mercury.oceanschedules.persistence.RecentSearchDao;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -23,11 +23,11 @@ public class RecentSearchService {
 
     private static final int MAX_RESULT_SIZE = 12;
 
-    private RecentSearchMapper recentSearchMapper;
+    private RecentSearchDao recentSearchDao;
 
     @Inject
-    public RecentSearchService(RecentSearchMapper recentSearchMapper) {
-        this.recentSearchMapper = recentSearchMapper;
+    public RecentSearchService(RecentSearchDao recentSearchDao) {
+        this.recentSearchDao = recentSearchDao;
     }
 
     @Transactional
@@ -52,7 +52,7 @@ public class RecentSearchService {
         log.debug("The recent location json: {}", json);
 
         // save updated json into db
-        recentSearchMapper.insertOrUpdate(ScheduleRecentSearchJson.builder()
+        recentSearchDao.insertOrUpdate(ScheduleRecentSearchJson.builder()
                 .userId(userId)
                 .searchType(SearchType.ByLocation)
                 .recentSearchJson(json)
@@ -61,7 +61,7 @@ public class RecentSearchService {
 
     public List<LocationSearch> getRecentSearch(Integer userId, SearchType searchType) throws IOException {
         // get json from db
-        ScheduleRecentSearchJson recentSearchJson = recentSearchMapper.select(userId, searchType);
+        ScheduleRecentSearchJson recentSearchJson = recentSearchDao.select(userId, searchType);
         if (recentSearchJson != null) {
             String json = recentSearchJson.getRecentSearchJson();
 

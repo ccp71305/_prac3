@@ -27,4 +27,7 @@ public interface RecentSearchMapper {
     @Options(useGeneratedKeys = true)
     void insertOrUpdate(ScheduleRecentSearchJson scheduleRecentSearchJson);
 
+    @Delete("DELETE FROM `Network`.`ScheduleRecentSearch` " +
+            "WHERE userId = #{userId} and searchType = #{searchType}")
+    void delete(@Param("userId") Integer userId, @Param("searchType")SearchType searchType);
 }
