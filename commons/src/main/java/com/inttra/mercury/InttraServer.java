@@ -1,6 +1,5 @@
 package com.inttra.mercury;
 
-import com.amazonaws.services.route53domains.model.CountryCode;
 import com.codahale.metrics.health.HealthCheck;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
@@ -9,9 +8,8 @@ import com.inttra.mercury.config.DataSourceConfiguration;
 import com.inttra.mercury.database.AuroraDataSourceProvider;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import io.dropwizard.Application;
+import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Environment;
-import javafx.concurrent.Task;
-import lombok.Setter;
 import org.eclipse.jetty.servlets.CrossOriginFilter;
 
 import javax.servlet.DispatcherType;
@@ -28,11 +26,11 @@ public class InttraServer extends Application<DataSourceConfiguration> {
 
     protected List<Module> guiceModules = new ArrayList<>();
     protected List<Class> resourceList = null;
-    protected List<Class> taskList = null;
+    protected List<Task> taskList = null;
     protected HashMap<String, HealthCheck> healthCheckMap = null;
     protected List<Class<?>> myBatisMapperClasses = null;
 
-    public static InttraServer build(List<Module> guiceModules, List<Class> resourceList, List<Class> taskList, HashMap<String, HealthCheck> healthCheckMap, List<Class<?>> myBatisMapperClasses) throws Exception {
+    public static InttraServer build(List<Module> guiceModules, List<Class> resourceList, List<Task> taskList, HashMap<String, HealthCheck> healthCheckMap, List<Class<?>> myBatisMapperClasses) throws Exception {
         InttraServer inttraServer = new InttraServer();
         inttraServer.guiceModules = guiceModules;
         inttraServer.resourceList = resourceList;
@@ -65,15 +63,14 @@ public class InttraServer extends Application<DataSourceConfiguration> {
         registerCORSFilter();
         registerResources(resourceList);
         registerHealthChecks(healthCheckMap);
-
         registerTasks(taskList);
         //TODO: Persistence Health Check
     }
 
-    private void registerTasks(List<Class> taskList) {
+    private void registerTasks(List<Task> taskList) {
         if (taskList != null) {
-            for (Class task : taskList) {
-                io.dropwizard.servlets.tasks.Task task1 = (io.dropwizard.servlets.tasks.Task) injector.getInstance(task);
+            for (Task task : taskList) {
+                Task task1 = injector.getInstance(task.getClass());
                 environment.admin().addTask(task1);
             }
         }

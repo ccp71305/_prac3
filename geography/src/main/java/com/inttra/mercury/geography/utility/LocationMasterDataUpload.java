@@ -57,10 +57,10 @@ public class LocationMasterDataUpload extends Task {
 
     @Override
     public void execute(ImmutableMultimap<String, String> parameters, PrintWriter printWriter) throws Exception {
-        readFile();
+        readAndLoadFile();
     }
 
-    public void readFile() throws ParseException {
+    public void readAndLoadFile() throws ParseException {
         String line = "";
         String csvSplitBy = ",";
         //TODO: manage the resources
@@ -196,16 +196,6 @@ public class LocationMasterDataUpload extends Task {
         });
 
         return locationFunctions;
-    }
-
-
-    public static void main(String args[]) {
-        LocationMasterDataUpload locationMasterDataUpload = new LocationMasterDataUpload();
-        try {
-            locationMasterDataUpload.readFile();
-        } catch (ParseException e) {
-            e.printStackTrace();
-        }
     }
 
 }

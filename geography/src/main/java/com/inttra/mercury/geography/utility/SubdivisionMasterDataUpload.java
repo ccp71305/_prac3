@@ -48,10 +48,10 @@ public class SubdivisionMasterDataUpload extends Task {
 
     @Override
     public void execute(ImmutableMultimap<String, String> parameters, PrintWriter printWriter) throws Exception {
-        readFile();
+        readAndLoadFile();
     }
 
-    public void readFile() {
+    public void readAndLoadFile() {
         String line = "";
         String csvSplitBy = ",";
         try (BufferedReader br = new BufferedReader(new InputStreamReader(Resources.getResourceAsStream(csvFile)))) {

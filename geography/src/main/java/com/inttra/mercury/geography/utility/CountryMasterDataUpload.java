@@ -52,13 +52,13 @@ public class CountryMasterDataUpload extends Task{
             subdivisionDao.deleteAllSubdivision();
             countryDao.deleteAllCountry();
 
-            readFile();
+            readAndLoadFile();
         } catch (ParseException e) {
             e.printStackTrace();
         }
     }
 
-    private void readFile() throws ParseException {
+    private void readAndLoadFile() throws ParseException {
         String line = "";
         String csvSplitBy = ",";
         //TODO: manage the resources
