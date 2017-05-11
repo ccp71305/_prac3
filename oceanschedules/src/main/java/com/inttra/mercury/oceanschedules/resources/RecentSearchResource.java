@@ -7,11 +7,13 @@ import com.inttra.mercury.oceanschedules.domain.SearchType;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
-import lombok.val;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.io.IOException;
+import java.util.Date;
+import java.util.List;
 
 @Singleton
 @Path("/oceanschedules/recentsearches")
@@ -29,8 +31,13 @@ public class RecentSearchResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response get(@NonNull @QueryParam("userId") Integer userId,
                         @NonNull @QueryParam("searchType") SearchType searchType) {
-        val result = recentSearchService.getRecentSearch(userId, searchType);
-        return Response.status(Response.Status.OK).entity(result).build();
+        try {
+            List<LocationSearch> result = recentSearchService.getRecentSearch(userId, searchType);
+            return Response.status(Response.Status.OK).entity(result).build();
+        } catch (IOException e) {
+            log.error("Error happens when parsing json", e);
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
     }
 
     @PUT
@@ -39,8 +46,14 @@ public class RecentSearchResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response save(@NonNull LocationSearch locationSearch,
                          @NonNull @QueryParam("userId") Integer userId) {
-        recentSearchService.saveRecentLocationSearch(locationSearch, userId);
-        return Response.status(Response.Status.OK).build();
+        try {
+            locationSearch.setUpdateTimestamp(new Date());
+            recentSearchService.saveRecentLocationSearch(locationSearch, userId);
+            return Response.status(Response.Status.OK).build();
+        } catch (IOException e) {
+            log.error("Exception happens when parsing json", e);
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
     }
 
 }

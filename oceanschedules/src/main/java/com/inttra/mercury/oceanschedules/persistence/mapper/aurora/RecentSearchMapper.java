@@ -11,13 +11,12 @@ public interface RecentSearchMapper {
             "FROM `Network`.`ScheduleRecentSearch` " +
             "WHERE userId = #{userId} and searchType = #{searchType}")
     @Results(value = {
-            @Result(column = "Id", property = "id", id = true),
             @Result(column = "userId", property = "userId"),
             @Result(column = "searchType", property = "searchType", typeHandler = EnumTypeHandler.class),
             @Result(column = "recentSearchJson", property = "recentSearchJson"),
             @Result(column = "lastModifiedTimestamp", property = "lastModifiedTimestamp")
     })
-    ScheduleRecentSearchJson selectRecentSearch(
+    ScheduleRecentSearchJson select(
             @Param("userId") Integer userId,
             @Param("searchType") SearchType searchType
     );
