@@ -145,6 +145,8 @@ public class LocationMasterDataUpload extends Task {
         identifierList.add(createLocationIdentifier(LocationIdentifierType.ISO3166Alpha5, ISOAlpha5Code));
 
         instance.addNewLocation(Location.builder()
+              .countryReference(countryId)
+              .subdivisionReference(subdivisionId)
               .standardName(locationName)
               .createdBy("admin")
               .createdDateUtc(date)
