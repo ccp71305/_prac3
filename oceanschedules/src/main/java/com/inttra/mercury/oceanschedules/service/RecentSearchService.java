@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.type.CollectionType;
 import com.fasterxml.jackson.databind.type.TypeFactory;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.domain.LocationSearch;
+import com.inttra.mercury.oceanschedules.rto.LocationSearch;
 import com.inttra.mercury.oceanschedules.domain.ScheduleRecentSearchJson;
 import com.inttra.mercury.oceanschedules.domain.SearchType;
 import com.inttra.mercury.oceanschedules.persistence.RecentSearchDao;

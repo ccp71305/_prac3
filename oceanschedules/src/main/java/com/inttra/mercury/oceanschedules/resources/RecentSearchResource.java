@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.resources;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.domain.LocationSearch;
+import com.inttra.mercury.oceanschedules.rto.LocationSearch;
 import com.inttra.mercury.oceanschedules.domain.SearchType;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import lombok.NonNull;

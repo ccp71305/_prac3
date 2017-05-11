@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.domain;
+package com.inttra.mercury.oceanschedules.rto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

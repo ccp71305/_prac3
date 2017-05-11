@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
-import com.inttra.mercury.oceanschedules.domain.LocationSearch;
+import com.inttra.mercury.oceanschedules.rto.LocationSearch;
 import com.inttra.mercury.oceanschedules.domain.ScheduleRecentSearchJson;
 import com.inttra.mercury.oceanschedules.domain.SearchType;
 import com.inttra.mercury.oceanschedules.persistence.RecentSearchDao;
