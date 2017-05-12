@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.ScheduleRTO;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
+import com.inttra.mercury.oceanschedules.transformation.DefaultCarrierScheduleTransformer;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import java.beans.BeanInfo;
 import java.beans.IntrospectionException;
@@ -19,7 +20,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -157,19 +157,12 @@ public class ScheduleService extends AbstractOSRestExchangeService {
     private List<ScheduleRTO> mapResponse(ServiceDiscoveryConfig serviceDiscoveryRTO, List<Map> scheduleResults) {
         List<ScheduleRTO> schedules = new ArrayList<>();
         if (null != scheduleResults && null != serviceDiscoveryRTO) {
-            scheduleResults.stream().filter(Objects::nonNull).forEach((Map schedule) -> {
-                ScheduleRTO scheduleRTO = new ScheduleRTO();
-                if (null != schedule.get("scac")) {
-                    scheduleRTO.setScac(schedule.get("scac").toString());
+            if(DEFAULT_SERVICE_DISCOVERY_TYPE.equals(serviceDiscoveryRTO.getType())) {
+                List<ScheduleRTO> defaultScheduleData = DefaultCarrierScheduleTransformer.transformDefaultCarrierSchedules(scheduleResults);
+                if(null != defaultScheduleData) {
+                    schedules.addAll(defaultScheduleData);
                 }
-                TransportLeg transportLeg = new TransportLeg();
-                List<TransportLeg> legs = new ArrayList<>();
-                legs.add(transportLeg);
-                legs.add(transportLeg);
-                legs.add(transportLeg);
-                scheduleRTO.setLegs(legs);
-                schedules.add(scheduleRTO);
-            });
+            }
         }
         return schedules;
     }

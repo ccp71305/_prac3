@@ -13,6 +13,7 @@ import java.util.List;
 public class ScheduleRTO {
 
     private String scac;
+    private String carrierName;
     private String serviceName;
     private String vesselName;
     private String voyageNumber;
@@ -20,9 +21,11 @@ public class ScheduleRTO {
     private String originUnloc;
     private String originCountry;
     private String originCityname;
+    private String originSubdivision;
     private String originTerminal;
     private String destinationUnloc;
     private String destinationCountry;
+    private String destinationSubdivision;
     private String destinationCityname;
     private String destinationTerminal;
     private ZonedDateTime originDepartureDate;

@@ -558,7 +558,7 @@ public class ScheduleServiceTest {
     @Test
     public void testMapResponseSuccess() {
         System.out.println("testMapResponseSuccess");
-        List<ServiceDiscoveryConfig> serviceDiscoveryRTOs = scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources();
+        List<ServiceDiscoveryConfig> serviceDiscoveryRTOs = scheduleServiceMockUp.getConfig().getServiceDiscovery().getInttraResources();
         List<Map> restResponses = scheduleServiceMockUp.buildResponseList();
         List<ScheduleRTO> result = Deencapsulation.invoke(scheduleService, "mapResponse", serviceDiscoveryRTOs.get(0), restResponses);
         Assert.assertEquals("Expected schedule does not match actual", restResponses.get(0).get("scac"), result.get(0).getScac());
