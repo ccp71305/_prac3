@@ -17,7 +17,7 @@ import java.util.List;
  * Web Resource that provides CRUD operations on Message Formats IFTMBF, IFTMBC, XMLBR, etc.
  */
 @Singleton
-@Path("/network/message/format")
+@Path("/message/format")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Log

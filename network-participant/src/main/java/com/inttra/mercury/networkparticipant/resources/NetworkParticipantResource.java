@@ -24,7 +24,7 @@ import java.util.List;
  * {@inheritDoc}
  */
 @Singleton
-@Path("/network/reference/participants")
+@Path("/reference/participants")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Log

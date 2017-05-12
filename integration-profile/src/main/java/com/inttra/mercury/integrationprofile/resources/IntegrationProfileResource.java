@@ -20,7 +20,7 @@ import java.util.List;
  * A web service resource for retrieving and manipulating IntegrationProfile resources.
  */
 @Singleton
-@Path("/network/participant/integrationProfile")
+@Path("/participant/integrationProfile")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Log

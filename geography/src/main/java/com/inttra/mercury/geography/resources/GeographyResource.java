@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
  * {@inheritDoc}
  */
 @Singleton
-@Path("/network/reference/geography")
+@Path("/reference/geography")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j

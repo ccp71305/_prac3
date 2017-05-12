@@ -24,7 +24,7 @@ import java.util.List;
  * {@inheritDoc}
  */
 @Singleton
-@Path("/network/reference/location")
+@Path("/reference/location")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class LocationResource {

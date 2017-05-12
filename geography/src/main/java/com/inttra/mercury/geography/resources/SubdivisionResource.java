@@ -23,7 +23,7 @@ import java.util.List;
  * {@inheritDoc}
  */
 @Singleton
-@Path("/network/reference/subdivision")
+@Path("/reference/subdivision")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class SubdivisionResource {

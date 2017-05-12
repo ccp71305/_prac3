@@ -14,7 +14,7 @@ import javax.ws.rs.core.Response;
  * Resource for Admin Use
  */
 @Singleton
-@Path("/network/services")
+@Path("/services")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class NetworkServicesResource {
