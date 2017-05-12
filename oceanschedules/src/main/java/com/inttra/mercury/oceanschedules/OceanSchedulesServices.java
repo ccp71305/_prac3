@@ -38,7 +38,12 @@ public class OceanSchedulesServices {
         List<Class<?>> myBatisMapperClasses = Arrays.asList(
                 RecentSearchMapper.class
         );
-        InttraServer.build(guiceModules, resourceList, new ArrayList<>(), new HashMap<>(), myBatisMapperClasses).run(args);
+        InttraServer.builder()
+                .guiceModules(guiceModules)
+                .resourceList(resourceList)
+                .myBatisMapperClasses(myBatisMapperClasses)
+                .build()
+                .run(args);
     }
 
 }

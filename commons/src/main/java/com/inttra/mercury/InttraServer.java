@@ -10,6 +10,8 @@ import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
+import lombok.Builder;
+import lombok.NoArgsConstructor;
 import org.eclipse.jetty.servlets.CrossOriginFilter;
 
 import javax.servlet.DispatcherType;
@@ -21,6 +23,8 @@ import com.inttra.mercury.exception.MercuryExceptionMapper;
 /**
  * Inttra Server
  */
+@Builder
+@NoArgsConstructor
 public class InttraServer extends Application<ApplicationConfiguration> {
 
     private Injector injector = null;
@@ -31,17 +35,6 @@ public class InttraServer extends Application<ApplicationConfiguration> {
     protected List<Task> taskList = null;
     protected HashMap<String, HealthCheck> healthCheckMap = null;
     protected List<Class<?>> myBatisMapperClasses = null;
-
-    public static InttraServer build(List<Module> guiceModules, List<Class> resourceList, List<Task> taskList, HashMap<String, HealthCheck> healthCheckMap, List<Class<?>> myBatisMapperClasses) throws Exception {
-        InttraServer inttraServer = new InttraServer();
-        inttraServer.guiceModules = guiceModules;
-        inttraServer.resourceList = resourceList;
-        inttraServer.healthCheckMap = healthCheckMap;
-        inttraServer.myBatisMapperClasses = myBatisMapperClasses;
-        inttraServer.taskList = taskList;
-
-        return inttraServer;
-    }
 
     /**
      * Starts the instance of the service.
@@ -57,7 +50,7 @@ public class InttraServer extends Application<ApplicationConfiguration> {
         this.environment = environment;
 
         if (myBatisMapperClasses != null) {
-            ApplicationConfiguration applicationConfiguration = (ApplicationConfiguration) configuration;
+            ApplicationConfiguration applicationConfiguration = configuration;
             MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(myBatisMapperClasses, AuroraDataSourceProvider.getAuroraDataSourceProvider(environment, applicationConfiguration));
             guiceModules.add(myBatisConfigModule);
         }

@@ -72,7 +72,13 @@ public class NetworkServices {
         taskList.add(new SubdivisionMasterDataUpload());
         taskList.add(new LocationMasterDataUpload());
 
-        InttraServer.build(new ArrayList<>(), resourceList, taskList, healthCheckMap, myBatisMapperClasses).run(args);
+        InttraServer.builder()
+                .resourceList(resourceList)
+                .taskList(taskList)
+                .healthCheckMap(healthCheckMap)
+                .myBatisMapperClasses(myBatisMapperClasses)
+                .build()
+                .run(args);
     }
 
 }
