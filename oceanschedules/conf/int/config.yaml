@@ -1,12 +1,16 @@
 #  softNofileLimit: 1000
 #  hardNofileLimit: 1000
 server:
-  type: simple
+  type: default
+  rootPath: /oceanschedules
   applicationContextPath: /
   adminContextPath: /admin
-  connector:
-    type: http
-    port: 8080
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
 
 # Database settings.
 database:
@@ -24,9 +28,6 @@ logging:
   loggers:
     "org.eclipse.jetty":
       level: INFO
-
-apiParameters:
-    servletContext: /inttra/mercury/api/oceanschedules
 
 jerseyClient:
   minThreads: 32

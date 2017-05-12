@@ -4,6 +4,7 @@ server:
   type: simple
   applicationContextPath: /
   adminContextPath: /admin
+  rootApi: /network
   connector:
     type: http
     port: 8080
