@@ -97,7 +97,9 @@ public class NetworkParticipantDaoTest {
         npIds.add(networkParticipant.getId());
 
         assertTrue(networkParticipant.getId() != 0);
-        System.out.println(participant.getIdentifier().get(0).getType());
+/*        System.out.println(participant.getIdentifier().get(0).getType());
+        System.out.println(participant.getIdentifier().get(1).getType());
+        System.out.println(participant.getIdentifier().get(2).getType());*/
         return participant;
     }
 
@@ -122,13 +124,23 @@ public class NetworkParticipantDaoTest {
         List<Address> addresses = new ArrayList<>();
         addresses.add(address);
 
-        Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier = new Identifier<NetworkParticipantIdentifierType>();
-        networkParticipantIdentifierTypeIdentifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
-        networkParticipantIdentifierTypeIdentifier.setCreatedBy("Admin");
-        networkParticipantIdentifierTypeIdentifier.setValue("Fred");
+        Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier1 = new Identifier<NetworkParticipantIdentifierType>();
+        networkParticipantIdentifierTypeIdentifier1.setType(NetworkParticipantIdentifierType.inttraCompanyId);
+        networkParticipantIdentifierTypeIdentifier1.setCreatedBy("Admin");
+        networkParticipantIdentifierTypeIdentifier1.setValue("Fred");
+        Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier2 = new Identifier<NetworkParticipantIdentifierType>();
+        networkParticipantIdentifierTypeIdentifier2.setType(NetworkParticipantIdentifierType.scacCode);
+        networkParticipantIdentifierTypeIdentifier2.setCreatedBy("Admin");
+        networkParticipantIdentifierTypeIdentifier2.setValue("Fred");
+        Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier3 = new Identifier<NetworkParticipantIdentifierType>();
+        networkParticipantIdentifierTypeIdentifier3.setType(NetworkParticipantIdentifierType.carrierId);
+        networkParticipantIdentifierTypeIdentifier3.setCreatedBy("Admin");
+        networkParticipantIdentifierTypeIdentifier3.setValue("Fred");
 
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
-        identifiers.add(networkParticipantIdentifierTypeIdentifier);
+        identifiers.add(networkParticipantIdentifierTypeIdentifier1);
+        identifiers.add(networkParticipantIdentifierTypeIdentifier2);
+        identifiers.add(networkParticipantIdentifierTypeIdentifier3);
 
         NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build();
         List<NetworkFunction> networkFunctions = new ArrayList<>();
