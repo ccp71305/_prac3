@@ -38,6 +38,10 @@ jerseyClient:
   chunkedEncodingEnabled: true
   timeout: 2s
 
+webserviceResourceURI:
+  resourcesUriMap:
+    ptuiAuthenticationUri: http://10.1.37.52:80/portalservices/v1/user/
+
 serviceDiscovery:
   inttraResources:
     - type: edi_schedule_data
