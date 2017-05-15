@@ -12,6 +12,7 @@ import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.exception.MercuryExceptionMapper;
 import io.dropwizard.Application;
 import io.dropwizard.assets.AssetsBundle;
+import io.dropwizard.client.JerseyClientBuilder;
 import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
@@ -19,7 +20,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.NoArgsConstructor;
 import org.eclipse.jetty.servlets.CrossOriginFilter;
-import org.glassfish.jersey.client.JerseyClient;
 
 import javax.servlet.DispatcherType;
 import javax.servlet.FilterRegistration;
@@ -69,6 +69,7 @@ public class InttraServer extends Application<ApplicationConfiguration> {
 
         registerGuiceModules(guiceModules);
 
+        registerJerseyClient();
         registerAuthenticatorFilter();
         registerCORSFilter();
         registerExceptions();
@@ -90,6 +91,10 @@ public class InttraServer extends Application<ApplicationConfiguration> {
     @Override
     public void initialize(final Bootstrap<ApplicationConfiguration> bootstrap) {
         bootstrap.addBundle(new AssetsBundle("/apidocs", "/inttra/mercury/apidocs", "index.html"));
+    }
+
+    private void registerJerseyClient() {
+        environment.jersey().register(injector.getInstance(Client.class));
     }
 
     private void registerAuthenticatorFilter() {
@@ -139,7 +144,8 @@ public class InttraServer extends Application<ApplicationConfiguration> {
         @Override
         protected void configure() {
             bind(ApplicationConfiguration.class).toInstance(applicationConfiguration);
-            bind(Client.class).to(JerseyClient.class);
+            Client client = new JerseyClientBuilder(environment).using(applicationConfiguration.getJerseyClientConfiguration()).build(getName());
+            bind(Client.class).toInstance(client);
         }
 
     }

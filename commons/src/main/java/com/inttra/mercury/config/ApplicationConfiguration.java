@@ -35,8 +35,7 @@ public class ApplicationConfiguration extends Configuration {
 
     @Valid
     @NotNull
-    @JsonProperty("securityResources")
-    private SecurityResources securityResources;
+    private String securityResources;
 
     @JsonProperty("jerseyClient")
     public JerseyClientConfiguration getJerseyClientConfiguration() {
@@ -57,11 +56,11 @@ public class ApplicationConfiguration extends Configuration {
     }
 
     @JsonProperty("securityResources")
-    public SecurityResources getSecurityResources() {
+    public String getSecurityResources() {
         return securityResources;
     }
 
-    public void setSecurityResources(SecurityResources securityResources) {
+    public void setSecurityResources(String securityResources) {
         this.securityResources = securityResources;
     }
 }

@@ -12,7 +12,7 @@ public class MercuryOceanSchedulesAppInjector extends AbstractModule {
 
     @Override
     protected void configure() {
-        bind(Client.class).to(JerseyClient.class);
+
     }
 
 }
