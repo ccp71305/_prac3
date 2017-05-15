@@ -5,15 +5,15 @@ import lombok.Setter;
 
 import java.util.Map;
 
-public class WebserviceResourceURI {
+public class SecurityResources {
 
     public static final String PTUI_AUTH_URI_PROPERTY_NAME = "ptuiAuthenticationUri";
 
     @Getter
     @Setter
-    private Map<String, String> resourcesUriMap;
+    private Map<String, String> resourceUri;
 
     public String getResourceURI(String propertyName) {
-        return resourcesUriMap.get(propertyName);
+        return resourceUri.get(propertyName);
     }
 }

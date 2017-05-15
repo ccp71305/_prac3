@@ -38,8 +38,8 @@ jerseyClient:
   chunkedEncodingEnabled: true
   timeout: 2s
 
-webserviceResourceURI:
-  resourcesUriMap:
+securityResources:
+  resourceUri:
     ptuiAuthenticationUri: http://10.1.37.52:80/portalservices/v1/user/
 
 serviceDiscovery:
