@@ -35,8 +35,8 @@ public class ApplicationConfiguration extends Configuration {
 
     @Valid
     @NotNull
-    @JsonProperty("webserviceResourceURI")
-    private WebserviceResourceURI webserviceResourceURI;
+    @JsonProperty("securityResources")
+    private SecurityResources securityResources;
 
     @JsonProperty("jerseyClient")
     public JerseyClientConfiguration getJerseyClientConfiguration() {
@@ -56,12 +56,12 @@ public class ApplicationConfiguration extends Configuration {
         this.serviceDiscovery = serviceDiscovery;
     }
 
-    @JsonProperty("webserviceResourceURI")
-    public WebserviceResourceURI getWebserviceResourceURI() {
-        return webserviceResourceURI;
+    @JsonProperty("securityResources")
+    public SecurityResources getSecurityResources() {
+        return securityResources;
     }
 
-    public void setWebserviceResourceURI(WebserviceResourceURI webserviceResourceURI) {
-        this.webserviceResourceURI = webserviceResourceURI;
+    public void setSecurityResources(SecurityResources securityResources) {
+        this.securityResources = securityResources;
     }
 }
