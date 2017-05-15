@@ -4,7 +4,7 @@ server:
   type: default
   rootPath: /network
   applicationContextPath: /
-  adminContextPath: /admin
+  adminContextPath: /network/admin
   applicationConnectors:
     - type: http
       port: 8080

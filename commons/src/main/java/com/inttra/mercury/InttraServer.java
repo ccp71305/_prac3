@@ -32,7 +32,7 @@ public class InttraServer extends Application<ApplicationConfiguration> {
     private Injector injector = null;
     private Environment environment = null;
 
-    protected List<Module> guiceModules = new ArrayList<>();
+    protected List<Module> guiceModules = null;
     protected List<Class> resourceList = null;
     protected List<Task> taskList = null;
     protected HashMap<String, HealthCheck> healthCheckMap = null;
@@ -50,11 +50,13 @@ public class InttraServer extends Application<ApplicationConfiguration> {
           Environment environment) throws Exception {
 
         this.environment = environment;
+        if (guiceModules == null) {
+            guiceModules = new ArrayList<>();
+        }
 
         if (myBatisMapperClasses != null) {
             ApplicationConfiguration applicationConfiguration = configuration;
             MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(myBatisMapperClasses, AuroraDataSourceProvider.getAuroraDataSourceProvider(environment, applicationConfiguration));
-
             guiceModules.add(myBatisConfigModule);
         }
 
