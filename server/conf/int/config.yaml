@@ -12,7 +12,6 @@ server:
     - type: http
       port: 8081
 
-
 # Database settings.
 database:
   # the name of the JDBC driver, mysql in our case
@@ -29,9 +28,6 @@ logging:
   loggers:
     "org.eclipse.jetty":
       level: INFO
-
-apiParameters:
-    servletContext: /inttra/mercury/api/oceanschedules
 
 jerseyClient:
   minThreads: 32
