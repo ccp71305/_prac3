@@ -150,7 +150,7 @@ public class ScheduleServiceTest {
         List<ServiceDiscoveryConfig> result = Deencapsulation.invoke(scheduleService, "getApiServices",
                     new Class<?>[] {MultivaluedMap.class, List.class, ServiceDiscoveryConfig.class},
                     null, scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources(), scheduleServiceMockUp.getInttraFallBackResource());
-        Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).getScac());
+        Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).getOwner());
     }
     
     /**
@@ -164,7 +164,7 @@ public class ScheduleServiceTest {
         List<ServiceDiscoveryConfig> result = Deencapsulation.invoke(scheduleService, "getApiServices",
                     new Class<?>[] {MultivaluedMap.class, List.class, ServiceDiscoveryConfig.class},
                     scheduleServiceMockUp.populateFilterMap(), null, scheduleServiceMockUp.getInttraFallBackResource());
-        Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).getScac());
+        Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).getOwner());
     }
     
     /**
@@ -216,7 +216,7 @@ public class ScheduleServiceTest {
         List<ServiceDiscoveryConfig> result = Deencapsulation.invoke(scheduleService, "getApiServices",
                     new Class<?>[] {MultivaluedMap.class, List.class, ServiceDiscoveryConfig.class},
                     null, null, scheduleServiceMockUp.getInttraFallBackResource());
-        Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).getScac());
+        Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).getOwner());
     }
     
     /**
@@ -230,7 +230,7 @@ public class ScheduleServiceTest {
         List<ServiceDiscoveryConfig> result = Deencapsulation.invoke(scheduleService, "getApiServices",
                     new Class<?>[] {MultivaluedMap.class, List.class, ServiceDiscoveryConfig.class},
                     null, null, scheduleServiceMockUp.getInttraFallBackResource());
-        Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).getScac());
+        Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).getOwner());
     }
     
     /**
@@ -244,7 +244,7 @@ public class ScheduleServiceTest {
         List<ServiceDiscoveryConfig> result = Deencapsulation.invoke(scheduleService, "getApiServices",
                     new Class<?>[] {MultivaluedMap.class, List.class, ServiceDiscoveryConfig.class},
                     scheduleServiceMockUp.populateFilterMap(), scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources(), scheduleServiceMockUp.getInttraFallBackResource());
-        Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).getScac());
+        Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).getOwner());
     }
     
     /**

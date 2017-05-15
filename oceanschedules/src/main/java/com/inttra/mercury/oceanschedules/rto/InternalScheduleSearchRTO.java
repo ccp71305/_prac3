@@ -12,7 +12,7 @@ import lombok.Data;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class InternalScheduleSearchRTO {
     
-    private String from;
-    private String size;
-    private ScheduleQueryRTO query;
+    private int from;
+    private int size;
+    private ScheduleQuery query;
 }

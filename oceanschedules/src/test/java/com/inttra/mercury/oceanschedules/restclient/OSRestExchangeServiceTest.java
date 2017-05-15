@@ -14,7 +14,6 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
-import org.junit.experimental.categories.Category;
 
 import org.junit.runner.RunWith;
 
@@ -22,7 +21,6 @@ import org.junit.runner.RunWith;
  * Unit tests for the OSRestExchangeService class
  * 
  */
-
 @RunWith(JMockit.class)
 public class OSRestExchangeServiceTest {
     
@@ -181,7 +179,7 @@ public class OSRestExchangeServiceTest {
      */
     public class OSRestExchangeServiceImpl implements OSRestExchangeService {
         @Override
-        public <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Object payload, Class<T> responseClass) {
+        public <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
             return null;
         }
     }

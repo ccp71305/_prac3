@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.restclient;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import java.util.List;
 import java.util.Map;
@@ -56,8 +57,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolveGetResponse",
-                new Class<?>[] {Response.class, Class.class},
-                null, Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -75,8 +76,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolvePostResponse",
-                new Class<?>[] {Response.class, Class.class},
-                null, Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -94,8 +95,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolvePutResponse",
-                new Class<?>[] {Response.class, Class.class},
-                null, Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -113,8 +114,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolveDeleteResponse",
-                new Class<?>[] {Response.class, Class.class},
-                null, Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -130,8 +131,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolveGetResponseNullResponseClass");
         restClientResponseResolverMockUp.initializeResponseResolverNullMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolveGetResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.OK).build(), null);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.OK).build(), null);
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -144,8 +145,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolvePostResponseNullResponseClass");
         restClientResponseResolverMockUp.initializeResponseResolverNullMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolvePostResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.CREATED).build(), null);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.CREATED).build(), null);
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -158,8 +159,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolvePutResponseNullResponseClass");
         restClientResponseResolverMockUp.initializeResponseResolverNullMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolvePutResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.ACCEPTED).build(), null);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.ACCEPTED).build(), null);
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -172,8 +173,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolveDeleteResponseNullResponseClass");
         restClientResponseResolverMockUp.initializeResponseResolverNullMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolveDeleteResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.OK).build(), null);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.OK).build(), null);
         Assert.assertEquals("Expected null result ", null, result);
     }
 
@@ -186,8 +187,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolveGetResponseSuccess");
         restClientResponseResolverMockUp.initializeResponseResolverSuccessMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolveGetResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.OK).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.OK).build(), Map.class);
         Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).get("scac"));
     }
     
@@ -200,8 +201,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolvePostResponseSuccessWithContent");
         restClientResponseResolverMockUp.initializeResponseResolverSuccessMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolvePostResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.CREATED).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.CREATED).build(), Map.class);
         Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).get("scac"));
     }
     
@@ -214,8 +215,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolvePostResponseSuccessNoContent");
         restClientResponseResolverMockUp.initializeResponseResolverSuccessMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolvePostResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.NO_CONTENT).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.NO_CONTENT).build(), Map.class);
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -228,8 +229,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolvePutResponseSuccess");
         restClientResponseResolverMockUp.initializeResponseResolverSuccessMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolvePutResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.OK).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.OK).build(), Map.class);
         Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).get("scac"));
     }
     
@@ -242,8 +243,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolvePutResponseSuccessNoContent");
         restClientResponseResolverMockUp.initializeResponseResolverSuccessMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolvePutResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.NO_CONTENT).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.NO_CONTENT).build(), Map.class);
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -256,8 +257,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolveDeleteResponseSuccess");
         restClientResponseResolverMockUp.initializeResponseResolverSuccessMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolveDeleteResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.OK).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.OK).build(), Map.class);
         Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).get("scac"));
     }
     
@@ -270,8 +271,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolveDeleteResponseSuccessAccepted");
         restClientResponseResolverMockUp.initializeResponseResolverSuccessMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolveDeleteResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.ACCEPTED).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.ACCEPTED).build(), Map.class);
         Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).get("scac"));
     }
     
@@ -286,8 +287,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolveGetResponse",
-                new Class<?>[] {Response.class, Class.class},
-                null, Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -305,8 +306,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolvePostResponse",
-                new Class<?>[] {Response.class, Class.class},
-                null, Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -324,8 +325,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolvePutResponse",
-                new Class<?>[] {Response.class, Class.class},
-                null, Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -343,8 +344,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolveDeleteResponse",
-                new Class<?>[] {Response.class, Class.class},
-                null, Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -360,8 +361,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolveGetResponseSuccessNullMapResponse");
         restClientResponseResolverMockUp.initializeResponseResolverNullMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolveGetResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.OK).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.OK).build(), Map.class);
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -374,8 +375,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolvePostResponseSuccessWithContentNullMapResponse");
         restClientResponseResolverMockUp.initializeResponseResolverNullMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolvePostResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.CREATED).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.CREATED).build(), Map.class);
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -388,8 +389,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolvePostResponseSuccessNoContentNullResponse");
         restClientResponseResolverMockUp.initializeResponseResolverNullMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolvePostResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.NO_CONTENT).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.NO_CONTENT).build(), Map.class);
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -402,8 +403,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolvePutResponseSuccessNullResponse");
         restClientResponseResolverMockUp.initializeResponseResolverNullMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolvePutResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.OK).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.OK).build(), Map.class);
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -416,8 +417,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolvePutResponseSuccessNoContentNullMapResponse");
         restClientResponseResolverMockUp.initializeResponseResolverNullMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolvePutResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.NO_CONTENT).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.NO_CONTENT).build(), Map.class);
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -430,8 +431,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolveDeleteResponseAcceptedNullMapResponse");
         restClientResponseResolverMockUp.initializeResponseResolverNullMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolveDeleteResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.ACCEPTED).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.ACCEPTED).build(), Map.class);
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -444,8 +445,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolveDeleteResponseOkNullMapResponse");
         restClientResponseResolverMockUp.initializeResponseResolverNullMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolveDeleteResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.OK).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.OK).build(), Map.class);
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -460,8 +461,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolveGetResponse",
-                new Class<?>[] {Response.class, Class.class},
-                null, Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -479,8 +480,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolvePostResponse",
-                new Class<?>[] {Response.class, Class.class},
-                null, Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -498,8 +499,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolvePutResponse",
-                new Class<?>[] {Response.class, Class.class},
-                null, Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -517,8 +518,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolveDeleteResponse",
-                new Class<?>[] {Response.class, Class.class},
-                null, Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -536,8 +537,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolveGetResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.OK).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.OK).build(), Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -555,8 +556,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolvePostResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.CREATED).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.CREATED).build(), Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -572,8 +573,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolvePostResponseSuccessNoContentExceptionResponse");
         restClientResponseResolverMockUp.initializeResponseResolverExceptionMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolvePostResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.NO_CONTENT).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.NO_CONTENT).build(), Map.class);
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -588,8 +589,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolvePutResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.OK).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.OK).build(), Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -605,8 +606,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testResolvePutResponseSuccessNoContentExceptionMapResponse");
         restClientResponseResolverMockUp.initializeResponseResolverExceptionMapResponseMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "resolvePutResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.NO_CONTENT).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.NO_CONTENT).build(), Map.class);
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -621,8 +622,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolveDeleteResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.ACCEPTED).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.ACCEPTED).build(), Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -640,8 +641,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "resolveDeleteResponse",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.OK).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.OK).build(), Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -659,8 +660,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "mapResponseEntity",
-                new Class<?>[] {Response.class, Class.class},
-                null, Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -678,8 +679,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "mapResponseEntity",
-                new Class<?>[] {Response.class, Class.class},
-                null, null);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), null, null);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -697,8 +698,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "mapResponseEntity",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.OK).build(), null);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.OK).build(), null);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -714,8 +715,8 @@ public class RestClientResponseResolverTest {
         System.out.println("testMapResponseEntitySuccessResponse");
         restClientResponseResolverMockUp.initializeMapResponseEntitySuccessMockUp();
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "mapResponseEntity",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.OK).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.OK).build(), Map.class);
         Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).get("scac"));
     }
     
@@ -730,8 +731,8 @@ public class RestClientResponseResolverTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(restClientResponseResolver, "mapResponseEntity",
-                new Class<?>[] {Response.class, Class.class},
-                Response.status(Response.Status.OK).build(), Map.class);
+                new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
+                new ObjectMapper(), Response.status(Response.Status.OK).build(), Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }

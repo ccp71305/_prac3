@@ -1,0 +1,18 @@
+package com.inttra.mercury.oceanschedules.rto;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Data;
+
+
+/**
+ * json contract 'filter range' object for the internal schedule data query
+ *
+ */
+@Data
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class RangeFilterType implements ScheduleFilter {
+
+    @JsonProperty("range")
+    private RangeFilter range;
+}

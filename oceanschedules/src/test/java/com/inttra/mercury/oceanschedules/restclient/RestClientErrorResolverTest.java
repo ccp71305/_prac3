@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.restclient;
 
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import javax.ws.rs.core.Response;
+import lombok.extern.slf4j.Slf4j;
 import mockit.Deencapsulation;
 import mockit.integration.junit4.JMockit;
 import org.junit.After;
@@ -16,6 +17,7 @@ import org.junit.runner.RunWith;
  * Unit tests for the RestClientErrorResolver class
  * 
  */
+@Slf4j
 @RunWith(JMockit.class)
 public class RestClientErrorResolverTest {
     

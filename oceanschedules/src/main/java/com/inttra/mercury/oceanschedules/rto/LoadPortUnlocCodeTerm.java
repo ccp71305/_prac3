@@ -2,18 +2,17 @@ package com.inttra.mercury.oceanschedules.rto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Data;
 
 
 /**
  * json contract 'filter term' object for the internal schedule data query
  *
  */
+@Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class FilterTermRTO {
+public class LoadPortUnlocCodeTerm implements TermFilter {
     
     @JsonProperty("LOAD_PORT_UN_CODE")
-    public String loadPortUnlocCode;
-    
-    @JsonProperty("DESTINATION_PORT_UN_CODE")
-    public String destinationPortUnlocCode;
+    private String loadPortUnlocCode;
 }

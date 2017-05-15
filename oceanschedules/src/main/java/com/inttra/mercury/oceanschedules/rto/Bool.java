@@ -3,14 +3,18 @@ package com.inttra.mercury.oceanschedules.rto;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
+import lombok.Data;
 
 /**
- * json contract 'must terms' object for the internal schedule data query
+ * * json contract 'bool' object for the internal schedule data query
  *
  */
+@Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class MustTermsRTO {
+public class Bool {
     
-    @JsonProperty("COMPANY_NAME")
-    public List<String> companyName;
+    @JsonProperty("must")
+    private Must must;
+    @JsonProperty("filter")
+    private List<ScheduleFilter> filter;
 }

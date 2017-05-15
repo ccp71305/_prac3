@@ -37,7 +37,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class ScheduleService extends AbstractOSRestExchangeService {
 
-    private final String DEFAULT_SERVICE_DISCOVERY_TYPE = "edi_schedule_data";
+    private final String DEFAULT_SERVICE_DISCOVERY_TYPE = "schedule";
     private final List<ServiceDiscoveryConfig> allCarrierResources;
     private final List<ServiceDiscoveryConfig> inttraResources;
 
@@ -85,8 +85,8 @@ public class ScheduleService extends AbstractOSRestExchangeService {
             if (null != allCarrierResources) {
                 allCarrierResources.stream()
                         .forEach((ServiceDiscoveryConfig serviceDiscoveryRTO) -> {
-                            if (null != serviceDiscoveryRTO.getScac()) {
-                                allCarrierResourcesMap.put(serviceDiscoveryRTO.getScac().toLowerCase(), serviceDiscoveryRTO);
+                            if (null != serviceDiscoveryRTO.getOwner()) {
+                                allCarrierResourcesMap.put(serviceDiscoveryRTO.getOwner().toLowerCase(), serviceDiscoveryRTO);
                             }
                         });
             }
@@ -96,8 +96,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
                         if (null != subscribedCarrierResource) {
                             return subscribedCarrierResource;
                         } else {
-                            ServiceDiscoveryConfig unsubscribedFallbackResource = buildFallbackScheduleDataResource(inttraFallbackResource);
-                            unsubscribedFallbackResource.setScac(scac);
+                            ServiceDiscoveryConfig unsubscribedFallbackResource = buildFallbackScheduleDataResource(inttraFallbackResource, scac);
                             return unsubscribedFallbackResource;
                         }
                     })
@@ -113,13 +112,13 @@ public class ScheduleService extends AbstractOSRestExchangeService {
             ExecutorService executorService = Executors.newFixedThreadPool(20);
             return IntStream.range(0, serviceDiscoveryApis.size()).parallel()
                     .boxed()
-                    .map((Integer index) -> CompletableFuture.supplyAsync(() -> doPerformRestRequest(serviceDiscoveryApis.get(index), null, Map.class), executorService)
+                    .map((Integer index) -> CompletableFuture.supplyAsync(() -> doPerformRestRequest(serviceDiscoveryApis.get(index), Map.class), executorService)
                     .exceptionally((Throwable t) -> {
                         if (!serviceDiscoveryApis.get(index).getType().equals(DEFAULT_SERVICE_DISCOVERY_TYPE)) {
                             if (null != inttraFallbackScheduleDataResource) {
                                 log.debug("Falling back to inttra data.");
-                                inttraFallbackScheduleDataResource.setScac(serviceDiscoveryApis.get(index).getScac());
-                                return CompletableFuture.supplyAsync(() -> doPerformRestRequest(inttraFallbackScheduleDataResource, null, Map.class), executorService)
+                                ServiceDiscoveryConfig configuredInttraFallbackResource = buildFallbackScheduleDataResource(inttraFallbackScheduleDataResource, serviceDiscoveryApis.get(index).getOwner());
+                                return CompletableFuture.supplyAsync(() -> doPerformRestRequest(configuredInttraFallbackResource, Map.class), executorService)
                                         .exceptionally((tr) -> {
                                             return buildDefaultScheduleRTO(serviceDiscoveryApis.get(index));
                                         }).join();
@@ -141,8 +140,9 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         }
     }
 
-    private ServiceDiscoveryConfig buildFallbackScheduleDataResource(ServiceDiscoveryConfig inttraFallbackResource) {
+    private ServiceDiscoveryConfig buildFallbackScheduleDataResource(ServiceDiscoveryConfig inttraFallbackResource, String scac) {
         ServiceDiscoveryConfig unsubscribedFallbackResource = new ServiceDiscoveryConfig();
+        unsubscribedFallbackResource.setOwner(scac);
         unsubscribedFallbackResource.setType(inttraFallbackResource.getType());
         unsubscribedFallbackResource.setBaseUri(inttraFallbackResource.getBaseUri());
         unsubscribedFallbackResource.setDomain(inttraFallbackResource.getDomain());
@@ -151,6 +151,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         unsubscribedFallbackResource.setPort(inttraFallbackResource.getPort());
         unsubscribedFallbackResource.setProtocol(inttraFallbackResource.getProtocol());
         unsubscribedFallbackResource.setQueryParams(inttraFallbackResource.getQueryParams());
+        unsubscribedFallbackResource.setPayload(ScheduleSearchHelper.buildInternalSchduleSearchPayload());
         return unsubscribedFallbackResource;
     }
 
@@ -171,7 +172,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         try {
             List<Map> schedules = new ArrayList<>();
             ScheduleRTO scheduleRTO = new ScheduleRTO();
-            scheduleRTO.setScac(serviceDiscoveryRTO.getScac());
+            scheduleRTO.setScac(serviceDiscoveryRTO.getOwner());
             TransportLeg transportLeg = new TransportLeg();
             List<TransportLeg> legs = new ArrayList<>();
             legs.add(transportLeg);

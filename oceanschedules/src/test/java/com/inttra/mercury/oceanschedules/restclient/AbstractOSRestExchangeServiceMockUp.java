@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.restclient;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.model.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.test.MockUpBase;
@@ -136,25 +137,25 @@ public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
         };
         new MockUp<RestClientResponseResolver>() {
             @Mock
-            <T> List<T> resolveGetResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolveGetResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 List<T> list = new ArrayList<>();
                 list.add((T) map);
                 return list;
             }
             @Mock
-            <T> List<T> resolvePostResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolvePostResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 List<T> list = new ArrayList<>();
                 list.add((T) map);
                 return list;
             }
             @Mock
-            <T> List<T> resolvePutResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolvePutResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 List<T> list = new ArrayList<>();
                 list.add((T) map);
                 return list;
             }
             @Mock
-            <T> List<T> resolveDeleteResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolveDeleteResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 List<T> list = new ArrayList<>();
                 list.add((T) map);
                 return list;
@@ -183,25 +184,25 @@ public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
         };
         new MockUp<RestClientResponseResolver>() {
             @Mock
-            <T> List<T> resolveGetResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolveGetResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 List<T> list = new ArrayList<>();
                 list.add((T) map);
                 return list;
             }
             @Mock
-            <T> List<T> resolvePostResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolvePostResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 List<T> list = new ArrayList<>();
                 list.add((T) map);
                 return list;
             }
             @Mock
-            <T> List<T> resolvePutResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolvePutResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 List<T> list = new ArrayList<>();
                 list.add((T) map);
                 return list;
             }
             @Mock
-            <T> List<T> resolveDeleteResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolveDeleteResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 List<T> list = new ArrayList<>();
                 list.add((T) map);
                 return list;
@@ -230,19 +231,19 @@ public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
         };
         new MockUp<RestClientResponseResolver>() {
             @Mock
-            <T> List<T> resolveGetResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolveGetResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 return null;
             }
             @Mock
-            <T> List<T> resolvePostResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolvePostResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 return null;
             }
             @Mock
-            <T> List<T> resolvePutResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolvePutResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 return null;
             }
             @Mock
-            <T> List<T> resolveDeleteResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolveDeleteResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 return null;
             }
         };
@@ -269,25 +270,25 @@ public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
         };
         new MockUp<RestClientResponseResolver>() {
             @Mock
-            <T> List<T> resolveGetResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolveGetResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 List<T> list = new ArrayList<>();
                 list.add((T) map);
                 return list;
             }
             @Mock
-            <T> List<T> resolvePostResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolvePostResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 List<T> list = new ArrayList<>();
                 list.add((T) map);
                 return list;
             }
             @Mock
-            <T> List<T> resolvePutResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolvePutResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 List<T> list = new ArrayList<>();
                 list.add((T) map);
                 return list;
             }
             @Mock
-            <T> List<T> resolveDeleteResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolveDeleteResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 List<T> list = new ArrayList<>();
                 list.add((T) map);
                 return list;
@@ -316,19 +317,19 @@ public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
         };
         new MockUp<RestClientResponseResolver>() {
             @Mock
-            <T> List<T> resolveGetResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolveGetResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_GET_FAILURE);
             }
             @Mock
-            <T> List<T> resolvePostResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolvePostResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
             }
             @Mock
-            <T> List<T> resolvePutResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolvePutResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_PUT_FAILURE);
             }
             @Mock
-            <T> List<T> resolveDeleteResponse(Response responseEntity, Class<T> responseClass) {
+            <T> List<T> resolveDeleteResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_DELETE_FAILURE);
             }
         };

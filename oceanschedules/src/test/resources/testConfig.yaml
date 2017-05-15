@@ -13,11 +13,11 @@ database:
   # the name of the JDBC driver, mysql in our case
   driverClass: com.mysql.jdbc.Driver
   # the username
-  user: admin
+  user: network_svc
   # the password
-  password: password
+  password: network99
   # the JDBC URL; the database is called Network
-  url: jdbc:mysql://network.cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/Network
+  url: jdbc:mysql://int-network-db-cluster.cluster-cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/Network
 
 logging:
   level: DEBUG
@@ -40,19 +40,30 @@ jerseyClient:
 serviceDiscovery:
   inttraResources:
     - type: edi_schedule_data
-      scac:
+      owner: inttra
+      method: POST
+      protocol: http
+      domain: search-elasticspike-wk5vxztfobd5pn73wgeku6ptom.us-east-1.es.amazonaws.com
+      port: 80
+      baseUri: /oceanschedulesspike
+      path: /_search
+      queryParams:
+        startDate:
+        endDate:
+      payload:
+    - type: geography
+      owner: inttra
       method: GET
       protocol: http
-      domain: inttra.com
-      port: 8901
-      baseUri: /internal/api
-      path: /carrier/schedule
+      domain: localhost
+      port: 80
+      baseUri: /network/reference/geography
+      path: /all
       queryParams:
-        startDate: 2020-12-31
-        endDate: 2020-12-30
+      payload:
   carrierResources:
     - type: schedule
-      scac: SCAC1001
+      owner: SCAC1001
       method: GET
       protocol: http
       domain: carrier1.com
@@ -60,10 +71,11 @@ serviceDiscovery:
       baseUri: /carrier1/api
       path: /schedule
       queryParams:
-        startDate: 2020-12-31
-        endDate: 2020-12-30
+        startDate:
+        endDate:
+      payload:
     - type: schedule
-      scac: SCAC1002
+      owner: SCAC1002
       method: GET
       protocol: http
       domain: carrier2.com
@@ -71,10 +83,11 @@ serviceDiscovery:
       baseUri: /carrier2/api
       path: /schedule
       queryParams:
-        startDate: 2020-12-31
-        endDate: 2020-12-30
+        startDate:
+        endDate:
+      payload:
     - type: schedule
-      scac: SCAC1003
+      owner: SCAC1003
       method: GET
       protocol: http
       domain: carrier3.com
@@ -82,10 +95,11 @@ serviceDiscovery:
       baseUri: /carrier3/api
       path: /schedule
       queryParams:
-        startDate: 2020-12-31
-        endDate: 2020-12-30
+        startDate:
+        endDate:
+      payload:
     - type: schedule
-      scac: SCAC1004
+      owner: SCAC1004
       method: GET
       protocol: http
       domain: carrier4.com
@@ -93,10 +107,11 @@ serviceDiscovery:
       baseUri: /carrier4/api
       path: /schedule
       queryParams:
-        startDate: 2020-12-31
-        endDate: 2020-12-30
+        startDate:
+        endDate:
+      payload:
     - type: schedule
-      scac: SCAC1005
+      owner: SCAC1005
       method: GET
       protocol: http
       domain: carrier5.com
@@ -104,10 +119,11 @@ serviceDiscovery:
       baseUri: /carrier5/api
       path: /schedule
       queryParams:
-        startDate: 2020-12-31
-        endDate: 2020-12-30
+        startDate:
+        endDate:
+      payload:
     - type: schedule
-      scac: SCAC1006
+      owner: SCAC1006
       method: GET
       protocol: http
       domain: carrier6.com
@@ -115,10 +131,11 @@ serviceDiscovery:
       baseUri: /carrier6/api
       path: /schedule
       queryParams:
-        startDate: 2020-12-31
-        endDate: 2020-12-30
+        startDate:
+        endDate:
+      payload:
     - type: schedule
-      scac: SCAC1007
+      owner: SCAC1007
       method: GET
       protocol: http
       domain: carrier7.com
@@ -126,10 +143,11 @@ serviceDiscovery:
       baseUri: /carrier7/api
       path: /schedule
       queryParams:
-        startDate: 2020-12-31
-        endDate: 2020-12-30
+        startDate:
+        endDate:
+      payload:
     - type: schedule
-      scac: SCAC1008
+      owner: SCAC1008
       method: GET
       protocol: http
       domain: carrier8.com
@@ -137,10 +155,11 @@ serviceDiscovery:
       baseUri: /carrier8/api
       path: /schedule
       queryParams:
-        startDate: 2020-12-31
-        endDate: 2020-12-30
+        startDate:
+        endDate:
+      payload:
     - type: schedule
-      scac: SCAC1009
+      owner: SCAC1009
       method: GET
       protocol: http
       domain: carrier9.com
@@ -148,10 +167,11 @@ serviceDiscovery:
       baseUri: /carrier9/api
       path: /schedule
       queryParams:
-        startDate: 2020-12-31
-        endDate: 2020-12-30
+        startDate:
+        endDate:
+      payload:
     - type: schedule
-      scac: SCAC1010
+      owner: SCAC1010
       method: GET
       protocol: http
       domain: carrier10.com
@@ -159,5 +179,6 @@ serviceDiscovery:
       baseUri: /carrier10/api
       path: /schedule
       queryParams:
-        startDate: 2020-12-31
-        endDate: 2020-12-30
+        startDate:
+        endDate:
+      payload:

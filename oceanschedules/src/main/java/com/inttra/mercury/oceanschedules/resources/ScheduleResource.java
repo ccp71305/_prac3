@@ -20,7 +20,7 @@ import lombok.extern.slf4j.Slf4j;
  * Schedule resources related to carrier scheduling
  *
  */
-@Path("/schedule")
+@Path("/oceanschedules/schedule")
 @Slf4j
 public class ScheduleResource {
 
