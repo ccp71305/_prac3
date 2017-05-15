@@ -21,11 +21,14 @@ import java.security.Principal;
 @Slf4j
 public class AuthenticationFilter implements ContainerRequestFilter {
 
-    private PtuiAuthenticator sessionKeyWebserviceAuthenticator;
+    private PtuiAuthenticator ptuiAuthenticator;
+
+    private PtuiAuthorizer ptuiAuthorizer;
 
     @Inject
-    public AuthenticationFilter(PtuiAuthenticator sessionKeyWebserviceAuthenticator) {
-        this.sessionKeyWebserviceAuthenticator = sessionKeyWebserviceAuthenticator;
+    public AuthenticationFilter(PtuiAuthenticator ptuiAuthenticator, PtuiAuthorizer ptuiAuthorizer) {
+        this.ptuiAuthenticator = ptuiAuthenticator;
+        this.ptuiAuthorizer = ptuiAuthorizer;
     }
 
     @Override
@@ -37,7 +40,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
 
         // authenticate and update security context
-        User user = sessionKeyWebserviceAuthenticator.authenticate(sessionKeyCookie.getValue());
+        User user = ptuiAuthenticator.authenticate(sessionKeyCookie.getValue());
         containerRequestContext.setSecurityContext(new SecurityContext() {
             @Override
             public Principal getUserPrincipal() {
@@ -45,7 +48,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             }
 
             @Override
-            public boolean isUserInRole(String role) { return true; }
+            public boolean isUserInRole(String role) { return ptuiAuthorizer.authorize(user, role); }
 
             @Override
             public boolean isSecure() {
