@@ -35,6 +35,7 @@ public class ApplicationConfiguration extends Configuration {
 
     @Valid
     @NotNull
+    @JsonProperty("securityResources")
     private SecurityResources securityResources;
 
     @JsonProperty("jerseyClient")
