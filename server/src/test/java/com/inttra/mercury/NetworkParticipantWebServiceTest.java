@@ -53,7 +53,7 @@ public class NetworkParticipantWebServiceTest {
         // de-serialized as a NetworkParticipant.
         final NetworkParticipant result = resources
                 .client()
-                .target(String.format("/network/reference/participants/%s", 1))
+                .target(String.format("/reference/participants/%s", 1))
                 .request()
                 .get(NetworkParticipant.class);
 
@@ -68,7 +68,7 @@ public class NetworkParticipantWebServiceTest {
         // de-serialized as a NetworkParticipant.
         final NetworkParticipant result = resources
                 .client()
-                .target(String.format("/network/reference/participants/%s", 1))
+                .target(String.format("/reference/participants/%s", 1))
                 .request()
                 .get(NetworkParticipant.class);
 
@@ -83,7 +83,7 @@ public class NetworkParticipantWebServiceTest {
         // de-serialized as a NetworkParticipant.
         final NetworkParticipant result = resources
                 .client()
-                .target(String.format("/network/reference/participants/%s", 1))
+                .target(String.format("/reference/participants/%s", 1))
                 .request()
                 .put(Entity.json(expectedResultNoUid)).readEntity(NetworkParticipant.class);
 
@@ -98,7 +98,7 @@ public class NetworkParticipantWebServiceTest {
         // de-serialized as a NetworkParticipant.
         final NetworkParticipant result = resources
                 .client()
-                .target(String.format("/network/reference/participants/%s", 1))
+                .target(String.format("/reference/participants/%s", 1))
                 .request()
                 .put(Entity.json(expectedResultNoUid)).readEntity(NetworkParticipant.class);
 

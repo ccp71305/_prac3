@@ -75,7 +75,7 @@ public class GeographyWebServiceTest {
         // deserialized as a Location.
         final Country result = resources
                 .client()
-                .target(String.format("/network/reference/country/%s", 1))
+                .target(String.format("/reference/country/%s", 1))
                 .request()
                 .get(Country.class);
 
@@ -88,7 +88,7 @@ public class GeographyWebServiceTest {
         // deserialized as a Location.
         final Location result = resources
                 .client()
-                .target(String.format("/network/reference/location/%s", 1))
+                .target(String.format("/reference/location/%s", 1))
                 .request()
                 .get(Location.class);
 
@@ -101,7 +101,7 @@ public class GeographyWebServiceTest {
         // deserialized as a Location.
         final Subdivision result = resources
                 .client()
-                .target(String.format("/network/reference/subdivision/%s", 1))
+                .target(String.format("/reference/subdivision/%s", 1))
                 .request()
                 .get(Subdivision.class);
 
