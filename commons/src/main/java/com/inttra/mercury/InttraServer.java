@@ -54,6 +54,7 @@ public class InttraServer extends Application<ApplicationConfiguration> {
         if (myBatisMapperClasses != null) {
             ApplicationConfiguration applicationConfiguration = configuration;
             MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(myBatisMapperClasses, AuroraDataSourceProvider.getAuroraDataSourceProvider(environment, applicationConfiguration));
+
             guiceModules.add(myBatisConfigModule);
         }
 

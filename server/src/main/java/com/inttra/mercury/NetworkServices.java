@@ -75,6 +75,7 @@ public class NetworkServices {
         InttraServer.builder()
                 .resourceList(resourceList)
                 .taskList(taskList)
+                .guiceModules(new ArrayList<>())
                 .healthCheckMap(healthCheckMap)
                 .myBatisMapperClasses(myBatisMapperClasses)
                 .build()
