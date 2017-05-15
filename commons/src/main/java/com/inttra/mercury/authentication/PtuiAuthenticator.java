@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.authentication.ptui.AuthServiceResponse;
 import com.inttra.mercury.authentication.ptui.UserInfo;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.SecurityResources;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.WebApplicationException;
@@ -25,7 +26,7 @@ public class PtuiAuthenticator {
     @Inject
     public PtuiAuthenticator(Client client, ApplicationConfiguration applicationConfiguration) {
         this.client = client;
-        this.PTUI_AUTH_URI = applicationConfiguration.getSecurityResources().getPtuiAuthenticationUri();
+        this.PTUI_AUTH_URI = applicationConfiguration.getSecurityResources().getResourceURI(SecurityResources.PTUI_AUTH_URI_PROPERTY_NAME);
     }
 
     public User authenticate(String sessionKey) {
