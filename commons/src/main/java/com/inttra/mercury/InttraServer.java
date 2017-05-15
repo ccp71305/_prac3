@@ -10,6 +10,7 @@ import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.NoArgsConstructor;
 import org.eclipse.jetty.servlets.CrossOriginFilter;
@@ -25,6 +26,7 @@ import com.inttra.mercury.exception.MercuryExceptionMapper;
  */
 @Builder
 @NoArgsConstructor
+@AllArgsConstructor
 public class InttraServer extends Application<ApplicationConfiguration> {
 
     private Injector injector = null;
@@ -110,7 +112,7 @@ public class InttraServer extends Application<ApplicationConfiguration> {
         filter.setInitParameter("allowedHeaders", "X-Requested-With,Content-Type,Accept,Origin");
         filter.setInitParameter("allowedMethods", "OPTIONS,GET,PUT,POST,DELETE,HEAD");
     }
-    
+
     private class ApplicationConfigurationInjector extends AbstractModule {
 
         ApplicationConfiguration applicationConfiguration = null;

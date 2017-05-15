@@ -17,7 +17,7 @@ import javax.ws.rs.core.Response;
  * A web service resource for retrieving and manipulating IntegrationProfileFormat resources.
  */
 @Singleton
-@Path("/network/participant/integrationProfile/format")
+@Path("/participant/integrationProfile/format")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Log

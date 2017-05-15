@@ -73,7 +73,7 @@ public class IntegrationProfileWebServiceTest {
         // de-serialized as a NetworkParticipant.
         final IntegrationProfile result = resources
               .client()
-              .target(String.format("/network/participant/integrationProfile/%s", 1))
+              .target(String.format("/participant/integrationProfile/%s", 1))
               .request()
               .get(IntegrationProfile.class);
 
@@ -88,7 +88,7 @@ public class IntegrationProfileWebServiceTest {
         // de-serialized as a NetworkParticipant.
         final IntegrationProfile result = resources
               .client()
-              .target(String.format("/network/participant/integrationProfile/%s", 1))
+              .target(String.format("/participant/integrationProfile/%s", 1))
               .request()
               .get(IntegrationProfile.class);
 
@@ -105,7 +105,7 @@ public class IntegrationProfileWebServiceTest {
         // de-serialized as a NetworkParticipant.
         final IntegrationProfileFormat result = resources
               .client()
-              .target(String.format("/network/participant/integrationProfile/format/%s", 1))
+              .target(String.format("/participant/integrationProfile/format/%s", 1))
               .request()
               .get(IntegrationProfileFormat.class);
 
@@ -120,7 +120,7 @@ public class IntegrationProfileWebServiceTest {
         // de-serialized as a NetworkParticipant.
         final IntegrationProfileFormat result = resources
               .client()
-              .target(String.format("/network/participant/integrationProfile/format/%s", 1))
+              .target(String.format("/participant/integrationProfile/format/%s", 1))
               .request()
               .get(IntegrationProfileFormat.class);
 
