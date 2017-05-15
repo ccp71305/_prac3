@@ -1,0 +1,56 @@
+package com.inttra.mercury.authentication;
+
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.authentication.ptui.AuthServiceResponse;
+import com.inttra.mercury.authentication.ptui.UserInfo;
+import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.WebserviceResourceURI;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.client.Client;
+import javax.ws.rs.client.Entity;
+import javax.ws.rs.client.Invocation;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+
+@Singleton
+@Slf4j
+public class PtuiAuthenticator {
+
+    private Client client;
+
+    private final String PTUI_AUTH_URI;
+
+    @Inject
+    public PtuiAuthenticator(Client client, ApplicationConfiguration applicationConfiguration) {
+        this.client = client;
+        this.PTUI_AUTH_URI = applicationConfiguration.getWebserviceResourceURI().getResourceURI(WebserviceResourceURI.PTUI_AUTH_URI_PROPERTY_NAME);
+    }
+
+    public User authenticate(String sessionKey) {
+        AuthServiceResponse authServiceResponse = this.sendRequest(sessionKey);
+        log.debug("cookie session authServiceResponse: {}", authServiceResponse);
+        if (!"SUCCESS".equals(authServiceResponse.getStatus())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+
+        // populate user principal TODO : enhance this by adding more properties later
+        UserInfo userInfo = authServiceResponse.getContent().getUserInfo();
+        return User.builder()
+                .userId(userInfo.getUserId())
+                .loginName(userInfo.getLoginName())
+                .firstName(userInfo.getFirstName())
+                .surName(userInfo.getSurName())
+                .companyId(userInfo.getCompanyId())
+                .companyName(userInfo.getCompanyName())
+                .build();
+    }
+
+    private AuthServiceResponse sendRequest(String sessionKey) {
+        Entity requestEntity = Entity.entity(String.format("{\"sessionKey\":\"%s\"}", sessionKey), MediaType.APPLICATION_JSON);
+        Invocation.Builder invocationBuilder = client.target(PTUI_AUTH_URI).request();
+        return invocationBuilder.post(requestEntity, AuthServiceResponse.class);
+    }
+}

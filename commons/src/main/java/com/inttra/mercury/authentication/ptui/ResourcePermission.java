@@ -1,0 +1,14 @@
+package com.inttra.mercury.authentication.ptui;
+
+import lombok.Data;
+
+import java.util.List;
+
+/**
+ * WARN: do not change field name, name is associated with json name
+ */
+@Data
+public class ResourcePermission {
+        private Integer resourceId;
+        private List<PermissionScope> permissionScopeList;
+}
