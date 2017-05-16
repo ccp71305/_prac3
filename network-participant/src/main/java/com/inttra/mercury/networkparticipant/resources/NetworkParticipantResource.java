@@ -60,6 +60,8 @@ public class NetworkParticipantResource {
                                                           @QueryParam("name2") String name2,
                                                           @QueryParam("status") String status,
                                                           @QueryParam("inttraCompanyId") String inttraCompanyId,
+                                                          @QueryParam("carrierId") String carrierId,
+                                                          @QueryParam("scacCode") String scacCode,
                                                           @QueryParam("networkFunctionCode") String networkFunctionCode
                                                           ) {
 
@@ -68,21 +70,37 @@ public class NetworkParticipantResource {
               Strings.isNullOrEmpty(inttraCompanyId) && Strings.isNullOrEmpty(networkFunctionCode)) {
             return persistenceLayer.getAllNetworkParticipants();
         } else {
-            return persistenceLayer.getNetworkParticipant(buildNetworkParticipant(type, globalId, name, name1, name2, status, inttraCompanyId, networkFunctionCode));
+            return persistenceLayer.getNetworkParticipant(buildNetworkParticipant(type, globalId, name, name1, name2, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode));
         }
     }
 
     public NetworkParticipant buildNetworkParticipant(String type, String globalId, String name,
-                                                      String name1, String name2, String status, String inttraCompanyId, String networkFunctionCode) {
+                                                      String name1, String name2, String status, String inttraCompanyId,
+                                                      String carrierId, String scacCode, String networkFunctionCode) {
 
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = null;
 
+        identifiers = new ArrayList<>();
+
         if (!Strings.isNullOrEmpty(inttraCompanyId)) {
-            identifiers = new ArrayList<>();
-            Identifier<NetworkParticipantIdentifierType> identifier = new Identifier<>();
-            identifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
-            identifier.setValue(inttraCompanyId);
-            identifiers.add(identifier);
+            Identifier<NetworkParticipantIdentifierType> identifier1 = new Identifier<>();
+            identifier1.setType(NetworkParticipantIdentifierType.inttraCompanyId);
+            identifier1.setValue(inttraCompanyId);
+            identifiers.add(identifier1);
+        }
+
+        if (!Strings.isNullOrEmpty(carrierId)) {
+            Identifier<NetworkParticipantIdentifierType> identifier2 = new Identifier<>();
+            identifier2.setType(NetworkParticipantIdentifierType.carrierId);
+            identifier2.setValue(carrierId);
+            identifiers.add(identifier2);
+        }
+
+        if (!Strings.isNullOrEmpty(scacCode)) {
+            Identifier<NetworkParticipantIdentifierType> identifier3 = new Identifier<>();
+            identifier3.setType(NetworkParticipantIdentifierType.scacCode);
+            identifier3.setValue(scacCode);
+            identifiers.add(identifier3);
         }
 
         List<NetworkFunction> networkFunctions = new ArrayList<>();
