@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.model.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.rto.ScheduleRTO;
+import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 
 import java.util.ArrayList;
@@ -43,7 +43,7 @@ public class ScheduleServiceTest {
     public void testGetSchedulesNullFilterMap() {
         System.out.println("testGetSchedulesNullFilterMap");
         scheduleServiceMockUp.initializeGetSchedulesSuccessMockUp();
-        List<ScheduleRTO> result = scheduleService.getSchedules(null);
+        List<Schedule> result = scheduleService.getSchedules(null);
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).getScac());
     }
     
@@ -56,7 +56,7 @@ public class ScheduleServiceTest {
         System.out.println("testGetSchedulesSuccess");
         MultivaluedMap<String, String> filterMap = scheduleServiceMockUp.populateFilterMap();
         scheduleServiceMockUp.initializeGetSchedulesSuccessMockUp();
-        List<ScheduleRTO> result = scheduleService.getSchedules(filterMap);
+        List<Schedule> result = scheduleService.getSchedules(filterMap);
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).getScac());
     }
     
@@ -410,7 +410,7 @@ public class ScheduleServiceTest {
     public void testAggregateCarrierSchedulesNull() {
         System.out.println("testAggregateCarrierSchedulesNull");
         scheduleServiceMockUp.initializeAggregateCarrierSchedulesSuccessMockUp();
-        List<ScheduleRTO> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
+        List<Schedule> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
                 new Class<?>[] {List.class, ServiceDiscoveryConfig.class},
                 null, null);
         Assert.assertEquals("Expected null response ", null, result);
@@ -424,7 +424,7 @@ public class ScheduleServiceTest {
     public void testAggregateCarrierSchedulesNullServiceDiscoveryApis() {
         System.out.println("testAggregateCarrierSchedulesNullServiceDiscoveryApis");
         scheduleServiceMockUp.initializeAggregateCarrierSchedulesSuccessMockUp();
-        List<ScheduleRTO> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
+        List<Schedule> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
                 new Class<?>[] {List.class, ServiceDiscoveryConfig.class},
                 null, scheduleServiceMockUp.getInttraFallBackResource());
         Assert.assertEquals("Expected null response ", null, result);
@@ -441,7 +441,7 @@ public class ScheduleServiceTest {
         List<ServiceDiscoveryConfig> singleCarrierResource = new ArrayList<>();
         singleCarrierResource.add(carrierResources.get(0));
         scheduleServiceMockUp.initializeAggregateCarrierSchedulesDoPerformRestRequestFallbackMockUp();
-        List<ScheduleRTO> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
+        List<Schedule> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
                 new Class<?>[] {List.class, ServiceDiscoveryConfig.class},
                 singleCarrierResource, null);
         Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).getScac());
@@ -458,7 +458,7 @@ public class ScheduleServiceTest {
         List<ServiceDiscoveryConfig> singleCarrierResource = new ArrayList<>();
         singleCarrierResource.add(carrierResources.get(0));
         scheduleServiceMockUp.initializeAggregateCarrierSchedulesSuccessMockUp();
-        List<ScheduleRTO> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
+        List<Schedule> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
                 new Class<?>[] {List.class, ServiceDiscoveryConfig.class},
                 singleCarrierResource, scheduleServiceMockUp.getInttraFallBackResource());
         Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).getScac());
@@ -475,7 +475,7 @@ public class ScheduleServiceTest {
         List<ServiceDiscoveryConfig> singleCarrierResource = new ArrayList<>();
         singleCarrierResource.add(carrierResources.get(0));
         scheduleServiceMockUp.initializeAggregateCarrierSchedulesDoPerformRestRequestExceptionMockUp();
-        List<ScheduleRTO> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
+        List<Schedule> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
                 new Class<?>[] {List.class, ServiceDiscoveryConfig.class},
                 singleCarrierResource, scheduleServiceMockUp.getInttraFallBackResource());
         Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).getScac());
@@ -489,7 +489,7 @@ public class ScheduleServiceTest {
     public void testMapResponseNullServiceDiscovery() {
         System.out.println("testMapResponseNullServiceDiscovery");
         List<Map> restResponses = scheduleServiceMockUp.buildResponseList();
-        List<ScheduleRTO> result = Deencapsulation.invoke(scheduleService, "mapResponse", ServiceDiscoveryConfig.class, restResponses);
+        List<Schedule> result = Deencapsulation.invoke(scheduleService, "mapResponse", ServiceDiscoveryConfig.class, restResponses);
         Assert.assertEquals("Expected empty list ", 0, result.size());
     }
     
@@ -501,7 +501,7 @@ public class ScheduleServiceTest {
     public void testMapResponseNullRestResponses() {
         System.out.println("testMapResponseNullRestResponses");
         List<ServiceDiscoveryConfig> serviceDiscoveryRTOs = scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources();
-        List<ScheduleRTO> result = Deencapsulation.invoke(scheduleService, "mapResponse", serviceDiscoveryRTOs.get(0), List.class);
+        List<Schedule> result = Deencapsulation.invoke(scheduleService, "mapResponse", serviceDiscoveryRTOs.get(0), List.class);
         Assert.assertEquals("Expected empty list ", 0, result.size());
     }
     
@@ -512,7 +512,7 @@ public class ScheduleServiceTest {
     @Test
     public void testMapResponseNullServiceDiscoveryAndRestResponses() {
         System.out.println("testMapResponseNullServiceDiscoveryAndRestResponses");
-        List<ScheduleRTO> result = Deencapsulation.invoke(scheduleService, "mapResponse", ServiceDiscoveryConfig.class, List.class);
+        List<Schedule> result = Deencapsulation.invoke(scheduleService, "mapResponse", ServiceDiscoveryConfig.class, List.class);
         Assert.assertEquals("Expected empty list ", 0, result.size());
     }
     
@@ -525,7 +525,7 @@ public class ScheduleServiceTest {
         System.out.println("testMapResponseNullServiceDiscoveryAndRestResponses");
         List<ServiceDiscoveryConfig> serviceDiscoveryRTOs = scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources();
         List<Map> nullValuedResponseList = scheduleServiceMockUp.buildNullValuedResponseList();
-        List<ScheduleRTO> result = Deencapsulation.invoke(scheduleService, "mapResponse", serviceDiscoveryRTOs.get(0), nullValuedResponseList);
+        List<Schedule> result = Deencapsulation.invoke(scheduleService, "mapResponse", serviceDiscoveryRTOs.get(0), nullValuedResponseList);
         Assert.assertEquals("Expected empty list ", 0, result.size());
     }
     
@@ -538,7 +538,7 @@ public class ScheduleServiceTest {
         System.out.println("testMapResponseSuccess");
         List<ServiceDiscoveryConfig> serviceDiscoveryRTOs = scheduleServiceMockUp.getConfig().getServiceDiscovery().getInttraResources();
         List<Map> restResponses = scheduleServiceMockUp.buildResponseList();
-        List<ScheduleRTO> result = Deencapsulation.invoke(scheduleService, "mapResponse", serviceDiscoveryRTOs.get(0), restResponses);
+        List<Schedule> result = Deencapsulation.invoke(scheduleService, "mapResponse", serviceDiscoveryRTOs.get(0), restResponses);
         Assert.assertEquals("Expected schedule does not match actual", restResponses.get(0).get("scac"), result.get(0).getScac());
     }
 }

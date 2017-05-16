@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.resources;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.exception.MercuryUuidException;
-import com.inttra.mercury.oceanschedules.rto.ScheduleRTO;
+import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
 import java.util.List;
 import javax.ws.rs.GET;
@@ -46,7 +46,7 @@ public class ScheduleResource {
             queryParameters = uriInfo.getQueryParameters();
         }
         log.debug("uriInfo -> {0}", queryParameters);
-        List<ScheduleRTO> schedules = scheduleService.getSchedules(queryParameters);
+        List<Schedule> schedules = scheduleService.getSchedules(queryParameters);
         if (null != schedules) {
             return Response.status(Response.Status.OK).entity(schedules).build();
         } else {

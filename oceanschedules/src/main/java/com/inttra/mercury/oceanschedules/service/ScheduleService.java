@@ -6,7 +6,7 @@ import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.model.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeService;
-import com.inttra.mercury.oceanschedules.rto.ScheduleRTO;
+import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.transformation.DefaultCarrierScheduleTransformer;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
@@ -48,7 +48,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         inttraResources = config.getServiceDiscovery().getInttraResources();
     }
 
-    public List<ScheduleRTO> getSchedules(MultivaluedMap<String, String> filterMap) {
+    public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
         ServiceDiscoveryConfig inttraFallbackScheduleResourceConfig = null;
         for (ServiceDiscoveryConfig inttraResource : inttraResources) {
             if (DEFAULT_SERVICE_DISCOVERY_TYPE.equals(inttraResource.getType())) {
@@ -57,7 +57,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         }
         if (inttraFallbackScheduleResourceConfig != null) {
             final List<ServiceDiscoveryConfig> serviceDiscoveryApis = getApiServices(filterMap, allCarrierResources, inttraFallbackScheduleResourceConfig);
-            final List<ScheduleRTO> scheduleCollection = aggregateCarrierSchedules(serviceDiscoveryApis, inttraFallbackScheduleResourceConfig);
+            final List<Schedule> scheduleCollection = aggregateCarrierSchedules(serviceDiscoveryApis, inttraFallbackScheduleResourceConfig);
             if (null != scheduleCollection) {
                 //TODO call enricher logic
                 return scheduleCollection;
@@ -107,7 +107,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         }
     }
 
-    private List<ScheduleRTO> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final ServiceDiscoveryConfig inttraFallbackScheduleDataResource) {
+    private List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final ServiceDiscoveryConfig inttraFallbackScheduleDataResource) {
         if (null != serviceDiscoveryApis && serviceDiscoveryApis.size() > 0) {
             ExecutorService executorService = Executors.newFixedThreadPool(20);
             return IntStream.range(0, serviceDiscoveryApis.size()).parallel()
@@ -133,7 +133,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
                     .thenApply((List<Map> restResponses) -> mapResponse(serviceDiscoveryApis.get(index), restResponses))
                     )
                     .map(CompletableFuture::join)
-                    .flatMap((List<ScheduleRTO> scheduleRTOs) -> scheduleRTOs.stream())
+                    .flatMap((List<Schedule> scheduleRTOs) -> scheduleRTOs.stream())
                     .collect(Collectors.toList());
         } else {
             return null;
@@ -155,11 +155,11 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         return unsubscribedFallbackResource;
     }
 
-    private List<ScheduleRTO> mapResponse(ServiceDiscoveryConfig serviceDiscoveryRTO, List<Map> scheduleResults) {
-        List<ScheduleRTO> schedules = new ArrayList<>();
+    private List<Schedule> mapResponse(ServiceDiscoveryConfig serviceDiscoveryRTO, List<Map> scheduleResults) {
+        List<Schedule> schedules = new ArrayList<>();
         if (null != scheduleResults && null != serviceDiscoveryRTO) {
             if(DEFAULT_SERVICE_DISCOVERY_TYPE.equals(serviceDiscoveryRTO.getType())) {
-                List<ScheduleRTO> defaultScheduleData = DefaultCarrierScheduleTransformer.transformDefaultCarrierSchedules(scheduleResults);
+                List<Schedule> defaultScheduleData = DefaultCarrierScheduleTransformer.transformDefaultCarrierSchedules(scheduleResults);
                 if(null != defaultScheduleData) {
                     schedules.addAll(defaultScheduleData);
                 }
@@ -171,7 +171,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
     private List<Map> buildDefaultScheduleRTO(ServiceDiscoveryConfig serviceDiscoveryRTO) {
         try {
             List<Map> schedules = new ArrayList<>();
-            ScheduleRTO scheduleRTO = new ScheduleRTO();
+            Schedule scheduleRTO = new Schedule();
             scheduleRTO.setScac(serviceDiscoveryRTO.getOwner());
             TransportLeg transportLeg = new TransportLeg();
             List<TransportLeg> legs = new ArrayList<>();

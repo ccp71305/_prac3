@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.model.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.rto.ScheduleRTO;
+import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.test.MockUpBase;
 import java.util.ArrayList;
@@ -30,7 +30,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return getConfig().getServiceDiscovery().getCarrierResources();
             }
             @Mock
-            List<ScheduleRTO> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final ServiceDiscoveryConfig inttraFallbackScheduleDataResource) {
+            List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final ServiceDiscoveryConfig inttraFallbackScheduleDataResource) {
                 return buildScheduleRTOs();
             }
         };
@@ -43,7 +43,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 throw new MercuryUuidException();
             }
             @Mock
-            List<ScheduleRTO> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final ServiceDiscoveryConfig inttraFallbackScheduleDataResource) {
+            List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final ServiceDiscoveryConfig inttraFallbackScheduleDataResource) {
                 return buildScheduleRTOs();
             }
         };
@@ -56,7 +56,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return getConfig().getServiceDiscovery().getCarrierResources();
             }
             @Mock
-            List<ScheduleRTO> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final ServiceDiscoveryConfig inttraFallbackScheduleDataResource) {
+            List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final ServiceDiscoveryConfig inttraFallbackScheduleDataResource) {
                 throw new MercuryUuidException();
             }
         };
@@ -98,7 +98,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return (List<T>) buildResponseList();
             }
             @Mock
-            List<ScheduleRTO> mapResponse(ServiceDiscoveryConfig serviceDiscoveryRTO, List<Map> scheduleResults) {
+            List<Schedule> mapResponse(ServiceDiscoveryConfig serviceDiscoveryRTO, List<Map> scheduleResults) {
                 return buildScheduleRTOs();
             }
         };
@@ -117,7 +117,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 }
             }
             @Mock
-            List<ScheduleRTO> mapResponse(ServiceDiscoveryConfig serviceDiscoveryRTO, List<Map> scheduleResults) {
+            List<Schedule> mapResponse(ServiceDiscoveryConfig serviceDiscoveryRTO, List<Map> scheduleResults) {
                 return buildScheduleRTOs();
             }
         };
@@ -130,7 +130,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 throw new MercuryUuidException();
             }
             @Mock
-            List<ScheduleRTO> mapResponse(ServiceDiscoveryConfig serviceDiscoveryRTO, List<Map> scheduleResults) {
+            List<Schedule> mapResponse(ServiceDiscoveryConfig serviceDiscoveryRTO, List<Map> scheduleResults) {
                 return buildScheduleRTOs();
             }
         };
@@ -146,9 +146,9 @@ public class ScheduleServiceMockUp extends MockUpBase {
     }
     
     //should coincide with buildResponseList()
-    private List<ScheduleRTO> buildScheduleRTOs() {
-        List<ScheduleRTO> schedules = new ArrayList<>();
-        ScheduleRTO scheduleRTO = new ScheduleRTO();
+    private List<Schedule> buildScheduleRTOs() {
+        List<Schedule> schedules = new ArrayList<>();
+        Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("scac1001");
         schedules.add(scheduleRTO);
         return schedules;

@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.resources;
 
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.exception.MercuryUuidException;
-import com.inttra.mercury.oceanschedules.rto.ScheduleRTO;
+import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +31,7 @@ public class ScheduleResourceTest {
     @Mocked 
     private UriInfo uriInfo;
     
-    List<ScheduleRTO> schedules;
+    List<Schedule> schedules;
     
     public ScheduleResourceTest() {
     }
@@ -49,7 +49,7 @@ public class ScheduleResourceTest {
     @Test
     public void testGetSchedulesSuccessNullFilterMapInfo() {
         System.out.println("testGetSchedulesSuccessNullFilterMapInfo");
-        schedules.add(new ScheduleRTO());
+        schedules.add(new Schedule());
         new Expectations() {{
             scheduleServiceMock.getSchedules(null);
             result = schedules;
@@ -105,7 +105,7 @@ public class ScheduleResourceTest {
     @Test
     public void testGetSchedulesSuccessResponseCode() {
         System.out.println("testGetSchedulesSuccessResponseCode");
-        schedules.add(new ScheduleRTO());
+        schedules.add(new Schedule());
         new Expectations() {{
             scheduleServiceMock.getSchedules(uriInfo.getQueryParameters());
             result = schedules;
@@ -121,7 +121,7 @@ public class ScheduleResourceTest {
     @Test
     public void testGetSchedulesSuccessResponseEntity() {
         System.out.println("testGetSchedulesSuccessResponseEntity");
-        ScheduleRTO scheduleRTO = new ScheduleRTO();
+        Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("100");
         schedules.add(scheduleRTO);
         new Expectations() {{
@@ -139,7 +139,7 @@ public class ScheduleResourceTest {
     @Test
     public void testGetSchedulesSuccessResponseEntityNullFilterMap() {
         System.out.println("testGetSchedulesSuccessResponseEntityNullFilterMap");
-        ScheduleRTO scheduleRTO = new ScheduleRTO();
+        Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("100");
         schedules.add(scheduleRTO);
         new Expectations() {{
@@ -157,7 +157,7 @@ public class ScheduleResourceTest {
     @Test(expected = MercuryUuidException.class)
     public void testGetSchedulesExceptionResponse() throws MercuryUuidException {
         System.out.println("testGetSchedulesExceptionResponse");
-        ScheduleRTO scheduleRTO = new ScheduleRTO();
+        Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("100");
         schedules.add(scheduleRTO);
         new Expectations() {{
@@ -174,7 +174,7 @@ public class ScheduleResourceTest {
     @Test(expected = MercuryUuidException.class)
     public void testGetSchedulesExceptionResponseNullFilterMap() throws MercuryUuidException {
         System.out.println("testGetSchedulesExceptionResponseNullFilterMap");
-        ScheduleRTO scheduleRTO = new ScheduleRTO();
+        Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("100");
         schedules.add(scheduleRTO);
         new Expectations() {{

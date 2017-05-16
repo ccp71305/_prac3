@@ -4,7 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.Bool;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.DestPortUnlocCodeTerm;
-import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.InternalScheduleSearchRTO;
+import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.InternalScheduleSearch;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.LoadDepartureDate;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.LoadDepartureDateRange;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.LoadPortUnlocCodeTerm;
@@ -64,7 +64,7 @@ public class ScheduleSearchHelper {
     }
     
     public static Object buildInternalSchduleSearchPayload() {
-        InternalScheduleSearchRTO internalScheduleSearchRTO = new InternalScheduleSearchRTO();
+        InternalScheduleSearch internalScheduleSearchRTO = new InternalScheduleSearch();
         internalScheduleSearchRTO.setFrom(QUERY_FROM);
         internalScheduleSearchRTO.setSize(QUERY_RESULT_SIZE);
         internalScheduleSearchRTO.setQuery(buildScheduleSearchQuery());

@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.transformation;
 
-import com.inttra.mercury.oceanschedules.rto.ScheduleRTO;
+import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
@@ -17,11 +17,11 @@ public class DefaultCarrierScheduleTransformer {
 
     public DefaultCarrierScheduleTransformer() { };
     
-    public static List<ScheduleRTO> transformDefaultCarrierSchedules(List<Map> scheduleResults) {
+    public static List<Schedule> transformDefaultCarrierSchedules(List<Map> scheduleResults) {
         if(null != scheduleResults && !scheduleResults.isEmpty()) {   
-            List<ScheduleRTO> schedules = new ArrayList<>();
+            List<Schedule> schedules = new ArrayList<>();
             scheduleResults.stream().filter(Objects::nonNull).forEach((Map schedule) -> {
-                ScheduleRTO scheduleRTO = new ScheduleRTO();
+                Schedule scheduleRTO = new Schedule();
                 if (null != schedule.get("scac")) {
                     scheduleRTO.setScac(schedule.get("scac").toString());
                 }

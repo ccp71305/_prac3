@@ -10,7 +10,7 @@ import java.util.List;
  *
  */
 @Data
-public class ScheduleRTO {
+public class Schedule {
 
     private String scac;
     private String carrierName;

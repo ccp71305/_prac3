@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.restclient;
 
 import com.inttra.mercury.model.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.rto.ScheduleRTO;
+import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
 import java.util.HashMap;
 import java.util.List;
@@ -257,7 +257,7 @@ public class AbstractOSRestExchangeServiceTest {
         ServiceDiscoveryConfig serviceDiscoveryConfig = buildServiceDiscoveryConfig();
         serviceDiscoveryConfig.setMethod(HttpMethod.GET);
         serviceDiscoveryConfig.setPayload(null);
-        ScheduleRTO scheduleRTO = new ScheduleRTO();
+        Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("scac1001");
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
         List<Map> response = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
@@ -274,7 +274,7 @@ public class AbstractOSRestExchangeServiceTest {
         ServiceDiscoveryConfig serviceDiscoveryConfig = buildServiceDiscoveryConfig();
         serviceDiscoveryConfig.setMethod(HttpMethod.POST);
         serviceDiscoveryConfig.setPayload("payload");
-        ScheduleRTO scheduleRTO = new ScheduleRTO();
+        Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("scac1001");
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
         List<Map> response = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
@@ -291,7 +291,7 @@ public class AbstractOSRestExchangeServiceTest {
         ServiceDiscoveryConfig serviceDiscoveryConfig = buildServiceDiscoveryConfig();
         serviceDiscoveryConfig.setMethod(HttpMethod.PUT);
         serviceDiscoveryConfig.setPayload("payload");
-        ScheduleRTO scheduleRTO = new ScheduleRTO();
+        Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("scac1001");
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
         List<Map> response = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
@@ -308,7 +308,7 @@ public class AbstractOSRestExchangeServiceTest {
         ServiceDiscoveryConfig serviceDiscoveryConfig = buildServiceDiscoveryConfig();
         serviceDiscoveryConfig.setMethod(HttpMethod.GET);
         serviceDiscoveryConfig.setPayload(null);
-        ScheduleRTO scheduleRTO = new ScheduleRTO();
+        Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("scac1001");
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
         List<Map> response = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);

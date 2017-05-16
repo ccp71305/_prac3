@@ -10,7 +10,7 @@ import lombok.Data;
  */
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class InternalScheduleSearchRTO {
+public class InternalScheduleSearch {
 
     private int from;
     private int size;
