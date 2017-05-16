@@ -2,6 +2,7 @@ package com.inttra.mercury.authentication;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.Priority;
@@ -25,14 +26,22 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
     private PtuiAuthorizer ptuiAuthorizer;
 
+    private final Boolean securityContextMocked;
+
     @Inject
-    public AuthenticationFilter(PtuiAuthenticator ptuiAuthenticator, PtuiAuthorizer ptuiAuthorizer) {
+    public AuthenticationFilter(PtuiAuthenticator ptuiAuthenticator, PtuiAuthorizer ptuiAuthorizer, ApplicationConfiguration applicationConfiguration) {
         this.ptuiAuthenticator = ptuiAuthenticator;
         this.ptuiAuthorizer = ptuiAuthorizer;
+        this.securityContextMocked = applicationConfiguration.getSecurityResources().getSecurityContextMocked();
     }
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext) {
+        if (securityContextMocked) {
+            containerRequestContext.setSecurityContext(mockedSecurityContext());
+            return;
+        }
+
         Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY");
         log.debug("Session key cookie: {}", sessionKeyCookie);
         if (sessionKeyCookie == null) {
@@ -41,14 +50,20 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
         // authenticate and update security context
         User user = ptuiAuthenticator.authenticate(sessionKeyCookie.getValue());
-        containerRequestContext.setSecurityContext(new SecurityContext() {
+        containerRequestContext.setSecurityContext(createSecurityContext(user));
+    }
+
+    private SecurityContext createSecurityContext(User user) {
+        return new SecurityContext() {
             @Override
             public Principal getUserPrincipal() {
                 return user;
             }
 
             @Override
-            public boolean isUserInRole(String role) { return ptuiAuthorizer.authorize(user, role); }
+            public boolean isUserInRole(String role) {
+                return ptuiAuthorizer.authorize(user, role);
+            }
 
             @Override
             public boolean isSecure() {
@@ -59,8 +74,15 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             public String getAuthenticationScheme() {
                 return SecurityContext.BASIC_AUTH;
             }
-        });
+        };
     }
 
-
+    // TODO: remove this later
+    private SecurityContext mockedSecurityContext() {
+        return createSecurityContext(User.builder().userId(802287)
+                .firstName("FirstNameMocked")
+                .surName("LastNameMocked")
+                .loginName("CU2000")
+                .build());
+    }
 }

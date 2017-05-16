@@ -25,7 +25,7 @@ public class PtuiAuthenticator {
     @Inject
     public PtuiAuthenticator(Client client, ApplicationConfiguration applicationConfiguration) {
         this.client = client;
-        this.PTUI_AUTH_URI = applicationConfiguration.getSecurityResources();
+        this.PTUI_AUTH_URI = applicationConfiguration.getSecurityResources().getPtuiAuthenticationUri();
     }
 
     public User authenticate(String sessionKey) {
