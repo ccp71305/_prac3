@@ -15,6 +15,9 @@ public class MercuryOSRequestException extends MercuryUuidException {
 
     public static enum MER_OSREQ_EX {
 
+        //generic bad request
+        GENERIC_BAD_REQUEST(4000, "Bad request"),
+        
         INVALID_REQUEST_PAYLOAD(4100, "Invalid request payload.");
 
         private final int errorCode;
@@ -53,7 +56,21 @@ public class MercuryOSRequestException extends MercuryUuidException {
         }
     }
 
-    public MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX merSecEx) {
-        super(UUID.randomUUID(), merSecEx.getErrorCode(), merSecEx.getErrorMessage());
+    public MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX merReqEx) {
+        super();
+        if(null == merReqEx) {
+            merReqEx = MER_OSREQ_EX.GENERIC_BAD_REQUEST;
+        }
+        this.errorCode = merReqEx.getErrorCode();
+        this.errorMessage = merReqEx.getErrorMessage();
+    }
+    
+    public MercuryOSRequestException(UUID interruptionId, MercuryOSRequestException.MER_OSREQ_EX merReqEx) {
+        super(interruptionId);
+        if(null == merReqEx) {
+            merReqEx = MER_OSREQ_EX.GENERIC_BAD_REQUEST;
+        }
+        this.errorCode = merReqEx.getErrorCode();
+        this.errorMessage = merReqEx.getErrorMessage();
     }
 }

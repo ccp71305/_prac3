@@ -8,13 +8,8 @@ import java.util.List;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
 import mockit.integration.junit4.JMockit;
-import org.junit.After;
-import org.junit.AfterClass;
 import org.junit.Assert;
-import org.junit.Before;
-import org.junit.BeforeClass;
 import org.junit.Test;
-import org.junit.experimental.categories.Category;
 
 import org.junit.runner.RunWith;
 
@@ -22,7 +17,6 @@ import org.junit.runner.RunWith;
  * Unit tests for the OSRestExchangeService class
  * 
  */
-
 @RunWith(JMockit.class)
 public class OSRestExchangeServiceTest {
     
@@ -34,23 +28,6 @@ public class OSRestExchangeServiceTest {
         osRestExchangeService = new OSRestExchangeServiceImpl();
     }
     
-    @BeforeClass
-    public static void setUpClass() {
-    }
-    
-    @AfterClass
-    public static void tearDownClass() {
-    }
-    
-    @Before
-    public void setUp() {
-        
-    }
-    
-    @After
-    public void tearDown() {
-    }
-
     /**
      * Test of applyDefaultGetHeaders method, of class OSRestExchangeService.
      * null request
@@ -181,7 +158,7 @@ public class OSRestExchangeServiceTest {
      */
     public class OSRestExchangeServiceImpl implements OSRestExchangeService {
         @Override
-        public <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Object payload, Class<T> responseClass) {
+        public <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
             return null;
         }
     }

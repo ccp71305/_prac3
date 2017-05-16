@@ -6,10 +6,6 @@ import javax.ws.rs.core.MultivaluedMap;
 import junit.framework.Assert;
 import mockit.Deencapsulation;
 import mockit.integration.junit4.JMockit;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -26,22 +22,6 @@ public class ScheduleSearchHelperTest {
         scheduleSearchHelper = new ScheduleSearchHelper();
     }
     
-    @BeforeClass
-    public static void setUpClass() {
-    }
-    
-    @AfterClass
-    public static void tearDownClass() {
-    }
-    
-    @Before
-    public void setUp() {
-    }
-    
-    @After
-    public void tearDown() {
-    }
-
     /**
      * Test of resolveRequestedScacCodes method, of class ScheduleSearchHelper.
      * null values

@@ -1,11 +1,16 @@
 package com.inttra.mercury.oceanschedules.restclient;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.model.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 
 import java.util.List;
 import java.util.Map.Entry;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.ws.rs.HttpMethod;
 import javax.ws.rs.ProcessingException;
 import javax.ws.rs.client.Client;
@@ -25,6 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 public abstract class AbstractOSRestExchangeService implements OSRestExchangeService {
 
     private final RestClientErrorResolver restClientErrorResolver = new RestClientErrorResolver();
+    private static final ObjectMapper objectMapper = new ObjectMapper().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
 
     protected Client client;
 
@@ -37,7 +43,7 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
     }
 
     @Override
-    public <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Object payload, Class<T> responseClass) {
+    public <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
         if (null != serviceDiscoveryRTO && null != responseClass) {
             WebTarget webTarget = buildWebTarget(serviceDiscoveryRTO);
             if (null != webTarget) {
@@ -48,7 +54,7 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
                         }
                     }
                 }
-                return handleRestRequest(serviceDiscoveryRTO.getMethod(), webTarget, payload, responseClass);
+                return handleRestRequest(serviceDiscoveryRTO.getMethod(), webTarget, serviceDiscoveryRTO.getPayload(), responseClass);
             }
         }
         log.error("Required information not provided to perform request");
@@ -60,12 +66,13 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
         if (null != serviceDiscoveryRTO
                 && null != serviceDiscoveryRTO.getProtocol() && !serviceDiscoveryRTO.getProtocol().isEmpty()
                 && null != serviceDiscoveryRTO.getDomain() && !serviceDiscoveryRTO.getDomain().isEmpty()
-                && null != serviceDiscoveryRTO.getPort() && !serviceDiscoveryRTO.getPort().isEmpty()
                 && null != serviceDiscoveryRTO.getBaseUri() && !serviceDiscoveryRTO.getBaseUri().isEmpty()) {
             String url = serviceDiscoveryRTO.getProtocol() + "://"
-                    + serviceDiscoveryRTO.getDomain() + ":"
-                    + serviceDiscoveryRTO.getPort()
-                    + serviceDiscoveryRTO.getBaseUri();
+                    + serviceDiscoveryRTO.getDomain();
+            if(null != serviceDiscoveryRTO.getPort() && !serviceDiscoveryRTO.getPort().isEmpty()) {
+                url = url + ":" + serviceDiscoveryRTO.getPort();
+            }
+            url = url + serviceDiscoveryRTO.getBaseUri();
             if (null != serviceDiscoveryRTO.getPath() && !serviceDiscoveryRTO.getPath().isEmpty()) {
                 url = url + serviceDiscoveryRTO.getPath();
             }
@@ -82,19 +89,19 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
                 switch (httpMethod) {
                     case HttpMethod.GET:
                         responseEntity = handleGetRequest(webTarget);
-                        responseData = RestClientResponseResolver.resolveGetResponse(responseEntity, responseClass);
+                        responseData = RestClientResponseResolver.resolveGetResponse(objectMapper, responseEntity, responseClass);
                         break;
                     case HttpMethod.POST:
                         responseEntity = handlePostRequest(webTarget, payload);
-                        responseData = RestClientResponseResolver.resolvePostResponse(responseEntity, responseClass);
+                        responseData = RestClientResponseResolver.resolvePostResponse(objectMapper, responseEntity, responseClass);
                         break;
                     case HttpMethod.PUT:
                         responseEntity = handlePutRequest(webTarget, payload);
-                        responseData = RestClientResponseResolver.resolvePutResponse(responseEntity, responseClass);
+                        responseData = RestClientResponseResolver.resolvePutResponse(objectMapper, responseEntity, responseClass);
                         break;
                     case HttpMethod.DELETE:
                         responseEntity = handleDeleteRequest(webTarget);
-                        responseData = RestClientResponseResolver.resolveDeleteResponse(responseEntity, responseClass);
+                        responseData = RestClientResponseResolver.resolveDeleteResponse(objectMapper, responseEntity, responseClass);
                         break;
                     default:
                         throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_UNKNOWN_METHOD_REQUEST);
@@ -128,10 +135,10 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
         if (null != webTarget) {
             Invocation.Builder request = webTarget.request(MediaType.APPLICATION_JSON);
             request = applyDefaultPostHeaders(request);
-            log.debug("Making external POST request to " + webTarget);
+            log.debug("Making external POST request to " + webTarget + " with payload = " + payload);
             Response responseEntity = performPostRequest(request, payload);
-            restClientErrorResolver.checkErrorResponse(responseEntity);
-            return responseEntity;
+                restClientErrorResolver.checkErrorResponse(responseEntity);
+                return responseEntity;
         } else {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }
@@ -141,7 +148,7 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
         if (null != webTarget) {
             Invocation.Builder request = webTarget.request(MediaType.APPLICATION_JSON);
             request = applyDefaultPutHeaders(request);
-            log.debug("Making external PUT request to " + webTarget);
+            log.debug("Making external PUT request to " + webTarget + " with payload = " + payload);
             Response responseEntity = performPutRequest(request, payload);
             restClientErrorResolver.checkErrorResponse(responseEntity);
             return responseEntity;
@@ -168,11 +175,21 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
     }
 
     private Response performPostRequest(Invocation.Builder request, Object payload) {
-        return request.post(Entity.entity(payload, MediaType.APPLICATION_JSON), Response.class);
+        try {
+            return request.post(Entity.entity(objectMapper.writeValueAsString(payload), MediaType.APPLICATION_JSON), Response.class);
+        } catch (JsonProcessingException ex) {
+            log.error("Encountered JsonParseException -> " + ex.getMessage());
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
+        }
     }
 
     private Response performPutRequest(Invocation.Builder request, Object payload) {
-        return request.put(Entity.entity(payload, MediaType.APPLICATION_JSON), Response.class);
+        try {
+            return request.put(Entity.entity(objectMapper.writeValueAsString(payload), MediaType.APPLICATION_JSON), Response.class);
+        } catch (JsonProcessingException ex) {
+            log.error("Encountered JsonParseException -> " + ex.getMessage());
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_PUT_FAILURE);
+        }
     }
 
     private Response performDeleteRequest(Invocation.Builder request) {

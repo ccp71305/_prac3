@@ -12,7 +12,7 @@ import java.util.Map;
 public class ServiceDiscoveryConfig {
 
     private String type;
-    private String scac;
+    private String owner;
     private String method;
     private String protocol;
     private String domain;
@@ -20,5 +20,5 @@ public class ServiceDiscoveryConfig {
     private String baseUri;
     private String path;
     private Map<String, String> queryParams;
-
+    private Object payload;
 }
