@@ -39,8 +39,8 @@ public class RestClientResponseResolver {
                     return mapResponseEntity(objectMapper, response, responseClass);
                 } else if (Response.Status.NO_CONTENT.getStatusCode() == status) {
                     return null;
+                    }
                 }
-            }
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         } else {
             return null;

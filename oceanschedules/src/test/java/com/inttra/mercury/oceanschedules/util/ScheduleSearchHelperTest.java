@@ -26,22 +26,6 @@ public class ScheduleSearchHelperTest {
         scheduleSearchHelper = new ScheduleSearchHelper();
     }
     
-    @BeforeClass
-    public static void setUpClass() {
-    }
-    
-    @AfterClass
-    public static void tearDownClass() {
-    }
-    
-    @Before
-    public void setUp() {
-    }
-    
-    @After
-    public void tearDown() {
-    }
-
     /**
      * Test of resolveRequestedScacCodes method, of class ScheduleSearchHelper.
      * null values

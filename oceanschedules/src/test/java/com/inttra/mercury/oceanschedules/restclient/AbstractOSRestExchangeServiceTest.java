@@ -40,23 +40,6 @@ public class AbstractOSRestExchangeServiceTest {
         abstractOSRestExchangeService = new ScheduleService(client, restClientMockUpHelper.getConfig());
     }
     
-    @BeforeClass
-    public static void setUpClass() {
-    }
-    
-    @AfterClass
-    public static void tearDownClass() {
-    }
-    
-    @Before
-    public void setUp() {
-        
-    }
-    
-    @After
-    public void tearDown() {
-    }
-
     /**
      * Test of doPerformRestRequest method, of class AbstractOSRestExchangeService.
      * test doPerformRestRequest null serviceDiscoveryConfig

@@ -10,7 +10,6 @@ import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.LoadDepartureDa
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.LoadPortUnlocCodeTerm;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.Must;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.MustTerms;
-import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.RangeFilter;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.RangeFilterType;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.ScheduleFilter;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.ScheduleQuery;
@@ -71,7 +70,7 @@ public class ScheduleSearchHelper {
         internalScheduleSearchRTO.setQuery(buildScheduleSearchQuery());
         ObjectMapper objectMapper = new ObjectMapper();
         try {
-            System.out.println("payload object json -> " + objectMapper.writeValueAsString(internalScheduleSearchRTO));
+            log.debug("payload object json -> " + objectMapper.writeValueAsString(internalScheduleSearchRTO));
         } catch (JsonProcessingException ex) {
             Logger.getLogger(ScheduleSearchHelper.class.getName()).log(Level.SEVERE, null, ex);
         }

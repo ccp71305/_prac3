@@ -31,22 +31,6 @@ public class RestClientResponseResolverTest {
         restClientResponseResolverMockUp = new RestClientResponseResolverMockup();
     }
     
-    @BeforeClass
-    public static void setUpClass() {
-    }
-    
-    @AfterClass
-    public static void tearDownClass() {
-    }
-    
-    @Before
-    public void setUp() {
-    }
-    
-    @After
-    public void tearDown() {
-    }
-
     /**
      * Test of resolveGetResponse method, of class RestClientResponseResolver.
      * null response

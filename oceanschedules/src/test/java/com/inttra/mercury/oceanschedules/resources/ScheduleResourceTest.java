@@ -39,24 +39,12 @@ public class ScheduleResourceTest {
     public ScheduleResourceTest() {
     }
     
-    @BeforeClass
-    public static void setUpClass() {
-    }
-    
-    @AfterClass
-    public static void tearDownClass() {
-    }
-    
     @Before
     public void setUp() {
         scheduleResource = new ScheduleResource(scheduleServiceMock);
         schedules = new ArrayList<>();
     }
     
-    @After
-    public void tearDown() {
-    }
-
     /**
      * Test of getSchedules method, of class ScheduleResource.
      * test success response with null filter map

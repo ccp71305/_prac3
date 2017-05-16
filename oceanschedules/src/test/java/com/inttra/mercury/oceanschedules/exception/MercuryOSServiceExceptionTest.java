@@ -25,22 +25,6 @@ public class MercuryOSServiceExceptionTest {
     public MercuryOSServiceExceptionTest() {
     }
 
-    @BeforeClass
-    public static void setUpClass() {
-    }
-
-    @AfterClass
-    public static void tearDownClass() {
-    }
-
-    @Before
-    public void setUp() {
-    }
-
-    @After
-    public void tearDown() {
-    }
-
     /*
     * test MercuryOSServiceException enum only constructor method of class MercuryOSServiceException
     * null enum

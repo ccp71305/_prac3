@@ -29,22 +29,6 @@ public class RestClientErrorResolverTest {
         restClientErrorResolverMockUp =  new RestClientErrorResolverMockUp();
     }
     
-    @BeforeClass
-    public static void setUpClass() {
-    }
-    
-    @AfterClass
-    public static void tearDownClass() {
-    }
-    
-    @Before
-    public void setUp() {
-    }
-    
-    @After
-    public void tearDown() {
-    }
-
     /**
      * Test of checkErrorResponse method, of class RestClientErrorResolver.
      * null response

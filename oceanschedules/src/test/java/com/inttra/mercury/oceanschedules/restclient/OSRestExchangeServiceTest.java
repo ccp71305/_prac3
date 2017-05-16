@@ -32,23 +32,6 @@ public class OSRestExchangeServiceTest {
         osRestExchangeService = new OSRestExchangeServiceImpl();
     }
     
-    @BeforeClass
-    public static void setUpClass() {
-    }
-    
-    @AfterClass
-    public static void tearDownClass() {
-    }
-    
-    @Before
-    public void setUp() {
-        
-    }
-    
-    @After
-    public void tearDown() {
-    }
-
     /**
      * Test of applyDefaultGetHeaders method, of class OSRestExchangeService.
      * null request
