@@ -39,8 +39,9 @@ jerseyClient:
   timeout: 2s
 
 securityResources:
-  resourceUri:
-    ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session
+  securityContextMocked: true
+  ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session
+>>>>>>> 1. unit test, 2. mocked security context 3. fix jersey client decoding issue.
 
 serviceDiscovery:
   inttraResources:

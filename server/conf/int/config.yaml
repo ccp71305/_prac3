@@ -39,8 +39,8 @@ jerseyClient:
   timeout: 2s
 
 securityResources:
-  resourceUri:
-    ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session
+  securityContextMocked: true
+  ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session
 
 serviceDiscovery:
   inttraResources:
