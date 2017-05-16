@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.rto;
+package com.inttra.mercury.oceanschedules.rto.elastic.searchquery;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
