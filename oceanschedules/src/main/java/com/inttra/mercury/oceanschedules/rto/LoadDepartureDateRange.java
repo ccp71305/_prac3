@@ -4,9 +4,9 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
-
 /**
- * json contract 'load departure date' term object for the internal schedule data query
+ * json contract 'load departure date' term object for the internal schedule
+ * data query
  *
  */
 @Data

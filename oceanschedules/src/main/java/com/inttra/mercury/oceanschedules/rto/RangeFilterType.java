@@ -4,9 +4,9 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
-
 /**
- * json contract 'filter range' object for the internal schedule data query
+ * json contract 'RangeFilterType' object for applying RangeFilter's the
+ * internal schedule data query
  *
  */
 @Data

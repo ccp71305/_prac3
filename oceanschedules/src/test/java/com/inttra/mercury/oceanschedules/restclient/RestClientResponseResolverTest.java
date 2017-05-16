@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.restclient;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import java.util.List;
@@ -714,9 +715,10 @@ public class RestClientResponseResolverTest {
     public void testMapResponseEntitySuccessResponse() {
         System.out.println("testMapResponseEntitySuccessResponse");
         restClientResponseResolverMockUp.initializeMapResponseEntitySuccessMockUp();
+        ObjectMapper objectMapper = new ObjectMapper().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
         List<Map> result = Deencapsulation.invoke(restClientResponseResolver, "mapResponseEntity",
                 new Class<?>[] {ObjectMapper.class, Response.class, Class.class},
-                new ObjectMapper(), Response.status(Response.Status.OK).build(), Map.class);
+                objectMapper, Response.status(Response.Status.OK).entity(restClientResponseResolverMockUp.getScheduleResponseMap()).build(), Map.class);
         Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).get("scac"));
     }
     

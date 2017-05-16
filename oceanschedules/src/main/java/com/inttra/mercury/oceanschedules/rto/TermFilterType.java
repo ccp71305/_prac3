@@ -4,9 +4,9 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
-
 /**
- *
+ * json contract 'TermFilterType' object for applying TermFilter's the internal
+ * schedule data query
  *
  */
 @Data

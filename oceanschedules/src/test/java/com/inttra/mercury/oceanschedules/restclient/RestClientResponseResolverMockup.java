@@ -18,11 +18,11 @@ import org.glassfish.jersey.message.internal.OutboundJaxrsResponse;
  */
 public class RestClientResponseResolverMockup extends MockUpBase {
     
-    private final Map<String, Object> map;
+    private final Map<String, Object> scheduleResponseMap;
     
     public RestClientResponseResolverMockup() {
-        map = new HashMap<>();
-        map.put("scac", "scac1001");
+        scheduleResponseMap = new HashMap<>();
+        scheduleResponseMap.put("scac", "scac1001");
     }
     
     public void initializeResponseResolverNullMapResponseMockUp() {
@@ -48,7 +48,7 @@ public class RestClientResponseResolverMockup extends MockUpBase {
             @Mock
             <T> List<T> mapResponseEntity(ObjectMapper objectMapper, Response response, Class<T> responseClass) {
                 List<T> maps = new ArrayList<>();
-                maps.add((T) map);
+                maps.add((T) scheduleResponseMap);
                 return maps;
             }
         };
@@ -71,4 +71,9 @@ public class RestClientResponseResolverMockup extends MockUpBase {
             }
         };
     }
+
+    public Map<String, Object> getScheduleResponseMap() {
+        return scheduleResponseMap;
+    }
+    
 }
