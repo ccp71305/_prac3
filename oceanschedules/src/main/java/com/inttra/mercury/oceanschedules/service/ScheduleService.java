@@ -114,7 +114,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
                     .boxed()
                     .map((Integer index) -> CompletableFuture.supplyAsync(() -> doPerformRestRequest(serviceDiscoveryApis.get(index), Map.class), executorService)
                     .exceptionally((Throwable t) -> {
-                        if (!serviceDiscoveryApis.get(index).getType().equals(DEFAULT_SERVICE_DISCOVERY_TYPE)) {
+                        if (!DEFAULT_SERVICE_DISCOVERY_TYPE.equals(serviceDiscoveryApis.get(index).getType())) {
                             if (null != inttraFallbackScheduleDataResource) {
                                 log.debug("Falling back to inttra data.");
                                 ServiceDiscoveryConfig configuredInttraFallbackResource = buildFallbackScheduleDataResource(inttraFallbackScheduleDataResource, serviceDiscoveryApis.get(index).getOwner());
