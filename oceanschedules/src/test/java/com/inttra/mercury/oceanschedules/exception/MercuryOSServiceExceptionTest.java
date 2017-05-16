@@ -1,23 +1,14 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.inttra.mercury.oceanschedules.exception;
 
 import java.util.UUID;
 import junit.framework.Assert;
 import mockit.integration.junit4.JMockit;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /**
- *
- * @author rmr001
+ * Test class for MercuryOSServiceException
+ * 
  */
 @RunWith(JMockit.class)
 public class MercuryOSServiceExceptionTest {
