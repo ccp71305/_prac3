@@ -15,7 +15,7 @@ import javax.ws.rs.core.MultivaluedMap;
  */
 public class MockUpBase {
     
-    private final String DEFAULT_SERVICE_DISCOVERY_TYPE = "edi_schedule_data";
+    private final String DEFAULT_SERVICE_DISCOVERY_TYPE = "schedule";
     private final ApplicationConfiguration config;
     private ServiceDiscoveryConfig inttraFallBackResource;
     
@@ -27,11 +27,11 @@ public class MockUpBase {
         
         ServiceDiscoveryConfig carrierResource = new ServiceDiscoveryConfig();
         carrierResource.setType("schedule");
-        carrierResource.setScac(ScacCode.SCAC1001.getCode().toLowerCase());
+        carrierResource.setOwner(ScacCode.SCAC1001.getCode().toLowerCase());
         carrierResources.add(carrierResource);
         
         ServiceDiscoveryConfig inttraResource = new ServiceDiscoveryConfig();
-        inttraResource.setType("edi_schedule_data");
+        inttraResource.setType("schedule");
         inttraResources.add(inttraResource);
         
         serviceDiscovery.setCarrierResources(carrierResources);

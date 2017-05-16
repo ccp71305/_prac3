@@ -15,6 +15,8 @@ public class MercuryOSServiceException extends MercuryUuidException {
 
     public static enum MER_OSSVC_EX {
 
+        //generic exception
+        GENERIC_SERVICE_EXCEPTION(3100, "An error occurred"),
         //mercury resource failures
         RESOURCE_FETCH_EXCEPTION(3101, "Resource fetch exception."),
         RESOURCE_CREATE_EXCEPTION(3102, "Resource create exception."),
@@ -89,11 +91,21 @@ public class MercuryOSServiceException extends MercuryUuidException {
         }
     }
 
-    public MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX merSecEx) {
-        super(merSecEx.getErrorCode(), merSecEx.getErrorMessage());
+    public MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX merSvcEx) {
+        super();
+        if(null == merSvcEx) {
+            merSvcEx = MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION;
+        }
+        this.errorCode = merSvcEx.getErrorCode();
+        this.errorMessage = merSvcEx.getErrorMessage();
     }
 
-    public MercuryOSServiceException(UUID interruptionId, MercuryOSServiceException.MER_OSSVC_EX merSecEx) {
-        super(interruptionId, merSecEx.getErrorCode(), merSecEx.getErrorMessage());
+    public MercuryOSServiceException(UUID interruptionId, MercuryOSServiceException.MER_OSSVC_EX merSvcEx) {
+        super(interruptionId);
+        if(null == merSvcEx) {
+            merSvcEx = MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION;
+        }
+        this.errorCode = merSvcEx.getErrorCode();
+        this.errorMessage = merSvcEx.getErrorMessage();
     }
 }

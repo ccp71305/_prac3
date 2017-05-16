@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.restclient;
 
 import com.inttra.mercury.model.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.rto.ScheduleRTO;
+import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
 import java.util.HashMap;
 import java.util.List;
@@ -14,11 +14,7 @@ import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.Response;
 import mockit.Deencapsulation;
 import mockit.integration.junit4.JMockit;
-import org.junit.After;
-import org.junit.AfterClass;
 import org.junit.Assert;
-import org.junit.Before;
-import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -40,23 +36,6 @@ public class AbstractOSRestExchangeServiceTest {
         abstractOSRestExchangeService = new ScheduleService(client, restClientMockUpHelper.getConfig());
     }
     
-    @BeforeClass
-    public static void setUpClass() {
-    }
-    
-    @AfterClass
-    public static void tearDownClass() {
-    }
-    
-    @Before
-    public void setUp() {
-        
-    }
-    
-    @After
-    public void tearDown() {
-    }
-
     /**
      * Test of doPerformRestRequest method, of class AbstractOSRestExchangeService.
      * test doPerformRestRequest null serviceDiscoveryConfig
@@ -67,7 +46,7 @@ public class AbstractOSRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestNullWebTargetMockUp();
         int errorCode = 999999999;
         try {
-            abstractOSRestExchangeService.doPerformRestRequest(null, "payload", Map.class);
+            abstractOSRestExchangeService.doPerformRestRequest(null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -85,7 +64,7 @@ public class AbstractOSRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestNullWebTargetMockUp();
         int errorCode = 999999999;
         try {
-            abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, "payload", Map.class);
+            abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -102,41 +81,7 @@ public class AbstractOSRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
         int errorCode = 999999999;
         try {
-            abstractOSRestExchangeService.doPerformRestRequest(null, "payload", Map.class);
-        } catch(MercuryOSServiceException mse) {
-            errorCode = mse.getErrorCode();
-        }
-        Assert.assertEquals("Expected errorCode ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of doPerformRestRequest method, of class AbstractOSRestExchangeService.
-     * test doPerformRestRequest null serviceDiscoveryConfig and null payload
-     */
-    @Test
-    public void testDoPerformRestRequestNullSvcDiscNullPayload() {
-        System.out.println("testDoPerformRestRequestNullSvcDiscNullPayload");
-        restClientMockUpHelper.initializeDoPerformRestRequestNullWebTargetMockUp();
-        int errorCode = 999999999;
-        try {
-            abstractOSRestExchangeService.doPerformRestRequest(null, "payload", Map.class);
-        } catch(MercuryOSServiceException mse) {
-            errorCode = mse.getErrorCode();
-        }
-        Assert.assertEquals("Expected errorCode ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of doPerformRestRequest method, of class AbstractOSRestExchangeService.
-     * test doPerformRestRequest null serviceDiscoveryConfig and null payload and null responseClass
-     */
-    @Test
-    public void testDoPerformRestRequestNullSvcDiscNullPayloadNullResp() {
-        System.out.println("testDoPerformRestRequestNullSvcDiscNullPayloadNullResp");
-        restClientMockUpHelper.initializeDoPerformRestRequestNullWebTargetMockUp();
-        int errorCode = 999999999;
-        try {
-            abstractOSRestExchangeService.doPerformRestRequest(null, null, null);
+            abstractOSRestExchangeService.doPerformRestRequest(null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -155,7 +100,7 @@ public class AbstractOSRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
         int errorCode = 999999999;
         try {
-            abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, "payload", null);
+            abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, null);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -171,10 +116,11 @@ public class AbstractOSRestExchangeServiceTest {
         System.out.println("testDoPerformRestRequestNullResponseClassPOST");
         ServiceDiscoveryConfig serviceDiscoveryConfig = buildServiceDiscoveryConfig();
         serviceDiscoveryConfig.setMethod(HttpMethod.POST);
+        serviceDiscoveryConfig.setPayload("payload");
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
         int errorCode = 999999999;
         try {
-            abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, "payload", null);
+            abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, null);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -193,7 +139,7 @@ public class AbstractOSRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
         int errorCode = 999999999;
         try {
-            abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, "payload", null);
+            abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, null);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -212,7 +158,7 @@ public class AbstractOSRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
         int errorCode = 999999999;
         try {
-            abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, "payload", null);
+            abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, null);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -229,7 +175,7 @@ public class AbstractOSRestExchangeServiceTest {
         ServiceDiscoveryConfig serviceDiscoveryConfig = buildServiceDiscoveryConfig();
         serviceDiscoveryConfig.setMethod(HttpMethod.DELETE);
         restClientMockUpHelper.initializeDoPerformRestRequestNullHandleMockUp();
-        List<Map> result = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, "payload", Map.class);
+        List<Map> result = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -245,7 +191,7 @@ public class AbstractOSRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestExceptionWebTargetMockUp();
         int errorCode = 999999999;
         try {
-            abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, "payload", Map.class);
+            abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -264,7 +210,7 @@ public class AbstractOSRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestExceptionHandleMockUp();
         int errorCode = 999999999;
         try {
-            abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, "payload", Map.class);
+            abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -280,8 +226,9 @@ public class AbstractOSRestExchangeServiceTest {
         System.out.println("testDoPerformRestRequestNullResponseClassPOST");
         ServiceDiscoveryConfig serviceDiscoveryConfig = buildServiceDiscoveryConfig();
         serviceDiscoveryConfig.setMethod(HttpMethod.POST);
+        serviceDiscoveryConfig.setPayload(null);
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
-        List<Map> result = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, null, Map.class);
+        List<Map> result = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).get("scac"));
     }
     
@@ -294,8 +241,9 @@ public class AbstractOSRestExchangeServiceTest {
         System.out.println("testDoPerformRestRequestNullPayloadPUT");
         ServiceDiscoveryConfig serviceDiscoveryConfig = buildServiceDiscoveryConfig();
         serviceDiscoveryConfig.setMethod(HttpMethod.PUT);
+        serviceDiscoveryConfig.setPayload(null);
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
-        List<Map> result = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, null, Map.class);
+        List<Map> result = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).get("scac"));
     }
     
@@ -308,10 +256,11 @@ public class AbstractOSRestExchangeServiceTest {
         System.out.println("testDoPerformRestRequestSuccessGET");
         ServiceDiscoveryConfig serviceDiscoveryConfig = buildServiceDiscoveryConfig();
         serviceDiscoveryConfig.setMethod(HttpMethod.GET);
-        ScheduleRTO scheduleRTO = new ScheduleRTO();
+        serviceDiscoveryConfig.setPayload(null);
+        Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("scac1001");
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
-        List<Map> response = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, null, Map.class);
+        List<Map> response = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", response.get(0).get("scac"));
     }
     
@@ -324,10 +273,11 @@ public class AbstractOSRestExchangeServiceTest {
         System.out.println("testDoPerformRestRequestSuccessPOST");
         ServiceDiscoveryConfig serviceDiscoveryConfig = buildServiceDiscoveryConfig();
         serviceDiscoveryConfig.setMethod(HttpMethod.POST);
-        ScheduleRTO scheduleRTO = new ScheduleRTO();
+        serviceDiscoveryConfig.setPayload("payload");
+        Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("scac1001");
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
-        List<Map> response = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, "payload", Map.class);
+        List<Map> response = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", response.get(0).get("scac"));
     }
     
@@ -340,10 +290,11 @@ public class AbstractOSRestExchangeServiceTest {
         System.out.println("testDoPerformRestRequestSuccessPUT");
         ServiceDiscoveryConfig serviceDiscoveryConfig = buildServiceDiscoveryConfig();
         serviceDiscoveryConfig.setMethod(HttpMethod.PUT);
-        ScheduleRTO scheduleRTO = new ScheduleRTO();
+        serviceDiscoveryConfig.setPayload("payload");
+        Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("scac1001");
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
-        List<Map> response = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, "payload", Map.class);
+        List<Map> response = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", response.get(0).get("scac"));
     }
     
@@ -356,10 +307,11 @@ public class AbstractOSRestExchangeServiceTest {
         System.out.println("testDoPerformRestRequestSuccessDELETE");
         ServiceDiscoveryConfig serviceDiscoveryConfig = buildServiceDiscoveryConfig();
         serviceDiscoveryConfig.setMethod(HttpMethod.GET);
-        ScheduleRTO scheduleRTO = new ScheduleRTO();
+        serviceDiscoveryConfig.setPayload(null);
+        Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("scac1001");
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
-        List<Map> response = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, null, Map.class);
+        List<Map> response = abstractOSRestExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", response.get(0).get("scac"));
     }
     
@@ -383,7 +335,7 @@ public class AbstractOSRestExchangeServiceTest {
         System.out.println("testbuildWebTargetRequiredSuccess");
         ServiceDiscoveryConfig serviceDiscoveryConfig = buildServiceDiscoveryConfig();
         serviceDiscoveryConfig.setPath(null);
-        serviceDiscoveryConfig.setScac(null);
+        serviceDiscoveryConfig.setOwner(null);
         serviceDiscoveryConfig.setMethod(null);
         serviceDiscoveryConfig.setType(null);
         WebTarget webTarget = Deencapsulation.invoke(abstractOSRestExchangeService, "buildWebTarget", serviceDiscoveryConfig);
@@ -519,7 +471,7 @@ public class AbstractOSRestExchangeServiceTest {
         System.out.println("testbuildWebTargetBaseUriPlusScac");
         ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
         serviceDiscoveryConfig.setBaseUri("/mercury/oceanschedules/api");
-        serviceDiscoveryConfig.setScac("scac1001");
+        serviceDiscoveryConfig.setOwner("scac1001");
         WebTarget webTarget = Deencapsulation.invoke(abstractOSRestExchangeService, "buildWebTarget", serviceDiscoveryConfig);
         Assert.assertEquals("Expected null value returned ", null, webTarget);
     }
@@ -533,7 +485,7 @@ public class AbstractOSRestExchangeServiceTest {
         System.out.println("testbuildWebTargetBaseUriPlusType");
         ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
         serviceDiscoveryConfig.setBaseUri("/mercury/oceanschedules/api");
-        serviceDiscoveryConfig.setType("edi_schedule_data");
+        serviceDiscoveryConfig.setType("schedule");
         WebTarget webTarget = Deencapsulation.invoke(abstractOSRestExchangeService, "buildWebTarget", serviceDiscoveryConfig);
         Assert.assertEquals("Expected null value returned ", null, webTarget);
     }
@@ -1189,7 +1141,7 @@ public class AbstractOSRestExchangeServiceTest {
         serviceDiscoveryConfig.setBaseUri("/mercury/oceanschedules/api");
         serviceDiscoveryConfig.setPath("/schedule");
         serviceDiscoveryConfig.setMethod(HttpMethod.GET);
-        serviceDiscoveryConfig.setScac("scac1001");
+        serviceDiscoveryConfig.setOwner("scac1001");
         serviceDiscoveryConfig.setType("schedule");
         serviceDiscoveryConfig.setQueryParams(new HashMap<>());
         return serviceDiscoveryConfig;

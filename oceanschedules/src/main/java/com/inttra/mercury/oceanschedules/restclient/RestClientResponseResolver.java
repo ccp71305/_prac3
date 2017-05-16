@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.restclient;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
@@ -16,15 +15,13 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class RestClientResponseResolver {
 
-    private static final ObjectMapper objectMapper = new ObjectMapper().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
-
     //valid response, OK
-    public static <T> List<T> resolveGetResponse(Response response, Class<T> responseClass) {
+    public static <T> List<T> resolveGetResponse(ObjectMapper objectMapper, Response response, Class<T> responseClass) {
         if (null != responseClass) {
             if (null != response) {
                 int status = response.getStatus();
                 if (Response.Status.OK.getStatusCode() == status) {
-                    return mapResponseEntity(response, responseClass);
+                    return mapResponseEntity(objectMapper, response, responseClass);
                 }
             }
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_GET_FAILURE);
@@ -34,16 +31,16 @@ public class RestClientResponseResolver {
     }
 
     //valid responses, CREATED and NO_CONTENT, but mapping not required if NO_CONTENT
-    public static <T> List<T> resolvePostResponse(Response response, Class<T> responseClass) {
+    public static <T> List<T> resolvePostResponse(ObjectMapper objectMapper, Response response, Class<T> responseClass) {
         if (null != responseClass) {
             if (null != response) {
                 int status = response.getStatus();
                 if (Response.Status.CREATED.getStatusCode() == status) {
-                    return mapResponseEntity(response, responseClass);
+                    return mapResponseEntity(objectMapper, response, responseClass);
                 } else if (Response.Status.NO_CONTENT.getStatusCode() == status) {
                     return null;
+                    }
                 }
-            }
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         } else {
             return null;
@@ -51,12 +48,12 @@ public class RestClientResponseResolver {
     }
 
     //valid responses, OK and NO_CONTENT, but mapping not required if NO_CONTENT
-    public static <T> List<T> resolvePutResponse(Response response, Class<T> responseClass) {
+    public static <T> List<T> resolvePutResponse(ObjectMapper objectMapper, Response response, Class<T> responseClass) {
         if (null != responseClass) {
             if (null != response) {
                 int status = response.getStatus();
                 if (Response.Status.OK.getStatusCode() == status) {
-                    return mapResponseEntity(response, responseClass);
+                    return mapResponseEntity(objectMapper, response, responseClass);
                 } else if (Response.Status.NO_CONTENT.getStatusCode() == status) {
                     return null;
                 }
@@ -68,13 +65,13 @@ public class RestClientResponseResolver {
     }
 
     //valid responses, OK, ACCEPTED, and NO_CONTENT, but mapping not required if NO_CONTENT
-    public static <T> List<T> resolveDeleteResponse(Response response, Class<T> responseClass) {
+    public static <T> List<T> resolveDeleteResponse(ObjectMapper objectMapper, Response response, Class<T> responseClass) {
         if (null != responseClass) {
             if (null != response) {
                 int status = response.getStatus();
                 if (Response.Status.OK.getStatusCode() == status
                         || Response.Status.ACCEPTED.getStatusCode() == status) {
-                    return mapResponseEntity(response, responseClass);
+                    return mapResponseEntity(objectMapper, response, responseClass);
                 }
             }
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_DELETE_FAILURE);
@@ -83,9 +80,10 @@ public class RestClientResponseResolver {
         }
     }
 
-    private static <T> List<T> mapResponseEntity(Response response, Class<T> responseClass) {
+    private static <T> List<T> mapResponseEntity(ObjectMapper objectMapper, Response response, Class<T> responseClass) {
         if (null != response && null != responseClass) {
             String responseString = response.readEntity(String.class);
+            log.debug("api response string -> " + responseString);
             try {
                 JavaType type = objectMapper.getTypeFactory().constructCollectionType(List.class, responseClass);
                 return objectMapper.readValue(responseString, type);

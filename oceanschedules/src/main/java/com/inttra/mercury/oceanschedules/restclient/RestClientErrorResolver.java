@@ -15,12 +15,13 @@ public class RestClientErrorResolver {
 
     public void checkErrorResponse(Response response) {
         if (null != response) {
-            if (HttpResponseRange.SERVER_ERROR_RANGE_BOTTOM.getValue() <= response.getStatus()
-                    && HttpResponseRange.SERVER_ERROR_RANGE_TOP.getValue() >= response.getStatus()) {
-                handleServerError(response.getStatus());
-            } else if (HttpResponseRange.CLIENT_ERROR_RANGE_BOTTOM.getValue() <= response.getStatus()
-                    && HttpResponseRange.CLIENT_ERROR_RANGE_TOP.getValue() >= response.getStatus()) {
-                handleClientError(response.getStatus());
+            int status = response.getStatus();
+            if (HttpResponseRange.SERVER_ERROR_RANGE_BOTTOM.getValue() <= status
+                    && HttpResponseRange.SERVER_ERROR_RANGE_TOP.getValue() >= status) {
+                handleServerError(status);
+            } else if (HttpResponseRange.CLIENT_ERROR_RANGE_BOTTOM.getValue() <= status
+                    && HttpResponseRange.CLIENT_ERROR_RANGE_TOP.getValue() >= status) {
+                handleClientError(status);
             }
         } else {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESOURCE_UNKNOWN_ERROR);

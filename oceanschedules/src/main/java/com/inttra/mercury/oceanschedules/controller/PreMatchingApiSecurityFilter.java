@@ -32,7 +32,7 @@ public class PreMatchingApiSecurityFilter implements ContainerRequestFilter {
         String authorizationHeader = requestContext.getHeaderString(HttpHeaderEnum.AUTHORIZATION.getAttribute());
         //if(null != authorizationHeader && !authorizationHeader.isEmpty()) {
             requestContext.setProperty(RequestContextProperty.USER_JWT.getProperty(), new UserJsonWebTokenRTO());
-        //}
+        //} 
     }
     
 }

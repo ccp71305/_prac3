@@ -22,42 +22,31 @@ public class MercuryUuidException extends RuntimeException {
         this.interruptionId = UUID.randomUUID();
     }
 
+    public MercuryUuidException(UUID interruptionId) {
+        if(null == interruptionId) {
+            interruptionId = UUID.randomUUID();
+        }
+        this.interruptionId = interruptionId;
+    }
+    
     public MercuryUuidException(int errorCode, String errorMessage) {
         this.interruptionId = UUID.randomUUID();
         this.errorCode = errorCode;
         this.errorMessage = errorMessage;
     }
-
-    public MercuryUuidException(UUID interruptionId, int errorCode, String errorMessage) {
-        this.interruptionId = interruptionId;
-        this.errorCode = errorCode;
-        this.errorMessage = errorMessage;
-    }
-
+    
     public UUID getInterruptionId() {
         return interruptionId;
     }
-
-    public void setInterruptionId(UUID interruptionId) {
-        this.interruptionId = interruptionId;
-    }
-
+    
     public int getErrorCode() {
         return errorCode;
     }
-
-    public void setErrorCode(int errorCode) {
-        this.errorCode = errorCode;
-    }
-
+    
     public String getErrorMessage() {
         return errorMessage;
     }
-
-    public void setErrorMessage(String errorMessage) {
-        this.errorMessage = errorMessage;
-    }
-
+    
     public String getLocalizedMessage(Locale locale) {
         messages = ResourceBundle.getBundle(i18nResource, locale);
         if (null != messages) {
