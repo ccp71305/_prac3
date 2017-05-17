@@ -32,13 +32,19 @@ public class AuthenticationFilter implements ContainerRequestFilter {
      */
     private PtuiAuthorizer ptuiAuthorizer;
 
-    private final Boolean securityContextMocked;
+    /**
+     * Mocked default set to be true
+     */
+    private Boolean securityContextMocked = true;
 
     @Inject
     public AuthenticationFilter(PtuiAuthenticator ptuiAuthenticator, PtuiAuthorizer ptuiAuthorizer, ApplicationConfiguration applicationConfiguration) {
         this.ptuiAuthenticator = ptuiAuthenticator;
         this.ptuiAuthorizer = ptuiAuthorizer;
-        this.securityContextMocked = applicationConfiguration.getSecurityResources().getSecurityContextMocked();
+        Boolean securityContextMocked = applicationConfiguration.getSecurityResources().getSecurityContextMocked();
+        if(securityContextMocked != null) {
+            this.securityContextMocked = securityContextMocked;
+        }
     }
 
     @Override
