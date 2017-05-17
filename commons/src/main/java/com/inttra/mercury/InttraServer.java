@@ -70,17 +70,12 @@ public class InttraServer extends Application<ApplicationConfiguration> {
         registerGuiceModules(guiceModules);
 
         registerJerseyClient();
-        registerAuthenticatorFilter();
-        registerCORSFilter();
+        registerFilters();
         registerExceptions();
         registerResources(resourceList);
         registerHealthChecks(healthCheckMap);
         registerTasks(taskList);
         //TODO: Persistence Health Check
-    }
-
-    private void registerJerseyClient() {
-        environment.jersey().register(injector.getInstance(Client.class));
     }
 
     private void registerTasks(List<Task> taskList) {
@@ -97,8 +92,8 @@ public class InttraServer extends Application<ApplicationConfiguration> {
         bootstrap.addBundle(new AssetsBundle("/apidocs", "/inttra/mercury/apidocs", "index.html"));
     }
 
-    private void registerAuthenticatorFilter() {
-        environment.jersey().register(injector.getInstance(AuthenticationFilter.class));
+    private void registerJerseyClient() {
+        environment.jersey().register(injector.getInstance(Client.class));
     }
 
     private void registerExceptions() {
@@ -125,7 +120,11 @@ public class InttraServer extends Application<ApplicationConfiguration> {
         }
     }
 
-    private void registerCORSFilter() {
+    private void registerFilters() {
+        // Auth filter
+        environment.jersey().register(injector.getInstance(AuthenticationFilter.class));
+
+        // CrossOrigin filter
         FilterRegistration.Dynamic filter = environment.servlets().addFilter("CORSFilter", CrossOriginFilter.class);
         filter.addMappingForUrlPatterns(EnumSet.of(DispatcherType.REQUEST), false, environment.getApplicationContext().getContextPath() + "*");
         filter.setInitParameter("allowedOrigins", "*");
