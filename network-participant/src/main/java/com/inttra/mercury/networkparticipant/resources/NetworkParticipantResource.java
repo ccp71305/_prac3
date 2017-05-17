@@ -67,7 +67,8 @@ public class NetworkParticipantResource {
 
         if (Strings.isNullOrEmpty(type) && Strings.isNullOrEmpty(globalId) && Strings.isNullOrEmpty(name) &&
               Strings.isNullOrEmpty(name1) && Strings.isNullOrEmpty(name2) && Strings.isNullOrEmpty(status) &&
-              Strings.isNullOrEmpty(inttraCompanyId) && Strings.isNullOrEmpty(networkFunctionCode)) {
+              Strings.isNullOrEmpty(inttraCompanyId) && Strings.isNullOrEmpty(carrierId)
+              && Strings.isNullOrEmpty(scacCode) && Strings.isNullOrEmpty(networkFunctionCode)) {
             return persistenceLayer.getAllNetworkParticipants();
         } else {
             return persistenceLayer.getNetworkParticipant(buildNetworkParticipant(type, globalId, name, name1, name2, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode));
