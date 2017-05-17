@@ -38,6 +38,9 @@ public class LocationMasterDataUpload extends Task {
     @Inject
     private LocationResource instance;
 
+    private String countryCode = "";
+    private int countryId = 0;
+
     private static String csvFile = "com/inttra/mercury/geography/masterdata/GeographyLocation.csv";
 
     private static HashMap<Integer, String> functions = new HashMap();
@@ -130,13 +133,19 @@ public class LocationMasterDataUpload extends Task {
 
         System.out.println("Country Name: " + countryCode);
 
-        List<Country> country = countryResource.getCountry(null,null,null,null, countryCode, null,null, null);
+        if (countryCode.equals(this.countryCode)) {
+            id = this.countryId;
+        } else {
+            List<Country> country = countryResource.getCountry(null, null, null, null, countryCode, null, null, null);
 
-        if (country!=null && country.size() > 0) {
-            id = country.get(0).getId();
+            if (country != null && country.size() > 0) {
+                id = country.get(0).getId();
+            }
+
+            System.out.println("Country Id: " + id);
+            this.countryId = id;
+            this.countryCode = countryCode;
         }
-
-        System.out.println("Country Id: " + id);
 
         return id;
     }

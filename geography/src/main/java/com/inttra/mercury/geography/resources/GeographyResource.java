@@ -92,7 +92,7 @@ public class GeographyResource {
                     cache.put(GEO_CACHE, geokeys);
                     for (int i = 0; i < geographies.size(); i++) {
                         Geography geo = geographies.get(i);
-                        geokeys[i] = geo.toString().toUpperCase();
+                        geokeys[i] = geo.searchString().toUpperCase();
                         cache.put(geokeys[i], geo);
                     }
                 } else {
