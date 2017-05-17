@@ -22,8 +22,14 @@ import java.security.Principal;
 @Slf4j
 public class AuthenticationFilter implements ContainerRequestFilter {
 
+    /**
+     * Authenticator used for validate user session
+     */
     private PtuiAuthenticator ptuiAuthenticator;
 
+    /**
+     * Authorizer used for check the privilege for a specific role
+     */
     private PtuiAuthorizer ptuiAuthorizer;
 
     private final Boolean securityContextMocked;

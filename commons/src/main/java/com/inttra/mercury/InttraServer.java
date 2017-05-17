@@ -55,6 +55,19 @@ public class InttraServer extends Application<ApplicationConfiguration> {
             Environment environment) throws Exception {
 
         this.environment = environment;
+
+        configureDepencyInjection(configuration, environment);
+        registerGuiceModules(guiceModules);
+        registerJerseyClient();
+        registerFilters();
+        registerExceptions();
+        registerResources(resourceList);
+        registerHealthChecks(healthCheckMap);
+        registerTasks(taskList);
+        //TODO: Persistence Health Check
+    }
+
+    private void configureDepencyInjection(ApplicationConfiguration configuration, Environment environment) {
         if (guiceModules == null) {
             guiceModules = new ArrayList<>();
         }
@@ -66,16 +79,6 @@ public class InttraServer extends Application<ApplicationConfiguration> {
         }
 
         guiceModules.add(new ApplicationConfigurationInjector(configuration));
-
-        registerGuiceModules(guiceModules);
-
-        registerJerseyClient();
-        registerFilters();
-        registerExceptions();
-        registerResources(resourceList);
-        registerHealthChecks(healthCheckMap);
-        registerTasks(taskList);
-        //TODO: Persistence Health Check
     }
 
     private void registerTasks(List<Task> taskList) {

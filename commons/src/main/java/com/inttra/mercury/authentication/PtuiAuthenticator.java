@@ -18,13 +18,13 @@ import javax.ws.rs.core.Response;
 @Slf4j
 public class PtuiAuthenticator {
 
-    private Client client;
+    private Client jerseyClient;
 
     private final String ptuiAuthenticationUri;
 
     @Inject
-    public PtuiAuthenticator(Client client, ApplicationConfiguration applicationConfiguration) {
-        this.client = client;
+    public PtuiAuthenticator(Client jerseyClient, ApplicationConfiguration applicationConfiguration) {
+        this.jerseyClient = jerseyClient;
         this.ptuiAuthenticationUri = applicationConfiguration.getSecurityResources().getPtuiAuthenticationUri();
     }
 
@@ -57,7 +57,7 @@ public class PtuiAuthenticator {
 
     private AuthServiceResponse sendRequest(String sessionKey) {
         Entity requestEntity = Entity.entity(String.format("{\"sessionKey\":\"%s\"}", sessionKey), MediaType.APPLICATION_JSON);
-        Invocation.Builder invocationBuilder = client.target(ptuiAuthenticationUri).request();
+        Invocation.Builder invocationBuilder = jerseyClient.target(ptuiAuthenticationUri).request();
         return invocationBuilder.post(requestEntity, AuthServiceResponse.class);
     }
 }
