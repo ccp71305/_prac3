@@ -7,7 +7,7 @@ import lombok.Data;
  */
 @Data
 public class ResponseContent {
-    private OboInfo oboInfo;
+    private Object oboInfo;
     private String sessionKey;
     private Integer currentUserId;
     private UserInfo userInfo;

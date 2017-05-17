@@ -20,12 +20,12 @@ public class PtuiAuthenticator {
 
     private Client client;
 
-    private final String PTUI_AUTH_URI;
+    private final String ptuiAuthenticationUri;
 
     @Inject
     public PtuiAuthenticator(Client client, ApplicationConfiguration applicationConfiguration) {
         this.client = client;
-        this.PTUI_AUTH_URI = applicationConfiguration.getSecurityResources().getPtuiAuthenticationUri();
+        this.ptuiAuthenticationUri = applicationConfiguration.getSecurityResources().getPtuiAuthenticationUri();
     }
 
     public User authenticate(String sessionKey) {
@@ -57,7 +57,7 @@ public class PtuiAuthenticator {
 
     private AuthServiceResponse sendRequest(String sessionKey) {
         Entity requestEntity = Entity.entity(String.format("{\"sessionKey\":\"%s\"}", sessionKey), MediaType.APPLICATION_JSON);
-        Invocation.Builder invocationBuilder = client.target(PTUI_AUTH_URI).request();
+        Invocation.Builder invocationBuilder = client.target(ptuiAuthenticationUri).request();
         return invocationBuilder.post(requestEntity, AuthServiceResponse.class);
     }
 }

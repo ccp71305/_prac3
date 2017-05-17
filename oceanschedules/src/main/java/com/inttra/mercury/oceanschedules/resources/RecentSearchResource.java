@@ -19,7 +19,7 @@ import java.util.Date;
 import java.util.List;
 
 @Singleton
-@Path("/oceanschedules/recentsearches")
+@Path("/recentsearches")
 @Slf4j
 public class RecentSearchResource {
 
@@ -32,11 +32,10 @@ public class RecentSearchResource {
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    public Response get(@NonNull @Context SecurityContext securityContext,
-                        @NonNull @QueryParam("searchType") SearchType searchType) {
+    public Response get(@Context SecurityContext securityContext) {
         try {
             User user = (User) securityContext.getUserPrincipal();
-            List<LocationSearch> result = recentSearchService.getRecentSearch(user.getUserId(), searchType);
+            List<LocationSearch> result = recentSearchService.getRecentSearch(user.getUserId(), SearchType.ByLocation);
             return Response.status(Response.Status.OK).entity(result).build();
         } catch (IOException e) {
             log.error("Error happens when parsing json", e);
@@ -45,11 +44,10 @@ public class RecentSearchResource {
     }
 
     @PUT
-    @Path("/location/save")
+    @Path("/save")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response save(@NonNull @Context SecurityContext securityContext,
-            @NonNull LocationSearch locationSearch) {
+    public Response save(@Context SecurityContext securityContext, LocationSearch locationSearch) {
         try {
             User user = (User) securityContext.getUserPrincipal();
             locationSearch.setUpdateTimestamp(new Date());
