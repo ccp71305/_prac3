@@ -35,16 +35,24 @@ public class PtuiAuthenticator {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
 
-        // populate user principal TODO : enhance this by adding more properties later
+        // populate user principal
+        return convertFromResponse(authServiceResponse);
+    }
+
+    private User convertFromResponse(AuthServiceResponse authServiceResponse) {
+        // TODO : enhance this by adding more properties later
+        User.UserBuilder builder = User.builder();
+        builder.userId(authServiceResponse.getContent().getCurrentUserId());
         UserInfo userInfo = authServiceResponse.getContent().getUserInfo();
-        return User.builder()
-                .userId(userInfo.getUserId())
-                .loginName(userInfo.getLoginName())
-                .firstName(userInfo.getFirstName())
-                .surName(userInfo.getSurName())
-                .companyId(userInfo.getCompanyId())
-                .companyName(userInfo.getCompanyName())
-                .build();
+        if (userInfo != null) {
+            return builder.loginName(userInfo.getLoginName())
+                    .firstName(userInfo.getFirstName())
+                    .surName(userInfo.getSurName())
+                    .companyId(userInfo.getCompanyId())
+                    .companyName(userInfo.getCompanyName())
+                    .build();
+        }
+        return builder.build();
     }
 
     private AuthServiceResponse sendRequest(String sessionKey) {
