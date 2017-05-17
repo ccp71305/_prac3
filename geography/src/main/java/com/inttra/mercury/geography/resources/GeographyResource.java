@@ -12,6 +12,9 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Arrays;
@@ -32,6 +35,8 @@ import java.util.stream.Collectors;
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class GeographyResource {
+
+    public static final String dateFormat = "yyyy-MM-dd";
 
     private final GeographyDao persistenceLayer;
 
@@ -61,20 +66,24 @@ public class GeographyResource {
     @Path("/{code}")
     @Timed
     public Geography getByLocationCode(@PathParam("code") String code,
-                                             @QueryParam("effectiveDate") Date date) {
+                                             @QueryParam("effectiveDate") String dateString) {
         try {
             if (Strings.isNullOrEmpty(code)) {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
             LocalDate localDate = null;
 
-            if (date != null) {
+            if (!Strings.isNullOrEmpty(dateString)) {
+                Date date = new SimpleDateFormat(dateFormat).parse(dateString);
                 localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
             }
             return persistenceLayer.getByLocationCode(code, localDate);
         } catch (IOException e) {
             e.printStackTrace();
             throw new WebApplicationException(Response.Status.NOT_FOUND);
+        } catch (ParseException e) {
+            e.printStackTrace();
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
     }
 

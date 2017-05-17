@@ -21,7 +21,7 @@ public class GeographySqlBuilder {
                             "LocationIdentifier li on li.locationReferenceId  = l.id")
                     .WHERE(" li.value = '" + locationCode + "'");
             if (effectiveDate != null) {
-                WHERE(" li.effectiveFrom <= '" + effectiveDate + "' and  IFNULL(li.effectiveUntil, now()) > '" + effectiveDate + "'");
+                WHERE(" date(li.effectiveFrom) <= date('" + effectiveDate + "') and  IFNULL(li.effectiveUntil, now()) > date('" + effectiveDate + "')");
             }
         }}.toString();
         System.out.println(sql);
