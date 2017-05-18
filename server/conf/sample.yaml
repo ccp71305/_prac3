@@ -29,6 +29,10 @@ logging:
     "org.eclipse.jetty":
       level: INFO
 
+securityResources:
+  securityContextMocked: true
+  ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session
+
 jerseyClient:
   minThreads: 32
   maxThreads: 128
