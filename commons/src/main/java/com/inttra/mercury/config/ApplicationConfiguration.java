@@ -33,6 +33,11 @@ public class ApplicationConfiguration extends Configuration {
     @Valid
     private ServiceDiscovery serviceDiscovery;
 
+    @Valid
+    @NotNull
+    @JsonProperty("securityResources")
+    private SecurityResources securityResources;
+
     @JsonProperty("jerseyClient")
     public JerseyClientConfiguration getJerseyClientConfiguration() {
         return jerseyClient;
@@ -51,4 +56,12 @@ public class ApplicationConfiguration extends Configuration {
         this.serviceDiscovery = serviceDiscovery;
     }
 
+    @JsonProperty("securityResources")
+    public SecurityResources getSecurityResources() {
+        return securityResources;
+    }
+
+    public void setSecurityResources(SecurityResources securityResources) {
+        this.securityResources = securityResources;
+    }
 }

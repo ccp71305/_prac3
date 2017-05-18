@@ -1,13 +1,19 @@
 package com.inttra.mercury;
 
 import com.codahale.metrics.health.HealthCheck;
-import com.google.inject.*;
+import com.google.inject.AbstractModule;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+import com.google.inject.Module;
+import com.inttra.mercury.authentication.AuthenticationFilter;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.database.AuroraDataSourceProvider;
 import com.inttra.mercury.database.MyBatisConfigModule;
+import com.inttra.mercury.exception.MercuryExceptionMapper;
 import io.dropwizard.Application;
-import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.assets.AssetsBundle;
+import io.dropwizard.client.JerseyClientBuilder;
+import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
 import lombok.AllArgsConstructor;
@@ -17,9 +23,8 @@ import org.eclipse.jetty.servlets.CrossOriginFilter;
 
 import javax.servlet.DispatcherType;
 import javax.servlet.FilterRegistration;
+import javax.ws.rs.client.Client;
 import java.util.*;
-
-import com.inttra.mercury.exception.MercuryExceptionMapper;
 
 /**
  * Inttra Server
@@ -42,14 +47,27 @@ public class InttraServer extends Application<ApplicationConfiguration> {
      * Starts the instance of the service.
      *
      * @param configuration Unused.
-     * @param environment Operating environment in which the jersey web service is registered.
+     * @param environment   Operating environment in which the jersey web service is registered.
      * @throws Exception if something goes wrong.
      */
     public void run(
-          ApplicationConfiguration configuration,
-          Environment environment) throws Exception {
+            ApplicationConfiguration configuration,
+            Environment environment) throws Exception {
 
         this.environment = environment;
+
+        configureDepencyInjection(configuration, environment);
+        registerGuiceModules(guiceModules);
+        registerJerseyClient();
+        registerFilters();
+        registerExceptions();
+        registerResources(resourceList);
+        registerHealthChecks(healthCheckMap);
+        registerTasks(taskList);
+        //TODO: Persistence Health Check
+    }
+
+    private void configureDepencyInjection(ApplicationConfiguration configuration, Environment environment) {
         if (guiceModules == null) {
             guiceModules = new ArrayList<>();
         }
@@ -61,14 +79,6 @@ public class InttraServer extends Application<ApplicationConfiguration> {
         }
 
         guiceModules.add(new ApplicationConfigurationInjector(configuration));
-
-        registerGuiceModules(guiceModules);
-        registerCORSFilter();
-        registerExceptions();
-        registerResources(resourceList);
-        registerHealthChecks(healthCheckMap);
-        registerTasks(taskList);
-        //TODO: Persistence Health Check
     }
 
     private void registerTasks(List<Task> taskList) {
@@ -79,9 +89,14 @@ public class InttraServer extends Application<ApplicationConfiguration> {
             }
         }
     }
+
     @Override
     public void initialize(final Bootstrap<ApplicationConfiguration> bootstrap) {
         bootstrap.addBundle(new AssetsBundle("/apidocs", "/inttra/mercury/apidocs", "index.html"));
+    }
+
+    private void registerJerseyClient() {
+        environment.jersey().register(injector.getInstance(Client.class));
     }
 
     private void registerExceptions() {
@@ -108,7 +123,11 @@ public class InttraServer extends Application<ApplicationConfiguration> {
         }
     }
 
-    private void registerCORSFilter() {
+    private void registerFilters() {
+        // Auth filter
+        environment.jersey().register(injector.getInstance(AuthenticationFilter.class));
+
+        // CrossOrigin filter
         FilterRegistration.Dynamic filter = environment.servlets().addFilter("CORSFilter", CrossOriginFilter.class);
         filter.addMappingForUrlPatterns(EnumSet.of(DispatcherType.REQUEST), false, environment.getApplicationContext().getContextPath() + "*");
         filter.setInitParameter("allowedOrigins", "*");
@@ -127,6 +146,8 @@ public class InttraServer extends Application<ApplicationConfiguration> {
         @Override
         protected void configure() {
             bind(ApplicationConfiguration.class).toInstance(applicationConfiguration);
+            Client client = new JerseyClientBuilder(environment).using(applicationConfiguration.getJerseyClientConfiguration()).build(getName());
+            bind(Client.class).toInstance(client);
         }
 
     }

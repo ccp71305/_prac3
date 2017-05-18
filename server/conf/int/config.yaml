@@ -34,9 +34,13 @@ jerseyClient:
   maxThreads: 128
   workQueueSize: 8
   gzipEnabled: true
-  gzipEnabledForRequests: true
-  chunkedEncodingEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
   timeout: 2s
+
+securityResources:
+  securityContextMocked: true
+  ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session
 
 serviceDiscovery:
   inttraResources:
