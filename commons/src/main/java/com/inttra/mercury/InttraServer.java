@@ -7,19 +7,18 @@ import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.inttra.mercury.authentication.AuthenticationFilter;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.CustomConfigurationFactoryFactory;
 import com.inttra.mercury.database.AuroraDataSourceProvider;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.exception.MercuryExceptionMapper;
 import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.Application;
-import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.client.JerseyClientBuilder;
+import io.dropwizard.Configuration;
 import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.NoArgsConstructor;
 import org.eclipse.jetty.servlets.CrossOriginFilter;
 
 import javax.servlet.DispatcherType;
@@ -30,19 +29,49 @@ import java.util.*;
 /**
  * Inttra Server
  */
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class InttraServer extends Application<ApplicationConfiguration> {
+public class InttraServer<T extends ApplicationConfiguration> extends Application<T> {
 
     private Injector injector = null;
     private Environment environment = null;
-
+    private Class<T> configurationClass = null;
     protected List<Module> guiceModules = null;
     protected List<Class> resourceList = null;
     protected List<Task> taskList = null;
     protected HashMap<String, HealthCheck> healthCheckMap = null;
     protected List<Class<?>> myBatisMapperClasses = null;
+
+    private void configureDependencyInjection(T configuration, Environment environment) {
+        if (guiceModules == null) {
+            guiceModules = new ArrayList<>();
+        }
+        ApplicationConfiguration applicationConfiguration = (ApplicationConfiguration)configuration;
+
+        if (myBatisMapperClasses != null) {
+            MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(myBatisMapperClasses,
+                    AuroraDataSourceProvider.getAuroraDataSourceProvider(environment, applicationConfiguration.getDataSourceFactory()));
+            guiceModules.add(myBatisConfigModule);
+        }
+
+        guiceModules.add(new ApplicationConfigurationInjector(applicationConfiguration));
+    }
+
+    /**
+     * Hack for Testing, Dropwizard Apprule requires a default constructor boo!
+     */
+    public InttraServer() {
+        super();
+    }
+
+    @Builder
+    public InttraServer(List<Module> guiceModules, List<Class> resourceList, List<Task> taskList, HashMap<String,
+            HealthCheck> healthCheckMap, List<Class<?>> myBatisMapperClasses, Class configClass) {
+        this.guiceModules = guiceModules;
+        this.resourceList = resourceList;
+        this.taskList = taskList;
+        this.healthCheckMap = healthCheckMap;
+        this.myBatisMapperClasses = myBatisMapperClasses;
+        this.configurationClass = configClass;
+    }
 
     /**
      * Starts the instance of the service.
@@ -51,13 +80,11 @@ public class InttraServer extends Application<ApplicationConfiguration> {
      * @param environment   Operating environment in which the jersey web service is registered.
      * @throws Exception if something goes wrong.
      */
-    public void run(
-            ApplicationConfiguration configuration,
-            Environment environment) throws Exception {
+    @Override
+    public void run(T configuration, Environment environment) throws Exception {
+        InttraServer.this.environment = environment;
 
-        this.environment = environment;
-
-        configureDepencyInjection(configuration, environment);
+        configureDependencyInjection(configuration, environment);
         registerGuiceModules(guiceModules);
         registerJerseyClient();
         registerFilters();
@@ -68,18 +95,10 @@ public class InttraServer extends Application<ApplicationConfiguration> {
         //TODO: Persistence Health Check
     }
 
-    private void configureDepencyInjection(ApplicationConfiguration configuration, Environment environment) {
-        if (guiceModules == null) {
-            guiceModules = new ArrayList<>();
-        }
-
-        if (myBatisMapperClasses != null) {
-            ApplicationConfiguration applicationConfiguration = configuration;
-            MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(myBatisMapperClasses, AuroraDataSourceProvider.getAuroraDataSourceProvider(environment, applicationConfiguration));
-            guiceModules.add(myBatisConfigModule);
-        }
-
-        guiceModules.add(new ApplicationConfigurationInjector(configuration));
+    @Override
+    public void initialize(Bootstrap<T> bootstrap) {
+        bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory(configurationClass));
+        super.initialize(bootstrap);
     }
 
     private void registerTasks(List<Task> taskList) {
@@ -89,11 +108,6 @@ public class InttraServer extends Application<ApplicationConfiguration> {
                 environment.admin().addTask(task1);
             }
         }
-    }
-
-    @Override
-    public void initialize(final Bootstrap<ApplicationConfiguration> bootstrap) {
-        bootstrap.addBundle(new AssetsBundle("/apidocs", "/inttra/mercury/apidocs", "index.html"));
     }
 
     private void registerJerseyClient() {
@@ -137,17 +151,16 @@ public class InttraServer extends Application<ApplicationConfiguration> {
         filter.setInitParameter("allowedMethods", "OPTIONS,GET,PUT,POST,DELETE,HEAD");
     }
 
-    private class ApplicationConfigurationInjector extends AbstractModule {
+    private class ApplicationConfigurationInjector<T extends ApplicationConfiguration> extends AbstractModule {
+        T applicationConfiguration = null;
 
-        ApplicationConfiguration applicationConfiguration = null;
-
-        public ApplicationConfigurationInjector(ApplicationConfiguration configuration) {
+        public ApplicationConfigurationInjector(T configuration) {
             this.applicationConfiguration = configuration;
         }
 
         @Override
         protected void configure() {
-            bind(ApplicationConfiguration.class).toInstance(applicationConfiguration);
+            bind(Configuration.class).toInstance(applicationConfiguration);
             Client client = new JerseyClientBuilder(environment).using(applicationConfiguration.getJerseyClientConfiguration()).build(getName());
             bind(Client.class).toInstance(client);
         }

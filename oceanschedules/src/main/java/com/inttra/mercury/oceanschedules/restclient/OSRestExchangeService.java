@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.restclient;
 
-import com.inttra.mercury.model.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import java.util.List;
 import javax.ws.rs.client.Invocation;

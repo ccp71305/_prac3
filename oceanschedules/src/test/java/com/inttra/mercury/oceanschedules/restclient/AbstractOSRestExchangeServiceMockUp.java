@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.restclient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.model.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.test.MockUpBase;
 import java.util.ArrayList;

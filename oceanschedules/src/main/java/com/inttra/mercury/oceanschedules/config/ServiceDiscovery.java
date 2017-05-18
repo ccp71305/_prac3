@@ -1,6 +1,5 @@
-package com.inttra.mercury.config;
+package com.inttra.mercury.oceanschedules.config;
 
-import com.inttra.mercury.model.ServiceDiscoveryConfig;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import java.util.List;
