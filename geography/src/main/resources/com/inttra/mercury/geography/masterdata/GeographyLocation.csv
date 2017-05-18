@@ -62681,8 +62681,7 @@
 ,,LV,VKN,LVVKN,Varaklani,,102,Varaklanu novads (Varaklani),LATVIA,--3-----,-,-,3,-,-,-,-,-,RL,1601,,5637N,02644E,,Varaklani
 ,,LV,VKV,LVVKV,Varkava,,4,Oberösterreich,LATVIA,--3-----,-,-,3,-,-,-,-,-,RL,1601,,5604N,02557E,,Varkava
 ,,LV,VRK,LVVRK,Varkava,,103,Varkavas novads (Varkava),LATVIA,--3-----,-,-,3,-,-,-,-,-,RL,1601,,5615N,02634E,,Varkava
-,,LV,VBG,LVVBG,Vecpiebalga,,104,"Vecpiebalgas novads
-(Vecpiebalga)",LATVIA,--3-----,-,-,3,-,-,-,-,-,RL,1601,,5701N,02550E,,Vecpiebalga
+,,LV,VBG,LVVBG,Vecpiebalga,,104,"Vecpiebalgas novads(Vecpiebalga)",LATVIA,--3-----,-,-,3,-,-,-,-,-,RL,1601,,5701N,02550E,,Vecpiebalga
 ,,LV,VCE,LVVCE,Vecsaule,,16,Feni,LATVIA,--3-----,-,-,3,-,-,-,-,-,RL,1501,,5625N,02420E,,Vecsaule
 ,,LV,VMK,LVVMK,Vecumnieki,,102,Varaklanu novads (Varaklani),LATVIA,--3-----,-,-,3,-,-,-,-,-,RL,1601,,5640N,02639E,,Vecumnieki
 ,,LV,VCK,LVVCK,Vecumnieki,,105,Vecumnieku novads (Vecumnieki),LATVIA,--3-----,-,-,3,-,-,-,-,-,RL,1601,,5636N,02431E,,Vecumnieki
@@ -62800,8 +62799,7 @@
 ,,MA,MDN,MAMDN,Mediouna,,,,MOROCCO,-----6--,-,-,-,-,-,6,-,-,RL,1107,,3327N,00731W,,Mediouna
 ,,MA,MEK,MAMEK,Meknès,,,,MOROCCO,--3-----,-,-,3,-,-,-,-,-,RL,212,,3354N,00533W,,Meknes
 ,,MA,MEL,MAMEL,Melloussa,,TNG,Tanger-Assilah,MOROCCO,--3-----,-,-,3,-,-,-,-,-,RL,1207,,3544N,00537W,,Melloussa
-,+,MA,MDT,MAMDT,Midelt,,KHN,Khenifra,MOROCCO,--3-----,-,-,3,-,-,-,-,-,AA,1607,,3240N,00444W,"
-",Midelt
+,+,MA,MDT,MAMDT,Midelt,,KHN,Khenifra,MOROCCO,--3-----,-,-,3,-,-,-,-,-,AA,1607,,3240N,00444W,"",Midelt
 ,,MA,CMN,MACMN,Mohammed V International Airport,,8,Vorarlberg,MOROCCO,---4----,-,-,-,4,-,-,-,-,RL,1307,,3322N,00735W,,Mohammed V International Airport
 ,,MA,MOH,MAMOH,Mohammedia,,,,MOROCCO,1-------,1,-,-,-,-,-,-,-,QQ,8103,,,,,Mohammedia
 ,,MA,MBS,MAMBS,Moulay Bou Selham,,KEN,Kénédougou,MOROCCO,--3-----,-,-,3,-,-,-,-,-,RL,1407,,3452N,00617W,,Moulay Bou Selham
