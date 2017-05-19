@@ -43,7 +43,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
     private final List<ServiceDiscoveryConfig> inttraResources;
 
     @Inject
-    public ScheduleService(Client client, ApplicationConfiguration config) {
+    public ScheduleService(Client client, OceanSchedulesConfig config) {
         this.client = client;
         allCarrierResources = config.getServiceDiscovery().getCarrierResources();
         inttraResources = config.getServiceDiscovery().getInttraResources();

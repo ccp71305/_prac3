@@ -1,6 +1,7 @@
 package com.inttra.mercury;
 
 import com.codahale.metrics.health.HealthCheck;
+import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
@@ -69,13 +70,15 @@ public class NetworkServices {
         taskList.add(new SubdivisionMasterDataUpload());
         taskList.add(new LocationMasterDataUpload());
 
-        InttraServer.builder()
+        InttraServer<ApplicationConfiguration> server = InttraServer.<ApplicationConfiguration>builder()
+                .configClass(ApplicationConfiguration.class)
                 .resourceList(resourceList)
                 .taskList(taskList)
                 .healthCheckMap(healthCheckMap)
                 .myBatisMapperClasses(myBatisMapperClasses)
-                .build()
-                .run(args);
+                .build();
+
+        server.run(args);
     }
 
 }

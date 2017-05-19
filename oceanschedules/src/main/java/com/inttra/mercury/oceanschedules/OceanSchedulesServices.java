@@ -29,9 +29,7 @@ public class OceanSchedulesServices {
         List<Class> resourceList = new ArrayList<>();
         resourceList.add(ScheduleResource.class);
         resourceList.add(RecentSearchResource.class);
-
-        List<Module> guiceModules = new ArrayList<>();
-
+        
         List<Class<?>> myBatisMapperClasses = Arrays.asList(
                 RecentSearchMapper.class
         );

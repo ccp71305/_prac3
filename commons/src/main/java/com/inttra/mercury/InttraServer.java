@@ -14,7 +14,6 @@ import com.inttra.mercury.exception.MercuryExceptionMapper;
 import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.Application;
 import io.dropwizard.client.JerseyClientBuilder;
-import io.dropwizard.Configuration;
 import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
@@ -40,20 +39,6 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     protected HashMap<String, HealthCheck> healthCheckMap = null;
     protected List<Class<?>> myBatisMapperClasses = null;
 
-    private void configureDependencyInjection(T configuration, Environment environment) {
-        if (guiceModules == null) {
-            guiceModules = new ArrayList<>();
-        }
-        ApplicationConfiguration applicationConfiguration = (ApplicationConfiguration)configuration;
-
-        if (myBatisMapperClasses != null) {
-            MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(myBatisMapperClasses,
-                    AuroraDataSourceProvider.getAuroraDataSourceProvider(environment, applicationConfiguration.getDataSourceFactory()));
-            guiceModules.add(myBatisConfigModule);
-        }
-
-        guiceModules.add(new ApplicationConfigurationInjector(applicationConfiguration));
-    }
 
     /**
      * Hack for Testing, Dropwizard Apprule requires a default constructor boo!
@@ -71,6 +56,21 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         this.healthCheckMap = healthCheckMap;
         this.myBatisMapperClasses = myBatisMapperClasses;
         this.configurationClass = configClass;
+    }
+
+
+    private void configureDependencyInjection(T configuration, Environment environment) {
+        if (guiceModules == null) {
+            guiceModules = new ArrayList<>();
+        }
+
+        if (myBatisMapperClasses != null) {
+            MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(myBatisMapperClasses,
+                    AuroraDataSourceProvider.getAuroraDataSourceProvider(environment, configuration.getDataSourceFactory()));
+            guiceModules.add(myBatisConfigModule);
+        }
+
+        guiceModules.add(new ApplicationConfigurationInjector(configuration, configurationClass));
     }
 
     /**
@@ -153,14 +153,18 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
     private class ApplicationConfigurationInjector<T extends ApplicationConfiguration> extends AbstractModule {
         T applicationConfiguration = null;
+        Class<T> clazz = null;
 
-        public ApplicationConfigurationInjector(T configuration) {
+        public ApplicationConfigurationInjector(T configuration, Class<T> clazz) {
             this.applicationConfiguration = configuration;
+            this.clazz = clazz;
         }
 
         @Override
         protected void configure() {
-            bind(Configuration.class).toInstance(applicationConfiguration);
+            //Needed for Server (commons) components that need to work at the base class level.
+            bind(ApplicationConfiguration.class).toInstance(applicationConfiguration);
+            bind(clazz).toInstance(applicationConfiguration);
             Client client = new JerseyClientBuilder(environment).using(applicationConfiguration.getJerseyClientConfiguration()).build(getName());
             bind(Client.class).toInstance(client);
         }
