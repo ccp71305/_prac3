@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules;
 import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.RecentSearchMapper;
-import com.inttra.mercury.oceanschedules.resources.MonitorResource;
 import com.inttra.mercury.oceanschedules.resources.RecentSearchResource;
 import com.inttra.mercury.oceanschedules.resources.ScheduleResource;
 
@@ -26,7 +25,6 @@ public class OceanSchedulesServices {
     public static void main(final String[] args) throws Exception {
 
         List<Class> resourceList = new ArrayList<>();
-        resourceList.add(MonitorResource.class);
         resourceList.add(ScheduleResource.class);
         resourceList.add(RecentSearchResource.class);
 

@@ -43,7 +43,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
 
     @Inject
     public ScheduleService(Client client, ApplicationConfiguration config) {
-        super(client);
+        this.client = client;
         allCarrierResources = config.getServiceDiscovery().getCarrierResources();
         inttraResources = config.getServiceDiscovery().getInttraResources();
     }

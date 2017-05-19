@@ -1,1 +1,1 @@
-java -jar oceanschedules\target\ocean-schedules-1.0-SNAPSHOT.jar server oceanschedules\conf\local\config.yaml
+java -jar oceanschedules\target\ocean-schedules-1.0.jar server oceanschedules\conf\local\config.yaml

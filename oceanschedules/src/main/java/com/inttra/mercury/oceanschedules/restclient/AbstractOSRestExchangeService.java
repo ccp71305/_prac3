@@ -37,11 +37,6 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
     public AbstractOSRestExchangeService() {
     }
 
-    @Inject
-    public AbstractOSRestExchangeService(Client client) {
-        this.client = client;
-    }
-
     @Override
     public <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
         if (null != serviceDiscoveryRTO && null != responseClass) {

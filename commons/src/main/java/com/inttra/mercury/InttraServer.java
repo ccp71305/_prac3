@@ -10,6 +10,7 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.database.AuroraDataSourceProvider;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.exception.MercuryExceptionMapper;
+import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.Application;
 import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.client.JerseyClientBuilder;
@@ -116,6 +117,7 @@ public class InttraServer extends Application<ApplicationConfiguration> {
     }
 
     private void registerResources(List<Class> resourceList) {
+        environment.jersey().register(injector.getInstance(InttraServerResource.class));
         if (resourceList != null) {
             for (Class resource : resourceList) {
                 environment.jersey().register(injector.getInstance(resource));
@@ -149,7 +151,6 @@ public class InttraServer extends Application<ApplicationConfiguration> {
             Client client = new JerseyClientBuilder(environment).using(applicationConfiguration.getJerseyClientConfiguration()).build(getName());
             bind(Client.class).toInstance(client);
         }
-
     }
 
 }
