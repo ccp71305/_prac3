@@ -1,8 +1,6 @@
 package com.inttra.mercury;
 
 import com.codahale.metrics.health.HealthCheck;
-import com.google.inject.Module;
-import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
@@ -24,7 +22,7 @@ import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
-import com.inttra.mercury.resources.NetworkServicesResource;
+import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.servlets.tasks.Task;
 
 import java.util.*;
@@ -54,7 +52,6 @@ public class NetworkServices {
 
         List<Class> resourceList = new ArrayList<>();
 
-        resourceList.add(NetworkServicesResource.class);
         resourceList.add(NetworkParticipantResource.class);
         resourceList.add(CountryResource.class);
         resourceList.add(SubdivisionResource.class);

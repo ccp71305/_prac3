@@ -17,7 +17,7 @@ import javax.ws.rs.core.Response;
 @Path("/services")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-public class NetworkServicesResource {
+public class InttraServerResource {
 
     /**
      * {@inheritDoc}
