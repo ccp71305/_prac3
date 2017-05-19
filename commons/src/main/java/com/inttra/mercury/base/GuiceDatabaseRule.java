@@ -25,7 +25,7 @@ import java.util.Collection;
 import static com.wix.mysql.EmbeddedMysql.anEmbeddedMysql;
 import static com.wix.mysql.ScriptResolver.classPathScripts;
 import static com.wix.mysql.config.MysqldConfig.aMysqldConfig;
-import static com.wix.mysql.distribution.Version.v5_7_10;
+import static com.wix.mysql.distribution.Version.v5_7_latest;
 
 
 public class GuiceDatabaseRule extends ExternalResource {
@@ -48,7 +48,7 @@ public class GuiceDatabaseRule extends ExternalResource {
 
     private static void startEmbeddedServer() {
         if (testConfiguration == null || testConfiguration.isEmbedded()) {
-            MysqldConfig config = aMysqldConfig(v5_7_10)
+            MysqldConfig config = aMysqldConfig(v5_7_latest)
                     .withPort(3306)
                     .withUser("admin", "password")
                     .build();
