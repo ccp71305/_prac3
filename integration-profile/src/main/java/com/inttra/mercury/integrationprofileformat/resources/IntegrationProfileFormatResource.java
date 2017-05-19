@@ -55,6 +55,7 @@ public class IntegrationProfileFormatResource {
                                                                  @QueryParam("formatId") int formatId,
                                                                  @QueryParam("format") String format,
                                                                  @QueryParam("envelopeVersion") String envelopeVersion,
+                                                                 @QueryParam("direction") String directionCode,
                                                                  @QueryParam("transformer") String transformer,
                                                                  @QueryParam("active") String active) {
 
@@ -65,7 +66,7 @@ public class IntegrationProfileFormatResource {
               && Strings.isNullOrEmpty(active) && Strings.isNullOrEmpty(envelopeVersion)) {
             return new IntegrationProfileFormats(persistenceLayer.getAllIntegrationProfileFormats());
         } else {
-            return new IntegrationProfileFormats(persistenceLayer.getIntegrationProfileFormat(buildIntegrationProfileFormat(integrationProfileId, formatId, format, envelopeVersion, transformer, active)));
+            return new IntegrationProfileFormats(persistenceLayer.getIntegrationProfileFormat(buildIntegrationProfileFormat(integrationProfileId, formatId, format, envelopeVersion, transformer, directionCode, active)));
         }
     }
 
@@ -104,6 +105,7 @@ public class IntegrationProfileFormatResource {
                                                                           int formatId,
                                                                           String format,
                                                                           String envelopeVersion,
+                                                                          String directionCode,
                                                                           String transformer,
                                                                           String active) {
 
@@ -114,7 +116,7 @@ public class IntegrationProfileFormatResource {
         }
 
         IntegrationProfileFormat integrationProfileFormat = IntegrationProfileFormat.builder().integrationProfileId(integrationProfileId)
-              .formatId(formatId).format(format).transformer(transformer).active(activeFlag).envelopeVersion(envelopeVersion).build();
+              .formatId(formatId).format(format).transformer(transformer).active(activeFlag).envelopeVersion(envelopeVersion).directionCode(directionCode).build();
 
         System.out.println(integrationProfileFormat.getActive());
 

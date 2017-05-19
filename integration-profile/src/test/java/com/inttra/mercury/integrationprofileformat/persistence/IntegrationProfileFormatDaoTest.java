@@ -151,7 +151,6 @@ public class IntegrationProfileFormatDaoTest {
         assertNotNull(integrationProfileFormat1.get(0).getIntegrationProfileId());
     }
 
-
     @Test
     public void updateIntegrationProfileFormat() throws Exception {
         expectedUpdateIntegrationProfileFormatResult = persistenceLayer.addIntegrationProfileFormat(expectedUpdateIntegrationProfileFormatResult);

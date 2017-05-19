@@ -35,7 +35,9 @@ public class IntegrationProfileFormatSQLBuilder {
                     WHERE("exists (select 1 from IntegrationProfileFormatAttribute ipfa where integrationProfileFormatAttrTypeCode='"+ integrationProfileFormatAttribute.getCode() + "' and value='" + integrationProfileFormatAttribute.getValue() + "' and ipfa.integrationProfileFormatId = ipf.id)");
                 }
             }
-            if ((!Strings.isNullOrEmpty(integrationProfileFormat.getFormat())) ||  (!Strings.isNullOrEmpty(integrationProfileFormat.getEnvelopeVersion()))) {
+            if ((!Strings.isNullOrEmpty(integrationProfileFormat.getFormat())) ||
+                  (!Strings.isNullOrEmpty(integrationProfileFormat.getEnvelopeVersion())) ||
+                  (!Strings.isNullOrEmpty(integrationProfileFormat.getDirectionCode()))) {
                 WHERE("formatId in (" + buildFormatSubQuery(integrationProfileFormat) + ")");
             }
 
@@ -50,6 +52,9 @@ public class IntegrationProfileFormatSQLBuilder {
             }
             if (!Strings.isNullOrEmpty(integrationProfileFormat.getEnvelopeVersion())) {
                 WHERE("envelopeVersion = #{envelopeVersion}");
+            }
+            if (!Strings.isNullOrEmpty(integrationProfileFormat.getDirectionCode())) {
+                WHERE("directionCode = #{directionCode}");
             }
         }}.toString();
 
