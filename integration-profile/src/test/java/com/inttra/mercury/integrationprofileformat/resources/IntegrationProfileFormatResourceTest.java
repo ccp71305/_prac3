@@ -87,7 +87,7 @@ public class IntegrationProfileFormatResourceTest {
         when(integrationProfileFormatDao.getIntegrationProfileFormat(ipfQuery)).thenReturn(expectedIntegrationProfileFormatList);
         IntegrationProfileFormats integrationProfileFormats = resource.getIntegrationProfileFormat(ipfQuery.getIntegrationProfileId(),
               ipfQuery.getFormatId(), ipfQuery.getFormat(),
-              ipfQuery.getEnvelopeVersion(), ipfQuery.getTransformer(), ipfQuery.getDirectionCode(), ipfQuery.getActive().toString());
+              ipfQuery.getEnvelopeVersion(), ipfQuery.getDirectionCode(), ipfQuery.getTransformer(), ipfQuery.getActive().toString());
         assertTrue(2 == integrationProfileFormats.getIntegrationProfileFormats().size());
     }
 

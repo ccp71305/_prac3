@@ -63,10 +63,10 @@ public class IntegrationProfileFormatResource {
 
         if (integrationProfileId == 0 && formatId == 0 &&
               Strings.isNullOrEmpty(format) && Strings.isNullOrEmpty(transformer)
-              && Strings.isNullOrEmpty(active) && Strings.isNullOrEmpty(envelopeVersion)) {
+              && Strings.isNullOrEmpty(active) && Strings.isNullOrEmpty(envelopeVersion) && Strings.isNullOrEmpty(directionCode)) {
             return new IntegrationProfileFormats(persistenceLayer.getAllIntegrationProfileFormats());
         } else {
-            return new IntegrationProfileFormats(persistenceLayer.getIntegrationProfileFormat(buildIntegrationProfileFormat(integrationProfileId, formatId, format, envelopeVersion, transformer, directionCode, active)));
+            return new IntegrationProfileFormats(persistenceLayer.getIntegrationProfileFormat(buildIntegrationProfileFormat(integrationProfileId, formatId, format, envelopeVersion, directionCode, transformer, active)));
         }
     }
 
