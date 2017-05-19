@@ -1,4 +1,4 @@
-package com.inttra.mercury.model;
+package com.inttra.mercury.oceanschedules.config;
 
 import lombok.Data;
 

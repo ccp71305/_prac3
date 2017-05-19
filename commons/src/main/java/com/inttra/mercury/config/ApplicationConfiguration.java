@@ -31,9 +31,6 @@ public class ApplicationConfiguration extends Configuration {
     private JerseyClientConfiguration jerseyClient = new JerseyClientConfiguration();
 
     @Valid
-    private ServiceDiscovery serviceDiscovery;
-
-    @Valid
     @NotNull
     @JsonProperty("securityResources")
     private SecurityResources securityResources;
@@ -45,15 +42,6 @@ public class ApplicationConfiguration extends Configuration {
 
     public void setJerseyClient(JerseyClientConfiguration jerseyClient) {
         this.jerseyClient = jerseyClient;
-    }
-
-    @JsonProperty("serviceDiscovery")
-    public ServiceDiscovery getServiceDiscovery() {
-        return serviceDiscovery;
-    }
-
-    public void setServiceDiscovery(ServiceDiscovery serviceDiscovery) {
-        this.serviceDiscovery = serviceDiscovery;
     }
 
     @JsonProperty("securityResources")

@@ -2,6 +2,8 @@ package com.inttra.mercury.oceanschedules;
 
 import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
+
+import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.RecentSearchMapper;
 import com.inttra.mercury.oceanschedules.resources.RecentSearchResource;
 import com.inttra.mercury.oceanschedules.resources.ScheduleResource;
@@ -27,18 +29,18 @@ public class OceanSchedulesServices {
         List<Class> resourceList = new ArrayList<>();
         resourceList.add(ScheduleResource.class);
         resourceList.add(RecentSearchResource.class);
-
-        List<Module> guiceModules = new ArrayList<>();
-
+        
         List<Class<?>> myBatisMapperClasses = Arrays.asList(
                 RecentSearchMapper.class
         );
-        InttraServer.builder()
-                .guiceModules(guiceModules)
+
+        InttraServer<OceanSchedulesConfig> server = InttraServer.<OceanSchedulesConfig>builder()
+                .configClass(OceanSchedulesConfig.class)
                 .resourceList(resourceList)
                 .myBatisMapperClasses(myBatisMapperClasses)
-                .build()
-                .run(args);
+                .build();
+
+        server.run(args);
     }
 
 }

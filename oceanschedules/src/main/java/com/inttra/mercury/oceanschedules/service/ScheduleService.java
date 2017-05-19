@@ -3,7 +3,8 @@ package com.inttra.mercury.oceanschedules.service;
 import com.google.inject.Inject;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.exception.MercuryUuidException;
-import com.inttra.mercury.model.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
+import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
@@ -42,7 +43,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
     private final List<ServiceDiscoveryConfig> inttraResources;
 
     @Inject
-    public ScheduleService(Client client, ApplicationConfiguration config) {
+    public ScheduleService(Client client, OceanSchedulesConfig config) {
         this.client = client;
         allCarrierResources = config.getServiceDiscovery().getCarrierResources();
         inttraResources = config.getServiceDiscovery().getInttraResources();
