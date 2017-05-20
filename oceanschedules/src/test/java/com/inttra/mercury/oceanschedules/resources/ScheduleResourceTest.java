@@ -1,15 +1,16 @@
 package com.inttra.mercury.oceanschedules.resources;
 
+import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.exception.MercuryUuidException;
-import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
+import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
-import java.util.ArrayList;
-import java.util.List;
+import javax.ws.rs.client.Client;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 import junit.framework.Assert;
-import mockit.Expectations;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Before;
@@ -25,37 +26,27 @@ public class ScheduleResourceTest {
     
     private ScheduleResource scheduleResource;
     
-    @Mocked 
-    private ScheduleService scheduleServiceMock;
+    private ScheduleResourceMockUp scheduleResourceMockUp;
     
-    @Mocked 
+    @Mocked
+    private Client client;
+    
+    @Mocked
+    private OceanSchedulesConfig appConfig;
+    
+    @Mocked
+    private RecentSearchService recentSearchService;
+    
+    @Mocked
     private UriInfo uriInfo;
-    
-    List<Schedule> schedules;
     
     public ScheduleResourceTest() {
     }
     
     @Before
     public void setUp() {
-        scheduleResource = new ScheduleResource(scheduleServiceMock);
-        schedules = new ArrayList<>();
-    }
-    
-    /**
-     * Test of getSchedules method, of class ScheduleResource.
-     * test success response with null filter map
-     */
-    @Test
-    public void testGetSchedulesSuccessNullFilterMapInfo() {
-        System.out.println("testGetSchedulesSuccessNullFilterMapInfo");
-        schedules.add(new Schedule());
-        new Expectations() {{
-            scheduleServiceMock.getSchedules(null);
-            result = schedules;
-        }};
-        Response scheduleResponse = scheduleResource.getSchedules(null);
-        Assert.assertEquals("Expected 200 on successful response", 200, scheduleResponse.getStatus());
+        scheduleResourceMockUp = new ScheduleResourceMockUp();
+        scheduleResource = new ScheduleResource(new ScheduleService(client, appConfig), recentSearchService);
     }
     
     /**
@@ -65,13 +56,10 @@ public class ScheduleResourceTest {
     @Test
     public void testGetSchedulesNullResponse() {
         System.out.println("testGetSchedulesNullResponse");
-        new Expectations() {{
-            scheduleServiceMock.getSchedules(uriInfo.getQueryParameters());
-            result = null;
-        }};
+        scheduleResourceMockUp.initializeGetSchedulesNullServiceResponseMockUp(uriInfo);
         int errorCode = 999999999;
         try {
-            scheduleResource.getSchedules(uriInfo);
+            scheduleResource.getSchedules(uriInfo, null);
         } catch(MercuryUuidException ex) {
             errorCode = ex.getErrorCode();
         }
@@ -85,13 +73,10 @@ public class ScheduleResourceTest {
     @Test
     public void testGetSchedulesNullResponseNullFilterMap() {
         System.out.println("testGetSchedulesNullResponse");
-        new Expectations() {{
-            scheduleServiceMock.getSchedules(null);
-            result = null;
-        }};
+        scheduleResourceMockUp.initializeGetSchedulesNullServiceFilterMapNullResponseMockUp(uriInfo);
         int errorCode = 999999999;
         try {
-            scheduleResource.getSchedules(null);
+            scheduleResource.getSchedules(null, null);
         } catch(MercuryUuidException ex) {
             errorCode = ex.getErrorCode();
         }
@@ -105,12 +90,8 @@ public class ScheduleResourceTest {
     @Test
     public void testGetSchedulesSuccessResponseCode() {
         System.out.println("testGetSchedulesSuccessResponseCode");
-        schedules.add(new Schedule());
-        new Expectations() {{
-            scheduleServiceMock.getSchedules(uriInfo.getQueryParameters());
-            result = schedules;
-        }};
-        Response scheduleResponse = scheduleResource.getSchedules(uriInfo);
+        scheduleResourceMockUp.initializeGetSchedulesSuccessMockUp(uriInfo);
+        Response scheduleResponse = scheduleResource.getSchedules(uriInfo, null);
         Assert.assertEquals("Expected 200 on successful response", 200, scheduleResponse.getStatus());
     }
     
@@ -121,33 +102,9 @@ public class ScheduleResourceTest {
     @Test
     public void testGetSchedulesSuccessResponseEntity() {
         System.out.println("testGetSchedulesSuccessResponseEntity");
-        Schedule scheduleRTO = new Schedule();
-        scheduleRTO.setScac("100");
-        schedules.add(scheduleRTO);
-        new Expectations() {{
-            scheduleServiceMock.getSchedules(uriInfo.getQueryParameters());
-            result = schedules;
-        }};
-        Response scheduleResponse = scheduleResource.getSchedules(uriInfo);
-        Assert.assertEquals("Schedule object does not match response schedule object", schedules, scheduleResponse.getEntity());
-    }
-    
-    /**
-     * Test of getSchedules method, of class ScheduleResource.
-     * test success response entity with null filter map
-     */
-    @Test
-    public void testGetSchedulesSuccessResponseEntityNullFilterMap() {
-        System.out.println("testGetSchedulesSuccessResponseEntityNullFilterMap");
-        Schedule scheduleRTO = new Schedule();
-        scheduleRTO.setScac("100");
-        schedules.add(scheduleRTO);
-        new Expectations() {{
-            scheduleServiceMock.getSchedules(null);
-            result = schedules;
-        }};
-        Response scheduleResponse = scheduleResource.getSchedules(null);
-        Assert.assertEquals("Schedule object does not match response schedule object", schedules, scheduleResponse.getEntity());
+        scheduleResourceMockUp.initializeGetSchedulesSuccessMockUp(uriInfo);
+        Response scheduleResponse = scheduleResource.getSchedules(uriInfo, null);
+        Assert.assertEquals("Schedule object does not match response schedule object", scheduleResourceMockUp.getSchedules(), scheduleResponse.getEntity());
     }
     
     /**
@@ -157,30 +114,7 @@ public class ScheduleResourceTest {
     @Test(expected = MercuryUuidException.class)
     public void testGetSchedulesExceptionResponse() throws MercuryUuidException {
         System.out.println("testGetSchedulesExceptionResponse");
-        Schedule scheduleRTO = new Schedule();
-        scheduleRTO.setScac("100");
-        schedules.add(scheduleRTO);
-        new Expectations() {{
-            scheduleServiceMock.getSchedules(uriInfo.getQueryParameters());
-            result = new MercuryUuidException();
-        }};
-        scheduleResource.getSchedules(uriInfo);
-    }
-    
-    /**
-     * Test of getSchedules method, of class ScheduleResource.
-     * test exception response entity
-     */
-    @Test(expected = MercuryUuidException.class)
-    public void testGetSchedulesExceptionResponseNullFilterMap() throws MercuryUuidException {
-        System.out.println("testGetSchedulesExceptionResponseNullFilterMap");
-        Schedule scheduleRTO = new Schedule();
-        scheduleRTO.setScac("100");
-        schedules.add(scheduleRTO);
-        new Expectations() {{
-            scheduleServiceMock.getSchedules(null);
-            result = new MercuryUuidException();
-        }};
-        scheduleResource.getSchedules(null);
+        scheduleResourceMockUp.initializeGetSchedulesServiceExceptionMockUp(uriInfo);
+        scheduleResource.getSchedules(uriInfo, null);
     }
 }

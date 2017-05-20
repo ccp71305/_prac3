@@ -16,9 +16,11 @@ public class MercuryOSRequestException extends MercuryUuidException {
     public static enum MER_OSREQ_EX {
 
         //generic bad request
-        GENERIC_BAD_REQUEST(4000, "Bad request"),
+        GENERIC_BAD_REQUEST(4000, "Bad request."),
         
-        INVALID_REQUEST_PAYLOAD(4100, "Invalid request payload.");
+        INVALID_REQUEST_PAYLOAD(4100, "Invalid request payload."),
+        
+        MISSING_REQUIRED_QUERY_PARAM(4400, "Missing required query param.");
 
         private final int errorCode;
         private final String errorMessage;
