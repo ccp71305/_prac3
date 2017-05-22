@@ -72,9 +72,4 @@ public class RecentSearchService {
         }
         return Collections.emptyList();
     }
-
-    public void saveRecentLocationSearch(LocationSearch buildLocationSearch) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
-
 }

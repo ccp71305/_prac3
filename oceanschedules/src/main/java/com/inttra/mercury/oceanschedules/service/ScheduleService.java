@@ -79,23 +79,14 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         if (inttraFallbackResource == null) {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED);
         }
-        if(null == resolvedQueryParams) {
+        if (null == resolvedQueryParams) {
             throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
         }
         //if query param contains scac codes, check validity, if no match return no matching api services
         List<String> requestedScacCodes = ScheduleSearchHelper.resolveRequestedScacCodes(resolvedQueryParams.get(ScheduleSearchCriteria.SCAC.getAttribute()));
-
         //match apiService to requested scac codes and return those objects
         if (null != requestedScacCodes && !requestedScacCodes.isEmpty()) {
-            final Map<String, ServiceDiscoveryConfig> allCarrierResourcesMap = new HashMap<>();
-            if (null != allCarrierResources) {
-                allCarrierResources.stream()
-                        .forEach((ServiceDiscoveryConfig serviceDiscoveryRTO) -> {
-                            if (null != serviceDiscoveryRTO.getOwner()) {
-                                allCarrierResourcesMap.put(serviceDiscoveryRTO.getOwner().toLowerCase(), serviceDiscoveryRTO);
-                            }
-                        });
-            }
+            Map<String, ServiceDiscoveryConfig> allCarrierResourcesMap = buildAllCarrierResourceMap(allCarrierResources);
             List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
             List<String> unsubscribedCarrierScacs = new ArrayList<>();
             requestedScacCodes.stream().parallel()
@@ -205,4 +196,17 @@ public class ScheduleService extends AbstractOSRestExchangeService {
             throw new MercuryUuidException(0, "Reflection error creating default scheduleRTO.");
         }
     }
+    
+    private Map<String, ServiceDiscoveryConfig> buildAllCarrierResourceMap(final List<ServiceDiscoveryConfig> allCarrierResources1) {
+        final Map<String, ServiceDiscoveryConfig> allCarrierResourcesMap = new HashMap<>();
+        if (null != allCarrierResources1) {
+            allCarrierResources1.stream().forEach((ServiceDiscoveryConfig serviceDiscoveryRTO) -> {
+                if (null != serviceDiscoveryRTO.getOwner()) {
+                    allCarrierResourcesMap.put(serviceDiscoveryRTO.getOwner().toLowerCase(), serviceDiscoveryRTO);
+                }
+            });
+        }
+        return allCarrierResourcesMap;
+    }
+
 }

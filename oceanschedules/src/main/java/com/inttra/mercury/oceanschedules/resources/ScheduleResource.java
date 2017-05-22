@@ -76,7 +76,9 @@ public class ScheduleResource {
     }
 
     private void saveLocationSearch(List<Schedule> schedules, MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) {
-        
+        /*
+        * TODO save successful search to recent searches
+        */
     }
 
 }
