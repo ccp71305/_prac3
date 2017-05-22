@@ -42,7 +42,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class ScheduleService extends AbstractOSRestExchangeService {
 
-    private final String INTTRA_OWNER = "inttra";
+    private static final String INTTRA_OWNER = "inttra";
     private final List<ServiceDiscoveryConfig> allCarrierResources;
     private final List<ServiceDiscoveryConfig> inttraResources;
 

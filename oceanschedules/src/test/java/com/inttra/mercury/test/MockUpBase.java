@@ -18,7 +18,7 @@ import javax.ws.rs.core.MultivaluedMap;
  */
 public class MockUpBase {
     
-    private final String INTTRA_OWNER = "inttra";
+    private static final String INTTRA_OWNER = "inttra";
     private final OceanSchedulesConfig config;
     private final ServiceDiscoveryConfig inttraFallBackResource;
     
