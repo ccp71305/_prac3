@@ -27,7 +27,6 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Path("/schedule")
 @Slf4j
-@Singleton
 public class ScheduleResource {
 
     private final ScheduleService scheduleService;

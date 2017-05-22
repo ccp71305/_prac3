@@ -40,7 +40,6 @@ import lombok.extern.slf4j.Slf4j;
  * schedule data and maps them to a proper rest contract object
  */
 @Slf4j
-@Singleton
 public class ScheduleService extends AbstractOSRestExchangeService {
 
     private final String INTTRA_OWNER = "inttra";
