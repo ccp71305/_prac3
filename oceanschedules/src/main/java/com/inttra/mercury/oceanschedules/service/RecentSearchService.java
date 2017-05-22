@@ -72,5 +72,4 @@ public class RecentSearchService {
         }
         return Collections.emptyList();
     }
-
 }

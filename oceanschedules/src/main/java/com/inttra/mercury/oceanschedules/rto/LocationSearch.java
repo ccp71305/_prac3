@@ -11,7 +11,7 @@ import java.util.List;
 @AllArgsConstructor
 @EqualsAndHashCode(of = {"origin", "destination", "startDate", "weeksOut", "searchByType"})
 public class LocationSearch {
-
+    
     /**
      * search criteria
      **/

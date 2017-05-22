@@ -1,12 +1,14 @@
 package com.inttra.mercury.test;
 
-import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscovery;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.util.ScacCode;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchCriteria;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 
@@ -16,9 +18,9 @@ import javax.ws.rs.core.MultivaluedMap;
  */
 public class MockUpBase {
     
-    public final static String DEFAULT_SERVICE_DISCOVERY_TYPE = "schedule";
+    private static final String INTTRA_OWNER = "inttra";
     private final OceanSchedulesConfig config;
-    private ServiceDiscoveryConfig inttraFallBackResource;
+    private final ServiceDiscoveryConfig inttraFallBackResource;
     
     public MockUpBase() {
         config = new OceanSchedulesConfig();
@@ -31,20 +33,20 @@ public class MockUpBase {
         carrierResource.setOwner(ScacCode.SCAC1001.getCode().toLowerCase());
         carrierResources.add(carrierResource);
         
-        ServiceDiscoveryConfig inttraResource = new ServiceDiscoveryConfig();
-        inttraResource.setType("schedule");
-        inttraResources.add(inttraResource);
+        ServiceDiscoveryConfig inttraScheduleResource = new ServiceDiscoveryConfig();
+        inttraScheduleResource.setOwner("inttra");
+        inttraResources.add(inttraScheduleResource);
         
         serviceDiscovery.setCarrierResources(carrierResources);
         serviceDiscovery.setInttraResources(inttraResources);
         
         config.setServiceDiscovery(serviceDiscovery);
         
-        config.getServiceDiscovery().getInttraResources().stream()
-                .filter((ServiceDiscoveryConfig resource) -> (DEFAULT_SERVICE_DISCOVERY_TYPE.equals(inttraResource.getType())))
-                .forEachOrdered((resource) -> {
-                    inttraFallBackResource = resource;
-        });
+        inttraFallBackResource = inttraScheduleResource;
+    }
+
+    public String getINTTRA_OWNER() {
+        return INTTRA_OWNER;
     }
 
     public OceanSchedulesConfig getConfig() {
@@ -55,11 +57,22 @@ public class MockUpBase {
         return inttraFallBackResource;
     }
     
-    public MultivaluedMap<String, String> populateFilterMap() {
+    public MultivaluedMap<String, String> populateRequiredQueryParams() {
         MultivaluedMap<String, String> mvmap = new MultivaluedHashMap();
-        mvmap.add("aaa", "zzz");
-        mvmap.add("bbb", "yyy");
-        mvmap.add("ccc", "xxx");
+        mvmap.add(ScheduleSearchCriteria.SCAC.getAttribute(), "scac1001");
+        mvmap.add(ScheduleSearchCriteria.DATE.getAttribute(), "someDate");
+        mvmap.add(ScheduleSearchCriteria.DATE_TYPE.getAttribute(), "someDateType");
+        mvmap.add(ScheduleSearchCriteria.DURATION.getAttribute(), "5");
+        mvmap.add(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute(), "someOriginPort");
+        mvmap.add(ScheduleSearchCriteria.DEST_PORT.getAttribute(), "someDestPort");
         return mvmap;
+    }
+    
+    public Map<String, String> populateDummyQueryParams() {
+        Map<String, String> map = new HashMap<>();
+        map.put("aaa", "zzz");
+        map.put("bbb", "yyy");
+        map.put("ccc", "xxx");
+        return map;
     }
 }

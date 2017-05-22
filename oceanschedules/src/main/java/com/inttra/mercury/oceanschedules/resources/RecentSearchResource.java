@@ -6,7 +6,6 @@ import com.inttra.mercury.authentication.User;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
 import com.inttra.mercury.oceanschedules.domain.SearchType;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
-import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;

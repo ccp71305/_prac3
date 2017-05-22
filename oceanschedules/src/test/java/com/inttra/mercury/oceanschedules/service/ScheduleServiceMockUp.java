@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import javax.ws.rs.core.MultivaluedMap;
 import mockit.Invocation;
 import mockit.Mock;
 import mockit.MockUp;
@@ -26,11 +25,11 @@ public class ScheduleServiceMockUp extends MockUpBase {
     public void initializeGetSchedulesSuccessMockUp() {
         new MockUp<ScheduleService>() {
             @Mock
-            List<ServiceDiscoveryConfig> getApiServices(final MultivaluedMap<String, String> filterMap, final List<ServiceDiscoveryConfig> allCarrierResources, final ServiceDiscoveryConfig inttraFallbackResource) {
+            List<ServiceDiscoveryConfig> getApiServices(final Map<String, String> queryParams, final List<ServiceDiscoveryConfig> allCarrierResources, final ServiceDiscoveryConfig inttraFallbackResource) {
                 return getConfig().getServiceDiscovery().getCarrierResources();
             }
             @Mock
-            List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final ServiceDiscoveryConfig inttraFallbackScheduleDataResource) {
+            List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final ServiceDiscoveryConfig inttraFallbackScheduleDataResource, final Map<String, String> queryParams) {
                 return buildScheduleRTOs();
             }
         };
@@ -39,11 +38,11 @@ public class ScheduleServiceMockUp extends MockUpBase {
     public void initializeGetSchedulesGetApiServicesExceptionMockUp() {
         new MockUp<ScheduleService>() {
             @Mock
-            List<ServiceDiscoveryConfig> getApiServices(final MultivaluedMap<String, String> filterMap, final List<ServiceDiscoveryConfig> allCarrierResources, final ServiceDiscoveryConfig inttraFallbackResource) {
+            List<ServiceDiscoveryConfig> getApiServices(final Map<String, String> queryParams, final List<ServiceDiscoveryConfig> allCarrierResources, final ServiceDiscoveryConfig inttraFallbackResource) {
                 throw new MercuryUuidException();
             }
             @Mock
-            List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final ServiceDiscoveryConfig inttraFallbackScheduleDataResource) {
+            List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final ServiceDiscoveryConfig inttraFallbackScheduleDataResource, final Map<String, String> queryParams) {
                 return buildScheduleRTOs();
             }
         };
@@ -52,11 +51,11 @@ public class ScheduleServiceMockUp extends MockUpBase {
     public void initializeGetSchedulesAggregateCarrierSchedulesExceptionMockUp() {
         new MockUp<ScheduleService>() {
             @Mock
-            List<ServiceDiscoveryConfig> getApiServices(final MultivaluedMap<String, String> filterMap, final List<ServiceDiscoveryConfig> allCarrierResources, final ServiceDiscoveryConfig inttraFallbackResource) {
+            List<ServiceDiscoveryConfig> getApiServices(final Map<String, String> queryParams, final List<ServiceDiscoveryConfig> allCarrierResources, final ServiceDiscoveryConfig inttraFallbackResource) {
                 return getConfig().getServiceDiscovery().getCarrierResources();
             }
             @Mock
-            List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final ServiceDiscoveryConfig inttraFallbackScheduleDataResource) {
+            List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final ServiceDiscoveryConfig inttraFallbackScheduleDataResource, final Map<String, String> queryParams) {
                 throw new MercuryUuidException();
             }
         };
@@ -65,10 +64,17 @@ public class ScheduleServiceMockUp extends MockUpBase {
     public void initializeGetApiServicesSuccessMockUp() {
         new MockUp<ScheduleSearchHelper>() {
             @Mock
-            List<String> resolveRequestedScacCodes(MultivaluedMap<String, String> filterMap) {
+            List<String> resolveRequestedScacCodes(String scacQueryParam) {
                 List<String> list = new ArrayList<>();
                 list.add("scac1001");
                 return list;
+            }
+        };
+        new MockUp<ScheduleService>() {
+            @Mock
+            ServiceDiscoveryConfig buildFallbackScheduleDataResource(ServiceDiscoveryConfig inttraFallbackResource, List<String> scacs, Map<String, String> queryParams) {
+                inttraFallbackResource.setOwner(scacs.get(0));
+                return inttraFallbackResource;
             }
         };
     }
@@ -76,8 +82,15 @@ public class ScheduleServiceMockUp extends MockUpBase {
     public void initializeGetApiServicesResolveRequestedScacCodesNullMockUp() {
         new MockUp<ScheduleSearchHelper>() {
             @Mock
-            List<String> resolveRequestedScacCodes(MultivaluedMap<String, String> filterMap) {
+            List<String> resolveRequestedScacCodes(String scacQueryParam) {
                 return null;
+            }
+        };
+        new MockUp<ScheduleService>() {
+            @Mock
+            ServiceDiscoveryConfig buildFallbackScheduleDataResource(ServiceDiscoveryConfig inttraFallbackResource, List<String> scacs, Map<String, String> queryParams) {
+                inttraFallbackResource.setOwner(scacs.get(0));
+                return inttraFallbackResource;
             }
         };
     }
@@ -85,8 +98,15 @@ public class ScheduleServiceMockUp extends MockUpBase {
     public void initializeGetApiServicesResolveRequestedScacExceptionMockUp() {
         new MockUp<ScheduleSearchHelper>() {
             @Mock
-            List<String> resolveRequestedScacCodes(MultivaluedMap<String, String> filterMap) {
+            List<String> resolveRequestedScacCodes(String scacQueryParam) {
                 throw new MercuryUuidException();
+            }
+        };
+        new MockUp<ScheduleService>() {
+            @Mock
+            ServiceDiscoveryConfig buildFallbackScheduleDataResource(ServiceDiscoveryConfig inttraFallbackResource, List<String> scacs, Map<String, String> queryParams) {
+                inttraFallbackResource.setOwner(scacs.get(0));
+                return inttraFallbackResource;
             }
         };
     }
