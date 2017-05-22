@@ -145,6 +145,9 @@ public class IntegrationProfileFormatDaoTest {
     public void getIntegrationProfileFormat() throws Exception {
         IntegrationProfileFormat integrationProfile1 = persistenceLayer.addIntegrationProfileFormat(expectedIntegrationProfileFormatResult);
 
+        integrationProfile1.setDirectionCode("inbound");
+        integrationProfile1.setFormat("AcceptInvD");
+
         List<IntegrationProfileFormat> integrationProfileFormat1 = persistenceLayer.getIntegrationProfileFormat(integrationProfile1);
         assertEquals(expectedIntegrationProfileFormatResult.getIntegrationProfileId(), integrationProfileFormat1.get(0).getIntegrationProfileId());
         assertEquals(expectedIntegrationProfileFormatResult.getActive(), integrationProfileFormat1.get(0).getActive());
