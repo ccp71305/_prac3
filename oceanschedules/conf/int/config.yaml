@@ -48,7 +48,7 @@ securityResources:
 
 serviceDiscovery:
   inttraResources:
-    - type: network-participant
+    - type: carrier-data
       owner: inttra
       method: GET
       protocol: http

@@ -5,7 +5,7 @@ import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.service.CarrierDataService;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
-import com.inttra.mercury.oceanschedules.service.ServiceLocator;
+import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;

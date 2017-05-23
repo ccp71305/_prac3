@@ -1,7 +1,8 @@
 package com.inttra.mercury.oceanschedules.resources;
 
+import com.fasterxml.jackson.databind.JavaType;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
@@ -9,7 +10,10 @@ import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchCriteria;
+import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -68,9 +72,19 @@ public class ScheduleResource {
         List<Schedule> schedules = scheduleService.getSchedules(queryParameters);
         saveLocationSearch(schedules, queryParameters, securityContext);
         if (null != schedules) {
-            return Response.status(Response.Status.OK).entity(schedules).build();
+            String scheduleListJson = buildScheduleListJson();
+            ObjectMapper objectMapper = new ObjectMapper();
+            JavaType type = objectMapper.getTypeFactory().constructCollectionType(List.class, Map.class);
+            try {
+                List<Map> obj = objectMapper.readValue(scheduleListJson, type);
+                return Response.status(Response.Status.OK).entity(obj).build();
+            } catch (IOException ex) {
+                log.error(ex.getMessage());
+                throw new MercuryUuidException(0, "JSONParseException");
+            }
+            //return Response.status(Response.Status.OK).entity(schedules).build();
         } else {
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
+            return Response.status(Response.Status.OK).entity(Collections.EMPTY_LIST).build();
         }
     }
 
@@ -78,6 +92,367 @@ public class ScheduleResource {
         /*
         * TODO save successful search to recent searches
         */
+    }
+
+    
+    private String buildScheduleListJson() {
+        String scheduleListJson = "[{" +
+"	\"carrierName\": \"Hamburg Sud\"," +
+"	\"scac\": \"TheSudMeister\"," +
+"	\"terminalCutoff\": \"29-Oct-2015\"," +
+"	\"bkCutoff\": null," +
+"	\"siCutoff\": null," +
+"	\"hazBkCutoff\": null," +
+"	\"vgmCutoff\": null," +
+"	\"reeferCutoff\": null," +
+"	\"serviceName\": \"NEUATL2\"," +
+"	\"vesselName\": \"MSC Minnow\"," +
+"	\"voyageNumber\": \"035E\"," +
+"	\"imoNumber\": null," +
+"	\"originUnloc\": \"NYC\"," +
+"	\"originCityName\": \"New York\"," +
+"	\"originCountry\": \"United States\"," +
+"	\"originSubdivision\": \"\"," +
+"	\"originTerminal\": \"APM Terminal\"," +
+"	\"originDepartureDate\": \"30-Oct-2016\"," +
+"	\"destinationUnloc\": \"VAL\"," +
+"	\"destinationCityName\": \"Valencia\"," +
+"	\"destinationCountry\": \"Spain\"," +
+"	\"destinationSubdivision\": \"\"," +
+"	\"destinationTerminal\": \"MSC Terminal Valencia\"," +
+"	\"destinationArrivalDate\": \"19-Nov-2016\"," +
+"	\"totalDuration\": 22," +
+"	\"legs\": [{" +
+"		\"sequence\": 1," +
+"		\"transportType\": \"Ocean Vessel\"," +
+"		\"transportName\": \"Transport 1\"," +
+"		\"conveyanceNumber\": \"OBI1\"," +
+"		\"transportID\": \"Transport ID1\"," +
+"		\"serviceName\": \"NEUATL2\"," +
+"		\"departureUnloc\": \"NYC\"," +
+"		\"departureCityName\": \"New York\"," +
+"		\"departureCountry\": \"United States\"," +
+"		\"departureSubdivision\": \"\"," +
+"		\"departureTerminal\": \"APM Terminal\"," +
+"		\"departureDate\": \"30-Oct-2016\"," +
+"		\"arrivalUnloc\": \"EWR\"," +
+"		\"arrivalCityName\": \"Newark\"," +
+"		\"arrivalCountry\": \"United States\"," +
+"		\"arrivalSubdivision\": \"\"," +
+"		\"arrivalTerminal\": \"MSC Terminal Valencia\"," +
+"		\"arrivalDate\": \"8-Nov-2016\"," +
+"		\"transitDuration\": 11," +
+"		\"transshipmentIndicator\": \"Y\"" +
+"	},  {" +
+"		\"sequence\": 2," +
+"		\"transportType\": \"Ocean Vessel\"," +
+"		\"transportName\": \"Transport 2\"," +
+"		\"conveyanceNumber\": \"OBI2\"," +
+"		\"transportID\": \"Transport ID2\"," +
+"		\"serviceName\": \"NEUATL2\"," +
+"		\"departureUnloc\": \"EWR\"," +
+"		\"departureCityName\": \"Newark\"," +
+"		\"departureCountry\": \"United States\"," +
+"		\"departureSubdivision\": \"\"," +
+"		\"departureTerminal\": \"APM Terminal\"," +
+"		\"departureDate\": \"8-Nov-2016\"," +
+"		\"arrivalUnloc\": \"VAL\"," +
+"		\"arrivalCityName\": \"Valencia\"," +
+"		\"arrivalCountry\": \"Spain\"," +
+"		\"arrivalSubdivision\": \"\"," +
+"		\"arrivalTerminal\": \"MSC Terminal Valencia\"," +
+"		\"arrivalDate\": \"19-Nov-2016\"," +
+"		\"transitDuration\": 11," +
+"		\"transshipmentIndicator\": \"Y\"" +
+"	}]" +
+"},  {" +
+"	\"carrierName\": \"Hapag-Lloyd\"," +
+"	\"scac\": \"TheHapMeister\"," +
+"	\"terminalCutoff\": \"29-Oct-2016\"," +
+"	\"bkCutoff\": null," +
+"	\"siCutoff\": null," +
+"	\"hazBkCutoff\": null," +
+"	\"vgmCutoff\": null," +
+"	\"reeferCutoff\": null," +
+"	\"serviceName\": \"NEUATL2\"," +
+"	\"vesselName\": \"MSC Caine\"," +
+"	\"voyageNumber\": \"035E\"," +
+"	\"imoNumber\": null," +
+"	\"originUnloc\": \"NYC\"," +
+"	\"originCityName\": \"New York\"," +
+"	\"originCountry\": \"United States\"," +
+"	\"originSubdivision\": \"\"," +
+"	\"originTerminal\": \"APM Terminal\"," +
+"	\"originDepartureDate\": \"30-Oct-2016\"," +
+"	\"destinationUnloc\": \"VAL\"," +
+"	\"destinationCityName\": \"Valencia\"," +
+"	\"destinationCountry\": \"Spain\"," +
+"	\"destinationSubdivision\": \"\"," +
+"	\"destinationTerminal\": \"MSC Terminal Valencia\"," +
+"	\"destinationArrivalDate\": \"19-Nov-2016\"," +
+"	\"totalDuration\": 3" +
+"},  {" +
+"	\"carrierName\": \"Maersk line\"," +
+"	\"scac\": \"TheMaerskMeister\"," +
+"	\"terminalCutoff\": \"29-Oct-2017\"," +
+"	\"bkCutoff\": null," +
+"	\"siCutoff\": null," +
+"	\"hazBkCutoff\": null," +
+"	\"vgmCutoff\": null," +
+"	\"reeferCutoff\": null," +
+"	\"serviceName\": \"NEUATL2\"," +
+"	\"vesselName\": \"MSC Bremen\"," +
+"	\"voyageNumber\": \"035E\"," +
+"	\"imoNumber\": null," +
+"	\"originUnloc\": \"NYC\"," +
+"	\"originCityName\": \"New York\"," +
+"	\"originCountry\": \"United States\"," +
+"	\"originSubdivision\": \"\"," +
+"	\"originTerminal\": \"APM Terminal\"," +
+"	\"originDepartureDate\": \"30-Oct-2017\"," +
+"	\"destinationUnloc\": \"VAL\"," +
+"	\"destinationCityName\": \"Valencia\"," +
+"	\"destinationCountry\": \"Spain\"," +
+"	\"destinationSubdivision\": \"\"," +
+"	\"destinationTerminal\": \"MSC Terminal Valencia\"," +
+"	\"destinationArrivalDate\": \"19-Nov-2017\"," +
+"	\"totalDuration\": 13" +
+"},  {" +
+"	\"carrierName\": \"MSC\"," +
+"	\"scac\": \"TheMSCMeister\"," +
+"	\"terminalCutoff\": \"29-Oct-2018\"," +
+"	\"bkCutoff\": null," +
+"	\"siCutoff\": null," +
+"	\"hazBkCutoff\": null," +
+"	\"vgmCutoff\": null," +
+"	\"reeferCutoff\": null," +
+"	\"serviceName\": \"NEUATL2\"," +
+"	\"vesselName\": \"MSC Bremen\"," +
+"	\"voyageNumber\": \"035E\"," +
+"	\"imoNumber\": null," +
+"	\"originUnloc\": \"NYC\"," +
+"	\"originCityName\": \"New York\"," +
+"	\"originCountry\": \"United States\"," +
+"	\"originSubdivision\": \"\"," +
+"	\"originTerminal\": \"APM Terminal\"," +
+"	\"originDepartureDate\": \"30-Oct-2016\"," +
+"	\"destinationUnloc\": \"VAL\"," +
+"	\"destinationCityName\": \"Valencia\"," +
+"	\"destinationCountry\": \"Spain\"," +
+"	\"destinationSubdivision\": \"\"," +
+"	\"destinationTerminal\": \"MSC Terminal Valencia\"," +
+"	\"destinationArrivalDate\": \"19-Nov-2016\"," +
+"	\"totalDuration\": 15" +
+"},  {" +
+"	\"carrierName\": \"Hamburg Sud\"," +
+"	\"scac\": \"TheSudMeister\"," +
+"	\"terminalCutoff\": \"29-Oct-2019\"," +
+"	\"bkCutoff\": null," +
+"	\"siCutoff\": null," +
+"	\"hazBkCutoff\": null," +
+"	\"vgmCutoff\": null," +
+"	\"reeferCutoff\": null," +
+"	\"serviceName\": \"NEUATL2\"," +
+"	\"vesselName\": \"MSC Bremen\"," +
+"	\"voyageNumber\": \"035E\"," +
+"	\"imoNumber\": null," +
+"	\"originUnloc\": \"NYC\"," +
+"	\"originCityName\": \"New York\"," +
+"	\"originCountry\": \"United States\"," +
+"	\"originSubdivision\": \"\"," +
+"	\"originTerminal\": \"Nework Terminal\"," +
+"	\"originDepartureDate\": \"30-Oct-2016\"," +
+"	\"destinationUnloc\": \"VAL\"," +
+"	\"destinationCityName\": \"Valencia\"," +
+"	\"destinationCountry\": \"Spain\"," +
+"	\"destinationSubdivision\": \"\"," +
+"	\"destinationTerminal\": \"MSC Terminal Valencia\"," +
+"	\"destinationArrivalDate\": \"19-Nov-2016\"," +
+"	\"totalDuration\": 54" +
+"},  {" +
+"	\"carrierName\": \"Hamburg Sud\"," +
+"	\"scac\": \"TheSudMeister\"," +
+"	\"terminalCutoff\": \"29-Oct-2015\"," +
+"	\"bkCutoff\": null," +
+"	\"siCutoff\": null," +
+"	\"hazBkCutoff\": null," +
+"	\"vgmCutoff\": null," +
+"	\"reeferCutoff\": null," +
+"	\"serviceName\": \"NEUATL2\"," +
+"	\"vesselName\": \"MSC Bremen\"," +
+"	\"voyageNumber\": \"035E\"," +
+"	\"imoNumber\": null," +
+"	\"originUnloc\": \"NYC\"," +
+"	\"originCityName\": \"New York\"," +
+"	\"originCountry\": \"United States\"," +
+"	\"originSubdivision\": \"\"," +
+"	\"originTerminal\": \"APM Terminal\"," +
+"	\"originDepartureDate\": \"30-Oct-2015\"," +
+"	\"destinationUnloc\": \"Antartica\"," +
+"	\"destinationCityName\": \"Antartica\"," +
+"	\"destinationCountry\": \"\"," +
+"	\"destinationSubdivision\": \"\"," +
+"	\"destinationTerminal\": \"MSC Antartic Terminal\"," +
+"	\"destinationArrivalDate\": \"19-Nov-2015\"," +
+"	\"totalDuration\": 8" +
+"},  {" +
+"	\"carrierName\": \"Hamburg Sud\"," +
+"	\"scac\": \"TheSudMeister\"," +
+"	\"terminalCutoff\": \"29-Oct-2021\"," +
+"	\"bkCutoff\": null," +
+"	\"siCutoff\": null," +
+"	\"hazBkCutoff\": null," +
+"	\"vgmCutoff\": null," +
+"	\"reeferCutoff\": null," +
+"	\"serviceName\": \"NEUATL2\"," +
+"	\"vesselName\": \"MSC Bremen\"," +
+"	\"voyageNumber\": \"035E\"," +
+"	\"imoNumber\": null," +
+"	\"originUnloc\": \"NYC\"," +
+"	\"originCityName\": \"New York\"," +
+"	\"originCountry\": \"United States\"," +
+"	\"originSubdivision\": \"\"," +
+"	\"originTerminal\": \"APM Terminal\"," +
+"	\"originDepartureDate\": \"25-Oct-2016\"," +
+"	\"destinationUnloc\": \"VAL\"," +
+"	\"destinationCityName\": \"Valencia\"," +
+"	\"destinationCountry\": \"Spain\"," +
+"	\"destinationSubdivision\": \"\"," +
+"	\"destinationTerminal\": \"MSC Terminal Valencia\"," +
+"	\"destinationArrivalDate\": \"14-Nov-2016\"," +
+"	\"totalDuration\": 6" +
+"},  {" +
+"	\"carrierName\": \"Hamburg Sud\"," +
+"	\"scac\": \"TheSudMeister\"," +
+"	\"terminalCutoff\": \"29-Oct-2022\"," +
+"	\"bkCutoff\": null," +
+"	\"siCutoff\": null," +
+"	\"hazBkCutoff\": null," +
+"	\"vgmCutoff\": null," +
+"	\"reeferCutoff\": null," +
+"	\"serviceName\": \"NEUATL2\"," +
+"	\"vesselName\": \"MSC Bremen\"," +
+"	\"voyageNumber\": \"035E\"," +
+"	\"imoNumber\": null," +
+"	\"originUnloc\": \"NYC\"," +
+"	\"originCityName\": \"New York\"," +
+"	\"originCountry\": \"United States\"," +
+"	\"originTerminal\": \"APM Terminal\"," +
+"	\"originDepartureDate\": \"26-Oct-2016\"," +
+"	\"destinationUnloc\": \"VAL\"," +
+"	\"destinationCityName\": \"Valencia\"," +
+"	\"originSubdivision\": \"\"," +
+"	\"destinationCountry\": \"Spain\"," +
+"	\"destinationSubdivision\": \"\"," +
+"	\"destinationTerminal\": \"MSC Terminal Valencia\"," +
+"	\"destinationArrivalDate\": \"15-Nov-2016\"," +
+"	\"totalDuration\": 21" +
+"},  {" +
+"	\"carrierName\": \"Hamburg Sud\"," +
+"	\"scac\": \"TheSudMeister\"," +
+"	\"terminalCutoff\": \"29-Oct-2023\"," +
+"	\"bkCutoff\": null," +
+"	\"siCutoff\": null," +
+"	\"hazBkCutoff\": null," +
+"	\"vgmCutoff\": null," +
+"	\"reeferCutoff\": null," +
+"	\"serviceName\": \"NEUATL2\"," +
+"	\"vesselName\": \"MSC Bremen\"," +
+"	\"voyageNumber\": \"035E\"," +
+"	\"imoNumber\": null," +
+"	\"originUnloc\": \"NYC\"," +
+"	\"originCityName\": \"New York\"," +
+"	\"originSubdivision\": \"\"," +
+"	\"originCountry\": \"United States\"," +
+"	\"originTerminal\": \"APM Terminal\"," +
+"	\"originDepartureDate\": \"27-Oct-2016\"," +
+"	\"destinationUnloc\": \"VAL\"," +
+"	\"destinationCityName\": \"Valencia\"," +
+"	\"destinationCountry\": \"Spain\"," +
+"	\"destinationSubdivision\": \"\"," +
+"	\"destinationTerminal\": \"MSC Terminal Valencia\"," +
+"	\"destinationArrivalDate\": \"16-Nov-2016\"," +
+"	\"totalDuration\": 19" +
+"},  {" +
+"	\"carrierName\": \"Hamburg Sud\"," +
+"	\"scac\": \"TheSudMeister\"," +
+"	\"terminalCutoff\": \"29-Oct-2024\"," +
+"	\"bkCutoff\": null," +
+"	\"siCutoff\": null," +
+"	\"hazBkCutoff\": null," +
+"	\"vgmCutoff\": null," +
+"	\"reeferCutoff\": null," +
+"	\"serviceName\": \"NEUATL2\"," +
+"	\"vesselName\": \"MSC Bremen\"," +
+"	\"voyageNumber\": \"035E\"," +
+"	\"imoNumber\": null," +
+"	\"originUnloc\": \"NYC\"," +
+"	\"originCityName\": \"New York\"," +
+"	\"originCountry\": \"United States\"," +
+"	\"originSubdivision\": \"\"," +
+"	\"originTerminal\": \"APM Terminal\"," +
+"	\"originDepartureDate\": \"28-Oct-2016\"," +
+"	\"destinationUnloc\": \"VAL\"," +
+"	\"destinationCityName\": \"Valencia\"," +
+"	\"destinationCountry\": \"Spain\"," +
+"	\"destinationSubdivision\": \"\"," +
+"	\"destinationTerminal\": \"MSC Terminal Valencia\"," +
+"	\"destinationArrivalDate\": \"17-Nov-2016\"," +
+"	\"totalDuration\": 19" +
+"},  {" +
+"	\"carrierName\": \"Hamburg Sud\"," +
+"	\"scac\": \"TheSudMeister\"," +
+"	\"terminalCutoff\": \"29-Oct-2025\"," +
+"	\"bkCutoff\": null," +
+"	\"siCutoff\": null," +
+"	\"hazBkCutoff\": null," +
+"	\"vgmCutoff\": null," +
+"	\"reeferCutoff\": null," +
+"	\"serviceName\": \"NEUATL2\"," +
+"	\"vesselName\": \"MSC Bremen\"," +
+"	\"voyageNumber\": \"035E\"," +
+"	\"imoNumber\": null," +
+"	\"originUnloc\": \"NYC\"," +
+"	\"originCityName\": \"New York\"," +
+"	\"originCountry\": \"United States\"," +
+"	\"originTerminal\": \"APM Terminal\"," +
+"	\"originDepartureDate\": \"29-Oct-2016\"," +
+"	\"destinationUnloc\": \"VAL\"," +
+"	\"destinationCityName\": \"Valencia\"," +
+"	\"destinationCountry\": \"Spain\"," +
+"	\"originSubdivision\": \"\"," +
+"	\"destinationSubdivision\": \"\"," +
+"	\"destinationTerminal\": \"MSC Terminal Valencia\"," +
+"	\"destinationArrivalDate\": \"18-Nov-2016\"," +
+"	\"totalDuration\": 19" +
+"},  {" +
+"	\"carrierName\": \"Hamburg Sud\"," +
+"	\"scac\": \"TheSudMeister\"," +
+"	\"terminalCutoff\": \"29-Oct-2026\"," +
+"	\"bkCutoff\": null," +
+"	\"siCutoff\": null," +
+"	\"hazBkCutoff\": null," +
+"	\"vgmCutoff\": null," +
+"	\"reeferCutoff\": null," +
+"	\"serviceName\": \"NEUATL2\"," +
+"	\"vesselName\": \"MSC Bremen\"," +
+"	\"voyageNumber\": \"035E\"," +
+"	\"imoNumber\": null," +
+"	\"originUnloc\": \"NYC\"," +
+"	\"originCityName\": \"New York\"," +
+"	\"originCountry\": \"United States\"," +
+"	\"originSubdivision\": \"\"," +
+"	\"originTerminal\": \"APM Terminal\"," +
+"	\"originDepartureDate\": \"30-Oct-2016\"," +
+"	\"destinationUnloc\": \"VAL\"," +
+"	\"destinationCityName\": \"Valencia\"," +
+"	\"destinationCountry\": \"Spain\"," +
+"	\"destinationSubdivision\": \"\"," +
+"	\"destinationTerminal\": \"MSC Terminal Valencia\"," +
+"	\"destinationArrivalDate\": \"19-Nov-2016\"," +
+"	\"totalDuration\": 19" +
+"}]";
+        return scheduleListJson;
     }
 
 }

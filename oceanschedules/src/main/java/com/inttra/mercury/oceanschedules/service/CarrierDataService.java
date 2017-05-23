@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
@@ -129,6 +130,7 @@ public class CarrierDataService extends AbstractOSRestExchangeService {
         } else {
             ServiceDiscoveryConfig unsubscribedFallbackResource = new ServiceDiscoveryConfig();
             unsubscribedFallbackResource.setType(inttraFallbackResource.getType());
+            unsubscribedFallbackResource.setOwner(inttraFallbackResource.getOwner());
             unsubscribedFallbackResource.setBaseUri(inttraFallbackResource.getBaseUri());
             unsubscribedFallbackResource.setDomain(inttraFallbackResource.getDomain());
             unsubscribedFallbackResource.setMethod(inttraFallbackResource.getMethod());

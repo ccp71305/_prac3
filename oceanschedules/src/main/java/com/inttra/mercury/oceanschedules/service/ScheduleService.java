@@ -52,12 +52,14 @@ public class ScheduleService extends AbstractOSRestExchangeService {
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
         Map<String, String> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
         final List<ServiceDiscoveryConfig> serviceDiscoveryApis = getApiServices(queryParams);
-        final List<Schedule> scheduleCollection = aggregateCarrierSchedules(serviceDiscoveryApis, queryParams);
-        if (null != scheduleCollection) {
-            //TODO call enricher logic
-            return scheduleCollection;
+        if(null != serviceDiscoveryApis && !serviceDiscoveryApis.isEmpty()) {
+            final List<Schedule> scheduleCollection = aggregateCarrierSchedules(serviceDiscoveryApis, queryParams);
+            if (null != scheduleCollection) {
+                //TODO call enricher logic
+                return scheduleCollection;
+            }
         }
-        return Collections.EMPTY_LIST;
+        return null;
     }
 
     /*

@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.service;
+package com.inttra.mercury.oceanschedules.service.locator;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
@@ -6,7 +6,6 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 
 /**
@@ -27,19 +26,11 @@ public class ServiceLocator {
     }
     
     public ServiceDiscoveryConfig getInttraScheduleResource() {
-        Optional<ServiceDiscoveryConfig> inttraScheduleResource = inttraResources.stream().filter(e -> SCHEDULE.equals(e.getType())).findFirst();
-        if(null != inttraScheduleResource) {
-            return inttraScheduleResource.get();
-        }
-        return null;
+        return inttraResources.stream().filter(e -> SCHEDULE.equals(e.getType())).findFirst().orElse(null);
     }
     
     public ServiceDiscoveryConfig getCarrierDataResource() {
-        Optional<ServiceDiscoveryConfig> inttraCarrierDataResource = inttraResources.stream().filter(e -> CARRIER_DATA.equals(e.getType())).findFirst();
-        if(null != inttraCarrierDataResource) {
-            return inttraCarrierDataResource.get();
-        }
-        return null;
+        return inttraResources.stream().filter(e -> CARRIER_DATA.equals(e.getType())).findFirst().orElse(null);
     }
     
     public Map<String, ServiceDiscoveryConfig> buildAllCarrierResourceMap() {
