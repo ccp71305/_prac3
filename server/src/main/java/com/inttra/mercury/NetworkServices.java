@@ -23,7 +23,8 @@ import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
-import com.inttra.mercury.resources.InttraServerResource;
+import com.inttra.mercury.subscriptions.persistence.mapper.SubscriptionsMapper;
+import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import io.dropwizard.servlets.tasks.Task;
 
 import java.util.*;
@@ -49,7 +50,8 @@ public class NetworkServices {
                 SubdivisionMapper.class,
                 LocationMapper.class,
                 GeographyMapper.class,
-                FormatMapper.class);
+                FormatMapper.class,
+                SubscriptionsMapper.class);
 
         List<Class> resourceList = new ArrayList<>();
 
@@ -61,6 +63,7 @@ public class NetworkServices {
         resourceList.add(FormatResource.class);
         resourceList.add(IntegrationProfileResource.class);
         resourceList.add(IntegrationProfileFormatResource.class);
+        resourceList.add(SubscriptionsResource.class);
 
         HashMap<String, HealthCheck> healthCheckMap = new HashMap<>();
         healthCheckMap.put("Basic functionality", new AppHealthCheck());
