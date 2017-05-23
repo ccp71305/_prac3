@@ -75,19 +75,19 @@ public class IntegrationProfileFormatResourceTest {
     @Test
     public void getIntegrationAllProfileFormat() throws Exception {
         when(integrationProfileFormatDao.getAllIntegrationProfileFormats()).thenReturn(expectedIntegrationProfileFormatList);
-        IntegrationProfileFormats integrationProfileFormats = resource.getIntegrationProfileFormat(0, 0, null, null, null, null);
+        IntegrationProfileFormats integrationProfileFormats = resource.getIntegrationProfileFormat(0, 0, null, null, null, null, null);
         assertTrue(2 == integrationProfileFormats.getIntegrationProfileFormats().size());
     }
 
     @Test
     public void getIntegrationProfileFormat() throws Exception {
         IntegrationProfileFormat ipfQuery = IntegrationProfileFormat.builder()
-              .integrationProfileId(6).formatId(2).format("format").envelopeVersion("V2.1").transformer("APISimple").active(Boolean.TRUE).build();
+              .integrationProfileId(6).formatId(2).format("format").envelopeVersion("V2.1").directionCode("inbound").transformer("APISimple").active(Boolean.TRUE).build();
 
         when(integrationProfileFormatDao.getIntegrationProfileFormat(ipfQuery)).thenReturn(expectedIntegrationProfileFormatList);
         IntegrationProfileFormats integrationProfileFormats = resource.getIntegrationProfileFormat(ipfQuery.getIntegrationProfileId(),
               ipfQuery.getFormatId(), ipfQuery.getFormat(),
-              ipfQuery.getEnvelopeVersion(), ipfQuery.getTransformer(), ipfQuery.getActive().toString());
+              ipfQuery.getEnvelopeVersion(), ipfQuery.getDirectionCode(), ipfQuery.getTransformer(), ipfQuery.getActive().toString());
         assertTrue(2 == integrationProfileFormats.getIntegrationProfileFormats().size());
     }
 

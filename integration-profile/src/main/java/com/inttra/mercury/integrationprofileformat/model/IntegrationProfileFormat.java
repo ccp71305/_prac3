@@ -32,6 +32,9 @@ public class IntegrationProfileFormat {
     @JsonIgnore
     private String envelopeVersion;
 
+    @JsonIgnore
+    private String directionCode;
+
     private String transformer;
 
     private Boolean active;
