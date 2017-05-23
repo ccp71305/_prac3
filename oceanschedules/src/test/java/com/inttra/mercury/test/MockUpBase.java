@@ -3,6 +3,8 @@ package com.inttra.mercury.test;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscovery;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.rto.CarrierData;
+import com.inttra.mercury.oceanschedules.service.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScacCode;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchCriteria;
 import java.util.ArrayList;
@@ -21,6 +23,8 @@ public class MockUpBase {
     private static final String INTTRA_OWNER = "inttra";
     private final OceanSchedulesConfig config;
     private final ServiceDiscoveryConfig inttraFallBackResource;
+    private final ServiceLocator serviceLocator;
+    private final List<CarrierData> carrierDataList;
     
     public MockUpBase() {
         config = new OceanSchedulesConfig();
@@ -43,6 +47,13 @@ public class MockUpBase {
         config.setServiceDiscovery(serviceDiscovery);
         
         inttraFallBackResource = inttraScheduleResource;
+        
+        serviceLocator = new ServiceLocator(config);
+        
+        carrierDataList = new ArrayList<>();
+        CarrierData carrierData = new CarrierData();
+        carrierData.setCarrierId("myCarrierId");
+        carrierDataList.add(carrierData);
     }
 
     public String getINTTRA_OWNER() {
@@ -75,4 +86,13 @@ public class MockUpBase {
         map.put("ccc", "xxx");
         return map;
     }
+
+    public ServiceLocator getServiceLocator() {
+        return serviceLocator;
+    }
+
+    public List<CarrierData> getCarrierDataList() {
+        return carrierDataList;
+    }
+    
 }
