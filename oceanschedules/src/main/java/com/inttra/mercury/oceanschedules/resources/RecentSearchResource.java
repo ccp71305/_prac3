@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.authentication.User;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
-import com.inttra.mercury.oceanschedules.domain.SearchType;
+import com.inttra.mercury.oceanschedules.domain.UserDataType;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -34,7 +34,7 @@ public class RecentSearchResource {
     public Response get(@Context SecurityContext securityContext) {
         try {
             User user = (User) securityContext.getUserPrincipal();
-            List<LocationSearch> result = recentSearchService.getRecentSearch(user.getUserId(), SearchType.ByLocation);
+            List<LocationSearch> result = recentSearchService.getRecentSearch(user.getUserId());
             return Response.status(Response.Status.OK).entity(result).build();
         } catch (IOException e) {
             log.error("Error happens when parsing json", e);

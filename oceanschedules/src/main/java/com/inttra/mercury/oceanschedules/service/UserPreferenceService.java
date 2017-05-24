@@ -4,8 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.domain.ScheduleUserPreference;
-import com.inttra.mercury.oceanschedules.persistence.UserPreferenceDao;
+import com.inttra.mercury.oceanschedules.domain.ScheduleUserData;
+import com.inttra.mercury.oceanschedules.persistence.UserDataDao;
 import com.inttra.mercury.oceanschedules.rto.UserPreference;
 import lombok.extern.slf4j.Slf4j;
 
@@ -16,33 +16,18 @@ import java.util.Optional;
 @Slf4j
 public class UserPreferenceService {
 
-    private UserPreferenceDao userPreferenceDao;
+    private UserDataDao userDataDao;
 
     @Inject
-    public UserPreferenceService(UserPreferenceDao userPreferenceDao) {
-        this.userPreferenceDao = userPreferenceDao;
+    public UserPreferenceService(UserDataDao userDataDao) {
+        this.userDataDao = userDataDao;
     }
 
     public Optional<UserPreference> getUserPreference(Integer userId) throws IOException {
-        ScheduleUserPreference userPreferenceJson = userPreferenceDao.select(userId);
-        if (userPreferenceJson != null) {
-            String json = userPreferenceJson.getUserPreferenceJson();
-            ObjectMapper mapper = new ObjectMapper();
-            return Optional.of(mapper.readValue(json, UserPreference.class));
-        }
-        return Optional.empty();
-
+        return userDataDao.selectUserPreference(userId);
     }
 
-    public void saveUserPreference(UserPreference userPreference, Integer userId) throws JsonProcessingException {
-        // convert to json
-        ObjectMapper jsonMapper = new ObjectMapper();
-        String json = jsonMapper.writeValueAsString(userPreference);
-        log.debug("The user preference json: {}", json);
-
-        userPreferenceDao.insertOrUpdate(ScheduleUserPreference.builder()
-                .userId(userId)
-                .userPreferenceJson(json)
-                .build());
+    public void saveUserPreference(UserPreference userPreference, Integer userId) throws IOException {
+        userDataDao.insertOrUpdateUserPreference(userId, userPreference);
     }
 }
