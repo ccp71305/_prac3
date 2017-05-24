@@ -45,15 +45,18 @@ public class UserDataDaoTest {
     public void insertOrUpdate() throws Exception {
 
         List<LocationSearch> list = new ArrayList<>();
-        list.add(new LocationSearch("Washington, United States",
-                "Yantian, China", null,
-                7,
-                LocationSearch.SearchByType.ByDepartureDate, "USSEA",
-                "CNYTN",
-                Arrays.asList("Alliance Name", "Maersk Line"),
-                null,
-                new Date(1494522179989L),
-                true));
+        list.add(LocationSearch.builder()
+                .origin("Washington, United States")
+                .destination("Yantian, China")
+                .weeksOut(7)
+                .searchByType(LocationSearch.SearchByType.ByDepartureDate)
+                .originPort("USSEA")
+                .destinationPort("CNYTN")
+                .scacs(Arrays.asList("Alliance Name", "Maersk Line"))
+                .updateTimestamp(new Date(1494522179989L))
+                .directSearchesOnly(true)
+                .build());
+
         persistenceLayer.insertOrUpdateRecentSearch(1000, list);
 
         List<LocationSearch> result = persistenceLayer.selectRecentSearch(1000);

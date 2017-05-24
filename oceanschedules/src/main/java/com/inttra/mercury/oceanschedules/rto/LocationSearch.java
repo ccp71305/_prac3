@@ -1,9 +1,6 @@
 package com.inttra.mercury.oceanschedules.rto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.Date;
 import java.util.List;
@@ -12,13 +9,13 @@ import lombok.Builder;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 @EqualsAndHashCode(exclude = {"updateTimestamp", "origin", "destination"})
 public class LocationSearch {
     
     /**
      * search criteria
      **/
-    private Date startDate;
     private Integer weeksOut;
     private SearchByType searchByType;
     private String originPort;

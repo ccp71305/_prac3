@@ -22,35 +22,32 @@ public class RecentSearchServiceTest {
 
     private UserDataMapper mockedUserDataMapper;
 
-    private LocationSearch testLocationSearch = new LocationSearch(
-            "origin",
-            "destination",
-            new Date(1494524833225L),
-            1,
-            LocationSearch.SearchByType.ByArrivalDate,
-            "origin port",
-            "destination port",
-            new ArrayList<>(),
-            null,
-            new Date(1494524834907L),
-            true
-    );
+    private LocationSearch testLocationSearch = LocationSearch.builder()
+            .origin("origin")
+            .destination("destination")
+            .weeksOut(1)
+            .searchByType(LocationSearch.SearchByType.ByArrivalDate)
+            .originPort("origin port")
+            .destinationPort("destination port")
+            .scacs(new ArrayList<>())
+            .services(null)
+            .updateTimestamp(new Date(1494524834907L))
+            .directSearchesOnly(true)
+            .build();
 
-    private LocationSearch testSaveSameLocationSearch = new LocationSearch(
-            "Washington, United States",
-            "Yantian, China",
-            null,
-            7,
-            LocationSearch.SearchByType.ByDepartureDate,
-            "USSEA",
-            "CNYTN",
-            Arrays.asList("Alliance Name", "Maersk Line"),
-            null,
-            new Date(1494522179989L),
-            true
-    );
+    private LocationSearch testSaveSameLocationSearch = LocationSearch.builder()
+            .origin("Washington, United States")
+            .destination("Yantian, China")
+            .weeksOut(7)
+            .searchByType(LocationSearch.SearchByType.ByDepartureDate)
+            .originPort("USSEA")
+            .destinationPort("CNYTN")
+            .scacs(Arrays.asList("Alliance Name", "Maersk Line"))
+            .updateTimestamp(new Date(1494522179989L))
+            .directSearchesOnly(true)
+            .build();
 
-    private static String testJson = "[{\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"startDate\":null,\"weeksOut\":7,\"searchByType\":\"ByDepartureDate\",\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"Alliance Name\",\"Maersk Line\"],\"services\":null,\"updateTimestamp\":1494522179989,\"directSearchesOnly\":true}]";
+   private static String testJson = "[{\"weeksOut\":7,\"searchByType\":\"ByDepartureDate\",\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"Alliance Name\",\"Maersk Line\"],\"services\":null,\"directSearchesOnly\":true,\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"updateTimestamp\":1494522179989}]";
 
 
     @Before
@@ -90,7 +87,7 @@ public class RecentSearchServiceTest {
     @Test
     public void saveRecentLocationSearchWithDifferentRecord() throws Exception {
         // CASE : save additional record
-        String expectedJson = "[{\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"startDate\":null,\"weeksOut\":7,\"searchByType\":\"ByDepartureDate\",\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"Alliance Name\",\"Maersk Line\"],\"services\":null,\"updateTimestamp\":1494522179989,\"directSearchesOnly\":true},{\"origin\":\"origin\",\"destination\":\"destination\",\"startDate\":1494524833225,\"weeksOut\":1,\"searchByType\":\"ByArrivalDate\",\"originPort\":\"origin port\",\"destinationPort\":\"destination port\",\"scacs\":[],\"services\":null,\"updateTimestamp\":1494524834907,\"directSearchesOnly\":true}]";
+        String expectedJson = "[{\"weeksOut\":7,\"searchByType\":\"ByDepartureDate\",\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"Alliance Name\",\"Maersk Line\"],\"services\":null,\"directSearchesOnly\":true,\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"updateTimestamp\":1494522179989},{\"weeksOut\":1,\"searchByType\":\"ByArrivalDate\",\"originPort\":\"origin port\",\"destinationPort\":\"destination port\",\"scacs\":[],\"services\":null,\"directSearchesOnly\":true,\"origin\":\"origin\",\"destination\":\"destination\",\"updateTimestamp\":1494524834907}]";
         when(mockedUserDataMapper.select(1, UserDataType.RECENT_SEARCH))
                 .thenReturn(ScheduleUserData.builder()
                         .userId(1)
