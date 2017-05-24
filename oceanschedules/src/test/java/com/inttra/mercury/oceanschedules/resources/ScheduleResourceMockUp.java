@@ -7,6 +7,7 @@ import com.inttra.mercury.test.MockUpBase;
 import java.util.ArrayList;
 import java.util.List;
 import javax.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.SecurityContext;
 import javax.ws.rs.core.UriInfo;
 import mockit.Expectations;
 import mockit.Mock;
@@ -35,6 +36,10 @@ public class ScheduleResourceMockUp extends MockUpBase {
                 return schedules;
             }
         };
+        new MockUp<ScheduleResource>() {
+            @Mock
+            void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) { }
+        };
         new Expectations() {{
             uriInfo.getQueryParameters();
             result = populateRequiredQueryParams();
@@ -49,6 +54,10 @@ public class ScheduleResourceMockUp extends MockUpBase {
                 return null;
             }
         };
+        new MockUp<ScheduleResource>() {
+            @Mock
+            void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) { }
+        };
         new Expectations() {{
             uriInfo.getQueryParameters();
             result = populateRequiredQueryParams();
@@ -61,6 +70,10 @@ public class ScheduleResourceMockUp extends MockUpBase {
             List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
                 return null;
             }
+        };
+        new MockUp<ScheduleResource>() {
+            @Mock
+            void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) { }
         };
         new Expectations() {{
             uriInfo.getQueryParameters();
@@ -76,6 +89,10 @@ public class ScheduleResourceMockUp extends MockUpBase {
                 return schedules;
             }
         };
+        new MockUp<ScheduleResource>() {
+            @Mock
+            void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) { }
+        };
         new Expectations() {{
             uriInfo.getQueryParameters();
             result = populateRequiredQueryParams();
@@ -88,6 +105,10 @@ public class ScheduleResourceMockUp extends MockUpBase {
             List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
                 throw new MercuryUuidException();
             }
+        };
+        new MockUp<ScheduleResource>() {
+            @Mock
+            void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) { }
         };
         new Expectations() {{
             uriInfo.getQueryParameters();

@@ -50,7 +50,7 @@ public class ScheduleSearchHelper {
                     .filter((String scac) -> !scac.isEmpty())
                     .collect(Collectors.toList());
             if (null == requestedScacCodes || requestedScacCodes.isEmpty()) {
-                log.debug("No valid scac codes found in scac query param");
+                log.debug("No scac codes found in scac query param");
             }
         }
         return requestedScacCodes;

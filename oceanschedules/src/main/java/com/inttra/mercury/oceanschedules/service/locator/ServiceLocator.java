@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.service.locator;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import java.util.HashMap;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -42,5 +42,24 @@ public class ServiceLocator {
                             (ServiceDiscoveryConfig serviceDiscoveryConfig) -> serviceDiscoveryConfig));
         }
         return allCarrierResourcesMap;
+    }
+    
+    public ServiceDiscoveryConfig buildFallbackScheduleDataResource(List<String> carrierIds, Map<String, String> queryParams) {
+        ServiceDiscoveryConfig inttraFallbackResource = getInttraScheduleResource();
+        if (null == inttraFallbackResource) {
+            return null;
+        } else {
+            ServiceDiscoveryConfig unsubscribedFallbackResource = new ServiceDiscoveryConfig();
+            unsubscribedFallbackResource.setType(inttraFallbackResource.getType());
+            unsubscribedFallbackResource.setOwner(inttraFallbackResource.getOwner());
+            unsubscribedFallbackResource.setBaseUri(inttraFallbackResource.getBaseUri());
+            unsubscribedFallbackResource.setDomain(inttraFallbackResource.getDomain());
+            unsubscribedFallbackResource.setMethod(inttraFallbackResource.getMethod());
+            unsubscribedFallbackResource.setPath(inttraFallbackResource.getPath());
+            unsubscribedFallbackResource.setPort(inttraFallbackResource.getPort());
+            unsubscribedFallbackResource.setProtocol(inttraFallbackResource.getProtocol());
+            unsubscribedFallbackResource.setPayload(ScheduleSearchHelper.buildInternalScheduleSearchPayload(carrierIds, queryParams));
+            return unsubscribedFallbackResource;
+        }
     }
 }

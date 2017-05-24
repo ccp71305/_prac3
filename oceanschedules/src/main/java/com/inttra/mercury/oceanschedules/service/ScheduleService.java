@@ -106,7 +106,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
             log.debug("Falling back to inttra data.");
             List<String> carrierIds = new ArrayList<>();
             carrierIds.add(carrierApi.getOwner());
-            ServiceDiscoveryConfig configuredInttraFallbackResource = carrierDataService.buildFallbackScheduleDataResource(carrierIds, queryParams);
+            ServiceDiscoveryConfig configuredInttraFallbackResource = serviceLocator.buildFallbackScheduleDataResource(carrierIds, queryParams);
             if(null != configuredInttraFallbackResource) {
                 return CompletableFuture.supplyAsync(() -> doPerformRestRequest(configuredInttraFallbackResource, Map.class), executorService)
                         .exceptionally((tr) -> {

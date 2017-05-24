@@ -3,17 +3,23 @@ package com.inttra.mercury.oceanschedules.resources;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
+import com.inttra.mercury.authentication.User;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
+import com.inttra.mercury.oceanschedules.rto.LocationSearch;
+import com.inttra.mercury.oceanschedules.rto.LocationSearch.SearchByType;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchCriteria;
 import java.io.IOException;
+import java.time.ZonedDateTime;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -70,7 +76,7 @@ public class ScheduleResource {
         }
         log.debug("uriInfo -> {0}", queryParameters.toString());
         List<Schedule> schedules = scheduleService.getSchedules(queryParameters);
-        saveLocationSearch(schedules, queryParameters, securityContext);
+        saveLocationSearch(queryParameters, securityContext);
         if (null != schedules) {
             String scheduleListJson = buildScheduleListJson();
             ObjectMapper objectMapper = new ObjectMapper();
@@ -88,10 +94,27 @@ public class ScheduleResource {
         }
     }
 
-    private void saveLocationSearch(List<Schedule> schedules, MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) {
-        /*
-        * TODO save successful search to recent searches
-        */
+    private void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) {
+        String dateType = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DATE_TYPE.getAttribute()));
+        SearchByType searchByTypeValue = Enum.valueOf(SearchByType.class, dateType);
+        String durationParam = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DEST_PORT.getAttribute()));
+        try {
+            LocationSearch locationSearch = LocationSearch.builder()
+                .carriers(queryParameters.get(ScheduleSearchCriteria.SCAC.getAttribute()))
+                .originPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute())))
+                .destinationPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DEST_PORT.getAttribute())))
+                .searchByType(searchByTypeValue)
+                .weeksOut(Integer.parseInt(durationParam))
+                .services(queryParameters.get(ScheduleSearchCriteria.SERVICE_NAME.getAttribute()))
+                .origin("Washington, United States")
+                .destination("Yantian, China")
+                .updateTimestamp(new Date())
+                .directSearchesOnly(Boolean.valueOf(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DIRECT_ONLY.getAttribute()))))
+                .build();
+            recentSearchService.saveRecentLocationSearch(locationSearch, ((User) securityContext.getUserPrincipal()).getUserId());
+        } catch(NumberFormatException | IOException ex) {
+            log.error("SaveLocationSearch error -> ", ex);
+        }
     }
 
     

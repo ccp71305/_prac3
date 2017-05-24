@@ -6,7 +6,8 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
+import com.inttra.mercury.oceanschedules.util.CarrierDataField;
+import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -18,16 +19,6 @@ import javax.ws.rs.client.Client;
  *
  */
 public class CarrierDataService extends AbstractOSRestExchangeService {
-
-    private static final String ID = "id";
-    private static final String GLOBAL_ID = "globalId";
-    private static final String NAME = "name";
-    private static final String IDENTIFIER = "identifier";
-    private static final String IDENTIFIER_TYPE = "type";
-    private static final String VALUE = "value";
-    private static final String INTTRA_COMPANY_ID_TYPE = "inttraCompanyId";
-    private static final String CARRIER_ID_TYPE = "carrierId";
-    private static final String SCAC_CODE_TYPE = "scacCode";
 
     @Inject
     public CarrierDataService(Client client, ServiceLocator serviceLocator) {
@@ -46,6 +37,24 @@ public class CarrierDataService extends AbstractOSRestExchangeService {
             return carrierData.stream().filter((CarrierData data) -> requestedScacCodes.contains(data.getScacCode())).collect(Collectors.toList());
         } else {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
+        }
+    }
+
+    public void addUnsubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
+        if (null != carrierData && !carrierData.isEmpty() && null != apiServices) {
+            List<String> carrierIds = new ArrayList<>();
+            carrierData.stream()
+                    .forEach((CarrierData cData) -> {
+                        carrierIds.add(cData.getCompanyName());
+                    });
+            apiServices.add(serviceLocator.buildFallbackScheduleDataResource(carrierIds, resolvedQueryParams));
+        }
+    }
+
+    public void addSubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
+        if (null != carrierData && !carrierData.isEmpty() && null != apiServices) {
+            List<ServiceDiscoveryConfig> services = extractCarrierSubscribedResource(carrierData, resolvedQueryParams);
+            apiServices.addAll(services);
         }
     }
 
@@ -69,85 +78,51 @@ public class CarrierDataService extends AbstractOSRestExchangeService {
             return null;
         }
         CarrierData carrierData = new CarrierData();
-        if (mapContainsKey(carrierMap, ID)) {
-            carrierData.setId(Integer.parseInt(carrierMap.get(ID).toString()));
+        if (FunctionUtils.mapContainsKey(carrierMap, CarrierDataField.ID.getField())) {
+            carrierData.setId(Integer.parseInt(carrierMap.get(CarrierDataField.ID.getField()).toString()));
         }
-        if (mapContainsKey(carrierMap, GLOBAL_ID)) {
-            carrierData.setGlobalId(carrierMap.get(GLOBAL_ID).toString());
+        if (FunctionUtils.mapContainsKey(carrierMap, CarrierDataField.GLOBAL_ID.getField())) {
+            carrierData.setGlobalId(carrierMap.get(CarrierDataField.GLOBAL_ID.getField()).toString());
         }
-        if (mapContainsKey(carrierMap, NAME)) {
-            carrierData.setCompanyName(carrierMap.get(NAME).toString());
+        if (FunctionUtils.mapContainsKey(carrierMap, CarrierDataField.NAME.getField())) {
+            carrierData.setCompanyName(carrierMap.get(CarrierDataField.NAME.getField()).toString());
         }
-        List<Map> identifier = (ArrayList) carrierMap.get(IDENTIFIER);
+        List<Map> identifier = (ArrayList) carrierMap.get(CarrierDataField.IDENTIFIER.getField());
         if (null != identifier && !identifier.isEmpty()) {
             identifier.stream()
                     .forEach((Map identifierMap) -> {
-                        if (INTTRA_COMPANY_ID_TYPE.equals(identifierMap.get(IDENTIFIER_TYPE)) && mapContainsKey(identifierMap, VALUE)) {
-                            carrierData.setInttraCompanyId(identifierMap.get(VALUE).toString());
-                        } else if (CARRIER_ID_TYPE.equals(identifierMap.get(IDENTIFIER_TYPE)) && mapContainsKey(identifierMap, VALUE)) {
-                            carrierData.setCarrierId(identifierMap.get(VALUE).toString());
-                        } else if (SCAC_CODE_TYPE.equals(identifierMap.get(IDENTIFIER_TYPE)) && mapContainsKey(identifierMap, VALUE)) {
-                            carrierData.setScacCode(identifierMap.get(VALUE).toString());
+                        if (CarrierDataField.INTTRA_COMPANY_ID_TYPE.getField().equals(identifierMap.get(CarrierDataField.IDENTIFIER_TYPE.getField()))
+                                && FunctionUtils.mapContainsKey(identifierMap, CarrierDataField.VALUE.getField())) {
+                            carrierData.setInttraCompanyId(identifierMap.get(CarrierDataField.VALUE.getField()).toString());
+                        } else if (CarrierDataField.CARRIER_ID_TYPE.getField().equals(identifierMap.get(CarrierDataField.IDENTIFIER_TYPE.getField()))
+                                && FunctionUtils.mapContainsKey(identifierMap, CarrierDataField.VALUE.getField())) {
+                            carrierData.setCarrierId(identifierMap.get(CarrierDataField.VALUE.getField()).toString());
+                        } else if (CarrierDataField.SCAC_CODE_TYPE.getField().equals(identifierMap.get(CarrierDataField.IDENTIFIER_TYPE.getField()))
+                                && FunctionUtils.mapContainsKey(identifierMap, CarrierDataField.VALUE.getField())) {
+                            carrierData.setScacCode(identifierMap.get(CarrierDataField.VALUE.getField()).toString());
                         }
                     });
         }
         return carrierData;
     }
 
-    public void addUnsubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
-        if (null != carrierData && !carrierData.isEmpty() && null != apiServices) {
-            List<String> carrierIds = new ArrayList<>();
-            carrierData.stream()
-                    .forEach((CarrierData cData) -> {
-                        carrierIds.add(cData.getCompanyName());
-                    });
-            ServiceDiscoveryConfig configuredFallbackScheduleDataResource = buildFallbackScheduleDataResource(carrierIds, resolvedQueryParams);
-            apiServices.add(configuredFallbackScheduleDataResource);
-        }
+    private List<ServiceDiscoveryConfig> extractCarrierSubscribedResource(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams) {
+        Map<String, ServiceDiscoveryConfig> subscribedCarrierResourcesMap = serviceLocator.buildSubscribedCarrierResourceMap();
+        return carrierData.stream().parallel()
+                .map((CarrierData cData) -> {
+                    ServiceDiscoveryConfig subscribedCarrierResource = subscribedCarrierResourcesMap.get(cData.getScacCode());
+                    mapRequestParamsToCarrierQueryParams(subscribedCarrierResource, resolvedQueryParams);
+                    carrierData.remove(cData);
+                    return subscribedCarrierResource;
+                })
+                .collect(Collectors.toList());
     }
 
-    public void addSubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
-        List<ServiceDiscoveryConfig> services = new ArrayList<>();
-        if (null != carrierData && !carrierData.isEmpty() && null != apiServices) {
-            Map<String, ServiceDiscoveryConfig> subscribedCarrierResourcesMap = serviceLocator.buildSubscribedCarrierResourceMap();
-            carrierData.stream().parallel()
-                    .forEach((CarrierData cData) -> {
-                        ServiceDiscoveryConfig subscribedCarrierResource = subscribedCarrierResourcesMap.get(cData.getScacCode());
-                        if (null != subscribedCarrierResource) {
-                            subscribedCarrierResource.setQueryParams(resolvedQueryParams);
-                            services.add(subscribedCarrierResource);
-                            carrierData.remove(cData);
-                        }
-                    });
-            apiServices.addAll(services);
+    // NOTE: currently no carrier api data to map parameters so this method just sets them to the serviceDiscoveryConfig object
+    private ServiceDiscoveryConfig mapRequestParamsToCarrierQueryParams(ServiceDiscoveryConfig subscribedCarrierResource, final Map<String, String> resolvedQueryParams) {
+        if (null != subscribedCarrierResource) {
+            subscribedCarrierResource.setQueryParams(resolvedQueryParams);
         }
-    }
-
-    public ServiceDiscoveryConfig buildFallbackScheduleDataResource(List<String> carrierIds, Map<String, String> queryParams) {
-        ServiceDiscoveryConfig inttraFallbackResource = serviceLocator.getInttraScheduleResource();
-        if (null == inttraFallbackResource) {
-            return null;
-        } else {
-            ServiceDiscoveryConfig unsubscribedFallbackResource = new ServiceDiscoveryConfig();
-            unsubscribedFallbackResource.setType(inttraFallbackResource.getType());
-            unsubscribedFallbackResource.setOwner(inttraFallbackResource.getOwner());
-            unsubscribedFallbackResource.setBaseUri(inttraFallbackResource.getBaseUri());
-            unsubscribedFallbackResource.setDomain(inttraFallbackResource.getDomain());
-            unsubscribedFallbackResource.setMethod(inttraFallbackResource.getMethod());
-            unsubscribedFallbackResource.setPath(inttraFallbackResource.getPath());
-            unsubscribedFallbackResource.setPort(inttraFallbackResource.getPort());
-            unsubscribedFallbackResource.setProtocol(inttraFallbackResource.getProtocol());
-            unsubscribedFallbackResource.setPayload(ScheduleSearchHelper.buildInternalScheduleSearchPayload(carrierIds, queryParams));
-            return unsubscribedFallbackResource;
-        }
-    }
-    
-    private boolean mapContainsKey(Map map, String key) {
-        if(null != map) {
-            if(null != map.get(key)) {
-                return true;
-            }
-        }
-        return false;
+        return subscribedCarrierResource;
     }
 }

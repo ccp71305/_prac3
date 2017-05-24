@@ -50,19 +50,14 @@ public class ScheduleResourceTest {
     
     /**
      * Test of getSchedules method, of class ScheduleResource.
-     * test null response exception
+     * test null response
      */
     @Test
     public void testGetSchedulesNullResponse() {
         System.out.println("testGetSchedulesNullResponse");
         scheduleResourceMockUp.initializeGetSchedulesNullServiceResponseMockUp(uriInfo);
-        int errorCode = 999999999;
-        try {
-            scheduleResource.getSchedules(uriInfo, null);
-        } catch(MercuryUuidException ex) {
-            errorCode = ex.getErrorCode();
-        }
-        Assert.assertEquals("Expected RESOURCE_FETCH_EXCEPTION", MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION.getErrorCode(), errorCode);
+        Response scheduleResponse = scheduleResource.getSchedules(uriInfo, null);
+        Assert.assertEquals("Expected 200 on successful response", 200, scheduleResponse.getStatus());
     }
     
     /**
