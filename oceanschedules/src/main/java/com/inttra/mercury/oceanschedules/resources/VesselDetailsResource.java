@@ -2,7 +2,8 @@ package com.inttra.mercury.oceanschedules.resources;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.domain.VesselDetails;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.oceanschedules.rto.VesselDetails;
 import com.inttra.mercury.oceanschedules.service.VesselDetailsService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -35,7 +36,7 @@ public class VesselDetailsResource {
             return Response.status(Response.Status.OK).entity(result).build();
         } catch (IOException e) {
             log.error("Error happens when parsing json", e);
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
         }
     }
 }

@@ -1,16 +1,10 @@
 package com.inttra.mercury.oceanschedules.service;
 
-import com.inttra.mercury.oceanschedules.domain.VesselDetails;
+import com.inttra.mercury.oceanschedules.rto.VesselDetails;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
-
-import static org.mockito.Mockito.*;
 
 public class VesselDetailsServiceTest {
 

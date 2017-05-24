@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.domain.VesselDetails;
+import com.inttra.mercury.oceanschedules.rto.VesselDetails;
 import lombok.extern.slf4j.Slf4j;
 
 
@@ -16,7 +16,6 @@ import java.util.List;
 @Slf4j
 public class VesselDetailsService {
 
-    @Inject
     public VesselDetailsService() {
 
     }
