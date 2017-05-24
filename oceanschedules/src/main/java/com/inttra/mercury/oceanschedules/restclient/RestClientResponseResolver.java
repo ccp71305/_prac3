@@ -89,7 +89,7 @@ public class RestClientResponseResolver {
                 JavaType type = objectMapper.getTypeFactory().constructCollectionType(List.class, responseClass);
                 return objectMapper.readValue(responseString, type);
             } catch (IOException ex) {
-                log.error("mapResponseEntity() -> " + ex.getMessage());
+                log.error("mapResponseEntity() -> ", ex);
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESPONSE_MAPPING_ERROR);
             }
         } else {

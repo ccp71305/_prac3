@@ -68,7 +68,7 @@ public class ScheduleResource {
                 throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
             }
         }
-        log.debug("uriInfo -> {0}", queryParameters);
+        log.debug("uriInfo -> {0}", queryParameters.toString());
         List<Schedule> schedules = scheduleService.getSchedules(queryParameters);
         saveLocationSearch(schedules, queryParameters, securityContext);
         if (null != schedules) {
@@ -79,7 +79,7 @@ public class ScheduleResource {
                 List<Map> obj = objectMapper.readValue(scheduleListJson, type);
                 return Response.status(Response.Status.OK).entity(obj).build();
             } catch (IOException ex) {
-                log.error(ex.getMessage());
+                log.error("Encountered IOException -> ", ex);
                 throw new MercuryUuidException(0, "JSONParseException");
             }
             //return Response.status(Response.Status.OK).entity(schedules).build();

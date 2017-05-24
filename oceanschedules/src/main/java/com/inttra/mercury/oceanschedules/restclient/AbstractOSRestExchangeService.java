@@ -103,7 +103,7 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
                 return responseData;
 
             } catch (ProcessingException | IllegalStateException pex) {
-                log.error("Rest client exception -> {0}", pex.getMessage());
+                log.error("Rest client exception -> ", pex);
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
             }
         } else {
@@ -168,7 +168,7 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
         try {
             return request.get(Response.class);
         } catch (ProcessingException ex) {
-            log.error("Encountered ProcessingException -> " + ex.getMessage());
+            log.error("Encountered Exception -> ", ex);
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }
     }
@@ -177,7 +177,7 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
         try {
             return request.post(Entity.entity(OBJECT_MAPPER.writeValueAsString(payload), MediaType.APPLICATION_JSON), Response.class);
         } catch (JsonProcessingException | ProcessingException ex) {
-            log.error("Encountered JsonParseException -> " + ex.getMessage());
+            log.error("Encountered Exception -> ", ex);
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }
     }
@@ -186,7 +186,7 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
         try {
             return request.put(Entity.entity(OBJECT_MAPPER.writeValueAsString(payload), MediaType.APPLICATION_JSON), Response.class);
         } catch (JsonProcessingException | ProcessingException ex) {
-            log.error("Encountered JsonParseException -> " + ex.getMessage());
+            log.error("Encountered Exception -> ", ex);
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_PUT_FAILURE);
         }
     }
@@ -195,7 +195,7 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
         try {
             return request.delete(Response.class);
         } catch (ProcessingException ex) {
-            log.error("Encountered ProcessingException -> " + ex.getMessage());
+            log.error("Encountered Exception -> ", ex);
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }
     }
