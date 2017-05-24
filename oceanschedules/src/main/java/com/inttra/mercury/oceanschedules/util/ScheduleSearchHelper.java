@@ -19,6 +19,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
@@ -43,19 +44,13 @@ public class ScheduleSearchHelper {
 
     public static List<String> resolveRequestedScacCodes(String scacQueryParam) {
         List<String> requestedScacCodes = null;
-        List<String> scacCodeEnumValues = Stream.of(ScacCode.values())
-                .map((ScacCode value) -> {
-                    return value.getCode().toLowerCase();
-                })
-                .collect(Collectors.toList());
         if (null != scacQueryParam && !scacQueryParam.isEmpty()) {
-            //filter out empty and non-valid scac codes
             requestedScacCodes = Arrays.asList(scacQueryParam.split(Pattern.quote(","))).stream()
-                    .filter((String scac) -> !scac.isEmpty() && scacCodeEnumValues.contains(scac))
+                    .filter(Objects::nonNull)
+                    .filter((String scac) -> !scac.isEmpty())
                     .collect(Collectors.toList());
             if (null == requestedScacCodes || requestedScacCodes.isEmpty()) {
-                log.debug("No valid scac codes found in scac query param");
-                return null;
+                log.debug("No scac codes found in scac query param");
             }
         }
         return requestedScacCodes;
@@ -79,7 +74,7 @@ public class ScheduleSearchHelper {
         return null;
     }
 
-    public static Object buildInternalScheduleSearchPayload(List<String> scacs, Map<String, String> queryParams) {
+    public static Object buildInternalScheduleSearchPayload(List<String> companyNames, Map<String, String> queryParams) {
         InternalScheduleSearch internalScheduleSearchRTO = new InternalScheduleSearch();
         internalScheduleSearchRTO.setFrom(QUERY_FROM);
         internalScheduleSearchRTO.setSize(QUERY_RESULT_SIZE);

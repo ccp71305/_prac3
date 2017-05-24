@@ -1,14 +1,13 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.exception.MercuryUuidException;
+import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchCriteria;
-
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.ws.rs.client.Client;
@@ -33,9 +32,15 @@ public class ScheduleServiceTest {
     @Mocked
     private Client client;
     
+    private final ServiceLocator serviceLocator;
+    
+    private final CarrierDataService carrierDataService;
+    
     public ScheduleServiceTest() {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
-        scheduleService = new ScheduleService(client, scheduleServiceMockUp.getConfig());
+        serviceLocator = new ServiceLocator(scheduleServiceMockUp.getConfig());
+        carrierDataService = new CarrierDataService(client, serviceLocator);
+        scheduleService = new ScheduleService(client, carrierDataService);
     }
     
     /**
@@ -103,25 +108,6 @@ public class ScheduleServiceTest {
     
     /**
      * Test of test getApiServices method, of class ScheduleService.
-     * test getApiServices null all
-     */
-    @Test
-    public void testGetApiServicesNullAll() {
-        System.out.println("testGetApiServicesNullAll");
-        scheduleServiceMockUp.initializeGetApiServicesSuccessMockUp();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    null, null, null);
-        } catch(MercuryOSServiceException mex) {
-            errorCode = mex.getErrorCode();
-        }
-        Assert.assertEquals("Expected exception type INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED", MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of test getApiServices method, of class ScheduleService.
      * test getApiServices null filterMap
      */
     @Test
@@ -131,100 +117,8 @@ public class ScheduleServiceTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    null, scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources(), scheduleServiceMockUp.getInttraFallBackResource());
-        } catch(MercuryOSRequestException mex) {
-            errorCode = mex.getErrorCode();
-        }
-        Assert.assertEquals("Expected exception type ", MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of test getApiServices method, of class ScheduleService.
-     * test getApiServices null carrierResources
-     */
-    @Test
-    public void testGetApiServicesNullCarrierResource() {
-        System.out.println("testGetApiServicesNullCarrierResource");
-        scheduleServiceMockUp.initializeGetApiServicesSuccessMockUp();
-        Map<String, String> validScacQueryParams = new HashMap<>();
-        validScacQueryParams.put(ScheduleSearchCriteria.SCAC.getAttribute(), "scac1001");
-        List<ServiceDiscoveryConfig> result = Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    validScacQueryParams, null, scheduleServiceMockUp.getInttraFallBackResource());
-        Assert.assertEquals("Expected single result ", 1, result.size());
-    }
-    
-    /**
-     * Test of test getApiServices method, of class ScheduleService.
-     * test getApiServices null inttraFallbackResource
-     */
-    @Test
-    public void testGetApiServicesNullInttraFallbackResource() {
-        System.out.println("testGetApiServicesNullInttraFallbackResource");
-        scheduleServiceMockUp.initializeGetApiServicesSuccessMockUp();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    scheduleServiceMockUp.populateDummyQueryParams(), scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources(), null);
-        } catch(MercuryOSServiceException mex) {
-            errorCode = mex.getErrorCode();
-        }
-        Assert.assertEquals("Expected exception type INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED", MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of test getApiServices method, of class ScheduleService.
-     * test getApiServices null filterMap plus inttraFallbackResource
-     */
-    @Test
-    public void testGetApiServicesNullFilterMapPlusNullInttraFallback() {
-        System.out.println("testGetApiServicesNullFilterMapPlusNullInttraFallback");
-        scheduleServiceMockUp.initializeGetApiServicesSuccessMockUp();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    null, scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources(), null);
-        } catch(MercuryOSServiceException mex) {
-            errorCode = mex.getErrorCode();
-        }
-        Assert.assertEquals("Expected exception type INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED", MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of test getApiServices method, of class ScheduleService.
-     * test getApiServices null filterMap plus carrierResources
-     */
-    @Test
-    public void testGetApiServicesNullFilterMapPlusNullCarrierResources() {
-        System.out.println("testGetApiServicesNullFilterMapPlusNullCarrierResources");
-        scheduleServiceMockUp.initializeGetApiServicesSuccessMockUp();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    null, null, scheduleServiceMockUp.getInttraFallBackResource());
-        } catch(MercuryOSRequestException mex) {
-            errorCode = mex.getErrorCode();
-        }
-        Assert.assertEquals("Expected exception type ", MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of test getApiServices method, of class ScheduleService.
-     * test getApiServices null carrierResources plus null inttraFallbackResource
-     */
-    @Test
-    public void testGetApiServicesNullCarrierResourcesPlusNullInttraFallback() {
-        System.out.println("testGetApiServicesNullCarrierResourcesPlusNullInttraFallback");
-        scheduleServiceMockUp.initializeGetApiServicesSuccessMockUp();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    null, null, scheduleServiceMockUp.getInttraFallBackResource());
+                    new Class<?>[] {Map.class},
+                    (Object) null);
         } catch(MercuryOSRequestException mex) {
             errorCode = mex.getErrorCode();
         }
@@ -240,8 +134,8 @@ public class ScheduleServiceTest {
         System.out.println("testGetApiServicesSuccess");
         scheduleServiceMockUp.initializeGetApiServicesSuccessMockUp();
         List<ServiceDiscoveryConfig> result = Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    scheduleServiceMockUp.populateDummyQueryParams(), scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources(), scheduleServiceMockUp.getInttraFallBackResource());
+                    new Class<?>[] {Map.class},
+                    scheduleServiceMockUp.populateDummyQueryParams());
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).getOwner());
     }
     
@@ -256,27 +150,8 @@ public class ScheduleServiceTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    null, null, null);
-        } catch(MercuryOSServiceException mex) {
-            errorCode = mex.getErrorCode();
-        }
-        Assert.assertEquals("Expected exception type INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED", MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of test getApiServices method, of class ScheduleService.
-     * test getApiServices null filterMap requestedScacCodes null
-     */
-    @Test
-    public void testGetApiServicesNullFilterMapRequestedScacNull() {
-        System.out.println("testGetApiServicesNullFilterMapRequestedScacNull");
-        scheduleServiceMockUp.initializeGetApiServicesResolveRequestedScacCodesNullMockUp();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    null, scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources(), scheduleServiceMockUp.getInttraFallBackResource());
+                    new Class<?>[] {Map.class},
+                    (Object) null);
         } catch(MercuryOSRequestException mex) {
             errorCode = mex.getErrorCode();
         }
@@ -285,105 +160,15 @@ public class ScheduleServiceTest {
     
     /**
      * Test of test getApiServices method, of class ScheduleService.
-     * test getApiServices null carrierResources requestedScacCodes null
+     * test getApiServices null carrierResources
      */
     @Test
     public void testGetApiServicesNullCarrierResourceRequestedScacNull() {
         System.out.println("testGetApiServicesNullCarrierResourceRequestedScacNull");
         scheduleServiceMockUp.initializeGetApiServicesResolveRequestedScacCodesNullMockUp();
         List<ServiceDiscoveryConfig> result = Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    scheduleServiceMockUp.populateDummyQueryParams(), null, scheduleServiceMockUp.getInttraFallBackResource());
-        Assert.assertEquals("Expected null result ", null, result);
-    }
-    
-    /**
-     * Test of test getApiServices method, of class ScheduleService.
-     * test getApiServices null inttraFallbackResource and requestedScacCodes null
-     */
-    @Test
-    public void testGetApiServicesNullInttraFallbackResourceRequestedScacNull() {
-        System.out.println("testGetApiServicesNullInttraFallbackResourceRequestedScacNull");
-        scheduleServiceMockUp.initializeGetApiServicesResolveRequestedScacCodesNullMockUp();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    scheduleServiceMockUp.populateDummyQueryParams(), scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources(), null);
-        } catch(MercuryOSServiceException mex) {
-            errorCode = mex.getErrorCode();
-        }
-        Assert.assertEquals("Expected exception type INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED", MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of test getApiServices method, of class ScheduleService.
-     * test getApiServices null filterMap plus inttraFallbackResource and requestedScacCodes null
-     */
-    @Test
-    public void testGetApiServicesNullFilterMapPlusNullInttraFallbackRequestedScacNull() {
-        System.out.println("testGetApiServicesNullFilterMapPlusNullInttraFallbackRequestedScacNull");
-        scheduleServiceMockUp.initializeGetApiServicesResolveRequestedScacCodesNullMockUp();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    null, scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources(), null);
-        } catch(MercuryOSServiceException mex) {
-            errorCode = mex.getErrorCode();
-        }
-        Assert.assertEquals("Expected exception type INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED", MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of test getApiServices method, of class ScheduleService.
-     * test getApiServices null filterMap plus carrierResources requestedScacCodes null
-     */
-    @Test
-    public void testGetApiServicesNullFilterMapPlusNullCarrierResourcesRequestedScacNull() {
-        System.out.println("testGetApiServicesNullFilterMapPlusNullCarrierResourcesRequestedScacNull");
-        scheduleServiceMockUp.initializeGetApiServicesResolveRequestedScacCodesNullMockUp();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    null, null, scheduleServiceMockUp.getInttraFallBackResource());
-        } catch(MercuryOSRequestException mex) {
-            errorCode = mex.getErrorCode();
-        }
-        Assert.assertEquals("Expected exception type ", MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of test getApiServices method, of class ScheduleService.
-     * test getApiServices null carrierResources plus null inttraFallbackResource and requestedScacCodes null
-     */
-    @Test
-    public void testGetApiServicesNullCarrierResourcesPlusNullInttraFallbackRequestedScacNull() {
-        System.out.println("testGetApiServicesNullCarrierResourcesPlusNullInttraFallbackRequestedScacNull");
-        scheduleServiceMockUp.initializeGetApiServicesResolveRequestedScacCodesNullMockUp();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    null, null, scheduleServiceMockUp.getInttraFallBackResource());
-        } catch(MercuryOSRequestException mex) {
-            errorCode = mex.getErrorCode();
-        }
-        Assert.assertEquals("Expected exception type ", MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of test getApiServices method, of class ScheduleService.
-     * test getApiServices success and requestedScacCodes null
-     */
-    @Test
-    public void testGetApiServicesSuccessRequestedScacNull() {
-        System.out.println("testGetApiServicesSuccessRequestedScacNull");
-        scheduleServiceMockUp.initializeGetApiServicesResolveRequestedScacCodesNullMockUp();
-        List<ServiceDiscoveryConfig> result = Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    scheduleServiceMockUp.populateDummyQueryParams(), scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources(), scheduleServiceMockUp.getInttraFallBackResource());
+                    new Class<?>[] {Map.class},
+                    scheduleServiceMockUp.populateDummyQueryParams());
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -398,8 +183,8 @@ public class ScheduleServiceTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(scheduleService, "getApiServices",
-                new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                scheduleServiceMockUp.populateDummyQueryParams(), scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources(), scheduleServiceMockUp.getInttraFallBackResource());
+                new Class<?>[] {Map.class},
+                scheduleServiceMockUp.populateDummyQueryParams());
         } catch(MercuryUuidException mux) {
             errorCode = mux.getErrorCode();
         }
@@ -418,12 +203,12 @@ public class ScheduleServiceTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(scheduleService, "getApiServices",
-                    new Class<?>[] {Map.class, List.class, ServiceDiscoveryConfig.class},
-                    null, null, null);
-        } catch(MercuryOSServiceException mex) {
+                    new Class<?>[] {Map.class},
+                    (Object) null);
+        } catch(MercuryOSRequestException mex) {
             errorCode = mex.getErrorCode();
         }
-        Assert.assertEquals("Expected exception type INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED", MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED.getErrorCode(), errorCode);
+        Assert.assertEquals("Expected exception type ", MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM.getErrorCode(), errorCode);
     }
     
     /**
@@ -435,8 +220,8 @@ public class ScheduleServiceTest {
         System.out.println("testAggregateCarrierSchedulesNull");
         scheduleServiceMockUp.initializeAggregateCarrierSchedulesSuccessMockUp();
         List<Schedule> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
-                new Class<?>[] {List.class, ServiceDiscoveryConfig.class, Map.class},
-                null, null, null);
+                new Class<?>[] {List.class, Map.class},
+                null, null);
         Assert.assertEquals("Expected null response ", null, result);
     }
     
@@ -449,26 +234,9 @@ public class ScheduleServiceTest {
         System.out.println("testAggregateCarrierSchedulesNullServiceDiscoveryApis");
         scheduleServiceMockUp.initializeAggregateCarrierSchedulesSuccessMockUp();
         List<Schedule> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
-                new Class<?>[] {List.class, ServiceDiscoveryConfig.class, Map.class},
-                null, scheduleServiceMockUp.getInttraFallBackResource(), scheduleServiceMockUp.populateRequiredQueryParams());
+                new Class<?>[] {List.class, Map.class},
+                null, scheduleServiceMockUp.populateRequiredQueryParams());
         Assert.assertEquals("Expected null response ", null, result);
-    }
-    
-    /**
-     * Test of aggregateCarrierSchedules method, of class ScheduleService.
-     *  test null inttraFallbackResource 
-     */
-    @Test
-    public void testAggregateCarrierSchedulesNullInttraFallbackResource() {
-        System.out.println("testAggregateCarrierSchedulesNullInttraFallbackResource");
-        List<ServiceDiscoveryConfig> carrierResources = scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources();
-        List<ServiceDiscoveryConfig> singleCarrierResource = new ArrayList<>();
-        singleCarrierResource.add(carrierResources.get(0));
-        scheduleServiceMockUp.initializeAggregateCarrierSchedulesDoPerformRestRequestFallbackMockUp();
-        List<Schedule> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
-                new Class<?>[] {List.class, ServiceDiscoveryConfig.class, Map.class},
-                singleCarrierResource, null, scheduleServiceMockUp.populateRequiredQueryParams());
-        Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).getScac());
     }
     
     /**
@@ -483,8 +251,8 @@ public class ScheduleServiceTest {
         singleCarrierResource.add(carrierResources.get(0));
         scheduleServiceMockUp.initializeAggregateCarrierSchedulesSuccessMockUp();
         List<Schedule> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
-                new Class<?>[] {List.class, ServiceDiscoveryConfig.class, Map.class},
-                singleCarrierResource, scheduleServiceMockUp.getInttraFallBackResource(), scheduleServiceMockUp.populateRequiredQueryParams());
+                new Class<?>[] {List.class, Map.class},
+                singleCarrierResource, scheduleServiceMockUp.populateRequiredQueryParams());
         Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).getScac());
     }
     
@@ -500,10 +268,10 @@ public class ScheduleServiceTest {
         singleCarrierResource.add(carrierResources.get(0));
         scheduleServiceMockUp.initializeAggregateCarrierSchedulesDoPerformRestRequestExceptionMockUp();
         List<Schedule> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
-                new Class<?>[] {List.class, ServiceDiscoveryConfig.class, Map.class},
-                singleCarrierResource, scheduleServiceMockUp.getInttraFallBackResource(), scheduleServiceMockUp.populateRequiredQueryParams());
+                new Class<?>[] {List.class, Map.class},
+                singleCarrierResource, scheduleServiceMockUp.populateRequiredQueryParams());
         Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).getScac());
-    }
+        }
     
     /**
      * Test of testMapResponse method, of class ScheduleService.

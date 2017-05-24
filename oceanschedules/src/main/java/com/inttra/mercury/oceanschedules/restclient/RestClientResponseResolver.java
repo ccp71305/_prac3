@@ -35,7 +35,8 @@ public class RestClientResponseResolver {
         if (null != responseClass) {
             if (null != response) {
                 int status = response.getStatus();
-                if (Response.Status.CREATED.getStatusCode() == status) {
+                //TODO remove non-restful OK status after migrating elastic-search calls to amazon api
+                if (Response.Status.CREATED.getStatusCode() == status || Response.Status.OK.getStatusCode() == status) {
                     return mapResponseEntity(objectMapper, response, responseClass);
                 } else if (Response.Status.NO_CONTENT.getStatusCode() == status) {
                     return null;
@@ -88,7 +89,7 @@ public class RestClientResponseResolver {
                 JavaType type = objectMapper.getTypeFactory().constructCollectionType(List.class, responseClass);
                 return objectMapper.readValue(responseString, type);
             } catch (IOException ex) {
-                log.error("mapResponseEntity() -> " + ex.getMessage());
+                log.error("mapResponseEntity() -> ", ex);
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESPONSE_MAPPING_ERROR);
             }
         } else {

@@ -6,9 +6,11 @@ import lombok.EqualsAndHashCode;
 
 import java.util.Date;
 import java.util.List;
+import lombok.Builder;
 
 @Data
 @AllArgsConstructor
+@Builder
 @EqualsAndHashCode(of = {"origin", "destination", "startDate", "weeksOut", "searchByType"})
 public class LocationSearch {
     
