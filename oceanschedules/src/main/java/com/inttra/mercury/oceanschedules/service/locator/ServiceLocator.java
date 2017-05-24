@@ -6,6 +6,7 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * handles resolution of serviceDiscoveryConfig objects used by service classes
@@ -33,13 +34,12 @@ public class ServiceLocator {
     }
 
     public Map<String, ServiceDiscoveryConfig> buildSubscribedCarrierResourceMap() {
-        final Map<String, ServiceDiscoveryConfig> allCarrierResourcesMap = new HashMap<>();
+        Map<String, ServiceDiscoveryConfig> allCarrierResourcesMap = null;
         if (null != allCarrierResources) {
-            allCarrierResources.stream().forEach((ServiceDiscoveryConfig serviceDiscoveryRTO) -> {
-                if (null != serviceDiscoveryRTO.getOwner()) {
-                    allCarrierResourcesMap.put(serviceDiscoveryRTO.getOwner().toLowerCase(), serviceDiscoveryRTO);
-                }
-            });
+            allCarrierResourcesMap = allCarrierResources.stream()
+                    .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> null != serviceDiscoveryConfig.getOwner())
+                    .collect(Collectors.toMap((ServiceDiscoveryConfig serviceDiscoveryConfig) -> serviceDiscoveryConfig.getOwner().toLowerCase(),
+                            (ServiceDiscoveryConfig serviceDiscoveryConfig) -> serviceDiscoveryConfig));
         }
         return allCarrierResourcesMap;
     }
