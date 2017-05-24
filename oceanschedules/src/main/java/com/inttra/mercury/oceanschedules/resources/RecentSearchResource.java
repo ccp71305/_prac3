@@ -3,11 +3,12 @@ package com.inttra.mercury.oceanschedules.resources;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.authentication.User;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
-import com.inttra.mercury.oceanschedules.domain.UserDataType;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
@@ -38,7 +39,7 @@ public class RecentSearchResource {
             return Response.status(Response.Status.OK).entity(result).build();
         } catch (IOException e) {
             log.error("Error happens when parsing json", e);
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
         }
     }
 
@@ -46,7 +47,7 @@ public class RecentSearchResource {
     @Path("/save")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response save(@Context SecurityContext securityContext, LocationSearch locationSearch) {
+    public Response save(@Context SecurityContext securityContext, @NotNull LocationSearch locationSearch) {
         try {
             User user = (User) securityContext.getUserPrincipal();
             locationSearch.setUpdateTimestamp(new Date());
@@ -54,7 +55,7 @@ public class RecentSearchResource {
             return Response.status(Response.Status.OK).build();
         } catch (IOException e) {
             log.error("Exception happens when parsing json", e);
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
         }
     }
 
