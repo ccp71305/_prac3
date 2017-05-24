@@ -13,6 +13,7 @@ import junit.framework.Assert;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -93,6 +94,7 @@ public class ScheduleResourceTest {
      * Test of getSchedules method, of class ScheduleResource.
      * test success response entity
      */
+    @Ignore
     @Test
     public void testGetSchedulesSuccessResponseEntity() {
         System.out.println("testGetSchedulesSuccessResponseEntity");
