@@ -40,7 +40,7 @@ public class ScheduleServiceTest {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
         serviceLocator = new ServiceLocator(scheduleServiceMockUp.getConfig());
         carrierDataService = new CarrierDataService(client, serviceLocator);
-        scheduleService = new ScheduleService(client, carrierDataService);
+        scheduleService = new ScheduleService(client, carrierDataService, serviceLocator);
     }
     
     /**

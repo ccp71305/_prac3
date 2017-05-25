@@ -13,7 +13,9 @@ import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchCriteria;
+import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -95,20 +97,36 @@ public class ScheduleResource {
 
     private void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) {
         String dateType = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute()));
-        SearchByType searchByTypeValue = Enum.valueOf(SearchByType.class, dateType);
-        String durationParam = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute()));
+        SearchByType matchedSearchByType = SearchByType.ByArrivalDate;
+        for(SearchByType searchByType : SearchByType.values()) {
+            if(searchByType.toString().equals(dateType)) {
+                matchedSearchByType = searchByType;
+            }
+        }
+        String durationParam = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.WEEKS_OUT.getAttribute()));
+        String directOnly = null;
+        if(FunctionUtils.mapContainsKey(queryParameters, ScheduleSearchCriteria.DIRECT_ONLY.getAttribute())) {
+            directOnly = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DIRECT_ONLY.getAttribute()));
+        }
+        List<String> services = new ArrayList<>();
+        if(FunctionUtils.mapContainsKey(queryParameters, ScheduleSearchCriteria.SERVICES.getAttribute())) {
+            List<String> servicesQueryParam = queryParameters.get(ScheduleSearchCriteria.SERVICES.getAttribute());
+            if(!servicesQueryParam.isEmpty()) {
+                services.addAll(servicesQueryParam);
+            }
+        }
         try {
             LocationSearch locationSearch = LocationSearch.builder()
                 .scacs(queryParameters.get(ScheduleSearchCriteria.SCACS.getAttribute()))
                 .originPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute())))
                 .destinationPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute())))
-                .searchByType(searchByTypeValue)
+                .searchByType(matchedSearchByType)
                 .weeksOut(Integer.parseInt(durationParam))
-                .services(queryParameters.get(ScheduleSearchCriteria.SERVICES.getAttribute()))
+                .services(services)
                 .origin("Washington, United States")
                 .destination("Yantian, China")
                 .updateTimestamp(new Date())
-                .directSearchesOnly(Boolean.valueOf(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DIRECT_ONLY.getAttribute()))))
+                .directSearchesOnly(Boolean.valueOf(String.join(Pattern.quote(","), directOnly)))
                 .build();
             recentSearchService.saveRecentLocationSearch(locationSearch, ((User) securityContext.getUserPrincipal()).getUserId());
         } catch(NumberFormatException | IOException ex) {

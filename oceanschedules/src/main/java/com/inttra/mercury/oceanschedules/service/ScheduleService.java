@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeServic
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
+import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.transformation.DefaultCarrierScheduleTransformer;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
@@ -43,9 +44,10 @@ public class ScheduleService extends AbstractOSRestExchangeService {
     private final CarrierDataService carrierDataService;
     
     @Inject
-    public ScheduleService(Client client, CarrierDataService carrierDataService) {
+    public ScheduleService(Client client, CarrierDataService carrierDataService, ServiceLocator serviceLocator) {
         this.client = client;
         this.carrierDataService = carrierDataService;
+        this.serviceLocator = serviceLocator;
     }
 
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
