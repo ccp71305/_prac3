@@ -70,12 +70,12 @@ public class MockUpBase {
     
     public MultivaluedMap<String, String> populateRequiredQueryParams() {
         MultivaluedMap<String, String> mvmap = new MultivaluedHashMap();
-        mvmap.add(ScheduleSearchCriteria.SCAC.getAttribute(), "scac1001");
-        mvmap.add(ScheduleSearchCriteria.DATE.getAttribute(), "someDate");
-        mvmap.add(ScheduleSearchCriteria.DATE_TYPE.getAttribute(), "someDateType");
-        mvmap.add(ScheduleSearchCriteria.DURATION.getAttribute(), "5");
+        mvmap.add(ScheduleSearchCriteria.SCACS.getAttribute(), "scac1001");
+        mvmap.add(ScheduleSearchCriteria.SEARCH_DATE.getAttribute(), "someDate");
+        mvmap.add(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute(), "someDateType");
+        mvmap.add(ScheduleSearchCriteria.WEEKS_OUT.getAttribute(), "5");
         mvmap.add(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute(), "someOriginPort");
-        mvmap.add(ScheduleSearchCriteria.DEST_PORT.getAttribute(), "someDestPort");
+        mvmap.add(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute(), "someDestPort");
         return mvmap;
     }
     

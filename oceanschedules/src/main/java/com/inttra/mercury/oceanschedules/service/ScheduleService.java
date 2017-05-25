@@ -68,7 +68,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         if (null == resolvedQueryParams) {
             throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
         }
-        List<String> requestedScacCodes = ScheduleSearchHelper.resolveRequestedScacCodes(resolvedQueryParams.get(ScheduleSearchCriteria.SCAC.getAttribute()));
+        List<String> requestedScacCodes = ScheduleSearchHelper.resolveRequestedScacCodes(resolvedQueryParams.get(ScheduleSearchCriteria.SCACS.getAttribute()));
         if (null != requestedScacCodes && !requestedScacCodes.isEmpty()) {
             List<CarrierData> carrierData = carrierDataService.getCarrierDataByScacs(requestedScacCodes);
             List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
