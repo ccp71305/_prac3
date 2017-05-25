@@ -99,7 +99,7 @@ public class ScheduleResource {
         String dateType = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute()));
         SearchByType matchedSearchByType = SearchByType.ByArrivalDate;
         for(SearchByType searchByType : SearchByType.values()) {
-            if(searchByType.toString().equals(dateType)) {
+            if(searchByType.toString().equalsIgnoreCase(dateType)) {
                 matchedSearchByType = searchByType;
             }
         }
