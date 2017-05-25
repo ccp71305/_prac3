@@ -1,10 +1,7 @@
 package com.inttra.mercury.oceanschedules.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.domain.ScheduleUserData;
 import com.inttra.mercury.oceanschedules.persistence.UserDataDao;
 import com.inttra.mercury.oceanschedules.rto.UserPreference;
 import lombok.extern.slf4j.Slf4j;

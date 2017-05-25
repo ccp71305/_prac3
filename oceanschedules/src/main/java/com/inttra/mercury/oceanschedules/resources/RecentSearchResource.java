@@ -1,7 +1,6 @@
 package com.inttra.mercury.oceanschedules.resources;
 
 import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.inttra.mercury.authentication.User;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
@@ -18,7 +17,6 @@ import java.io.IOException;
 import java.util.Date;
 import java.util.List;
 
-@Singleton
 @Path("/recentsearches")
 @Slf4j
 public class RecentSearchResource {
