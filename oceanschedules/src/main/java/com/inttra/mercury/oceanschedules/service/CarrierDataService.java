@@ -55,7 +55,7 @@ public class CarrierDataService extends AbstractOSRestExchangeService {
     public void addSubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
         if (null != carrierData && !carrierData.isEmpty() && null != apiServices) {
             List<ServiceDiscoveryConfig> services = extractCarrierSubscribedResource(carrierData, resolvedQueryParams);
-                apiServices.addAll(services);
+            apiServices.addAll(services);
         }
     }
 
@@ -111,9 +111,9 @@ public class CarrierDataService extends AbstractOSRestExchangeService {
         Map<String, ServiceDiscoveryConfig> subscribedCarrierResourcesMap = serviceLocator.buildSubscribedCarrierResourceMap();
         List<ServiceDiscoveryConfig> extractedCarrierSubscribedResources = new ArrayList<>();
         Iterator carrierDataIterator = carrierData.iterator();
-        while(carrierDataIterator.hasNext()) {
+        while (carrierDataIterator.hasNext()) {
             CarrierData cData = (CarrierData) carrierDataIterator.next();
-            if(FunctionUtils.mapContainsKey(subscribedCarrierResourcesMap, cData.getCarrierId())) {
+            if (FunctionUtils.mapContainsKey(subscribedCarrierResourcesMap, cData.getCarrierId())) {
                 ServiceDiscoveryConfig subscribedCarrierResource = subscribedCarrierResourcesMap.get(cData.getCarrierId());
                 mapRequestParamsToCarrierQueryParams(subscribedCarrierResource, resolvedQueryParams);
                 extractedCarrierSubscribedResources.add(subscribedCarrierResource);
