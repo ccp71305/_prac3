@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.util.CarrierDataField;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -108,21 +109,24 @@ public class CarrierDataService extends AbstractOSRestExchangeService {
 
     private List<ServiceDiscoveryConfig> extractCarrierSubscribedResource(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams) {
         Map<String, ServiceDiscoveryConfig> subscribedCarrierResourcesMap = serviceLocator.buildSubscribedCarrierResourceMap();
-        return carrierData.stream().parallel()
-                .map((CarrierData cData) -> {
-                    ServiceDiscoveryConfig subscribedCarrierResource = subscribedCarrierResourcesMap.get(cData.getScacCode());
-                    mapRequestParamsToCarrierQueryParams(subscribedCarrierResource, resolvedQueryParams);
-                    carrierData.remove(cData);
-                    return subscribedCarrierResource;
-                })
-                .collect(Collectors.toList());
+        List<ServiceDiscoveryConfig> extractedCarrierSubscribedResources = new ArrayList<>();
+        Iterator carrierDataIterator = carrierData.iterator();
+        while (carrierDataIterator.hasNext()) {
+            CarrierData cData = (CarrierData) carrierDataIterator.next();
+            if (FunctionUtils.mapContainsKey(subscribedCarrierResourcesMap, cData.getCarrierId())) {
+                ServiceDiscoveryConfig subscribedCarrierResource = subscribedCarrierResourcesMap.get(cData.getCarrierId());
+                mapRequestParamsToCarrierQueryParams(subscribedCarrierResource, resolvedQueryParams);
+                extractedCarrierSubscribedResources.add(subscribedCarrierResource);
+                carrierDataIterator.remove();
+            }
+        }
+        return extractedCarrierSubscribedResources;
     }
 
     // NOTE: currently no carrier api data to map parameters so this method just sets them to the serviceDiscoveryConfig object
-    private ServiceDiscoveryConfig mapRequestParamsToCarrierQueryParams(ServiceDiscoveryConfig subscribedCarrierResource, final Map<String, String> resolvedQueryParams) {
+    private void mapRequestParamsToCarrierQueryParams(ServiceDiscoveryConfig subscribedCarrierResource, final Map<String, String> resolvedQueryParams) {
         if (null != subscribedCarrierResource) {
             subscribedCarrierResource.setQueryParams(resolvedQueryParams);
         }
-        return subscribedCarrierResource;
     }
 }

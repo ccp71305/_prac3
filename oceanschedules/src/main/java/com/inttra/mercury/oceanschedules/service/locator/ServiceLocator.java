@@ -38,7 +38,7 @@ public class ServiceLocator {
         if (null != allCarrierResources) {
             allCarrierResourcesMap = allCarrierResources.stream()
                     .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> null != serviceDiscoveryConfig.getOwner())
-                    .collect(Collectors.toMap((ServiceDiscoveryConfig serviceDiscoveryConfig) -> serviceDiscoveryConfig.getOwner().toLowerCase(),
+                    .collect(Collectors.toMap((ServiceDiscoveryConfig serviceDiscoveryConfig) -> serviceDiscoveryConfig.getOwner(),
                             (ServiceDiscoveryConfig serviceDiscoveryConfig) -> serviceDiscoveryConfig));
         }
         return allCarrierResourcesMap;

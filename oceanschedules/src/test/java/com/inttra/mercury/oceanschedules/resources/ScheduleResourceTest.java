@@ -38,6 +38,9 @@ public class ScheduleResourceTest {
     private CarrierDataService carrierDataService;
     
     @Mocked
+    private ServiceLocator serviceLocator;
+    
+    @Mocked
     private UriInfo uriInfo;
     
     public ScheduleResourceTest() {
@@ -46,7 +49,7 @@ public class ScheduleResourceTest {
     @Before
     public void setUp() {
         scheduleResourceMockUp = new ScheduleResourceMockUp();
-        scheduleResource = new ScheduleResource(new ScheduleService(client, carrierDataService), recentSearchService);
+        scheduleResource = new ScheduleResource(new ScheduleService(client, carrierDataService, serviceLocator), recentSearchService);
     }
     
     /**
