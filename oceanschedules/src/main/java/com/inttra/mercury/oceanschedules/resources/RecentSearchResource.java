@@ -42,7 +42,6 @@ public class RecentSearchResource {
     }
 
     @PUT
-    @Path("/save")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response save(@Context SecurityContext securityContext, @NotNull LocationSearch locationSearch) {
