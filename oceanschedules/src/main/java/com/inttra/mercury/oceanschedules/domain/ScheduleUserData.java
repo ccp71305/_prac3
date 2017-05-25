@@ -11,9 +11,9 @@ import java.sql.Timestamp;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ScheduleRecentSearchJson {
+public class ScheduleUserData {
     private Integer userId;
-    private SearchType searchType;
-    private String recentSearchJson;
+    private UserDataType userDataType;
+    private String content;
     private Timestamp lastModifiedTimestamp;
 }

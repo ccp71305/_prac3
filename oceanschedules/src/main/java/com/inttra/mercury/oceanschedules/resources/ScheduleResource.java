@@ -100,7 +100,7 @@ public class ScheduleResource {
         String durationParam = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DEST_PORT.getAttribute()));
         try {
             LocationSearch locationSearch = LocationSearch.builder()
-                .carriers(queryParameters.get(ScheduleSearchCriteria.SCAC.getAttribute()))
+                .scacs(queryParameters.get(ScheduleSearchCriteria.SCAC.getAttribute()))
                 .originPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute())))
                 .destinationPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DEST_PORT.getAttribute())))
                 .searchByType(searchByTypeValue)

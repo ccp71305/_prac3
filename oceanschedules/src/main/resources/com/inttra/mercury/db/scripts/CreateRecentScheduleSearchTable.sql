@@ -1,12 +1,12 @@
 USE Network;
 
-DROP TABLE IF EXISTS ScheduleRecentSearch;
+DROP TABLE IF EXISTS ScheduleUserData;
 
-CREATE TABLE ScheduleRecentSearch (
+CREATE TABLE ScheduleUserData (
   userId                INT NOT NULL,
-  searchType            VARCHAR(35),
-  recentSearchJson      MEDIUMTEXT,
+  userDataType          VARCHAR(35),
+  content               MEDIUMTEXT NOT NULL,
   lastModifiedTimestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (userId, searchType)
+  PRIMARY KEY (userId, userDataType)
 );
 

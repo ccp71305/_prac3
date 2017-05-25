@@ -1,9 +1,10 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.inttra.mercury.oceanschedules.domain.ScheduleUserData;
+import com.inttra.mercury.oceanschedules.domain.UserDataType;
+import com.inttra.mercury.oceanschedules.persistence.UserDataDao;
+import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
-import com.inttra.mercury.oceanschedules.domain.ScheduleRecentSearchJson;
-import com.inttra.mercury.oceanschedules.domain.SearchType;
-import com.inttra.mercury.oceanschedules.persistence.RecentSearchDao;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -19,43 +20,40 @@ public class RecentSearchServiceTest {
 
     private RecentSearchService recentSearchService;
 
-    private RecentSearchDao mockedRecentSearchDao;
+    private UserDataMapper mockedUserDataMapper;
 
-    private LocationSearch testLocationSearch = new LocationSearch(
-            "origin",
-            "destination",
-            new Date(1494524833225L),
-            1,
-            LocationSearch.SearchByType.ByArrivalDate,
-            "origin port",
-            "destination port",
-            new ArrayList<>(),
-            null,
-            new Date(1494524834907L),
-            true
-    );
+    private LocationSearch testLocationSearch = LocationSearch.builder()
+            .origin("origin")
+            .destination("destination")
+            .weeksOut(1)
+            .searchByType(LocationSearch.SearchByType.ByArrivalDate)
+            .originPort("origin port")
+            .destinationPort("destination port")
+            .scacs(new ArrayList<>())
+            .services(null)
+            .updateTimestamp(new Date(1494524834907L))
+            .directSearchesOnly(true)
+            .build();
 
-    private LocationSearch testSaveSameLocationSearch = new LocationSearch(
-            "Washington, United States",
-            "Yantian, China",
-            null,
-            7,
-            LocationSearch.SearchByType.ByDepartureDate,
-            "USSEA",
-            "CNYTN",
-            Arrays.asList("Alliance Name", "Maersk Line"),
-            null,
-            new Date(1494522179989L),
-            true
-    );
+    private LocationSearch testSaveSameLocationSearch = LocationSearch.builder()
+            .origin("Washington, United States")
+            .destination("Yantian, China")
+            .weeksOut(7)
+            .searchByType(LocationSearch.SearchByType.ByDepartureDate)
+            .originPort("USSEA")
+            .destinationPort("CNYTN")
+            .scacs(Arrays.asList("Alliance Name", "Maersk Line"))
+            .updateTimestamp(new Date(1494522179989L))
+            .directSearchesOnly(true)
+            .build();
 
-    private static String testJson = "[{\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"startDate\":null,\"weeksOut\":7,\"searchByType\":\"ByDepartureDate\",\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"carriers\":[\"Alliance Name\",\"Maersk Line\"],\"services\":null,\"updateTimestamp\":1494522179989,\"directSearchesOnly\":true}]";
+   private static String testJson = "[{\"weeksOut\":7,\"searchByType\":\"ByDepartureDate\",\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"Alliance Name\",\"Maersk Line\"],\"services\":null,\"directSearchesOnly\":true,\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"updateTimestamp\":1494522179989}]";
 
 
     @Before
     public void setUp() throws Exception {
-        mockedRecentSearchDao = mock(RecentSearchDao.class);
-        recentSearchService = new RecentSearchService(mockedRecentSearchDao);
+        mockedUserDataMapper = mock(UserDataMapper.class);
+        recentSearchService = new RecentSearchService(new UserDataDao(mockedUserDataMapper));
     }
 
     /**
@@ -64,20 +62,20 @@ public class RecentSearchServiceTest {
     @Test
     public void saveRecentLocationSearchWithSameRecord() throws Exception {
         // CASE : save additional record
-        when(mockedRecentSearchDao.select(1, SearchType.ByLocation))
-                .thenReturn(ScheduleRecentSearchJson.builder()
+        when(mockedUserDataMapper.select(1, UserDataType.RECENT_SEARCH))
+                .thenReturn(ScheduleUserData.builder()
                         .userId(1)
-                        .searchType(SearchType.ByLocation)
-                        .recentSearchJson(testJson)
+                        .userDataType(UserDataType.RECENT_SEARCH)
+                        .content(testJson)
                         .build()
                 );
         // CASE : save one same record, size should remain the same.
         recentSearchService.saveRecentLocationSearch(testSaveSameLocationSearch, 1);
-        verify(mockedRecentSearchDao, times(1))
-                .insertOrUpdate(ScheduleRecentSearchJson.builder()
+        verify(mockedUserDataMapper, times(1))
+                .insertOrUpdate(ScheduleUserData.builder()
                         .userId(1)
-                        .searchType(SearchType.ByLocation)
-                        .recentSearchJson(testJson)
+                        .userDataType(UserDataType.RECENT_SEARCH)
+                        .content(testJson)
                         .build()
                 );
 
@@ -89,20 +87,20 @@ public class RecentSearchServiceTest {
     @Test
     public void saveRecentLocationSearchWithDifferentRecord() throws Exception {
         // CASE : save additional record
-        String expectedJson = "[{\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"startDate\":null,\"weeksOut\":7,\"searchByType\":\"ByDepartureDate\",\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"carriers\":[\"Alliance Name\",\"Maersk Line\"],\"services\":null,\"updateTimestamp\":1494522179989,\"directSearchesOnly\":true},{\"origin\":\"origin\",\"destination\":\"destination\",\"startDate\":1494524833225,\"weeksOut\":1,\"searchByType\":\"ByArrivalDate\",\"originPort\":\"origin port\",\"destinationPort\":\"destination port\",\"carriers\":[],\"services\":null,\"updateTimestamp\":1494524834907,\"directSearchesOnly\":true}]";
-        when(mockedRecentSearchDao.select(1, SearchType.ByLocation))
-                .thenReturn(ScheduleRecentSearchJson.builder()
+        String expectedJson = "[{\"weeksOut\":7,\"searchByType\":\"ByDepartureDate\",\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"Alliance Name\",\"Maersk Line\"],\"services\":null,\"directSearchesOnly\":true,\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"updateTimestamp\":1494522179989},{\"weeksOut\":1,\"searchByType\":\"ByArrivalDate\",\"originPort\":\"origin port\",\"destinationPort\":\"destination port\",\"scacs\":[],\"services\":null,\"directSearchesOnly\":true,\"origin\":\"origin\",\"destination\":\"destination\",\"updateTimestamp\":1494524834907}]";
+        when(mockedUserDataMapper.select(1, UserDataType.RECENT_SEARCH))
+                .thenReturn(ScheduleUserData.builder()
                         .userId(1)
-                        .searchType(SearchType.ByLocation)
-                        .recentSearchJson(testJson)
+                        .userDataType(UserDataType.RECENT_SEARCH)
+                        .content(testJson)
                         .build()
                 );
         recentSearchService.saveRecentLocationSearch(testLocationSearch, 1);
-        verify(mockedRecentSearchDao, times(1))
-                .insertOrUpdate(ScheduleRecentSearchJson.builder()
+        verify(mockedUserDataMapper, times(1))
+                .insertOrUpdate(ScheduleUserData.builder()
                         .userId(1)
-                        .searchType(SearchType.ByLocation)
-                        .recentSearchJson(expectedJson)
+                        .userDataType(UserDataType.RECENT_SEARCH)
+                        .content(expectedJson)
                         .build()
                 );
     }
@@ -113,8 +111,9 @@ public class RecentSearchServiceTest {
     @Test
     public void getRecentSearchTestNoRecordReturned() throws Exception {
         // CASE : no exception when no record found
-        when(mockedRecentSearchDao.select(1, SearchType.ByLocation)).thenReturn(null);
-        recentSearchService.getRecentSearch(1, SearchType.ByLocation);
+        when(mockedUserDataMapper.select(1, UserDataType.RECENT_SEARCH)).thenReturn(null);
+        List<LocationSearch> locationSearches = recentSearchService.getRecentSearch(1);
+        assert (locationSearches.isEmpty());
     }
 
     /**
@@ -124,14 +123,14 @@ public class RecentSearchServiceTest {
     public void getRecentSearchTestException() throws Exception {
         boolean thrown = false;
         try {
-            when(mockedRecentSearchDao.select(1, SearchType.ByLocation))
-                    .thenReturn(ScheduleRecentSearchJson.builder()
+            when(mockedUserDataMapper.select(1, UserDataType.RECENT_SEARCH))
+                    .thenReturn(ScheduleUserData.builder()
                             .userId(1)
-                            .searchType(SearchType.ByLocation)
-                            .recentSearchJson("]")
+                            .userDataType(UserDataType.RECENT_SEARCH)
+                            .content("]")
                             .build()
                     );
-            recentSearchService.getRecentSearch(1, SearchType.ByLocation);
+            recentSearchService.getRecentSearch(1);
         } catch (IOException e) {
             thrown = true;
         }
@@ -144,14 +143,14 @@ public class RecentSearchServiceTest {
     @Test
     public void getRecentSearchDeserializeEmptyJson() throws Exception {
         // CASE :
-        when(mockedRecentSearchDao.select(1, SearchType.ByLocation))
-                .thenReturn(ScheduleRecentSearchJson.builder()
+        when(mockedUserDataMapper.select(1, UserDataType.RECENT_SEARCH))
+                .thenReturn(ScheduleUserData.builder()
                         .userId(1)
-                        .searchType(SearchType.ByLocation)
-                        .recentSearchJson("[]")
+                        .userDataType(UserDataType.RECENT_SEARCH)
+                        .content("[]")
                         .build()
                 );
-        List<LocationSearch> emptyReslt = recentSearchService.getRecentSearch(1, SearchType.ByLocation);
+        List<LocationSearch> emptyReslt = recentSearchService.getRecentSearch(1);
         assert (emptyReslt.isEmpty());
 
     }
@@ -161,17 +160,17 @@ public class RecentSearchServiceTest {
      */
     @Test
     public void getRecentSearchDeserializeJsonObject() throws Exception {
-        when(mockedRecentSearchDao.select(1, SearchType.ByLocation))
-                .thenReturn(ScheduleRecentSearchJson.builder()
+        when(mockedUserDataMapper.select(1, UserDataType.RECENT_SEARCH))
+                .thenReturn(ScheduleUserData.builder()
                         .userId(1)
-                        .searchType(SearchType.ByLocation)
-                        .recentSearchJson(testJson)
+                        .userDataType(UserDataType.RECENT_SEARCH)
+                        .content(testJson)
                         .build()
                 );
-        List<LocationSearch> result = recentSearchService.getRecentSearch(1, SearchType.ByLocation);
+        List<LocationSearch> result = recentSearchService.getRecentSearch(1);
         assert (result.size() == 1);
         assert (result.get(0).getOrigin().equals("Washington, United States"));
         assert (result.get(0).getDestination().equals("Yantian, China"));
-        assert (result.get(0).getCarriers().size() == 2);
+        assert (result.get(0).getScacs().size() == 2);
     }
 }
