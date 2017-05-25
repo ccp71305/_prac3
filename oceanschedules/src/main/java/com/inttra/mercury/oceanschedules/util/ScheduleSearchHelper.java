@@ -59,16 +59,17 @@ public class ScheduleSearchHelper {
     public static Map<String, String> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
         if (null != filterMap) {
             Map<String, String> queryParams = new HashMap<>();
-            queryParams.put(ScheduleSearchCriteria.SCAC.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.SCAC.getAttribute()));
+            queryParams.put(ScheduleSearchCriteria.SCACS.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.SCACS.getAttribute()));
             queryParams.put(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute()));
-            queryParams.put(ScheduleSearchCriteria.DEST_PORT.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.DEST_PORT.getAttribute()));
-            queryParams.put(ScheduleSearchCriteria.DATE.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.DATE.getAttribute()));
-            queryParams.put(ScheduleSearchCriteria.DATE_TYPE.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.DATE_TYPE.getAttribute()));
-            queryParams.put(ScheduleSearchCriteria.DURATION.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.DURATION.getAttribute()));
-            queryParams.put(ScheduleSearchCriteria.SERVICE_NAME.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.SERVICE_NAME.getAttribute()));
+            queryParams.put(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute()));
+            queryParams.put(ScheduleSearchCriteria.SEARCH_DATE.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.SEARCH_DATE.getAttribute()));
+            queryParams.put(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute()));
+            queryParams.put(ScheduleSearchCriteria.WEEKS_OUT.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.WEEKS_OUT.getAttribute()));
+            queryParams.put(ScheduleSearchCriteria.SERVICES.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.SERVICES.getAttribute()));
             queryParams.put(ScheduleSearchCriteria.VESSEL_NAME.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.VESSEL_NAME.getAttribute()));
             queryParams.put(ScheduleSearchCriteria.DIRECT_ONLY.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.DIRECT_ONLY.getAttribute()));
-            queryParams.put(ScheduleSearchCriteria.NEARBY_PORTS.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.NEARBY_PORTS.getAttribute()));
+            queryParams.put(ScheduleSearchCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute()));
+            queryParams.put(ScheduleSearchCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute(), filterMap.getFirst(ScheduleSearchCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute()));
             return queryParams;
         }
         return null;

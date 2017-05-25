@@ -6,16 +6,17 @@ package com.inttra.mercury.oceanschedules.util;
  */
 public enum ScheduleSearchCriteria {
 
-    SCAC("scac"),
+    SCACS("scacs"),
     ORIGIN_PORT("originPort"),
-    DEST_PORT("destPort"),
-    DATE("date"),
-    DATE_TYPE("dateType"),
-    DURATION("duration"),
-    SERVICE_NAME("serviceName"),
+    DESTINATION_PORT("destinationPort"),
+    SEARCH_DATE("searchDate"),
+    SEARCH_DATE_TYPE("searchDateType"),
+    WEEKS_OUT("weeksOut"),
+    SERVICES("services"),
     VESSEL_NAME("vesselName"),
     DIRECT_ONLY("directOnly"),
-    NEARBY_PORTS("nearbyPorts");
+    INCLUDE_NEARBY_ORIGIN_PORTS("includeNearbyOriginPorts"),
+    INCLUDE_NEARBY_DESTINATION_PORTS("includeNearbyDestinationPorts");
 
     private final String attribute;
 

@@ -14,7 +14,6 @@ import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchCriteria;
 import java.io.IOException;
-import java.time.ZonedDateTime;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -65,12 +64,12 @@ public class ScheduleResource {
         } else {
             queryParameters = uriInfo.getQueryParameters();
             if(null == queryParameters
-                || null == queryParameters.get(ScheduleSearchCriteria.SCAC.getAttribute())
+                || null == queryParameters.get(ScheduleSearchCriteria.SCACS.getAttribute())
                 || null == queryParameters.get(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute())
-                || null == queryParameters.get(ScheduleSearchCriteria.DEST_PORT.getAttribute())
-                || null == queryParameters.get(ScheduleSearchCriteria.DATE.getAttribute())
-                || null == queryParameters.get(ScheduleSearchCriteria.DATE_TYPE.getAttribute())
-                || null == queryParameters.get(ScheduleSearchCriteria.DURATION.getAttribute())) {
+                || null == queryParameters.get(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute())
+                || null == queryParameters.get(ScheduleSearchCriteria.SEARCH_DATE.getAttribute())
+                || null == queryParameters.get(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute())
+                || null == queryParameters.get(ScheduleSearchCriteria.WEEKS_OUT.getAttribute())) {
                 throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
             }
         }
@@ -95,17 +94,17 @@ public class ScheduleResource {
     }
 
     private void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) {
-        String dateType = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DATE_TYPE.getAttribute()));
+        String dateType = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute()));
         SearchByType searchByTypeValue = Enum.valueOf(SearchByType.class, dateType);
-        String durationParam = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DEST_PORT.getAttribute()));
+        String durationParam = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute()));
         try {
             LocationSearch locationSearch = LocationSearch.builder()
-                .scacs(queryParameters.get(ScheduleSearchCriteria.SCAC.getAttribute()))
+                .scacs(queryParameters.get(ScheduleSearchCriteria.SCACS.getAttribute()))
                 .originPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute())))
-                .destinationPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DEST_PORT.getAttribute())))
+                .destinationPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute())))
                 .searchByType(searchByTypeValue)
                 .weeksOut(Integer.parseInt(durationParam))
-                .services(queryParameters.get(ScheduleSearchCriteria.SERVICE_NAME.getAttribute()))
+                .services(queryParameters.get(ScheduleSearchCriteria.SERVICES.getAttribute()))
                 .origin("Washington, United States")
                 .destination("Yantian, China")
                 .updateTimestamp(new Date())
