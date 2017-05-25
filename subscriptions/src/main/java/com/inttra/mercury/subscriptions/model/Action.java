@@ -6,7 +6,6 @@ import lombok.Data;
 public class Action {
     private int actionId;
     private int subscriptionId;
-    private int participantId;
     private String targetType;
     private int targetId;
 }

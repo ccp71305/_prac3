@@ -10,7 +10,6 @@ import java.util.List;
 @AllArgsConstructor
 public class SubscriptionQuery {
     private final List<Integer> participantIds;
-    private final String contextEventType;
-
+    private final String contextCode;
 }
 

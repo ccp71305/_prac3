@@ -21,7 +21,9 @@ CREATE TABLE `subscription_actions` (
 	`subscriptionId` INT(10) UNSIGNED NOT NULL DEFAULT '0',
 	`targetType` VARCHAR(70) NOT NULL DEFAULT '0',
 	`targetId` VARCHAR(70) NOT NULL DEFAULT '0',
-	PRIMARY KEY (`actionId`)
+	PRIMARY KEY (`actionId`),
+	INDEX `FK1_subscriptionId` (`subscriptionId`),
+	CONSTRAINT `FK1_subscriptionId` FOREIGN KEY (`subscriptionId`) REFERENCES `subscriptions` (`subscriptionId`)
 )
 COLLATE='utf8_general_ci'
 ENGINE=InnoDB;
