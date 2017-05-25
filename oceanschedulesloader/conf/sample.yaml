@@ -1,0 +1,9 @@
+
+elasticSearchConfig:
+  es_nodes: search-elasticspike-wk5vxztfobd5pn73wgeku6ptom.us-east-1.es.amazonaws.com:80
+  es_resource: oceanschedulessparkload/oceanschedules
+
+s3Config:
+  s3BucketPath: oceanschedules-data
+  s3ObjectName: test123
+  fileStashLocation: c:/oceanschedules.tar.gz
