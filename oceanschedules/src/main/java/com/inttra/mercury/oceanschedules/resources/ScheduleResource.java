@@ -77,7 +77,11 @@ public class ScheduleResource {
         }
         log.debug("uriInfo -> {0}", queryParameters.toString());
         List<Schedule> schedules = scheduleService.getSchedules(queryParameters);
-        saveLocationSearch(queryParameters, securityContext);
+        try {
+            saveLocationSearch(queryParameters, securityContext);
+        } catch (Exception e) {
+            log.error("Couldn't save search query.");
+        }
         if (null != schedules) {
             String scheduleListJson = buildScheduleListJson();
             ObjectMapper objectMapper = new ObjectMapper();
