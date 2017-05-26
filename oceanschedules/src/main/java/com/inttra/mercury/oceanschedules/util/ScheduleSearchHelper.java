@@ -49,6 +49,9 @@ public class ScheduleSearchHelper {
             requestedScacCodes = Arrays.asList(scacQueryParam.split(Pattern.quote(","))).stream()
                     .filter(Objects::nonNull)
                     .filter((String scac) -> !scac.isEmpty())
+                    .map((String scac) -> {
+                        return scac.toUpperCase();
+                    })
                     .collect(Collectors.toList());
             if (null == requestedScacCodes || requestedScacCodes.isEmpty()) {
                 log.debug("No scac codes found in scac query param");
