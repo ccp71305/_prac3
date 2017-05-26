@@ -35,17 +35,6 @@ public class ScheduleSearchHelperTest {
     
     /**
      * Test of resolveRequestedScacCodes method, of class ScheduleSearchHelper.
-     * success with valid scac
-     */
-    @Test
-    public void testResolveRequestedScacCodesSuccessWithValidScac() {
-        System.out.println("testResolveRequestedScacCodesSuccess");
-        List<String> result = Deencapsulation.invoke(scheduleSearchHelper, "resolveRequestedScacCodes", "scac1001");
-        Assert.assertEquals("Expected result to contain scac code \"scac1001\" ", ScacCode.SCAC1001.getCode().toLowerCase(), result.get(0));
-    }
-    
-    /**
-     * Test of resolveRequestedScacCodes method, of class ScheduleSearchHelper.
      * success with invalid scac
      */
     @Test
