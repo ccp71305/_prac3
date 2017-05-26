@@ -52,7 +52,7 @@ public class ScheduleSearchHelperTest {
     public void testResolveRequestedScacCodesSuccessWithInValidScac() {
         System.out.println("testResolveRequestedScacCodesSuccess");
         List<String> result = Deencapsulation.invoke(scheduleSearchHelper, "resolveRequestedScacCodes", "scacXXXXXXXX1001");
-        Assert.assertEquals("Expected result to be \"scacXXXXXXXX1001\" ", "scacXXXXXXXX1001", result.get(0));
+        Assert.assertEquals("Expected result to be \"SCACXXXXXXXX1001\" ", "SCACXXXXXXXX1001", result.get(0));
     }
     
     /**
