@@ -5,7 +5,6 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscovery;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
-import com.inttra.mercury.oceanschedules.util.ScacCode;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchCriteria;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -34,7 +33,7 @@ public class MockUpBase {
         
         ServiceDiscoveryConfig carrierResource = new ServiceDiscoveryConfig();
         carrierResource.setType("schedule");
-        carrierResource.setOwner(ScacCode.SCAC1001.getCode().toLowerCase());
+        carrierResource.setOwner("SCAC1001");
         carrierResources.add(carrierResource);
         
         ServiceDiscoveryConfig inttraScheduleResource = new ServiceDiscoveryConfig();
