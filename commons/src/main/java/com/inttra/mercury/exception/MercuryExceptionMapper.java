@@ -28,8 +28,9 @@ public class MercuryExceptionMapper implements ExceptionMapper<Exception> {
 
     @Override
     public Response toResponse(Exception exception) {
-        log.error("Logging in MercuryExceptionMapper below:");
+        log.error("Logging in MercuryExceptionMapper:");
         log.error("mercuryException -> ", exception);
+
         if (exception instanceof MercuryUuidException) {
             MercuryUuidException mercuryException = (MercuryUuidException) exception;
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(buildExceptionRTO(mercuryException)).build();
