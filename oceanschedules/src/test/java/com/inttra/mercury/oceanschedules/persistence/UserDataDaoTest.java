@@ -49,12 +49,12 @@ public class UserDataDaoTest {
                 .origin("Washington, United States")
                 .destination("Yantian, China")
                 .weeksOut(7)
-                .searchByType(LocationSearch.SearchByType.ByDepartureDate)
+                .searchDateType(LocationSearch.SearchDateType.ByDepartureDate)
                 .originPort("USSEA")
                 .destinationPort("CNYTN")
                 .scacs(Arrays.asList("Alliance Name", "Maersk Line"))
                 .updateTimestamp(new Date(1494522179989L))
-                .directSearchesOnly(true)
+                .directOnly(true)
                 .build());
 
         persistenceLayer.insertOrUpdateRecentSearch(1000, list);
