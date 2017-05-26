@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.rto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 
 import java.util.Date;
@@ -16,26 +17,47 @@ public class LocationSearch {
     /**
      * search criteria
      **/
+    @JsonProperty(value = "weeksOut")
     private Integer weeksOut;
-    private SearchByType searchByType;
+
+    @JsonProperty(value = "searchDate")
+    private Date searchDate;
+
+    @JsonProperty(value = "searchDateType")
+    private SearchDateType searchDateType;
+
+    @JsonProperty(value = "originPort")
     private String originPort;
+
+    @JsonProperty(value = "destinationPort")
     private String destinationPort;
+
+    @JsonProperty(value = "scacs")
     private List<String> scacs;
+
+    @JsonProperty(value = "services")
     private List<String> services;
-    private Boolean directSearchesOnly;
+
+    @JsonProperty(value = "directOnly")
+    private Boolean directOnly;
 
     /**
      * for display
      **/
+    @JsonProperty(value = "origin")
     private String origin;
+    
+    @JsonProperty(value = "destination")
     private String destination;
+    
+    @JsonProperty(value = "updateTimestamp")
     private Date updateTimestamp;
 
     /**
      * search date type
      * Do not change enum type name, front end use string and mapping to enum implicitly by jersey
      **/
-    public enum SearchByType {
+    public enum SearchDateType {
         ByDepartureDate, ByArrivalDate, ByCutOffDate
     }
 

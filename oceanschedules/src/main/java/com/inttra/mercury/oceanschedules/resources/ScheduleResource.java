@@ -8,7 +8,7 @@ import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
-import com.inttra.mercury.oceanschedules.rto.LocationSearch.SearchByType;
+import com.inttra.mercury.oceanschedules.rto.LocationSearch.SearchDateType;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
@@ -101,10 +101,10 @@ public class ScheduleResource {
 
     private void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) {
         String dateType = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute()));
-        SearchByType matchedSearchByType = SearchByType.ByArrivalDate;
-        for (SearchByType searchByType : SearchByType.values()) {
-            if (searchByType.toString().equalsIgnoreCase(dateType)) {
-                matchedSearchByType = searchByType;
+        LocationSearch.SearchDateType matchedSearchDateType = LocationSearch.SearchDateType.ByArrivalDate;
+        for (LocationSearch.SearchDateType searchDateType : SearchDateType.values()) {
+            if (searchDateType.toString().equalsIgnoreCase(dateType)) {
+                matchedSearchDateType = searchDateType;
             }
         }
         String durationParam = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.WEEKS_OUT.getAttribute()));
@@ -124,13 +124,13 @@ public class ScheduleResource {
                     .scacs(queryParameters.get(ScheduleSearchCriteria.SCACS.getAttribute()))
                     .originPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute())))
                     .destinationPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute())))
-                    .searchByType(matchedSearchByType)
+                    .searchDateType(matchedSearchDateType)
                     .weeksOut(Integer.parseInt(durationParam))
                     .services(services)
                     .origin("Washington, United States")
                     .destination("Yantian, China")
                     .updateTimestamp(new Date())
-                    .directSearchesOnly(Boolean.valueOf(String.join(Pattern.quote(","), directOnly)))
+                    .directOnly(Boolean.valueOf(String.join(Pattern.quote(","), directOnly)))
                     .build();
             recentSearchService.saveRecentLocationSearch(locationSearch, ((User) securityContext.getUserPrincipal()).getUserId());
         } catch (NumberFormatException | IOException ex) {
