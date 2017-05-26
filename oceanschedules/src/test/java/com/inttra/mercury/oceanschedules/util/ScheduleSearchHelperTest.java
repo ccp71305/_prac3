@@ -1,8 +1,6 @@
 package com.inttra.mercury.oceanschedules.util;
 
 import java.util.List;
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.MultivaluedMap;
 import junit.framework.Assert;
 import mockit.Deencapsulation;
 import mockit.integration.junit4.JMockit;
