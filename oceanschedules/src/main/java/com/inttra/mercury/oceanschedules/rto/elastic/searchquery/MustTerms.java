@@ -13,6 +13,9 @@ import lombok.Data;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class MustTerms {
     
+    @JsonProperty("CARRIER_ID")
+    private List<String> carrierIds;
+    
     @JsonProperty("COMPANY_NAME")
     private List<String> companyName;
 }
