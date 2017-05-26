@@ -3,8 +3,10 @@ package com.inttra.mercury.subscriptions.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.subscriptions.model.Action;
+import com.inttra.mercury.subscriptions.model.Actions;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.model.SubscriptionQuery;
+import com.inttra.mercury.subscriptions.model.Subscriptions;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 import lombok.extern.java.Log;
 
@@ -34,8 +36,8 @@ public class SubscriptionsResource {
     @POST
     @Path("/search")
     @Timed
-    public List<Subscription> searchSubscriptions(SubscriptionQuery query) {
-        return persistenceLayer.find(query);
+    public Subscriptions searchSubscriptions(SubscriptionQuery query) {
+        return new Subscriptions(persistenceLayer.find(query));
     }
 
     @GET
@@ -48,8 +50,8 @@ public class SubscriptionsResource {
     @GET
     @Path("/{subscriptionId}/actions")
     @Timed
-    public List<Action> getActions(@PathParam("subscriptionId") int subscriptionId) {
-        return persistenceLayer.getActions(subscriptionId);
+    public Actions getActions(@PathParam("subscriptionId") int subscriptionId) {
+        return new Actions(persistenceLayer.getActions(subscriptionId));
     }
 
     @GET
