@@ -1,7 +1,6 @@
 package com.inttra.mercury.subscriptions.persistence;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.model.SubscriptionQuery;
 import com.inttra.mercury.subscriptions.persistence.mapper.SubscriptionsMapper;
@@ -18,13 +17,5 @@ public class SubscriptionsDao {
 
     public Subscription getSubscriptionById(int subscriptionId) {
         return mapper.getSubscriptionById(subscriptionId);
-    }
-
-    public List<Action> getActions(int subscriptionId) {
-        return mapper.getActions(subscriptionId);
-    }
-
-    public Action getActionById(int actionId) {
-        return mapper.getActionById(actionId);
     }
 }

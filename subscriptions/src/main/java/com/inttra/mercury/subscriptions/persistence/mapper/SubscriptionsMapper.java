@@ -35,9 +35,4 @@ public interface SubscriptionsMapper {
     })
     @Select("SELECT actionId, subscriptionId, targetType, targetId FROM subscription_actions WHERE subscriptionId = #{subscriptionId}")
     List<Action> getActions(int subscriptionId);
-
-
-    @ResultMap("ActionsResult")
-    @Select("SELECT actionId, subscriptionId, targetType, targetId FROM subscription_actions WHERE actionId = #{actionId}")
-    Action getActionById(int actionId);
 }
