@@ -23,7 +23,7 @@ public class MercuryOSRequestException extends MercuryUuidException {
         
         MISSING_REQUIRED_QUERY_PARAM(4400, "Missing required query param."),
         
-        INVALID_SEARCH_DATE_FORMAT(4410, "Invalid search date format. Required yyyy-MM-dd"),
+        INVALID_SEARCH_DATE_FORMAT(4410, "Invalid search date format."),
         INVALID_SEARCH_DATE_TYPE(4411, "Invalid parameter searchDateType. Must be one of [" + SearchDateType.ByDepartureDate.name() + ", " + SearchDateType.ByArrivalDate.name() + "]");
 
         private final int errorCode;
