@@ -37,7 +37,6 @@ public class OceanSchedulesLoaderTask {
         JavaSparkContext jsc = new JavaSparkContext(sparkConf);
 
         Function mapFunction = (Function<String, OSRecord>) line -> {
-            System.out.println("Record Line >>> " + line);
             List<String> parsedLine = CSVReader.parseLine(line, ";".charAt(0));
             OSRecord sd = new OSRecord (parsedLine.get(0), parsedLine.get(1), parsedLine.get(2), parsedLine.get(4),
                   parsedLine.get(5), parsedLine.get(6), parsedLine.get(7), parsedLine.get(8), parsedLine.get(9),
@@ -46,7 +45,8 @@ public class OceanSchedulesLoaderTask {
             return sd;
         };
 
-        JavaRDD<OSRecord> rdd_records = (JavaRDD<OSRecord>) jsc.textFile(oceanSchedulesLoaderConfig.getS3Config().getFileStashLocation()).map(mapFunction);
+        JavaRDD<OSRecord> rdd_records = (JavaRDD<OSRecord>) jsc.textFile(
+              oceanSchedulesLoaderConfig.getS3Config().getFileStashLocation() + oceanSchedulesLoaderConfig.getS3Config().getS3ObjectName()).map(mapFunction);
         JavaEsSpark.saveToEs(rdd_records, sparkConf.get("es.resource"));
     }
 

@@ -17,14 +17,13 @@ import java.nio.file.Files;
  *
  */
 @Slf4j
-public class OceanSchedulesS3FileGrabber {
-    private static final int BUFFER_SIZE = 1024;
+public class OceanSchedulesS3FileGrabberTask {
     private final AmazonS3 s3Client;
     private final String s3BucketPath;
     private final String s3ObjectName;
     private final String fileStashLocation;
 
-    public OceanSchedulesS3FileGrabber(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig) {
+    public OceanSchedulesS3FileGrabberTask(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig) {
         this.s3BucketPath = oceanSchedulesLoaderConfig.getS3Config().getS3BucketPath();
         this.fileStashLocation = oceanSchedulesLoaderConfig.getS3Config().getFileStashLocation();
         this.s3ObjectName = oceanSchedulesLoaderConfig.getS3Config().getS3ObjectName();
@@ -32,8 +31,11 @@ public class OceanSchedulesS3FileGrabber {
     }
 
     public void writeFileToDisk() throws IOException {
+        File file = new File(fileStashLocation + s3ObjectName);
+        Files.deleteIfExists(file.toPath());
+
         InputStream in = s3Client.getObject(s3BucketPath, s3ObjectName).getObjectContent();
-        Files.copy(in, new File(fileStashLocation).toPath());
+        Files.copy(in, file.toPath());
     }
 
 }
