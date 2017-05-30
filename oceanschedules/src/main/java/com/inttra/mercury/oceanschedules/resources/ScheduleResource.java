@@ -70,6 +70,11 @@ public class ScheduleResource {
                     || null == queryParameters.get(ScheduleSearchCriteria.WEEKS_OUT.getAttribute())) {
                 throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
             }
+            String searchDateType = queryParameters.get(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute()).get(0);
+            if (!searchDateType.equalsIgnoreCase(SearchDateType.ByDepartureDate.name())
+                    && !searchDateType.equalsIgnoreCase(SearchDateType.ByArrivalDate.name())) {
+                throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_TYPE);
+            }
         }
         log.debug("uriInfo -> {0}", queryParameters.toString());
         List<Schedule> schedules = scheduleService.getSchedules(queryParameters);

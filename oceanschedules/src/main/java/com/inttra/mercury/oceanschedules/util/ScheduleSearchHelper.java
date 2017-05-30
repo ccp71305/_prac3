@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.util;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.oceanschedules.rto.LocationSearch;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch.SearchDateType;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.Bool;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.DateRange;
@@ -19,6 +19,10 @@ import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.ScheduleQuery;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.ServicesTerm;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.TermFilterType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -42,6 +46,8 @@ public class ScheduleSearchHelper {
 
     private static final int QUERY_FROM = 0;
     private static final int QUERY_RESULT_SIZE = 100;
+    //private static final String SEARCH_ZONED_DATETIME_PATTERN = "yyyy-MM-dd'T'HH:mm:ss.SSS ZZZZ";
+    private static final String SEARCH_DATE_RANGE_PATTERN = "yyyy-MM-dd HH:mm:ss:SSS";
 
     public ScheduleSearchHelper() {
     }
@@ -129,30 +135,55 @@ public class ScheduleSearchHelper {
                 && FunctionUtils.mapContainsKey(queryParams, ScheduleSearchCriteria.WEEKS_OUT.getAttribute())) {
             RangeFilterType rangeFilter = new RangeFilterType();
             String searchDateType = queryParams.get(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute());
+            ZonedDateTime searchDateTime = parseStringToZonedDateTime(queryParams.get(ScheduleSearchCriteria.SEARCH_DATE.getAttribute()));
+            int numWeeks = Integer.parseInt(queryParams.get(ScheduleSearchCriteria.WEEKS_OUT.getAttribute()));
             if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase(searchDateType)) {
-                //handle departure range filter
-                LoadDepartureDateRange loadDepartureDateRange = new LoadDepartureDateRange();
-                DateRange dateRange = new DateRange();
-                dateRange.setLte("2013-01-01 00:00:00");
-                dateRange.setGte("2013-01-01 00:00:00");
-                dateRange.setFormat("yyyy-MM-dd HH:mm:ss||yyyy-MM-dd HH:mm:ss");
-                loadDepartureDateRange.setDateRange(dateRange);
-                rangeFilter.setRange(loadDepartureDateRange);
+                rangeFilter.setRange(buildLoadDepartureDateRange(searchDateTime, numWeeks));
             } else if (SearchDateType.ByArrivalDate.name().equalsIgnoreCase(searchDateType)) {
-                //handle arrival range filter
-                DestinationArrivalDateRange destinationArrivalDateRange = new DestinationArrivalDateRange();
-                DateRange dateRange = new DateRange();
-                dateRange.setLte("2013-01-01 00:00:00");
-                dateRange.setGte("2013-01-01 00:00:00");
-                dateRange.setFormat("yyyy-MM-dd HH:mm:ss||yyyy-MM-dd HH:mm:ss");
-                destinationArrivalDateRange.setDateRange(dateRange);
-                rangeFilter.setRange(destinationArrivalDateRange);
-            } else if (SearchDateType.ByCutOffDate.name().equalsIgnoreCase(searchDateType)) {
-                //handle CutOffDate range filter
+                rangeFilter.setRange(buildDestinationArrivalDateRange(searchDateTime, numWeeks));
             }
             filterRanges.add(rangeFilter);
         }
         return filterRanges;
+    }
+
+    private static LoadDepartureDateRange buildLoadDepartureDateRange(ZonedDateTime searchDate, int weeksOut) {
+        LoadDepartureDateRange loadDepartureDateRange = new LoadDepartureDateRange();
+        DateRange dateRange = buildWeeksOutDateRange(searchDate, weeksOut);
+        loadDepartureDateRange.setDateRange(dateRange);
+        return loadDepartureDateRange;
+    }
+
+    private static DestinationArrivalDateRange buildDestinationArrivalDateRange(ZonedDateTime searchDate, int weeksOut) {
+        DestinationArrivalDateRange destinationArrivalDateRange = new DestinationArrivalDateRange();
+        DateRange dateRange = buildWeeksPriorDateRange(searchDate, weeksOut);
+        destinationArrivalDateRange.setDateRange(dateRange);
+        return destinationArrivalDateRange;
+    }
+
+    private static DateRange buildWeeksOutDateRange(ZonedDateTime searchDateTime, int numWeeksOut) {
+        DateRange dateRange = new DateRange();
+        dateRange.setGte(searchDateTime.format(DateTimeFormatter.ofPattern(SEARCH_DATE_RANGE_PATTERN)));
+        dateRange.setLte(searchDateTime.plusWeeks(numWeeksOut).format(DateTimeFormatter.ofPattern(SEARCH_DATE_RANGE_PATTERN)));
+        dateRange.setFormat(SEARCH_DATE_RANGE_PATTERN);
+        return dateRange;
+    }
+
+    private static DateRange buildWeeksPriorDateRange(ZonedDateTime searchDateTime, int numWeeksPrior) {
+        DateRange dateRange = new DateRange();
+        dateRange.setGte(searchDateTime.minusWeeks(numWeeksPrior).format(DateTimeFormatter.ofPattern(SEARCH_DATE_RANGE_PATTERN)));
+        dateRange.setLte(searchDateTime.format(DateTimeFormatter.ofPattern(SEARCH_DATE_RANGE_PATTERN)));
+        dateRange.setFormat(SEARCH_DATE_RANGE_PATTERN);
+        return dateRange;
+    }
+
+    private static ZonedDateTime parseStringToZonedDateTime(String dateString) {
+        try {
+            return ZonedDateTime.parse(dateString, DateTimeFormatter.ISO_INSTANT.withZone(ZoneId.systemDefault()));
+        } catch (DateTimeParseException dtpe) {
+            log.error("DateTimeParseException occurred -> ", dtpe);
+            throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_FORMAT);
+        }
     }
 
     private static List<ScheduleFilter> buildFilterTerms(Map<String, String> queryParams) {
