@@ -16,6 +16,6 @@
         <module>integration-profile</module>
         <module>server</module>
         <module>oceanschedules</module>
-        <module>oceanschedulesloader</module>
+        <module>oceanschedules-loader</module>
     </modules>
 </project>

@@ -1,11 +1,14 @@
 package com.inttra.mercury.oceanschedulesloader.utility;
 
+import lombok.extern.slf4j.Slf4j;
+
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Created by rnd001 on 5/2/2017.
+ *
  */
+@Slf4j
 public class CSVReader {
 
     private static final char DEFAULT_SEPARATOR = ',';
@@ -20,7 +23,6 @@ public class CSVReader {
     }
 
     public static List<String> parseLine(String cvsLine, char separators, char customQuote) {
-
         List<String> result = new ArrayList<>();
 
         //if empty, return!
@@ -40,7 +42,6 @@ public class CSVReader {
         boolean inQuotes = false;
         boolean startCollectChar = false;
         boolean doubleQuotesInColumn = false;
-
         char[] chars = cvsLine.toCharArray();
 
         for (char ch : chars) {
@@ -65,26 +66,19 @@ public class CSVReader {
                 }
             } else {
                 if (ch == customQuote) {
-
                     inQuotes = true;
-
                     //Fixed : allow "" in empty quote enclosed
 /*                    if (chars[0] != '"' && customQuote == '\"') {
                         curVal.append('"');
                     }*/
-
                     //double quotes in column will hit this!
                     if (startCollectChar) {
                         curVal.append('"');
                     }
-
                 } else if (ch == separators) {
-
                     result.add(curVal.toString());
-
                     curVal = new StringBuffer();
                     startCollectChar = false;
-
                 } else if (ch == '\r') {
                     //ignore LF characters
                     continue;
@@ -92,15 +86,12 @@ public class CSVReader {
                     //the end, break!
                     break;
                 } else {
-
                     curVal.append(ch);
                 }
             }
 
         }
-
         result.add(curVal.toString());
-
         return result;
     }
 }
