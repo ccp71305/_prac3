@@ -40,7 +40,9 @@ jerseyClient:
   gzipEnabled: true
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
-  timeout: 2s
+  timeout: 10s
+  gzipEnabled: false
+  gzipEnabledForRequests: false
 
 securityResources:
   securityContextMocked: true
