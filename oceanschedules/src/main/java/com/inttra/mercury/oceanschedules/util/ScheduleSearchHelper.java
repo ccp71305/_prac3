@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
@@ -81,7 +82,7 @@ public class ScheduleSearchHelper {
         return null;
     }
 
-    public static Object buildInternalScheduleSearchPayload(List<String> carrierIds, Map<String, String> queryParams) {
+    public static Object buildInternalScheduleSearchPayload(Set<String> carrierIds, Map<String, String> queryParams) {
         InternalScheduleSearch internalScheduleSearchRTO = new InternalScheduleSearch();
         internalScheduleSearchRTO.setFrom(QUERY_FROM);
         internalScheduleSearchRTO.setSize(QUERY_RESULT_SIZE);
@@ -95,13 +96,13 @@ public class ScheduleSearchHelper {
         return internalScheduleSearchRTO;
     }
 
-    private static ScheduleQuery buildScheduleSearchQuery(List<String> carrierIds, Map<String, String> queryParams) {
+    private static ScheduleQuery buildScheduleSearchQuery(Set<String> carrierIds, Map<String, String> queryParams) {
         ScheduleQuery scheduleQueryRTO = new ScheduleQuery();
         scheduleQueryRTO.setBool(buildScheduleBool(carrierIds, queryParams));
         return scheduleQueryRTO;
     }
 
-    private static Bool buildScheduleBool(List<String> carrierIds, Map<String, String> queryParams) {
+    private static Bool buildScheduleBool(Set<String> carrierIds, Map<String, String> queryParams) {
         Bool boolRTO = new Bool();
         boolRTO.setMust(buildMustRTO(carrierIds));
         boolRTO.setFilter(buildFilterRTO(queryParams));
@@ -115,13 +116,13 @@ public class ScheduleSearchHelper {
         return filterList;
     }
 
-    private static Must buildMustRTO(List<String> carrierIds) {
+    private static Must buildMustRTO(Set<String> carrierIds) {
         Must mustRTO = new Must();
         mustRTO.setTerms(buildMustTermsRTO(carrierIds));
         return mustRTO;
     }
 
-    private static MustTerms buildMustTermsRTO(List<String> carrierIds) {
+    private static MustTerms buildMustTermsRTO(Set<String> carrierIds) {
         MustTerms mustTermsRTO = new MustTerms();
         mustTermsRTO.setCarrierIds(carrierIds);
         return mustTermsRTO;
