@@ -8,17 +8,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-
 /**
- * Transforms the default inttra schedule data response to the scheduleRTO payload
+ * Transforms the default inttra schedule data response to the scheduleRTO
+ * payload
  *
  */
 public class DefaultCarrierScheduleTransformer {
 
-    public DefaultCarrierScheduleTransformer() { };
+    public DefaultCarrierScheduleTransformer() {
+    }
     
     public static List<Schedule> transformDefaultCarrierSchedules(List<Map> scheduleResults) {
-        if(null != scheduleResults && !scheduleResults.isEmpty()) {   
+        if (null != scheduleResults && !scheduleResults.isEmpty()) {
             List<Schedule> schedules = new ArrayList<>();
             scheduleResults.stream().filter(Objects::nonNull).forEach((Map schedule) -> {
                 Schedule scheduleRTO = new Schedule();
@@ -29,7 +30,7 @@ public class DefaultCarrierScheduleTransformer {
                 scheduleRTO.setServiceName("NEUATL2");
                 scheduleRTO.setVesselName("MSC Minnow");
                 scheduleRTO.setVoyageNumber("035E");
-                
+
                 scheduleRTO.setOriginDepartureDate(ZonedDateTime.now());
                 scheduleRTO.setOriginUnloc("NYC");
                 scheduleRTO.setOriginCityname("New York");
@@ -37,7 +38,7 @@ public class DefaultCarrierScheduleTransformer {
                 scheduleRTO.setOriginSubdivision("");
                 scheduleRTO.setOriginTerminal("APM Terminal");
                 scheduleRTO.setTerminalCutoff(ZonedDateTime.now());
-                
+
                 scheduleRTO.setDestinationArrivalDate(ZonedDateTime.now());
                 scheduleRTO.setDestinationUnloc("VAL");
                 scheduleRTO.setDestinationCityname("Valencia");
@@ -45,7 +46,7 @@ public class DefaultCarrierScheduleTransformer {
                 scheduleRTO.setDestinationSubdivision("");
                 scheduleRTO.setDestinationTerminal("MSC Terminal Valencia");
                 scheduleRTO.setTotalDuration(22);
-                
+
                 List<TransportLeg> legs = new ArrayList<>();
                 TransportLeg transportLeg = new TransportLeg();
                 transportLeg.setSequence(1);
@@ -54,24 +55,24 @@ public class DefaultCarrierScheduleTransformer {
                 transportLeg.setConveyanceNumber("OBI1");
                 transportLeg.setTransportId("Transport ID1");
                 transportLeg.setServiceName("NEUATL2");
-                
+
                 transportLeg.setDepartureUnloc("NYC");
                 transportLeg.setDepartureCityname("New York");
                 transportLeg.setDepartureCountry("United States");
                 transportLeg.setDepartureSubdivision("");
                 transportLeg.setDepartureTerminal("APM Terminal");
                 transportLeg.setDepartureDate(ZonedDateTime.now());
-                
+
                 transportLeg.setArrivalUnloc("NYC");
                 transportLeg.setArrivalCityname("New York");
                 transportLeg.setArrivalCountry("United States");
                 transportLeg.setArrivalSubdivision("");
                 transportLeg.setArrivalTerminal("APM Terminal");
                 transportLeg.setArrivalDate(ZonedDateTime.now());
-                
+
                 transportLeg.setTransitDuration(11);
                 transportLeg.setTransshipmentIndicator("y");
-                
+
                 legs.add(transportLeg);
                 legs.add(transportLeg);
                 legs.add(transportLeg);

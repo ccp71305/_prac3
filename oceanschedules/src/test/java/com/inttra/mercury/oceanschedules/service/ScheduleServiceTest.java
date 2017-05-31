@@ -36,11 +36,14 @@ public class ScheduleServiceTest {
     
     private final CarrierDataService carrierDataService;
     
+    private final TransformerService transformerService;
+    
     public ScheduleServiceTest() {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
         serviceLocator = new ServiceLocator(scheduleServiceMockUp.getConfig());
         carrierDataService = new CarrierDataService(client, serviceLocator);
-        scheduleService = new ScheduleService(client, carrierDataService, serviceLocator);
+        transformerService = new TransformerService();
+        scheduleService = new ScheduleService(client, carrierDataService, serviceLocator, transformerService);
     }
     
     /**

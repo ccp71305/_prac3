@@ -44,12 +44,14 @@ public class ScheduleService extends AbstractOSRestExchangeService {
     private static final String INTTRA_OWNER = "inttra";
     private static final int THREAD_POOL_SIZE = 60;
     private final CarrierDataService carrierDataService;
+    private final TransformerService transformerService;
 
     @Inject
-    public ScheduleService(Client client, CarrierDataService carrierDataService, ServiceLocator serviceLocator) {
+    public ScheduleService(Client client, CarrierDataService carrierDataService, ServiceLocator serviceLocator, TransformerService transformerService) {
         this.client = client;
         this.carrierDataService = carrierDataService;
         this.serviceLocator = serviceLocator;
+        this.transformerService = transformerService;
     }
 
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
@@ -114,6 +116,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
             if (null != configuredInttraFallbackResource) {
                 return CompletableFuture.supplyAsync(() -> doPerformRestRequest(configuredInttraFallbackResource, Map.class), executorService)
                         .exceptionally((tr) -> {
+                            log.error("Asynchronous rest exception attempting search api call -> ", tr);
                             return buildDefaultScheduleRTO(carrierApi);
                         }).join();
             } else {
@@ -128,11 +131,14 @@ public class ScheduleService extends AbstractOSRestExchangeService {
     private List<Schedule> mapResponse(ServiceDiscoveryConfig serviceDiscoveryRTO, List<Map> scheduleResults) {
         List<Schedule> schedules = new ArrayList<>();
         if (null != scheduleResults && null != serviceDiscoveryRTO) {
+            List<Schedule> transformedScheduleData;
             if (INTTRA_OWNER.equals(serviceDiscoveryRTO.getOwner())) {
-                List<Schedule> defaultScheduleData = DefaultCarrierScheduleTransformer.transformDefaultCarrierSchedules(scheduleResults);
-                if (null != defaultScheduleData) {
-                    schedules.addAll(defaultScheduleData);
-                }
+                transformedScheduleData = transformerService.transformCarrierSchedules(serviceDiscoveryRTO, scheduleResults);
+            } else {
+                transformedScheduleData = transformerService.transformCarrierSchedules(serviceDiscoveryRTO, scheduleResults);
+            }
+            if (null != transformedScheduleData) {
+                schedules.addAll(transformedScheduleData);
             }
         }
         return schedules;
