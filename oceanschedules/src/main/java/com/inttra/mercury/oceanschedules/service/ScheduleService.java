@@ -20,8 +20,10 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -42,7 +44,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
     private static final String INTTRA_OWNER = "inttra";
     private static final int THREAD_POOL_SIZE = 60;
     private final CarrierDataService carrierDataService;
-    
+
     @Inject
     public ScheduleService(Client client, CarrierDataService carrierDataService, ServiceLocator serviceLocator) {
         this.client = client;
@@ -53,7 +55,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
         Map<String, String> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
         final List<ServiceDiscoveryConfig> serviceDiscoveryApis = getApiServices(queryParams);
-        if(null != serviceDiscoveryApis && !serviceDiscoveryApis.isEmpty()) {
+        if (null != serviceDiscoveryApis && !serviceDiscoveryApis.isEmpty()) {
             final List<Schedule> scheduleCollection = aggregateCarrierSchedules(serviceDiscoveryApis, queryParams);
             if (null != scheduleCollection) {
                 //TODO call enricher logic
@@ -106,10 +108,10 @@ public class ScheduleService extends AbstractOSRestExchangeService {
     private List<Map> handleFallback(ServiceDiscoveryConfig carrierApi, Map<String, String> queryParams, ExecutorService executorService) {
         if (!INTTRA_OWNER.equals(carrierApi.getOwner())) {
             log.debug("Falling back to inttra data.");
-            List<String> carrierIds = new ArrayList<>();
+            Set<String> carrierIds = new HashSet<>();
             carrierIds.add(carrierApi.getOwner());
             ServiceDiscoveryConfig configuredInttraFallbackResource = serviceLocator.buildFallbackScheduleDataResource(carrierIds, queryParams);
-            if(null != configuredInttraFallbackResource) {
+            if (null != configuredInttraFallbackResource) {
                 return CompletableFuture.supplyAsync(() -> doPerformRestRequest(configuredInttraFallbackResource, Map.class), executorService)
                         .exceptionally((tr) -> {
                             return buildDefaultScheduleRTO(carrierApi);

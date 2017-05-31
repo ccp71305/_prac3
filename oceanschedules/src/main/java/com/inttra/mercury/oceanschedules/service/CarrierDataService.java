@@ -9,9 +9,11 @@ import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.util.CarrierDataField;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import javax.ws.rs.client.Client;
 
@@ -43,7 +45,7 @@ public class CarrierDataService extends AbstractOSRestExchangeService {
 
     public void addUnsubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
         if (null != carrierData && !carrierData.isEmpty() && null != apiServices) {
-            List<String> carrierIds = new ArrayList<>();
+            Set<String> carrierIds = new HashSet<>();
             carrierData.stream()
                     .forEach((CarrierData cData) -> {
                         carrierIds.add(cData.getCompanyName());

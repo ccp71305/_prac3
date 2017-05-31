@@ -6,6 +6,7 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -43,8 +44,8 @@ public class ServiceLocator {
         }
         return allCarrierResourcesMap;
     }
-    
-    public ServiceDiscoveryConfig buildFallbackScheduleDataResource(List<String> carrierIds, Map<String, String> queryParams) {
+
+    public ServiceDiscoveryConfig buildFallbackScheduleDataResource(Set<String> carrierIds, Map<String, String> queryParams) {
         ServiceDiscoveryConfig inttraFallbackResource = getInttraScheduleResource();
         if (null == inttraFallbackResource) {
             return null;

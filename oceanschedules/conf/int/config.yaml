@@ -51,7 +51,7 @@ serviceDiscovery:
     - type: carrier-data
       owner: inttra
       method: GET
-      protocol: http
+      protocol: https
       domain: mercury-api.alpha.inttra.com
       port:
       baseUri: /network
@@ -63,9 +63,9 @@ serviceDiscovery:
       owner: inttra
       method: POST
       protocol: http
-      domain: search-oceanschedulespoc-6nveu2v7igg3umvieu6u2zi5dy.us-east-1.es.amazonaws.com
+      domain: search-elasticspike-wk5vxztfobd5pn73wgeku6ptom.us-east-1.es.amazonaws.com
       port:
-      baseUri: /oceanschedulessearch
+      baseUri: /oceanschedulesspike
       path: /_search
       queryParams:
         startDate:

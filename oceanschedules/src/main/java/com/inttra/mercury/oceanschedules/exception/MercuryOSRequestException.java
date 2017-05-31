@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.exception;
 
 import com.inttra.mercury.exception.MercuryUuidException;
+import com.inttra.mercury.oceanschedules.rto.LocationSearch.SearchDateType;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -20,7 +21,10 @@ public class MercuryOSRequestException extends MercuryUuidException {
         
         INVALID_REQUEST_PAYLOAD(4100, "Invalid request payload."),
         
-        MISSING_REQUIRED_QUERY_PARAM(4400, "Missing required query param.");
+        MISSING_REQUIRED_QUERY_PARAM(4400, "Missing required query param."),
+        
+        INVALID_SEARCH_DATE_FORMAT(4410, "Invalid search date format."),
+        INVALID_SEARCH_DATE_TYPE(4411, "Invalid parameter searchDateType. Must be one of [" + SearchDateType.ByDepartureDate.name() + ", " + SearchDateType.ByArrivalDate.name() + "]");
 
         private final int errorCode;
         private final String errorMessage;

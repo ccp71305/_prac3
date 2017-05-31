@@ -127,7 +127,7 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
 
     private Response handlePostRequest(WebTarget webTarget, Object payload) {
         if (null != webTarget) {
-            Invocation.Builder request = webTarget.request(MediaType.APPLICATION_JSON);
+            Invocation.Builder request = webTarget.request();
             request = applyDefaultPostHeaders(request);
             log.debug("Making external POST request to " + webTarget + " with payload = " + payload);
             Response responseEntity = performPostRequest(request, payload);
@@ -175,7 +175,8 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
 
     private Response performPostRequest(Invocation.Builder request, Object payload) {
         try {
-            return request.post(Entity.entity(OBJECT_MAPPER.writeValueAsString(payload), MediaType.APPLICATION_JSON), Response.class);
+            log.debug("performPostRequest() payload json -> " + OBJECT_MAPPER.writeValueAsString(payload));
+            return request.post(Entity.json((String) OBJECT_MAPPER.writeValueAsString(payload)), Response.class);
         } catch (JsonProcessingException | ProcessingException ex) {
             log.error("Encountered Exception -> ", ex);
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);

@@ -70,6 +70,11 @@ public class ScheduleResource {
                     || null == queryParameters.get(ScheduleSearchCriteria.WEEKS_OUT.getAttribute())) {
                 throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
             }
+            String searchDateType = queryParameters.get(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute()).get(0);
+            if (!searchDateType.equalsIgnoreCase(SearchDateType.ByDepartureDate.name())
+                    && !searchDateType.equalsIgnoreCase(SearchDateType.ByArrivalDate.name())) {
+                throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_TYPE);
+            }
         }
         log.debug("uriInfo -> {0}", queryParameters.toString());
         List<Schedule> schedules = scheduleService.getSchedules(queryParameters);
@@ -141,7 +146,7 @@ public class ScheduleResource {
     private String buildScheduleListJson() {
         String scheduleListJson = "[{"
                 + "	\"carrierName\": \"Hamburg Sud\","
-                + "	\"scac\": \"TheSudMeister\","
+                + "	\"scac\": \"SUDU\","
                 + "	\"terminalCutoff\": \"29-Oct-2015\","
                 + "	\"bkCutoff\": null,"
                 + "	\"siCutoff\": null,"
@@ -210,7 +215,7 @@ public class ScheduleResource {
                 + "	}]"
                 + "},  {"
                 + "	\"carrierName\": \"Hapag-Lloyd\","
-                + "	\"scac\": \"TheHapMeister\","
+                + "	\"scac\": \"HLCU\","
                 + "	\"terminalCutoff\": \"29-Oct-2016\","
                 + "	\"bkCutoff\": null,"
                 + "	\"siCutoff\": null,"
@@ -236,7 +241,7 @@ public class ScheduleResource {
                 + "	\"totalDuration\": 3"
                 + "},  {"
                 + "	\"carrierName\": \"Maersk line\","
-                + "	\"scac\": \"TheMaerskMeister\","
+                + "	\"scac\": \"MAEU\","
                 + "	\"terminalCutoff\": \"29-Oct-2017\","
                 + "	\"bkCutoff\": null,"
                 + "	\"siCutoff\": null,"
@@ -262,7 +267,7 @@ public class ScheduleResource {
                 + "	\"totalDuration\": 13"
                 + "},  {"
                 + "	\"carrierName\": \"MSC\","
-                + "	\"scac\": \"TheMSCMeister\","
+                + "	\"scac\": \"MSCU\","
                 + "	\"terminalCutoff\": \"29-Oct-2018\","
                 + "	\"bkCutoff\": null,"
                 + "	\"siCutoff\": null,"
@@ -288,7 +293,7 @@ public class ScheduleResource {
                 + "	\"totalDuration\": 15"
                 + "},  {"
                 + "	\"carrierName\": \"Hamburg Sud\","
-                + "	\"scac\": \"TheSudMeister\","
+                + "	\"scac\": \"SUDU\","
                 + "	\"terminalCutoff\": \"29-Oct-2019\","
                 + "	\"bkCutoff\": null,"
                 + "	\"siCutoff\": null,"
@@ -314,7 +319,7 @@ public class ScheduleResource {
                 + "	\"totalDuration\": 54"
                 + "},  {"
                 + "	\"carrierName\": \"Hamburg Sud\","
-                + "	\"scac\": \"TheSudMeister\","
+                + "	\"scac\": \"SUDU\","
                 + "	\"terminalCutoff\": \"29-Oct-2015\","
                 + "	\"bkCutoff\": null,"
                 + "	\"siCutoff\": null,"
@@ -340,7 +345,7 @@ public class ScheduleResource {
                 + "	\"totalDuration\": 8"
                 + "},  {"
                 + "	\"carrierName\": \"Hamburg Sud\","
-                + "	\"scac\": \"TheSudMeister\","
+                + "	\"scac\": \"SUDU\","
                 + "	\"terminalCutoff\": \"29-Oct-2021\","
                 + "	\"bkCutoff\": null,"
                 + "	\"siCutoff\": null,"
@@ -366,7 +371,7 @@ public class ScheduleResource {
                 + "	\"totalDuration\": 6"
                 + "},  {"
                 + "	\"carrierName\": \"Hamburg Sud\","
-                + "	\"scac\": \"TheSudMeister\","
+                + "	\"scac\": \"SUDU\","
                 + "	\"terminalCutoff\": \"29-Oct-2022\","
                 + "	\"bkCutoff\": null,"
                 + "	\"siCutoff\": null,"
@@ -392,7 +397,7 @@ public class ScheduleResource {
                 + "	\"totalDuration\": 21"
                 + "},  {"
                 + "	\"carrierName\": \"Hamburg Sud\","
-                + "	\"scac\": \"TheSudMeister\","
+                + "	\"scac\": \"SUDU\","
                 + "	\"terminalCutoff\": \"29-Oct-2023\","
                 + "	\"bkCutoff\": null,"
                 + "	\"siCutoff\": null,"
@@ -418,7 +423,7 @@ public class ScheduleResource {
                 + "	\"totalDuration\": 19"
                 + "},  {"
                 + "	\"carrierName\": \"Hamburg Sud\","
-                + "	\"scac\": \"TheSudMeister\","
+                + "	\"scac\": \"SUDU\","
                 + "	\"terminalCutoff\": \"29-Oct-2024\","
                 + "	\"bkCutoff\": null,"
                 + "	\"siCutoff\": null,"
@@ -444,7 +449,7 @@ public class ScheduleResource {
                 + "	\"totalDuration\": 19"
                 + "},  {"
                 + "	\"carrierName\": \"Hamburg Sud\","
-                + "	\"scac\": \"TheSudMeister\","
+                + "	\"scac\": \"SUDU\","
                 + "	\"terminalCutoff\": \"29-Oct-2025\","
                 + "	\"bkCutoff\": null,"
                 + "	\"siCutoff\": null,"
@@ -470,7 +475,7 @@ public class ScheduleResource {
                 + "	\"totalDuration\": 19"
                 + "},  {"
                 + "	\"carrierName\": \"Hamburg Sud\","
-                + "	\"scac\": \"TheSudMeister\","
+                + "	\"scac\": \"SUDU\","
                 + "	\"terminalCutoff\": \"29-Oct-2026\","
                 + "	\"bkCutoff\": null,"
                 + "	\"siCutoff\": null,"
