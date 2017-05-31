@@ -46,7 +46,6 @@ public class ScheduleSearchHelper {
 
     private static final int QUERY_FROM = 0;
     private static final int QUERY_RESULT_SIZE = 100;
-    //private static final String SEARCH_ZONED_DATETIME_PATTERN = "yyyy-MM-dd'T'HH:mm:ss.SSS ZZZZ";
     private static final String SEARCH_DATE_RANGE_PATTERN = "yyyy-MM-dd HH:mm:ss:SSS";
 
     public ScheduleSearchHelper() {
