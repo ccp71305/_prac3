@@ -21,20 +21,19 @@ public class OceanSchedulesLoaderTask {
     private SparkConf sparkConf;
     private OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
 
-    public OceanSchedulesLoaderTask(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig) {
+    public OceanSchedulesLoaderTask(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig, String indexName) {
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
 
         sparkConf = new SparkConf().setAppName("OSLoader").setMaster("local[*]");
         sparkConf.set("es.nodes", oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_node()
                             + ":" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_port());
-        sparkConf.set("es.resource", oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_resource());
+        sparkConf.set("es.resource", indexName + "/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_resource());
         sparkConf.set("es.nodes.wan.only", "true");
         sparkConf.set("es.nodes.discovery", "false");
         sparkConf.set("es.nodes.ingest.only", "false");
     }
 
-    public void loadOceanSchedulesData() {
-
+    public int loadOceanSchedulesData() {
         JavaSparkContext jsc = new JavaSparkContext(sparkConf);
 
         Function mapFunction = (Function<String, OSRecord>) line -> {
@@ -49,6 +48,8 @@ public class OceanSchedulesLoaderTask {
         JavaRDD<OSRecord> rdd_records = (JavaRDD<OSRecord>) jsc.textFile(
               oceanSchedulesLoaderConfig.getS3Config().getFileStashLocation() + oceanSchedulesLoaderConfig.getS3Config().getS3ObjectName()).map(mapFunction);
         JavaEsSpark.saveToEs(rdd_records, sparkConf.get("es.resource"));
+
+        return 1;
     }
 
 }
