@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedulesloader;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
+import com.inttra.mercury.oceanschedulesloader.tasks.OceanSchedulesElasticAdminTask;
 import com.inttra.mercury.oceanschedulesloader.tasks.OceanSchedulesLoaderTask;
 import com.inttra.mercury.oceanschedulesloader.tasks.OceanSchedulesS3FileGrabberTask;
 
@@ -22,8 +23,9 @@ public class OceanSchedulesLoader {
     public static void main(String[] args) {
         try {
             OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig = loadConfig(args[0]);
-            new OceanSchedulesS3FileGrabberTask(oceanSchedulesLoaderConfig).writeFileToDisk();
-            new OceanSchedulesLoaderTask(oceanSchedulesLoaderConfig).loadOceanSchedulesData();
+            new OceanSchedulesElasticAdminTask().createIndex(oceanSchedulesLoaderConfig);
+//            new OceanSchedulesS3FileGrabberTask(oceanSchedulesLoaderConfig).writeFileToDisk();
+//            new OceanSchedulesLoaderTask(oceanSchedulesLoaderConfig).loadOceanSchedulesData();
         } catch (IOException e) {
             e.printStackTrace();
         }

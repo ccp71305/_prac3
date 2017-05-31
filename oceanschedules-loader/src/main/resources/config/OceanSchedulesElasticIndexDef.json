@@ -1,0 +1,95 @@
+{
+  "mappings": {
+    "oceanschedules": {
+      "properties": {
+        "CARRIER_ID": {
+          "type": "keyword"
+        },
+        "COMPANY_NAME": {
+          "type": "keyword"
+        },
+        "CONVEYANCE_REFERENCE_NUMBER": {
+          "type": "keyword"
+        },
+        "DESTINATION_ACTION_ID": {
+          "type": "keyword"
+        },
+        "DESTINATION_ARRIVAL_ACTUAL": {
+          "type": "keyword"
+        },
+        "DESTINATION_ARRIVAL_DATE": {
+          "type": "date",
+          "format": "yyyy-MM-dd HH:mm:ss",
+          "ignore_malformed": true
+        },
+        "DESTINATION_DEPARTURE_ACTUAL": {
+          "type": "keyword"
+        },
+        "DESTINATION_DEPARTURE_DATE": {
+          "type": "date",
+          "format": "yyyy-MM-dd HH:mm:ss",
+          "ignore_malformed": true
+        },
+        "DESTINATION_PORT_DESCRIPTION": {
+          "type": "keyword"
+        },
+        "DESTINATION_PORT_ID": {
+          "type": "keyword"
+        },
+        "DESTINATION_PORT_UN_CODE": {
+          "type": "keyword"
+        },
+        "DQ_INDEX": {
+          "type": "keyword",
+          "index": "not_analyzed"
+        },
+        "LAST_UPDATED": {
+          "type": "keyword"
+        },
+        "LLOYDS_NUMBER": {
+          "type": "keyword"
+        },
+        "LOAD_ACTION_ID": {
+          "type": "keyword"
+        },
+        "LOAD_ARRIVAL_ACTUAL": {
+          "type": "keyword"
+        },
+        "LOAD_ARRIVAL_DATE": {
+          "type": "date",
+          "format": "yyyy-MM-dd HH:mm:ss",
+          "ignore_malformed": true
+        },
+        "LOAD_DEPARTURE_ACTUAL": {
+          "type": "keyword"
+        },
+        "LOAD_DEPARTURE_DATE": {
+          "type": "date",
+          "format": "yyyy-MM-dd HH:mm:ss",
+          "ignore_malformed": true
+        },
+        "LOAD_PORT_DESCRIPTION": {
+          "type": "keyword"
+        },
+        "LOAD_PORT_ID": {
+          "type": "keyword"
+        },
+        "LOAD_PORT_UN_CODE": {
+          "type": "keyword"
+        },
+        "SCHEDULE_ID": {
+          "type": "keyword"
+        },
+        "SERVICE_NAME": {
+          "type": "keyword"
+        },
+        "VESSEL_NAME": {
+          "type": "keyword"
+        },
+        "VOYAGE_NUMBER": {
+          "type": "keyword"
+        }
+      }
+    }
+  }
+}

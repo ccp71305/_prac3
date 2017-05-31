@@ -8,7 +8,8 @@ import lombok.Data;
 @Data
 public class ElasticSearchConfig {
 
-    private String es_nodes;
+    private String es_node;
+    private String es_port;
     private String es_resource;
 
 }

@@ -1,39 +1,76 @@
 package com.inttra.mercury.oceanschedulesloader.tasks;
 
 
-import org.elasticsearch.client.Client;
-import org.elasticsearch.client.transport.TransportClient;
-import org.elasticsearch.cluster.ClusterName;
-import org.elasticsearch.common.settings.Settings;
-import org.elasticsearch.common.transport.InetSocketTransportAddress;
-import org.elasticsearch.transport.client.PreBuiltTransportClient;
+import com.google.common.base.Strings;
+import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpHost;
+import org.apache.http.entity.ContentType;
+import org.apache.http.nio.entity.NStringEntity;
+import org.apache.http.util.EntityUtils;
+import org.elasticsearch.client.Response;
+import org.elasticsearch.client.RestClient;
 
-import java.net.InetAddress;
-import java.net.UnknownHostException;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.text.SimpleDateFormat;
+import java.util.Collections;
+import java.util.Date;
+import java.util.Scanner;
 
 /**
  *
  */
 public class OceanSchedulesElasticAdminTask {
 
-    public static void main(String[] args) throws UnknownHostException {
-        Client client = transportClient();
+    private static final String pattern = "yyyyMMdd";
+    private static String ES_JSON_INDEX_REQUEST = "";
+
+    private void initialize() {
+        StringBuilder result = new StringBuilder("");
+
+        ClassLoader classLoader = OceanSchedulesElasticAdminTask.class.getClassLoader();
+        File file = new File(classLoader.getResource("/config/OceanSchedulesElasticIndexDef.json").getFile());
+
+        try (Scanner scanner = new Scanner(file)) {
+            while (scanner.hasNextLine()) {
+                String line = scanner.nextLine();
+                result.append(line).append("\n");
+            }
+            scanner.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        ES_JSON_INDEX_REQUEST = result.toString();
     }
 
-    private static TransportClient transportClient() throws UnknownHostException {
-        Settings settings = Settings.builder()
-              .put(ClusterName.CLUSTER_NAME_SETTING.getKey(), "oceanschedulessparkload")
-              .put("client.transport.nodes_sampler_interval", "15s")
-              .put("client.transport.ping_timeout", "15s")
-              .put("client.transport.sniff", true)
-              .put("client.transport.ignore_cluster_name", false)
+
+
+    public void createIndex(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig) throws IOException {
+
+        if (Strings.isNullOrEmpty(ES_JSON_INDEX_REQUEST)) {
+            initialize();
+        }
+
+        RestClient client = getElasticRestClient(oceanSchedulesLoaderConfig);
+
+        HttpEntity entity = new NStringEntity(ES_JSON_INDEX_REQUEST, ContentType.APPLICATION_JSON);
+
+        Response response = client.performRequest("PUT", "/oceanschedulessparkload" + new SimpleDateFormat(pattern).format(new Date()),
+              Collections.<String, String>emptyMap(),
+              entity);
+        System.out.println(EntityUtils.toString(response.getEntity()));
+        client.close();
+    }
+
+    private RestClient getElasticRestClient(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig) {
+        return RestClient
+              .builder(new HttpHost(oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_node(),
+                    Integer.parseInt(oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_port())))
               .build();
-
-
-        InetSocketTransportAddress inetSocketTransportAddress = new InetSocketTransportAddress(
-              InetAddress.getByName("search-elasticspike-wk5vxztfobd5pn73wgeku6ptom.us-east-1.es.amazonaws.com"), 80);
-
-        return new PreBuiltTransportClient(settings).addTransportAddress(inetSocketTransportAddress);
     }
 
 }

@@ -25,7 +25,8 @@ public class OceanSchedulesLoaderTask {
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
 
         sparkConf = new SparkConf().setAppName("OSLoader").setMaster("local[*]");
-        sparkConf.set("es.nodes", oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_nodes());
+        sparkConf.set("es.nodes", oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_node()
+                            + ":" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_port());
         sparkConf.set("es.resource", oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_resource());
         sparkConf.set("es.nodes.wan.only", "true");
         sparkConf.set("es.nodes.discovery", "false");
