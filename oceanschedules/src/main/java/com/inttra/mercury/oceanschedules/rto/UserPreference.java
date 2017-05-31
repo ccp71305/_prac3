@@ -14,8 +14,11 @@ public class UserPreference {
     @JsonProperty(value = "daysOfWeekPreferences")
     private DaysOfWeekPreferences daysOfWeekPreferences;
 
-    @JsonProperty(value = "showNearByPorts")
-    private Boolean showNearByPorts;
+    @JsonProperty(value = "includeNearbyOriginPorts")
+    private Boolean includeNearbyOriginPorts;
+
+    @JsonProperty(value = "includeNearbyDestinationPorts")
+    private Boolean includeNearbyDestinationPorts;
 
     @JsonProperty(value = "defaultDateType")
     private DateType defaultDateType;
