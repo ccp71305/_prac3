@@ -43,9 +43,9 @@ serviceDiscovery:
     - type: carrier-data
       owner: inttra
       method: GET
-      protocol: http
-      domain: https://mercury-api.beta.inttra.com
-      port: 8080
+      protocol: https
+      domain: mercury-api.beta.inttra.com
+      port:
       baseUri: /network
       path: /reference/participants
       queryParams:
