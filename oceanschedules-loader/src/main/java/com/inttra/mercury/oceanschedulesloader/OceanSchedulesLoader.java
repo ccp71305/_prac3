@@ -1,14 +1,12 @@
 package com.inttra.mercury.oceanschedulesloader;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedulesloader.tasks.OceanSchedulesElasticAdminTask;
 import com.inttra.mercury.oceanschedulesloader.tasks.OceanSchedulesLoaderTask;
 import com.inttra.mercury.oceanschedulesloader.tasks.OceanSchedulesS3FileGrabberTask;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.FileReader;
 import java.io.IOException;
 
 /**
@@ -17,42 +15,71 @@ import java.io.IOException;
 @Slf4j
 public class OceanSchedulesLoader {
 
-    private static OceanSchedulesLoaderConfig loadConfig(String configPath) throws IOException{
-        final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        return mapper.readValue(new FileReader(configPath), OceanSchedulesLoaderConfig.class);
+    @Inject
+    private OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
+
+    @Inject
+    private OceanSchedulesElasticAdminTask oceanSchedulesElasticAdminTask;
+
+    @Inject
+    private OceanSchedulesS3FileGrabberTask oceanSchedulesS3FileGrabberTask;
+
+    @Inject
+    private OceanSchedulesLoaderTask oceanSchedulesLoaderTask;
+
+    public void loadOceanSchedulesData() {
+        if (getFileFromS3Bucket()) {
+            try {
+                // Create index for today's date
+                String indexName = createNewIndex();
+                Boolean loadStatus = oceanSchedulesLoaderTask.loadOceanSchedulesData(indexName);
+                if (loadStatus) {
+                    reassignAliasToNewIndex(indexName);
+                    deleteIndex2DaysOld();
+                }
+            } catch (IOException e) {
+                //(exit if index exists or index creation failed - to avoid re run)
+                log.error("Index Creation Failed: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
     }
 
-    public static void main(String[] args) {
+    private Boolean getFileFromS3Bucket() {
         try {
-            // Load Configuration files
-            OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig = loadConfig(args[0]);
+            oceanSchedulesS3FileGrabberTask.writeFileToDisk(oceanSchedulesLoaderConfig);
+            return true;
+        } catch (IOException ie) {
+            log.error("S3 File Get failed: " + ie.getMessage());
+            return false;
+        }
+    }
 
-            // Create index for today's date (crash if index exists - to avoid re run)
-            OceanSchedulesElasticAdminTask oceanSchedulesElasticAdminTask = new OceanSchedulesElasticAdminTask();
-            String indexName = oceanSchedulesElasticAdminTask.createIndex(oceanSchedulesLoaderConfig);
-
-            //Grab the Ocean Schedules data file from S3
-            new OceanSchedulesS3FileGrabberTask(oceanSchedulesLoaderConfig).writeFileToDisk();
-
-            // Load to Elastic using Spark
-
-            int loadStatus = 0;
-
-            try {
-                new OceanSchedulesLoaderTask(oceanSchedulesLoaderConfig, indexName).loadOceanSchedulesData();
-            } catch (Exception e) {
-                log.error(e.getMessage());
-            }
-
-            if (loadStatus > 0) {
-                // Swap the Alias Name from Old Index to New Index (only if the load is successful)
-                oceanSchedulesElasticAdminTask.reassignAliasToIndex(oceanSchedulesLoaderConfig, indexName);
-
-                // Delete the index that's 2 days old
-                oceanSchedulesElasticAdminTask.deleteOldIndex(oceanSchedulesLoaderConfig);
-            }
-
+    private String createNewIndex() throws IOException {
+        try {
+            return oceanSchedulesElasticAdminTask.createIndex();
         } catch (IOException e) {
+            log.error("Index Creation Failed: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    private void reassignAliasToNewIndex(String indexName) {
+        try {
+            oceanSchedulesElasticAdminTask.reassignAliasToIndex(indexName);
+            log.info("Index Reassign Complete for: " + indexName);
+        } catch (IOException e) {
+            log.error("Rename Index Failed: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void deleteIndex2DaysOld() {
+        try {
+            oceanSchedulesElasticAdminTask.deleteOldIndex();
+            log.info("Delete Old Index Complete");
+        } catch (IOException e) {
+            log.error("Delete Index Failed: " + e.getMessage());
             e.printStackTrace();
         }
     }
