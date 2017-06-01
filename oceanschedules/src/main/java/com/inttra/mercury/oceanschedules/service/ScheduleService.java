@@ -4,12 +4,13 @@ import com.google.inject.Inject;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
-import com.inttra.mercury.oceanschedules.transformation.DefaultCarrierScheduleTransformer;
+import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import java.beans.BeanInfo;
@@ -23,6 +24,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -41,17 +43,16 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class ScheduleService extends AbstractOSRestExchangeService {
 
-    private static final String INTTRA_OWNER = "inttra";
     private static final int THREAD_POOL_SIZE = 60;
     private final CarrierDataService carrierDataService;
-    private final TransformerService transformerService;
+    private final TranslatorService translatorService;
 
     @Inject
-    public ScheduleService(Client client, CarrierDataService carrierDataService, ServiceLocator serviceLocator, TransformerService transformerService) {
+    public ScheduleService(Client client, CarrierDataService carrierDataService, ServiceLocator serviceLocator, TranslatorService translatorService) {
         this.client = client;
         this.carrierDataService = carrierDataService;
         this.serviceLocator = serviceLocator;
-        this.transformerService = transformerService;
+        this.translatorService = translatorService;
     }
 
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
@@ -95,11 +96,13 @@ public class ScheduleService extends AbstractOSRestExchangeService {
                     .boxed()
                     .map((Integer index) -> CompletableFuture.supplyAsync(() -> doPerformRestRequest(serviceDiscoveryApis.get(index), Map.class), executorService)
                     .exceptionally((Throwable t) -> {
+                        log.error("aggregateCarrierSchedules() -> asynchronous rest request exception -> ", t);
                         return handleFallback(serviceDiscoveryApis.get(index), queryParams, executorService);
                     })
                     .thenApply((List<Map> restResponses) -> mapResponse(serviceDiscoveryApis.get(index), restResponses))
                     )
                     .map(CompletableFuture::join)
+                    .filter(Objects::nonNull)
                     .flatMap((List<Schedule> scheduleRTOs) -> scheduleRTOs.stream())
                     .collect(Collectors.toList());
         } else {
@@ -108,7 +111,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
     }
 
     private List<Map> handleFallback(ServiceDiscoveryConfig carrierApi, Map<String, String> queryParams, ExecutorService executorService) {
-        if (!INTTRA_OWNER.equals(carrierApi.getOwner())) {
+        if (!ResourceOwner.INTTRA.getOwner().equals(carrierApi.getOwner())) {
             log.debug("Falling back to inttra data.");
             Set<String> carrierIds = new HashSet<>();
             carrierIds.add(carrierApi.getOwner());
@@ -117,57 +120,26 @@ public class ScheduleService extends AbstractOSRestExchangeService {
                 return CompletableFuture.supplyAsync(() -> doPerformRestRequest(configuredInttraFallbackResource, Map.class), executorService)
                         .exceptionally((tr) -> {
                             log.error("Asynchronous rest exception attempting search api call -> ", tr);
-                            return buildDefaultScheduleRTO(carrierApi);
+                            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE);
                         }).join();
             } else {
                 log.debug("Falling back to inttra data -> no configuration set.");
-                return buildDefaultScheduleRTO(carrierApi);
+                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED);
             }
         }
-        log.debug("First request was already to inttra fallback -> continuing.");
-        return buildDefaultScheduleRTO(carrierApi);
+        log.debug("First request was already to inttra fallback -> request failed.");
+        throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE);
     }
 
     private List<Schedule> mapResponse(ServiceDiscoveryConfig serviceDiscoveryRTO, List<Map> scheduleResults) {
-        List<Schedule> schedules = new ArrayList<>();
+        List<Schedule> schedules = null;
         if (null != scheduleResults && null != serviceDiscoveryRTO) {
-            List<Schedule> transformedScheduleData;
-            if (INTTRA_OWNER.equals(serviceDiscoveryRTO.getOwner())) {
-                transformedScheduleData = transformerService.transformCarrierSchedules(serviceDiscoveryRTO, scheduleResults);
-            } else {
-                transformedScheduleData = transformerService.transformCarrierSchedules(serviceDiscoveryRTO, scheduleResults);
-            }
+            schedules = new ArrayList<>();
+            List<Schedule> transformedScheduleData = translatorService.translateCarrierSchedules(serviceDiscoveryRTO.getOwner(), scheduleResults);
             if (null != transformedScheduleData) {
                 schedules.addAll(transformedScheduleData);
             }
         }
         return schedules;
-    }
-
-    private List<Map> buildDefaultScheduleRTO(ServiceDiscoveryConfig serviceDiscoveryRTO) {
-        try {
-            List<Map> schedules = new ArrayList<>();
-            Schedule scheduleRTO = new Schedule();
-            scheduleRTO.setScac(serviceDiscoveryRTO.getOwner());
-            TransportLeg transportLeg = new TransportLeg();
-            List<TransportLeg> legs = new ArrayList<>();
-            legs.add(transportLeg);
-            legs.add(transportLeg);
-            legs.add(transportLeg);
-            scheduleRTO.setLegs(legs);
-
-            Map<String, Object> objectAsMap = new HashMap<>();
-            BeanInfo info = Introspector.getBeanInfo(scheduleRTO.getClass());
-            for (PropertyDescriptor pd : info.getPropertyDescriptors()) {
-                Method reader = pd.getReadMethod();
-                if (reader != null) {
-                    objectAsMap.put(pd.getName(), reader.invoke(scheduleRTO));
-                }
-            }
-            schedules.add(objectAsMap);
-            return schedules;
-        } catch (IntrospectionException | IllegalAccessException | IllegalArgumentException | InvocationTargetException ex) {
-            throw new MercuryUuidException(0, "Reflection error creating default scheduleRTO.");
-        }
     }
 }

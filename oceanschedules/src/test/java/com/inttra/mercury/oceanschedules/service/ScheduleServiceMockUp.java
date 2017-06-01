@@ -5,6 +5,7 @@ import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.translator.ScheduleTranslater;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.test.MockUpBase;
 import java.util.ArrayList;
@@ -263,6 +264,15 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 schedule.put("scac", carrierApi.getOwner());
                 scheduleMaps.add(schedule);
                 return scheduleMaps;
+            }
+        };
+    }
+    
+    public void initializeMapResponseTranslatorServiceSuccessMockUp() {
+        new MockUp<TranslatorService>() {
+            @Mock
+            <T> List<Schedule> translate(List<T> scheduleData, ScheduleTranslater scheduleTranslator) {
+                return buildScheduleRTOs();
             }
         };
     }

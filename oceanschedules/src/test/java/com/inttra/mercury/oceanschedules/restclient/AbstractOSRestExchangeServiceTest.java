@@ -5,7 +5,7 @@ import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.CarrierDataService;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
-import com.inttra.mercury.oceanschedules.service.TransformerService;
+import com.inttra.mercury.oceanschedules.service.TranslatorService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import java.util.HashMap;
 import java.util.List;
@@ -40,13 +40,13 @@ public class AbstractOSRestExchangeServiceTest {
     private ServiceLocator serviceLocator;
     
     @Mocked
-    private TransformerService transformerService;
+    private TranslatorService translatorService;
     
     private final AbstractOSRestExchangeServiceMockUp restClientMockUpHelper;
     
     public AbstractOSRestExchangeServiceTest() {
         restClientMockUpHelper = new AbstractOSRestExchangeServiceMockUp(client);
-        abstractOSRestExchangeService = new ScheduleService(client, carrierDataService, serviceLocator, transformerService);
+        abstractOSRestExchangeService = new ScheduleService(client, carrierDataService, serviceLocator, translatorService);
     }
     
     /**

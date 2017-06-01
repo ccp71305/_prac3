@@ -55,6 +55,7 @@ public class MercuryOSServiceException extends MercuryUuidException {
         //general exceptions
         INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED(3601, "INTTRA fallback schedule data resource not defined."),
         INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED(3602, "INTTRA carrier data resource not defined."),
+        INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE(3603, "Cannot communicate with INTTRA data resource."),
 
         //carrier data service exceptions
         NO_CARRIER_DATA_FOUND(3701, "No carrier data found.");
