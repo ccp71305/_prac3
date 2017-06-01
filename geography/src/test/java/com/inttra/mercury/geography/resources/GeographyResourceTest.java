@@ -51,6 +51,7 @@ public class GeographyResourceTest {
         when(geographyDao.getAll()).thenAnswer(this::answer);
         GeographyResource resource = new GeographyResource(geographyDao);
 
+        //TODO: better way of waiting for the geo cache to load (as of now loading just teh mocked data to cache)
         Thread.sleep(500);
 
         List<Geography> geos = resource.search("est");
