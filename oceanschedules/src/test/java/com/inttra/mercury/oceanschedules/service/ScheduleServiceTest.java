@@ -318,12 +318,12 @@ public class ScheduleServiceTest {
      */
     @Test
     public void testMapResponseNullValuedRestResponses() {
-        System.out.println("testMapResponseNullServiceDiscoveryAndRestResponses");
+        System.out.println("testMapResponseNullValuedRestResponses");
         scheduleServiceMockUp.initializeMapResponseTranslatorServiceSuccessMockUp();
         List<ServiceDiscoveryConfig> serviceDiscoveryRTOs = scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources();
         List<Map> nullValuedResponseList = scheduleServiceMockUp.buildNullValuedResponseList();
         List<Schedule> result = Deencapsulation.invoke(scheduleService, "mapResponse", serviceDiscoveryRTOs.get(0), nullValuedResponseList);
-        Assert.assertEquals("Expected empty list ", 0, result.size());
+        Assert.assertEquals("Expected list size = 1 ", 1, result.size());
     }
     
     /**

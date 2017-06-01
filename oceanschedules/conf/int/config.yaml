@@ -39,7 +39,7 @@ jerseyClient:
   timeout: 10s
   gzipEnabled: false
   gzipEnabledForRequests: false
-
+  
 securityResources:
   securityContextMocked: true
   ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session

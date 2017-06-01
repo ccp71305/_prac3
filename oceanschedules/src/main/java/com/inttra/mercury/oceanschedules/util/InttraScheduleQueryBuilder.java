@@ -161,7 +161,7 @@ public class InttraScheduleQueryBuilder {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchCriteria.DESTINATION_PORT.getAttribute())) {
             TermFilterType destPortUnlocCodeTermFilter = new TermFilterType();
             DestPortUnlocCodeTerm destPortUnlocCodeTerm = new DestPortUnlocCodeTerm();
-            destPortUnlocCodeTerm.setDestinationPortUnlocCode(queryParams.get(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute()));
+            destPortUnlocCodeTerm.setDestinationPortUnlocCode(queryParams.get(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute()).toUpperCase());
             destPortUnlocCodeTermFilter.setTerm(destPortUnlocCodeTerm);
             filterTerms.add(destPortUnlocCodeTermFilter);
         }
@@ -171,7 +171,7 @@ public class InttraScheduleQueryBuilder {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchCriteria.ORIGIN_PORT.getAttribute())) {
             TermFilterType loadPortUnlocCodeTermFilter = new TermFilterType();
             LoadPortUnlocCodeTerm loadPortUnlocCodeTerm = new LoadPortUnlocCodeTerm();
-            loadPortUnlocCodeTerm.setLoadPortUnlocCode(queryParams.get(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute()));
+            loadPortUnlocCodeTerm.setLoadPortUnlocCode(queryParams.get(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute()).toUpperCase());
             loadPortUnlocCodeTermFilter.setTerm(loadPortUnlocCodeTerm);
             filterTerms.add(loadPortUnlocCodeTermFilter);
         }

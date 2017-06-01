@@ -5,7 +5,6 @@ import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
-import com.inttra.mercury.oceanschedules.translator.ScheduleTranslater;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.test.MockUpBase;
 import java.util.ArrayList;
@@ -210,7 +209,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return buildScheduleRTOs();
             }
             @Mock
-            List<Map> handleFallback(ServiceDiscoveryConfig carrierApi, Map<String, String> queryParams, ExecutorService executorService) {
+            List<Map> handleFallback(ServiceDiscoveryConfig carrierApi, ExecutorService executorService) {
                 List<Map> scheduleMaps = new ArrayList<>();
                 Map<String, Object> schedule = new HashMap<>();
                 schedule.put("scac", carrierApi.getOwner());
@@ -237,7 +236,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return buildScheduleRTOs();
             }
             @Mock
-            List<Map> handleFallback(ServiceDiscoveryConfig carrierApi, Map<String, String> queryParams, ExecutorService executorService) {
+            List<Map> handleFallback(ServiceDiscoveryConfig carrierApi, ExecutorService executorService) {
                 List<Map> scheduleMaps = new ArrayList<>();
                 Map<String, Object> schedule = new HashMap<>();
                 schedule.put("scac", carrierApi.getOwner());
@@ -258,7 +257,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return buildScheduleRTOs();
             }
             @Mock
-            List<Map> handleFallback(ServiceDiscoveryConfig carrierApi, Map<String, String> queryParams, ExecutorService executorService) {
+            List<Map> handleFallback(ServiceDiscoveryConfig carrierApi, ExecutorService executorService) {
                 List<Map> scheduleMaps = new ArrayList<>();
                 Map<String, Object> schedule = new HashMap<>();
                 schedule.put("scac", carrierApi.getOwner());
@@ -271,7 +270,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
     public void initializeMapResponseTranslatorServiceSuccessMockUp() {
         new MockUp<TranslatorService>() {
             @Mock
-            <T> List<Schedule> translate(List<T> scheduleData, ScheduleTranslater scheduleTranslator) {
+            List<Schedule> translateCarrierSchedules(String apiOwner, List<Map> scheduleData) {
                 return buildScheduleRTOs();
             }
         };

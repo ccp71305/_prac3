@@ -21,7 +21,7 @@ public class TranslatorService {
     }
 
     public List<Schedule> translateCarrierSchedules(String apiOwner, List<Map> scheduleData) {
-        if(null != scheduleData) {
+        if(null == scheduleData) {
             return null;
         }
         if(ResourceOwner.INTTRA.getOwner().equals(apiOwner)) {

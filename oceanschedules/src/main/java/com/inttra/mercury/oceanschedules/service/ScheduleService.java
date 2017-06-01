@@ -1,26 +1,17 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
-import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
-import java.beans.BeanInfo;
-import java.beans.IntrospectionException;
-import java.beans.Introspector;
-import java.beans.PropertyDescriptor;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -97,7 +88,10 @@ public class ScheduleService extends AbstractOSRestExchangeService {
                     .map((Integer index) -> CompletableFuture.supplyAsync(() -> doPerformRestRequest(serviceDiscoveryApis.get(index), Map.class), executorService)
                     .exceptionally((Throwable t) -> {
                         log.error("aggregateCarrierSchedules() -> asynchronous rest request exception -> ", t);
-                        return handleFallback(serviceDiscoveryApis.get(index), queryParams, executorService);
+                        Set<String> carrierIds = buildCarrierIdSetFromConfig(serviceDiscoveryApis.get(index));
+                        ServiceDiscoveryConfig configuredInttraFallbackResource = serviceLocator.buildFallbackScheduleDataResource(carrierIds, queryParams);
+                        serviceDiscoveryApis.set(index, configuredInttraFallbackResource);
+                        return handleFallback(configuredInttraFallbackResource, executorService);
                     })
                     .thenApply((List<Map> restResponses) -> mapResponse(serviceDiscoveryApis.get(index), restResponses))
                     )
@@ -110,25 +104,17 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         }
     }
 
-    private List<Map> handleFallback(ServiceDiscoveryConfig carrierApi, Map<String, String> queryParams, ExecutorService executorService) {
-        if (!ResourceOwner.INTTRA.getOwner().equals(carrierApi.getOwner())) {
-            log.debug("Falling back to inttra data.");
-            Set<String> carrierIds = new HashSet<>();
-            carrierIds.add(carrierApi.getOwner());
-            ServiceDiscoveryConfig configuredInttraFallbackResource = serviceLocator.buildFallbackScheduleDataResource(carrierIds, queryParams);
-            if (null != configuredInttraFallbackResource) {
-                return CompletableFuture.supplyAsync(() -> doPerformRestRequest(configuredInttraFallbackResource, Map.class), executorService)
-                        .exceptionally((tr) -> {
-                            log.error("Asynchronous rest exception attempting search api call -> ", tr);
-                            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE);
-                        }).join();
-            } else {
-                log.debug("Falling back to inttra data -> no configuration set.");
-                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED);
-            }
+    private List<Map> handleFallback(ServiceDiscoveryConfig fallbackResourceApi, ExecutorService executorService) {
+        if(null == fallbackResourceApi) {
+            log.debug("Falling back to inttra data -> no configuration set.");
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED);
         }
-        log.debug("First request was already to inttra fallback -> request failed.");
-        throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE);
+        log.debug("Falling back to inttra data.");
+        return CompletableFuture.supplyAsync(() -> doPerformRestRequest(fallbackResourceApi, Map.class), executorService)
+                .exceptionally((Throwable tr) -> {
+                    log.error("Asynchronous rest exception attempting search api call -> ", tr);
+                    throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE);
+                }).join();
     }
 
     private List<Schedule> mapResponse(ServiceDiscoveryConfig serviceDiscoveryRTO, List<Map> scheduleResults) {
@@ -141,5 +127,11 @@ public class ScheduleService extends AbstractOSRestExchangeService {
             }
         }
         return schedules;
+    }
+    
+    private Set<String> buildCarrierIdSetFromConfig(ServiceDiscoveryConfig serviceDiscoveryConfig) {
+        Set<String> carrierIds = new HashSet<>();
+        carrierIds.add(serviceDiscoveryConfig.getOwner());
+        return carrierIds;
     }
 }
