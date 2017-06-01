@@ -51,6 +51,8 @@ public class GeographyResourceTest {
         when(geographyDao.getAll()).thenAnswer(this::answer);
         GeographyResource resource = new GeographyResource(geographyDao);
 
+        Thread.sleep(500);
+
         List<Geography> geos = resource.search("est");
         assertEquals(geodata.size(), geos.size());
 
