@@ -1,13 +1,14 @@
 package com.inttra.mercury.oceanschedules.translator;
 
 import java.time.ZonedDateTime;
+import java.util.List;
 
 /**
  * translator interface to map carrier schedule data to internal representation
  *
  * @param <T>
  */
-public interface ScheduleTranslater<T> {
+public interface ScheduleTranslator<T> {
 
     public String getScac(T object);
 
@@ -59,5 +60,8 @@ public interface ScheduleTranslater<T> {
 
     public int getTotalDuration(T object);
     
+    public List<T> getTransportLegs(T object);
+    
     public TransportLegTranslator getTransportLegTranslator();
+
 }

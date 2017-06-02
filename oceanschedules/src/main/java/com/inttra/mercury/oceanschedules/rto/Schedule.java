@@ -20,13 +20,13 @@ public class Schedule {
     private String imoNumber;
     private String originUnloc;
     private String originCountry;
-    private String originCityname;
+    private String originCityName;
     private String originSubdivision;
     private String originTerminal;
     private String destinationUnloc;
     private String destinationCountry;
     private String destinationSubdivision;
-    private String destinationCityname;
+    private String destinationCityName;
     private String destinationTerminal;
     private ZonedDateTime originDepartureDate;
     private ZonedDateTime destinationArrivalDate;

@@ -6,46 +6,47 @@ import java.time.ZonedDateTime;
  * translator interface to map carrier transport leg data to internal
  * representation
  *
+ * @param <T>
  */
-public interface TransportLegTranslator {
+public interface TransportLegTranslator<T> {
 
-    public int getSequence();
+    public int getSequence(T object);
 
-    public String getTransportid();
+    public int getTransportId(T object);
 
-    public String getServicename();
+    public String getServiceName(T object);
 
-    public String getTransportType();
+    public String getTransportType(T object);
 
-    public String getTranportName();
+    public String getTranportName(T object);
 
-    public String getConveyanceNumber();
+    public String getConveyanceNumber(T object);
 
-    public String getDepartureUnloc();
+    public String getDepartureUnloc(T object);
 
-    public String getDepartureCityName();
+    public String getDepartureCityName(T object);
 
-    public String getDepartureCountry();
+    public String getDepartureCountry(T object);
 
-    public String getDepartureSubdivision();
+    public String getDepartureSubdivision(T object);
 
-    public String getDepartureTerminal();
+    public String getDepartureTerminal(T object);
 
-    public ZonedDateTime getDepartureDate();
+    public ZonedDateTime getDepartureDate(T object);
 
-    public String getArrivalUnloc();
+    public String getArrivalUnloc(T object);
 
-    public String getArrivalCityName();
+    public String getArrivalCityName(T object);
 
-    public String getArrivalCountry();
+    public String getArrivalCountry(T object);
 
-    public String getArrivalSubdivision();
+    public String getArrivalSubdivision(T object);
 
-    public String getArrivalTerminal();
+    public String getArrivalTerminal(T object);
 
-    public ZonedDateTime getArrivalDate();
+    public ZonedDateTime getArrivalDate(T object);
 
-    public String getTransshipmentIndicator();
+    public String getTransshipmentIndicator(T object);
 
-    public String getTransitDuration();
+    public String getTransitDuration(T object);
 }
