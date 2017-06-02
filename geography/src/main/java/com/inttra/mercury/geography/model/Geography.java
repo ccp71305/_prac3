@@ -27,7 +27,7 @@ public class Geography {
     private List<Identifier<LocationIdentifierType>> identifiers;
 
     public String searchString() {
-        String result = this.locationName + "|" + this.subdivisionName + "|" + this.countryName + "|";
+        String result = "|" + this.locationName + "|" + this.subdivisionName + "|" + this.countryName + "|";
         if (identifiers != null) {
             Optional<Identifier<LocationIdentifierType>> identifier = identifiers.stream()
                     .filter(i -> i.getType() == LocationIdentifierType.ISO3166Alpha5
