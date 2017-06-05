@@ -1,41 +1,63 @@
 package com.inttra.mercury.oceanschedules.rto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.*;
 
 import java.util.Date;
 import java.util.List;
+import lombok.Builder;
 
 @Data
+@NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(of = {"origin", "destination", "startDate", "weeksOut", "searchByType"})
+@Builder
+@EqualsAndHashCode(exclude = {"updateTimestamp", "origin", "destination"})
 public class LocationSearch {
-
+    
     /**
      * search criteria
      **/
-    private String origin;
-    private String destination;
-    private Date startDate;
+    @JsonProperty(value = "weeksOut")
     private Integer weeksOut;
-    private SearchByType searchByType;
+
+    @JsonProperty(value = "searchDate")
+    private Date searchDate;
+
+    @JsonProperty(value = "searchDateType")
+    private SearchDateType searchDateType;
+
+    @JsonProperty(value = "originPort")
+    private String originPort;
+
+    @JsonProperty(value = "destinationPort")
+    private String destinationPort;
+
+    @JsonProperty(value = "scacs")
+    private List<String> scacs;
+
+    @JsonProperty(value = "services")
+    private List<String> services;
+
+    @JsonProperty(value = "directOnly")
+    private Boolean directOnly;
 
     /**
      * for display
      **/
-    private String originPort;
-    private String destinationPort;
-    private List<String> carriers;
-    private List<String> services;
+    @JsonProperty(value = "origin")
+    private String origin;
+    
+    @JsonProperty(value = "destination")
+    private String destination;
+    
+    @JsonProperty(value = "updateTimestamp")
     private Date updateTimestamp;
-    private Boolean directSearchesOnly;
 
     /**
      * search date type
      * Do not change enum type name, front end use string and mapping to enum implicitly by jersey
      **/
-    public enum SearchByType {
+    public enum SearchDateType {
         ByDepartureDate, ByArrivalDate, ByCutOffDate
     }
 

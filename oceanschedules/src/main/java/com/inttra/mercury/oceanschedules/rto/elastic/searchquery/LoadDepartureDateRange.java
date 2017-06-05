@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 /**
- * json contract 'load departure date' term object for the internal schedule
+ * json contract 'load departure date' range object for the internal schedule
  * data query
  *
  */
@@ -14,5 +14,5 @@ import lombok.Data;
 public class LoadDepartureDateRange implements RangeFilter {
 
     @JsonProperty("LOAD_DEPARTURE_DATE")
-    private LoadDepartureDate loadDepartureDate;
+    private DateRange dateRange;
 }

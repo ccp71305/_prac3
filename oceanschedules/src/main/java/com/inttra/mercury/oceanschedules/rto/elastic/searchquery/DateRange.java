@@ -5,16 +5,18 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 /**
- * json contract 'LoadDepartureDate' object of LoadDepartureDateRange filter for
+ * json contract 'DateRange' object containing date range attributes for
  * the internal schedule data query
  *
  */
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class LoadDepartureDate {
+public class DateRange {
 
     @JsonProperty("gte")
     private String gte;
+    @JsonProperty("lte")
+    private String lte;
     @JsonProperty("format")
     private String format;
 }

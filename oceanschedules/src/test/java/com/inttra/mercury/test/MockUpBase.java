@@ -1,12 +1,15 @@
 package com.inttra.mercury.test;
 
-import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscovery;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.util.ScacCode;
+import com.inttra.mercury.oceanschedules.rto.CarrierData;
+import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchCriteria;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 
@@ -16,9 +19,11 @@ import javax.ws.rs.core.MultivaluedMap;
  */
 public class MockUpBase {
     
-    public final static String DEFAULT_SERVICE_DISCOVERY_TYPE = "schedule";
+    private static final String INTTRA_OWNER = "inttra";
     private final OceanSchedulesConfig config;
-    private ServiceDiscoveryConfig inttraFallBackResource;
+    private final ServiceDiscoveryConfig inttraFallBackResource;
+    private final ServiceLocator serviceLocator;
+    private final List<CarrierData> carrierDataList;
     
     public MockUpBase() {
         config = new OceanSchedulesConfig();
@@ -28,23 +33,30 @@ public class MockUpBase {
         
         ServiceDiscoveryConfig carrierResource = new ServiceDiscoveryConfig();
         carrierResource.setType("schedule");
-        carrierResource.setOwner(ScacCode.SCAC1001.getCode().toLowerCase());
+        carrierResource.setOwner("SCAC1001");
         carrierResources.add(carrierResource);
         
-        ServiceDiscoveryConfig inttraResource = new ServiceDiscoveryConfig();
-        inttraResource.setType("schedule");
-        inttraResources.add(inttraResource);
+        ServiceDiscoveryConfig inttraScheduleResource = new ServiceDiscoveryConfig();
+        inttraScheduleResource.setOwner("inttra");
+        inttraResources.add(inttraScheduleResource);
         
         serviceDiscovery.setCarrierResources(carrierResources);
         serviceDiscovery.setInttraResources(inttraResources);
         
         config.setServiceDiscovery(serviceDiscovery);
         
-        config.getServiceDiscovery().getInttraResources().stream()
-                .filter((ServiceDiscoveryConfig resource) -> (DEFAULT_SERVICE_DISCOVERY_TYPE.equals(inttraResource.getType())))
-                .forEachOrdered((resource) -> {
-                    inttraFallBackResource = resource;
-        });
+        inttraFallBackResource = inttraScheduleResource;
+        
+        serviceLocator = new ServiceLocator(config);
+        
+        carrierDataList = new ArrayList<>();
+        CarrierData carrierData = new CarrierData();
+        carrierData.setCarrierId("myCarrierId");
+        carrierDataList.add(carrierData);
+    }
+
+    public String getINTTRA_OWNER() {
+        return INTTRA_OWNER;
     }
 
     public OceanSchedulesConfig getConfig() {
@@ -55,11 +67,31 @@ public class MockUpBase {
         return inttraFallBackResource;
     }
     
-    public MultivaluedMap<String, String> populateFilterMap() {
+    public MultivaluedMap<String, String> populateRequiredQueryParams() {
         MultivaluedMap<String, String> mvmap = new MultivaluedHashMap();
-        mvmap.add("aaa", "zzz");
-        mvmap.add("bbb", "yyy");
-        mvmap.add("ccc", "xxx");
+        mvmap.add(ScheduleSearchCriteria.SCACS.getAttribute(), "scac1001");
+        mvmap.add(ScheduleSearchCriteria.SEARCH_DATE.getAttribute(), "someDate");
+        mvmap.add(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute(), "ByDepartureDate");
+        mvmap.add(ScheduleSearchCriteria.WEEKS_OUT.getAttribute(), "5");
+        mvmap.add(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute(), "someOriginPort");
+        mvmap.add(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute(), "someDestPort");
         return mvmap;
     }
+    
+    public Map<String, String> populateDummyQueryParams() {
+        Map<String, String> map = new HashMap<>();
+        map.put("aaa", "zzz");
+        map.put("bbb", "yyy");
+        map.put("ccc", "xxx");
+        return map;
+    }
+
+    public ServiceLocator getServiceLocator() {
+        return serviceLocator;
+    }
+
+    public List<CarrierData> getCarrierDataList() {
+        return carrierDataList;
+    }
+    
 }

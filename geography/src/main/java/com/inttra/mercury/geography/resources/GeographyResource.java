@@ -12,16 +12,14 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
-import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
@@ -36,18 +34,19 @@ import java.util.stream.Collectors;
 @Slf4j
 public class GeographyResource {
 
-    public static final String dateFormat = "yyyy-MM-dd";
+    public static final String DATE_FORMAT = "yyyy-MM-dd";
 
     private final GeographyDao persistenceLayer;
 
-    private final static String GEO_CACHE = "GEO_CACHE";
+    private static final String GEO_CACHE = "GEO_CACHE";
 
-    private final static ConcurrentHashMap<String, Object> cache = new ConcurrentHashMap<>();
-    private static AtomicBoolean cacheLoaded = new AtomicBoolean(false);
+    private final ConcurrentHashMap<String, Object> cache = new ConcurrentHashMap<>();
+    private AtomicBoolean cacheLoaded = new AtomicBoolean(false);
 
     @Inject
     public GeographyResource(GeographyDao persistenceLayer) {
         this.persistenceLayer = persistenceLayer;
+        loadGeoTypeAheadCache();
     }
 
     @GET
@@ -74,7 +73,7 @@ public class GeographyResource {
             LocalDate localDate = null;
 
             if (!Strings.isNullOrEmpty(dateString)) {
-                Date date = new SimpleDateFormat(dateFormat).parse(dateString);
+                Date date = new SimpleDateFormat(DATE_FORMAT).parse(dateString);
                 localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
             }
             return persistenceLayer.getByLocationCode(code, localDate);
@@ -91,33 +90,44 @@ public class GeographyResource {
     @Path("/search")
     @Timed
     public List<Geography> search(@QueryParam("input") String input) {
-        try {
-            final String textinput = input.toUpperCase();
-            String[] geokeys;
-            if (!Strings.isNullOrEmpty(input)) {
-                if (cacheLoaded.compareAndSet(false,true)) {
-                    List<Geography> geographies = getAll();
-                    geokeys = new String[geographies.size()];
-                    cache.put(GEO_CACHE, geokeys);
-                    for (int i = 0; i < geographies.size(); i++) {
-                        Geography geo = geographies.get(i);
-                        geokeys[i] = geo.searchString().toUpperCase();
-                        cache.put(geokeys[i], geo);
-                    }
-                } else {
-                    geokeys = (String[])cache.get(GEO_CACHE);
-                }
-
-                return Arrays.stream(geokeys)
-                        .filter(g -> g.contains(textinput))
-                        .map(g -> (Geography)cache.get(g))
-                        .collect(Collectors.toList());
+        final String textinput = "|" + input.toUpperCase();
+        String[] geokeys;
+        if (!Strings.isNullOrEmpty(input)) {
+            if (cacheLoaded.get()) {
+                geokeys = (String[])cache.get(GEO_CACHE);
             } else {
-                return Collections.emptyList();
+                throw new WebApplicationException(Response.Status.SERVICE_UNAVAILABLE);
             }
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
+
+            int c = 0;
+            List<Geography> searchList = new ArrayList<>();
+            for (int i = 0; i < geokeys.length && c < 20; i++) {
+                if (geokeys[i].contains(textinput)) {
+                    searchList.add((Geography)cache.get(geokeys[i]));
+                    c++;
+                }
+            }
+            return searchList;
+        } else {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
+     }
+
+    private void loadGeoTypeAheadCache() {
+        log.info("Geo Cache Load Start");
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.submit(() -> {
+            String[] geokeys;
+            List<Geography> geographies = getAll();
+            geokeys = new String[geographies.size()];
+            cache.put(GEO_CACHE, geokeys);
+            for (int i = 0; i < geographies.size(); i++) {
+                Geography geo = geographies.get(i);
+                geokeys[i] = geo.searchString().toUpperCase();
+                cache.put(geokeys[i], geo);
+            }
+            cacheLoaded.compareAndSet(false, true);
+        });
+        log.info("Geo Cache Load Complete");
     }
 }

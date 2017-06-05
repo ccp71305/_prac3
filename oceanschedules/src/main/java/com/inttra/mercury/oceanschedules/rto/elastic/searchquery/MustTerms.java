@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.rto.elastic.searchquery;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import java.util.List;
+import java.util.Set;
 import lombok.Data;
 
 /**
@@ -13,6 +13,9 @@ import lombok.Data;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class MustTerms {
     
+    @JsonProperty("CARRIER_ID")
+    private Set<String> carrierIds;
+    
     @JsonProperty("COMPANY_NAME")
-    private List<String> companyName;
+    private Set<String> companyName;
 }

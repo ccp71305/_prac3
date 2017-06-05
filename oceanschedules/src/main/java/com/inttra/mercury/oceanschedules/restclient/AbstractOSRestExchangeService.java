@@ -3,9 +3,9 @@ package com.inttra.mercury.oceanschedules.restclient;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 
 import java.util.List;
 import java.util.Map.Entry;
@@ -28,9 +28,10 @@ import lombok.extern.slf4j.Slf4j;
 public abstract class AbstractOSRestExchangeService implements OSRestExchangeService {
 
     private final RestClientErrorResolver restClientErrorResolver = new RestClientErrorResolver();
-    private static final ObjectMapper objectMapper = new ObjectMapper().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
 
     protected Client client;
+    protected ServiceLocator serviceLocator;
 
     public AbstractOSRestExchangeService() {
     }
@@ -82,19 +83,19 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
                 switch (httpMethod) {
                     case HttpMethod.GET:
                         responseEntity = handleGetRequest(webTarget);
-                        responseData = RestClientResponseResolver.resolveGetResponse(objectMapper, responseEntity, responseClass);
+                        responseData = RestClientResponseResolver.resolveGetResponse(OBJECT_MAPPER, responseEntity, responseClass);
                         break;
                     case HttpMethod.POST:
                         responseEntity = handlePostRequest(webTarget, payload);
-                        responseData = RestClientResponseResolver.resolvePostResponse(objectMapper, responseEntity, responseClass);
+                        responseData = RestClientResponseResolver.resolvePostResponse(OBJECT_MAPPER, responseEntity, responseClass);
                         break;
                     case HttpMethod.PUT:
                         responseEntity = handlePutRequest(webTarget, payload);
-                        responseData = RestClientResponseResolver.resolvePutResponse(objectMapper, responseEntity, responseClass);
+                        responseData = RestClientResponseResolver.resolvePutResponse(OBJECT_MAPPER, responseEntity, responseClass);
                         break;
                     case HttpMethod.DELETE:
                         responseEntity = handleDeleteRequest(webTarget);
-                        responseData = RestClientResponseResolver.resolveDeleteResponse(objectMapper, responseEntity, responseClass);
+                        responseData = RestClientResponseResolver.resolveDeleteResponse(OBJECT_MAPPER, responseEntity, responseClass);
                         break;
                     default:
                         throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_UNKNOWN_METHOD_REQUEST);
@@ -102,7 +103,7 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
                 return responseData;
 
             } catch (ProcessingException | IllegalStateException pex) {
-                log.error("Rest client exception -> {0}", pex.getMessage());
+                log.error("Rest client exception -> ", pex);
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
             }
         } else {
@@ -126,12 +127,12 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
 
     private Response handlePostRequest(WebTarget webTarget, Object payload) {
         if (null != webTarget) {
-            Invocation.Builder request = webTarget.request(MediaType.APPLICATION_JSON);
+            Invocation.Builder request = webTarget.request();
             request = applyDefaultPostHeaders(request);
             log.debug("Making external POST request to " + webTarget + " with payload = " + payload);
             Response responseEntity = performPostRequest(request, payload);
-                restClientErrorResolver.checkErrorResponse(responseEntity);
-                return responseEntity;
+            restClientErrorResolver.checkErrorResponse(responseEntity);
+            return responseEntity;
         } else {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }
@@ -164,28 +165,39 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
     }
 
     private Response performGetRequest(Invocation.Builder request) {
-        return request.get(Response.class);
+        try {
+            return request.get(Response.class);
+        } catch (ProcessingException ex) {
+            log.error("Encountered Exception -> ", ex);
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
+        }
     }
 
     private Response performPostRequest(Invocation.Builder request, Object payload) {
         try {
-            return request.post(Entity.entity(objectMapper.writeValueAsString(payload), MediaType.APPLICATION_JSON), Response.class);
-        } catch (JsonProcessingException ex) {
-            log.error("Encountered JsonParseException -> " + ex.getMessage());
+            log.debug("performPostRequest() payload json -> " + OBJECT_MAPPER.writeValueAsString(payload));
+            return request.post(Entity.json((String) OBJECT_MAPPER.writeValueAsString(payload)), Response.class);
+        } catch (JsonProcessingException | ProcessingException ex) {
+            log.error("Encountered Exception -> ", ex);
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }
     }
 
     private Response performPutRequest(Invocation.Builder request, Object payload) {
         try {
-            return request.put(Entity.entity(objectMapper.writeValueAsString(payload), MediaType.APPLICATION_JSON), Response.class);
-        } catch (JsonProcessingException ex) {
-            log.error("Encountered JsonParseException -> " + ex.getMessage());
+            return request.put(Entity.entity(OBJECT_MAPPER.writeValueAsString(payload), MediaType.APPLICATION_JSON), Response.class);
+        } catch (JsonProcessingException | ProcessingException ex) {
+            log.error("Encountered Exception -> ", ex);
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_PUT_FAILURE);
         }
     }
 
     private Response performDeleteRequest(Invocation.Builder request) {
-        return request.delete(Response.class);
+        try {
+            return request.delete(Response.class);
+        } catch (ProcessingException ex) {
+            log.error("Encountered Exception -> ", ex);
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
+        }
     }
 }

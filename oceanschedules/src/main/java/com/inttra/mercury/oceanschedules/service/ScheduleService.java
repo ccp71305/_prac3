@@ -1,15 +1,16 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.exception.MercuryUuidException;
-import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeService;
+import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
+import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.transformation.DefaultCarrierScheduleTransformer;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import java.beans.BeanInfo;
 import java.beans.IntrospectionException;
@@ -19,8 +20,10 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -38,98 +41,59 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class ScheduleService extends AbstractOSRestExchangeService {
 
-    private final String DEFAULT_SERVICE_DISCOVERY_TYPE = "schedule";
-    private final List<ServiceDiscoveryConfig> allCarrierResources;
-    private final List<ServiceDiscoveryConfig> inttraResources;
+    private static final String INTTRA_OWNER = "inttra";
+    private static final int THREAD_POOL_SIZE = 60;
+    private final CarrierDataService carrierDataService;
 
     @Inject
-    public ScheduleService(Client client, OceanSchedulesConfig config) {
+    public ScheduleService(Client client, CarrierDataService carrierDataService, ServiceLocator serviceLocator) {
         this.client = client;
-        allCarrierResources = config.getServiceDiscovery().getCarrierResources();
-        inttraResources = config.getServiceDiscovery().getInttraResources();
+        this.carrierDataService = carrierDataService;
+        this.serviceLocator = serviceLocator;
     }
 
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
-        ServiceDiscoveryConfig inttraFallbackScheduleResourceConfig = null;
-        for (ServiceDiscoveryConfig inttraResource : inttraResources) {
-            if (DEFAULT_SERVICE_DISCOVERY_TYPE.equals(inttraResource.getType())) {
-                inttraFallbackScheduleResourceConfig = inttraResource;
-            }
-        }
-        if (inttraFallbackScheduleResourceConfig != null) {
-            final List<ServiceDiscoveryConfig> serviceDiscoveryApis = getApiServices(filterMap, allCarrierResources, inttraFallbackScheduleResourceConfig);
-            final List<Schedule> scheduleCollection = aggregateCarrierSchedules(serviceDiscoveryApis, inttraFallbackScheduleResourceConfig);
+        Map<String, String> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
+        final List<ServiceDiscoveryConfig> serviceDiscoveryApis = getApiServices(queryParams);
+        if (null != serviceDiscoveryApis && !serviceDiscoveryApis.isEmpty()) {
+            final List<Schedule> scheduleCollection = aggregateCarrierSchedules(serviceDiscoveryApis, queryParams);
             if (null != scheduleCollection) {
                 //TODO call enricher logic
                 return scheduleCollection;
-            } else {
-                return new ArrayList<>();
             }
-        } else {
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED);
         }
+        return null;
     }
 
     /*
     * build apiService objects which are required to be called to collect requested results
      */
-    private List<ServiceDiscoveryConfig> getApiServices(final MultivaluedMap<String, String> filterMap, final List<ServiceDiscoveryConfig> allCarrierResources, final ServiceDiscoveryConfig inttraFallbackResource) {
-        if (inttraFallbackResource == null) {
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED);
+    private List<ServiceDiscoveryConfig> getApiServices(final Map<String, String> resolvedQueryParams) {
+        if (null == resolvedQueryParams) {
+            throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
         }
-        //if query param contains scac codes, check validity, if no match return no matching api services
-        List<String> requestedScacCodes = ScheduleSearchHelper.resolveRequestedScacCodes(filterMap);
-
-        //match apiService to requested scac codes and return those objects
+        List<String> requestedScacCodes = ScheduleSearchHelper.resolveRequestedScacCodes(resolvedQueryParams.get(ScheduleSearchCriteria.SCACS.getAttribute()));
         if (null != requestedScacCodes && !requestedScacCodes.isEmpty()) {
-            final Map<String, ServiceDiscoveryConfig> allCarrierResourcesMap = new HashMap<>();
-            if (null != allCarrierResources) {
-                allCarrierResources.stream()
-                        .forEach((ServiceDiscoveryConfig serviceDiscoveryRTO) -> {
-                            if (null != serviceDiscoveryRTO.getOwner()) {
-                                allCarrierResourcesMap.put(serviceDiscoveryRTO.getOwner().toLowerCase(), serviceDiscoveryRTO);
-                            }
-                        });
+            List<CarrierData> carrierData = carrierDataService.getCarrierDataByScacs(requestedScacCodes);
+            List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
+            carrierDataService.addSubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
+            if (!carrierData.isEmpty()) {
+                carrierDataService.addUnsubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
             }
-            List<ServiceDiscoveryConfig> apiServices = requestedScacCodes.stream()
-                    .map((String scac) -> {
-                        ServiceDiscoveryConfig subscribedCarrierResource = allCarrierResourcesMap.get(scac);
-                        if (null != subscribedCarrierResource) {
-                            return subscribedCarrierResource;
-                        } else {
-                            ServiceDiscoveryConfig unsubscribedFallbackResource = buildFallbackScheduleDataResource(inttraFallbackResource, scac);
-                            return unsubscribedFallbackResource;
-                        }
-                    })
-                    .collect(Collectors.toList());
             return apiServices;
         } else {
             return null;
         }
     }
 
-    private List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final ServiceDiscoveryConfig inttraFallbackScheduleDataResource) {
+    private List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final Map<String, String> queryParams) {
         if (null != serviceDiscoveryApis && serviceDiscoveryApis.size() > 0) {
-            ExecutorService executorService = Executors.newFixedThreadPool(20);
+            ExecutorService executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
             return IntStream.range(0, serviceDiscoveryApis.size()).parallel()
                     .boxed()
                     .map((Integer index) -> CompletableFuture.supplyAsync(() -> doPerformRestRequest(serviceDiscoveryApis.get(index), Map.class), executorService)
                     .exceptionally((Throwable t) -> {
-                        if (!DEFAULT_SERVICE_DISCOVERY_TYPE.equals(serviceDiscoveryApis.get(index).getType())) {
-                            if (null != inttraFallbackScheduleDataResource) {
-                                log.debug("Falling back to inttra data.");
-                                ServiceDiscoveryConfig configuredInttraFallbackResource = buildFallbackScheduleDataResource(inttraFallbackScheduleDataResource, serviceDiscoveryApis.get(index).getOwner());
-                                return CompletableFuture.supplyAsync(() -> doPerformRestRequest(configuredInttraFallbackResource, Map.class), executorService)
-                                        .exceptionally((tr) -> {
-                                            return buildDefaultScheduleRTO(serviceDiscoveryApis.get(index));
-                                        }).join();
-                            } else {
-                                log.debug("Falling back to inttra data -> no configuration set.");
-                                return buildDefaultScheduleRTO(serviceDiscoveryApis.get(index));
-                            }
-                        }
-                        log.debug("First request was already to inttra fallback -> continuing.");
-                        return buildDefaultScheduleRTO(serviceDiscoveryApis.get(index));
+                        return handleFallback(serviceDiscoveryApis.get(index), queryParams, executorService);
                     })
                     .thenApply((List<Map> restResponses) -> mapResponse(serviceDiscoveryApis.get(index), restResponses))
                     )
@@ -141,27 +105,32 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         }
     }
 
-    private ServiceDiscoveryConfig buildFallbackScheduleDataResource(ServiceDiscoveryConfig inttraFallbackResource, String scac) {
-        ServiceDiscoveryConfig unsubscribedFallbackResource = new ServiceDiscoveryConfig();
-        unsubscribedFallbackResource.setOwner(scac);
-        unsubscribedFallbackResource.setType(inttraFallbackResource.getType());
-        unsubscribedFallbackResource.setBaseUri(inttraFallbackResource.getBaseUri());
-        unsubscribedFallbackResource.setDomain(inttraFallbackResource.getDomain());
-        unsubscribedFallbackResource.setMethod(inttraFallbackResource.getMethod());
-        unsubscribedFallbackResource.setPath(inttraFallbackResource.getPath());
-        unsubscribedFallbackResource.setPort(inttraFallbackResource.getPort());
-        unsubscribedFallbackResource.setProtocol(inttraFallbackResource.getProtocol());
-        unsubscribedFallbackResource.setQueryParams(inttraFallbackResource.getQueryParams());
-        unsubscribedFallbackResource.setPayload(ScheduleSearchHelper.buildInternalSchduleSearchPayload());
-        return unsubscribedFallbackResource;
+    private List<Map> handleFallback(ServiceDiscoveryConfig carrierApi, Map<String, String> queryParams, ExecutorService executorService) {
+        if (!INTTRA_OWNER.equals(carrierApi.getOwner())) {
+            log.debug("Falling back to inttra data.");
+            Set<String> carrierIds = new HashSet<>();
+            carrierIds.add(carrierApi.getOwner());
+            ServiceDiscoveryConfig configuredInttraFallbackResource = serviceLocator.buildFallbackScheduleDataResource(carrierIds, queryParams);
+            if (null != configuredInttraFallbackResource) {
+                return CompletableFuture.supplyAsync(() -> doPerformRestRequest(configuredInttraFallbackResource, Map.class), executorService)
+                        .exceptionally((tr) -> {
+                            return buildDefaultScheduleRTO(carrierApi);
+                        }).join();
+            } else {
+                log.debug("Falling back to inttra data -> no configuration set.");
+                return buildDefaultScheduleRTO(carrierApi);
+            }
+        }
+        log.debug("First request was already to inttra fallback -> continuing.");
+        return buildDefaultScheduleRTO(carrierApi);
     }
 
     private List<Schedule> mapResponse(ServiceDiscoveryConfig serviceDiscoveryRTO, List<Map> scheduleResults) {
         List<Schedule> schedules = new ArrayList<>();
         if (null != scheduleResults && null != serviceDiscoveryRTO) {
-            if(DEFAULT_SERVICE_DISCOVERY_TYPE.equals(serviceDiscoveryRTO.getType())) {
+            if (INTTRA_OWNER.equals(serviceDiscoveryRTO.getOwner())) {
                 List<Schedule> defaultScheduleData = DefaultCarrierScheduleTransformer.transformDefaultCarrierSchedules(scheduleResults);
-                if(null != defaultScheduleData) {
+                if (null != defaultScheduleData) {
                     schedules.addAll(defaultScheduleData);
                 }
             }
