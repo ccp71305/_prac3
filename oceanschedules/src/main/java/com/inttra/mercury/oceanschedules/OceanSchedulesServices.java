@@ -35,7 +35,7 @@ public class OceanSchedulesServices {
         List<Class<?>> myBatisMapperClasses = Arrays.asList(
                 UserDataMapper.class
         );
-
+        
         InttraServer<OceanSchedulesConfig> server = InttraServer.<OceanSchedulesConfig>builder()
                 .configClass(OceanSchedulesConfig.class)
                 .resourceList(resourceList)

@@ -21,4 +21,5 @@ public class ServiceDiscoveryConfig {
     private String path;
     private Map<String, String> queryParams;
     private Object payload;
+    private Map<String, String> scacCodeMapping;
 }

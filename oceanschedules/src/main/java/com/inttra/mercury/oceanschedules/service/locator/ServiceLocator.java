@@ -3,8 +3,11 @@ package com.inttra.mercury.oceanschedules.service.locator;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -35,7 +38,7 @@ public class ServiceLocator {
     public ServiceDiscoveryConfig getInttraScheduleResource() {
         return inttraResources.stream().filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> SCHEDULE.equals(serviceDiscoveryConfig.getType())).findFirst().orElse(null);
     }
-
+    
     public ServiceDiscoveryConfig getCarrierDataResource() {
         return inttraResources.stream().filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> CARRIER_DATA.equals(serviceDiscoveryConfig.getType())).findFirst().orElse(null);
     }
@@ -51,22 +54,47 @@ public class ServiceLocator {
         return allCarrierResourcesMap;
     }
 
-    public ServiceDiscoveryConfig buildFallbackScheduleDataResource(Set<String> carrierIds, Map<String, String> queryParams) {
+    public ServiceDiscoveryConfig buildFallbackScheduleDataResource(List<CarrierData> carrierData, Map<String, String> queryParams) {
         ServiceDiscoveryConfig inttraFallbackResource = getInttraScheduleResource();
         if (null == inttraFallbackResource) {
             return null;
         } else {
-            ServiceDiscoveryConfig unsubscribedFallbackResource = new ServiceDiscoveryConfig();
-            unsubscribedFallbackResource.setType(inttraFallbackResource.getType());
-            unsubscribedFallbackResource.setOwner(inttraFallbackResource.getOwner());
-            unsubscribedFallbackResource.setBaseUri(inttraFallbackResource.getBaseUri());
-            unsubscribedFallbackResource.setDomain(inttraFallbackResource.getDomain());
-            unsubscribedFallbackResource.setMethod(inttraFallbackResource.getMethod());
-            unsubscribedFallbackResource.setPath(inttraFallbackResource.getPath());
-            unsubscribedFallbackResource.setPort(inttraFallbackResource.getPort());
-            unsubscribedFallbackResource.setProtocol(inttraFallbackResource.getProtocol());
+            ServiceDiscoveryConfig unsubscribedFallbackResource = buildBaseFallbackScheduleDataResource(inttraFallbackResource);
+            Set<String> carrierIds = new HashSet<>();
+            Map<String, String> scacCodeMap = new HashMap<>();
+            carrierData.stream()
+                    .forEach((CarrierData cData) -> {
+                        carrierIds.add(cData.getCarrierId());
+                        scacCodeMap.put(cData.getCarrierId(), cData.getScacCode());
+                    });
             unsubscribedFallbackResource.setPayload(ScheduleSearchHelper.buildInternalScheduleSearchPayload(carrierIds, queryParams));
+            unsubscribedFallbackResource.setScacCodeMapping(scacCodeMap);
             return unsubscribedFallbackResource;
         }
+    }
+    
+    public ServiceDiscoveryConfig buildFallbackScheduleDataResource(Set<String> carrierIds, Map<String, String> scacCodeMap, Map<String, String> queryParams) {
+        ServiceDiscoveryConfig inttraFallbackResource = getInttraScheduleResource();
+        if (null == inttraFallbackResource) {
+            return null;
+        } else {
+            ServiceDiscoveryConfig unsubscribedFallbackResource = buildBaseFallbackScheduleDataResource(inttraFallbackResource);
+            unsubscribedFallbackResource.setPayload(ScheduleSearchHelper.buildInternalScheduleSearchPayload(carrierIds, queryParams));
+            unsubscribedFallbackResource.setScacCodeMapping(scacCodeMap);
+            return unsubscribedFallbackResource;
+        }
+    }
+
+    private ServiceDiscoveryConfig buildBaseFallbackScheduleDataResource(ServiceDiscoveryConfig inttraFallbackResource) {
+        ServiceDiscoveryConfig unsubscribedFallbackResource = new ServiceDiscoveryConfig();
+        unsubscribedFallbackResource.setType(inttraFallbackResource.getType());
+        unsubscribedFallbackResource.setOwner(inttraFallbackResource.getOwner());
+        unsubscribedFallbackResource.setBaseUri(inttraFallbackResource.getBaseUri());
+        unsubscribedFallbackResource.setDomain(inttraFallbackResource.getDomain());
+        unsubscribedFallbackResource.setMethod(inttraFallbackResource.getMethod());
+        unsubscribedFallbackResource.setPath(inttraFallbackResource.getPath());
+        unsubscribedFallbackResource.setPort(inttraFallbackResource.getPort());
+        unsubscribedFallbackResource.setProtocol(inttraFallbackResource.getProtocol());
+        return unsubscribedFallbackResource;
     }
 }

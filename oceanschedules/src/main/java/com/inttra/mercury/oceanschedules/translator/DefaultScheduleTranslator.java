@@ -9,7 +9,7 @@ import java.util.Map;
 
 
 /**
- * 
+ * handles data extraction from elastic-search schedule data
  *
  */
 public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
@@ -19,61 +19,37 @@ public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
 
     @Override
     public String getScac(Map scheduleDataHit) {
-        HashMap sourceAttribute = getSourceAttribute(scheduleDataHit);
-        if(null != sourceAttribute && FunctionUtils.mapContainsKey(sourceAttribute, InttraScheduleDataResponse.CARRIER_ID.getAttribute())) {
-            return scheduleDataHit.get(InttraScheduleDataResponse.CARRIER_ID.getAttribute()).toString();
-        }
-        return null;
+        return extractAttributeFromSourceAttribute(scheduleDataHit, InttraScheduleDataResponse.CARRIER_ID.getAttribute());
     }
 
     @Override
     public String getCarrierName(Map scheduleDataHit) {
-        HashMap sourceAttribute = getSourceAttribute(scheduleDataHit);
-        if(null != sourceAttribute && FunctionUtils.mapContainsKey(sourceAttribute, InttraScheduleDataResponse.COMPANY_NAME.getAttribute())) {
-            return scheduleDataHit.get(InttraScheduleDataResponse.COMPANY_NAME.getAttribute()).toString();
-        }
-        return null;
+        return extractAttributeFromSourceAttribute(scheduleDataHit, InttraScheduleDataResponse.COMPANY_NAME.getAttribute());
     }
 
     @Override
     public String getServiceName(Map scheduleDataHit) {
-        HashMap sourceAttribute = getSourceAttribute(scheduleDataHit);
-        if(null != sourceAttribute && FunctionUtils.mapContainsKey(sourceAttribute, InttraScheduleDataResponse.SERVICE_NAME.getAttribute())) {
-            return scheduleDataHit.get(InttraScheduleDataResponse.SERVICE_NAME.getAttribute()).toString();
-        }
-        return null;
+        return extractAttributeFromSourceAttribute(scheduleDataHit, InttraScheduleDataResponse.SERVICE_NAME.getAttribute());
     }
 
     @Override
     public String getVesselName(Map scheduleDataHit) {
-        HashMap sourceAttribute = getSourceAttribute(scheduleDataHit);
-        if(null != sourceAttribute && FunctionUtils.mapContainsKey(sourceAttribute, InttraScheduleDataResponse.VESSEL_NAME.getAttribute())) {
-            return scheduleDataHit.get(InttraScheduleDataResponse.VESSEL_NAME.getAttribute()).toString();
-        }
-        return null;
+        return extractAttributeFromSourceAttribute(scheduleDataHit, InttraScheduleDataResponse.VESSEL_NAME.getAttribute());
     }
 
     @Override
     public String getVoyageNumber(Map scheduleDataHit) {
-        HashMap sourceAttribute = getSourceAttribute(scheduleDataHit);
-        if(null != sourceAttribute && FunctionUtils.mapContainsKey(sourceAttribute, InttraScheduleDataResponse.VOYAGE_NUMBER.getAttribute())) {
-            return scheduleDataHit.get(InttraScheduleDataResponse.VOYAGE_NUMBER.getAttribute()).toString();
-        }
-        return null;
+        return extractAttributeFromSourceAttribute(scheduleDataHit, InttraScheduleDataResponse.VOYAGE_NUMBER.getAttribute());
     }
 
     @Override
     public String getImoNumber(Map scheduleDataHit) {
-        return null;
+        return extractAttributeFromSourceAttribute(scheduleDataHit, InttraScheduleDataResponse.LLOYDS_NUMBER.getAttribute());
     }
 
     @Override
     public String getOriginUnloc(Map scheduleDataHit) {
-        HashMap sourceAttribute = getSourceAttribute(scheduleDataHit);
-        if(null != sourceAttribute && FunctionUtils.mapContainsKey(sourceAttribute, InttraScheduleDataResponse.ORIGIN_UNLOC_CODE.getAttribute())) {
-            return scheduleDataHit.get(InttraScheduleDataResponse.ORIGIN_UNLOC_CODE.getAttribute()).toString();
-        }
-        return null;
+        return extractAttributeFromSourceAttribute(scheduleDataHit, InttraScheduleDataResponse.ORIGIN_UNLOC_CODE.getAttribute());
     }
 
     @Override
@@ -98,11 +74,7 @@ public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
 
     @Override
     public String getDestinationUnloc(Map scheduleDataHit) {
-        HashMap sourceAttribute = getSourceAttribute(scheduleDataHit);
-        if(null != sourceAttribute && FunctionUtils.mapContainsKey(sourceAttribute, InttraScheduleDataResponse.DESTINATION_UNLOC_CODE.getAttribute())) {
-            return scheduleDataHit.get(InttraScheduleDataResponse.DESTINATION_UNLOC_CODE.getAttribute()).toString();
-        }
-        return null;
+        return extractAttributeFromSourceAttribute(scheduleDataHit, InttraScheduleDataResponse.DESTINATION_UNLOC_CODE.getAttribute());
     }
 
     @Override
@@ -127,22 +99,14 @@ public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
 
     @Override
     public ZonedDateTime getOriginDepartureDate(Map scheduleDataHit) {
-        HashMap sourceAttribute = getSourceAttribute(scheduleDataHit);
-        if(null != sourceAttribute && FunctionUtils.mapContainsKey(sourceAttribute, InttraScheduleDataResponse.ORIGIN_DEPARTURE_DATE.getAttribute())) {
-            String originDepartureDate = scheduleDataHit.get(InttraScheduleDataResponse.ORIGIN_DEPARTURE_DATE.getAttribute()).toString();
-            return FunctionUtils.convertElasticScheduleDateFormat().apply(originDepartureDate);
-        }
-        return null;
+        String originDepartureDate = extractAttributeFromSourceAttribute(scheduleDataHit, InttraScheduleDataResponse.ORIGIN_DEPARTURE_DATE.getAttribute());
+        return FunctionUtils.convertElasticScheduleDateFormat().apply(originDepartureDate);
     }
 
     @Override
     public ZonedDateTime getDestinationArrivalDate(Map scheduleDataHit) {
-        HashMap sourceAttribute = getSourceAttribute(scheduleDataHit);
-        if(null != sourceAttribute && FunctionUtils.mapContainsKey(sourceAttribute, InttraScheduleDataResponse.DESTINATION_ARRIVAL_DATE.getAttribute())) {
-            String destinationArrivalDate = scheduleDataHit.get(InttraScheduleDataResponse.DESTINATION_ARRIVAL_DATE.getAttribute()).toString();
-            return FunctionUtils.convertElasticScheduleDateFormat().apply(destinationArrivalDate);
-        }
-        return null;
+        String destinationArrivalDate = extractAttributeFromSourceAttribute(scheduleDataHit, InttraScheduleDataResponse.DESTINATION_ARRIVAL_DATE.getAttribute());
+        return FunctionUtils.convertElasticScheduleDateFormat().apply(destinationArrivalDate);
     }
 
     @Override
@@ -188,6 +152,14 @@ public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
     @Override
     public TransportLegTranslator getTransportLegTranslator() {
         return new DefaultTransportLegTranslator();
+    }
+    
+    private String extractAttributeFromSourceAttribute(Map scheduleDataHit, String attribute) {
+        HashMap sourceAttribute = getSourceAttribute(scheduleDataHit);
+        if(null != sourceAttribute && FunctionUtils.mapContainsKey(sourceAttribute, attribute)) {
+            return sourceAttribute.get(attribute).toString();
+        }
+        return null;
     }
     
     private HashMap getSourceAttribute(Map scheduleDataHit) {

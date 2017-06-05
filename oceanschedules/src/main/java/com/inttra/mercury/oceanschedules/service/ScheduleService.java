@@ -88,10 +88,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
                     .map((Integer index) -> CompletableFuture.supplyAsync(() -> doPerformRestRequest(serviceDiscoveryApis.get(index), Map.class), executorService)
                     .exceptionally((Throwable t) -> {
                         log.error("aggregateCarrierSchedules() -> asynchronous rest request exception -> ", t);
-                        Set<String> carrierIds = buildCarrierIdSetFromConfig(serviceDiscoveryApis.get(index));
-                        ServiceDiscoveryConfig configuredInttraFallbackResource = serviceLocator.buildFallbackScheduleDataResource(carrierIds, queryParams);
-                        serviceDiscoveryApis.set(index, configuredInttraFallbackResource);
-                        return handleFallback(configuredInttraFallbackResource, executorService);
+                        return handleCarrierResourceCompletionException(index, serviceDiscoveryApis, queryParams, executorService);
                     })
                     .thenApply((List<Map> restResponses) -> mapResponse(serviceDiscoveryApis.get(index), restResponses))
                     )
@@ -102,6 +99,17 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         } else {
             return null;
         }
+    }
+
+    private List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, String> queryParams, ExecutorService executorService) {
+        if(null != serviceDiscoveryApis.get(index) && !ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryApis.get(index).getOwner())) {
+            ServiceDiscoveryConfig serviceDiscoveryConfig = serviceDiscoveryApis.get(index);
+            Set<String> carrierIds = buildCarrierIdSetFromConfig(serviceDiscoveryConfig);
+            ServiceDiscoveryConfig configuredInttraFallbackResource = serviceLocator.buildFallbackScheduleDataResource(carrierIds, serviceDiscoveryConfig.getScacCodeMapping(), queryParams);
+            serviceDiscoveryApis.set(index, configuredInttraFallbackResource);
+            return handleFallback(configuredInttraFallbackResource, executorService);
+        }
+        return null;
     }
 
     private List<Map> handleFallback(ServiceDiscoveryConfig fallbackResourceApi, ExecutorService executorService) {
@@ -122,6 +130,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         if (null != scheduleResults && null != serviceDiscoveryRTO) {
             schedules = new ArrayList<>();
             List<Schedule> transformedScheduleData = translatorService.translateCarrierSchedules(serviceDiscoveryRTO.getOwner(), scheduleResults);
+            translatorService.replaceCarrierIdWithScacCodes(transformedScheduleData, serviceDiscoveryRTO.getScacCodeMapping());
             if (null != transformedScheduleData) {
                 schedules.addAll(transformedScheduleData);
             }

@@ -58,7 +58,10 @@ public class MercuryOSServiceException extends MercuryUuidException {
         INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE(3603, "Cannot communicate with INTTRA data resource."),
 
         //carrier data service exceptions
-        NO_CARRIER_DATA_FOUND(3701, "No carrier data found.");
+        NO_CARRIER_DATA_FOUND(3701, "No carrier data found."),
+        
+        //translator exceptions
+        SCHEDULE_TRANSLATOR_NOT_AVAILABLE(3801, "No translator is available to interpret schedule data.");
         
         private final int errorCode;
         private final String errorMessage;

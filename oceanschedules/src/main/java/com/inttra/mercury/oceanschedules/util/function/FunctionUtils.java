@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.util.function;
 
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
@@ -16,6 +17,7 @@ import java.util.function.Function;
 public class FunctionUtils {
 
     private static final String ELASTIC_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss";
+    private static final String ZONE_ID_UTC = "UTC";
     private static final BiPredicate<Map, String> mapContainsKey = (map, key) -> null != map && null != map.get(key);
     
     public static boolean mapContainsKey(Map map, String key) {
@@ -25,7 +27,7 @@ public class FunctionUtils {
     public static Function<String, ZonedDateTime> convertElasticScheduleDateFormat() {
         return (String dateString) -> {
             if(null != dateString) {
-                return ZonedDateTime.parse(dateString, DateTimeFormatter.ofPattern(ELASTIC_DATE_PATTERN));
+                return ZonedDateTime.parse(dateString, DateTimeFormatter.ofPattern(ELASTIC_DATE_PATTERN).withZone(ZoneId.of(ZONE_ID_UTC)));
             } else {
                 return null;
             }
