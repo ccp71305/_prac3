@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * translator interface to map carrier schedule data to internal representation
  *
- * @param <T>
+ * @param <T> object type for schedule data needed to be translated from
  */
 public interface ScheduleTranslator<T> {
 
