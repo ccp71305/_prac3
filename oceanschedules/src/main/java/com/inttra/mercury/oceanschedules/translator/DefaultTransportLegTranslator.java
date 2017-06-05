@@ -5,7 +5,7 @@ import java.util.Map;
 
 
 /**
- *
+ * handles data extraction from elastic-search transport leg data
  *
  */
 public class DefaultTransportLegTranslator implements TransportLegTranslator<Map> {

@@ -5,7 +5,7 @@ import java.util.Map;
 
 
 /**
- *
+ * handles data extraction from hamburg sud transport leg data
  *
  */
 public class HamburgSudTransportLegTranslator implements TransportLegTranslator<Map> {

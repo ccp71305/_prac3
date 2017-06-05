@@ -91,7 +91,7 @@ serviceDiscovery:
       payload:
   carrierResources:
     - type: schedule
-      owner: 3
+      owner: hamburg_sud
       method: GET
       protocol: http
       domain: carrier1.com

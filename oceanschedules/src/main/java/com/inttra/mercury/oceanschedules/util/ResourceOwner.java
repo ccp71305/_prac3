@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.util;
 
 
 /**
- *
+ * holds api resource owner name values
  *
  */
 public enum ResourceOwner {

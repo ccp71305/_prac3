@@ -6,7 +6,7 @@ import java.util.Map;
 
 
 /**
- *
+ * handles data extraction from hamburg sud schedule data
  *
  */
 public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map> {
