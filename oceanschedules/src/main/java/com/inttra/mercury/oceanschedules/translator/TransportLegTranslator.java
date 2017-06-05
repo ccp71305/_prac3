@@ -6,7 +6,7 @@ import java.time.ZonedDateTime;
  * translator interface to map carrier transport leg data to internal
  * representation
  *
- * @param <T>
+ * @param <T> object type for transport leg data needed to be translated from
  */
 public interface TransportLegTranslator<T> {
 
