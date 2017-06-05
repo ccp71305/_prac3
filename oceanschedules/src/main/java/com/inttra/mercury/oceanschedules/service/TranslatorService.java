@@ -36,6 +36,14 @@ public class TranslatorService {
         }
     }
 
+    /**
+     * this method replaces the carrierId's found in elastic-search responses with
+     * the appropriate scac codes since elastic-search has no understanding of scac codes
+     *
+     * @param scheduleData
+     * @param carrierToScacMapping
+     */
+
     public void replaceCarrierIdWithScacCodes(List<Schedule> scheduleData, Map<String, String> carrierToScacMapping) {
         if (null != scheduleData && null != carrierToScacMapping) {
             scheduleData.stream().forEach((Schedule schedule) -> {
