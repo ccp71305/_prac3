@@ -132,8 +132,6 @@ public class ScheduleResource {
                     .searchDateType(matchedSearchDateType)
                     .weeksOut(Integer.parseInt(durationParam))
                     .services(services)
-                    .origin("Washington, United States")
-                    .destination("Yantian, China")
                     .updateTimestamp(new Date())
                     .directOnly(Boolean.valueOf(String.join(Pattern.quote(","), directOnly)))
                     .build();

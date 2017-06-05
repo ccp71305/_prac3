@@ -83,6 +83,16 @@ serviceDiscovery:
       path: /all
       queryParams:
       payload:
+    - type: geography-by-code
+      owner: inttra
+      method: GET
+      protocol: https
+      domain: mercury-api.alpha.inttra.com
+      port:
+      baseUri: /network/reference/geography
+      path:
+      queryParams:
+      payload:
   carrierResources:
     - type: schedule
       owner: 3

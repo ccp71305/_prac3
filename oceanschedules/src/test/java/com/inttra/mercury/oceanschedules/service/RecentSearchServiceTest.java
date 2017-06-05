@@ -5,9 +5,12 @@ import com.inttra.mercury.oceanschedules.domain.UserDataType;
 import com.inttra.mercury.oceanschedules.persistence.UserDataDao;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
+import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import org.junit.Before;
 import org.junit.Test;
 
+import javax.ws.rs.client.Client;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -21,6 +24,10 @@ public class RecentSearchServiceTest {
     private RecentSearchService recentSearchService;
 
     private UserDataMapper mockedUserDataMapper;
+
+    private ServiceLocator mockedServiceLocator;
+
+    private Client mockedClient;
 
     private LocationSearch testLocationSearch = LocationSearch.builder()
             .origin("origin")
@@ -53,7 +60,10 @@ public class RecentSearchServiceTest {
     @Before
     public void setUp() throws Exception {
         mockedUserDataMapper = mock(UserDataMapper.class);
-        recentSearchService = new RecentSearchService(new UserDataDao(mockedUserDataMapper));
+        mockedServiceLocator = mock(ServiceLocator.class);
+        mockedClient = mock(Client.class);
+
+        recentSearchService = new RecentSearchService(new UserDataDao(mockedUserDataMapper), mockedServiceLocator, mockedClient);
     }
 
     /**
@@ -167,10 +177,19 @@ public class RecentSearchServiceTest {
                         .content(testJson)
                         .build()
                 );
+        recentSearchService = spy(recentSearchService);
+        List<Geography> geographies = new ArrayList<>();
+        Geography geo = new Geography();
+        geo.setCountryName("country");
+        geo.setLocationName("location");
+        geo.setSubdivisionName("sub");
+        geographies.add(geo);
+        doReturn(geographies).when(recentSearchService).getGeographies(anyString());
+
         List<LocationSearch> result = recentSearchService.getRecentSearch(1);
         assert (result.size() == 1);
-        assert (result.get(0).getOrigin().equals("Washington, United States"));
-        assert (result.get(0).getDestination().equals("Yantian, China"));
+        assert (result.get(0).getOrigin().equals("location, sub, country"));
+        assert (result.get(0).getDestination().equals("location, sub, country"));
         assert (result.get(0).getScacs().size() == 2);
     }
 }
