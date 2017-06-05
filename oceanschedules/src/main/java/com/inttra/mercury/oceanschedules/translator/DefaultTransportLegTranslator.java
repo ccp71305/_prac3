@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.translator;
 import java.time.ZonedDateTime;
 import java.util.Map;
 
-
 /**
  * handles data extraction from elastic-search transport leg data
  *

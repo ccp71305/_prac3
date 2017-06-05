@@ -4,7 +4,6 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
-import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -38,7 +37,7 @@ public class ServiceLocator {
     public ServiceDiscoveryConfig getInttraScheduleResource() {
         return inttraResources.stream().filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> SCHEDULE.equals(serviceDiscoveryConfig.getType())).findFirst().orElse(null);
     }
-    
+
     public ServiceDiscoveryConfig getCarrierDataResource() {
         return inttraResources.stream().filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> CARRIER_DATA.equals(serviceDiscoveryConfig.getType())).findFirst().orElse(null);
     }
@@ -72,7 +71,7 @@ public class ServiceLocator {
             return unsubscribedFallbackResource;
         }
     }
-    
+
     public ServiceDiscoveryConfig buildFallbackScheduleDataResource(Set<String> carrierIds, Map<String, String> scacCodeMap, Map<String, String> queryParams) {
         ServiceDiscoveryConfig inttraFallbackResource = getInttraScheduleResource();
         if (null == inttraFallbackResource) {

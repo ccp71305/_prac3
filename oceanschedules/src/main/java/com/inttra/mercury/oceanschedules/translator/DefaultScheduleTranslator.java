@@ -7,13 +7,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-
 /**
  * handles data extraction from elastic-search schedule data
  *
  */
 public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
-    
+
     public DefaultScheduleTranslator() {
     }
 
@@ -148,22 +147,22 @@ public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
     public List<Map> getTransportLegs(Map object) {
         return null;
     }
-    
+
     @Override
     public TransportLegTranslator getTransportLegTranslator() {
         return new DefaultTransportLegTranslator();
     }
-    
+
     private String extractAttributeFromSourceAttribute(Map scheduleDataHit, String attribute) {
         HashMap sourceAttribute = getSourceAttribute(scheduleDataHit);
-        if(null != sourceAttribute && FunctionUtils.mapContainsKey(sourceAttribute, attribute)) {
+        if (null != sourceAttribute && FunctionUtils.mapContainsKey(sourceAttribute, attribute)) {
             return sourceAttribute.get(attribute).toString();
         }
         return null;
     }
-    
+
     private HashMap getSourceAttribute(Map scheduleDataHit) {
-        if(FunctionUtils.mapContainsKey(scheduleDataHit, InttraScheduleDataResponse.SOURCE.getAttribute())) {
+        if (FunctionUtils.mapContainsKey(scheduleDataHit, InttraScheduleDataResponse.SOURCE.getAttribute())) {
             return (HashMap) scheduleDataHit.get(InttraScheduleDataResponse.SOURCE.getAttribute());
         }
         return null;

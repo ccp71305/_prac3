@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-
 /**
  * handles translation of schedule objects based on provided ScheduleTranslator
  * ScheduleTranslator is set based on schedule data source
@@ -15,7 +14,7 @@ import java.util.function.Function;
 public class ScheduleTranslatorFunction implements Function<List<Map>, List<Schedule>> {
 
     private final ScheduleTranslator scheduleTranslator;
-    
+
     public ScheduleTranslatorFunction(ScheduleTranslator scheduleTranslator) {
         this.scheduleTranslator = scheduleTranslator;
     }
@@ -24,14 +23,14 @@ public class ScheduleTranslatorFunction implements Function<List<Map>, List<Sche
     public List<Schedule> apply(List<Map> scheduleDataHits) {
         List<Schedule> scheduleList = new ArrayList<>();
         scheduleDataHits.stream().parallel()
-            .map((Map scheduleDataHit) -> {
-                Schedule translatedSchedule = extractScheduleTranslation(scheduleDataHit);
-                List<Map> transportLegs = scheduleTranslator.getTransportLegs(scheduleDataHit);
-                if(null != transportLegs) {
-                    applyTransportLegTranslation(translatedSchedule, transportLegs);
-                }
-                return translatedSchedule;
-        }).forEachOrdered((Schedule translatedSchedule) -> {
+                .map((Map scheduleDataHit) -> {
+                    Schedule translatedSchedule = extractScheduleTranslation(scheduleDataHit);
+                    List<Map> transportLegs = scheduleTranslator.getTransportLegs(scheduleDataHit);
+                    if (null != transportLegs) {
+                        applyTransportLegTranslation(translatedSchedule, transportLegs);
+                    }
+                    return translatedSchedule;
+                }).forEachOrdered((Schedule translatedSchedule) -> {
             scheduleList.add(translatedSchedule);
         });
         return scheduleList;
@@ -66,7 +65,7 @@ public class ScheduleTranslatorFunction implements Function<List<Map>, List<Sche
         translatedSchedule.setTotalDuration(scheduleTranslator.getTotalDuration(scheduleDataHit));
         return translatedSchedule;
     }
-    
+
     private void applyTransportLegTranslation(Schedule translatedSchedule, List<Map> transportLegs) {
         TransportLegTranslator transportLegTranslator = scheduleTranslator.getTransportLegTranslator();
         TransportLegTranslatorFunction transportLegTranslatorFunction = new TransportLegTranslatorFunction(transportLegTranslator);

@@ -26,30 +26,30 @@ public class TranslatorService {
     }
 
     public List<Schedule> translateCarrierSchedules(String apiOwner, List<Map> scheduleData) {
-        if(ResourceOwner.HAMBURG_SUD.getOwner().equals(apiOwner)) {
+        if (ResourceOwner.HAMBURG_SUD.getOwner().equals(apiOwner)) {
             return translateHamburgSudCarrierSchedules(scheduleData);
-        } else if(ResourceOwner.INTTRA.getOwner().equals(apiOwner)) {
+        } else if (ResourceOwner.INTTRA.getOwner().equals(apiOwner)) {
             return translateDefaultCarrierSchedules(scheduleData.get(0));
         } else {
             log.error("translateCarrierSchedules() -> no translator available to interpret schedule data");
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.SCHEDULE_TRANSLATOR_NOT_AVAILABLE);
         }
     }
-    
+
     public void replaceCarrierIdWithScacCodes(List<Schedule> scheduleData, Map<String, String> carrierToScacMapping) {
-        if(null != scheduleData && null != carrierToScacMapping) {
+        if (null != scheduleData && null != carrierToScacMapping) {
             scheduleData.stream().forEach((Schedule schedule) -> {
                 String scacCode = carrierToScacMapping.get(schedule.getScac());
                 schedule.setScac(scacCode);
             });
         }
     }
-    
+
     private List<Schedule> translateDefaultCarrierSchedules(Map scheduleData) {
         ScheduleTranslatorFunction translatorFunction = new ScheduleTranslatorFunction(new DefaultScheduleTranslator());
-        if(FunctionUtils.mapContainsKey(scheduleData, InttraScheduleDataResponse.HITS.getAttribute())) {
+        if (FunctionUtils.mapContainsKey(scheduleData, InttraScheduleDataResponse.HITS.getAttribute())) {
             HashMap outerHitsAttribute = (HashMap) scheduleData.get(InttraScheduleDataResponse.HITS.getAttribute());
-            if(FunctionUtils.mapContainsKey(outerHitsAttribute, InttraScheduleDataResponse.HITS.getAttribute())) {
+            if (FunctionUtils.mapContainsKey(outerHitsAttribute, InttraScheduleDataResponse.HITS.getAttribute())) {
                 List<Map> innerHitsAttribute = (ArrayList) outerHitsAttribute.get(InttraScheduleDataResponse.HITS.getAttribute());
                 return translatorFunction.apply(innerHitsAttribute);
             }
@@ -57,7 +57,7 @@ public class TranslatorService {
         log.error("translateDefaultCarrierSchedules() -> no schedule data found in results");
         return null;
     }
-    
+
     private List<Schedule> translateHamburgSudCarrierSchedules(List<Map> scheduleData) {
         ScheduleTranslatorFunction translatorFunction = new ScheduleTranslatorFunction(new HamburgSudScheduleTranslator());
         return translatorFunction.apply(scheduleData);

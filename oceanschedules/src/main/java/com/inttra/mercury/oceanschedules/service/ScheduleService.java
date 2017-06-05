@@ -102,18 +102,20 @@ public class ScheduleService extends AbstractOSRestExchangeService {
     }
 
     private List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, String> queryParams, ExecutorService executorService) {
-        if(null != serviceDiscoveryApis.get(index) && !ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryApis.get(index).getOwner())) {
+        if (null != serviceDiscoveryApis) {
             ServiceDiscoveryConfig serviceDiscoveryConfig = serviceDiscoveryApis.get(index);
-            Set<String> carrierIds = buildCarrierIdSetFromConfig(serviceDiscoveryConfig);
-            ServiceDiscoveryConfig configuredInttraFallbackResource = serviceLocator.buildFallbackScheduleDataResource(carrierIds, serviceDiscoveryConfig.getScacCodeMapping(), queryParams);
-            serviceDiscoveryApis.set(index, configuredInttraFallbackResource);
-            return handleFallback(configuredInttraFallbackResource, executorService);
+            if (null != serviceDiscoveryConfig && !ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryConfig.getOwner())) {
+                Set<String> carrierIds = buildCarrierIdSetFromConfig(serviceDiscoveryConfig);
+                ServiceDiscoveryConfig configuredInttraFallbackResource = serviceLocator.buildFallbackScheduleDataResource(carrierIds, serviceDiscoveryConfig.getScacCodeMapping(), queryParams);
+                serviceDiscoveryApis.set(index, configuredInttraFallbackResource);
+                return handleFallback(configuredInttraFallbackResource, executorService);
+            }
         }
         return null;
     }
 
     private List<Map> handleFallback(ServiceDiscoveryConfig fallbackResourceApi, ExecutorService executorService) {
-        if(null == fallbackResourceApi) {
+        if (null == fallbackResourceApi) {
             log.debug("Falling back to inttra data -> no configuration set.");
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED);
         }
@@ -137,7 +139,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         }
         return schedules;
     }
-    
+
     private Set<String> buildCarrierIdSetFromConfig(ServiceDiscoveryConfig serviceDiscoveryConfig) {
         Set<String> carrierIds = new HashSet<>();
         carrierIds.add(serviceDiscoveryConfig.getOwner());

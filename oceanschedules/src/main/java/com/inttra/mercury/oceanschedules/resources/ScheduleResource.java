@@ -1,7 +1,5 @@
 package com.inttra.mercury.oceanschedules.resources;
 
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.authentication.User;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
