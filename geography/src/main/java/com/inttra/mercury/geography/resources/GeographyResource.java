@@ -16,10 +16,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -93,7 +90,7 @@ public class GeographyResource {
     @Path("/search")
     @Timed
     public List<Geography> search(@QueryParam("input") String input) {
-        final String textinput = input.toUpperCase();
+        final String textinput = "|" + input.toUpperCase();
         String[] geokeys;
         if (!Strings.isNullOrEmpty(input)) {
             if (cacheLoaded.get()) {
@@ -101,10 +98,16 @@ public class GeographyResource {
             } else {
                 throw new WebApplicationException(Response.Status.SERVICE_UNAVAILABLE);
             }
-            return Arrays.stream(geokeys)
-                    .filter(g -> g.contains(textinput))
-                    .map(g -> (Geography)cache.get(g))
-                    .collect(Collectors.toList());
+
+            int c = 0;
+            List<Geography> searchList = new ArrayList<>();
+            for (int i = 0; i < geokeys.length && c < 20; i++) {
+                if (geokeys[i].contains(textinput)) {
+                    searchList.add((Geography)cache.get(geokeys[i]));
+                    c++;
+                }
+            }
+            return searchList;
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }

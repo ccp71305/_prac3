@@ -54,23 +54,23 @@ public class GeographyResourceTest {
         //TODO: better way of waiting for the geo cache to load (as of now loading just teh mocked data to cache)
         Thread.sleep(500);
 
-        List<Geography> geos = resource.search("est");
+        List<Geography> geos = resource.search("wes");
         assertEquals(geodata.size(), geos.size());
 
         // Case Insensitive
-        geos = resource.search("EST");
+        geos = resource.search("WES");
         assertEquals(geodata.size(), geos.size());
 
-        geos = resource.search("esT");
-        assertEquals(geodata.size(), geos.size());
+        geos = resource.search("doR");
+        assertEquals(1, geos.size());
 
         // Subset
-        geos = resource.search("kl");
+        geos = resource.search("ST");
         assertEquals( 1, geos.size());
 
         // Across Fields
         geos = resource.search("wf");
-        assertEquals(2, geos.size());
+        assertEquals(1, geos.size());
     }
 
 
