@@ -1,0 +1,132 @@
+package com.inttra.mercury.oceanschedulesloader.tasks;
+
+
+import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.time.DateUtils;
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpHost;
+import org.apache.http.entity.ContentType;
+import org.apache.http.nio.entity.NStringEntity;
+import org.apache.http.util.EntityUtils;
+import org.elasticsearch.client.Response;
+import org.elasticsearch.client.ResponseException;
+import org.elasticsearch.client.RestClient;
+
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Collections;
+import java.util.Date;
+import java.util.Scanner;
+
+/**
+ *
+ */
+@Slf4j
+public class OceanSchedulesElasticAdminTask {
+
+    private static final String DATE_PATTERN = "yyyyMMdd";
+    private static String esJsonIndexRequest = "";
+
+    private OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
+
+    @Inject
+    public OceanSchedulesElasticAdminTask(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig) throws FileNotFoundException {
+        this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
+        if (Strings.isNullOrEmpty(esJsonIndexRequest)) {
+            initialize();
+        }
+    }
+
+    private void initialize() throws FileNotFoundException {
+        StringBuilder result = new StringBuilder("");
+        File file = new File(OceanSchedulesElasticAdminTask.class.getClassLoader().getResource("config/OceanSchedulesElasticIndexDef.json").getFile());
+
+        try (Scanner scanner = new Scanner(file)) {
+            while (scanner.hasNextLine()) {
+                String line = scanner.nextLine();
+                result.append(line).append("\n");
+            }
+            scanner.close();
+        } catch (IOException e) {
+            throw e;
+        }
+
+        esJsonIndexRequest = result.toString();
+    }
+
+    public String createIndex() throws IOException {
+        RestClient client = getElasticRestClient();
+        HttpEntity entity = new NStringEntity(esJsonIndexRequest, ContentType.APPLICATION_JSON);
+
+        String indexName = "/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_base_name() + new SimpleDateFormat(DATE_PATTERN).format(new Date());
+
+        try {
+            Response response = client.performRequest("PUT", indexName, Collections.<String, String>emptyMap(), entity);
+            log.info(EntityUtils.toString(response.getEntity()));
+        } catch (ResponseException re) {
+            log.error(re.getMessage());
+            System.exit(1);
+        } finally {
+            client.close();
+        }
+
+        return indexName;
+    }
+
+    public void reassignAliasToIndex(String indexName) throws IOException {
+        RestClient client = getElasticRestClient();
+        HttpEntity entity = new NStringEntity("", ContentType.APPLICATION_JSON);
+
+        String aliasURL = "/" + indexName + "/_alias/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_alias();
+        String oldIndexAliasURL = "/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_base_name()
+              + new SimpleDateFormat(DATE_PATTERN).format(DateUtils.addDays(new Date(), -1))
+              + "/_alias/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_alias();
+
+        try {
+            // Add alias to new index
+            Response assignResponse = client.performRequest("PUT", aliasURL, Collections.<String, String>emptyMap(),entity);
+            log.info(EntityUtils.toString(assignResponse.getEntity()));
+
+            // Remove Alias fron Old Index
+            Response deleteResponse = client.performRequest("DELETE", oldIndexAliasURL, Collections.<String, String>emptyMap(),entity);
+            log.info(EntityUtils.toString(deleteResponse.getEntity()));
+        } catch (ResponseException re) {
+            // Not do anything if the alias reassign fails
+            log.error(re.getMessage());
+        } finally {
+            client.close();
+        }
+    }
+
+    public void deleteOldIndex() throws IOException {
+        RestClient client = getElasticRestClient();
+        HttpEntity entity = new NStringEntity("", ContentType.APPLICATION_JSON);
+
+        String oldIndexURL = "/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_base_name()
+              + new SimpleDateFormat(DATE_PATTERN).format(DateUtils.addDays(new Date(), -2));
+
+        try {
+            Response deleteResponse = client.performRequest("DELETE", oldIndexURL, Collections.<String, String>emptyMap(), entity);
+            log.info(EntityUtils.toString(deleteResponse.getEntity()));
+        } catch (ResponseException re) {
+            // Not do anything when the delete fails (due to index not exists)
+            log.error(re.getMessage());
+        } finally {
+            client.close();
+        }
+
+    }
+
+    private RestClient getElasticRestClient() {
+        return RestClient
+              .builder(new HttpHost(oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_node(),
+                    Integer.parseInt(oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_port())))
+              .build();
+    }
+
+}

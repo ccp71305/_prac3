@@ -1,0 +1,12 @@
+elasticSearchConfig:
+  es_node: search-elasticspike-wk5vxztfobd5pn73wgeku6ptom.us-east-1.es.amazonaws.com
+  es_port: 80
+  es_resource: oceanschedules
+  es_index_alias: oceanschedulesintegration
+  es_index_base_name: oceanschedulesintegration
+
+s3Config:
+  s3BucketPath: oceanschedules-data/1ksample
+  s3ObjectName: CARRIER_SCHEDULE_Sample.tar.gz
+  fileStashLocation: c:/carrierschedules
+

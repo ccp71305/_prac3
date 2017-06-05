@@ -1,0 +1,1 @@
+java -jar oceanschedules-loader\target\oceanschedules-loader-1.0.jar oceanschedules-loader\conf\local\config.yaml
