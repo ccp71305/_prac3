@@ -121,6 +121,18 @@ public class ScheduleResource {
             }
         }
 
+        List<String> nearByPortOrigin = queryParameters.get(ScheduleSearchCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute());
+        boolean includeNearByOriginPort = false;
+        if(!nearByPortOrigin.isEmpty()) {
+            includeNearByOriginPort = Boolean.valueOf(nearByPortOrigin.get(0));
+        }
+
+        List<String> nearByPortDestination = queryParameters.get(ScheduleSearchCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute());
+        boolean includeNearByDestinationPort = false;
+        if(!nearByPortDestination.isEmpty()) {
+            includeNearByDestinationPort = Boolean.valueOf(nearByPortDestination.get(0));
+        }
+
         List<String> scacs = Arrays.asList(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.SCACS.getAttribute())).split(","));
 
         try {
@@ -134,6 +146,8 @@ public class ScheduleResource {
                     .services(services)
                     .updateTimestamp(new Date())
                     .directOnly(Boolean.valueOf(String.join(Pattern.quote(","), directOnly)))
+                    .includeNearbyOriginPorts(includeNearByOriginPort)
+                    .includeNearbyDestinationPorts(includeNearByDestinationPort)
                     .build();
             recentSearchService.saveRecentLocationSearch(locationSearch, ((User) securityContext.getUserPrincipal()).getUserId());
         } catch (NumberFormatException | IOException ex) {

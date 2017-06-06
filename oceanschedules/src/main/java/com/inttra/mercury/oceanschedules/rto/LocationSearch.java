@@ -39,7 +39,13 @@ public class LocationSearch {
     private List<String> services;
 
     @JsonProperty(value = "directOnly")
-    private Boolean directOnly;
+    private boolean directOnly;
+
+    @JsonProperty(value = "includeNearbyOriginPorts")
+    private boolean includeNearbyOriginPorts;
+
+    @JsonProperty(value = "includeNearbyDestinationPorts")
+    private boolean includeNearbyDestinationPorts;
 
     /**
      * for display
