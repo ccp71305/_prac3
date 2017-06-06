@@ -55,7 +55,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             containerRequestContext.setSecurityContext(createSecurityContext(user));
         } catch (Throwable e) {
             // TODO : remove the exception handling and mock up security context
-            log.debug("Exception happens in authentication", e);
+            log.error("Authentication failure happens", e);
             containerRequestContext.setSecurityContext(mockedSecurityContext());
         }
     }
