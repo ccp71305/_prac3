@@ -113,13 +113,6 @@ public class ScheduleResource {
         if (FunctionUtils.mapContainsKey(queryParameters, ScheduleSearchCriteria.DIRECT_ONLY.getAttribute())) {
             directOnly = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DIRECT_ONLY.getAttribute()));
         }
-        List<String> services = new ArrayList<>();
-        if (FunctionUtils.mapContainsKey(queryParameters, ScheduleSearchCriteria.SERVICES.getAttribute())) {
-            List<String> servicesQueryParam = queryParameters.get(ScheduleSearchCriteria.SERVICES.getAttribute());
-            if (!servicesQueryParam.isEmpty()) {
-                services.addAll(servicesQueryParam);
-            }
-        }
 
         List<String> nearByPortOrigin = queryParameters.get(ScheduleSearchCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute());
         boolean includeNearByOriginPort = false;
@@ -139,11 +132,11 @@ public class ScheduleResource {
 
             LocationSearch locationSearch = LocationSearch.builder()
                     .scacs(scacs)
-                    .originPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute())))
-                    .destinationPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute())))
+                    .originPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute())).toUpperCase())
+                    .destinationPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute())).toUpperCase())
                     .searchDateType(matchedSearchDateType)
                     .weeksOut(Integer.parseInt(durationParam))
-                    .services(services)
+                    .services(Collections.emptyList())
                     .updateTimestamp(new Date())
                     .directOnly(Boolean.valueOf(String.join(Pattern.quote(","), directOnly)))
                     .includeNearbyOriginPorts(includeNearByOriginPort)
