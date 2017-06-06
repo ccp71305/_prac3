@@ -43,20 +43,21 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext) {
-        if (securityContextMocked) {
+        try {
+            Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY");
+            log.debug("Session key cookie: {}", sessionKeyCookie);
+            if (sessionKeyCookie == null) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+
+            // authenticate and update security context
+            User user = ptuiAuthenticator.authenticate(sessionKeyCookie.getValue());
+            containerRequestContext.setSecurityContext(createSecurityContext(user));
+        } catch (Throwable e) {
+            // TODO : remove the exception handling and mock up security context
+            log.debug("Exception happens in authentication", e);
             containerRequestContext.setSecurityContext(mockedSecurityContext());
-            return;
         }
-
-        Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY");
-        log.debug("Session key cookie: {}", sessionKeyCookie);
-        if (sessionKeyCookie == null) {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        }
-
-        // authenticate and update security context
-        User user = ptuiAuthenticator.authenticate(sessionKeyCookie.getValue());
-        containerRequestContext.setSecurityContext(createSecurityContext(user));
     }
 
     private SecurityContext createSecurityContext(User user) {
