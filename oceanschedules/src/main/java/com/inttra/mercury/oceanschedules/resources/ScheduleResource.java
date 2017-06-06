@@ -59,15 +59,7 @@ public class ScheduleResource {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
         } else {
             queryParameters = uriInfo.getQueryParameters();
-            if (null == queryParameters
-                    || null == queryParameters.get(ScheduleSearchCriteria.SCACS.getAttribute())
-                    || null == queryParameters.get(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute())
-                    || null == queryParameters.get(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute())
-                    || null == queryParameters.get(ScheduleSearchCriteria.SEARCH_DATE.getAttribute())
-                    || null == queryParameters.get(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute())
-                    || null == queryParameters.get(ScheduleSearchCriteria.WEEKS_OUT.getAttribute())) {
-                throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
-            }
+            checkScheduleSearchRequiredQueryParams(queryParameters);
             String searchDateType = queryParameters.get(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute()).get(0);
             if (!searchDateType.equalsIgnoreCase(SearchDateType.ByDepartureDate.name())
                     && !searchDateType.equalsIgnoreCase(SearchDateType.ByArrivalDate.name())) {
@@ -129,6 +121,24 @@ public class ScheduleResource {
             recentSearchService.saveRecentLocationSearch(locationSearch, ((User) securityContext.getUserPrincipal()).getUserId());
         } catch (NumberFormatException | IOException ex) {
             log.error("SaveLocationSearch error -> ", ex);
+        }
+    }
+    
+    private void checkScheduleSearchRequiredQueryParams(MultivaluedMap<String, String> queryParameters) {
+        if (null == queryParameters
+                || null == queryParameters.get(ScheduleSearchCriteria.SCACS.getAttribute())
+                || queryParameters.get(ScheduleSearchCriteria.SCACS.getAttribute()).isEmpty()
+                || null == queryParameters.get(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute())
+                || queryParameters.get(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute()).isEmpty()
+                || null == queryParameters.get(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute())
+                || queryParameters.get(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute()).isEmpty()
+                || null == queryParameters.get(ScheduleSearchCriteria.SEARCH_DATE.getAttribute())
+                || queryParameters.get(ScheduleSearchCriteria.SEARCH_DATE.getAttribute()).isEmpty()
+                || null == queryParameters.get(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute())
+                || queryParameters.get(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute()).isEmpty()
+                || null == queryParameters.get(ScheduleSearchCriteria.WEEKS_OUT.getAttribute())
+                || queryParameters.get(ScheduleSearchCriteria.WEEKS_OUT.getAttribute()).isEmpty()) {
+            throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
         }
     }
 }
