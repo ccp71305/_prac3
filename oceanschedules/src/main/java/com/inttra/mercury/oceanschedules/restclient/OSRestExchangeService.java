@@ -3,7 +3,9 @@ package com.inttra.mercury.oceanschedules.restclient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import java.util.List;
+import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.client.Invocation;
+import javax.ws.rs.core.Context;
 
 /**
  * Interface to be used for services requiring rest request exchanging

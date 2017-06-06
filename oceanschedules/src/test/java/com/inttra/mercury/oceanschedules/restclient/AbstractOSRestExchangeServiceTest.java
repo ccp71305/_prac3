@@ -5,6 +5,7 @@ import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.CarrierDataService;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
+import com.inttra.mercury.oceanschedules.service.TranslatorService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import java.util.HashMap;
 import java.util.List;
@@ -18,7 +19,6 @@ import mockit.Deencapsulation;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -39,11 +39,14 @@ public class AbstractOSRestExchangeServiceTest {
     @Mocked
     private ServiceLocator serviceLocator;
     
+    @Mocked
+    private TranslatorService translatorService;
+    
     private final AbstractOSRestExchangeServiceMockUp restClientMockUpHelper;
     
     public AbstractOSRestExchangeServiceTest() {
         restClientMockUpHelper = new AbstractOSRestExchangeServiceMockUp(client);
-        abstractOSRestExchangeService = new ScheduleService(client, carrierDataService, serviceLocator);
+        abstractOSRestExchangeService = new ScheduleService(client, carrierDataService, serviceLocator, translatorService);
     }
     
     /**

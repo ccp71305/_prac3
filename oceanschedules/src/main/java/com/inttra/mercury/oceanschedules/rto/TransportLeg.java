@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.rto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.time.ZonedDateTime;
@@ -12,22 +13,24 @@ import java.time.ZonedDateTime;
 public class TransportLeg {
 
     private int sequence;
-    private String transportId;
+    private String transportID;
     private String serviceName;
     private String transportType;
     private String transportName;
     private String conveyanceNumber;
     private String departureUnloc;
-    private String departureCityname;
+    private String departureCityName;
     private String departureCountry;
     private String departureSubdivision;
     private String departureTerminal;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private ZonedDateTime departureDate;
     private String arrivalUnloc;
-    private String arrivalCityname;
+    private String arrivalCityName;
     private String arrivalCountry;
     private String arrivalSubdivision;
     private String arrivalTerminal;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private ZonedDateTime arrivalDate;
     private String transshipmentIndicator;
     private int transitDuration; //in days

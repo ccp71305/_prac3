@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.util;
 
 /**
- *
+ * hold query parameters for ocean schedule search
  *
  */
 public enum ScheduleSearchCriteria {

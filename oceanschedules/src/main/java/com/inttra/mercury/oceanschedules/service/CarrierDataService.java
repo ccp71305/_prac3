@@ -9,11 +9,10 @@ import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.util.CarrierDataField;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 import javax.ws.rs.client.Client;
 
@@ -45,12 +44,8 @@ public class CarrierDataService extends AbstractOSRestExchangeService {
 
     public void addUnsubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
         if (null != carrierData && !carrierData.isEmpty() && null != apiServices) {
-            Set<String> carrierIds = new HashSet<>();
-            carrierData.stream()
-                    .forEach((CarrierData cData) -> {
-                        carrierIds.add(cData.getCompanyName());
-                    });
-            apiServices.add(serviceLocator.buildFallbackScheduleDataResource(carrierIds, resolvedQueryParams));
+            ServiceDiscoveryConfig fallbackScheduleDataResource = serviceLocator.buildFallbackScheduleDataResource(carrierData, resolvedQueryParams);
+            apiServices.add(fallbackScheduleDataResource);
         }
     }
 
@@ -118,6 +113,7 @@ public class CarrierDataService extends AbstractOSRestExchangeService {
             if (FunctionUtils.mapContainsKey(subscribedCarrierResourcesMap, cData.getCarrierId())) {
                 ServiceDiscoveryConfig subscribedCarrierResource = subscribedCarrierResourcesMap.get(cData.getCarrierId());
                 mapRequestParamsToCarrierQueryParams(subscribedCarrierResource, resolvedQueryParams);
+                buildCarrierScacCodeToIdMapping(subscribedCarrierResource, cData.getCarrierId(), cData.getScacCode());
                 extractedCarrierSubscribedResources.add(subscribedCarrierResource);
                 carrierDataIterator.remove();
             }
@@ -130,5 +126,11 @@ public class CarrierDataService extends AbstractOSRestExchangeService {
         if (null != subscribedCarrierResource) {
             subscribedCarrierResource.setQueryParams(resolvedQueryParams);
         }
+    }
+
+    private void buildCarrierScacCodeToIdMapping(ServiceDiscoveryConfig serviceDiscoveryConfig, String carrierId, String scacCode) {
+        Map<String, String> scacCodeMap = new HashMap<>();
+        scacCodeMap.put(carrierId, scacCode);
+        serviceDiscoveryConfig.setScacCodeMapping(scacCodeMap);
     }
 }

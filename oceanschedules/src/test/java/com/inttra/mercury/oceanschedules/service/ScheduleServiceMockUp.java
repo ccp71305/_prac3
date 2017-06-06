@@ -201,7 +201,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
     public void initializeAggregateCarrierSchedulesSuccessMockUp() {
         new MockUp<ScheduleService>() {
             @Mock
-            <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Object payload, Class<T> responseClass) {
+            <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
                 return (List<T>) buildResponseList();
             }
             @Mock
@@ -209,12 +209,8 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return buildScheduleRTOs();
             }
             @Mock
-            List<Map> handleFallback(ServiceDiscoveryConfig carrierApi, Map<String, String> queryParams, ExecutorService executorService) {
-                List<Map> scheduleMaps = new ArrayList<>();
-                Map<String, Object> schedule = new HashMap<>();
-                schedule.put("scac", carrierApi.getOwner());
-                scheduleMaps.add(schedule);
-                return scheduleMaps;
+            List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, String> queryParams, ExecutorService executorService) {
+                return buildResponseList();
             }
         };
     }
@@ -222,7 +218,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
     public void initializeAggregateCarrierSchedulesDoPerformRestRequestFallbackMockUp() {
         new MockUp<ScheduleService>() {
             @Mock
-            <T> List<T> doPerformRestRequest(Invocation inv, ServiceDiscoveryConfig serviceDiscoveryRTO, Object payload, Class<T> responseClass) {
+            <T> List<T> doPerformRestRequest(Invocation inv, ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
                 System.out.println("invocation index -> " + inv.getInvocationIndex());
                 if(inv.getInvocationIndex() == 0) {
                     throw new MercuryUuidException();
@@ -236,12 +232,8 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return buildScheduleRTOs();
             }
             @Mock
-            List<Map> handleFallback(ServiceDiscoveryConfig carrierApi, Map<String, String> queryParams, ExecutorService executorService) {
-                List<Map> scheduleMaps = new ArrayList<>();
-                Map<String, Object> schedule = new HashMap<>();
-                schedule.put("scac", carrierApi.getOwner());
-                scheduleMaps.add(schedule);
-                return scheduleMaps;
+            List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, String> queryParams, ExecutorService executorService) {
+                return buildResponseList();
             }
         };
     }
@@ -249,7 +241,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
     public void initializeAggregateCarrierSchedulesDoPerformRestRequestExceptionMockUp() {
         new MockUp<ScheduleService>() {
             @Mock
-            <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Object payload, Class<T> responseClass) {
+            <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
                 throw new MercuryUuidException();
             }
             @Mock
@@ -257,12 +249,17 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return buildScheduleRTOs();
             }
             @Mock
-            List<Map> handleFallback(ServiceDiscoveryConfig carrierApi, Map<String, String> queryParams, ExecutorService executorService) {
-                List<Map> scheduleMaps = new ArrayList<>();
-                Map<String, Object> schedule = new HashMap<>();
-                schedule.put("scac", carrierApi.getOwner());
-                scheduleMaps.add(schedule);
-                return scheduleMaps;
+            List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, String> queryParams, ExecutorService executorService) {
+                return buildResponseList();
+            }
+        };
+    }
+    
+    public void initializeMapResponseTranslatorServiceSuccessMockUp() {
+        new MockUp<TranslatorService>() {
+            @Mock
+            List<Schedule> translateCarrierSchedules(String apiOwner, List<Map> scheduleData) {
+                return buildScheduleRTOs();
             }
         };
     }

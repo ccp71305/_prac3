@@ -5,6 +5,7 @@ import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.service.CarrierDataService;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
+import com.inttra.mercury.oceanschedules.service.TranslatorService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.core.Response;
@@ -41,6 +42,9 @@ public class ScheduleResourceTest {
     private ServiceLocator serviceLocator;
     
     @Mocked
+    private TranslatorService translatorService;
+    
+    @Mocked
     private UriInfo uriInfo;
     
     public ScheduleResourceTest() {
@@ -49,7 +53,7 @@ public class ScheduleResourceTest {
     @Before
     public void setUp() {
         scheduleResourceMockUp = new ScheduleResourceMockUp();
-        scheduleResource = new ScheduleResource(new ScheduleService(client, carrierDataService, serviceLocator), recentSearchService);
+        scheduleResource = new ScheduleResource(new ScheduleService(client, carrierDataService, serviceLocator, translatorService), recentSearchService);
     }
     
     /**
