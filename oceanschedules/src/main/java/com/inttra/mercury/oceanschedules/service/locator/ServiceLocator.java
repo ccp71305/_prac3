@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 public class ServiceLocator {
 
     private static final String SCHEDULE = "schedule";
+    private static final String GEOGRAPHY = "geography-by-code";
     private static final String CARRIER_DATA = "carrier-data";
     private final List<ServiceDiscoveryConfig> inttraResources;
     private final List<ServiceDiscoveryConfig> allCarrierResources;
@@ -24,6 +25,10 @@ public class ServiceLocator {
     public ServiceLocator(OceanSchedulesConfig config) {
         allCarrierResources = config.getServiceDiscovery().getCarrierResources();
         inttraResources = config.getServiceDiscovery().getInttraResources();
+    }
+
+    public ServiceDiscoveryConfig getGeographyResource() {
+        return inttraResources.stream().filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> GEOGRAPHY.equals(serviceDiscoveryConfig.getType())).findFirst().orElse(null);
     }
 
     public ServiceDiscoveryConfig getInttraScheduleResource() {
