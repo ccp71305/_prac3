@@ -127,7 +127,7 @@ public class ScheduleResource {
             includeNearByOriginPort = Boolean.valueOf(nearByPortOrigin.get(0));
         }
 
-        List<String> nearByPortDestination = queryParameters.get(ScheduleSearchCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute());
+        List<String> nearByPortDestination = queryParameters.get(ScheduleSearchCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute());
         boolean includeNearByDestinationPort = false;
         if(!nearByPortDestination.isEmpty()) {
             includeNearByDestinationPort = Boolean.valueOf(nearByPortDestination.get(0));
