@@ -40,4 +40,4 @@ jerseyClient:
 
 securityResources:
   securityContextMocked: true
-  ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session
+  ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session

@@ -50,7 +50,7 @@ public class AuthenticationFilterTest {
         } catch (WebApplicationException e) {
             exceptionHappens = true;
         }
-        assert (exceptionHappens == true);
+        assert (exceptionHappens == false);
 
     }
 
