@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.util;
 
+import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.InternalScheduleSearch;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.Arrays;
@@ -44,14 +45,32 @@ public class ScheduleSearchHelper {
     public static Map<String, String> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
         if (null != filterMap) {
             Map<String, String> queryParams = new HashMap<>();
-            for (ScheduleSearchCriteria scheduleSearchCriteria : ScheduleSearchCriteria.values()) {
-                if (FunctionUtils.mapContainsKey(filterMap, scheduleSearchCriteria.getAttribute())) {
-                    queryParams.put(scheduleSearchCriteria.getAttribute(), filterMap.getFirst(scheduleSearchCriteria.getAttribute()));
-                }
-            }
+            resolveRequiredQueryParams(filterMap, queryParams);
+            resolveOptionalQueryParams(filterMap, queryParams);
             return queryParams;
         }
         return null;
+    }
+
+    private static void resolveOptionalQueryParams(MultivaluedMap<String, String> filterMap, Map<String, String> queryParams) {
+        for (ScheduleSearchOptionalCriteria scheduleSearchOptionalCriteria : ScheduleSearchOptionalCriteria.values()) {
+            if (FunctionUtils.mapContainsKey(filterMap, scheduleSearchOptionalCriteria.getAttribute())) {
+                queryParams.put(scheduleSearchOptionalCriteria.getAttribute(), filterMap.getFirst(scheduleSearchOptionalCriteria.getAttribute()));
+            }
+        }
+    }
+
+    private static void resolveRequiredQueryParams(MultivaluedMap<String, String> filterMap, Map<String, String> queryParams) throws MercuryOSRequestException {
+        for (ScheduleSearchRequiredCriteria scheduleSearchRequiredCriteria : ScheduleSearchRequiredCriteria.values()) {
+            if (FunctionUtils.mapContainsKey(filterMap, scheduleSearchRequiredCriteria.getAttribute())) {
+                String requiredParam = filterMap.getFirst(scheduleSearchRequiredCriteria.getAttribute());
+                if (null != requiredParam && !requiredParam.isEmpty()) {
+                    queryParams.put(scheduleSearchRequiredCriteria.getAttribute(), requiredParam);
+                } else {
+                    throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
+                }
+            }
+        }
     }
 
     public static Object buildInternalScheduleSearchPayload(Set<String> carrierIds, Map<String, String> queryParams) {

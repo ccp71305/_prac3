@@ -83,13 +83,13 @@ public class InttraScheduleQueryBuilder {
 
     private static List<ScheduleFilter> buildFilterRanges(Map<String, String> queryParams) {
         List<ScheduleFilter> filterRanges = new ArrayList<>();
-        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute())
-                && FunctionUtils.mapContainsKey(queryParams, ScheduleSearchCriteria.SEARCH_DATE.getAttribute())
-                && FunctionUtils.mapContainsKey(queryParams, ScheduleSearchCriteria.WEEKS_OUT.getAttribute())) {
+        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute())
+                && FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute())
+                && FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute())) {
             RangeFilterType rangeFilter = new RangeFilterType();
-            String searchDateType = queryParams.get(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute());
-            ZonedDateTime searchDateTime = parseStringToZonedDateTime(queryParams.get(ScheduleSearchCriteria.SEARCH_DATE.getAttribute()));
-            int numWeeks = Integer.parseInt(queryParams.get(ScheduleSearchCriteria.WEEKS_OUT.getAttribute()));
+            String searchDateType = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute());
+            ZonedDateTime searchDateTime = parseStringToZonedDateTime(queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute()));
+            int numWeeks = Integer.parseInt(queryParams.get(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute()));
             if (LocationSearch.SearchDateType.ByDepartureDate.name().equalsIgnoreCase(searchDateType)) {
                 rangeFilter.setRange(buildLoadDepartureDateRange(searchDateTime, numWeeks));
             } else if (LocationSearch.SearchDateType.ByArrivalDate.name().equalsIgnoreCase(searchDateType)) {
@@ -148,30 +148,30 @@ public class InttraScheduleQueryBuilder {
     }
 
     private static void addServicesTermFilter(Map<String, String> queryParams, List<ScheduleFilter> filterTerms) {
-        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchCriteria.SERVICES.getAttribute())) {
+        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.SERVICES.getAttribute())) {
             TermFilterType servicesTermFilter = new TermFilterType();
             ServicesTerm servicesTerm = new ServicesTerm();
-            servicesTerm.setServices(Arrays.asList(queryParams.get(ScheduleSearchCriteria.SERVICES.getAttribute()).split(Pattern.quote(","))));
+            servicesTerm.setServices(Arrays.asList(queryParams.get(ScheduleSearchOptionalCriteria.SERVICES.getAttribute()).split(Pattern.quote(","))));
             servicesTermFilter.setTerm(servicesTerm);
             filterTerms.add(servicesTermFilter);
         }
     }
 
     private static void addDestinationPortTermFilter(Map<String, String> queryParams, List<ScheduleFilter> filterTerms) {
-        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchCriteria.DESTINATION_PORT.getAttribute())) {
+        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())) {
             TermFilterType destPortUnlocCodeTermFilter = new TermFilterType();
             DestPortUnlocCodeTerm destPortUnlocCodeTerm = new DestPortUnlocCodeTerm();
-            destPortUnlocCodeTerm.setDestinationPortUnlocCode(queryParams.get(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute()).toUpperCase());
+            destPortUnlocCodeTerm.setDestinationPortUnlocCode(queryParams.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute()).toUpperCase());
             destPortUnlocCodeTermFilter.setTerm(destPortUnlocCodeTerm);
             filterTerms.add(destPortUnlocCodeTermFilter);
         }
     }
 
     private static void addOriginPortTermFilter(Map<String, String> queryParams, List<ScheduleFilter> filterTerms) {
-        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchCriteria.ORIGIN_PORT.getAttribute())) {
+        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute())) {
             TermFilterType loadPortUnlocCodeTermFilter = new TermFilterType();
             LoadPortUnlocCodeTerm loadPortUnlocCodeTerm = new LoadPortUnlocCodeTerm();
-            loadPortUnlocCodeTerm.setLoadPortUnlocCode(queryParams.get(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute()).toUpperCase());
+            loadPortUnlocCodeTerm.setLoadPortUnlocCode(queryParams.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute()).toUpperCase());
             loadPortUnlocCodeTermFilter.setTerm(loadPortUnlocCodeTerm);
             filterTerms.add(loadPortUnlocCodeTermFilter);
         }

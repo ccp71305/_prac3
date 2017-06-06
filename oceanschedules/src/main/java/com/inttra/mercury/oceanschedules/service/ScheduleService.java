@@ -9,8 +9,8 @@ import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -71,7 +71,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         if (null == resolvedQueryParams) {
             throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
         }
-        List<String> requestedScacCodes = ScheduleSearchHelper.resolveRequestedScacCodes(resolvedQueryParams.get(ScheduleSearchCriteria.SCACS.getAttribute()));
+        List<String> requestedScacCodes = ScheduleSearchHelper.resolveRequestedScacCodes(resolvedQueryParams.get(ScheduleSearchRequiredCriteria.SCACS.getAttribute()));
         if (null != requestedScacCodes && !requestedScacCodes.isEmpty()) {
             List<CarrierData> carrierData = carrierDataService.getCarrierDataByScacs(requestedScacCodes);
             List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();

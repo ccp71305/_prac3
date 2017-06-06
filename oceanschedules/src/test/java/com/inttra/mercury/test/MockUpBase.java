@@ -5,7 +5,7 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscovery;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchCriteria;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -69,12 +69,12 @@ public class MockUpBase {
     
     public MultivaluedMap<String, String> populateRequiredQueryParams() {
         MultivaluedMap<String, String> mvmap = new MultivaluedHashMap();
-        mvmap.add(ScheduleSearchCriteria.SCACS.getAttribute(), "scac1001");
-        mvmap.add(ScheduleSearchCriteria.SEARCH_DATE.getAttribute(), "someDate");
-        mvmap.add(ScheduleSearchCriteria.SEARCH_DATE_TYPE.getAttribute(), "ByDepartureDate");
-        mvmap.add(ScheduleSearchCriteria.WEEKS_OUT.getAttribute(), "5");
-        mvmap.add(ScheduleSearchCriteria.ORIGIN_PORT.getAttribute(), "someOriginPort");
-        mvmap.add(ScheduleSearchCriteria.DESTINATION_PORT.getAttribute(), "someDestPort");
+        mvmap.add(ScheduleSearchRequiredCriteria.SCACS.getAttribute(), "scac1001");
+        mvmap.add(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute(), "someDate");
+        mvmap.add(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute(), "ByDepartureDate");
+        mvmap.add(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute(), "5");
+        mvmap.add(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), "someOriginPort");
+        mvmap.add(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(), "someDestPort");
         return mvmap;
     }
     
