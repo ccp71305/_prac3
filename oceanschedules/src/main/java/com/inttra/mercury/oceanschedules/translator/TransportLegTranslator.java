@@ -12,7 +12,7 @@ public interface TransportLegTranslator<T> {
 
     public int getSequence(T object);
 
-    public int getTransportId(T object);
+    public String getTransportId(T object);
 
     public String getServiceName(T object);
 
@@ -48,5 +48,5 @@ public interface TransportLegTranslator<T> {
 
     public String getTransshipmentIndicator(T object);
 
-    public String getTransitDuration(T object);
+    public int getTransitDuration(T object);
 }

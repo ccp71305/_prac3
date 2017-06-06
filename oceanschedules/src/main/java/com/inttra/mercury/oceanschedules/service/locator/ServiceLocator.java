@@ -5,8 +5,6 @@ import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -34,14 +32,26 @@ public class ServiceLocator {
         return inttraResources.stream().filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> GEOGRAPHY.equals(serviceDiscoveryConfig.getType())).findFirst().orElse(null);
     }
 
+    /**
+     * extracts the inttra elastic-search schedule data resource configuration
+     * @return a ServiceDiscoveryConfig object containing the inttra elastic-search schedule data configuration
+     */
     public ServiceDiscoveryConfig getInttraScheduleResource() {
         return inttraResources.stream().filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> SCHEDULE.equals(serviceDiscoveryConfig.getType())).findFirst().orElse(null);
     }
 
+    /**
+     * extracts the inttra carrier data resource configuration
+     * @return a ServiceDiscoveryConfig object containing the inttra carrier data configuration
+     */
     public ServiceDiscoveryConfig getCarrierDataResource() {
         return inttraResources.stream().filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> CARRIER_DATA.equals(serviceDiscoveryConfig.getType())).findFirst().orElse(null);
     }
 
+    /**
+     *
+     * @return a map of ServiceDiscoveryConfig objects 
+     */
     public Map<String, ServiceDiscoveryConfig> buildSubscribedCarrierResourceMap() {
         Map<String, ServiceDiscoveryConfig> allCarrierResourcesMap = null;
         if (null != allCarrierResources) {
@@ -59,13 +69,9 @@ public class ServiceLocator {
             return null;
         } else {
             ServiceDiscoveryConfig unsubscribedFallbackResource = buildBaseFallbackScheduleDataResource(inttraFallbackResource);
-            Set<String> carrierIds = new HashSet<>();
-            Map<String, String> scacCodeMap = new HashMap<>();
-            carrierData.stream()
-                    .forEach((CarrierData cData) -> {
-                        carrierIds.add(cData.getCarrierId());
-                        scacCodeMap.put(cData.getCarrierId(), cData.getScacCode());
-                    });
+            Map<String, String> scacCodeMap = carrierData.stream()
+                    .collect(Collectors.toMap((CarrierData cData) -> cData.getCarrierId(), (CarrierData cData) -> cData.getScacCode()));
+            Set<String> carrierIds = scacCodeMap.keySet();
             unsubscribedFallbackResource.setPayload(ScheduleSearchHelper.buildInternalScheduleSearchPayload(carrierIds, queryParams));
             unsubscribedFallbackResource.setScacCodeMapping(scacCodeMap);
             return unsubscribedFallbackResource;

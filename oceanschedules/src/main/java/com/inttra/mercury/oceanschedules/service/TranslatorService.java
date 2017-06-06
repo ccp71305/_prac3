@@ -25,6 +25,16 @@ public class TranslatorService {
     public TranslatorService() {
     }
 
+    /**
+     * This method delegates handling of carrier schedule translation to
+     * corresponding methods based on the owner of the resource for which the
+     * data originated
+     *
+     * @param apiOwner the owner of the external resource which responded with
+     * the corresponding schedule data
+     * @param scheduleData returned schedule data from an external resource
+     * @return a list of translated schedule objects
+     */
     public List<Schedule> translateCarrierSchedules(String apiOwner, List<Map> scheduleData) {
         if (ResourceOwner.HAMBURG_SUD.getOwner().equals(apiOwner)) {
             return translateHamburgSudCarrierSchedules(scheduleData);
@@ -37,13 +47,13 @@ public class TranslatorService {
     }
 
     /**
-     * this method replaces the carrierId's found in elastic-search responses with
-     * the appropriate scac codes since elastic-search has no understanding of scac codes
+     * this method replaces the carrierId's found in elastic-search responses
+     * with the appropriate scac codes since elastic-search has no understanding
+     * of scac codes
      *
      * @param scheduleData
      * @param carrierToScacMapping
      */
-
     public void replaceCarrierIdWithScacCodes(List<Schedule> scheduleData, Map<String, String> carrierToScacMapping) {
         if (null != scheduleData && null != carrierToScacMapping) {
             scheduleData.stream().forEach((Schedule schedule) -> {

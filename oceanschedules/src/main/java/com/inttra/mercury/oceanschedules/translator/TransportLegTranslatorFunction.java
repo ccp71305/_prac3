@@ -35,16 +35,25 @@ public class TransportLegTranslatorFunction implements Function<List<Map>, List<
     private TransportLeg extractTransportLegTranslation(Map transportLeg) {
         TransportLeg translatedTransportLeg = new TransportLeg();
         translatedTransportLeg.setSequence(transportLegTranslator.getSequence(transportLeg));
-        translatedTransportLeg.setSequence(transportLegTranslator.getTransportId(transportLeg));
-        translatedTransportLeg.setSequence(transportLegTranslator.getSequence(transportLeg));
-        translatedTransportLeg.setSequence(transportLegTranslator.getSequence(transportLeg));
-        translatedTransportLeg.setSequence(transportLegTranslator.getSequence(transportLeg));
-        translatedTransportLeg.setSequence(transportLegTranslator.getSequence(transportLeg));
-        translatedTransportLeg.setSequence(transportLegTranslator.getSequence(transportLeg));
-        translatedTransportLeg.setSequence(transportLegTranslator.getSequence(transportLeg));
-        translatedTransportLeg.setSequence(transportLegTranslator.getSequence(transportLeg));
-        translatedTransportLeg.setSequence(transportLegTranslator.getSequence(transportLeg));
-        translatedTransportLeg.setSequence(transportLegTranslator.getSequence(transportLeg));
+        translatedTransportLeg.setTransportID(transportLegTranslator.getTransportId(transportLeg));
+        translatedTransportLeg.setServiceName(transportLegTranslator.getServiceName(transportLeg));
+        translatedTransportLeg.setTransportType(transportLegTranslator.getTransportType(transportLeg));
+        translatedTransportLeg.setTransportName(transportLegTranslator.getTranportName(transportLeg));
+        translatedTransportLeg.setConveyanceNumber(transportLegTranslator.getConveyanceNumber(transportLeg));
+        translatedTransportLeg.setDepartureUnloc(transportLegTranslator.getDepartureUnloc(transportLeg));
+        translatedTransportLeg.setDepartureCityName(transportLegTranslator.getDepartureCityName(transportLeg));
+        translatedTransportLeg.setDepartureCountry(transportLegTranslator.getDepartureCountry(transportLeg));
+        translatedTransportLeg.setDepartureSubdivision(transportLegTranslator.getDepartureSubdivision(transportLeg));
+        translatedTransportLeg.setDepartureTerminal(transportLegTranslator.getDepartureTerminal(transportLeg));
+        translatedTransportLeg.setDepartureDate(transportLegTranslator.getDepartureDate(transportLeg));
+        translatedTransportLeg.setArrivalUnloc(transportLegTranslator.getArrivalUnloc(transportLeg));
+        translatedTransportLeg.setArrivalCityName(transportLegTranslator.getArrivalCityName(transportLeg));
+        translatedTransportLeg.setArrivalCountry(transportLegTranslator.getArrivalCountry(transportLeg));
+        translatedTransportLeg.setArrivalSubdivision(transportLegTranslator.getArrivalSubdivision(transportLeg));
+        translatedTransportLeg.setArrivalTerminal(transportLegTranslator.getArrivalTerminal(transportLeg));
+        translatedTransportLeg.setArrivalDate(transportLegTranslator.getArrivalDate(transportLeg));
+        translatedTransportLeg.setTransshipmentIndicator(transportLegTranslator.getTransshipmentIndicator(transportLeg));
+        translatedTransportLeg.setTransitDuration(transportLegTranslator.getTransitDuration(transportLeg));
         return translatedTransportLeg;
     }
 }

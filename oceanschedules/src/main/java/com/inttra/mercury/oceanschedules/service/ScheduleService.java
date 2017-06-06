@@ -46,6 +46,11 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         this.translatorService = translatorService;
     }
 
+    /**
+     * This method handles searching for schedule data based on input query parameters
+     * @param filterMap
+     * @return a list of schedules found based on input search criteria
+     */
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
         Map<String, String> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
         final List<ServiceDiscoveryConfig> serviceDiscoveryApis = getApiServices(queryParams);
@@ -126,7 +131,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
                     throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE);
                 }).join();
     }
-
+    
     private List<Schedule> mapResponse(ServiceDiscoveryConfig serviceDiscoveryRTO, List<Map> scheduleResults) {
         List<Schedule> schedules = null;
         if (null != scheduleResults && null != serviceDiscoveryRTO) {

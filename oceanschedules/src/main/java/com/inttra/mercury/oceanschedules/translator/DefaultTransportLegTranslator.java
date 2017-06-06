@@ -15,7 +15,7 @@ public class DefaultTransportLegTranslator implements TransportLegTranslator<Map
     }
 
     @Override
-    public int getTransportId(Map object) {
+    public String getTransportId(Map object) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
@@ -105,7 +105,7 @@ public class DefaultTransportLegTranslator implements TransportLegTranslator<Map
     }
 
     @Override
-    public String getTransitDuration(Map object) {
+    public int getTransitDuration(Map object) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 }
