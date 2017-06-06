@@ -49,13 +49,13 @@ public class RecentSearchServiceTest {
             .searchDateType(LocationSearch.SearchDateType.ByDepartureDate)
             .originPort("USSEA")
             .destinationPort("CNYTN")
-            .scacs(Arrays.asList("Alliance Name", "Maersk Line"))
+            .scacs(Arrays.asList("caac", "maer"))
             .updateTimestamp(new Date(1494522179989L))
             .directOnly(true)
             .build();
 
    private static String testJson = "[{\"weeksOut\":7,\"searchDate\":null,\"searchDateType\":\"ByDepartureDate\"," +
-           "\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"Alliance Name\",\"Maersk Line\"]," +
+           "\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"caac\",\"maer\"]," +
            "\"services\":null,\"directOnly\":true,\"includeNearbyOriginPorts\":false,\"includeNearbyDestinationPorts\":false," +
            "\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"updateTimestamp\":1494522179989}]";
 
@@ -101,7 +101,7 @@ public class RecentSearchServiceTest {
     public void saveRecentLocationSearchWithDifferentRecord() throws Exception {
         // CASE : save additional record
         String expectedJson = "[{\"weeksOut\":7,\"searchDate\":null,\"searchDateType\":\"ByDepartureDate\"," +
-                "\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"Alliance Name\",\"Maersk Line\"]," +
+                "\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"caac\",\"maer\"]," +
                 "\"services\":null,\"directOnly\":true,\"includeNearbyOriginPorts\":false,\"includeNearbyDestinationPorts\":false," +
                 "\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"updateTimestamp\":1494522179989}," +
                 "{\"weeksOut\":1,\"searchDate\":null,\"searchDateType\":\"ByArrivalDate\",\"originPort\":\"origin port\"," +
