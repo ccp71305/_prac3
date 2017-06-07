@@ -128,7 +128,6 @@ public class RecentSearchService extends AbstractOSRestExchangeService {
             Geography geography = geographies.get(0);
             List<String> locations = new ArrayList<>();
             locations.add(geography.getLocationName());
-            locations.add(geography.getSubdivisionName());
             locations.add(geography.getCountryName());
             String joinedLocation = locations.stream()
                     .filter(Objects::nonNull)

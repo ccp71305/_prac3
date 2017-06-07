@@ -198,8 +198,8 @@ public class RecentSearchServiceTest {
 
         List<LocationSearch> result = recentSearchService.getRecentSearch(1);
         assert (result.size() == 1);
-        assert (result.get(0).getOrigin().equals("location, sub, country"));
-        assert (result.get(0).getDestination().equals("location, sub, country"));
+        assert (result.get(0).getOrigin().equals("location, country"));
+        assert (result.get(0).getDestination().equals("location, country"));
         assert (result.get(0).getScacs().size() == 2);
     }
 }
