@@ -37,13 +37,15 @@ public class ScheduleService extends AbstractOSRestExchangeService {
     private static final int THREAD_POOL_SIZE = 60;
     private final CarrierDataService carrierDataService;
     private final TranslatorService translatorService;
+    private final EnrichmentService enrichmentService;
 
     @Inject
-    public ScheduleService(Client client, CarrierDataService carrierDataService, ServiceLocator serviceLocator, TranslatorService translatorService) {
+    public ScheduleService(Client client, CarrierDataService carrierDataService, ServiceLocator serviceLocator, TranslatorService translatorService, EnrichmentService enrichmentService) {
         this.client = client;
         this.carrierDataService = carrierDataService;
         this.serviceLocator = serviceLocator;
         this.translatorService = translatorService;
+        this.enrichmentService = enrichmentService;
     }
 
     /**
@@ -57,7 +59,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         if (null != serviceDiscoveryApis && !serviceDiscoveryApis.isEmpty()) {
             final List<Schedule> scheduleCollection = aggregateCarrierSchedules(serviceDiscoveryApis, queryParams);
             if (null != scheduleCollection) {
-                //TODO call enricher logic
+                enrichmentService.enrichScheduleData(scheduleCollection);
                 return scheduleCollection;
             }
         }

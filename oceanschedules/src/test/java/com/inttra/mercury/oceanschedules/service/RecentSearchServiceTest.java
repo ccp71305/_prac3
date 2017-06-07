@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import static org.mockito.Mockito.*;
 
@@ -26,6 +27,8 @@ public class RecentSearchServiceTest {
     private UserDataMapper mockedUserDataMapper;
 
     private ServiceLocator mockedServiceLocator;
+    
+    private GeoLocationService mockedGeoLocationService;
 
     private Client mockedClient;
 
@@ -65,8 +68,8 @@ public class RecentSearchServiceTest {
         mockedUserDataMapper = mock(UserDataMapper.class);
         mockedServiceLocator = mock(ServiceLocator.class);
         mockedClient = mock(Client.class);
-
-        recentSearchService = new RecentSearchService(new UserDataDao(mockedUserDataMapper), mockedServiceLocator, mockedClient);
+        mockedGeoLocationService = mock(GeoLocationService.class);
+        recentSearchService = new RecentSearchService(new UserDataDao(mockedUserDataMapper), mockedGeoLocationService);
     }
 
     /**
@@ -187,14 +190,11 @@ public class RecentSearchServiceTest {
                         .content(testJson)
                         .build()
                 );
-        recentSearchService = spy(recentSearchService);
-        List<Geography> geographies = new ArrayList<>();
         Geography geo = new Geography();
         geo.setCountryName("country");
         geo.setLocationName("location");
         geo.setSubdivisionName("sub");
-        geographies.add(geo);
-        doReturn(geographies).when(recentSearchService).getGeographies(anyString());
+        doReturn(Optional.of(geo)).when(mockedGeoLocationService).getGeoLocationDataByCode(anyString());
 
         List<LocationSearch> result = recentSearchService.getRecentSearch(1);
         assert (result.size() == 1);
