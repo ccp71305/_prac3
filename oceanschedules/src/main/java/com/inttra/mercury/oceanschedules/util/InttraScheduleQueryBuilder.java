@@ -20,7 +20,9 @@ import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -39,7 +41,6 @@ public class InttraScheduleQueryBuilder {
 
     private static final int QUERY_FROM = 0;
     private static final int QUERY_RESULT_SIZE = 100;
-    private static final String SEARCH_DATE_RANGE_PATTERN = "yyyy-MM-dd HH:mm:ss:SSS";
 
     public static InternalScheduleSearch buildInternalScheduleSearchQuery(Set<String> carrierIds, Map<String, String> queryParams) {
         InternalScheduleSearch internalScheduleSearch = new InternalScheduleSearch();
@@ -116,23 +117,26 @@ public class InttraScheduleQueryBuilder {
 
     private static DateRange buildWeeksOutDateRange(ZonedDateTime searchDateTime, int numWeeksOut) {
         DateRange dateRange = new DateRange();
-        dateRange.setGte(searchDateTime.format(DateTimeFormatter.ofPattern(SEARCH_DATE_RANGE_PATTERN)));
-        dateRange.setLte(searchDateTime.plusWeeks(numWeeksOut).format(DateTimeFormatter.ofPattern(SEARCH_DATE_RANGE_PATTERN)));
-        dateRange.setFormat(SEARCH_DATE_RANGE_PATTERN);
+        dateRange.setGte(searchDateTime.format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
+        dateRange.setLte(searchDateTime.plusWeeks(numWeeksOut).format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
+        dateRange.setFormat(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute());
         return dateRange;
     }
 
     private static DateRange buildWeeksPriorDateRange(ZonedDateTime searchDateTime, int numWeeksPrior) {
         DateRange dateRange = new DateRange();
-        dateRange.setGte(searchDateTime.minusWeeks(numWeeksPrior).format(DateTimeFormatter.ofPattern(SEARCH_DATE_RANGE_PATTERN)));
-        dateRange.setLte(searchDateTime.format(DateTimeFormatter.ofPattern(SEARCH_DATE_RANGE_PATTERN)));
-        dateRange.setFormat(SEARCH_DATE_RANGE_PATTERN);
+        dateRange.setGte(searchDateTime.minusWeeks(numWeeksPrior).format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
+        dateRange.setLte(searchDateTime.format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
+        dateRange.setFormat(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute());
         return dateRange;
     }
 
     private static ZonedDateTime parseStringToZonedDateTime(String dateString) {
         try {
-            return ZonedDateTime.parse(dateString, DateTimeFormatter.ISO_INSTANT.withZone(ZoneId.systemDefault()));
+            return ZonedDateTime.parse(dateString, new DateTimeFormatterBuilder().appendPattern(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute())
+                                      .parseDefaulting(ChronoField.NANO_OF_DAY, 0)
+                                      .toFormatter()
+                                      .withZone(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())));
         } catch (DateTimeParseException dtpe) {
             log.error("DateTimeParseException occurred -> ", dtpe);
             throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_FORMAT);

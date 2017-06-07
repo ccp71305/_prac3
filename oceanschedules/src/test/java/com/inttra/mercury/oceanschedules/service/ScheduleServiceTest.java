@@ -36,12 +36,18 @@ public class ScheduleServiceTest {
     
     private final TranslatorService translatorService;
     
+    private final GeoLocationService geoLocationService;
+    
+    private final EnrichmentService enrichmentService;
+    
     public ScheduleServiceTest() {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
         serviceLocator = new ServiceLocator(scheduleServiceMockUp.getConfig());
         carrierDataService = new CarrierDataService(client, serviceLocator);
         translatorService = new TranslatorService();
-        scheduleService = new ScheduleService(client, carrierDataService, serviceLocator, translatorService);
+        geoLocationService = new GeoLocationService(client, serviceLocator);
+        enrichmentService = new EnrichmentService(geoLocationService);
+        scheduleService = new ScheduleService(client, carrierDataService, serviceLocator, translatorService, enrichmentService);
     }
     
     /**

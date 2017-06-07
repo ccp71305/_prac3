@@ -1,7 +1,9 @@
 package com.inttra.mercury.oceanschedules.translator;
 
 import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -26,9 +28,7 @@ public class ScheduleTranslatorFunction implements Function<List<Map>, List<Sche
                 .map((Map scheduleDataHit) -> {
                     Schedule translatedSchedule = extractScheduleTranslation(scheduleDataHit);
                     List<Map> transportLegs = scheduleTranslator.getTransportLegs(scheduleDataHit);
-                    if (null != transportLegs) {
-                        applyTransportLegTranslation(translatedSchedule, transportLegs);
-                    }
+                    applyTransportLegTranslation(translatedSchedule, transportLegs);
                     return translatedSchedule;
                 }).forEachOrdered((Schedule translatedSchedule) -> {
             scheduleList.add(translatedSchedule);
@@ -69,6 +69,11 @@ public class ScheduleTranslatorFunction implements Function<List<Map>, List<Sche
     private void applyTransportLegTranslation(Schedule translatedSchedule, List<Map> transportLegs) {
         TransportLegTranslator transportLegTranslator = scheduleTranslator.getTransportLegTranslator();
         TransportLegTranslatorFunction transportLegTranslatorFunction = new TransportLegTranslatorFunction(transportLegTranslator);
-        translatedSchedule.setLegs(transportLegTranslatorFunction.apply(transportLegs));
+        List<TransportLeg> translatedTransportLegs = transportLegTranslatorFunction.apply(transportLegs);
+        if(null != translatedTransportLegs) {
+            translatedSchedule.setLegs(translatedTransportLegs);
+        } else {
+            translatedSchedule.setLegs(Collections.EMPTY_LIST);
+        }
     }
 }

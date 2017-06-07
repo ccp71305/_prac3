@@ -51,6 +51,11 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return getCarrierDataList();
             }
         };
+        new MockUp<EnrichmentService>() {
+            @Mock
+            void enrichScheduleData(List<Schedule> scheduleData) {
+            }
+        };
     }
     
     public void initializeGetSchedulesGetApiServicesExceptionMockUp() {
@@ -73,6 +78,11 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return serviceDiscoveryConfig;
             }
         };
+        new MockUp<EnrichmentService>() {
+            @Mock
+            void enrichScheduleData(List<Schedule> scheduleData) {
+            }
+        };
     }
     
     public void initializeGetSchedulesAggregateCarrierSchedulesExceptionMockUp() {
@@ -93,6 +103,11 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 serviceDiscoveryConfig.setOwner("inttra");
                 serviceDiscoveryConfig.setType("schedule");
                 return serviceDiscoveryConfig;
+            }
+        };
+        new MockUp<EnrichmentService>() {
+            @Mock
+            void enrichScheduleData(List<Schedule> scheduleData) {
             }
         };
     }

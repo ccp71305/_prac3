@@ -4,6 +4,7 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.CarrierDataService;
+import com.inttra.mercury.oceanschedules.service.EnrichmentService;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
 import com.inttra.mercury.oceanschedules.service.TranslatorService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
@@ -42,11 +43,13 @@ public class AbstractOSRestExchangeServiceTest {
     @Mocked
     private TranslatorService translatorService;
     
+    private EnrichmentService enrichmentService;
+    
     private final AbstractOSRestExchangeServiceMockUp restClientMockUpHelper;
     
     public AbstractOSRestExchangeServiceTest() {
         restClientMockUpHelper = new AbstractOSRestExchangeServiceMockUp(client);
-        abstractOSRestExchangeService = new ScheduleService(client, carrierDataService, serviceLocator, translatorService);
+        abstractOSRestExchangeService = new ScheduleService(client, carrierDataService, serviceLocator, translatorService, enrichmentService);
     }
     
     /**
