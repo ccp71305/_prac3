@@ -55,7 +55,10 @@ public class ScheduleSearchHelper {
     private static void resolveOptionalQueryParams(MultivaluedMap<String, String> filterMap, Map<String, String> queryParams) {
         for (ScheduleSearchOptionalCriteria scheduleSearchOptionalCriteria : ScheduleSearchOptionalCriteria.values()) {
             if (FunctionUtils.mapContainsKey(filterMap, scheduleSearchOptionalCriteria.getAttribute())) {
-                queryParams.put(scheduleSearchOptionalCriteria.getAttribute(), filterMap.getFirst(scheduleSearchOptionalCriteria.getAttribute()));
+                String optionalParam = filterMap.getFirst(scheduleSearchOptionalCriteria.getAttribute());
+                if (null != optionalParam && !optionalParam.isEmpty()) {
+                    queryParams.put(scheduleSearchOptionalCriteria.getAttribute(), optionalParam);
+                }
             }
         }
     }
