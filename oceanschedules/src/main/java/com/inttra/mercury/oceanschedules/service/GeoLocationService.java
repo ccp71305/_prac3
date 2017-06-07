@@ -1,10 +1,12 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
+import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
@@ -20,11 +22,10 @@ import lombok.extern.slf4j.Slf4j;
  *
  *
  */
+@Singleton
 @Slf4j
 public class GeoLocationService extends AbstractOSRestExchangeService {
 
-    private static final String DATE_PATTERN = "yyyy-MM-dd";
-    
     // TODO: optimize later
     protected static Map<String, String> simpleCache = new HashMap<>();
     
@@ -53,7 +54,7 @@ public class GeoLocationService extends AbstractOSRestExchangeService {
     private ServiceDiscoveryConfig prepareRequestConfig(String port) {
         ServiceDiscoveryConfig serviceDiscoveryConfig = serviceLocator.getGeographyResource();
         Map<String, String> queryParams = new HashMap<>();
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DATE_PATTERN);
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute());
         String date = simpleDateFormat.format(new Date());
         queryParams.put("effectiveDate", date);
         serviceDiscoveryConfig.setQueryParams(queryParams);
