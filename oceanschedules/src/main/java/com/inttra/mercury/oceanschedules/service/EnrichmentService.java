@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- *
+ * handles enrichment of aggregated schedule data
  *
  */
 public class EnrichmentService {
@@ -51,9 +51,13 @@ public class EnrichmentService {
             Map<String, Geography> unLocationCodeMap = new HashMap<>();
             unLocationCodes.stream().parallel()
                 .forEach((String unLocCode) -> {
-                    Optional<Geography> geography = geoLocationService.getGeoLocationDataByCode(unLocCode);
-                    if (geography.isPresent()) {
-                        unLocationCodeMap.put(unLocCode, geography.get());
+                    if(FunctionUtils.mapContainsKey(GeoLocationService.simpleCache, unLocCode)) {
+                        unLocationCodeMap.put(unLocCode, GeoLocationService.simpleCache.get(unLocCode));
+                    } else {
+                        Optional<Geography> geography = geoLocationService.getGeoLocationDataByCode(unLocCode);
+                        if (geography.isPresent()) {
+                            unLocationCodeMap.put(unLocCode, geography.get());
+                        }
                     }
                 });
             return unLocationCodeMap;

@@ -63,24 +63,22 @@ public class RecentSearchService {
         locationSearches.parallelStream().forEach(locationSearch -> {
             // populate origin
             if (GeoLocationService.simpleCache.containsKey(locationSearch.getOriginPort())) {
-                locationSearch.setOrigin(GeoLocationService.simpleCache.get(locationSearch.getOriginPort()));
+                locationSearch.setOrigin(getGeographyLocation(GeoLocationService.simpleCache.get(locationSearch.getOriginPort())));
             } else {
                 geoLocationService.getGeoLocationDataByCode(locationSearch.getOriginPort()).ifPresent( geo -> {
                     String location = getGeographyLocation(geo);
                     locationSearch.setOrigin(location);
-                    GeoLocationService.simpleCache.put(locationSearch.getOriginPort(), location);
                  });
                 
             }
 
             // populate destination
             if (GeoLocationService.simpleCache.containsKey(locationSearch.getDestinationPort())) {
-                locationSearch.setDestination(GeoLocationService.simpleCache.get(locationSearch.getDestinationPort()));
+                locationSearch.setDestination(getGeographyLocation(GeoLocationService.simpleCache.get(locationSearch.getDestinationPort())));
             } else {
                 geoLocationService.getGeoLocationDataByCode(locationSearch.getDestinationPort()).ifPresent( geo -> {
                     String location = getGeographyLocation(geo);
                     locationSearch.setDestination(location);
-                    GeoLocationService.simpleCache.put(locationSearch.getDestinationPort(), location);
                  });
             }
         });

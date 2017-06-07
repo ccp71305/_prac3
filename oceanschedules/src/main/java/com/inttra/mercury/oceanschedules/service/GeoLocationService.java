@@ -1,7 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
@@ -19,15 +18,14 @@ import lombok.extern.slf4j.Slf4j;
 
 
 /**
- *
+ * handles retrieving of geo-location data from network services
  *
  */
-@Singleton
 @Slf4j
 public class GeoLocationService extends AbstractOSRestExchangeService {
 
     // TODO: optimize later
-    protected static Map<String, String> simpleCache = new HashMap<>();
+    protected static Map<String, Geography> simpleCache = new HashMap<>();
     
     @Inject
     public GeoLocationService(Client client, ServiceLocator serviceLocator) {
@@ -38,16 +36,23 @@ public class GeoLocationService extends AbstractOSRestExchangeService {
     public Optional<Geography> getGeoLocationDataByCode(String geoLocationPort) {
         ServiceDiscoveryConfig serviceDiscoveryConfig = prepareRequestConfig(geoLocationPort);
         List<Geography> response = Collections.emptyList();
-
         try {
             response = doPerformRestRequest(serviceDiscoveryConfig, Geography.class);
         } catch(Exception e) {
             log.error("Exception when fetch geo data", e);
         }
         if (null != response && !response.isEmpty()) {
+            storeGeographyInSimpleCache(geoLocationPort, response);
             return Optional.of(response.get(0));
         } else {
             return Optional.empty();
+        }
+    }
+
+    private void storeGeographyInSimpleCache(String geoLocationPort, List<Geography> response) {
+        Geography geo = response.get(0);
+        if(null != geo) {
+            simpleCache.put(geoLocationPort, geo);
         }
     }
     
