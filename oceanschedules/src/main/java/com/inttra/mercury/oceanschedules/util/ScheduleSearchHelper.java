@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.util;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.InternalScheduleSearch;
@@ -73,13 +74,9 @@ public class ScheduleSearchHelper {
 
     private static void resolveRequiredQueryParams(MultivaluedMap<String, String> filterMap, Map<String, String> queryParams) throws MercuryOSRequestException {
         for (ScheduleSearchRequiredCriteria scheduleSearchRequiredCriteria : ScheduleSearchRequiredCriteria.values()) {
-            if (FunctionUtils.mapContainsKey(filterMap, scheduleSearchRequiredCriteria.getAttribute())) {
-                String requiredParam = filterMap.getFirst(scheduleSearchRequiredCriteria.getAttribute());
-                if (null != requiredParam && !requiredParam.isEmpty()) {
-                    queryParams.put(scheduleSearchRequiredCriteria.getAttribute(), requiredParam);
-                } else {
-                    throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
-                }
+            if (FunctionUtils.mapContainsKey(filterMap, scheduleSearchRequiredCriteria.getAttribute())
+                    && !Strings.isNullOrEmpty(filterMap.getFirst(scheduleSearchRequiredCriteria.getAttribute()))) {
+                queryParams.put(scheduleSearchRequiredCriteria.getAttribute(), filterMap.getFirst(scheduleSearchRequiredCriteria.getAttribute()));
             } else {
                 throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
             }
