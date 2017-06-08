@@ -7,8 +7,6 @@ import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.InternalSchedul
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
@@ -113,7 +111,7 @@ public class ScheduleSearchHelper {
                 log.error("Encountered ParseException -> ", pe);
             }
             throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_FORMAT);
-            
+
         }
     }
 }
