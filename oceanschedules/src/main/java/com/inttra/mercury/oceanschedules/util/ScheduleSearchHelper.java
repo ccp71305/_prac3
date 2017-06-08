@@ -101,20 +101,20 @@ public class ScheduleSearchHelper {
     }
 
     private static void enforceSearchDateFormat(Map<String, String> queryParams) {
-        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute())) {
+        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute())
+                && null != queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute())) {
             String searchDate = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute());
-            if (null != searchDate) {
-                try {
-                    SCHEDULE_QUERY_PARAM_DATE_FORMAT.setLenient(false);
-                    Date date = SCHEDULE_QUERY_PARAM_DATE_FORMAT.parse(searchDate);
-                    if (searchDate.equals(SCHEDULE_QUERY_PARAM_DATE_FORMAT.format(date))) {
-                        return;
-                    }
-                } catch (ParseException pe) {
-                    log.error("Encountered ParseException -> ", pe);
+            try {
+                SCHEDULE_QUERY_PARAM_DATE_FORMAT.setLenient(false);
+                Date date = SCHEDULE_QUERY_PARAM_DATE_FORMAT.parse(searchDate);
+                if (searchDate.equals(SCHEDULE_QUERY_PARAM_DATE_FORMAT.format(date))) {
+                    return;
                 }
-                throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_FORMAT);
+            } catch (ParseException pe) {
+                log.error("Encountered ParseException -> ", pe);
             }
+            throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_FORMAT);
+            
         }
     }
 }
