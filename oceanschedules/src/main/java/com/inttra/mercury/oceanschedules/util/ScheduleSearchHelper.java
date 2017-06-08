@@ -1,9 +1,15 @@
 package com.inttra.mercury.oceanschedules.util;
 
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
+import com.inttra.mercury.oceanschedules.rto.LocationSearch;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.InternalScheduleSearch;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +27,8 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class ScheduleSearchHelper {
+
+    private static final SimpleDateFormat SCHEDULE_QUERY_PARAM_DATE_FORMAT = new SimpleDateFormat(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute());
 
     public ScheduleSearchHelper() {
     }
@@ -72,12 +80,44 @@ public class ScheduleSearchHelper {
                 } else {
                     throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
                 }
+            } else {
+                throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
             }
         }
+        enforceSearchByTypeParamValue(queryParams);
+        enforceSearchDateFormat(queryParams);
     }
 
     public static Object buildInternalScheduleSearchPayload(Set<String> carrierIds, Map<String, String> queryParams) {
         InternalScheduleSearch internalScheduleSearchRTO = InttraScheduleQueryBuilder.buildInternalScheduleSearchQuery(carrierIds, queryParams);
         return internalScheduleSearchRTO;
+    }
+
+    private static void enforceSearchByTypeParamValue(Map<String, String> queryParams) {
+        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute())) {
+            String searchDateType = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute());
+            if (!searchDateType.equalsIgnoreCase(LocationSearch.SearchDateType.ByDepartureDate.name())
+                    && !searchDateType.equalsIgnoreCase(LocationSearch.SearchDateType.ByArrivalDate.name())) {
+                throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_TYPE);
+            }
+        }
+    }
+
+    private static void enforceSearchDateFormat(Map<String, String> queryParams) {
+        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute())) {
+            String searchDate = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute());
+            if (null != searchDate) {
+                try {
+                    SCHEDULE_QUERY_PARAM_DATE_FORMAT.setLenient(false);
+                    Date date = SCHEDULE_QUERY_PARAM_DATE_FORMAT.parse(searchDate);
+                    if (searchDate.equals(SCHEDULE_QUERY_PARAM_DATE_FORMAT.format(date))) {
+                        return;
+                    }
+                } catch (ParseException pe) {
+                    log.error("Encountered ParseException -> ", pe);
+                }
+                throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_FORMAT);
+            }
+        }
     }
 }
