@@ -29,8 +29,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class ScheduleSearchHelper {
 
-    private static final SimpleDateFormat SCHEDULE_QUERY_PARAM_DATE_FORMAT = new SimpleDateFormat(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute());
-
     public ScheduleSearchHelper() {
     }
 
@@ -105,9 +103,10 @@ public class ScheduleSearchHelper {
                 && null != queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute())) {
             String searchDate = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute());
             try {
-                SCHEDULE_QUERY_PARAM_DATE_FORMAT.setLenient(false);
-                Date date = SCHEDULE_QUERY_PARAM_DATE_FORMAT.parse(searchDate);
-                if (searchDate.equals(SCHEDULE_QUERY_PARAM_DATE_FORMAT.format(date))) {
+                SimpleDateFormat scheduleQueryParamDateFormat = new SimpleDateFormat(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute());
+                scheduleQueryParamDateFormat.setLenient(false);
+                Date date = scheduleQueryParamDateFormat.parse(searchDate);
+                if (searchDate.equals(scheduleQueryParamDateFormat.format(date))) {
                     return;
                 }
             } catch (ParseException pe) {

@@ -6,11 +6,13 @@ import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * handles data extraction from elastic-search schedule data
  *
  */
+@Slf4j
 public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
 
     public DefaultScheduleTranslator() {
