@@ -9,6 +9,7 @@ import java.util.List;
  */
 @Data
 public class ResourcePermission {
-        private Integer resourceId;
-        private List<PermissionScope> permissionScopeList;
+    private String resourceId;
+    private List<PermissionScope> permissionScopeList;
+    private List<String> permissionIdList;
 }
