@@ -2,8 +2,8 @@ package com.inttra.mercury.authentication;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.authentication.ptui.AuthServiceResponse;
-import com.inttra.mercury.authentication.ptui.UserInfo;
+import com.inttra.mercury.authentication.ptui.ResponseContent;
+import com.inttra.mercury.authentication.ptui.UserDetails;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.extern.slf4j.Slf4j;
 
@@ -29,7 +29,7 @@ public class PtuiAuthenticator {
     }
 
     public User authenticate(String sessionKey) {
-        AuthServiceResponse authServiceResponse = this.sendRequest(sessionKey);
+        ResponseContent authServiceResponse = this.sendRequest(sessionKey);
         log.debug("cookie session authServiceResponse: {}", authServiceResponse);
         if (!"SUCCESS".equals(authServiceResponse.getStatus())) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
@@ -39,25 +39,25 @@ public class PtuiAuthenticator {
         return convertFromResponse(authServiceResponse);
     }
 
-    private User convertFromResponse(AuthServiceResponse authServiceResponse) {
+    private User convertFromResponse(ResponseContent authServiceResponse) {
         // TODO : enhance this by adding more properties later
         User.UserBuilder builder = User.builder();
-        builder.userId(authServiceResponse.getContent().getCurrentUserId());
-        UserInfo userInfo = authServiceResponse.getContent().getUserInfo();
-        if (userInfo != null) {
-            return builder.loginName(userInfo.getLoginName())
-                    .firstName(userInfo.getFirstName())
-                    .surName(userInfo.getSurName())
-                    .companyId(userInfo.getCompanyId())
-                    .companyName(userInfo.getCompanyName())
+        builder.userId(authServiceResponse.getUserDetails().getCurrentUserId());
+        UserDetails userDetails = authServiceResponse.getUserDetails();
+        if (userDetails != null) {
+            return builder.loginName(userDetails.getLoginName())
+                    .firstName(userDetails.getFirstName())
+                    .surName(userDetails.getSurName())
+                    .companyId(userDetails.getCompanyId())
+                    .companyName(userDetails.getCompanyName())
                     .build();
         }
         return builder.build();
     }
 
-    private AuthServiceResponse sendRequest(String sessionKey) {
+    private ResponseContent sendRequest(String sessionKey) {
         Entity requestEntity = Entity.entity(String.format("{\"sessionKey\":\"%s\"}", sessionKey), MediaType.APPLICATION_JSON);
         Invocation.Builder invocationBuilder = jerseyClient.target(ptuiAuthenticationUri).request();
-        return invocationBuilder.post(requestEntity, AuthServiceResponse.class);
+        return invocationBuilder.post(requestEntity, ResponseContent.class);
     }
 }
