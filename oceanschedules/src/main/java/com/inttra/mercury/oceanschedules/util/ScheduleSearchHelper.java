@@ -108,7 +108,7 @@ public class ScheduleSearchHelper {
                     return;
                 }
             } catch (ParseException pe) {
-                log.error("Encountered ParseException -> ", pe);
+                log.error("Encountered ParseException parsing string " + searchDate, pe);
             }
             throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_FORMAT);
 
