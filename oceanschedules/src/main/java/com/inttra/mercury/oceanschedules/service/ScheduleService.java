@@ -10,7 +10,9 @@ import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
+import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -55,6 +57,12 @@ public class ScheduleService extends AbstractOSRestExchangeService {
      */
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
         Map<String, String> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
+        if(ScheduleSearchHelper.isIncludingNearbyOriginPorts(queryParams)) {
+            log.info("request includes nearby origin ports.");
+        }
+        if(ScheduleSearchHelper.isIncludingNearbyDestinationPorts(queryParams)) {
+            log.info("request includes nearby destination ports.");
+        }
         final List<ServiceDiscoveryConfig> serviceDiscoveryApis = getApiServices(queryParams);
         if (null != serviceDiscoveryApis && !serviceDiscoveryApis.isEmpty()) {
             final List<Schedule> scheduleCollection = aggregateCarrierSchedules(serviceDiscoveryApis, queryParams);
