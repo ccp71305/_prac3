@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.util;
 
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.Bool;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.DateRange;
@@ -134,12 +135,12 @@ public class InttraScheduleQueryBuilder {
     private static ZonedDateTime parseStringToZonedDateTime(String dateString) {
         try {
             return ZonedDateTime.parse(dateString, new DateTimeFormatterBuilder().appendPattern(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute())
-                                      .parseDefaulting(ChronoField.NANO_OF_DAY, 0)
-                                      .toFormatter()
-                                      .withZone(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())));
+                    .parseDefaulting(ChronoField.NANO_OF_DAY, 0)
+                    .toFormatter()
+                    .withZone(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())));
         } catch (DateTimeParseException dtpe) {
             log.error("DateTimeParseException occurred -> ", dtpe);
-            throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_FORMAT);
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.DATE_CONVERSION_EXCEPTION);
         }
     }
 
