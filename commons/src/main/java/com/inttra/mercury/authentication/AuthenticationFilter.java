@@ -44,7 +44,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     @Override
     public void filter(ContainerRequestContext containerRequestContext) {
         try {
-            Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY");
+            Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
             log.debug("Session key cookie: {}", sessionKeyCookie);
             if (sessionKeyCookie == null) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
