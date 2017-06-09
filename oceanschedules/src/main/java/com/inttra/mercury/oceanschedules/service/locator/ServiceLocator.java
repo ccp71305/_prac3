@@ -5,6 +5,7 @@ import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
+import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -21,11 +22,13 @@ public class ServiceLocator {
     private static final String CARRIER_DATA = "carrier-data";
     private final List<ServiceDiscoveryConfig> inttraResources;
     private final List<ServiceDiscoveryConfig> allCarrierResources;
+    private final Map<String, String> surroundingPortMapping;
 
     @Inject
     public ServiceLocator(OceanSchedulesConfig config) {
         allCarrierResources = config.getServiceDiscovery().getCarrierResources();
         inttraResources = config.getServiceDiscovery().getInttraResources();
+        surroundingPortMapping = config.getSurroundingPortMapping();
     }
 
     public ServiceDiscoveryConfig getGeographyResource() {
@@ -101,5 +104,14 @@ public class ServiceLocator {
         unsubscribedFallbackResource.setPort(inttraFallbackResource.getPort());
         unsubscribedFallbackResource.setProtocol(inttraFallbackResource.getProtocol());
         return unsubscribedFallbackResource;
+    }
+
+    public String getNearbyPorts(String unLocationCodePort) {
+        if(FunctionUtils.mapContainsKey(surroundingPortMapping, unLocationCodePort)) {
+            String portGroup = surroundingPortMapping.get(unLocationCodePort);
+            return null;//return surroundingPortMapping.keySet().stream().map(mapper)
+        } else {
+            return unLocationCodePort;
+        }
     }
 }

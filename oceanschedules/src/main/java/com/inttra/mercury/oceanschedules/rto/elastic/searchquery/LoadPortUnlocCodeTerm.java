@@ -14,5 +14,5 @@ import lombok.Data;
 public class LoadPortUnlocCodeTerm implements TermFilter {
 
     @JsonProperty("LOAD_PORT_UN_CODE")
-    private String loadPortUnlocCode;
+    private String[] loadPortUnlocCodes;
 }

@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.util;
 
-import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.Bool;
@@ -16,7 +15,7 @@ import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.RangeFilterType
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.ScheduleFilter;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.ScheduleQuery;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.ServicesTerm;
-import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.TermFilterType;
+import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.TermsFilterType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -154,30 +153,33 @@ public class InttraScheduleQueryBuilder {
 
     private static void addServicesTermFilter(Map<String, String> queryParams, List<ScheduleFilter> filterTerms) {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.SERVICES.getAttribute())) {
-            TermFilterType servicesTermFilter = new TermFilterType();
+            TermsFilterType servicesTermFilter = new TermsFilterType();
             ServicesTerm servicesTerm = new ServicesTerm();
             servicesTerm.setServices(Arrays.asList(queryParams.get(ScheduleSearchOptionalCriteria.SERVICES.getAttribute()).split(Pattern.quote(","))));
-            servicesTermFilter.setTerm(servicesTerm);
+            servicesTermFilter.setTerms(servicesTerm);
             filterTerms.add(servicesTermFilter);
         }
     }
 
     private static void addDestinationPortTermFilter(Map<String, String> queryParams, List<ScheduleFilter> filterTerms) {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())) {
-            TermFilterType destPortUnlocCodeTermFilter = new TermFilterType();
+            String[] destinationPorts = queryParams.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute()).split(Pattern.quote(",").toUpperCase());
+            TermsFilterType destPortUnlocCodeTermFilter = new TermsFilterType();
             DestPortUnlocCodeTerm destPortUnlocCodeTerm = new DestPortUnlocCodeTerm();
-            destPortUnlocCodeTerm.setDestinationPortUnlocCode(queryParams.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute()).toUpperCase());
-            destPortUnlocCodeTermFilter.setTerm(destPortUnlocCodeTerm);
+            destPortUnlocCodeTerm.setDestinationPortUnlocCodes(destinationPorts);
+            destPortUnlocCodeTermFilter.setTerms(destPortUnlocCodeTerm);
             filterTerms.add(destPortUnlocCodeTermFilter);
         }
     }
 
     private static void addOriginPortTermFilter(Map<String, String> queryParams, List<ScheduleFilter> filterTerms) {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute())) {
-            TermFilterType loadPortUnlocCodeTermFilter = new TermFilterType();
+            String[] originPorts = queryParams.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute()).split(Pattern.quote(",").toUpperCase());
+            
+            TermsFilterType loadPortUnlocCodeTermFilter = new TermsFilterType();
             LoadPortUnlocCodeTerm loadPortUnlocCodeTerm = new LoadPortUnlocCodeTerm();
-            loadPortUnlocCodeTerm.setLoadPortUnlocCode(queryParams.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute()).toUpperCase());
-            loadPortUnlocCodeTermFilter.setTerm(loadPortUnlocCodeTerm);
+            loadPortUnlocCodeTerm.setLoadPortUnlocCodes(originPorts);
+            loadPortUnlocCodeTermFilter.setTerms(loadPortUnlocCodeTerm);
             filterTerms.add(loadPortUnlocCodeTermFilter);
         }
     }

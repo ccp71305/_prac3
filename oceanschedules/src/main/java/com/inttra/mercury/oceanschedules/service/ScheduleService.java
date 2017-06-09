@@ -10,9 +10,7 @@ import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -51,18 +49,15 @@ public class ScheduleService extends AbstractOSRestExchangeService {
     }
 
     /**
-     * This method handles searching for schedule data based on input query parameters
+     * This method handles searching for schedule data based on input query
+     * parameters
+     *
      * @param filterMap
      * @return a list of schedules found based on input search criteria
      */
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
         Map<String, String> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
-        if(ScheduleSearchHelper.isIncludingNearbyOriginPorts(queryParams)) {
-            log.info("request includes nearby origin ports.");
-        }
-        if(ScheduleSearchHelper.isIncludingNearbyDestinationPorts(queryParams)) {
-            log.info("request includes nearby destination ports.");
-        }
+        applyNearbyPortsRequested(queryParams);
         final List<ServiceDiscoveryConfig> serviceDiscoveryApis = getApiServices(queryParams);
         if (null != serviceDiscoveryApis && !serviceDiscoveryApis.isEmpty()) {
             final List<Schedule> scheduleCollection = aggregateCarrierSchedules(serviceDiscoveryApis, queryParams);
@@ -141,7 +136,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
                     throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE);
                 }).join();
     }
-    
+
     private List<Schedule> mapResponse(ServiceDiscoveryConfig serviceDiscoveryRTO, List<Map> scheduleResults) {
         List<Schedule> schedules = null;
         if (null != scheduleResults && null != serviceDiscoveryRTO) {
@@ -153,6 +148,17 @@ public class ScheduleService extends AbstractOSRestExchangeService {
             }
         }
         return schedules;
+    }
+    
+    private void applyNearbyPortsRequested(Map<String, String> queryParams) {
+        if (ScheduleSearchHelper.isIncludingNearbyOriginPorts(queryParams)) {
+            log.info("request includes nearby origin ports.");
+            queryParams.put(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), serviceLocator.getNearbyPorts(queryParams.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute())));
+        }
+        if (ScheduleSearchHelper.isIncludingNearbyDestinationPorts(queryParams)) {
+            log.info("request includes nearby destination ports.");
+            queryParams.put(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(), serviceLocator.getNearbyPorts(queryParams.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())));
+        }
     }
 
     private Set<String> buildCarrierIdSetFromConfig(ServiceDiscoveryConfig serviceDiscoveryConfig) {

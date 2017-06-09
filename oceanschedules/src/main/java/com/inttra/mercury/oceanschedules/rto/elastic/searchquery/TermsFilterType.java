@@ -11,8 +11,8 @@ import lombok.Data;
  */
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class TermFilterType implements ScheduleFilter {
+public class TermsFilterType implements ScheduleFilter {
 
-    @JsonProperty("term")
-    private TermFilter term;
+    @JsonProperty("terms")
+    private TermFilter terms;
 }
