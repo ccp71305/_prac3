@@ -1,0 +1,43 @@
+package com.inttra.mercury.authentication.persistence.mapper.aurora;
+
+import com.inttra.mercury.authentication.model.Client;
+import org.apache.ibatis.annotations.*;
+
+/**
+ *
+ */
+public interface AuthenticationMapper {
+
+    @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.tokenExpiryType, c.tokenTTL " +
+          "c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy from Client c where c.id = #{id}")
+    @Results(id="ClientResult", value = {
+          @Result(column = "clientId", property = "clientId", id = true),
+          @Result(column = "clientName", property = "clientName"),
+          @Result(column = "clientSecret", property = "clientSecret"),
+          @Result(column = "clientType", property = "clientType"),
+          @Result(column = "tokenExpiryType", property = "tokenExpiryType"),
+          @Result(column = "tokenTTL", property = "tokenTTL"),
+          @Result(column = "status", property = "status"),
+          @Result(column = "createdDate", property = "createdDateUtc"),
+          @Result(column = "createdBy", property = "createdBy"),
+          @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+          @Result(column = "lastModifiedBy", property = "lastModifiedBy")
+    })
+    Client selectById(int id);
+
+    @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.tokenExpiryType, c.tokenTTL " +
+          "c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy from Client")
+    @ResultMap("ClientResult")
+    Client selectAll();
+
+    @Insert("INSERT INTO `Network`.`Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `tokenExpiryType`, `tokenTTL`, `status`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+          "VALUES (#{clientId}, #{clientSecret}, #{clientName}, #{clientType}, #{tokenExpiryType}, #{tokenTTL}, #{status}, #{createdDateUtc}, #{createdBy}, #{lastModifiedDateUtc}, #{lastModifiedBy});")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insert(Client client);
+
+    @Insert("INSERT INTO `Network`.`Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `tokenExpiryType`, `tokenTTL`, `status`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+          "VALUES (#{clientId}, #{clientSecret}, #{clientName}, #{clientType}, #{tokenExpiryType}, #{tokenTTL}, #{status}, #{createdDateUtc}, #{createdBy}, #{lastModifiedDateUtc}, #{lastModifiedBy});")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int update(Client client);
+
+}
