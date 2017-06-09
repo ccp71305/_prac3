@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
+import javax.ws.rs.core.MultivaluedMap;
 import mockit.Invocation;
 import mockit.Mock;
 import mockit.MockUp;
@@ -36,13 +37,10 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return buildScheduleRTOs();
             }
         };
-        new MockUp<ServiceLocator>() {
+        new MockUp<ScheduleSearchHelper>() {
             @Mock
-            ServiceDiscoveryConfig getInttraScheduleResource() {
-                ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
-                serviceDiscoveryConfig.setOwner("inttra");
-                serviceDiscoveryConfig.setType("schedule");
-                return serviceDiscoveryConfig;
+            Map<String, String> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
+                return populateDummyQueryParams();
             }
         };
         new MockUp<CarrierDataService>() {
@@ -67,6 +65,12 @@ public class ScheduleServiceMockUp extends MockUpBase {
             @Mock
             List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final Map<String, String> queryParams) {
                 return buildScheduleRTOs();
+            }
+        };
+        new MockUp<ScheduleSearchHelper>() {
+            @Mock
+            Map<String, String> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
+                return populateDummyQueryParams();
             }
         };
         new MockUp<ServiceLocator>() {
@@ -96,13 +100,10 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 throw new MercuryUuidException();
             }
         };
-        new MockUp<ServiceLocator>() {
+        new MockUp<ScheduleSearchHelper>() {
             @Mock
-            ServiceDiscoveryConfig getInttraScheduleResource() {
-                ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
-                serviceDiscoveryConfig.setOwner("inttra");
-                serviceDiscoveryConfig.setType("schedule");
-                return serviceDiscoveryConfig;
+            Map<String, String> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
+                return populateDummyQueryParams();
             }
         };
         new MockUp<EnrichmentService>() {
