@@ -12,11 +12,7 @@ import org.junit.Test;
 
 import javax.ws.rs.client.Client;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import static org.mockito.Mockito.*;
 
@@ -39,7 +35,7 @@ public class RecentSearchServiceTest {
             .searchDateType(LocationSearch.SearchDateType.ByArrivalDate)
             .originPort("origin port")
             .destinationPort("destination port")
-            .scacs(new ArrayList<>())
+            .scacs(new HashSet<>())
             .services(null)
             .updateTimestamp(new Date(1494524834907L))
             .directOnly(true)
@@ -52,13 +48,13 @@ public class RecentSearchServiceTest {
             .searchDateType(LocationSearch.SearchDateType.ByDepartureDate)
             .originPort("USSEA")
             .destinationPort("CNYTN")
-            .scacs(Arrays.asList("caac", "maer"))
+            .scacs(new HashSet<>(Arrays.asList("caac", "maer")))
             .updateTimestamp(new Date(1494522179989L))
             .directOnly(true)
             .build();
 
    private static String testJson = "[{\"weeksOut\":7,\"searchDate\":null,\"searchDateType\":\"ByDepartureDate\"," +
-           "\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"caac\",\"maer\"]," +
+           "\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"maer\",\"caac\"]," +
            "\"services\":null,\"directOnly\":true,\"includeNearbyOriginPorts\":false,\"includeNearbyDestinationPorts\":false," +
            "\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"updateTimestamp\":1494522179989}]";
 
@@ -104,7 +100,7 @@ public class RecentSearchServiceTest {
     public void saveRecentLocationSearchWithDifferentRecord() throws Exception {
         // CASE : save additional record
         String expectedJson = "[{\"weeksOut\":7,\"searchDate\":null,\"searchDateType\":\"ByDepartureDate\"," +
-                "\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"caac\",\"maer\"]," +
+                "\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"maer\",\"caac\"]," +
                 "\"services\":null,\"directOnly\":true,\"includeNearbyOriginPorts\":false,\"includeNearbyDestinationPorts\":false," +
                 "\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"updateTimestamp\":1494522179989}," +
                 "{\"weeksOut\":1,\"searchDate\":null,\"searchDateType\":\"ByArrivalDate\",\"originPort\":\"origin port\"," +

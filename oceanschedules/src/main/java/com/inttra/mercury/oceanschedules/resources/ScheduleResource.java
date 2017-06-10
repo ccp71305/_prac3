@@ -16,6 +16,7 @@ import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.io.IOException;
 import java.util.*;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -98,11 +99,11 @@ public class ScheduleResource {
         }
 
         List<String> scacs = Arrays.asList(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchRequiredCriteria.SCACS.getAttribute())).split(","));
+        Set<String> uniqueNonEmptyScacs = scacs.stream().filter(scac -> !scac.isEmpty()).map(scac -> scac.toLowerCase()).collect(Collectors.toSet());
 
         try {
-
             LocationSearch locationSearch = LocationSearch.builder()
-                    .scacs(scacs)
+                    .scacs(uniqueNonEmptyScacs)
                     .originPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute())).toUpperCase())
                     .destinationPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())).toUpperCase())
                     .searchDateType(matchedSearchDateType)
