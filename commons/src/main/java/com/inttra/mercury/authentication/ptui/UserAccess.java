@@ -7,8 +7,8 @@ import java.util.List;
 
 @Data
 public class UserAccess {
-    @JsonProperty(value = "bkactSubscription")
-    private Boolean bkactSubscription;
+    @JsonProperty(value = "bkActSubscription")
+    private Boolean bkActSubscription;
 
     @JsonProperty(value = "bK2ServiceSubscription")
     private Boolean bK2ServiceSubscription;

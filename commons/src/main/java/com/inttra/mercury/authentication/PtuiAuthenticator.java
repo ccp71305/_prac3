@@ -31,7 +31,7 @@ public class PtuiAuthenticator {
     public User authenticate(String sessionKey) {
         ResponseContent authServiceResponse = this.sendRequest(sessionKey);
         log.debug("cookie session authServiceResponse: {}", authServiceResponse);
-        if (!"SUCCESS".equals(authServiceResponse.getStatus())) {
+        if (!"Success".equals(authServiceResponse.getStatus())) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
 
