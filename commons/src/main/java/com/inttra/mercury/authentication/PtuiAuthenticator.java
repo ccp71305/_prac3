@@ -35,8 +35,10 @@ public class PtuiAuthenticator {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
 
+        User user = convertFromResponse(authServiceResponse);
+        log.debug("User {} passed authentication", user.getLoginName());
         // populate user principal
-        return convertFromResponse(authServiceResponse);
+        return user;
     }
 
     private User convertFromResponse(ResponseContent authServiceResponse) {

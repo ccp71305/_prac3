@@ -43,6 +43,12 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext) {
+        // TODO : make this into configuration file
+        String path = containerRequestContext.getUriInfo().getRequestUri().getPath();
+        if ("/oceanschedules/services/ping".equals(path) || "/network/services/ping".equals(path)) {
+            return;
+        }
+
         try {
             Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
             log.debug("Session key cookie: {}", sessionKeyCookie);
