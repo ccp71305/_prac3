@@ -3,11 +3,14 @@ package com.inttra.mercury.authentication;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.SecurityResources;
 import org.glassfish.jersey.server.ContainerRequest;
+import org.glassfish.jersey.server.internal.routing.UriRoutingContext;
 import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Cookie;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -26,7 +29,7 @@ public class AuthenticationFilterTest {
     private ContainerRequest mockedRequest;
 
     @Before
-    public void setup() {
+    public void setup() throws URISyntaxException {
         this.ptuiAuthenticator = mock(PtuiAuthenticator.class);
         this.ptuiAuthorizer = mock(PtuiAuthorizer.class);
         this.applicationConfiguration = mock(ApplicationConfiguration.class);
@@ -37,12 +40,16 @@ public class AuthenticationFilterTest {
         Map<String, Cookie> cookies = new HashMap<>();
         cookies.put("SESSION_KEY", new Cookie("SESSION_KEY", "jfdksafjd;lsaf"));
         when(mockedRequest.getCookies()).thenReturn(cookies);
+
+        UriRoutingContext mockedUriRoutingContext = mock(UriRoutingContext.class);
+        URI mockedUri = new URI("/somepath");
+        when(mockedUriRoutingContext.getRequestUri()).thenReturn(mockedUri);
+        when(mockedRequest.getUriInfo()).thenReturn(mockedUriRoutingContext);
     }
 
     @Test
     public void filterNoCookie() throws Exception {
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri"));
-        ContainerRequest mockedRequest = mock(ContainerRequest.class);
         when(mockedRequest.getCookies()).thenReturn(new HashMap<>());
         boolean exceptionHappens = false;
         try {
