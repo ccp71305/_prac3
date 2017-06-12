@@ -39,7 +39,9 @@ public class ServiceLocator {
 
     /**
      * extracts the inttra elastic-search schedule data resource configuration
-     * @return a ServiceDiscoveryConfig object containing the inttra elastic-search schedule data configuration
+     *
+     * @return a ServiceDiscoveryConfig object containing the inttra
+     * elastic-search schedule data configuration
      */
     public ServiceDiscoveryConfig getInttraScheduleResource() {
         return inttraResources.stream()
@@ -49,7 +51,9 @@ public class ServiceLocator {
 
     /**
      * extracts the inttra carrier data resource configuration
-     * @return a ServiceDiscoveryConfig object containing the inttra carrier data configuration
+     *
+     * @return a ServiceDiscoveryConfig object containing the inttra carrier
+     * data configuration
      */
     public ServiceDiscoveryConfig getCarrierDataResource() {
         return inttraResources.stream()
@@ -59,7 +63,7 @@ public class ServiceLocator {
 
     /**
      *
-     * @return a map of ServiceDiscoveryConfig objects 
+     * @return a map of ServiceDiscoveryConfig objects
      */
     public Map<String, ServiceDiscoveryConfig> buildSubscribedCarrierResourceMap() {
         Map<String, ServiceDiscoveryConfig> allCarrierResourcesMap = null;
@@ -115,7 +119,7 @@ public class ServiceLocator {
     }
 
     public String getNearbyPorts(String unLocationCodePort) {
-        if(FunctionUtils.mapContainsKey(surroundingPortMapping, unLocationCodePort)) {
+        if (FunctionUtils.mapContainsKey(surroundingPortMapping, unLocationCodePort)) {
             String portGroup = surroundingPortMapping.get(unLocationCodePort);
             return surroundingPortMapping.keySet().stream()
                     .filter((String key) -> portGroup.equals(surroundingPortMapping.get(key)))
