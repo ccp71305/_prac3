@@ -25,6 +25,8 @@ import javax.servlet.FilterRegistration;
 import javax.ws.rs.client.Client;
 import java.util.*;
 
+import static org.eclipse.jetty.servlets.CrossOriginFilter.*;
+
 /**
  * Inttra Server
  */
@@ -146,9 +148,18 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         // CrossOrigin filter
         FilterRegistration.Dynamic filter = environment.servlets().addFilter("CORSFilter", CrossOriginFilter.class);
         filter.addMappingForUrlPatterns(EnumSet.of(DispatcherType.REQUEST), false, environment.getApplicationContext().getContextPath() + "*");
-        filter.setInitParameter("allowedOrigins", "*");
-        filter.setInitParameter("allowedHeaders", "X-Requested-With,Content-Type,Accept,Origin");
-        filter.setInitParameter("allowedMethods", "OPTIONS,GET,PUT,POST,DELETE,HEAD");
+        filter.setInitParameter(ALLOWED_ORIGINS_PARAM, "*");
+        filter.setInitParameter(ALLOWED_HEADERS_PARAM, "X-Requested-With,Content-Type,Accept,Origin");
+        filter.setInitParameter(ALLOWED_METHODS_PARAM, "OPTIONS,GET,PUT,POST,DELETE,HEAD");
+        filter.setInitParameter(EXPOSED_HEADERS_PARAM, "Link");
+        filter.setInitParameter(ALLOW_CREDENTIALS_PARAM, "true");
+
+        // Add URL mapping
+        filter.addMappingForUrlPatterns(EnumSet.allOf(DispatcherType.class), true, "/*");
+
+        // DO NOT pass a pre-flight request to down-stream auth filters
+        // unauthenticated pre-flight requests should be permitted by spec
+        filter.setInitParameter(CrossOriginFilter.CHAIN_PREFLIGHT_PARAM, Boolean.FALSE.toString());
     }
 
     private class ApplicationConfigurationInjector<T extends ApplicationConfiguration> extends AbstractModule {
