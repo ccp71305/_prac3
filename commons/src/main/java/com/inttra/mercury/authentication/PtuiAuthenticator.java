@@ -13,6 +13,7 @@ import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.util.List;
 
 @Singleton
 @Slf4j
@@ -46,12 +47,17 @@ public class PtuiAuthenticator {
         User.UserBuilder builder = User.builder();
         builder.userId(authServiceResponse.getUserDetails().getUserId());
         UserDetails userDetails = authServiceResponse.getUserDetails();
+        List<String> roles = null;
+        if (userDetails.getUserAccess() != null) {
+            roles = userDetails.getUserAccess().getUserRoles();
+        }
         if (userDetails != null) {
             return builder.loginName(userDetails.getLoginName())
                     .firstName(userDetails.getFirstName())
                     .surName(userDetails.getSurName())
                     .companyId(userDetails.getCompanyId())
                     .companyName(userDetails.getCompanyName())
+                    .roles(roles)
                     .build();
         }
         return builder.build();
