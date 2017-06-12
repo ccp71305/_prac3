@@ -22,7 +22,8 @@ INSERT INTO `Network`.`LocationIdentifierType`
 -- VALUES('loc_Type', 'test data', null, null, null, null, null);
 VALUES('ISO3166Alpha2', 'ISO3166Alpha2', null, null, null, null, null),
 ('ISO3166Alpha3', 'ISO3166Alpha3', null, null, null, null, null),
-('ISO3166Alpha5', 'ISO3166Alpha5', null, null, null, null, null);
+('ISO3166Alpha5', 'ISO3166Alpha5', null, null, null, null, null),
+('UNLOCODE', 'UNLOCODE', null, null, null, null, null);
 
 
 INSERT INTO `Network`.`Function`

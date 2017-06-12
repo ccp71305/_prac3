@@ -83,7 +83,7 @@ public class GeographyDaoTest {
                     .subdivisionReference(testSubDiv.getId())
                     .identifiers(Arrays.asList(
                             Identifier.<LocationIdentifierType>builder()
-                            .type(LocationIdentifierType.ISO3166Alpha5)
+                            .type(LocationIdentifierType.UNLOCODE)
                             .value(name.substring(0, 2).toUpperCase())
                             .effectiveFromUtc(new Date())
                             .effectiveUntilUtc(null)
@@ -152,7 +152,7 @@ public class GeographyDaoTest {
 
         Identifier<LocationIdentifierType> identifier = Identifier.<LocationIdentifierType>builder()
                 .parentId(geography.getLocationId())
-                .type(LocationIdentifierType.ISO3166Alpha5)
+                .type(LocationIdentifierType.UNLOCODE)
                 .value(locationCode2)
                 .effectiveFromUtc(start)
                 .effectiveUntilUtc(end)
