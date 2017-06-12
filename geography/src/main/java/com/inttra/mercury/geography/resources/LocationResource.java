@@ -104,18 +104,16 @@ public class LocationResource {
                                       @QueryParam("latitude") String latitude,
                                       @QueryParam("longitude") String longitude,
                                       @QueryParam("status") String status,
-                                      @QueryParam("ISO3166Alpha2") String ISO3166Alpha2,
-                                      @QueryParam("ISO3166Alpha3") String ISO3166Alpha3,
-                                      @QueryParam("ISO3166Alpha5") String ISO3166Alpha5,
+                                      @QueryParam("unloccode") String UNLOCCODE,
                                       @QueryParam("alternativeName") String alternativeName) {
 
         try {
             if (countryReference != 0 && subdivisionReference != 0 && Strings.isNullOrEmpty(standardName) && Strings.isNullOrEmpty(latitude) && Strings.isNullOrEmpty(longitude)
-                  && Strings.isNullOrEmpty(status) &&  Strings.isNullOrEmpty(ISO3166Alpha2) &&  Strings.isNullOrEmpty(ISO3166Alpha3) &&  Strings.isNullOrEmpty(ISO3166Alpha5)
+                  && Strings.isNullOrEmpty(status) &&  Strings.isNullOrEmpty(UNLOCCODE)
                   && Strings.isNullOrEmpty(alternativeName)) {
                 return persistenceLayer.getAllLocation();
             } else {
-                final Location location = buildLocation(countryReference, subdivisionReference, standardName, latitude, longitude, status, ISO3166Alpha2, ISO3166Alpha3, ISO3166Alpha5, alternativeName);
+                final Location location = buildLocation(countryReference, subdivisionReference, standardName, latitude, longitude, status, UNLOCCODE, alternativeName);
                 System.out.println("Works" + location.getCountryReference());
 
                 return persistenceLayer.getLocation(location);
@@ -127,28 +125,14 @@ public class LocationResource {
         }
     }
 
-    private Location buildLocation(int countryReference, int subdivisionReference, String standardName, String latitude, String longitude, String status, String ISO3166Alpha2, String ISO3166Alpha3, String ISO3166Alpha5, String alternativeName) {
+    private Location buildLocation(int countryReference, int subdivisionReference, String standardName, String latitude, String longitude, String status, String UNLOCCODE, String alternativeName) {
 
         List<Identifier<LocationIdentifierType>> identifiers = new ArrayList<>();
 
-        if (!Strings.isNullOrEmpty(ISO3166Alpha2)) {
+        if (!Strings.isNullOrEmpty(UNLOCCODE)) {
             Identifier<LocationIdentifierType> ISOAlpha2Identifier  = new Identifier();
-            ISOAlpha2Identifier.setType(LocationIdentifierType.ISO3166Alpha2);
-            ISOAlpha2Identifier.setValue(ISO3166Alpha2);
-            identifiers.add(ISOAlpha2Identifier);
-        }
-
-        if (!Strings.isNullOrEmpty(ISO3166Alpha3)) {
-            Identifier<LocationIdentifierType> ISOAlpha2Identifier  = new Identifier();
-            ISOAlpha2Identifier.setType(LocationIdentifierType.ISO3166Alpha3);
-            ISOAlpha2Identifier.setValue(ISO3166Alpha3);
-            identifiers.add(ISOAlpha2Identifier);
-        }
-
-        if (!Strings.isNullOrEmpty(ISO3166Alpha5)) {
-            Identifier<LocationIdentifierType> ISOAlpha2Identifier  = new Identifier();
-            ISOAlpha2Identifier.setType(LocationIdentifierType.ISO3166Alpha5);
-            ISOAlpha2Identifier.setValue(ISO3166Alpha5);
+            ISOAlpha2Identifier.setType(LocationIdentifierType.UNLOCODE);
+            ISOAlpha2Identifier.setValue(UNLOCCODE);
             identifiers.add(ISOAlpha2Identifier);
         }
 

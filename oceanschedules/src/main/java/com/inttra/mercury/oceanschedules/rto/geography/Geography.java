@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.rto.geography;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.model.Identifier;
 import lombok.Data;
@@ -25,15 +26,16 @@ public class Geography {
     @JsonProperty(value="countryName")
     private String countryName;
 
+    @JsonProperty(value="unLocode")
+    private String unLocode;
+
+    // TODO remove attribute in favor of named unLocode
     @JsonIgnore
     private List<Identifier<LocationIdentifierType>> identifiers;
 
 }
-
 enum LocationIdentifierType {
-    ISO3166Alpha2,
-    ISO3166Alpha3,
-    ISO3166Alpha5
+    UNLOCODE
 }
 
 enum CountryIdentifierType {

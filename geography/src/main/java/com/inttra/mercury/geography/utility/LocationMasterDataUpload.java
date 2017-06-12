@@ -86,9 +86,9 @@ public class LocationMasterDataUpload extends Task {
                     log.info("Country Name:" + location[9]);
                     int countryId = getCountryId(location[2]);
 
-                    log.info(locationName + "," + location[2] + "," + location[3] + "," + location[4] + "," + getSubdivisionId(location[8], countryId) + "," + countryId + "," + functionList + "," + null + "," + null + "," + null);
+                    log.info(locationName + "," + location[4] + "," + getSubdivisionId(location[8], countryId) + "," + countryId + "," + functionList + "," + null + "," + null + "," + null);
                     //addNewLocation(location[5], location[2], location[3], location[4], getSubdivisionId(location[6]), getCountryId(location[8]), functionList, location[21], location[22], location[18] );
-                    addNewLocation(locationName,location[2],location[3],location[4],getSubdivisionId(location[8], countryId),countryId,functionList,null,null,null);
+                    addNewLocation(locationName, location[4],getSubdivisionId(location[8], countryId),countryId,functionList,null,null,null);
                 } else {
                     for (int i = 11; i < 19; i++) {
                         if (!location[i].equals("-")) {
@@ -98,9 +98,9 @@ public class LocationMasterDataUpload extends Task {
                     log.info("Location Name:" + location[5]);
                     log.info("Country Name:" + location[9]);
                     int countryId = getCountryId(location[2]);
-                    log.info(location[5] + "," + location[2] + "," + location[3] + "," + location[4] + "," + getSubdivisionId(location[7], countryId) + "," + countryId + "," + functionList + "," + null + "," + null + "," + null);
+                    log.info(location[5] + "," + location[4] + "," + getSubdivisionId(location[7], countryId) + "," + countryId + "," + functionList + "," + null + "," + null + "," + null);
                     //addNewLocation(location[5], location[2], location[3], location[4], getSubdivisionId(location[6]), getCountryId(location[8]), functionList, location[21], location[22], location[18] );
-                    addNewLocation(location[5],location[2],location[3],location[4],getSubdivisionId(location[7], countryId ), countryId,functionList,null,null,null);
+                    addNewLocation(location[5], location[4],getSubdivisionId(location[7], countryId ), countryId,functionList,null,null,null);
                 }
             }
         } catch (IOException | SQLException e) {
@@ -150,16 +150,14 @@ public class LocationMasterDataUpload extends Task {
         return id;
     }
 
-    public void addNewLocation(String locationName, String ISOAlpha2Code, String ISOAlpha3Code, String ISOAlpha5Code,
+    public void addNewLocation(String locationName, String UNLOCODE,
                                Integer subdivisionId, int countryId, List<String> functions, String latitude, String longitude, String status)
           throws IOException, ParseException {
 
         final Date date = new Date();
 
         List<Identifier<LocationIdentifierType>> identifierList = new ArrayList<Identifier<LocationIdentifierType>>();
-        identifierList.add(createLocationIdentifier(LocationIdentifierType.ISO3166Alpha2, ISOAlpha2Code));
-        identifierList.add(createLocationIdentifier(LocationIdentifierType.ISO3166Alpha3, ISOAlpha3Code));
-        identifierList.add(createLocationIdentifier(LocationIdentifierType.ISO3166Alpha5, ISOAlpha5Code));
+        identifierList.add(createLocationIdentifier(LocationIdentifierType.UNLOCODE, UNLOCODE));
 
         instance.addNewLocation(Location.builder()
               .countryReference(countryId)

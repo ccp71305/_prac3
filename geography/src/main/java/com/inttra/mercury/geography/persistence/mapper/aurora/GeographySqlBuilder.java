@@ -28,8 +28,7 @@ public class GeographySqlBuilder {
         return sql;
     }
 
-    public String buildCompositeSearchQuery(String standardName, String status, String ISO3166Alpha2,
-                                            String ISO3166Alpha3, String ISO3166Alpha5, String alternativeName) {
+    public String buildCompositeSearchQuery(String standardName, String status, String unlocode, String alternativeName) {
         return new SQL() {{
             SELECT("l.id, c.standardname as countryName, s.standardName as subdivisionName, " +
                     "l.standardName as locationName, l.statusCode as status  ")
@@ -45,21 +44,9 @@ public class GeographySqlBuilder {
                 WHERE("s.statusCode = #{status}");
             }
 
-            if (!Strings.isNullOrEmpty(ISO3166Alpha2)) {
+            if (!Strings.isNullOrEmpty(unlocode)) {
                 WHERE("exists (select 1 from LocationIdentifier li where type='"
-                        + LocationIdentifierType.ISO3166Alpha3 + "' and value='" + ISO3166Alpha2
-                        + "' and li.locationReferenceId = s.id)");
-            }
-
-            if (!Strings.isNullOrEmpty(ISO3166Alpha3)) {
-                WHERE("exists (select 1 from LocationIdentifier li where type='"
-                        + LocationIdentifierType.ISO3166Alpha3 + "' and value='" + ISO3166Alpha3
-                        + "' and li.locationReferenceId = s.id)");
-            }
-
-            if (!Strings.isNullOrEmpty(ISO3166Alpha5)) {
-                WHERE("exists (select 1 from LocationIdentifier li where type='"
-                        + LocationIdentifierType.ISO3166Alpha5 + "' and value='" + ISO3166Alpha5
+                        + LocationIdentifierType.UNLOCODE + "' and value='" + unlocode
                         + "' and li.locationReferenceId = s.id)");
             }
 

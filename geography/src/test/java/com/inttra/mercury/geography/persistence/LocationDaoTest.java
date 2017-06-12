@@ -60,7 +60,7 @@ public class LocationDaoTest {
     public void addNewLocation() throws IOException, ParseException {
         Identifier<LocationIdentifierType> locationIdentifierTypeIdentifier = new Identifier<LocationIdentifierType>();
         locationIdentifierTypeIdentifier.setValue("lizport");
-        locationIdentifierTypeIdentifier.setType(LocationIdentifierType.ISO3166Alpha2);
+        locationIdentifierTypeIdentifier.setType(LocationIdentifierType.UNLOCODE);
 
         List<Identifier<LocationIdentifierType>> identifierList = new ArrayList<Identifier<LocationIdentifierType>>();
         identifierList.add(locationIdentifierTypeIdentifier);
@@ -118,7 +118,7 @@ public class LocationDaoTest {
     public void updateNewLocation() throws IOException, ParseException {
         Identifier<LocationIdentifierType> locationIdentifierTypeIdentifier = new Identifier<LocationIdentifierType>();
         locationIdentifierTypeIdentifier.setValue("lizport");
-        locationIdentifierTypeIdentifier.setType(LocationIdentifierType.ISO3166Alpha2);
+        locationIdentifierTypeIdentifier.setType(LocationIdentifierType.UNLOCODE);
 
         List<Identifier<LocationIdentifierType>> identifierList = new ArrayList<Identifier<LocationIdentifierType>>();
         identifierList.add(locationIdentifierTypeIdentifier);
