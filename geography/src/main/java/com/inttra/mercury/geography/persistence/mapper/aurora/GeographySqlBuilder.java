@@ -19,7 +19,8 @@ public class GeographySqlBuilder {
                     .LEFT_OUTER_JOIN("Network.Country c on  c.Id = l.countryReferenceId",
                             "Subdivision s on s.Id = l.subdivisionReferenceId",
                             "LocationIdentifier li on li.locationReferenceId  = l.id")
-                    .WHERE(" li.value = '" + locationCode + "'");
+                    .WHERE(" li.value = '" + locationCode + "'")
+                    .WHERE( " li.type = '" + LocationIdentifierType.UNLOCODE + "'");
             if (effectiveDate != null) {
                 WHERE(" date(li.effectiveFrom) <= date('" + effectiveDate + "') and  IFNULL(li.effectiveUntil, now()) > date('" + effectiveDate + "')");
             }
