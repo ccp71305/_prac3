@@ -9,7 +9,9 @@ import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * handles resolution of serviceDiscoveryConfig objects used by service classes
@@ -32,7 +34,9 @@ public class ServiceLocator {
     }
 
     public ServiceDiscoveryConfig getGeographyResource() {
-        return inttraResources.stream().filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> GEOGRAPHY.equals(serviceDiscoveryConfig.getType())).findFirst().orElse(null);
+        return inttraResources.stream()
+                .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> GEOGRAPHY.equals(serviceDiscoveryConfig.getType()))
+                .map(this::buildNewServiceDiscoveryConfig).findFirst().orElse(null);
     }
 
     /**
@@ -40,7 +44,9 @@ public class ServiceLocator {
      * @return a ServiceDiscoveryConfig object containing the inttra elastic-search schedule data configuration
      */
     public ServiceDiscoveryConfig getInttraScheduleResource() {
-        return inttraResources.stream().filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> SCHEDULE.equals(serviceDiscoveryConfig.getType())).findFirst().orElse(null);
+        return inttraResources.stream()
+                .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> SCHEDULE.equals(serviceDiscoveryConfig.getType()))
+                .map(this::buildNewServiceDiscoveryConfig).findFirst().orElse(null);
     }
 
     /**
@@ -48,7 +54,9 @@ public class ServiceLocator {
      * @return a ServiceDiscoveryConfig object containing the inttra carrier data configuration
      */
     public ServiceDiscoveryConfig getCarrierDataResource() {
-        return inttraResources.stream().filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> CARRIER_DATA.equals(serviceDiscoveryConfig.getType())).findFirst().orElse(null);
+        return inttraResources.stream()
+                .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> CARRIER_DATA.equals(serviceDiscoveryConfig.getType()))
+                .map(this::buildNewServiceDiscoveryConfig).findFirst().orElse(null);
     }
 
     /**
@@ -71,7 +79,7 @@ public class ServiceLocator {
         if (null == inttraFallbackResource) {
             return null;
         } else {
-            ServiceDiscoveryConfig unsubscribedFallbackResource = buildBaseFallbackScheduleDataResource(inttraFallbackResource);
+            ServiceDiscoveryConfig unsubscribedFallbackResource = buildNewServiceDiscoveryConfig(inttraFallbackResource);
             Map<String, String> scacCodeMap = carrierData.stream()
                     .collect(Collectors.toMap((CarrierData cData) -> cData.getCarrierId(), (CarrierData cData) -> cData.getScacCode()));
             Set<String> carrierIds = scacCodeMap.keySet();
@@ -86,30 +94,34 @@ public class ServiceLocator {
         if (null == inttraFallbackResource) {
             return null;
         } else {
-            ServiceDiscoveryConfig unsubscribedFallbackResource = buildBaseFallbackScheduleDataResource(inttraFallbackResource);
+            ServiceDiscoveryConfig unsubscribedFallbackResource = buildNewServiceDiscoveryConfig(inttraFallbackResource);
             unsubscribedFallbackResource.setPayload(ScheduleSearchHelper.buildInternalScheduleSearchPayload(carrierIds, queryParams));
             unsubscribedFallbackResource.setScacCodeMapping(scacCodeMap);
             return unsubscribedFallbackResource;
         }
     }
 
-    private ServiceDiscoveryConfig buildBaseFallbackScheduleDataResource(ServiceDiscoveryConfig inttraFallbackResource) {
-        ServiceDiscoveryConfig unsubscribedFallbackResource = new ServiceDiscoveryConfig();
-        unsubscribedFallbackResource.setType(inttraFallbackResource.getType());
-        unsubscribedFallbackResource.setOwner(inttraFallbackResource.getOwner());
-        unsubscribedFallbackResource.setBaseUri(inttraFallbackResource.getBaseUri());
-        unsubscribedFallbackResource.setDomain(inttraFallbackResource.getDomain());
-        unsubscribedFallbackResource.setMethod(inttraFallbackResource.getMethod());
-        unsubscribedFallbackResource.setPath(inttraFallbackResource.getPath());
-        unsubscribedFallbackResource.setPort(inttraFallbackResource.getPort());
-        unsubscribedFallbackResource.setProtocol(inttraFallbackResource.getProtocol());
-        return unsubscribedFallbackResource;
+    private ServiceDiscoveryConfig buildNewServiceDiscoveryConfig(ServiceDiscoveryConfig fromServiceDiscoveryConfig) {
+        ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
+        serviceDiscoveryConfig.setType(fromServiceDiscoveryConfig.getType());
+        serviceDiscoveryConfig.setOwner(fromServiceDiscoveryConfig.getOwner());
+        serviceDiscoveryConfig.setBaseUri(fromServiceDiscoveryConfig.getBaseUri());
+        serviceDiscoveryConfig.setDomain(fromServiceDiscoveryConfig.getDomain());
+        serviceDiscoveryConfig.setMethod(fromServiceDiscoveryConfig.getMethod());
+        serviceDiscoveryConfig.setPath(fromServiceDiscoveryConfig.getPath());
+        serviceDiscoveryConfig.setPort(fromServiceDiscoveryConfig.getPort());
+        serviceDiscoveryConfig.setProtocol(fromServiceDiscoveryConfig.getProtocol());
+        serviceDiscoveryConfig.setPayload(fromServiceDiscoveryConfig.getPayload());
+        serviceDiscoveryConfig.setQueryParams(fromServiceDiscoveryConfig.getQueryParams());
+        return serviceDiscoveryConfig;
     }
 
     public String getNearbyPorts(String unLocationCodePort) {
         if(FunctionUtils.mapContainsKey(surroundingPortMapping, unLocationCodePort)) {
             String portGroup = surroundingPortMapping.get(unLocationCodePort);
-            return null;//return surroundingPortMapping.keySet().stream().map(mapper)
+            return surroundingPortMapping.keySet().stream()
+                    .filter((String key) -> portGroup.equals(surroundingPortMapping.get(key)))
+                    .collect(Collectors.joining(","));
         } else {
             return unLocationCodePort;
         }
