@@ -36,7 +36,7 @@ public class PtuiAuthenticator {
         }
 
         User user = convertFromResponse(authServiceResponse);
-        log.debug("User {} passed authentication", user.getLoginName());
+        log.debug("User {} {} passed authentication", user.getLoginName(), user.getUserId());
         // populate user principal
         return user;
     }
@@ -44,7 +44,7 @@ public class PtuiAuthenticator {
     private User convertFromResponse(ResponseContent authServiceResponse) {
         // TODO : enhance this by adding more properties later
         User.UserBuilder builder = User.builder();
-        builder.userId(authServiceResponse.getUserDetails().getCurrentUserId());
+        builder.userId(authServiceResponse.getUserDetails().getUserId());
         UserDetails userDetails = authServiceResponse.getUserDetails();
         if (userDetails != null) {
             return builder.loginName(userDetails.getLoginName())
