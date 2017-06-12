@@ -9,9 +9,7 @@ import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * handles resolution of serviceDiscoveryConfig objects used by service classes

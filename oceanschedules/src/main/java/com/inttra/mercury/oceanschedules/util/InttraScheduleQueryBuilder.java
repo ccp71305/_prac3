@@ -163,7 +163,7 @@ public class InttraScheduleQueryBuilder {
 
     private static void addDestinationPortTermFilter(Map<String, String> queryParams, List<ScheduleFilter> filterTerms) {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())) {
-            String[] destinationPorts = queryParams.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute()).split(Pattern.quote(",").toUpperCase());
+            String[] destinationPorts = queryParams.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute()).toUpperCase().split(Pattern.quote(","));
             TermsFilterType destPortUnlocCodeTermFilter = new TermsFilterType();
             DestPortUnlocCodeTerm destPortUnlocCodeTerm = new DestPortUnlocCodeTerm();
             destPortUnlocCodeTerm.setDestinationPortUnlocCodes(destinationPorts);
@@ -174,8 +174,7 @@ public class InttraScheduleQueryBuilder {
 
     private static void addOriginPortTermFilter(Map<String, String> queryParams, List<ScheduleFilter> filterTerms) {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute())) {
-            String[] originPorts = queryParams.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute()).split(Pattern.quote(",").toUpperCase());
-            
+            String[] originPorts = queryParams.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute()).toUpperCase().split(Pattern.quote(","));
             TermsFilterType loadPortUnlocCodeTermFilter = new TermsFilterType();
             LoadPortUnlocCodeTerm loadPortUnlocCodeTerm = new LoadPortUnlocCodeTerm();
             loadPortUnlocCodeTerm.setLoadPortUnlocCodes(originPorts);
