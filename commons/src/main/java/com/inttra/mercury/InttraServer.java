@@ -19,6 +19,7 @@ import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
 import lombok.Builder;
 import org.eclipse.jetty.servlets.CrossOriginFilter;
+import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
 
 import javax.servlet.DispatcherType;
 import javax.servlet.FilterRegistration;
@@ -60,7 +61,6 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         this.configurationClass = configClass;
     }
 
-
     private void configureDependencyInjection(T configuration, Environment environment) {
         if (guiceModules == null) {
             guiceModules = new ArrayList<>();
@@ -86,6 +86,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     public void run(T configuration, Environment environment) throws Exception {
         InttraServer.this.environment = environment;
 
+        configureSecurity();
         configureDependencyInjection(configuration, environment);
         registerGuiceModules(guiceModules);
         registerJerseyClient();
@@ -101,6 +102,12 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     public void initialize(Bootstrap<T> bootstrap) {
         bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory(configurationClass));
         super.initialize(bootstrap);
+    }
+
+    private void configureSecurity() {
+        // Auth filter
+        environment.jersey().register(injector.getInstance(AuthenticationFilter.class));
+        environment.jersey().register(RolesAllowedDynamicFeature.class);
     }
 
     private void registerTasks(List<Task> taskList) {
@@ -142,8 +149,6 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     }
 
     private void registerFilters() {
-        // Auth filter
-        environment.jersey().register(injector.getInstance(AuthenticationFilter.class));
 
         // CrossOrigin filter
         FilterRegistration.Dynamic filter = environment.servlets().addFilter("CORSFilter", CrossOriginFilter.class);
