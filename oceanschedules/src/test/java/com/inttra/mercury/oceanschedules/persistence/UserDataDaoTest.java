@@ -52,7 +52,7 @@ public class UserDataDaoTest {
                 .searchDateType(LocationSearch.SearchDateType.ByDepartureDate)
                 .originPort("USSEA")
                 .destinationPort("CNYTN")
-                .scacs(Arrays.asList("Alliance Name", "Maersk Line"))
+                .scacs(new HashSet<>(Arrays.asList("maek")))
                 .updateTimestamp(new Date(1494522179989L))
                 .directOnly(true)
                 .build());
