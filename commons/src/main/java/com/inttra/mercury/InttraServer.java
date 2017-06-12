@@ -86,9 +86,12 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     public void run(T configuration, Environment environment) throws Exception {
         InttraServer.this.environment = environment;
 
-        configureSecurity();
+        // These calls have to be first, for any method following that depends on Guice
+        // TODO make this less brittle.
         configureDependencyInjection(configuration, environment);
         registerGuiceModules(guiceModules);
+
+        configureSecurity(environment);
         registerJerseyClient();
         registerFilters();
         registerExceptions();
@@ -104,7 +107,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         super.initialize(bootstrap);
     }
 
-    private void configureSecurity() {
+    private void configureSecurity(Environment environment) {
         // Auth filter
         environment.jersey().register(injector.getInstance(AuthenticationFilter.class));
         environment.jersey().register(RolesAllowedDynamicFeature.class);
