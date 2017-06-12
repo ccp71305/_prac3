@@ -5,6 +5,7 @@ import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.oceanschedules.domain.UserDataType;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
+import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -49,7 +50,7 @@ public class UserDataDaoTest {
                 .origin("Washington, United States")
                 .destination("Yantian, China")
                 .weeksOut(7)
-                .searchDateType(LocationSearch.SearchDateType.ByDepartureDate)
+                .searchDateType(SearchDateType.ByDepartureDate)
                 .originPort("USSEA")
                 .destinationPort("CNYTN")
                 .scacs(new HashSet<>(Arrays.asList("maek")))
