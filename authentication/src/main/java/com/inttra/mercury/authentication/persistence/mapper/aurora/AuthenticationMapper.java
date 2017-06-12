@@ -28,15 +28,16 @@ public interface AuthenticationMapper {
     @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.tokenExpiryType, c.tokenTTL " +
           "c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy from Client")
     @ResultMap("ClientResult")
-    Client selectAll();
+    Client[] selectAll();
 
     @Insert("INSERT INTO `Network`.`Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `tokenExpiryType`, `tokenTTL`, `status`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
           "VALUES (#{clientId}, #{clientSecret}, #{clientName}, #{clientType}, #{tokenExpiryType}, #{tokenTTL}, #{status}, #{createdDateUtc}, #{createdBy}, #{lastModifiedDateUtc}, #{lastModifiedBy});")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(Client client);
 
-    @Insert("INSERT INTO `Network`.`Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `tokenExpiryType`, `tokenTTL`, `status`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
-          "VALUES (#{clientId}, #{clientSecret}, #{clientName}, #{clientType}, #{tokenExpiryType}, #{tokenTTL}, #{status}, #{createdDateUtc}, #{createdBy}, #{lastModifiedDateUtc}, #{lastModifiedBy});")
+    @Insert("UPDATE `Network`.`Client` SET `clientId` = #{clientId}, `clientSecret` = #{clientSecret}, `clientName` = #{clientName}, `clientType` = #{clientType}, " +
+          "`tokenExpiryType` = #{tokenExpiryType}, `tokenTTL` = #{tokenTTL}, `status` = #{status}, `createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, " +
+          "`lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} WHERE `clientId` = #{id}")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int update(Client client);
 

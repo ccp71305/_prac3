@@ -1,26 +1,32 @@
 package com.inttra.mercury.authentication.persistence;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.authentication.model.Client;
+import com.inttra.mercury.authentication.persistence.mapper.aurora.AuthenticationMapper;
 
 /**
  *
  */
 public class AuthenticationDao {
 
+    @Inject
+    private AuthenticationMapper mapper;
+
     public Client createClient(Client client) {
-        return null;
+        int id = mapper.insert(client);
+        return mapper.selectById(id);
     }
 
     public Client updateClient(Client client) {
-        return null;
+        int id = mapper.update(client);
+        return mapper.selectById(id);    }
+
+    public Client[] getAllClients() {
+        return mapper.selectAll();
     }
 
-    public Client deleteClient(Client client) {
-        return null;
-    }
-
-    public Client getClient(Client client) {
-        return null;
+    public Client getClient(int id) {
+        return mapper.selectById(id);
     }
 
 }
