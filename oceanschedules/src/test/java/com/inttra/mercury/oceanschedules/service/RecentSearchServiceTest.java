@@ -5,6 +5,7 @@ import com.inttra.mercury.oceanschedules.domain.UserDataType;
 import com.inttra.mercury.oceanschedules.persistence.UserDataDao;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
+import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import org.junit.Before;
@@ -32,7 +33,7 @@ public class RecentSearchServiceTest {
             .origin("origin")
             .destination("destination")
             .weeksOut(1)
-            .searchDateType(LocationSearch.SearchDateType.ByArrivalDate)
+            .searchDateType(SearchDateType.ByArrivalDate)
             .originPort("origin port")
             .destinationPort("destination port")
             .scacs(new HashSet<>())
@@ -45,7 +46,7 @@ public class RecentSearchServiceTest {
             .origin("Washington, United States")
             .destination("Yantian, China")
             .weeksOut(7)
-            .searchDateType(LocationSearch.SearchDateType.ByDepartureDate)
+            .searchDateType(SearchDateType.ByDepartureDate)
             .originPort("USSEA")
             .destinationPort("CNYTN")
             .scacs(new HashSet<>(Arrays.asList("caac", "maer")))

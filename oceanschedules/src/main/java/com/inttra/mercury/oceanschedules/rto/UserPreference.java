@@ -21,7 +21,7 @@ public class UserPreference {
     private Boolean includeNearbyDestinationPorts;
 
     @JsonProperty(value = "defaultDateType")
-    private DateType defaultDateType;
+    private SearchDateType defaultDateType;
 
     @JsonProperty(value = "defaultWeeksOut")
     private Integer defaultWeeksOut;
@@ -61,10 +61,6 @@ public class UserPreference {
         private boolean fridays;
         private boolean saturdays;
         private boolean sundays;
-    }
-
-    public enum DateType {
-        ByDeparture, ByArrival, ByCutOff;
     }
 
     public enum ViewType {
