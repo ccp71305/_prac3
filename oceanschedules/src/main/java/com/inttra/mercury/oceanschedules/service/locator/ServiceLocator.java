@@ -22,13 +22,13 @@ public class ServiceLocator {
     private static final String CARRIER_DATA = "carrier-data";
     private final List<ServiceDiscoveryConfig> inttraResources;
     private final List<ServiceDiscoveryConfig> allCarrierResources;
-    private final Map<String, String> surroundingPortMapping;
+    private final Map<String, String> unlocCodeToPortGroupMapping;
 
     @Inject
     public ServiceLocator(OceanSchedulesConfig config) {
         allCarrierResources = config.getServiceDiscovery().getCarrierResources();
         inttraResources = config.getServiceDiscovery().getInttraResources();
-        surroundingPortMapping = config.getSurroundingPortMapping();
+        unlocCodeToPortGroupMapping = config.getSurroundingPortMapping();
     }
 
     public ServiceDiscoveryConfig getGeographyResource() {
@@ -119,10 +119,10 @@ public class ServiceLocator {
     }
 
     public String getNearbyPorts(String unLocationCodePort) {
-        if (FunctionUtils.mapContainsKey(surroundingPortMapping, unLocationCodePort)) {
-            String portGroup = surroundingPortMapping.get(unLocationCodePort);
-            return surroundingPortMapping.keySet().stream()
-                    .filter((String key) -> portGroup.equals(surroundingPortMapping.get(key)))
+        if (FunctionUtils.mapContainsKey(unlocCodeToPortGroupMapping, unLocationCodePort)) {
+            String portGroup = unlocCodeToPortGroupMapping.get(unLocationCodePort);
+            return unlocCodeToPortGroupMapping.keySet().stream()
+                    .filter((String key) -> portGroup.equals(unlocCodeToPortGroupMapping.get(key)))
                     .collect(Collectors.joining(","));
         } else {
             return unLocationCodePort;
