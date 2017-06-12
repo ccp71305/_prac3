@@ -57,7 +57,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
      */
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
         Map<String, String> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
-        applyNearbyPortsRequested(queryParams);
+        addRequestedNearbyPorts(queryParams);
         final List<ServiceDiscoveryConfig> serviceDiscoveryApis = getApiServices(queryParams);
         if (null != serviceDiscoveryApis && !serviceDiscoveryApis.isEmpty()) {
             final List<Schedule> scheduleCollection = aggregateCarrierSchedules(serviceDiscoveryApis, queryParams);
@@ -150,7 +150,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
         return schedules;
     }
     
-    private void applyNearbyPortsRequested(Map<String, String> queryParams) {
+    private void addRequestedNearbyPorts(Map<String, String> queryParams) {
         if (ScheduleSearchHelper.isIncludingNearbyOriginPorts(queryParams)) {
             log.info("request includes nearby origin ports.");
             queryParams.put(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), serviceLocator.getNearbyPorts(queryParams.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute())));
