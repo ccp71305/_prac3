@@ -13,7 +13,9 @@ import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Singleton
 @Slf4j
@@ -47,9 +49,9 @@ public class PtuiAuthenticator {
         User.UserBuilder builder = User.builder();
         builder.userId(authServiceResponse.getUserDetails().getUserId());
         UserDetails userDetails = authServiceResponse.getUserDetails();
-        List<String> roles = null;
+        Set<String> roles = null;
         if (userDetails.getUserAccess() != null) {
-            roles = userDetails.getUserAccess().getUserRoles();
+            roles = new HashSet<>(userDetails.getUserAccess().getUserRoles());
         }
         if (userDetails != null) {
             return builder.loginName(userDetails.getLoginName())

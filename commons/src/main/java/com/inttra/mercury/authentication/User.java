@@ -5,6 +5,7 @@ import lombok.Data;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Set;
 
 @Data
 @Builder
@@ -20,7 +21,7 @@ public class User implements Principal {
     private Boolean newUser;
     private Boolean checkLegalAgreement;
     private String lastAccess;
-    private List<String> roles;
+    private Set<String> roles;
 
     @Override
     public String getName() {
