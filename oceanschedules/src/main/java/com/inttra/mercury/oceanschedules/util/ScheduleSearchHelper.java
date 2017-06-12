@@ -84,16 +84,18 @@ public class ScheduleSearchHelper {
     }
 
     public static boolean isIncludingNearbyOriginPorts(Map<String, String> queryParams) {
-        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute())) {
-            return Boolean.parseBoolean(queryParams.get(ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute()));
+        String includeNearbyOriginPortsParam = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute();
+        if (FunctionUtils.mapContainsKey(queryParams, includeNearbyOriginPortsParam)) {
+            return Boolean.parseBoolean(queryParams.get(includeNearbyOriginPortsParam));
         } else {
             return false;
         }
     }
 
     public static boolean isIncludingNearbyDestinationPorts(Map<String, String> queryParams) {
-        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute())) {
-            return Boolean.parseBoolean(queryParams.get(ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute()));
+        String includeNearbyDestinationPortsParam = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute();
+        if (FunctionUtils.mapContainsKey(queryParams, includeNearbyDestinationPortsParam)) {
+            return Boolean.parseBoolean(queryParams.get(includeNearbyDestinationPortsParam));
         } else {
             return false;
         }
