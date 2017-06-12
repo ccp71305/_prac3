@@ -82,17 +82,17 @@ public class ScheduleSearchHelper {
         enforceSearchByTypeParamValue(queryParams);
         enforceSearchDateFormat(queryParams);
     }
-    
+
     public static boolean isIncludingNearbyOriginPorts(Map<String, String> queryParams) {
-        if(FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute())) {
+        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute())) {
             return Boolean.parseBoolean(queryParams.get(ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute()));
         } else {
             return false;
         }
     }
-    
+
     public static boolean isIncludingNearbyDestinationPorts(Map<String, String> queryParams) {
-        if(FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute())) {
+        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute())) {
             return Boolean.parseBoolean(queryParams.get(ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute()));
         } else {
             return false;
@@ -132,12 +132,12 @@ public class ScheduleSearchHelper {
 
         }
     }
-    
+
     private static void enforceNearbyOriginPortsParamValue(Map<String, String> queryParams) {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute())) {
             String includeNearbyOriginPorts = queryParams.get(ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute());
-            if(!Boolean.TRUE.toString().equalsIgnoreCase(includeNearbyOriginPorts)
-                    && !Boolean.FALSE.toString().equalsIgnoreCase(includeNearbyOriginPorts) ) {
+            if (!Boolean.TRUE.toString().equalsIgnoreCase(includeNearbyOriginPorts)
+                    && !Boolean.FALSE.toString().equalsIgnoreCase(includeNearbyOriginPorts)) {
                 throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_NEARBY_ORIGIN_PORTS_PARAM_FORMAT);
             }
         }
@@ -146,8 +146,8 @@ public class ScheduleSearchHelper {
     private static void enforceNearbyDestinationPortsParamValue(Map<String, String> queryParams) {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute())) {
             String includeNearbyDestinationPorts = queryParams.get(ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute());
-            if(!Boolean.TRUE.toString().equalsIgnoreCase(includeNearbyDestinationPorts)
-                    && !Boolean.FALSE.toString().equalsIgnoreCase(includeNearbyDestinationPorts) ) {
+            if (!Boolean.TRUE.toString().equalsIgnoreCase(includeNearbyDestinationPorts)
+                    && !Boolean.FALSE.toString().equalsIgnoreCase(includeNearbyDestinationPorts)) {
                 throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_NEARBY_DESTINATION_PORTS_PARAM_FORMAT);
             }
         }
