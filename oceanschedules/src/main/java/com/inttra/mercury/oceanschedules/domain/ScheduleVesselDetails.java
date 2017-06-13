@@ -15,7 +15,7 @@ import java.sql.Date;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class VesselDetails {
+public class ScheduleVesselDetails {
     private String vesselName;            // Name of vessel
     private String imo;                  // Lloyds number/IMO Number
     private String operator;             // Entity operating the vessel
@@ -26,16 +26,16 @@ public class VesselDetails {
     private int teuCount;                // Count of TEU
     private float grossTonnage;          // Gross tonnage capacity
     private float length;                // Length of vessel
-    private float width;                 // Width of vessel
-    private String owner;                // Entity owning the vessel
+    private float breadth;               // Width of vessel
+    private String registeredOwner;      // Entity owning the vessel
     private String vesselStatus;         // Current state of vessel (active, dead, on order, etc)
     private Date vesselStatusDate;       // Current state of vessel (active, dead, on order, etc)
     private String previousVesselName;   // Previous vessel name
     private String vesselTypeGroup;      // Category of vessel type
     private String registryPort;         // Port of registry
-    private float draughtHeight;         // Hull to water line height
-    private int vesselId;              // Internal unique identifier for a vessel
-    private String carbonFootprint;      // Carbon footprint of vessel
-    private float netTonnage;            // Net tonnagecapacity
+    private float draught;               // Hull to water line height
+    //private int vesselId;              // Not used since data will periodically be refreshed -  Primary key
+    //private String carbonFootprint;    // Not available in database - Carbon footprint of vessel
+    //private float netTonnage;          // Not available in database  - Net tonnagecapacity
 }
 
