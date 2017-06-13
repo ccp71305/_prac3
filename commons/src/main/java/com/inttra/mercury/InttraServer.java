@@ -1,6 +1,9 @@
 package com.inttra.mercury;
 
+import com.amazonaws.auth.AWSCredentialsProvider;
+import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.codahale.metrics.health.HealthCheck;
+import com.google.common.base.Supplier;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
@@ -8,8 +11,10 @@ import com.google.inject.Module;
 import com.inttra.mercury.authentication.AuthenticationFilter;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.CustomConfigurationFactoryFactory;
+import com.inttra.mercury.config.TxTrackingESConfiguration;
 import com.inttra.mercury.database.AuroraDataSourceProvider;
 import com.inttra.mercury.database.MyBatisConfigModule;
+import com.inttra.mercury.elasticsearch.JestClientBuilder;
 import com.inttra.mercury.exception.MercuryExceptionMapper;
 import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.Application;
@@ -17,13 +22,18 @@ import io.dropwizard.client.JerseyClientBuilder;
 import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
+import io.searchbox.client.JestClient;
 import lombok.Builder;
 import org.eclipse.jetty.servlets.CrossOriginFilter;
 import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
+import vc.inreach.aws.request.AWSSigner;
+import vc.inreach.aws.request.AWSSigningRequestInterceptor;
 
 import javax.servlet.DispatcherType;
 import javax.servlet.FilterRegistration;
 import javax.ws.rs.client.Client;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.*;
 
 import static org.eclipse.jetty.servlets.CrossOriginFilter.*;
@@ -186,7 +196,17 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
             bind(clazz).toInstance(applicationConfiguration);
             Client client = new JerseyClientBuilder(environment).using(applicationConfiguration.getJerseyClientConfiguration()).build(getName());
             bind(Client.class).toInstance(client);
+            configureJestClient(applicationConfiguration.getTxTrackingElasticSearch());
         }
+
+        protected void configureJestClient(TxTrackingESConfiguration config){
+            final Supplier<LocalDateTime> clock = () -> LocalDateTime.now(ZoneOffset.UTC);
+            AWSCredentialsProvider awsCredentialsProvider = new DefaultAWSCredentialsProviderChain();
+            final AWSSigner awsSigner = new AWSSigner(awsCredentialsProvider, config.getRegion(), config.getService()  , clock);
+            final AWSSigningRequestInterceptor requestInterceptor = new AWSSigningRequestInterceptor(awsSigner);
+            bind(JestClient.class).toInstance(new JestClientBuilder(requestInterceptor, config.getEndpointUrl()).getJestClient());
+        }
+
     }
 
 }

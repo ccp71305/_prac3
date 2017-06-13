@@ -25,9 +25,13 @@ import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkPa
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import com.inttra.mercury.subscriptions.persistence.mapper.SubscriptionsMapper;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
+import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import io.dropwizard.servlets.tasks.Task;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
 
 /**
  * Represents a DropWizard web service that operates on
@@ -64,6 +68,7 @@ public class NetworkServices {
         resourceList.add(IntegrationProfileResource.class);
         resourceList.add(IntegrationProfileFormatResource.class);
         resourceList.add(SubscriptionsResource.class);
+        resourceList.add(TxTrackingResource.class);
 
         HashMap<String, HealthCheck> healthCheckMap = new HashMap<>();
         healthCheckMap.put("Basic functionality", new AppHealthCheck());

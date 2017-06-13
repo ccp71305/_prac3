@@ -52,4 +52,21 @@ public class ApplicationConfiguration extends Configuration {
     public void setSecurityResources(SecurityResources securityResources) {
         this.securityResources = securityResources;
     }
+
+
+    @Valid
+    @NotNull
+    @JsonProperty("txTrackingElasticSearch")
+    private TxTrackingESConfiguration txTrackingElasticSearch;
+
+    @JsonProperty("txTrackingElasticSearch")
+    public TxTrackingESConfiguration getTxTrackingElasticSearch() {
+        return txTrackingElasticSearch;
+    }
+
+    public void setTxTrackingElasticSearch(TxTrackingESConfiguration config) {
+        this.txTrackingElasticSearch = config;
+    }
+
+
 }
