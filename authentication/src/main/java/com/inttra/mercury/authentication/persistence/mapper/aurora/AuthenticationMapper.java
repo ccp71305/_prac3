@@ -8,8 +8,8 @@ import org.apache.ibatis.annotations.*;
  */
 public interface AuthenticationMapper {
 
-    @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.tokenExpiryType, c.tokenTTL " +
-          "c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy from Client c where c.id = #{id}")
+    @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.tokenExpiryType, c.tokenTTL, " +
+          "c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy from Network.Client c where c.clientId = #{id}")
     @Results(id="ClientResult", value = {
           @Result(column = "clientId", property = "clientId", id = true),
           @Result(column = "clientName", property = "clientName"),
@@ -20,10 +20,10 @@ public interface AuthenticationMapper {
           @Result(column = "status", property = "status"),
           @Result(column = "createdDate", property = "createdDateUtc"),
           @Result(column = "createdBy", property = "createdBy"),
-          @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+          @Result(column = "lastModifiedDate", property = "lastModifiedByDateUtc"),
           @Result(column = "lastModifiedBy", property = "lastModifiedBy")
     })
-    Client selectById(int id);
+    Client selectById(String id);
 
     @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.tokenExpiryType, c.tokenTTL " +
           "c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy from Client")
@@ -31,13 +31,13 @@ public interface AuthenticationMapper {
     Client[] selectAll();
 
     @Insert("INSERT INTO `Network`.`Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `tokenExpiryType`, `tokenTTL`, `status`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
-          "VALUES (#{clientId}, #{clientSecret}, #{clientName}, #{clientType}, #{tokenExpiryType}, #{tokenTTL}, #{status}, #{createdDateUtc}, #{createdBy}, #{lastModifiedDateUtc}, #{lastModifiedBy});")
+          "VALUES (#{clientId}, #{clientSecret}, #{clientName}, #{clientType}, #{tokenExpiryType}, #{tokenTTL}, #{status}, #{createdDateUtc}, #{createdBy}, #{lastModifiedByDateUtc}, #{lastModifiedBy});")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(Client client);
 
     @Insert("UPDATE `Network`.`Client` SET `clientId` = #{clientId}, `clientSecret` = #{clientSecret}, `clientName` = #{clientName}, `clientType` = #{clientType}, " +
           "`tokenExpiryType` = #{tokenExpiryType}, `tokenTTL` = #{tokenTTL}, `status` = #{status}, `createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, " +
-          "`lastModifiedDate` = #{lastModifiedDateUtc}, `lastModifiedBy` = #{lastModifiedBy} WHERE `clientId` = #{id}")
+          "`lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy} WHERE `clientId` = #{id}")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int update(Client client);
 

@@ -14,18 +14,19 @@ public class AuthenticationDao {
 
     public Client createClient(Client client) {
         int id = mapper.insert(client);
-        return mapper.selectById(id);
+        return mapper.selectById(client.getClientId());
     }
 
     public Client updateClient(Client client) {
         int id = mapper.update(client);
-        return mapper.selectById(id);    }
+        return mapper.selectById(client.getClientId());
+    }
 
     public Client[] getAllClients() {
         return mapper.selectAll();
     }
 
-    public Client getClient(int id) {
+    public Client getClient(String id) {
         return mapper.selectById(id);
     }
 
