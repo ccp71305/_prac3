@@ -5,6 +5,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.Geography;
+import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import lombok.extern.slf4j.Slf4j;
 
@@ -76,7 +77,9 @@ public class GeographyResource {
                 Date date = new SimpleDateFormat(DATE_FORMAT).parse(dateString);
                 localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
             }
-            return persistenceLayer.getByLocationCode(code, localDate);
+            Geography geography = persistenceLayer.getByLocationCode(code, localDate);
+            updateUnLocode(geography);
+            return geography;
         } catch (IOException e) {
             e.printStackTrace();
             throw new WebApplicationException(Response.Status.NOT_FOUND);
@@ -123,11 +126,21 @@ public class GeographyResource {
             cache.put(GEO_CACHE, geokeys);
             for (int i = 0; i < geographies.size(); i++) {
                 Geography geo = geographies.get(i);
+                updateUnLocode(geo);
                 geokeys[i] = geo.searchString().toUpperCase();
                 cache.put(geokeys[i], geo);
             }
             cacheLoaded.compareAndSet(false, true);
         });
         log.info("Geo Cache Load Complete");
+    }
+
+    private void updateUnLocode(Geography geography) {
+        String unlocode = geography.getIdentifiers().stream()
+                .filter(x -> x.getType() == LocationIdentifierType.UNLOCODE)
+                .findAny()
+                .map(y -> y.getValue())
+                .orElse(null);
+        geography.setUnLocode(unlocode);
     }
 }
