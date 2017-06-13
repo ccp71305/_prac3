@@ -104,16 +104,16 @@ public class LocationResource {
                                       @QueryParam("latitude") String latitude,
                                       @QueryParam("longitude") String longitude,
                                       @QueryParam("status") String status,
-                                      @QueryParam("unloccode") String UNLOCCODE,
+                                      @QueryParam("unlocode") String unlocode,
                                       @QueryParam("alternativeName") String alternativeName) {
 
         try {
             if (countryReference != 0 && subdivisionReference != 0 && Strings.isNullOrEmpty(standardName) && Strings.isNullOrEmpty(latitude) && Strings.isNullOrEmpty(longitude)
-                  && Strings.isNullOrEmpty(status) &&  Strings.isNullOrEmpty(UNLOCCODE)
+                  && Strings.isNullOrEmpty(status) &&  Strings.isNullOrEmpty(unlocode)
                   && Strings.isNullOrEmpty(alternativeName)) {
                 return persistenceLayer.getAllLocation();
             } else {
-                final Location location = buildLocation(countryReference, subdivisionReference, standardName, latitude, longitude, status, UNLOCCODE, alternativeName);
+                final Location location = buildLocation(countryReference, subdivisionReference, standardName, latitude, longitude, status, unlocode, alternativeName);
                 System.out.println("Works" + location.getCountryReference());
 
                 return persistenceLayer.getLocation(location);
