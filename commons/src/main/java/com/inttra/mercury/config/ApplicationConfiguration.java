@@ -14,20 +14,6 @@ import javax.validation.constraints.NotNull;
 public class ApplicationConfiguration extends Configuration {
 
     @Valid
-    @NotNull
-    private DataSourceFactory database = new DataSourceFactory();
-
-    @JsonProperty("database")
-    public void setDataSourceFactory(DataSourceFactory factory) {
-        this.database = factory;
-    }
-
-    @JsonProperty("database")
-    public DataSourceFactory getDataSourceFactory() {
-        return database;
-    }
-
-    @Valid
     private JerseyClientConfiguration jerseyClient = new JerseyClientConfiguration();
 
     @Valid
@@ -52,21 +38,5 @@ public class ApplicationConfiguration extends Configuration {
     public void setSecurityResources(SecurityResources securityResources) {
         this.securityResources = securityResources;
     }
-
-
-    @Valid
-    @NotNull
-    @JsonProperty("txTrackingElasticSearch")
-    private TxTrackingESConfiguration txTrackingElasticSearch;
-
-    @JsonProperty("txTrackingElasticSearch")
-    public TxTrackingESConfiguration getTxTrackingElasticSearch() {
-        return txTrackingElasticSearch;
-    }
-
-    public void setTxTrackingElasticSearch(TxTrackingESConfiguration config) {
-        this.txTrackingElasticSearch = config;
-    }
-
 
 }

@@ -1,4 +1,4 @@
-package com.inttra.mercury.config;
+package com.inttra.mercury.txtracking.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
@@ -19,6 +19,4 @@ public class TxTrackingESConfiguration {
     @JsonProperty
     @NotEmpty
     private String service;
-
-
 }

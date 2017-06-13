@@ -78,8 +78,8 @@ public class NetworkServices {
         taskList.add(new SubdivisionMasterDataUpload());
         taskList.add(new LocationMasterDataUpload());
 
-        InttraServer<ApplicationConfiguration> server = InttraServer.<ApplicationConfiguration>builder()
-                .configClass(ApplicationConfiguration.class)
+        InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
+                .configClass(NetworkServicesConfig.class)
                 .resourceList(resourceList)
                 .taskList(taskList)
                 .healthCheckMap(healthCheckMap)

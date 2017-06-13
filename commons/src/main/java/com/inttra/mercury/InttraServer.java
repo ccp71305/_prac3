@@ -9,9 +9,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.inttra.mercury.authentication.AuthenticationFilter;
-import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.config.CustomConfigurationFactoryFactory;
-import com.inttra.mercury.config.TxTrackingESConfiguration;
+import com.inttra.mercury.config.*;
 import com.inttra.mercury.database.AuroraDataSourceProvider;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.elasticsearch.JestClientBuilder;
@@ -36,6 +34,8 @@ import javax.ws.rs.client.Client;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.*;
+import java.util.function.BiConsumer;
+import java.util.function.IntConsumer;
 
 import static org.eclipse.jetty.servlets.CrossOriginFilter.*;
 
@@ -77,10 +77,12 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
             guiceModules = new ArrayList<>();
         }
 
-        if (myBatisMapperClasses != null) {
-            MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(myBatisMapperClasses,
-                    AuroraDataSourceProvider.getAuroraDataSourceProvider(environment, configuration.getDataSourceFactory()));
-            guiceModules.add(myBatisConfigModule);
+        if (configuration instanceof DatabaseAppConfig) {
+            if (myBatisMapperClasses != null) {
+                MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(myBatisMapperClasses,
+                        AuroraDataSourceProvider.getAuroraDataSourceProvider(environment, ((DatabaseAppConfig)configuration).getDataSourceFactory()));
+                guiceModules.add(myBatisConfigModule);
+            }
         }
 
         guiceModules.add(new ApplicationConfigurationInjector(configuration, configurationClass));
@@ -180,19 +182,23 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
             //Needed for Server (commons) components that need to work at the base class level.
             bind(ApplicationConfiguration.class).toInstance(applicationConfiguration);
             bind(clazz).toInstance(applicationConfiguration);
+
+            // Jersey client setup.
             Client client = new JerseyClientBuilder(environment).using(applicationConfiguration.getJerseyClientConfiguration()).build(getName());
             bind(Client.class).toInstance(client);
-            configureJestClient(applicationConfiguration.getTxTrackingElasticSearch());
+
+            if (applicationConfiguration instanceof ElasticSearchServiceConfig) {
+                configureJestClient((ElasticSearchServiceConfig)applicationConfiguration);
+            }
         }
 
-        protected void configureJestClient(TxTrackingESConfiguration config){
+        protected void configureJestClient(ElasticSearchServiceConfig config){
             final Supplier<LocalDateTime> clock = () -> LocalDateTime.now(ZoneOffset.UTC);
             AWSCredentialsProvider awsCredentialsProvider = new DefaultAWSCredentialsProviderChain();
             final AWSSigner awsSigner = new AWSSigner(awsCredentialsProvider, config.getRegion(), config.getService()  , clock);
             final AWSSigningRequestInterceptor requestInterceptor = new AWSSigningRequestInterceptor(awsSigner);
             bind(JestClient.class).toInstance(new JestClientBuilder(requestInterceptor, config.getEndpointUrl()).getJestClient());
         }
-
     }
 
 }
