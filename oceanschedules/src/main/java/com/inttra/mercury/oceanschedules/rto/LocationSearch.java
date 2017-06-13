@@ -61,12 +61,4 @@ public class LocationSearch {
     @JsonProperty(value = "updateTimestamp")
     private Date updateTimestamp;
 
-    /**
-     * search date type
-     * Do not change enum type name, front end use string and mapping to enum implicitly by jersey
-     **/
-    public enum SearchDateType {
-        ByDepartureDate, ByArrivalDate, ByCutOffDate
-    }
-
 }

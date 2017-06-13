@@ -44,8 +44,7 @@ public interface GeographyMapper {
 
     @SelectProvider(type = GeographySqlBuilder.class, method = "buildCompositeSearchQuery")
     @ResultMap("GeographyResult")
-    List<Geography> select(String standardName, String status, String ISO3166Alpha2,
-                           String ISO3166Alpha3, String ISO3166Alpha5, String alternativeName);
+    List<Geography> select(String standardName, String status, String unlocode, String alternativeName);
 
     @Select("select i.id, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, " +
             "i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +

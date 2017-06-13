@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.util;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
-import com.inttra.mercury.oceanschedules.rto.LocationSearch;
+import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.InternalScheduleSearch;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.text.ParseException;
@@ -109,8 +109,8 @@ public class ScheduleSearchHelper {
     private static void enforceSearchByTypeParamValue(Map<String, String> queryParams) {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute())) {
             String searchDateType = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute());
-            if (!searchDateType.equalsIgnoreCase(LocationSearch.SearchDateType.ByDepartureDate.name())
-                    && !searchDateType.equalsIgnoreCase(LocationSearch.SearchDateType.ByArrivalDate.name())) {
+            if (!searchDateType.equalsIgnoreCase(SearchDateType.ByDepartureDate.name())
+                    && !searchDateType.equalsIgnoreCase(SearchDateType.ByArrivalDate.name())) {
                 throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_TYPE);
             }
         }

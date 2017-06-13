@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.util;
 
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.rto.LocationSearch;
+import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.Bool;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.DateRange;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.DestPortUnlocCodeTerm;
@@ -91,9 +91,9 @@ public class InttraScheduleQueryBuilder {
             String searchDateType = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute());
             ZonedDateTime searchDateTime = parseStringToZonedDateTime(queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute()));
             int numWeeks = Integer.parseInt(queryParams.get(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute()));
-            if (LocationSearch.SearchDateType.ByDepartureDate.name().equalsIgnoreCase(searchDateType)) {
+            if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase(searchDateType)) {
                 rangeFilter.setRange(buildLoadDepartureDateRange(searchDateTime, numWeeks));
-            } else if (LocationSearch.SearchDateType.ByArrivalDate.name().equalsIgnoreCase(searchDateType)) {
+            } else if (SearchDateType.ByArrivalDate.name().equalsIgnoreCase(searchDateType)) {
                 rangeFilter.setRange(buildDestinationArrivalDateRange(searchDateTime, numWeeks));
             }
             filterRanges.add(rangeFilter);

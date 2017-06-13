@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.exception;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
-
+import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

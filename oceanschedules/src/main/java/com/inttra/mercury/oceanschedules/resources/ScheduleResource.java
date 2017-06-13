@@ -4,9 +4,8 @@ import com.google.inject.Inject;
 import com.inttra.mercury.authentication.User;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.exception.MercuryUuidException;
-import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
-import com.inttra.mercury.oceanschedules.rto.LocationSearch.SearchDateType;
+import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
@@ -74,8 +73,8 @@ public class ScheduleResource {
 
     private void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) {
         String dateType = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute()));
-        LocationSearch.SearchDateType matchedSearchDateType = LocationSearch.SearchDateType.ByArrivalDate;
-        for (LocationSearch.SearchDateType searchDateType : SearchDateType.values()) {
+        SearchDateType matchedSearchDateType = SearchDateType.ByArrivalDate;
+        for (SearchDateType searchDateType : SearchDateType.values()) {
             if (searchDateType.toString().equalsIgnoreCase(dateType)) {
                 matchedSearchDateType = searchDateType;
             }
