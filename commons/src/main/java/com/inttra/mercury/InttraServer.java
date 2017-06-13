@@ -11,6 +11,7 @@ import com.inttra.mercury.config.CustomConfigurationFactoryFactory;
 import com.inttra.mercury.database.AuroraDataSourceProvider;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.exception.MercuryExceptionMapper;
+import com.inttra.mercury.filters.CORSCustomFilter;
 import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.Application;
 import io.dropwizard.client.JerseyClientBuilder;
@@ -152,22 +153,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     }
 
     private void registerFilters() {
-
-        // CrossOrigin filter
-        FilterRegistration.Dynamic filter = environment.servlets().addFilter("CORSFilter", CrossOriginFilter.class);
-        filter.addMappingForUrlPatterns(EnumSet.of(DispatcherType.REQUEST), false, environment.getApplicationContext().getContextPath() + "*");
-        filter.setInitParameter(ALLOWED_ORIGINS_PARAM, "*");
-        filter.setInitParameter(ALLOWED_HEADERS_PARAM, "X-Requested-With,Content-Type,Accept,Origin");
-        filter.setInitParameter(ALLOWED_METHODS_PARAM, "OPTIONS,GET,PUT,POST,DELETE,HEAD");
-        filter.setInitParameter(EXPOSED_HEADERS_PARAM, "Link");
-        filter.setInitParameter(ALLOW_CREDENTIALS_PARAM, "true");
-
-        // Add URL mapping
-        filter.addMappingForUrlPatterns(EnumSet.allOf(DispatcherType.class), true, "/*");
-
-        // DO NOT pass a pre-flight request to down-stream auth filters
-        // unauthenticated pre-flight requests should be permitted by spec
-        filter.setInitParameter(CrossOriginFilter.CHAIN_PREFLIGHT_PARAM, Boolean.FALSE.toString());
+        environment.jersey().register(CORSCustomFilter.class);
     }
 
     private class ApplicationConfigurationInjector<T extends ApplicationConfiguration> extends AbstractModule {
