@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
-import com.inttra.mercury.oceanschedules.rto.VesselDetails;
+import com.inttra.mercury.oceanschedules.domain.VesselDetails;
 import org.junit.Before;
 import org.junit.Test;
 

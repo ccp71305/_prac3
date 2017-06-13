@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.resources;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.rto.VesselDetails;
+import com.inttra.mercury.oceanschedules.domain.VesselDetails;
 import com.inttra.mercury.oceanschedules.service.VesselDetailsService;
 import lombok.extern.slf4j.Slf4j;
 

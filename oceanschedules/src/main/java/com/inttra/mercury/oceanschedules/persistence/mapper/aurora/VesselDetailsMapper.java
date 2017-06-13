@@ -1,33 +1,37 @@
 package com.inttra.mercury.oceanschedules.persistence.mapper.aurora;
 
-import com.inttra.mercury.oceanschedules.domain.ScheduleUserData;
-import com.inttra.mercury.oceanschedules.domain.UserDataType;
+import com.inttra.mercury.oceanschedules.domain.VesselDetails;
 import org.apache.ibatis.annotations.*;
-import org.apache.ibatis.type.EnumTypeHandler;
 
-public interface UserDataMapper {
+public interface VesselDetailsMapper {
 
-    @Select("SELECT `userId`, `userDataType`, `content`, `lastModifiedTimestamp` " +
-            "FROM `Network`.`ScheduleUserData` " +
-            "WHERE userId = #{userId} and userDataType = #{userDataType}")
+    @Select("SELECT `vesselName`, `imo`, `operator`, `callSign` " +
+            "`flagName`, `yearBuilt`, `groupBeneficialOwner`, `teuCount` " +
+            "`grossTonnage`, `length`, `width`, `owner`, `vesselStatus` " +
+            "`vesselStatusDate`, `vesselTypeGroup`, `registryPort`, `draughtHeight` " +
+            "FROM `Network`.`ScheduleVesselData` " +
+            "WHERE imo = #{imo}")
     @Results(value = {
-            @Result(column = "userId", property = "userId"),
-            @Result(column = "userDataType", property = "userDataType", typeHandler = EnumTypeHandler.class),
-            @Result(column = "content", property = "content"),
-            @Result(column = "lastModifiedTimestamp", property = "lastModifiedTimestamp")
+            @Result(column = "vesselName", property = "vesselName"),
+            @Result(column = "imo", property = "imo"),
+            @Result(column = "operator", property = "operator"),
+            @Result(column = "callSign", property = "callSign"),
+            @Result(column = "flagName", property = "flagName"),
+            @Result(column = "yearBuilt", property = "yearBuilt"),
+            @Result(column = "groupBeneficialOwner", property = "groupBeneficialOwner"),
+            @Result(column = "teuCount", property = "teuCount"),
+            @Result(column = "grossTonnage", property = "grossTonnage"),
+            @Result(column = "length", property = "length"),
+            @Result(column = "width", property = "width"),
+            @Result(column = "owner", property = "owner"),
+            @Result(column = "vesselStatus", property = "vesselStatus"),
+            @Result(column = "vesselStatusDate", property = "vesselStatusDate"),
+            @Result(column = "vesselTypeGroup", property = "vesselTypeGroup"),
+            @Result(column = "registryPort", property = "registryPort"),
+            @Result(column = "draughtHeight", property = "draughtHeight")
     })
-    ScheduleUserData select(
-            @Param("userId") Integer userId,
-            @Param("userDataType") UserDataType userDataType
+    VesselDetails select(
+            @Param("imo") String imo
     );
 
-    @Insert("INSERT INTO `Network`.`ScheduleUserData` (`userId`, `userDataType`, `content`) " +
-            "VALUES (#{userId}, #{userDataType}, #{content}) " +
-            "ON DUPLICATE KEY UPDATE content = #{content}, lastModifiedTimestamp = CURRENT_TIMESTAMP")
-    @Options(useGeneratedKeys = true)
-    void insertOrUpdate(ScheduleUserData scheduleUserData);
-
-    @Delete("DELETE FROM `Network`.`ScheduleUserData` " +
-            "WHERE userId = #{userId} and userDataType = #{userDataType}")
-    void delete(@Param("userId") Integer userId, @Param("userDataType")UserDataType userDataType);
 }
