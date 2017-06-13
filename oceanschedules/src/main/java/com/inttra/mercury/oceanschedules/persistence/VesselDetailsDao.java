@@ -3,13 +3,11 @@ package com.inttra.mercury.oceanschedules.persistence;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.VesselDetailsMapper;
-import com.inttra.mercury.oceanschedules.domain.VesselDetails;
+import com.inttra.mercury.oceanschedules.domain.ScheduleVesselDetails;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 @Singleton
 @Slf4j
@@ -22,13 +20,14 @@ public class VesselDetailsDao {
         this.vesselDetailsMapper = vesselDetailsMapper;
     }
 
-    public List<VesselDetails> selectVessel(String imo) throws IOException {
-        ArrayList<VesselDetails> vesselDetailsList = new ArrayList<>();
-        VesselDetails vesselDetails = vesselDetailsMapper.select(imo);
-        if (vesselDetails != null) {
-            vesselDetailsList.add(vesselDetails);
+    public Optional<ScheduleVesselDetails> selectVessel(String imo) throws IOException {
+        if (imo != null && imo.trim().length() > 0) {
+            ScheduleVesselDetails vesselDetails = vesselDetailsMapper.select(imo);
+            if (vesselDetails != null) {
+                return Optional.of(vesselDetails);
+            }
         }
-        return Collections.emptyList();
+        return Optional.empty();
     }
 
 }
