@@ -96,3 +96,11 @@ serviceDiscovery:
         startDate:
         endDate:
       payload:
+surroundingPortMapping:
+  usewr: 'east_coast'
+  uspeb: 'east_coast'
+  usuyu: 'east_coast'
+  usnyc: 'east_coast'
+  innsa: 'bombay'
+  inbom: 'bombay'
+  inmub: 'bombay'

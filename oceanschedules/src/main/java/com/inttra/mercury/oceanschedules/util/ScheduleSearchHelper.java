@@ -66,6 +66,8 @@ public class ScheduleSearchHelper {
                 }
             }
         }
+        enforceNearbyOriginPortsParamValue(queryParams);
+        enforceNearbyDestinationPortsParamValue(queryParams);
     }
 
     private static void resolveRequiredQueryParams(MultivaluedMap<String, String> filterMap, Map<String, String> queryParams) throws MercuryOSRequestException {
@@ -79,6 +81,24 @@ public class ScheduleSearchHelper {
         }
         enforceSearchByTypeParamValue(queryParams);
         enforceSearchDateFormat(queryParams);
+    }
+
+    public static boolean isIncludingNearbyOriginPorts(Map<String, String> queryParams) {
+        String includeNearbyOriginPortsParam = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute();
+        if (FunctionUtils.mapContainsKey(queryParams, includeNearbyOriginPortsParam)) {
+            return Boolean.parseBoolean(queryParams.get(includeNearbyOriginPortsParam));
+        } else {
+            return false;
+        }
+    }
+
+    public static boolean isIncludingNearbyDestinationPorts(Map<String, String> queryParams) {
+        String includeNearbyDestinationPortsParam = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute();
+        if (FunctionUtils.mapContainsKey(queryParams, includeNearbyDestinationPortsParam)) {
+            return Boolean.parseBoolean(queryParams.get(includeNearbyDestinationPortsParam));
+        } else {
+            return false;
+        }
     }
 
     public static Object buildInternalScheduleSearchPayload(Set<String> carrierIds, Map<String, String> queryParams) {
@@ -112,6 +132,26 @@ public class ScheduleSearchHelper {
             }
             throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_FORMAT);
 
+        }
+    }
+
+    private static void enforceNearbyOriginPortsParamValue(Map<String, String> queryParams) {
+        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute())) {
+            String includeNearbyOriginPorts = queryParams.get(ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute());
+            if (!Boolean.TRUE.toString().equalsIgnoreCase(includeNearbyOriginPorts)
+                    && !Boolean.FALSE.toString().equalsIgnoreCase(includeNearbyOriginPorts)) {
+                throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_NEARBY_ORIGIN_PORTS_PARAM_FORMAT);
+            }
+        }
+    }
+
+    private static void enforceNearbyDestinationPortsParamValue(Map<String, String> queryParams) {
+        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute())) {
+            String includeNearbyDestinationPorts = queryParams.get(ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute());
+            if (!Boolean.TRUE.toString().equalsIgnoreCase(includeNearbyDestinationPorts)
+                    && !Boolean.FALSE.toString().equalsIgnoreCase(includeNearbyDestinationPorts)) {
+                throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_NEARBY_DESTINATION_PORTS_PARAM_FORMAT);
+            }
         }
     }
 }
