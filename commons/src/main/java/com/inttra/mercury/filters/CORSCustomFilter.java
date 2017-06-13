@@ -1,6 +1,7 @@
 package com.inttra.mercury.filters;
 
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
+import org.assertj.core.util.Strings;
 
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerResponseContext;
@@ -24,7 +25,7 @@ public class CORSCustomFilter implements ContainerResponseFilter {
 
         MultivaluedMap<String, Object> headers = responseContext.getHeaders();
 
-        if (originHeader.toLowerCase().matches("(.*).inttra.com")) {
+        if ((!Strings.isNullOrEmpty(originHeader)) && originHeader.toLowerCase().matches("(.*).inttra.com")) {
             headers.add(ACCESS_CONTROL_ALLOW_ORIGIN, originHeader);
             headers.add(ACCESS_CONTROL_ALLOW_HEADERS, "origin, content-type, accept, authorization");
             headers.add(ACCESS_CONTROL_ALLOW_CREDENTIALS, "true");
