@@ -1,7 +1,7 @@
 package com.inttra.mercury.filters;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
-import org.assertj.core.util.Strings;
 
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerResponseContext;
