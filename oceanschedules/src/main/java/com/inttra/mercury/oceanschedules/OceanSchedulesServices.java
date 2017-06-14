@@ -34,8 +34,8 @@ public class OceanSchedulesServices {
         resourceList.add(UserPreferenceResource.class);
 
         List<Class<?>> myBatisMapperClasses = Arrays.asList(
-                UserDataMapper.class
-                , VesselDetailsMapper.class
+                UserDataMapper.class,
+                VesselDetailsMapper.class
         );
         
         InttraServer<OceanSchedulesConfig> server = InttraServer.<OceanSchedulesConfig>builder()

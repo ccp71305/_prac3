@@ -25,14 +25,16 @@ public class VesselDetailsService {
     }
 
     public Optional<VesselDetails> getVesselDetails(String imo) throws IOException {
-        if (imo != null && imo.trim().length() > 0) {
+        if ((imo != null) && (imo.trim().length() > 0)) {
             return Optional.ofNullable(scheduleVesselDetailsTOvesselDetails( vesselDetailsDao.selectVessel(imo.trim()).get()));
         }
         return Optional.empty();
     }
 
     public static VesselDetails scheduleVesselDetailsTOvesselDetails(ScheduleVesselDetails scheduleVesselDetails) {
-        if (scheduleVesselDetails == null) return null;
+        if (scheduleVesselDetails == null) {
+            return null;
+        }
         VesselDetails vesselDetails = new VesselDetails();
         vesselDetails.setName(scheduleVesselDetails.getVesselName());
         vesselDetails.setImo(scheduleVesselDetails.getImo());
