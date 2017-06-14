@@ -1,0 +1,38 @@
+package com.inttra.mercury.oceanschedules.persistence.mapper.aurora;
+
+import com.inttra.mercury.oceanschedules.domain.ScheduleVesselDetails;
+import org.apache.ibatis.annotations.*;
+
+public interface VesselDetailsMapper {
+
+    @Select("SELECT `vesselName`, `imo`, `operator`, `callSign` " +
+            "`flagName`, `yearBuilt`, `groupBeneficialOwner`, `teuCount` " +
+            "`grossTonnage`, `length`, `breadth`, `registeredOwner`, `vesselStatus` " +
+            "`vesselStatusDate`, 'previousVesselName', `vesselTypeGroup`, `registryPort`, `draught` " +
+            "FROM `Network`.`ScheduleVesselDetails` " +
+            "WHERE imo = #{imo}")
+    @Results(value = {
+            @Result(column = "vesselName", property = "vesselName"),
+            @Result(column = "imo", property = "imo"),
+            @Result(column = "operator", property = "operator"),
+            @Result(column = "callSign", property = "callSign"),
+            @Result(column = "flagName", property = "flagName"),
+            @Result(column = "yearBuilt", property = "yearBuilt"),
+            @Result(column = "groupBeneficialOwner", property = "groupBeneficialOwner"),
+            @Result(column = "teuCount", property = "teuCount"),
+            @Result(column = "grossTonnage", property = "grossTonnage"),
+            @Result(column = "length", property = "length"),
+            @Result(column = "breadth", property = "breadth"),
+            @Result(column = "registeredOwner", property = "registeredOwner"),
+            @Result(column = "vesselStatus", property = "vesselStatus"),
+            @Result(column = "vesselStatusDate", property = "vesselStatusDate"),
+            @Result(column = "previousVesselName", property = "previousVesselName"),
+            @Result(column = "vesselTypeGroup", property = "vesselTypeGroup"),
+            @Result(column = "registryPort", property = "registryPort"),
+            @Result(column = "draught", property = "draught")
+    })
+    ScheduleVesselDetails select(
+            @Param("imo") String imo
+    );
+
+}

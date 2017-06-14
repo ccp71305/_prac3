@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
+import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.VesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.resources.RecentSearchResource;
 import com.inttra.mercury.oceanschedules.resources.ScheduleResource;
 import com.inttra.mercury.oceanschedules.resources.UserPreferenceResource;
@@ -34,6 +35,7 @@ public class OceanSchedulesServices {
 
         List<Class<?>> myBatisMapperClasses = Arrays.asList(
                 UserDataMapper.class
+                , VesselDetailsMapper.class
         );
         
         InttraServer<OceanSchedulesConfig> server = InttraServer.<OceanSchedulesConfig>builder()
