@@ -72,8 +72,10 @@ public class TranslatorService {
     public void replaceCarrierIdWithScacCodes(List<Schedule> scheduleData, Map<String, String> carrierToScacMapping) {
         if (null != scheduleData && null != carrierToScacMapping) {
             scheduleData.stream().forEach((Schedule schedule) -> {
-                String scacCode = carrierToScacMapping.get(schedule.getScac());
-                schedule.setScac(scacCode);
+                String scacCode = schedule.getScac();
+                if(FunctionUtils.mapContainsKey(carrierToScacMapping, scacCode)) {
+                    schedule.setScac(carrierToScacMapping.get(scacCode));
+                }
             });
         }
     }

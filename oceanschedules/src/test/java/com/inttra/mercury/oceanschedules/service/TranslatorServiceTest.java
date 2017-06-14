@@ -214,7 +214,21 @@ public class TranslatorServiceTest {
         Map<String, String> carrierToScacMapping = new HashMap<>();
         carrierToScacMapping.put(scac, "newScacValue");
         translatorService.replaceCarrierIdWithScacCodes(scheduleData, carrierToScacMapping);
-        Assert.assertEquals("Expected schedule data unchanged ", "newScacValue", scheduleData.get(0).getScac());
+        Assert.assertEquals("Expected schedule data changed ", "newScacValue", scheduleData.get(0).getScac());
+    }
+    
+    /**
+     * Test of replaceCarrierIdWithScacCodes method, of class TranslatorService.
+     * success without replacement
+     */
+    @Test
+    public void testReplaceCarrierIdWithScacCodesSuccessWithoutReplacement() {
+        System.out.println("testReplaceCarrierIdWithScacCodesSuccessWithoutReplacement");
+        List<Schedule> scheduleData = translatorServiceMockUp.getDummyScheduleList();
+        Map<String, String> carrierToScacMapping = new HashMap<>();
+        carrierToScacMapping.put("someScac", "newScacValue");
+        translatorService.replaceCarrierIdWithScacCodes(scheduleData, carrierToScacMapping);
+        Assert.assertEquals("Expected schedule data unchanged ", "SCAC1001", scheduleData.get(0).getScac());
     }
     
     /**
@@ -242,25 +256,6 @@ public class TranslatorServiceTest {
                 new Class<?>[] {List.class}, scheduleDataMap);
         Assert.assertEquals("Expected null response ", null, result);
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     
     /**
      * Test of translateCarrierSchedules method, of class TranslatorService.
