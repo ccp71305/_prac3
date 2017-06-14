@@ -1,10 +1,18 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.inttra.mercury.oceanschedules.domain.ScheduleVesselDetails;
+import com.inttra.mercury.oceanschedules.persistence.VesselDetailsDao;
+import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.VesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.rto.VesselDetails;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
 import java.util.List;
+import java.util.Optional;
+
+import static org.junit.Assert.assertFalse;
+import static org.mockito.Mockito.mock;
 
 public class VesselDetailsServiceTest {
 
@@ -15,31 +23,39 @@ public class VesselDetailsServiceTest {
      */
     private VesselDetailsService vesselDetailsService;
 
+    private VesselDetailsMapper mockVesselDetailsMapper;
 
     @Before
     public void setUp() throws Exception {
-        vesselDetailsService = new VesselDetailsService();
+        mockVesselDetailsMapper = mock(VesselDetailsMapper.class);
+        vesselDetailsService = new VesselDetailsService(new VesselDetailsDao(mockVesselDetailsMapper));
     }
 
     /**
-     * No IMO in request, 1 object returned, imo is null in response
+     * Null value submitted for IMO, expect empty list returned
      */
     @Test
     public void getVesselDetailsNoIMO() throws Exception {
         String imo = null;
-        List<VesselDetails> result = vesselDetailsService.getVesselDetails(imo);
-        assert (result.size() == 1);
-        assert (result.get(0).getImo()==null);
+        Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
+        assertFalse(vesselDetails.isPresent());
     }
 
     /**
-     * IMO in request, 1 object returned, all values will be null
+     * Invalid IMO in request, Empty result should be returned
      */
     @Test
     public void getVesselDetailsWithIMO() throws Exception {
         String imo = "SAMPLE";
-        List<VesselDetails> result = vesselDetailsService.getVesselDetails(imo);
-        assert (result.size() == 1);
-        assert (result.get(0).getImo().equals(imo));
+        try {
+            Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
+
+            Assert.assertNull(vesselDetails.get());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
+
+    //TODO Add appropraite tests when table is created (and loaded with data)
+
 }
