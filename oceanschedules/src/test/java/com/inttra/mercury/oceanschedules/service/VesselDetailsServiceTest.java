@@ -11,6 +11,7 @@ import org.junit.Test;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.Assert.assertFalse;
 import static org.mockito.Mockito.mock;
 
 public class VesselDetailsServiceTest {
@@ -37,11 +38,11 @@ public class VesselDetailsServiceTest {
     public void getVesselDetailsNoIMO() throws Exception {
         String imo = null;
         Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
-        assert (vesselDetails.isPresent()==false);
+        assertFalse(vesselDetails.isPresent());
     }
 
     /**
-     * Invalid IMO in request, Empty result should be sent
+     * Invalid IMO in request, Empty result should be returned
      */
     @Test
     public void getVesselDetailsWithIMO() throws Exception {
@@ -54,4 +55,7 @@ public class VesselDetailsServiceTest {
             e.printStackTrace();
         }
     }
+
+    //TODO Add appropraite tests when table is created (and loaded with data)
+
 }

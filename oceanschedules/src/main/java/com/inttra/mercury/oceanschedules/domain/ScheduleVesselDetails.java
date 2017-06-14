@@ -34,8 +34,5 @@ public class ScheduleVesselDetails {
     private String vesselTypeGroup;      // Category of vessel type
     private String registryPort;         // Port of registry
     private float draught;               // Hull to water line height
-    //private int vesselId;              // Not used since data will periodically be refreshed -  Primary key
-    //private String carbonFootprint;    // Not available in database - Carbon footprint of vessel
-    //private float netTonnage;          // Not available in database  - Net tonnagecapacity
 }
 
