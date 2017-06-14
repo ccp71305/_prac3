@@ -2,17 +2,17 @@ package com.inttra.mercury.authentication.persistence;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.authentication.model.Client;
-import com.inttra.mercury.authentication.persistence.mapper.aurora.AuthenticationMapper;
+import com.inttra.mercury.authentication.persistence.mapper.aurora.ClientMapper;
 
 import java.util.List;
 
 /**
  *
  */
-public class AuthenticationDao {
+public class ClientDao {
 
     @Inject
-    private AuthenticationMapper mapper;
+    private ClientMapper mapper;
 
     public Client createClient(Client client) {
         int id = mapper.insert(client);

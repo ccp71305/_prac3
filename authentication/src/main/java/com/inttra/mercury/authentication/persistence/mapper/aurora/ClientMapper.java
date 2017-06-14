@@ -8,7 +8,7 @@ import java.util.List;
 /**
  *
  */
-public interface AuthenticationMapper {
+public interface ClientMapper {
 
     @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.tokenExpiryType, c.tokenTTL, " +
           "c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy from Network.Client c where c.clientId = #{id}")

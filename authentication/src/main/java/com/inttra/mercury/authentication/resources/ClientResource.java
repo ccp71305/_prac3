@@ -4,7 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.authentication.model.Client;
-import com.inttra.mercury.authentication.persistence.AuthenticationDao;
+import com.inttra.mercury.authentication.persistence.ClientDao;
 import lombok.extern.java.Log;
 
 import javax.ws.rs.*;
@@ -20,11 +20,11 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Log
-public class AuthenticationResource {
-    private final AuthenticationDao persistenceLayer;
+public class ClientResource {
+    private final ClientDao persistenceLayer;
 
     @Inject
-    public AuthenticationResource(AuthenticationDao persistenceLayer) {
+    public ClientResource(ClientDao persistenceLayer) {
         this.persistenceLayer = persistenceLayer;
     }
 

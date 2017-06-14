@@ -1,7 +1,7 @@
-package com.inttra.mercury.authentication.persistence;
+package com.inttra.mercury.authentication.resources;
 
 import com.inttra.mercury.authentication.model.Client;
-import com.inttra.mercury.authentication.persistence.mapper.aurora.AuthenticationMapper;
+import com.inttra.mercury.authentication.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -17,9 +17,9 @@ import static org.junit.Assert.*;
 /**
  *
  */
-public class AuthenticationDaoTest {
+public class ClientResourceTest {
 
-    private static AuthenticationDao persistenceLayer;
+    private static ClientResource instance;
 
     private static Client expectedClientResult;
 
@@ -28,13 +28,13 @@ public class AuthenticationDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-          Collections.singleton(AuthenticationMapper.class),
+          Collections.singleton(ClientMapper.class),
           Collections.emptyList()
     );
 
     @BeforeClass
     public static void before() {
-        persistenceLayer = databaseRule.getInstance(AuthenticationDao.class);
+        instance = databaseRule.getInstance(ClientResource.class);
         expectedClientResult = Client.builder().clientId("1").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").build();
         clientIds = new ArrayList<>();
     }
@@ -42,7 +42,7 @@ public class AuthenticationDaoTest {
     @Test
     public void createClient() throws Exception {
         expectedClientResult.setClientId("test1");
-        Client client = persistenceLayer.createClient(expectedClientResult);
+        Client client = instance.addClient(expectedClientResult);
         clientIds.add(expectedClientResult.getClientId());
         assertEquals(expectedClientResult.getClientId(), client.getClientId());
     }
@@ -50,36 +50,38 @@ public class AuthenticationDaoTest {
     @Test
     public void updateClient() throws Exception {
         expectedClientResult.setClientId("test2");
-        Client client = persistenceLayer.createClient(expectedClientResult);
+        Client client = instance.addClient(expectedClientResult);
         clientIds.add(expectedClientResult.getClientId());
         client.setClientName("updated test");
-        Client client1 = persistenceLayer.updateClient(client);
+        Client client1 = instance.updateClient(client, client.getClientId());
         assertEquals("updated test", client.getClientName());
         client.setClientName("Test");
     }
 
+    //TODO: Convert DAO to mock & predict the return result count (to replace flaky assert)
+
     @Test
     public void getAllClients() throws Exception {
         expectedClientResult.setClientId("test3");
-        Client client = persistenceLayer.createClient(expectedClientResult);
+        Client client = instance.addClient(expectedClientResult);
         clientIds.add(expectedClientResult.getClientId());
-        List<Client> clients = persistenceLayer.getAllClients();
+        List<Client> clients = instance.getClients();
         assertTrue(clients.size() > 0);
     }
 
     @Test
     public void getClient() throws Exception {
         expectedClientResult.setClientId("test4");
-        Client client = persistenceLayer.createClient(expectedClientResult);
+        Client client = instance.addClient(expectedClientResult);
         clientIds.add(expectedClientResult.getClientId());
-        Client client1 = persistenceLayer.getClient(client.getClientId());
+        Client client1 = instance.getClient(client.getClientId());
         assertEquals(expectedClientResult.getClientName(), client.getClientName());
     }
 
     @AfterClass
     public static void after() {
         for (String clientId : clientIds) {
-            persistenceLayer.delete(clientId);
+            instance.deleteClient(clientId);
         }
     }
 

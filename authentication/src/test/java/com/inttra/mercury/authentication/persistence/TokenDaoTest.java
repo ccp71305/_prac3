@@ -1,0 +1,78 @@
+package com.inttra.mercury.authentication.persistence;
+
+import com.inttra.mercury.authentication.model.Client;
+import com.inttra.mercury.authentication.model.Token;
+import com.inttra.mercury.authentication.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.authentication.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.base.GuiceDatabaseRule;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.ClassRule;
+import org.junit.Test;
+
+import java.util.*;
+
+import static org.junit.Assert.*;
+
+/**
+ *
+ */
+public class TokenDaoTest {
+
+    private static TokenDao persistenceLayer;
+
+    private static ClientDao clientDao;
+
+    private static Client client;
+
+    private static Token token;
+
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+          Arrays.asList(ClientMapper.class, TokenMapper.class),
+          Collections.emptyList()
+    );
+
+    @BeforeClass
+    public static void before() {
+        persistenceLayer = databaseRule.getInstance(TokenDao.class);
+        clientDao = databaseRule.getInstance(ClientDao.class);
+
+        client = Client.builder().clientId("1").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").build();
+        token = Token.builder().accessToken("ksadhjfvbladsflsdbf").clientId("1").grantType("client_credentials")
+              .tokenGeneratedUtc(new Date()).tokenLastAccessUtc(new Date()).build();
+
+        clientDao.createClient(client);
+    }
+
+    @Test
+    public void addToken() throws Exception {
+        token.setAccessToken("test 1");
+        Token token1 = persistenceLayer.addToken(token);
+        assertEquals(token.getAccessToken(), token1.getAccessToken());
+    }
+
+    @Test
+    public void updateToken() throws Exception {
+        token.setAccessToken("test 2");
+        Token token1 = persistenceLayer.addToken(token);
+
+        token1.setTokenLastAccessUtc(new Date());
+        Token token2 = persistenceLayer.updateToken(token1);
+
+        assertTrue(token.getTokenLastAccessUtc().before(token2.getTokenLastAccessUtc()));
+    }
+
+    @Test
+    public void getToken() throws Exception {
+        token.setAccessToken("test 3");
+        Token token1 = persistenceLayer.addToken(token);
+        assertEquals(token.getAccessToken(), token1.getAccessToken());
+    }
+
+    @AfterClass
+    public static void after() {
+        persistenceLayer.delete(client.getClientId());
+    }
+
+}
