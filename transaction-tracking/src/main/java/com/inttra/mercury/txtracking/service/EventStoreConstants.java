@@ -9,6 +9,8 @@ public class EventStoreConstants {
     public static final String META_DATA_FILENAME = "metaData.fileName";
     public static final String META_DATA_EDIID = "metaData.projections.ediId";
     public static final String META_DATA_INTERCHANGECONTRLNUMBER = "metaData.projections.interchangeControlReferenceNumber";
+    public static final String META_INTEGRATION_PROFILE_ID = "metaData.projections.integrationProfileId";
+
     public static final String META_DATA_CONTEXT_CODE = "metaData.projections.contextCode";
     public static final String META_DATA_INTEGRATION_PROFILE_NAME = "integrationProfile.name";
     public static final String META_DATA_MESSAGE_TYPE = "metaData.projections.MessageType";

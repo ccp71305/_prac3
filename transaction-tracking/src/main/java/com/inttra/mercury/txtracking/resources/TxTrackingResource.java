@@ -48,6 +48,8 @@ public class TxTrackingResource {
                     .fromDateTime(fromDateTime)
                     .toDateTime(toDateTime)
                     .integrationProfileName(integrationProfileName)
+                    .format(format)
+                    .context(context)
                     .build();
             response = service.getRootWorkflows(request);
         } catch (Exception e) {

@@ -12,10 +12,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class TxTrackingService {
-    private JestClient client;
     private static final String TX_TRACKING_INDEX = "txtracking";
     private static final String INTEGRATION_PROFILE_TYPE = "integrationprofile";
     private static final String EVENT_STORE_TYPE = "eventstore";
+    private final JestClient client;
 
     @Inject
     public TxTrackingService(JestClient client) {
@@ -24,84 +24,91 @@ public class TxTrackingService {
 
     public GetRootWorkflowsResult getRootWorkflows(GetRootWorkflowsRequest request) throws Exception {
         GetRootWorkflowsResolver resolver = new GetRootWorkflowsResolver();
-        if(request.getIntegrationProfileName() != null){
-            SearchSourceBuilder searchSourceBuilder = resolver
-                    .buildESRequestToGetIntegrationProfileId(request.getIntegrationProfileName());
-            try {
-                SearchResult result = invoke(searchSourceBuilder, INTEGRATION_PROFILE_TYPE);
-                request.setIntegrationProfileId(String.valueOf(resolver.getIntegrationProfileId(result)));
-            } catch (Exception e) {
-                request.setIntegrationProfileId("NA");
-            }
+        if (request.getIntegrationProfileName() != null) {
+            setIntegrationProfileId(request, resolver);
         }
-
         SearchSourceBuilder searchSourceBuilder = resolver.buildESRequestToGetRootWorkflowList(request);
         SearchResult results = invoke(searchSourceBuilder, EVENT_STORE_TYPE);
-        List<String> lst = resolver.buildRootWorkflowIdList(results);
-        GetRootWorkflowsResult resultWithTimestamp = getRootWorkflowByIdToGetTimeStamp(lst);
-        GetRootWorkflowsResult resultWithIntegrationProfileName = getRootWorkflowByIdToGetIP(lst);
-        return merge(resultWithIntegrationProfileName,resultWithIntegrationProfileName);
+        List<String> rootWorkflowIds = resolver.buildRootWorkflowIdList(results);
+        return populateRootWorkflowsDetails(rootWorkflowIds);
+    }
+
+    private void setIntegrationProfileId(GetRootWorkflowsRequest request, GetRootWorkflowsResolver resolver) {
+        SearchSourceBuilder searchSourceBuilder = resolver
+                .buildESRequestToGetIntegrationProfileId(request.getIntegrationProfileName());
+        try {
+            SearchResult result = invoke(searchSourceBuilder, INTEGRATION_PROFILE_TYPE);
+            request.setIntegrationProfileId(String.valueOf(resolver.getIntegrationProfileId(result)));
+        } catch (Exception e) {
+            request.setIntegrationProfileId("NA");
+        }
+    }
+
+    private GetRootWorkflowsResult populateRootWorkflowsDetails(List<String> list) throws Exception {
+        GetRootWorkflowsResult resultWithTimestamp = getRootWorkflowTimeStamps(list);
+        GetRootWorkflowsResult resultWithIntegrationProfileName = getRootWorkflowIntegrationProfileName(list);
+        return merge(resultWithTimestamp, resultWithIntegrationProfileName);
     }
 
     //TODO:Refactor
     private GetRootWorkflowsResult merge(GetRootWorkflowsResult resultWithTimestamp,
-                                         GetRootWorkflowsResult resultWithIntegrationProfileName){
-        for(RootWorkflowSummary rwSummary1 : resultWithTimestamp.getRootWorkflows()){
-            for(RootWorkflowSummary rwSummary2 : resultWithIntegrationProfileName.getRootWorkflows()){
-                if(rwSummary1.getRootWorkflowId().equals(rwSummary2.getRootWorkflowId()) ){
-                    rwSummary1.setIntegrationProfileName(rwSummary2.getIntegrationProfileName());
+                                         GetRootWorkflowsResult resultWithIntegrationProfileName) {
+        for (RootWorkflowSummary rootWorkflowWithTimestamp : resultWithTimestamp.getRootWorkflows()) {
+            for (RootWorkflowSummary rootWorkflowWithIPName : resultWithIntegrationProfileName.getRootWorkflows()) {
+                if (rootWorkflowWithTimestamp.getRootWorkflowId().equals(rootWorkflowWithIPName.getRootWorkflowId())) {
+                    rootWorkflowWithTimestamp.setIntegrationProfileName(rootWorkflowWithIPName.getIntegrationProfileName());
                 }
             }
         }
         return resultWithTimestamp;
     }
 
-
-
-    public GetRootWorkflowsResult getRootWorkflowByIdToGetTimeStamp(List<String> rootWorkflowIds) throws Exception {
+    public GetRootWorkflowsResult getRootWorkflowTimeStamps(List<String> rootWorkflowIds) throws Exception {
         GetRootWorkflowsResolver resolver = new GetRootWorkflowsResolver();
         SearchSourceBuilder searchSourceBuilder = resolver.buildESRequestToGetRootWorkflowTimeStamp(rootWorkflowIds);
-        SearchResult results = null;
-        results = invoke(searchSourceBuilder,EVENT_STORE_TYPE);
+        SearchResult results = invoke(searchSourceBuilder, EVENT_STORE_TYPE);
         return resolver.buildGetRootWorkflowsResultWithTimestamp(results);
     }
 
-    public GetRootWorkflowsResult getRootWorkflowByIdToGetIP(List<String> rootWorkflowIds) throws Exception {
+    public GetRootWorkflowsResult getRootWorkflowIntegrationProfileName(List<String> rootWorkflowIds) throws Exception {
         GetRootWorkflowsResolver resolver = new GetRootWorkflowsResolver();
         SearchSourceBuilder searchSourceBuilder = resolver.buildESRequestToGetIntegrationProfileName(rootWorkflowIds);
-        SearchResult results = null;
-        results = invoke(searchSourceBuilder, INTEGRATION_PROFILE_TYPE);
+        SearchResult results = invoke(searchSourceBuilder, INTEGRATION_PROFILE_TYPE);
         return resolver.buildGetRootWorkflowsResultWithIntegrationProfileName(results);
     }
-
 
     public GetChildWorkflowsResult getChildWorkflows(GetChildWorkflowsRequest request) throws Exception {
         GetChildWorkflowsResolver resolver = new GetChildWorkflowsResolver();
         SearchSourceBuilder searchSourceBuilder = resolver.buildESRequestGetChildWorkflows(request);
-        SearchResult results = invoke(searchSourceBuilder, "eventstore");
-        GetChildWorkflowsResult result1 =  resolver.buildGetChildWorkflowsResult(results);
-        List<String> list = result1.getWorkflowIds().stream()
-                            .map(x -> x.getWorkflowId()).collect(Collectors.toList());
+        SearchResult results = invoke(searchSourceBuilder, EVENT_STORE_TYPE);
+        GetChildWorkflowsResult childWorkflowsResult = resolver.buildGetChildWorkflowsResult(results);
+        return populateWorkflowFormat(resolver, childWorkflowsResult);
+    }
 
-        SearchSourceBuilder searchSourceBuilderFormat = resolver.buildSourceBuilderToFormatDetails(list);
-        results = invoke(searchSourceBuilderFormat, "format"); //WHY is this needed?
-        GetChildWorkflowsResult result2 =  resolver.buildGetChildWorkflowsResultWithFormat(results);
-        return mergeGetChildWorkflowsResult(result1,result2);
+    private GetChildWorkflowsResult populateWorkflowFormat(GetChildWorkflowsResolver resolver,
+                                                           GetChildWorkflowsResult childWorkflowsResult)
+            throws Exception {
+        List<String> workflowIds = childWorkflowsResult.getWorkflowIds().stream()
+                .map(x -> x.getWorkflowId()).collect(Collectors.toList());
+        SearchSourceBuilder searchSourceBuilderFormat = resolver.buildSourceBuilderToFormatDetails(workflowIds);
+        SearchResult results = invoke(searchSourceBuilderFormat, "format");
+        GetChildWorkflowsResult childWorkflowsWithFormat = resolver.buildGetChildWorkflowsResultWithFormat(results);
+        return mergeGetChildWorkflowsResult(childWorkflowsResult, childWorkflowsWithFormat);
     }
 
     //TODO:Refactor
-    private GetChildWorkflowsResult mergeGetChildWorkflowsResult(GetChildWorkflowsResult result1,
-                                                                 GetChildWorkflowsResult result2){
-        for(WorkflowSummary wSummary1 : result1.getWorkflowIds()){
-            for(WorkflowSummary wSummary2 : result2.getWorkflowIds()){
-                if(wSummary1.getWorkflowId().equals(wSummary2.getWorkflowId()) ){
-                    wSummary1.setFormat(wSummary2.getFormat());
-                    wSummary1.setDirection(wSummary2.getDirection());
-                    wSummary1.setContext(wSummary2.getContext());
+    private GetChildWorkflowsResult mergeGetChildWorkflowsResult(GetChildWorkflowsResult childWorkflowsResult,
+                                                                 GetChildWorkflowsResult childWorkflowsWithFormat) {
+        for (WorkflowSummary workflow : childWorkflowsResult.getWorkflowIds()) {
+            for (WorkflowSummary workflowWithFormat : childWorkflowsWithFormat.getWorkflowIds()) {
+                if (workflow.getWorkflowId().equals(workflowWithFormat.getWorkflowId())) {
+                    workflow.setFormat(workflowWithFormat.getFormat());
+                    workflow.setDirection(workflowWithFormat.getDirection());
+                    workflow.setContext(workflowWithFormat.getContext());
                 }
             }
         }
-        return result1;
+        return childWorkflowsResult;
     }
 
     public GetWorkflowDetailsResult getWorkflowDetails(GetWorkflowDetailsRequest request) throws Exception {
@@ -121,7 +128,7 @@ public class TxTrackingService {
         return client.execute(search);
     }
 
-    private String getIndexNamePattern(){
+    private String getIndexNamePattern() {
         return TX_TRACKING_INDEX + "-*";
     }
 

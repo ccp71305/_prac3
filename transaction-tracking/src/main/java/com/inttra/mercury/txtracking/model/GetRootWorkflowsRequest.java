@@ -17,6 +17,6 @@ public class GetRootWorkflowsRequest {
     private String integrationProfileName;
     private String integrationProfileId;
     private String format;
-    private String contextCode;
+    private String context;
 
 }

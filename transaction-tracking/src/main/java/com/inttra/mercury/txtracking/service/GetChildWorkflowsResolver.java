@@ -39,7 +39,7 @@ public class GetChildWorkflowsResolver {
         List<WorkflowSummary> list = hits.stream().map(ret ->
                 new WorkflowSummary((String) ret.source.get(EventStoreConstants.WORKFLOW_ID),
                         (String) ret.source.get(EventStoreConstants.PARENT_WORKFLOW_ID),
-                        "inbound", (String) ret.source.get(EventStoreConstants.START_TIMESTAMP),
+                        null, (String) ret.source.get(EventStoreConstants.START_TIMESTAMP),
                         null, null))
                 .collect(Collectors.toList());
         return new GetChildWorkflowsResult(list);
@@ -50,10 +50,10 @@ public class GetChildWorkflowsResolver {
         List<WorkflowSummary> list = hits.stream().map(ret ->
                 new WorkflowSummary((String) ret.source.get(EventStoreConstants.WORKFLOW_ID),
                         null,
-                        (String) ((Map)ret.source.get("format")).get("directionCode"),
+                        (String) ((Map) ret.source.get("format")).get("directionCode"),
                         null,
-                        (String) ((Map)ret.source.get("format")).get("format"),
-                        (String) ((Map)ret.source.get("format")).get("contextCode")))
+                        (String) ((Map) ret.source.get("format")).get("format"),
+                        (String) ((Map) ret.source.get("format")).get("contextCode")))
                 .collect(Collectors.toList());
         return new GetChildWorkflowsResult(list);
     }
@@ -61,8 +61,8 @@ public class GetChildWorkflowsResolver {
     public SearchSourceBuilder buildSourceBuilderToFormatDetails(List<String> workflowIds) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.fetchSource(new String[]{"workflowId",
-                        "format.format",  "format.directionCode",  "format.contextCode"},
-                        new String[]{});
+                        "format.format", "format.directionCode", "format.contextCode"},
+                new String[]{});
         BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
         String[] rIds = workflowIds.toArray(new String[workflowIds.size()]);
         boolQuery.filter(QueryBuilders.termsQuery("workflowId", rIds));

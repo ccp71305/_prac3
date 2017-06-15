@@ -1,7 +1,6 @@
 package com.inttra.mercury;
 
 import com.codahale.metrics.health.HealthCheck;
-import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;

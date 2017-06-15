@@ -18,6 +18,16 @@ PUT _template/event_store_template
             }
          }
       },
+        "format":{
+           "properties":{
+              "rootWorkflowId":{
+                 "type":"keyword"
+              },
+              "workflowId":{
+                 "type":"keyword"
+              }
+           }
+        },
       "eventstore":{
          "properties":{
             "rootWorkflowId":{

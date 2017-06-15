@@ -4,10 +4,8 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.s3.model.GetObjectRequest;
 import com.amazonaws.services.s3.model.S3Object;
-import com.inttra.mercury.txtracking.model.Component;
-import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
-import com.inttra.mercury.txtracking.model.GetWorkflowDetailsResult;
-import com.inttra.mercury.txtracking.model.WorkflowDetail;
+import com.inttra.mercury.txtracking.model.*;
+import com.inttra.mercury.txtracking.support.Json;
 import io.searchbox.core.SearchResult;
 import lombok.extern.log4j.Log4j;
 import org.elasticsearch.index.query.BoolQueryBuilder;
@@ -26,6 +24,12 @@ import java.util.stream.Collectors;
 
 @Log4j
 public class GetWorkflowDetailsResolver {
+
+    private static String read(InputStream input) throws IOException {
+        try (BufferedReader buffer = new BufferedReader(new InputStreamReader(input))) {
+            return buffer.lines().collect(Collectors.joining("\n"));
+        }
+    }
 
     public SearchSourceBuilder buildESRequestToGetWorkflowDetails(GetWorkflowDetailsRequest request) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
@@ -57,7 +61,6 @@ public class GetWorkflowDetailsResolver {
         List<SearchResult.Hit<Map, Void>> hits = result.getHits(Map.class);
         for (SearchResult.Hit<Map, Void> hit : hits) {
             String type = (String) hit.source.get(EventStoreConstants.TYPE);
-
             if (EventStoreConstants.START_RUN_VAL.equals(type)) {
                 updateStartRun(returnList, hit);
             } else if (EventStoreConstants.CLOSE_RUN_VAL.equals(type)) {
@@ -75,16 +78,17 @@ public class GetWorkflowDetailsResolver {
         return new GetWorkflowDetailsResult(workflowDetail);
     }
 
-    private void updateStartRun(List<Component> returnList, SearchResult.Hit<Map, Void> hit){
-        String runId = (String)hit.source.get(EventStoreConstants.RUN_ID);
+    private void updateStartRun(List<Component> returnList, SearchResult.Hit<Map, Void> hit) {
+        String runId = (String) hit.source.get(EventStoreConstants.RUN_ID);
         Component det = matchRun(returnList, runId);
         det.setStartTimestamp((String) hit.source
                 .get(EventStoreConstants.START_TIMESTAMP));
         det.setRunId((String) hit.source.get(EventStoreConstants.RUN_ID));
+        det.setName((String) hit.source.get(EventStoreConstants.COMPONENT));
     }
 
-    private void updateCloseRun(List<Component> returnList, SearchResult.Hit<Map, Void> hit){
-        String runId = (String)hit.source.get(EventStoreConstants.RUN_ID);
+    private void updateCloseRun(List<Component> returnList, SearchResult.Hit<Map, Void> hit) {
+        String runId = (String) hit.source.get(EventStoreConstants.RUN_ID);
         Component det = matchRun(returnList, runId);
         det.setEndTimestamp((String) hit.source.get(EventStoreConstants.END_TIMESTAMP));
         Map map = (Map) hit.source.get(EventStoreConstants.META_DATA);
@@ -93,10 +97,11 @@ public class GetWorkflowDetailsResolver {
         } else
             det.setExitStatus((String) map.get("exitStatus"));
 
-        if("failure".equals(det.getExitStatus())){
+        if ("failure".equals(det.getExitStatus())) {
             try {
-                String error = getContent( (String) map.get("bucket"), (String) map.get("fileName"));
-                det.setExceptionURN(error);
+                String error = getContent((String) map.get("bucket"), (String) map.get("fileName"));
+                Annotations annotations = Json.fromJsonString(error, Annotations.class);
+                det.setExceptions(annotations.getAnnotations());
             } catch (IOException ex) {
                 log.error(ex);
             }
@@ -121,12 +126,6 @@ public class GetWorkflowDetailsResolver {
         S3Object s3object = s3Client.getObject(new GetObjectRequest(
                 bucket, fileName));
         return read(s3object.getObjectContent());
-    }
-
-    private static String read(InputStream input) throws IOException {
-        try (BufferedReader buffer = new BufferedReader(new InputStreamReader(input))) {
-            return buffer.lines().collect(Collectors.joining("\n"));
-        }
     }
 
 }
