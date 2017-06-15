@@ -19,6 +19,7 @@ public class DefaultScheduleTranslatorTest {
     
     private ScheduleTranslatorMockUp scheduleTranslatorMockUp;
     private DefaultScheduleTranslator defaultScheduleTranslator;
+    private ObjectMapper objectMapper;
     
     public DefaultScheduleTranslatorTest() {
     }
@@ -27,6 +28,7 @@ public class DefaultScheduleTranslatorTest {
     public void setUp() {
         defaultScheduleTranslator = new DefaultScheduleTranslator();
         scheduleTranslatorMockUp = new ScheduleTranslatorMockUp();
+        scheduleTranslatorMockUp.getObjectMapper();
     }
     
     /**
@@ -36,7 +38,6 @@ public class DefaultScheduleTranslatorTest {
     @Test
     public void testGetScac() {
         System.out.println("getScac");
-        ObjectMapper objectMapper = scheduleTranslatorMockUp.getObjectMapper();
         try {
             Map elasticScheduleHit = objectMapper.readValue(new File(scheduleTranslatorMockUp.getElasticPayloadHitJsonFilePath()), Map.class);
             String scac = defaultScheduleTranslator.getScac(elasticScheduleHit);
@@ -53,13 +54,14 @@ public class DefaultScheduleTranslatorTest {
     @Test
     public void testGetCarrierName() {
         System.out.println("getCarrierName");
-        Map scheduleDataHit = null;
-        DefaultScheduleTranslator instance = new DefaultScheduleTranslator();
-        String expResult = "";
-        String result = instance.getCarrierName(scheduleDataHit);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        System.out.println("getScac");
+        try {
+            Map elasticScheduleHit = objectMapper.readValue(new File(scheduleTranslatorMockUp.getElasticPayloadHitJsonFilePath()), Map.class);
+            String carrierName = defaultScheduleTranslator.getCarrierName(elasticScheduleHit);
+            Assert.assertEquals("Expected carrier name = ANL CONTAINER LINE", "ANL CONTAINER LINE", carrierName);
+        } catch (IOException ex) {
+            Assert.fail("IOException occurred reading json file -> " + ex.getMessage());
+        }
     }
 
     /**
