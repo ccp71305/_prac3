@@ -44,7 +44,6 @@ securityResources:
 
 
 txTrackingElasticSearch:
-   endpointUrl: https://search-inttra-dev-es-event-store-cv22udlgjyvkkk53mjbx4yue5m.us-east-1.es.amazonaws.com
+   endpointUrl: https://search-inttra-int-es-tx-tracker-dpoim7r77u3gen62ptekcw3tau.us-east-1.es.amazonaws.com/
    region: us-east-1
    service: es
-
