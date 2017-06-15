@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.resources;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
-import com.inttra.mercury.test.MockUpBase;
+import com.inttra.mercury.MockUpBase;
 import java.util.ArrayList;
 import java.util.List;
 import javax.ws.rs.core.MultivaluedMap;

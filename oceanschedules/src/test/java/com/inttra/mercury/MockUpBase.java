@@ -1,4 +1,4 @@
-package com.inttra.mercury.test;
+package com.inttra.mercury;
 
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscovery;

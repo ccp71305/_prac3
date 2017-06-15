@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.translator;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
-import com.inttra.mercury.test.MockUpBase;
+import com.inttra.mercury.MockUpBase;
 import java.util.List;
 import java.util.Map;
 import mockit.Mock;
