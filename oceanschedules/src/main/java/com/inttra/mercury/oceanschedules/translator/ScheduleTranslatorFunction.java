@@ -49,7 +49,7 @@ public class ScheduleTranslatorFunction implements Function<List<Map>, List<Sche
     }
 
     private Schedule extractScheduleTranslation(Map scheduleMap) {
-        if (scheduleTranslator == null) {
+        if (null == scheduleTranslator) {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.SCHEDULE_TRANSLATOR_NOT_AVAILABLE);
         }
         if (null != scheduleMap) {

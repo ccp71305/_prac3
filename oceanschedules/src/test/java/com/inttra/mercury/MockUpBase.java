@@ -1,5 +1,7 @@
 package com.inttra.mercury;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscovery;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
@@ -21,6 +23,7 @@ import javax.ws.rs.core.MultivaluedMap;
  */
 public class MockUpBase {
     
+    private final ObjectMapper objectMapper = new ObjectMapper().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
     private static final String INTTRA_OWNER = "inttra";
     private OceanSchedulesConfig config;
     private ServiceDiscoveryConfig inttraFallBackResource;
@@ -107,6 +110,10 @@ public class MockUpBase {
         Map<String, String> transportLegMap = new HashMap<>();
         transportLegMap.put("transportID", "1");
         dummyTransportLegListMap.add(transportLegMap);
+    }
+
+    public ObjectMapper getObjectMapper() {
+        return objectMapper;
     }
 
     public String getINTTRA_OWNER() {
