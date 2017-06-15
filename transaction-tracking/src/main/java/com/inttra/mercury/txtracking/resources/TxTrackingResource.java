@@ -25,7 +25,6 @@ public class TxTrackingResource {
         this.service = service;
     }
 
-
     @GET
     @Path("/rootWorkflow")
     @Timed
@@ -58,7 +57,6 @@ public class TxTrackingResource {
         return response;
     }
 
-
     @GET
     @Path("/workflow")
     @Timed
@@ -86,6 +84,4 @@ public class TxTrackingResource {
         }
         return response;
     }
-
 }
-
