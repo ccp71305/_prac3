@@ -78,7 +78,9 @@ public class GeographyResource {
                 localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
             }
             Geography geography = persistenceLayer.getByLocationCode(code, localDate);
-            updateUnLocode(geography);
+            if (geography != null) {
+                updateUnLocode(geography);
+            }
             return geography;
         } catch (IOException e) {
             e.printStackTrace();
@@ -136,11 +138,12 @@ public class GeographyResource {
     }
 
     private void updateUnLocode(Geography geography) {
-        String unlocode = geography.getIdentifiers().stream()
-                .filter(x -> x.getType() == LocationIdentifierType.UNLOCODE)
-                .findAny()
-                .map(y -> y.getValue())
-                .orElse(null);
-        geography.setUnLocode(unlocode);
+            String unlocode = geography.getIdentifiers().stream()
+                  .filter(x -> x.getType() == LocationIdentifierType.UNLOCODE)
+                  .findAny()
+                  .map(y -> y.getValue())
+                  .orElse(null);
+            geography.setUnLocode(unlocode);
+
     }
 }

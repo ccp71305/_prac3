@@ -24,4 +24,3 @@ public class VesselDetails {
     private float width;		    // Width of vessel
     private String carbonFootprint;	// Carbon footprint of vessel
 }
-
