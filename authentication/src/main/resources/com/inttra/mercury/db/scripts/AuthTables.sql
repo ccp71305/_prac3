@@ -6,7 +6,6 @@ CREATE TABLE Client (
   clientName 			  VARCHAR(256),
   clientType    		VARCHAR(35)  CHECK (clientType IN ('Application', 'Webservice')),
   tokenExpiryType		VARCHAR(35)  CHECK (tokenExpiryType IN ('InactivityTimeout', 'FixedTimeout')),
-  --  tokenEncryptionFormat	VARCHAR(35)  CHECK (tokenExpiryType IN ('InactivityTimeout', 'FixedTimeout')),
   tokenTTL				  INT,
   status            VARCHAR(35) CHECK (status IN ('Pending', 'Inactive', 'Suspended', 'Active')),
   createdDate       DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -17,10 +16,12 @@ CREATE TABLE Client (
 );
 
 CREATE TABLE Token (
-  accessToken			VARCHAR(256),
-  clientId 				VARCHAR(256),
-  userId				  INT,
-  grantType				VARCHAR(35)  CHECK (grantType IN ('client_credentials', 'authorization_code', 'password')),
+  accessToken			    VARCHAR(256),
+  clientId 				    VARCHAR(256),
+  userId				      INT,
+  grantType				    VARCHAR(35)  CHECK (grantType IN ('client_credentials', 'authorization_code', 'password')),
+  tokenExpiryType		  VARCHAR(35)  CHECK (tokenExpiryType IN ('InactivityTimeout', 'FixedTimeout')),
+  tokenTTL				    INT,
   tokenGeneratedUtc		DATETIME,
   tokenLastAccessUtc	DATETIME,
   PRIMARY KEY (accessToken)

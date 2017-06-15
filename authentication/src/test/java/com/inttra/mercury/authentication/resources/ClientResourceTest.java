@@ -35,7 +35,7 @@ public class ClientResourceTest {
     @BeforeClass
     public static void before() {
         instance = databaseRule.getInstance(ClientResource.class);
-        expectedClientResult = Client.builder().clientId("1").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").build();
+        expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").build();
         clientIds = new ArrayList<>();
     }
 

@@ -1,6 +1,5 @@
 package com.inttra.mercury.authentication.persistence.mapper.aurora;
 
-import com.inttra.mercury.authentication.model.Client;
 import com.inttra.mercury.authentication.model.Token;
 import org.apache.ibatis.annotations.*;
 
@@ -15,24 +14,27 @@ public interface TokenMapper {
           @Result(column = "clientId", property = "clientId"),
           @Result(column = "userId", property = "userId"),
           @Result(column = "grantType", property = "grantType"),
+          @Result(column = "tokenExpiryType", property = "tokenExpiryType"),
+          @Result(column = "tokenTTL", property = "tokenTTL"),
           @Result(column = "tokenGeneratedUtc", property = "tokenGeneratedUtc"),
           @Result(column = "tokenLastAccessUtc", property = "tokenLastAccessUtc")
     })
     Token getTokenbyClientId(String clientId);
 
-    @Select("SELECT `accessToken`, `clientId`, `userId`, `grantType`, `tokenGeneratedUtc`, `tokenLastAccessUtc` FROM `Network`.`Token` WHERE `accessToken` = #{accessToken}")
+    @Select("SELECT `accessToken`, `clientId`, `userId`, `grantType`, `tokenExpiryType`, `tokenTTL`, `tokenGeneratedUtc`, `tokenLastAccessUtc` FROM `Network`.`Token` WHERE `accessToken` = #{accessToken}")
     @ResultMap("AuthResult")
     Token getToken(String accessToken);
 
-    @Insert("INSERT INTO `Network`.`Token` (`accessToken`, `clientId`, `userId`, `grantType`, `tokenGeneratedUtc`, `tokenLastAccessUtc`) " +
-          "VALUES (#{accessToken}, #{clientId}, #{userId}, #{grantType}, #{tokenGeneratedUtc}, #{tokenLastAccessUtc})")
+    @Insert("INSERT INTO `Network`.`Token` (`accessToken`, `clientId`, `userId`, `grantType`, `tokenExpiryType`, `tokenTTL`, `tokenGeneratedUtc`, `tokenLastAccessUtc`) " +
+          "VALUES (#{accessToken}, #{clientId}, #{userId}, #{grantType}, #{tokenExpiryType}, #{tokenTTL}, #{tokenGeneratedUtc}, #{tokenLastAccessUtc})")
     int insert(Token token);
 
     @Update("UPDATE `Network`.`Token` SET `accessToken` = #{accessToken}, `clientId` = #{clientId}, `userId` = #{userId}, " +
-          "`grantType` = #{grantType}, `tokenGeneratedUtc` = #{tokenGeneratedUtc}, `tokenLastAccessUtc` = #{tokenLastAccessUtc} " +
+          "`grantType` = #{grantType}, `tokenExpiryType` = #{tokenExpiryType}, `tokenTTL` = #{tokenTTL}, `tokenGeneratedUtc` = #{tokenGeneratedUtc}, `tokenLastAccessUtc` = #{tokenLastAccessUtc} " +
           "WHERE `accessToken` = #{accessToken}")
     int update(Token token);
 
     @Delete("DELETE FROM `Network`.`Token` WHERE `clientId` = #{clientId}")
     int delete(String clientId);
+
 }

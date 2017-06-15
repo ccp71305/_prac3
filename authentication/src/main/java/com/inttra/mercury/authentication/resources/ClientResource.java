@@ -35,6 +35,7 @@ public class ClientResource {
     @Timed
     @Path("/{clientId}")
     public Client getClient(@PathParam("clientId") String clientId) {
+        //ToDo: need to decrypt Client Secret
         return persistenceLayer.getClient(clientId);
     }
 
@@ -44,6 +45,7 @@ public class ClientResource {
     @GET
     @Timed
     public List<Client> getClients() {
+        //ToDo: need to decrypt Client Secret
         return persistenceLayer.getAllClients();
     }
 
@@ -55,6 +57,7 @@ public class ClientResource {
     @POST
     @Timed
     public Client addClient(Client client) {
+        //ToDo: need to encrypt Client Secret
         return persistenceLayer.createClient(client);
     }
 
@@ -67,6 +70,7 @@ public class ClientResource {
     @Path("/{clientId}")
     @Timed
     public Client updateClient(Client client, @PathParam("clientId") String clientId) {
+        //ToDo: need to encrypt Client Secret
         if (clientId == client.getClientId()) {
             return persistenceLayer.updateClient(client);
         } else {

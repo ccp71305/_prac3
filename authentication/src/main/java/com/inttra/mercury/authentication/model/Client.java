@@ -27,7 +27,7 @@ public class Client {
 
     private String tokenExpiryType;
 
-    private String tokenTTL;
+    private int tokenTTL;
 
     private String status;
 

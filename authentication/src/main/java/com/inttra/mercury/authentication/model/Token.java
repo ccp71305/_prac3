@@ -25,6 +25,10 @@ public class Token {
 
     private String grantType;
 
+    private String tokenExpiryType;
+
+    private int tokenTTL;
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date tokenGeneratedUtc;
 
