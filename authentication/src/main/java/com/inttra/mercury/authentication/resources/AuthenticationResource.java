@@ -4,6 +4,8 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.authentication.PtuiAuthenticator;
+import com.inttra.mercury.authentication.User;
 import com.inttra.mercury.authentication.model.Client;
 import com.inttra.mercury.authentication.model.Token;
 import com.inttra.mercury.authentication.persistence.ClientDao;
@@ -29,13 +31,15 @@ public class AuthenticationResource {
 
     private final ClientDao clientDao;
     private final TokenDao tokenDao;
+    private final PtuiAuthenticator ptuiAuthenticator;
 
     protected static SecureRandom random = new SecureRandom();
 
     @Inject
-    public AuthenticationResource(ClientDao clientDao, TokenDao tokenDao) {
+    public AuthenticationResource(ClientDao clientDao, TokenDao tokenDao, PtuiAuthenticator ptuiAuthenticator) {
         this.clientDao = clientDao;
         this.tokenDao = tokenDao;
+        this.ptuiAuthenticator = ptuiAuthenticator;
     }
 
     /**
@@ -45,13 +49,24 @@ public class AuthenticationResource {
     @Timed
     public Token authenticate(@HeaderParam("client_id")  String client_id,
                               @HeaderParam("client_secret")  String client_secret,
-                              @HeaderParam("grant_type") String grant_type) {
+                              @HeaderParam("grant_type") String grant_type,
+                              @HeaderParam("code") String code){
 
         //TODO: Scope (List of authorizations needed) is not supported yet
 
         if (grant_type.equals("client_credentials")) {
             Client client = validateCredentials(client_id, client_secret);
             return generateToken(client);
+        } else if (grant_type.equals("authorization_code")) {
+            User user = ptuiAuthenticator.authenticate(code);
+            if (user != null) {
+                Client client = validateCredentials(client_id, client_secret);
+                Token token = generateToken(client);
+                token.setUserId(user.getUserId());
+                return token;
+            } else {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
         } else {
             throw new WebApplicationException(Response.Status.NOT_IMPLEMENTED);
         }
