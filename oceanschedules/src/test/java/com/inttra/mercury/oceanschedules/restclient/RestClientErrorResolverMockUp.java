@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.restclient;
 
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.test.MockUpBase;
+import com.inttra.mercury.MockUpBase;
 import mockit.Deencapsulation;
 import mockit.Expectations;
 import mockit.Mock;

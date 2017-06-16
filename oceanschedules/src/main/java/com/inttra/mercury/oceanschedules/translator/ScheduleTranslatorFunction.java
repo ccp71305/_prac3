@@ -1,11 +1,13 @@
 package com.inttra.mercury.oceanschedules.translator;
 
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -21,59 +23,78 @@ public class ScheduleTranslatorFunction implements Function<List<Map>, List<Sche
         this.scheduleTranslator = scheduleTranslator;
     }
 
+    /**
+     * this method executes the supplied ScheduleTranslator function in the
+     * constructor on the list of schedule data and returns the inttra canonical
+     * representation
+     *
+     * @param scheduleDataList
+     */
     @Override
-    public List<Schedule> apply(List<Map> scheduleDataHits) {
+    public List<Schedule> apply(List<Map> scheduleDataList) {
         List<Schedule> scheduleList = new ArrayList<>();
-        scheduleDataHits.stream().parallel()
-                .map((Map scheduleDataHit) -> {
-                    Schedule translatedSchedule = extractScheduleTranslation(scheduleDataHit);
-                    List<Map> transportLegs = scheduleTranslator.getTransportLegs(scheduleDataHit);
-                    applyTransportLegTranslation(translatedSchedule, transportLegs);
-                    return translatedSchedule;
-                }).forEachOrdered((Schedule translatedSchedule) -> {
-            scheduleList.add(translatedSchedule);
-        });
+        if (null != scheduleDataList) {
+            scheduleDataList.stream().parallel()
+                    .map((Map scheduleMap) -> {
+                        Schedule translatedSchedule = extractScheduleTranslation(scheduleMap);
+                        List<Map> transportLegs = scheduleTranslator.getTransportLegs(scheduleMap);
+                        applyTransportLegTranslation(translatedSchedule, transportLegs);
+                        return translatedSchedule;
+                    }).filter(Objects::nonNull)
+                    .forEachOrdered((Schedule translatedSchedule) -> {
+                        scheduleList.add(translatedSchedule);
+                    });
+        }
         return scheduleList;
     }
 
-    private Schedule extractScheduleTranslation(Map scheduleDataHit) {
-        Schedule translatedSchedule = new Schedule();
-        translatedSchedule.setScac(scheduleTranslator.getScac(scheduleDataHit));
-        translatedSchedule.setCarrierName(scheduleTranslator.getCarrierName(scheduleDataHit));
-        translatedSchedule.setServiceName(scheduleTranslator.getServiceName(scheduleDataHit));
-        translatedSchedule.setVesselName(scheduleTranslator.getVesselName(scheduleDataHit));
-        translatedSchedule.setVoyageNumber(scheduleTranslator.getVoyageNumber(scheduleDataHit));
-        translatedSchedule.setImoNumber(scheduleTranslator.getImoNumber(scheduleDataHit));
-        translatedSchedule.setOriginUnloc(scheduleTranslator.getOriginUnloc(scheduleDataHit));
-        translatedSchedule.setOriginCountry(scheduleTranslator.getOriginCountry(scheduleDataHit));
-        translatedSchedule.setOriginCityName(scheduleTranslator.getOriginCityName(scheduleDataHit));
-        translatedSchedule.setOriginSubdivision(scheduleTranslator.getOriginSubdivision(scheduleDataHit));
-        translatedSchedule.setOriginTerminal(scheduleTranslator.getOriginTerminal(scheduleDataHit));
-        translatedSchedule.setDestinationUnloc(scheduleTranslator.getDestinationUnloc(scheduleDataHit));
-        translatedSchedule.setDestinationCountry(scheduleTranslator.getDestinationCountry(scheduleDataHit));
-        translatedSchedule.setDestinationCityName(scheduleTranslator.getDestinationCityName(scheduleDataHit));
-        translatedSchedule.setDestinationSubdivision(scheduleTranslator.getDestinationSubdivision(scheduleDataHit));
-        translatedSchedule.setDestinationTerminal(scheduleTranslator.getDestinationTerminal(scheduleDataHit));
-        translatedSchedule.setOriginDepartureDate(scheduleTranslator.getOriginDepartureDate(scheduleDataHit));
-        translatedSchedule.setDestinationArrivalDate(scheduleTranslator.getDestinationArrivalDate(scheduleDataHit));
-        translatedSchedule.setTerminalCutoff(scheduleTranslator.getTerminalCutoff(scheduleDataHit));
-        translatedSchedule.setBkCutoff(scheduleTranslator.getBkCutoff(scheduleDataHit));
-        translatedSchedule.setSiCutoff(scheduleTranslator.getSiCutoff(scheduleDataHit));
-        translatedSchedule.setHazBkCutoff(scheduleTranslator.getHazBkCutoff(scheduleDataHit));
-        translatedSchedule.setVgmCutoff(scheduleTranslator.getVgmCutoff(scheduleDataHit));
-        translatedSchedule.setReeferCutoff(scheduleTranslator.getReeferCutoff(scheduleDataHit));
-        translatedSchedule.setTotalDuration(scheduleTranslator.getTotalDuration(scheduleDataHit));
-        return translatedSchedule;
+    private Schedule extractScheduleTranslation(Map scheduleMap) {
+        if (scheduleTranslator == null) {
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.SCHEDULE_TRANSLATOR_NOT_AVAILABLE);
+        }
+        if (null != scheduleMap) {
+            Schedule translatedSchedule = new Schedule();
+            translatedSchedule.setScac(scheduleTranslator.getScac(scheduleMap));
+            translatedSchedule.setCarrierName(scheduleTranslator.getCarrierName(scheduleMap));
+            translatedSchedule.setServiceName(scheduleTranslator.getServiceName(scheduleMap));
+            translatedSchedule.setVesselName(scheduleTranslator.getVesselName(scheduleMap));
+            translatedSchedule.setVoyageNumber(scheduleTranslator.getVoyageNumber(scheduleMap));
+            translatedSchedule.setImoNumber(scheduleTranslator.getImoNumber(scheduleMap));
+            translatedSchedule.setOriginUnloc(scheduleTranslator.getOriginUnloc(scheduleMap));
+            translatedSchedule.setOriginCountry(scheduleTranslator.getOriginCountry(scheduleMap));
+            translatedSchedule.setOriginCityName(scheduleTranslator.getOriginCityName(scheduleMap));
+            translatedSchedule.setOriginSubdivision(scheduleTranslator.getOriginSubdivision(scheduleMap));
+            translatedSchedule.setOriginTerminal(scheduleTranslator.getOriginTerminal(scheduleMap));
+            translatedSchedule.setDestinationUnloc(scheduleTranslator.getDestinationUnloc(scheduleMap));
+            translatedSchedule.setDestinationCountry(scheduleTranslator.getDestinationCountry(scheduleMap));
+            translatedSchedule.setDestinationCityName(scheduleTranslator.getDestinationCityName(scheduleMap));
+            translatedSchedule.setDestinationSubdivision(scheduleTranslator.getDestinationSubdivision(scheduleMap));
+            translatedSchedule.setDestinationTerminal(scheduleTranslator.getDestinationTerminal(scheduleMap));
+            translatedSchedule.setOriginDepartureDate(scheduleTranslator.getOriginDepartureDate(scheduleMap));
+            translatedSchedule.setDestinationArrivalDate(scheduleTranslator.getDestinationArrivalDate(scheduleMap));
+            translatedSchedule.setTerminalCutoff(scheduleTranslator.getTerminalCutoff(scheduleMap));
+            translatedSchedule.setBkCutoff(scheduleTranslator.getBkCutoff(scheduleMap));
+            translatedSchedule.setSiCutoff(scheduleTranslator.getSiCutoff(scheduleMap));
+            translatedSchedule.setHazBkCutoff(scheduleTranslator.getHazBkCutoff(scheduleMap));
+            translatedSchedule.setVgmCutoff(scheduleTranslator.getVgmCutoff(scheduleMap));
+            translatedSchedule.setReeferCutoff(scheduleTranslator.getReeferCutoff(scheduleMap));
+            translatedSchedule.setTotalDuration(scheduleTranslator.getTotalDuration(scheduleMap));
+            return translatedSchedule;
+        } else {
+            return null;
+        }
     }
 
     private void applyTransportLegTranslation(Schedule translatedSchedule, List<Map> transportLegs) {
-        TransportLegTranslator transportLegTranslator = scheduleTranslator.getTransportLegTranslator();
-        TransportLegTranslatorFunction transportLegTranslatorFunction = new TransportLegTranslatorFunction(transportLegTranslator);
-        List<TransportLeg> translatedTransportLegs = transportLegTranslatorFunction.apply(transportLegs);
-        if(null != translatedTransportLegs) {
-            translatedSchedule.setLegs(translatedTransportLegs);
-        } else {
-            translatedSchedule.setLegs(Collections.EMPTY_LIST);
+        if (null != translatedSchedule) {
+            TransportLegTranslator transportLegTranslator = scheduleTranslator.getTransportLegTranslator();
+            TransportLegTranslatorFunction transportLegTranslatorFunction = new TransportLegTranslatorFunction(transportLegTranslator);
+            List<TransportLeg> translatedTransportLegs = transportLegTranslatorFunction.apply(transportLegs);
+            if (null != translatedTransportLegs) {
+                translatedSchedule.setLegs(translatedTransportLegs);
+            } else {
+                translatedSchedule.setLegs(Collections.EMPTY_LIST);
+            }
         }
     }
 }

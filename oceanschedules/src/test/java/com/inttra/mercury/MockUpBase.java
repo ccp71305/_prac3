@@ -1,10 +1,11 @@
-package com.inttra.mercury.test;
+package com.inttra.mercury;
 
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscovery;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import java.util.ArrayList;
@@ -27,6 +28,8 @@ public class MockUpBase {
     private List<CarrierData> carrierDataList;
     private List<Schedule> dummyScheduleList;
     private List<Map> dummyElasticScheduleList;
+    private List<TransportLeg> dummyTransportLegList;
+    private List dummyTransportLegListMap;
     
     public MockUpBase() {
         ServiceDiscovery serviceDiscovery = initializeServiceDiscovery();
@@ -35,6 +38,8 @@ public class MockUpBase {
         initializeCarrierDataList();
         initializeDummyScheduleList();
         initializeDummyElasticScheduleMap();
+        initializeDummyTransportLegList();
+        initializeDummyTransportLegListMap();
     }
 
     private ServiceDiscovery initializeServiceDiscovery() {
@@ -88,6 +93,21 @@ public class MockUpBase {
         schedule.setScac("SCAC1001");
         dummyScheduleList.add(schedule);
     }
+    
+    private void initializeDummyTransportLegList() {
+        dummyTransportLegList = new ArrayList<>();
+        TransportLeg transportLeg = new TransportLeg();
+        transportLeg.setTransportID("1");
+        dummyTransportLegList.add(transportLeg);
+    }
+    
+    
+    private void initializeDummyTransportLegListMap() {
+        dummyTransportLegListMap = new ArrayList<>();
+        Map<String, String> transportLegMap = new HashMap<>();
+        transportLegMap.put("transportID", "1");
+        dummyTransportLegListMap.add(transportLegMap);
+    }
 
     public String getINTTRA_OWNER() {
         return INTTRA_OWNER;
@@ -134,5 +154,13 @@ public class MockUpBase {
 
     public List<Map> getDummyElasticScheduleList() {
         return dummyElasticScheduleList;
+    }
+
+    public List<TransportLeg> getDummyTransportLegList() {
+        return dummyTransportLegList;
+    }
+    
+    public <T> List<T> getTransportLegListOfMaps() {
+        return dummyTransportLegListMap;
     }
 }

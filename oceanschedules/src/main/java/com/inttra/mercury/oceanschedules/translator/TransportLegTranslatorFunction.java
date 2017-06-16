@@ -20,6 +20,14 @@ public class TransportLegTranslatorFunction implements Function<List<Map>, List<
         this.transportLegTranslator = transportLegTranslator;
     }
 
+    /**
+     * this method executes the supplied TransportLegTranslator function in the
+     * constructor on the list of transport leg data and returns the inttra canonical
+     * representation
+     * 
+     * @param transportLegs
+     * @return List of TransportLeg objects
+     */
     @Override
     public List<TransportLeg> apply(List<Map> transportLegs) {
         if(null != transportLegs) {
