@@ -1,0 +1,62 @@
+PUT _template/event_store_template
+{
+  "template": "txtracking*",
+  "mappings":{
+      "integrationprofile":{
+         "properties":{
+            "rootWorkflowId":{
+               "type":"keyword"
+            },
+            "workflowId":{
+               "type":"keyword"
+            },
+            "integrationProfile.name":{
+               "type":"keyword"
+            },
+            "integrationProfile.integrationProfileId":{
+               "type":"integer"
+            }
+         }
+      },
+        "format":{
+           "properties":{
+              "rootWorkflowId":{
+                 "type":"keyword"
+              },
+              "workflowId":{
+                 "type":"keyword"
+              }
+           }
+        },
+      "eventstore":{
+         "properties":{
+            "rootWorkflowId":{
+               "type":"keyword"
+            },
+            "workflowId":{
+               "type":"keyword"
+            },
+            "metaData.Records.s3.object.key":{
+               "type":"keyword"
+            },
+            "metaData.projections.mftId":{
+               "type":"keyword"
+            },
+            "metaData.projections.pickupFileName":{
+               "type":"keyword"
+            },
+            "metaData.projections.integrationProfileId":{
+               "type":"keyword"
+            },
+            "timestamp":{
+               "type":"date",
+               "format":"yyyy-MM-dd HH:mm:ss.SS"
+            },
+            "startTimestamp":{
+               "type":"date",
+               "format":"yyyy-MM-dd HH:mm:ss.SS"
+            }
+         }
+      }
+   }
+}

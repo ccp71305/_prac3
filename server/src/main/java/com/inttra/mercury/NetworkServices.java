@@ -1,7 +1,6 @@
 package com.inttra.mercury;
 
 import com.codahale.metrics.health.HealthCheck;
-import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
@@ -25,9 +24,13 @@ import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkPa
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import com.inttra.mercury.subscriptions.persistence.mapper.SubscriptionsMapper;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
+import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import io.dropwizard.servlets.tasks.Task;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
 
 /**
  * Represents a DropWizard web service that operates on
@@ -64,6 +67,7 @@ public class NetworkServices {
         resourceList.add(IntegrationProfileResource.class);
         resourceList.add(IntegrationProfileFormatResource.class);
         resourceList.add(SubscriptionsResource.class);
+        resourceList.add(TxTrackingResource.class);
 
         HashMap<String, HealthCheck> healthCheckMap = new HashMap<>();
         healthCheckMap.put("Basic functionality", new AppHealthCheck());
@@ -73,8 +77,8 @@ public class NetworkServices {
         taskList.add(new SubdivisionMasterDataUpload());
         taskList.add(new LocationMasterDataUpload());
 
-        InttraServer<ApplicationConfiguration> server = InttraServer.<ApplicationConfiguration>builder()
-                .configClass(ApplicationConfiguration.class)
+        InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
+                .configClass(NetworkServicesConfig.class)
                 .resourceList(resourceList)
                 .taskList(taskList)
                 .healthCheckMap(healthCheckMap)
