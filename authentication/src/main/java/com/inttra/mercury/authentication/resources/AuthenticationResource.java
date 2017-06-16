@@ -55,18 +55,10 @@ public class AuthenticationResource {
         //TODO: Scope (List of authorizations needed) is not supported yet
 
         if (grant_type.equals("client_credentials")) {
-            Client client = validateCredentials(client_id, client_secret);
+            Client client = validateCredentials(client_id, client_secret, "client_credentials");
             return generateToken(client);
         } else if (grant_type.equals("authorization_code")) {
-            User user = ptuiAuthenticator.authenticate(code);
-            if (user != null) {
-                Client client = validateCredentials(client_id, client_secret);
-                Token token = generateToken(client);
-                token.setUserId(user.getUserId());
-                return token;
-            } else {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-            }
+            return validateAuthCode(client_id, code);
         } else {
             throw new WebApplicationException(Response.Status.NOT_IMPLEMENTED);
         }
@@ -98,6 +90,22 @@ public class AuthenticationResource {
         return token;
     }
 
+    private Token validateAuthCode(String client_id, String code) {
+        User user = ptuiAuthenticator.authenticate(code);
+        if (user != null) {
+            Client client = validateCredentials(client_id, "", "authorization_code");
+            if (null == client) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            } else {
+                Token token = generateToken(client);
+                token.setUserId(user.getUserId());
+                return token;
+            }
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+    }
+
     private boolean checkTTL(Token token) {
         if (token.getTokenExpiryType().equals("InactivityTimeout")) {
             return new Date().after(addSeconds(token.getTokenLastAccessUtc(), token.getTokenTTL()));
@@ -110,7 +118,7 @@ public class AuthenticationResource {
 
     private Token generateToken(Client client) {
         Token token = Token.builder().clientId(client.getClientId()).grantType("client_credentials")
-              .tokenExpiryType(client.getTokenExpiryType()).tokenTTL(client.getTokenTTL())
+              .tokenExpiryType(client.getTokenExpiryType()).tokenTTL(client.getTokenTTL()).tokenType("Bearer")
               .accessToken(generateToken(client.getClientId())).tokenGeneratedUtc(new Date())
               .tokenLastAccessUtc(new Date()).build();
 
@@ -125,12 +133,12 @@ public class AuthenticationResource {
 
     //TODO: UserId Handling (When User Domain is introduced)
 
-    private Client validateCredentials(@QueryParam("clientId") String clientId, @QueryParam("clientSecret") String clientSecret) {
+    private Client validateCredentials(String clientId, String clientSecret, String grantType) {
         Client client = clientDao.getClient(clientId);
 
         if (null == client) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        } else if (!client.getClientSecret().equals(clientSecret)) {
+        } else if (!client.getClientSecret().equals(clientSecret) && grantType.equals("client_credentials")) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         } else {
             return client;
