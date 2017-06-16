@@ -23,10 +23,17 @@ public class ScheduleTranslatorFunction implements Function<List<Map>, List<Sche
         this.scheduleTranslator = scheduleTranslator;
     }
 
+    /**
+     * this method executes the supplied ScheduleTranslator function in the
+     * constructor on the list of schedule data and returns the inttra canonical
+     * representation
+     *
+     * @param scheduleDataList
+     */
     @Override
     public List<Schedule> apply(List<Map> scheduleDataList) {
         List<Schedule> scheduleList = new ArrayList<>();
-        if(null != scheduleDataList) {
+        if (null != scheduleDataList) {
             scheduleDataList.stream().parallel()
                     .map((Map scheduleMap) -> {
                         Schedule translatedSchedule = extractScheduleTranslation(scheduleMap);
@@ -35,17 +42,17 @@ public class ScheduleTranslatorFunction implements Function<List<Map>, List<Sche
                         return translatedSchedule;
                     }).filter(Objects::nonNull)
                     .forEachOrdered((Schedule translatedSchedule) -> {
-                scheduleList.add(translatedSchedule);
-            });
+                        scheduleList.add(translatedSchedule);
+                    });
         }
         return scheduleList;
     }
 
     private Schedule extractScheduleTranslation(Map scheduleMap) {
-        if(scheduleTranslator == null) {
+        if (scheduleTranslator == null) {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.SCHEDULE_TRANSLATOR_NOT_AVAILABLE);
         }
-        if(null != scheduleMap) {
+        if (null != scheduleMap) {
             Schedule translatedSchedule = new Schedule();
             translatedSchedule.setScac(scheduleTranslator.getScac(scheduleMap));
             translatedSchedule.setCarrierName(scheduleTranslator.getCarrierName(scheduleMap));
@@ -79,11 +86,11 @@ public class ScheduleTranslatorFunction implements Function<List<Map>, List<Sche
     }
 
     private void applyTransportLegTranslation(Schedule translatedSchedule, List<Map> transportLegs) {
-        if(null != translatedSchedule) {
+        if (null != translatedSchedule) {
             TransportLegTranslator transportLegTranslator = scheduleTranslator.getTransportLegTranslator();
             TransportLegTranslatorFunction transportLegTranslatorFunction = new TransportLegTranslatorFunction(transportLegTranslator);
             List<TransportLeg> translatedTransportLegs = transportLegTranslatorFunction.apply(transportLegs);
-            if(null != translatedTransportLegs) {
+            if (null != translatedTransportLegs) {
                 translatedSchedule.setLegs(translatedTransportLegs);
             } else {
                 translatedSchedule.setLegs(Collections.EMPTY_LIST);
