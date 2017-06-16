@@ -24,6 +24,7 @@ import io.dropwizard.setup.Environment;
 import io.searchbox.client.JestClient;
 import lombok.Builder;
 import org.eclipse.jetty.servlets.CrossOriginFilter;
+import org.eclipse.jetty.servlets.DoSFilter;
 import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
 import vc.inreach.aws.request.AWSSigner;
 import vc.inreach.aws.request.AWSSigningRequestInterceptor;
@@ -121,6 +122,13 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     }
 
     private void configureSecurity(Environment environment) {
+        // Jetty defaults to 200KB Post Size w/ 1000 Keys max:
+        // http://www.eclipse.org/jetty/documentation/9.4.x/configuring-form-size.html
+
+        // DoS filter
+        // http://www.eclipse.org/jetty/documentation/9.4.x/dos-filter.html
+        environment.servlets().addFilter("DoSFilter", DoSFilter.class);
+
         // Auth filter
         environment.jersey().register(injector.getInstance(AuthenticationFilter.class));
         environment.jersey().register(RolesAllowedDynamicFeature.class);
