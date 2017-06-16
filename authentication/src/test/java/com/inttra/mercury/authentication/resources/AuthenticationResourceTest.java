@@ -48,7 +48,7 @@ public class AuthenticationResourceTest {
 
     @Test
     public void authenticate() throws Exception {
-        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials");
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials", "");
         assertTrue(token != null);
 
         if (token != null) {
@@ -59,7 +59,7 @@ public class AuthenticationResourceTest {
 
     @Test
     public void validateToken() throws Exception {
-        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials");
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials", "");
         authenticationResource.validateToken(token.getAccessToken());
     }
 
