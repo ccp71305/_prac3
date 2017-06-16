@@ -6,7 +6,7 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
-import com.inttra.mercury.test.MockUpBase;
+import com.inttra.mercury.MockUpBase;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

@@ -27,7 +27,7 @@ public class NetworkServicesConfig extends ApplicationConfiguration
         return database;
     }
     @Valid
-    @NotNull
+    //@NotNull <-- Commented until all environments are setup.
     @JsonProperty("txTrackingElasticSearch")
     private TxTrackingESConfiguration txTrackingElasticSearch;
 
