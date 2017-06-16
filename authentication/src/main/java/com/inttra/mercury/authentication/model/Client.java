@@ -1,6 +1,7 @@
 package com.inttra.mercury.authentication.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,8 +20,10 @@ public class Client {
 
     private String clientName;
 
+    @JsonProperty("client_id")
     private String clientId;
 
+    @JsonProperty("client_secret")
     private String clientSecret;
 
     private String clientType;

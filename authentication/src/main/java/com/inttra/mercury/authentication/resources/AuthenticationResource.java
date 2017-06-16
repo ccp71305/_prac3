@@ -43,31 +43,41 @@ public class AuthenticationResource {
      */
     @GET
     @Timed
-    public Token authenticate(@QueryParam("clientId")  String clientId, @QueryParam("clientSecret")  String clientSecret) {
-        Client client = validateCredentials(clientId, clientSecret);
-        return generateToken(client);
+    public Token authenticate(@HeaderParam("client_id")  String client_id,
+                              @HeaderParam("client_secret")  String client_secret,
+                              @HeaderParam("grant_type") String grant_type) {
+
+        //TODO: Scope (List of authorizations needed) is not supported yet
+
+        if (grant_type.equals("client_credentials")) {
+            Client client = validateCredentials(client_id, client_secret);
+            return generateToken(client);
+        } else {
+            throw new WebApplicationException(Response.Status.NOT_IMPLEMENTED);
+        }
     }
 
     @GET
     @Timed
     @Path("/validate")
-    public Token validateToken(@QueryParam("accessToken")  String accessToken) {
+    public Token validateToken(@HeaderParam("access_token")  String access_token) {
 
-        if (Strings.isNullOrEmpty(accessToken)) {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        if (Strings.isNullOrEmpty(access_token)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        Token token = tokenDao.getToken(accessToken);
+        Token token = tokenDao.getToken(access_token);
 
         if (null == token) {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         } else if (checkTTL(token)) {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
 
         // TODO: Better return codes
 
         token.setTokenLastAccessUtc(new Date());
+        token.setTokenType("Bearer");
         tokenDao.updateToken(token);
 
         return token;
@@ -79,7 +89,7 @@ public class AuthenticationResource {
         } else if (token.getTokenExpiryType().equals("FixedTimeout")) {
             return new Date().after(addSeconds(token.getTokenGeneratedUtc(), token.getTokenTTL()));
         } else {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
 
@@ -92,7 +102,7 @@ public class AuthenticationResource {
         return tokenDao.addToken(token);
     }
 
-    private synchronized String generateToken( String clientId ) {
+    private String generateToken( String clientId ) {
         long longToken = Math.abs( random.nextLong() );
         String random = Long.toString( longToken, 16 );
         return ( clientId + ":" + random );
@@ -104,9 +114,9 @@ public class AuthenticationResource {
         Client client = clientDao.getClient(clientId);
 
         if (null == client) {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         } else if (!client.getClientSecret().equals(clientSecret)) {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         } else {
             return client;
         }
