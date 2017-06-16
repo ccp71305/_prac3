@@ -47,6 +47,6 @@ securityResources:
   ptuiAuthenticationUri: http://10.1.37.52:80/portalservices/v1/user/
 
 txTrackingElasticSearch:
-   endpointUrl: https://search-inttra-int-es-tx-tracker-dpoim7r77u3gen62ptekcw3tau.us-east-1.es.amazonaws.com/
+   endpointUrl: https://search-inttra2-qa-es-tx-tracker-mu26gj3twl5io444fqids6ahee.us-east-1.es.amazonaws.com/
    region: us-east-1
    service: es

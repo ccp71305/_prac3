@@ -45,3 +45,8 @@ jerseyClient:
 securityResources:
   securityContextMocked: true
   ptuiAuthenticationUri: http://10.1.37.52:80/portalservices/v1/user/
+
+txTrackingElasticSearch:
+   endpointUrl: https://search-inttra2-st-es-tx-tracker-t55ii4zhnxsink2chd7gz6bjya.us-east-1.es.amazonaws.com/
+   region: us-east-1
+   service: es
