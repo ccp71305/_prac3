@@ -69,18 +69,18 @@ public class GetRootWorkflowsResolver {
             queryBuilder = queryBuilder.must(queryIP);
         }
 
-        if(request.getFromDateTime() != null && request.getToDateTime() != null ){
+        if (request.getFromDateTime() != null && request.getToDateTime() != null) {
             RangeQueryBuilder queryDateRange = QueryBuilders
                     .rangeQuery(EventStoreConstants.TIMESTAMP)
                     .gte(request.getFromDateTime())
                     .lte(request.getToDateTime());
             queryBuilder = queryBuilder.must(queryDateRange);
-        } else if (request.getFromDateTime() != null ) {
+        } else if (request.getFromDateTime() != null) {
             RangeQueryBuilder queryDateRange = QueryBuilders
                     .rangeQuery(EventStoreConstants.TIMESTAMP)
                     .gte(request.getFromDateTime());
             queryBuilder = queryBuilder.must(queryDateRange);
-        } else if (request.getToDateTime() != null ) {
+        } else if (request.getToDateTime() != null) {
             RangeQueryBuilder queryDateRange = QueryBuilders
                     .rangeQuery(EventStoreConstants.TIMESTAMP)
                     .lte(request.getToDateTime());
@@ -136,8 +136,8 @@ public class GetRootWorkflowsResolver {
 
     public List<String> buildRootWorkflowIdList(SearchResult result) {
 
-        if(result.getAggregations().
-                getTermsAggregation(EventStoreConstants.AGGREGATION_TERMS) !=null){
+        if (result.getAggregations().
+                getTermsAggregation(EventStoreConstants.AGGREGATION_TERMS) != null) {
             List<TermsAggregation.Entry> list = result.getAggregations().
                     getTermsAggregation(EventStoreConstants.AGGREGATION_TERMS).getBuckets();
             return list.stream().map(TermsAggregation.Entry::getKey).collect(Collectors.toList());

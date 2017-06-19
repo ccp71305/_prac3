@@ -109,10 +109,10 @@ public class GetWorkflowDetailsResolver {
         }
         det.setRunId((String) hit.source.get(EventStoreConstants.RUN_ID));
 
-        if(EventStoreConstants.DISTRIBUTOR_COMPONENT
-                .equalsIgnoreCase((String)hit.source.get(EventStoreConstants.COMPONENT))){
+        if (EventStoreConstants.DISTRIBUTOR_COMPONENT
+                .equalsIgnoreCase((String) hit.source.get(EventStoreConstants.COMPONENT))) {
             Map tokens = (Map) hit.source.get(EventStoreConstants.TOKENS);
-            det.setOutboundFileName((String)tokens.get("outboundFileName"));
+            det.setOutboundFileName((String) tokens.get("outboundFileName"));
         }
     }
 

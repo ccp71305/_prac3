@@ -42,7 +42,7 @@ public class GetChildWorkflowsResolver {
         return new GetChildWorkflowsResult(list);
     }
 
-    private WorkflowSummary createWorkflowSummary(SearchResult.Hit<Map, Void> hit){
+    private WorkflowSummary createWorkflowSummary(SearchResult.Hit<Map, Void> hit) {
         WorkflowSummary workflowSummary = new WorkflowSummary();
         workflowSummary.setWorkflowId((String) hit.source.get(EventStoreConstants.WORKFLOW_ID));
         workflowSummary.setParentWorkflowId((String) hit.source.get(EventStoreConstants.PARENT_WORKFLOW_ID));
@@ -50,7 +50,7 @@ public class GetChildWorkflowsResolver {
         return workflowSummary;
     }
 
-    private WorkflowSummary createWorkflowSummaryWithFormat(SearchResult.Hit<Map, Void> hit){
+    private WorkflowSummary createWorkflowSummaryWithFormat(SearchResult.Hit<Map, Void> hit) {
         WorkflowSummary ws = new WorkflowSummary();
         ws.setWorkflowId((String) hit.source.get(EventStoreConstants.WORKFLOW_ID));
         ws.setFormat((String) ((Map) hit.source.get("format")).get("format"));
@@ -78,7 +78,7 @@ public class GetChildWorkflowsResolver {
         return searchSourceBuilder;
     }
 
-    public SearchSourceBuilder buildRequestToGetOutboundFileName(List<String> workflowIds){
+    public SearchSourceBuilder buildRequestToGetOutboundFileName(List<String> workflowIds) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.fetchSource(new String[]{"workflowId",
                         "tokens.outboundFileName"},
@@ -92,18 +92,18 @@ public class GetChildWorkflowsResolver {
         return searchSourceBuilder;
     }
 
-    public Map<String, String> buildResultOutboundFileName(SearchResult results){
+    public Map<String, String> buildResultOutboundFileName(SearchResult results) {
         List<SearchResult.Hit<Map, Void>> hits = results.getHits(Map.class);
         Map<String, String> map = new HashMap();
-        for(SearchResult.Hit<Map, Void> hit : hits){
-            map.put((String)hit.source.get(EventStoreConstants.WORKFLOW_ID),
-                    (String)((Map)hit.source.get("tokens")).get("outboundFileName"));
+        for (SearchResult.Hit<Map, Void> hit : hits) {
+            map.put((String) hit.source.get(EventStoreConstants.WORKFLOW_ID),
+                    (String) ((Map) hit.source.get("tokens")).get("outboundFileName"));
 
         }
         return map;
     }
 
-    public SearchSourceBuilder buildRequestToGetInboundFileName(String rootWorkflowId){
+    public SearchSourceBuilder buildRequestToGetInboundFileName(String rootWorkflowId) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.fetchSource(new String[]{"workflowId",
                         "metaData.projections.pickupFileName"},
@@ -118,10 +118,10 @@ public class GetChildWorkflowsResolver {
 
     public String buildResultInboundFileName(SearchResult results) {
         List<SearchResult.Hit<Map, Void>> hits = results.getHits(Map.class);
-        SearchResult.Hit<Map, Void> hit =(SearchResult.Hit<Map, Void>) hits.get(0);
-        Map metaData = (Map)hit.source.get("metaData");
-        Map projections = (Map)metaData.get("projections");
-        return (String)projections.get("pickupFileName");
+        SearchResult.Hit<Map, Void> hit = (SearchResult.Hit<Map, Void>) hits.get(0);
+        Map metaData = (Map) hit.source.get("metaData");
+        Map projections = (Map) metaData.get("projections");
+        return (String) projections.get("pickupFileName");
     }
 
 }

@@ -27,7 +27,7 @@ public class TxTrackingResource {
     }
 
     @GET
-    @Path("/rootWorkflow")
+    @Path("/rootworkflow")
     @Timed
     public GetRootWorkflowsResult getRootWorkflowsByCriterion(
             @QueryParam("inboundFileName") String inboundFilename,
