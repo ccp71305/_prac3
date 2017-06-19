@@ -1,6 +1,13 @@
 package com.inttra.mercury;
 
 import com.codahale.metrics.health.HealthCheck;
+
+import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.auth.resources.AuthResource;
+import com.inttra.mercury.auth.resources.ClientResource;
+import com.inttra.mercury.config.ApplicationConfiguration;
+
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
@@ -54,7 +61,9 @@ public class NetworkServices {
                 LocationMapper.class,
                 GeographyMapper.class,
                 FormatMapper.class,
-                SubscriptionsMapper.class);
+                SubscriptionsMapper.class,
+                ClientMapper.class,
+                TokenMapper.class);
 
         List<Class> resourceList = new ArrayList<>();
 
@@ -67,6 +76,8 @@ public class NetworkServices {
         resourceList.add(IntegrationProfileResource.class);
         resourceList.add(IntegrationProfileFormatResource.class);
         resourceList.add(SubscriptionsResource.class);
+        resourceList.add(ClientResource.class);
+        resourceList.add(AuthResource.class);
         resourceList.add(TxTrackingResource.class);
 
         HashMap<String, HealthCheck> healthCheckMap = new HashMap<>();
