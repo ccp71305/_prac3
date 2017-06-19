@@ -52,6 +52,9 @@ public class MercuryOSServiceException extends MercuryUuidException {
         REST_CLIENT_RESOURCE_SERVICE_UNAVAILABLE(3503, "Rest client resource service unavailable."),
         REST_CLIENT_RESOURCE_GATEWAY_TIMEOUT(3504, "Rest client resource gateway timeout."),
         REST_CLIENT_NETWORK_AUTHENTICATION_REQUIRED(3511, "Rest client network authentication required."),
+        
+        REST_CLIENT_FAILURE_TO_ADD_AUTHORIZATIONS(3550, "Rest client failure to add authorizations."),
+        
         //general exceptions
         INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED(3601, "INTTRA fallback schedule data resource not defined."),
         INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED(3602, "INTTRA carrier data resource not defined."),
