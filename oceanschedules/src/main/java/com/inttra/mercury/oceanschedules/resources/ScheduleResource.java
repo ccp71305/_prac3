@@ -4,9 +4,8 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.User;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.exception.MercuryUuidException;
-import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
-import com.inttra.mercury.oceanschedules.rto.LocationSearch.SearchDateType;
+import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
@@ -16,6 +15,7 @@ import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.io.IOException;
 import java.util.*;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -60,13 +60,8 @@ public class ScheduleResource {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
         } else {
             queryParameters = uriInfo.getQueryParameters();
-            String searchDateType = queryParameters.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute()).get(0);
-            if (!searchDateType.equalsIgnoreCase(SearchDateType.ByDepartureDate.name())
-                    && !searchDateType.equalsIgnoreCase(SearchDateType.ByArrivalDate.name())) {
-                throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_TYPE);
-            }
+            log.debug("uriInfo -> {0}", queryParameters.toString());
         }
-        log.debug("uriInfo -> {0}", queryParameters.toString());
         List<Schedule> schedules = scheduleService.getSchedules(queryParameters);
         saveLocationSearch(queryParameters, securityContext);
         if (null != schedules) {
@@ -78,8 +73,8 @@ public class ScheduleResource {
 
     private void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) {
         String dateType = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute()));
-        LocationSearch.SearchDateType matchedSearchDateType = LocationSearch.SearchDateType.ByArrivalDate;
-        for (LocationSearch.SearchDateType searchDateType : SearchDateType.values()) {
+        SearchDateType matchedSearchDateType = SearchDateType.ByArrivalDate;
+        for (SearchDateType searchDateType : SearchDateType.values()) {
             if (searchDateType.toString().equalsIgnoreCase(dateType)) {
                 matchedSearchDateType = searchDateType;
             }
@@ -103,11 +98,11 @@ public class ScheduleResource {
         }
 
         List<String> scacs = Arrays.asList(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchRequiredCriteria.SCACS.getAttribute())).split(","));
+        Set<String> uniqueNonEmptyScacs = scacs.stream().filter(scac -> !scac.isEmpty()).map(scac -> scac.toLowerCase()).collect(Collectors.toSet());
 
         try {
-
             LocationSearch locationSearch = LocationSearch.builder()
-                    .scacs(scacs)
+                    .scacs(uniqueNonEmptyScacs)
                     .originPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute())).toUpperCase())
                     .destinationPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())).toUpperCase())
                     .searchDateType(matchedSearchDateType)

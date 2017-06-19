@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.util;
 
-import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
-import com.inttra.mercury.oceanschedules.rto.LocationSearch;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.Bool;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.DateRange;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.DestPortUnlocCodeTerm;
@@ -15,12 +15,14 @@ import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.RangeFilterType
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.ScheduleFilter;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.ScheduleQuery;
 import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.ServicesTerm;
-import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.TermFilterType;
+import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.TermsFilterType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -39,7 +41,6 @@ public class InttraScheduleQueryBuilder {
 
     private static final int QUERY_FROM = 0;
     private static final int QUERY_RESULT_SIZE = 100;
-    private static final String SEARCH_DATE_RANGE_PATTERN = "yyyy-MM-dd HH:mm:ss:SSS";
 
     public static InternalScheduleSearch buildInternalScheduleSearchQuery(Set<String> carrierIds, Map<String, String> queryParams) {
         InternalScheduleSearch internalScheduleSearch = new InternalScheduleSearch();
@@ -90,9 +91,9 @@ public class InttraScheduleQueryBuilder {
             String searchDateType = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute());
             ZonedDateTime searchDateTime = parseStringToZonedDateTime(queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute()));
             int numWeeks = Integer.parseInt(queryParams.get(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute()));
-            if (LocationSearch.SearchDateType.ByDepartureDate.name().equalsIgnoreCase(searchDateType)) {
+            if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase(searchDateType)) {
                 rangeFilter.setRange(buildLoadDepartureDateRange(searchDateTime, numWeeks));
-            } else if (LocationSearch.SearchDateType.ByArrivalDate.name().equalsIgnoreCase(searchDateType)) {
+            } else if (SearchDateType.ByArrivalDate.name().equalsIgnoreCase(searchDateType)) {
                 rangeFilter.setRange(buildDestinationArrivalDateRange(searchDateTime, numWeeks));
             }
             filterRanges.add(rangeFilter);
@@ -116,26 +117,29 @@ public class InttraScheduleQueryBuilder {
 
     private static DateRange buildWeeksOutDateRange(ZonedDateTime searchDateTime, int numWeeksOut) {
         DateRange dateRange = new DateRange();
-        dateRange.setGte(searchDateTime.format(DateTimeFormatter.ofPattern(SEARCH_DATE_RANGE_PATTERN)));
-        dateRange.setLte(searchDateTime.plusWeeks(numWeeksOut).format(DateTimeFormatter.ofPattern(SEARCH_DATE_RANGE_PATTERN)));
-        dateRange.setFormat(SEARCH_DATE_RANGE_PATTERN);
+        dateRange.setGte(searchDateTime.format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
+        dateRange.setLte(searchDateTime.plusWeeks(numWeeksOut).format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
+        dateRange.setFormat(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute());
         return dateRange;
     }
 
     private static DateRange buildWeeksPriorDateRange(ZonedDateTime searchDateTime, int numWeeksPrior) {
         DateRange dateRange = new DateRange();
-        dateRange.setGte(searchDateTime.minusWeeks(numWeeksPrior).format(DateTimeFormatter.ofPattern(SEARCH_DATE_RANGE_PATTERN)));
-        dateRange.setLte(searchDateTime.format(DateTimeFormatter.ofPattern(SEARCH_DATE_RANGE_PATTERN)));
-        dateRange.setFormat(SEARCH_DATE_RANGE_PATTERN);
+        dateRange.setGte(searchDateTime.minusWeeks(numWeeksPrior).format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
+        dateRange.setLte(searchDateTime.format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
+        dateRange.setFormat(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute());
         return dateRange;
     }
 
     private static ZonedDateTime parseStringToZonedDateTime(String dateString) {
         try {
-            return ZonedDateTime.parse(dateString, DateTimeFormatter.ISO_INSTANT.withZone(ZoneId.systemDefault()));
+            return ZonedDateTime.parse(dateString, new DateTimeFormatterBuilder().appendPattern(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute())
+                    .parseDefaulting(ChronoField.NANO_OF_DAY, 0)
+                    .toFormatter()
+                    .withZone(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())));
         } catch (DateTimeParseException dtpe) {
             log.error("DateTimeParseException occurred -> ", dtpe);
-            throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_FORMAT);
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.DATE_CONVERSION_EXCEPTION);
         }
     }
 
@@ -149,30 +153,32 @@ public class InttraScheduleQueryBuilder {
 
     private static void addServicesTermFilter(Map<String, String> queryParams, List<ScheduleFilter> filterTerms) {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.SERVICES.getAttribute())) {
-            TermFilterType servicesTermFilter = new TermFilterType();
+            TermsFilterType servicesTermFilter = new TermsFilterType();
             ServicesTerm servicesTerm = new ServicesTerm();
             servicesTerm.setServices(Arrays.asList(queryParams.get(ScheduleSearchOptionalCriteria.SERVICES.getAttribute()).split(Pattern.quote(","))));
-            servicesTermFilter.setTerm(servicesTerm);
+            servicesTermFilter.setTerms(servicesTerm);
             filterTerms.add(servicesTermFilter);
         }
     }
 
     private static void addDestinationPortTermFilter(Map<String, String> queryParams, List<ScheduleFilter> filterTerms) {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())) {
-            TermFilterType destPortUnlocCodeTermFilter = new TermFilterType();
+            String[] destinationPorts = queryParams.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute()).toUpperCase().split(Pattern.quote(","));
+            TermsFilterType destPortUnlocCodeTermFilter = new TermsFilterType();
             DestPortUnlocCodeTerm destPortUnlocCodeTerm = new DestPortUnlocCodeTerm();
-            destPortUnlocCodeTerm.setDestinationPortUnlocCode(queryParams.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute()).toUpperCase());
-            destPortUnlocCodeTermFilter.setTerm(destPortUnlocCodeTerm);
+            destPortUnlocCodeTerm.setDestinationPortUnlocCodes(destinationPorts);
+            destPortUnlocCodeTermFilter.setTerms(destPortUnlocCodeTerm);
             filterTerms.add(destPortUnlocCodeTermFilter);
         }
     }
 
     private static void addOriginPortTermFilter(Map<String, String> queryParams, List<ScheduleFilter> filterTerms) {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute())) {
-            TermFilterType loadPortUnlocCodeTermFilter = new TermFilterType();
+            String[] originPorts = queryParams.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute()).toUpperCase().split(Pattern.quote(","));
+            TermsFilterType loadPortUnlocCodeTermFilter = new TermsFilterType();
             LoadPortUnlocCodeTerm loadPortUnlocCodeTerm = new LoadPortUnlocCodeTerm();
-            loadPortUnlocCodeTerm.setLoadPortUnlocCode(queryParams.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute()).toUpperCase());
-            loadPortUnlocCodeTermFilter.setTerm(loadPortUnlocCodeTerm);
+            loadPortUnlocCodeTerm.setLoadPortUnlocCodes(originPorts);
+            loadPortUnlocCodeTermFilter.setTerms(loadPortUnlocCodeTerm);
             filterTerms.add(loadPortUnlocCodeTermFilter);
         }
     }

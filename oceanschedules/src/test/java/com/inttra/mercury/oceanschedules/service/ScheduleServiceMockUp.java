@@ -6,12 +6,13 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
-import com.inttra.mercury.test.MockUpBase;
+import com.inttra.mercury.MockUpBase;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
+import javax.ws.rs.core.MultivaluedMap;
 import mockit.Invocation;
 import mockit.Mock;
 import mockit.MockUp;
@@ -36,19 +37,21 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return buildScheduleRTOs();
             }
         };
-        new MockUp<ServiceLocator>() {
+        new MockUp<ScheduleSearchHelper>() {
             @Mock
-            ServiceDiscoveryConfig getInttraScheduleResource() {
-                ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
-                serviceDiscoveryConfig.setOwner("inttra");
-                serviceDiscoveryConfig.setType("schedule");
-                return serviceDiscoveryConfig;
+            Map<String, String> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
+                return populateDummyQueryParams();
             }
         };
         new MockUp<CarrierDataService>() {
             @Mock
             List<CarrierData> getCarrierDataByScacs(List<String> requestedScacCodes) {
                 return getCarrierDataList();
+            }
+        };
+        new MockUp<EnrichmentService>() {
+            @Mock
+            void enrichScheduleData(List<Schedule> scheduleData) {
             }
         };
     }
@@ -64,6 +67,12 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return buildScheduleRTOs();
             }
         };
+        new MockUp<ScheduleSearchHelper>() {
+            @Mock
+            Map<String, String> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
+                return populateDummyQueryParams();
+            }
+        };
         new MockUp<ServiceLocator>() {
             @Mock
             ServiceDiscoveryConfig getInttraScheduleResource() {
@@ -71,6 +80,11 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 serviceDiscoveryConfig.setOwner("inttra");
                 serviceDiscoveryConfig.setType("schedule");
                 return serviceDiscoveryConfig;
+            }
+        };
+        new MockUp<EnrichmentService>() {
+            @Mock
+            void enrichScheduleData(List<Schedule> scheduleData) {
             }
         };
     }
@@ -86,13 +100,15 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 throw new MercuryUuidException();
             }
         };
-        new MockUp<ServiceLocator>() {
+        new MockUp<ScheduleSearchHelper>() {
             @Mock
-            ServiceDiscoveryConfig getInttraScheduleResource() {
-                ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
-                serviceDiscoveryConfig.setOwner("inttra");
-                serviceDiscoveryConfig.setType("schedule");
-                return serviceDiscoveryConfig;
+            Map<String, String> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
+                return populateDummyQueryParams();
+            }
+        };
+        new MockUp<EnrichmentService>() {
+            @Mock
+            void enrichScheduleData(List<Schedule> scheduleData) {
             }
         };
     }

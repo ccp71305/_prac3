@@ -7,6 +7,6 @@ import lombok.Data;
  */
 @Data
 public class PermissionScope {
-    private Integer permissionId;
-    private Integer highestScope;
+    private String permission;
+    private String highestScope;
 }

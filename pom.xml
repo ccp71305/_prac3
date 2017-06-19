@@ -19,5 +19,6 @@
         <module>oceanschedules-loader</module>
         <module>subscriptions</module>
         <module>auth</module>
+        <module>transaction-tracking</module>
     </modules>
 </project>

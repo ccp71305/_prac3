@@ -1,9 +1,11 @@
-package com.inttra.mercury.test;
+package com.inttra.mercury;
 
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscovery;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
+import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import java.util.ArrayList;
@@ -20,39 +22,91 @@ import javax.ws.rs.core.MultivaluedMap;
 public class MockUpBase {
     
     private static final String INTTRA_OWNER = "inttra";
-    private final OceanSchedulesConfig config;
-    private final ServiceDiscoveryConfig inttraFallBackResource;
-    private final ServiceLocator serviceLocator;
-    private final List<CarrierData> carrierDataList;
+    private OceanSchedulesConfig config;
+    private ServiceDiscoveryConfig inttraFallBackResource;
+    private ServiceLocator serviceLocator;
+    private List<CarrierData> carrierDataList;
+    private List<Schedule> dummyScheduleList;
+    private List<Map> dummyElasticScheduleList;
+    private List<TransportLeg> dummyTransportLegList;
+    private List dummyTransportLegListMap;
     
     public MockUpBase() {
-        config = new OceanSchedulesConfig();
+        ServiceDiscovery serviceDiscovery = initializeServiceDiscovery();
+        initializeConfiguration(serviceDiscovery);
+        initializeServiceLocator();
+        initializeCarrierDataList();
+        initializeDummyScheduleList();
+        initializeDummyElasticScheduleMap();
+        initializeDummyTransportLegList();
+        initializeDummyTransportLegListMap();
+    }
+
+    private ServiceDiscovery initializeServiceDiscovery() {
         ServiceDiscovery serviceDiscovery = new ServiceDiscovery();
         List<ServiceDiscoveryConfig> carrierResources = new ArrayList<>();
         List<ServiceDiscoveryConfig> inttraResources = new ArrayList<>();
-        
         ServiceDiscoveryConfig carrierResource = new ServiceDiscoveryConfig();
         carrierResource.setType("schedule");
         carrierResource.setOwner("SCAC1001");
         carrierResources.add(carrierResource);
-        
+        initializeInttraFallbackResource(inttraResources);
+        serviceDiscovery.setCarrierResources(carrierResources);
+        serviceDiscovery.setInttraResources(inttraResources);
+        return serviceDiscovery;
+    }
+    
+    private void initializeDummyElasticScheduleMap() {
+        dummyElasticScheduleList = new ArrayList<>();
+        Map<String, Object> map = new HashMap<>();
+        map.put("_index", "dummyIndex");
+        map.put("type", "dummyType");
+        dummyElasticScheduleList.add(map);
+    }
+
+    private void initializeInttraFallbackResource(List<ServiceDiscoveryConfig> inttraResources) {
         ServiceDiscoveryConfig inttraScheduleResource = new ServiceDiscoveryConfig();
         inttraScheduleResource.setOwner("inttra");
         inttraResources.add(inttraScheduleResource);
-        
-        serviceDiscovery.setCarrierResources(carrierResources);
-        serviceDiscovery.setInttraResources(inttraResources);
-        
-        config.setServiceDiscovery(serviceDiscovery);
-        
         inttraFallBackResource = inttraScheduleResource;
-        
+    }
+
+    private void initializeServiceLocator() {
         serviceLocator = new ServiceLocator(config);
-        
+    }
+
+    private void initializeConfiguration(ServiceDiscovery serviceDiscovery) {
+        config = new OceanSchedulesConfig();
+        config.setServiceDiscovery(serviceDiscovery);
+    }
+
+    private void initializeCarrierDataList() {
         carrierDataList = new ArrayList<>();
         CarrierData carrierData = new CarrierData();
         carrierData.setCarrierId("myCarrierId");
         carrierDataList.add(carrierData);
+    }
+
+    private void initializeDummyScheduleList() {
+        dummyScheduleList = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        schedule.setScac("SCAC1001");
+        dummyScheduleList.add(schedule);
+    }
+    
+    private void initializeDummyTransportLegList() {
+        dummyTransportLegList = new ArrayList<>();
+        TransportLeg transportLeg = new TransportLeg();
+        transportLeg.setTransportID("1");
+        dummyTransportLegList.add(transportLeg);
+    }
+    
+    
+    private void initializeDummyTransportLegListMap() {
+        dummyTransportLegListMap = new ArrayList<>();
+        Map<String, String> transportLegMap = new HashMap<>();
+        transportLegMap.put("transportID", "1");
+        dummyTransportLegListMap.add(transportLegMap);
     }
 
     public String getINTTRA_OWNER() {
@@ -93,5 +147,20 @@ public class MockUpBase {
     public List<CarrierData> getCarrierDataList() {
         return carrierDataList;
     }
+
+    public List<Schedule> getDummyScheduleList() {
+        return dummyScheduleList;
+    }
+
+    public List<Map> getDummyElasticScheduleList() {
+        return dummyElasticScheduleList;
+    }
+
+    public List<TransportLeg> getDummyTransportLegList() {
+        return dummyTransportLegList;
+    }
     
+    public <T> List<T> getTransportLegListOfMaps() {
+        return dummyTransportLegListMap;
+    }
 }

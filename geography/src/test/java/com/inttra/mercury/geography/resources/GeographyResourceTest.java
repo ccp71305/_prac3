@@ -31,7 +31,7 @@ public class GeographyResourceTest {
                 .locationName(s[2])
                 .identifiers(
                         Collections.singletonList(Identifier.<LocationIdentifierType>builder()
-                                .value(s[3]).type(LocationIdentifierType.ISO3166Alpha5).build())
+                                .value(s[3]).type(LocationIdentifierType.UNLOCODE).build())
                 ).build())
                 .collect(Collectors.toList());
     }

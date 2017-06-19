@@ -41,3 +41,9 @@ jerseyClient:
 securityResources:
   securityContextMocked: true
   ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
+
+
+txTrackingElasticSearch:
+   endpointUrl: https://search-inttra-int-es-tx-tracker-dpoim7r77u3gen62ptekcw3tau.us-east-1.es.amazonaws.com/
+   region: us-east-1
+   service: es

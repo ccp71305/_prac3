@@ -1,13 +1,21 @@
 package com.inttra.mercury.authentication.ptui;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.util.List;
 
 @Data
 public class UserAccess {
-        private Boolean bkactSubscription;
-        private Boolean bk2ServiceSubscription;
-        private List<Integer> userRoles;
-        private List<ResourcePermission> resourcePermissions;
+    @JsonProperty(value = "bkActSubscription")
+    private Boolean bkActSubscription;
+
+    @JsonProperty(value = "bK2ServiceSubscription")
+    private Boolean bK2ServiceSubscription;
+
+    @JsonProperty(value = "userRoles")
+    private List<String> userRoles;
+
+    @JsonProperty(value = "resourcePermissions")
+    private List<ResourcePermission> resourcePermissions;
 }

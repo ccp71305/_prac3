@@ -54,7 +54,7 @@ public class LocationResourceTest {
         Identifier<LocationIdentifierType> locationIdentifierTypeIdentifier = new Identifier<LocationIdentifierType>();
 //        locationIdentifierTypeIdentifier.setId(identifier_id);
         locationIdentifierTypeIdentifier.setValue("lizport");
-        locationIdentifierTypeIdentifier.setType(LocationIdentifierType.ISO3166Alpha2);
+        locationIdentifierTypeIdentifier.setType(LocationIdentifierType.UNLOCODE);
 
         List<Identifier<LocationIdentifierType>> identifierList = new ArrayList<Identifier<LocationIdentifierType>>();
         identifierList.add(locationIdentifierTypeIdentifier);
@@ -117,7 +117,7 @@ public class LocationResourceTest {
 
         Location location = instance.addNewLocation(expectedLocationResult);
 
-        List<Location> location1 = instance.getLocation(location.getStandardName(),0,0,null,null,null,null,null, null, null);
+        List<Location> location1 = instance.getLocation(location.getStandardName(),0,0,null,null,null, null, null);
         assertEquals(location1.get(0).getStandardName(), "Elizabeth Port");
     }
 

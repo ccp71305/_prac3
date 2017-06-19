@@ -5,6 +5,7 @@ import com.inttra.mercury.oceanschedules.domain.UserDataType;
 import com.inttra.mercury.oceanschedules.persistence.UserDataDao;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
+import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import org.junit.Before;
@@ -12,10 +13,7 @@ import org.junit.Test;
 
 import javax.ws.rs.client.Client;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 import static org.mockito.Mockito.*;
 
@@ -26,6 +24,8 @@ public class RecentSearchServiceTest {
     private UserDataMapper mockedUserDataMapper;
 
     private ServiceLocator mockedServiceLocator;
+    
+    private GeoLocationService mockedGeoLocationService;
 
     private Client mockedClient;
 
@@ -33,10 +33,10 @@ public class RecentSearchServiceTest {
             .origin("origin")
             .destination("destination")
             .weeksOut(1)
-            .searchDateType(LocationSearch.SearchDateType.ByArrivalDate)
+            .searchDateType(SearchDateType.ByArrivalDate)
             .originPort("origin port")
             .destinationPort("destination port")
-            .scacs(new ArrayList<>())
+            .scacs(new HashSet<>())
             .services(null)
             .updateTimestamp(new Date(1494524834907L))
             .directOnly(true)
@@ -46,16 +46,16 @@ public class RecentSearchServiceTest {
             .origin("Washington, United States")
             .destination("Yantian, China")
             .weeksOut(7)
-            .searchDateType(LocationSearch.SearchDateType.ByDepartureDate)
+            .searchDateType(SearchDateType.ByDepartureDate)
             .originPort("USSEA")
             .destinationPort("CNYTN")
-            .scacs(Arrays.asList("caac", "maer"))
+            .scacs(new HashSet<>(Arrays.asList("caac", "maer")))
             .updateTimestamp(new Date(1494522179989L))
             .directOnly(true)
             .build();
 
    private static String testJson = "[{\"weeksOut\":7,\"searchDate\":null,\"searchDateType\":\"ByDepartureDate\"," +
-           "\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"caac\",\"maer\"]," +
+           "\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"maer\",\"caac\"]," +
            "\"services\":null,\"directOnly\":true,\"includeNearbyOriginPorts\":false,\"includeNearbyDestinationPorts\":false," +
            "\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"updateTimestamp\":1494522179989}]";
 
@@ -65,8 +65,8 @@ public class RecentSearchServiceTest {
         mockedUserDataMapper = mock(UserDataMapper.class);
         mockedServiceLocator = mock(ServiceLocator.class);
         mockedClient = mock(Client.class);
-
-        recentSearchService = new RecentSearchService(new UserDataDao(mockedUserDataMapper), mockedServiceLocator, mockedClient);
+        mockedGeoLocationService = mock(GeoLocationService.class);
+        recentSearchService = new RecentSearchService(new UserDataDao(mockedUserDataMapper), mockedGeoLocationService);
     }
 
     /**
@@ -101,7 +101,7 @@ public class RecentSearchServiceTest {
     public void saveRecentLocationSearchWithDifferentRecord() throws Exception {
         // CASE : save additional record
         String expectedJson = "[{\"weeksOut\":7,\"searchDate\":null,\"searchDateType\":\"ByDepartureDate\"," +
-                "\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"caac\",\"maer\"]," +
+                "\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"maer\",\"caac\"]," +
                 "\"services\":null,\"directOnly\":true,\"includeNearbyOriginPorts\":false,\"includeNearbyDestinationPorts\":false," +
                 "\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"updateTimestamp\":1494522179989}," +
                 "{\"weeksOut\":1,\"searchDate\":null,\"searchDateType\":\"ByArrivalDate\",\"originPort\":\"origin port\"," +
@@ -187,14 +187,11 @@ public class RecentSearchServiceTest {
                         .content(testJson)
                         .build()
                 );
-        recentSearchService = spy(recentSearchService);
-        List<Geography> geographies = new ArrayList<>();
         Geography geo = new Geography();
         geo.setCountryName("country");
         geo.setLocationName("location");
         geo.setSubdivisionName("sub");
-        geographies.add(geo);
-        doReturn(geographies).when(recentSearchService).getGeographies(anyString());
+        doReturn(Optional.of(geo)).when(mockedGeoLocationService).getGeoLocationDataByCode(anyString());
 
         List<LocationSearch> result = recentSearchService.getRecentSearch(1);
         assert (result.size() == 1);

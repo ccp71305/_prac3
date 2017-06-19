@@ -3,19 +3,49 @@ package com.inttra.mercury.oceanschedules.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.DatabaseAppConfig;
+import io.dropwizard.db.DataSourceFactory;
+
+import java.util.Map;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 
-public class OceanSchedulesConfig extends ApplicationConfiguration {
-        @Valid
-        private ServiceDiscovery serviceDiscovery;
+public class OceanSchedulesConfig extends ApplicationConfiguration implements DatabaseAppConfig {
 
-        @JsonProperty("serviceDiscovery")
-        public ServiceDiscovery getServiceDiscovery() {
-            return serviceDiscovery;
-        }
+    @Valid
+    @NotNull
+    private DataSourceFactory database = new DataSourceFactory();
+    @Valid
+    private ServiceDiscovery serviceDiscovery;
+    @Valid
+    private Map<String, String> surroundingPortMapping;
 
-        public void setServiceDiscovery(ServiceDiscovery serviceDiscovery) {
-            this.serviceDiscovery = serviceDiscovery;
-        }
+    @JsonProperty("database")
+    public DataSourceFactory getDataSourceFactory() {
+        return database;
+    }
+
+    @JsonProperty("database")
+    public void setDataSourceFactory(DataSourceFactory factory) {
+        this.database = factory;
+    }
+
+    @JsonProperty("serviceDiscovery")
+    public ServiceDiscovery getServiceDiscovery() {
+        return serviceDiscovery;
+    }
+
+    public void setServiceDiscovery(ServiceDiscovery serviceDiscovery) {
+        this.serviceDiscovery = serviceDiscovery;
+    }
+
+    @JsonProperty("surroundingPortMapping")
+    public Map<String, String> getSurroundingPortMapping() {
+        return surroundingPortMapping;
+    }
+
+    public void setSurroundingPortMapping(Map<String, String> surroundingPortMapping) {
+        this.surroundingPortMapping = surroundingPortMapping;
+    }
 }

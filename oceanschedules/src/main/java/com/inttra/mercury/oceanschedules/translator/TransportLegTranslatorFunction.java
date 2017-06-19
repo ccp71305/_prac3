@@ -20,16 +20,27 @@ public class TransportLegTranslatorFunction implements Function<List<Map>, List<
         this.transportLegTranslator = transportLegTranslator;
     }
 
+    /**
+     * this method executes the supplied TransportLegTranslator function in the
+     * constructor on the list of transport leg data and returns the inttra canonical
+     * representation
+     * 
+     * @param transportLegs
+     * @return List of TransportLeg objects
+     */
     @Override
     public List<TransportLeg> apply(List<Map> transportLegs) {
-        List<TransportLeg> translatedTransportLegList = new ArrayList<>();
-        transportLegs.stream().parallel()
-                .map((Map transportLeg) -> {
-                    return extractTransportLegTranslation(transportLeg);
-                }).forEachOrdered((leg) -> {
-            translatedTransportLegList.add(leg);
-        });
-        return translatedTransportLegList;
+        if(null != transportLegs) {
+            List<TransportLeg> translatedTransportLegList = new ArrayList<>();
+            transportLegs.stream().parallel()
+                    .map((Map transportLeg) -> {
+                        return extractTransportLegTranslation(transportLeg);
+                    }).forEachOrdered((leg) -> {
+                translatedTransportLegList.add(leg);
+            });
+            return translatedTransportLegList;
+        }
+        return null;
     }
 
     private TransportLeg extractTransportLegTranslation(Map transportLeg) {
