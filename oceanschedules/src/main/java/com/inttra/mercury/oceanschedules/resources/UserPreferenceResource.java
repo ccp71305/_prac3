@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.resources;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.auth.User;
+import com.inttra.mercury.authentication.User;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.UserPreference;
 import com.inttra.mercury.oceanschedules.service.UserPreferenceService;
