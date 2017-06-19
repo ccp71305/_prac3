@@ -1,11 +1,10 @@
 package com.inttra.mercury;
 
 import com.codahale.metrics.health.HealthCheck;
-import com.inttra.mercury.authentication.model.Token;
-import com.inttra.mercury.authentication.persistence.mapper.aurora.ClientMapper;
-import com.inttra.mercury.authentication.persistence.mapper.aurora.TokenMapper;
-import com.inttra.mercury.authentication.resources.AuthenticationResource;
-import com.inttra.mercury.authentication.resources.ClientResource;
+import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.auth.resources.AuthResource;
+import com.inttra.mercury.auth.resources.ClientResource;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
@@ -72,7 +71,7 @@ public class NetworkServices {
         resourceList.add(IntegrationProfileFormatResource.class);
         resourceList.add(SubscriptionsResource.class);
         resourceList.add(ClientResource.class);
-        resourceList.add(AuthenticationResource.class);
+        resourceList.add(AuthResource.class);
 
         HashMap<String, HealthCheck> healthCheckMap = new HashMap<>();
         healthCheckMap.put("Basic functionality", new AppHealthCheck());

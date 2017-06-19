@@ -5,7 +5,7 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
-import com.inttra.mercury.authentication.AuthenticationFilter;
+import com.inttra.mercury.auth.AuthenticationFilter;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.CustomConfigurationFactoryFactory;
 import com.inttra.mercury.database.AuroraDataSourceProvider;

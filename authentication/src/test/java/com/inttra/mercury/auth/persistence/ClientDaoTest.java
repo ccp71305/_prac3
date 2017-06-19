@@ -1,0 +1,86 @@
+package com.inttra.mercury.auth.persistence;
+
+import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.base.GuiceDatabaseRule;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.ClassRule;
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.Assert.*;
+
+/**
+ *
+ */
+public class ClientDaoTest {
+
+    private static ClientDao persistenceLayer;
+
+    private static Client expectedClientResult;
+
+    private static List<String> clientIds = null;
+
+
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+          Collections.singleton(ClientMapper.class),
+          Collections.emptyList()
+    );
+
+    @BeforeClass
+    public static void before() {
+        persistenceLayer = databaseRule.getInstance(ClientDao.class);
+        expectedClientResult = Client.builder().clientId("1").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").build();
+        clientIds = new ArrayList<>();
+    }
+
+    @Test
+    public void createClient() throws Exception {
+        expectedClientResult.setClientId("test1");
+        Client client = persistenceLayer.createClient(expectedClientResult);
+        clientIds.add(expectedClientResult.getClientId());
+        assertEquals(expectedClientResult.getClientId(), client.getClientId());
+    }
+
+    @Test
+    public void updateClient() throws Exception {
+        expectedClientResult.setClientId("test2");
+        Client client = persistenceLayer.createClient(expectedClientResult);
+        clientIds.add(expectedClientResult.getClientId());
+        client.setClientName("updated test");
+        Client client1 = persistenceLayer.updateClient(client);
+        assertEquals("updated test", client.getClientName());
+        client.setClientName("Test");
+    }
+
+    @Test
+    public void getAllClients() throws Exception {
+        expectedClientResult.setClientId("test3");
+        Client client = persistenceLayer.createClient(expectedClientResult);
+        clientIds.add(expectedClientResult.getClientId());
+        List<Client> clients = persistenceLayer.getAllClients();
+        assertTrue(clients.size() > 0);
+    }
+
+    @Test
+    public void getClient() throws Exception {
+        expectedClientResult.setClientId("test4");
+        Client client = persistenceLayer.createClient(expectedClientResult);
+        clientIds.add(expectedClientResult.getClientId());
+        Client client1 = persistenceLayer.getClient(client.getClientId());
+        assertEquals(expectedClientResult.getClientName(), client.getClientName());
+    }
+
+    @AfterClass
+    public static void after() {
+        for (String clientId : clientIds) {
+            persistenceLayer.delete(clientId);
+        }
+    }
+
+}
