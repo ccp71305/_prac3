@@ -28,7 +28,5 @@ public class GetRootWorkflowsResolverTest {
         return java.nio.file.Files.lines(Paths.get(fileLocation)).collect(
                 Collectors.joining());
     }
-
-
 }
 

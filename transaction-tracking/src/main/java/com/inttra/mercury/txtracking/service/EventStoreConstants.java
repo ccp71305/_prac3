@@ -15,6 +15,9 @@ public class EventStoreConstants {
     public static final String META_DATA_INTEGRATION_PROFILE_NAME = "integrationProfile.name";
     public static final String META_DATA_MESSAGE_TYPE = "metaData.projections.MessageType";
 
+    public static final String TOKENS = "tokens";
+    public static final String TOKENS_OUTBOUND_FILE_NAME = "tokens.outboundFileName";
+
     public static final String COMPONENT = "component";
     public static final String ROOT_WORKFLOW_ID = "rootWorkflowId";
     public static final String PARENT_WORKFLOW_ID = "parentWorkflowId";
@@ -30,6 +33,7 @@ public class EventStoreConstants {
     public static final String START_RUN_VAL = "startRun";
     public static final String CLOSE_RUN_VAL = "closeRun";
     public static final String SUCCESS_EXIT_STATUS = "success";
+    public static final String DISTRIBUTOR_COMPONENT = "distributor";
 
     public static final String AGGREGATION_TERMS = "distinct_root_worflow";
 

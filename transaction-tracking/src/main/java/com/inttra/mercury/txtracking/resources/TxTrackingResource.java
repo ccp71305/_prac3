@@ -1,6 +1,7 @@
 package com.inttra.mercury.txtracking.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.txtracking.exception.TxTrackingException;
@@ -61,8 +62,11 @@ public class TxTrackingResource {
     @Path("/workflow")
     @Timed
     public GetChildWorkflowsResult getChildWorkflows(@QueryParam("rootWorkflowId") String rootWorkflowid) {
-        GetChildWorkflowsResult response;
+        GetChildWorkflowsResult response=null;
         try {
+            if(Strings.isNullOrEmpty(rootWorkflowid)){
+                return response;
+            }
             GetChildWorkflowsRequest request = new GetChildWorkflowsRequest(rootWorkflowid);
             response = service.getChildWorkflows(request);
         } catch (Exception e) {

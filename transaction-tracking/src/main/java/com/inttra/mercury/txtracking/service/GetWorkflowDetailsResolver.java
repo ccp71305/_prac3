@@ -33,7 +33,7 @@ public class GetWorkflowDetailsResolver {
 
     public SearchSourceBuilder buildESRequestToGetWorkflowDetails(GetWorkflowDetailsRequest request) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        searchSourceBuilder.size(30);
+        searchSourceBuilder.size(100); //TODO
         searchSourceBuilder.fetchSource(new String[]{
                 EventStoreConstants.RUN_ID,
                 EventStoreConstants.WORKFLOW_ID,
@@ -43,7 +43,8 @@ public class GetWorkflowDetailsResolver {
                 EventStoreConstants.TYPE,
                 EventStoreConstants.META_DATA_EXIT_STATUS,
                 EventStoreConstants.META_DATA_BUCKET,
-                EventStoreConstants.META_DATA_FILENAME}, new String[]{});
+                EventStoreConstants.META_DATA_FILENAME,
+                EventStoreConstants.TOKENS_OUTBOUND_FILE_NAME}, new String[]{});
         List<MatchQueryBuilder> lst = new ArrayList<MatchQueryBuilder>();
         BoolQueryBuilder b = QueryBuilders.boolQuery();
         b.must(QueryBuilders.matchQuery(EventStoreConstants.WORKFLOW_ID,
@@ -55,7 +56,6 @@ public class GetWorkflowDetailsResolver {
     public GetWorkflowDetailsResult buildGetWorkflowDetails(SearchResult result) {
         List<Component> returnList = new ArrayList();
         WorkflowDetail workflowDetail = new WorkflowDetail();
-        workflowDetail.setComponents(returnList);
         workflowDetail.setComponents(returnList);
 
         List<SearchResult.Hit<Map, Void>> hits = result.getHits(Map.class);
@@ -75,6 +75,7 @@ public class GetWorkflowDetailsResolver {
                 log.info("unknown type");
             }
         }
+        workflowDetail.getComponents().sort(new ComponentComparator());
         return new GetWorkflowDetailsResult(workflowDetail);
     }
 
@@ -107,6 +108,12 @@ public class GetWorkflowDetailsResolver {
             }
         }
         det.setRunId((String) hit.source.get(EventStoreConstants.RUN_ID));
+
+        if(EventStoreConstants.DISTRIBUTOR_COMPONENT
+                .equalsIgnoreCase((String)hit.source.get(EventStoreConstants.COMPONENT))){
+            Map tokens = (Map) hit.source.get(EventStoreConstants.TOKENS);
+            det.setOutboundFileName((String)tokens.get("outboundFileName"));
+        }
     }
 
     //TODO:Refactor
@@ -127,7 +134,6 @@ public class GetWorkflowDetailsResolver {
                 bucket, fileName));
         return read(s3object.getObjectContent());
     }
-
 }
 
 
