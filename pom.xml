@@ -18,6 +18,6 @@
         <module>oceanschedules</module>
         <module>oceanschedules-loader</module>
         <module>subscriptions</module>
-        <module>authentication</module>
+        <module>auth</module>
     </modules>
 </project>
