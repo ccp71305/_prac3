@@ -16,7 +16,7 @@ public interface VesselDetailsMapper {
             "WHERE imoNumber = #{imoNumber}")
     @Results(value = {
             @Result(column = "vesselName", property = "vesselName"),
-            @Result(column = "imoNumber", property = "imo"),
+            @Result(column = "imoNumber", property = "imoNumber"),
             @Result(column = "operator", property = "operator"),
             @Result(column = "callSign", property = "callSign"),
             @Result(column = "flagName", property = "flagName"),
