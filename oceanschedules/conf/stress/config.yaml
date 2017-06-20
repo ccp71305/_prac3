@@ -64,7 +64,7 @@ serviceDiscovery:
       payload:
   carrierResources:
     - type: schedule
-      owner: SCAC1001
+      owner: 3
       method: GET
       protocol: http
       domain: carrier1.com
@@ -76,110 +76,12 @@ serviceDiscovery:
         endDate:
       payload:
     - type: schedule
-      owner: SCAC1002
+      owner: 11
       method: GET
       protocol: http
-      domain: carrier2.com
-      port: 8902
-      baseUri: /carrier2/api
-      path: /schedule
+      domain: localhost
+      port: 8080
+      baseUri: /oceanschedules
+      path: /testCarrier
       queryParams:
-        startDate:
-        endDate:
-      payload:
-    - type: schedule
-      owner: SCAC1003
-      method: GET
-      protocol: http
-      domain: carrier3.com
-      port: 8903
-      baseUri: /carrier3/api
-      path: /schedule
-      queryParams:
-        startDate:
-        endDate:
-      payload:
-    - type: schedule
-      owner: SCAC1004
-      method: GET
-      protocol: http
-      domain: carrier4.com
-      port: 8904
-      baseUri: /carrier4/api
-      path: /schedule
-      queryParams:
-        startDate:
-        endDate:
-      payload:
-    - type: schedule
-      owner: SCAC1005
-      method: GET
-      protocol: http
-      domain: carrier5.com
-      port: 8905
-      baseUri: /carrier5/api
-      path: /schedule
-      queryParams:
-        startDate:
-        endDate:
-      payload:
-    - type: schedule
-      owner: SCAC1006
-      method: GET
-      protocol: http
-      domain: carrier6.com
-      port: 8906
-      baseUri: /carrier6/api
-      path: /schedule
-      queryParams:
-        startDate:
-        endDate:
-      payload:
-    - type: schedule
-      owner: SCAC1007
-      method: GET
-      protocol: http
-      domain: carrier7.com
-      port: 8907
-      baseUri: /carrier7/api
-      path: /schedule
-      queryParams:
-        startDate:
-        endDate:
-      payload:
-    - type: schedule
-      owner: SCAC1008
-      method: GET
-      protocol: http
-      domain: carrier8.com
-      port: 8908
-      baseUri: /carrier8/api
-      path: /schedule
-      queryParams:
-        startDate:
-        endDate:
-      payload:
-    - type: schedule
-      owner: SCAC1009
-      method: GET
-      protocol: http
-      domain: carrier9.com
-      port: 8909
-      baseUri: /carrier9/api
-      path: /schedule
-      queryParams:
-        startDate:
-        endDate:
-      payload:
-    - type: schedule
-      owner: SCAC1010
-      method: GET
-      protocol: http
-      domain: carrier10.com
-      port: 8910
-      baseUri: /carrier10/api
-      path: /schedule
-      queryParams:
-        startDate:
-        endDate:
       payload:

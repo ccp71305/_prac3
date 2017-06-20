@@ -3,10 +3,7 @@ package com.inttra.mercury.oceanschedules.service;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
-import com.inttra.mercury.oceanschedules.translator.DefaultScheduleTranslator;
-import com.inttra.mercury.oceanschedules.translator.HamburgSudScheduleTranslator;
-import com.inttra.mercury.oceanschedules.translator.ScheduleTranslator;
-import com.inttra.mercury.oceanschedules.translator.ScheduleTranslatorFunction;
+import com.inttra.mercury.oceanschedules.translator.*;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
@@ -35,6 +32,7 @@ public class TranslatorService {
         translatorFunctionMap = new HashMap<>();
         translatorFunctionMap.put(ResourceOwner.INTTRA.getOwner(), new ScheduleTranslatorFunction(new DefaultScheduleTranslator()));
         translatorFunctionMap.put(ResourceOwner.HAMBURG_SUD.getOwner(), new ScheduleTranslatorFunction(new HamburgSudScheduleTranslator()));
+        translatorFunctionMap.put(ResourceOwner.TEST_CARRIER.getOwner(), new ScheduleTranslatorFunction(new TestCarrierTranslator()));
     }
 
     /**
