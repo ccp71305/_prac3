@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.controller;
 import com.google.common.base.Charsets;
 import com.google.common.base.Joiner;
 import com.google.common.base.Optional;
-import com.google.common.base.Throwables;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.escape.Escaper;
@@ -27,12 +26,11 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import lombok.extern.slf4j.Slf4j;
 
 /**
  * handles signing of requests to elastic-search
+ * TODO - MOVE TO OWN LIBRARY SO IT CAN BE SHARED WITH OTHER INTTRA SERVICES
  */
 @Slf4j
 public class ElasticSearchRequestSigner {
@@ -143,10 +141,10 @@ public class ElasticSearchRequestSigner {
 
     private String buildQueryParamsString(Map<String, String> queryParams) {
         final ImmutableList.Builder<String> result = ImmutableList.builder();
-        TreeMap<String, String> treeMap = new TreeMap<>();
+        SortedMap<String, String> treeMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         treeMap.putAll(queryParams);
         Escaper urlFormParameterEscaper = UrlEscapers.urlFormParameterEscaper();
-        queryParams.entrySet().forEach((Entry<String, String> param) -> {
+        treeMap.entrySet().forEach((Entry<String, String> param) -> {
             result.add(urlFormParameterEscaper.escape(param.getKey())
                     + EQUALS
                     + urlFormParameterEscaper.escape(param.getValue()));
@@ -201,11 +199,11 @@ public class ElasticSearchRequestSigner {
     }
 
     private byte[] buildAWSSignatureKey(String now) {
-        final byte[] kSecret = (AWS4 + AWS_SECRET_ACCESS_KEY).getBytes(Charsets.UTF_8);
-        final byte[] kDate = hmacSHA256(now.split(ISO_TIME_IDENTIFIER)[0], kSecret);
-        final byte[] kRegion = hmacSHA256(AWS_REGION, kDate);
-        final byte[] kService = hmacSHA256(AWS_ELASTIC_SEARCH_SERVICE, kRegion);
-        return hmacSHA256(AWS_4_REQUEST, kService);
+        final byte[] keySecretPart = (AWS4 + AWS_SECRET_ACCESS_KEY).getBytes(Charsets.UTF_8);
+        final byte[] keyDatePart = hmacSHA256(now.split(ISO_TIME_IDENTIFIER)[0], keySecretPart);
+        final byte[] keyRegionPart = hmacSHA256(AWS_REGION, keyDatePart);
+        final byte[] keyServicePart = hmacSHA256(AWS_ELASTIC_SEARCH_SERVICE, keyRegionPart);
+        return hmacSHA256(AWS_4_REQUEST, keyServicePart);
     }
 
     private byte[] hmacSHA256(String data, byte[] key) {
