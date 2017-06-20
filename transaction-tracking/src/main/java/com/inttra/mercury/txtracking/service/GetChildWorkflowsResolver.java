@@ -81,7 +81,7 @@ public class GetChildWorkflowsResolver {
     public SearchSourceBuilder buildRequestToGetOutboundFileName(List<String> workflowIds) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.fetchSource(new String[]{"workflowId",
-                        "tokens.outboundFileName"},
+                        "tokens.deliveryFileName"},
                 new String[]{});
         BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
         String[] rIds = workflowIds.toArray(new String[workflowIds.size()]);
@@ -97,7 +97,7 @@ public class GetChildWorkflowsResolver {
         Map<String, String> map = new HashMap();
         for (SearchResult.Hit<Map, Void> hit : hits) {
             map.put((String) hit.source.get(EventStoreConstants.WORKFLOW_ID),
-                    (String) ((Map) hit.source.get("tokens")).get("outboundFileName"));
+                    (String) ((Map) hit.source.get("tokens")).get("deliveryFileName"));
 
         }
         return map;
