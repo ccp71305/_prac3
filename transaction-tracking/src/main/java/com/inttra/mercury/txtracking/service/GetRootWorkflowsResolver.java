@@ -14,6 +14,7 @@ import org.elasticsearch.search.aggregations.bucket.terms.TermsAggregationBuilde
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.sort.SortOrder;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -74,8 +75,17 @@ public class GetRootWorkflowsResolver {
                     .gte(request.getFromDateTime())
                     .lte(request.getToDateTime());
             queryBuilder = queryBuilder.must(queryDateRange);
+        } else if (request.getFromDateTime() != null) {
+            RangeQueryBuilder queryDateRange = QueryBuilders
+                    .rangeQuery(EventStoreConstants.TIMESTAMP)
+                    .gte(request.getFromDateTime());
+            queryBuilder = queryBuilder.must(queryDateRange);
+        } else if (request.getToDateTime() != null) {
+            RangeQueryBuilder queryDateRange = QueryBuilders
+                    .rangeQuery(EventStoreConstants.TIMESTAMP)
+                    .lte(request.getToDateTime());
+            queryBuilder = queryBuilder.must(queryDateRange);
         }
-
         searchSourceBuilder.query(queryBuilder);
         TermsAggregationBuilder agg = AggregationBuilders
                 .terms(EventStoreConstants.AGGREGATION_TERMS)
@@ -125,9 +135,16 @@ public class GetRootWorkflowsResolver {
     }
 
     public List<String> buildRootWorkflowIdList(SearchResult result) {
-        List<TermsAggregation.Entry> list = result.getAggregations().
-                getTermsAggregation(EventStoreConstants.AGGREGATION_TERMS).getBuckets();
-        return list.stream().map(TermsAggregation.Entry::getKey).collect(Collectors.toList());
+
+        if (result.getAggregations().
+                getTermsAggregation(EventStoreConstants.AGGREGATION_TERMS) != null) {
+            List<TermsAggregation.Entry> list = result.getAggregations().
+                    getTermsAggregation(EventStoreConstants.AGGREGATION_TERMS).getBuckets();
+            return list.stream().map(TermsAggregation.Entry::getKey).collect(Collectors.toList());
+
+        } else {
+            return Collections.EMPTY_LIST;
+        }
     }
 
     public GetRootWorkflowsResult buildGetRootWorkflowsResultWithTimestamp(SearchResult result) {
