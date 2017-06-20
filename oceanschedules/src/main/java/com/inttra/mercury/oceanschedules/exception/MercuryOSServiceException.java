@@ -53,7 +53,11 @@ public class MercuryOSServiceException extends MercuryUuidException {
         REST_CLIENT_RESOURCE_GATEWAY_TIMEOUT(3504, "Rest client resource gateway timeout."),
         REST_CLIENT_NETWORK_AUTHENTICATION_REQUIRED(3511, "Rest client network authentication required."),
         
+        //rest client authorizations
         REST_CLIENT_FAILURE_TO_ADD_AUTHORIZATIONS(3550, "Rest client failure to add authorizations."),
+        REST_CLIENT_AUTHORIZATIONS_INVALID_ELASTIC_SCOPE_TIME(3551, "Rest client invalid elastic scope authorization time."),
+        REST_CLIENT_AUTHORIZATIONS_INVALID_ALROGITHM(3552, "Rest client invalid authorization algorithm."),
+        REST_CLIENT_AUTHORIZATIONS_INVALID_KEY_IN_KEYSPEC(3553, "Rest client invalid key in keyspec."),
         
         //general exceptions
         INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED(3601, "INTTRA fallback schedule data resource not defined."),

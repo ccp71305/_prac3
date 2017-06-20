@@ -6,7 +6,9 @@ import com.google.common.base.Optional;
 import com.google.common.base.Throwables;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.escape.Escaper;
 import com.google.common.net.UrlEscapers;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import java.io.UnsupportedEncodingException;
@@ -23,7 +25,10 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -80,8 +85,8 @@ public class ElasticSearchRequestSigner {
         return ZonedDateTime.now(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())).format(ISO_DATE_TIME_FORMATTER);
     }
 
-    private Map<String, Object> buildRequiredHeadersMap(Map<String, Object> headers, String host, String now) {
-        final Map<String, Object> result = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+    private SortedMap<String, Object> buildRequiredHeadersMap(Map<String, Object> headers, String host, String now) {
+        final SortedMap<String, Object> result = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         result.putAll(headers);
         result.put(HttpHeaderEnum.HOST.getAttribute(), host);
         if (!result.containsKey(HttpHeaderEnum.DATE.getAttribute())) {
@@ -140,15 +145,21 @@ public class ElasticSearchRequestSigner {
         final ImmutableList.Builder<String> result = ImmutableList.builder();
         TreeMap<String, String> treeMap = new TreeMap<>();
         treeMap.putAll(queryParams);
+        Escaper urlFormParameterEscaper = UrlEscapers.urlFormParameterEscaper();
         queryParams.entrySet().forEach((Entry<String, String> param) -> {
-            result.add(UrlEscapers.urlFormParameterEscaper().escape(param.getKey())
+            result.add(urlFormParameterEscaper.escape(param.getKey())
                     + EQUALS
-                    + UrlEscapers.urlFormParameterEscaper().escape(param.getValue()));
+                    + urlFormParameterEscaper.escape(param.getValue()));
         });
 
         return Joiner.on(AMPERSAND).join(result.build());
     }
 
+    /*
+     * this method filters out headers that, if signed, currently break elastic-search authorization signature resolution
+     * remove the connection header
+     * remove Content-Length for non post requests
+     */
     private Optional<String> filterValidHeader(Entry<String, Object> header, String method) {
         if (header.getKey().equalsIgnoreCase(CONNECTION)) {
             return Optional.absent();
@@ -162,6 +173,9 @@ public class ElasticSearchRequestSigner {
     }
 
     private String getCredentialScope(String now) {
+        if(null == now) {
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_ELASTIC_SCOPE_TIME);
+        }
         return now.split(ISO_TIME_IDENTIFIER)[0]
                 + FORWARD_SLASH
                 + AWS_REGION
@@ -181,7 +195,8 @@ public class ElasticSearchRequestSigner {
             md.update(payload);
             return md.digest();
         } catch (NoSuchAlgorithmException e) {
-            throw Throwables.propagate(e);
+            log.error("NoSuchAlgorithmException -> ", e);
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_ALROGITHM);
         }
     }
 
@@ -198,8 +213,12 @@ public class ElasticSearchRequestSigner {
             final Mac mac = Mac.getInstance(HMAC_SHA256);
             mac.init(new SecretKeySpec(key, HMAC_SHA256));
             return mac.doFinal(data.getBytes(Charsets.UTF_8));
-        } catch (NoSuchAlgorithmException | InvalidKeyException e) {
-            throw Throwables.propagate(e);
+        } catch (NoSuchAlgorithmException e) {
+            log.error("NoSuchAlgorithmException -> ", e);
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_ALROGITHM);
+        } catch (InvalidKeyException ex) {
+            log.error("InvalidKeyException -> ", ex);
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_KEY_IN_KEYSPEC);
         }
     }
 }
