@@ -4,10 +4,7 @@ import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.VesselDetailsMapper;
-import com.inttra.mercury.oceanschedules.resources.RecentSearchResource;
-import com.inttra.mercury.oceanschedules.resources.ScheduleResource;
-import com.inttra.mercury.oceanschedules.resources.UserPreferenceResource;
-import com.inttra.mercury.oceanschedules.resources.VesselDetailsResource;
+import com.inttra.mercury.oceanschedules.resources.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -32,6 +29,7 @@ public class OceanSchedulesServices {
         resourceList.add(RecentSearchResource.class);
         resourceList.add(VesselDetailsResource.class);
         resourceList.add(UserPreferenceResource.class);
+        resourceList.add(TestCarrierResource.class);
 
         List<Class<?>> myBatisMapperClasses = Arrays.asList(
                 UserDataMapper.class,
