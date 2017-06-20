@@ -45,7 +45,7 @@ public class VesselDetailsServiceTest {
      * Invalid IMO in request, Empty result should be returned
      */
     @Test
-    public void getVesselDetailsWithIMO() throws Exception {
+    public void getVesselDetailsWithInvalidIMO() throws Exception {
         String imo = "SAMPLE";
         try {
             Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
@@ -56,6 +56,19 @@ public class VesselDetailsServiceTest {
         }
     }
 
-    //TODO Add appropraite tests when table is created (and loaded with data)
+    /**
+     * Invalid IMO in request, Empty result should be returned
+     */
+    @Test
+    public void getVesselDetailsWithValidIMO() throws Exception {
+        String imo = "9228564";
+        try {
+            Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
+
+            Assert.assertNotNull(vesselDetails.get());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
 }

@@ -32,9 +32,9 @@ public class VesselDetailsResource {
      */
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    public Response get(@QueryParam("imo") String imo) {
+    public Response get(@QueryParam("imoNumber") String imoNumber) {
         try {
-            Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
+            Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imoNumber);
             if (vesselDetails.isPresent()) {
                 return Response.status(Response.Status.OK).entity(vesselDetails.get()).build();
             }

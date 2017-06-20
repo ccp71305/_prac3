@@ -8,15 +8,15 @@ import org.apache.ibatis.annotations.Select;
 
 public interface VesselDetailsMapper {
 
-    @Select("SELECT `vesselName`, `imo`, `operator`, `callSign` " +
+    @Select("SELECT `vesselName`, `imoNumber`, `operator`, `callSign` " +
             "`flagName`, `yearBuilt`, `groupBeneficialOwner`, `teuCount` " +
             "`grossTonnage`, `length`, `breadth`, `registeredOwner`, `vesselStatus` " +
             "`vesselStatusDate`, 'previousVesselName', `vesselTypeGroup`, `registryPort`, `draught` " +
             "FROM `Network`.`ScheduleVesselDetails` " +
-            "WHERE imo = #{imo}")
+            "WHERE imoNumber = #{imoNumber}")
     @Results(value = {
             @Result(column = "vesselName", property = "vesselName"),
-            @Result(column = "imo", property = "imo"),
+            @Result(column = "imoNumber", property = "imo"),
             @Result(column = "operator", property = "operator"),
             @Result(column = "callSign", property = "callSign"),
             @Result(column = "flagName", property = "flagName"),
@@ -35,7 +35,7 @@ public interface VesselDetailsMapper {
             @Result(column = "draught", property = "draught")
     })
     ScheduleVesselDetails select(
-            @Param("imo") String imo
+            @Param("imoNumber") String imoNumber
     );
 
 }
