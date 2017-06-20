@@ -173,7 +173,7 @@ public class ElasticSearchRequestSigner {
     }
 
     private String getCredentialScope(String now) {
-        if(null == now) {
+        if (null == now) {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_ELASTIC_SCOPE_TIME);
         }
         return now.split(ISO_TIME_IDENTIFIER)[0]
