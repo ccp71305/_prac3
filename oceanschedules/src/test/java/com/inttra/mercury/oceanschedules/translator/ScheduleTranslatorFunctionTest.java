@@ -9,36 +9,31 @@ import java.util.Map;
 import junit.framework.Assert;
 import mockit.Deencapsulation;
 import mockit.Mocked;
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
 /**
  * test class for ScheduleTranslatorFunction.class
- * 
+ *
  */
 public class ScheduleTranslatorFunctionTest {
-    
+
     private ScheduleTranslatorFunctionMockUp scheduleTranslatorFunctionMockUp;
-    
+
     @Mocked
     private final DefaultScheduleTranslator defaultScheduleTranslatorMock = new DefaultScheduleTranslator();
-    
+
     public ScheduleTranslatorFunctionTest() {
     }
-    
+
     @Before
     public void setUp() {
         scheduleTranslatorFunctionMockUp = new ScheduleTranslatorFunctionMockUp();
     }
-    
-    @After
-    public void tearDown() {
-    }
 
     /**
-     * Test of apply method, of class ScheduleTranslatorFunction.
-     * null scheduleDataList
+     * Test of apply method, of class ScheduleTranslatorFunction. null
+     * scheduleDataList
      */
     @Test
     public void testApplyDefaultNullScheduleDataList() {
@@ -47,10 +42,10 @@ public class ScheduleTranslatorFunctionTest {
         List<Schedule> result = defaultScheduleTranslatorFunction.apply(null);
         Assert.assertEquals("Expected empty list ", 0, result.size());
     }
-    
+
     /**
-     * Test of apply method, of class ScheduleTranslatorFunction.
-     * empty scheduleDataList
+     * Test of apply method, of class ScheduleTranslatorFunction. empty
+     * scheduleDataList
      */
     @Test
     public void testApplyDefaultEmptyScheduleDataList() {
@@ -59,26 +54,25 @@ public class ScheduleTranslatorFunctionTest {
         List<Schedule> result = defaultScheduleTranslatorFunction.apply(new ArrayList<>());
         Assert.assertEquals("Expected empty list ", 0, result.size());
     }
-    
+
     /**
-     * Test of apply method, of class ScheduleTranslatorFunction.
-     * success
+     * Test of apply method, of class ScheduleTranslatorFunction. success
      */
     @Test
     public void testApplyDefaultTranslatorSuccess() {
         System.out.println("testApplyDefaultTranslatorSuccess");
         ScheduleTranslatorFunction defaultScheduleTranslatorFunction = scheduleTranslatorFunctionMockUp.initializeApplySuccessMockUp();
         List<Schedule> result = defaultScheduleTranslatorFunction.apply(scheduleTranslatorFunctionMockUp.getDummyElasticScheduleList());
-        if(null != result && !result.isEmpty()) {
+        if (null != result && !result.isEmpty()) {
             Assert.assertEquals("Expected response matches mockUp ", "SCAC1001", result.get(0).getScac());
         } else {
             Assert.fail("No result to assert");
         }
     }
-    
+
     /**
-     * Test of apply method, of class ScheduleTranslatorFunction.
-     * null scheduleDataList extract null
+     * Test of apply method, of class ScheduleTranslatorFunction. null
+     * scheduleDataList extract null
      */
     @Test
     public void testApplyDefaultNullScheduleDataExtractNull() {
@@ -87,10 +81,10 @@ public class ScheduleTranslatorFunctionTest {
         List<Schedule> result = defaultScheduleTranslatorFunction.apply(null);
         Assert.assertEquals("Expected empty list ", 0, result.size());
     }
-    
+
     /**
-     * Test of apply method, of class ScheduleTranslatorFunction.
-     * empty scheduleDataList extract null
+     * Test of apply method, of class ScheduleTranslatorFunction. empty
+     * scheduleDataList extract null
      */
     @Test
     public void testApplyDefaultEmptyScheduleDataExtractNull() {
@@ -99,26 +93,26 @@ public class ScheduleTranslatorFunctionTest {
         List<Schedule> result = defaultScheduleTranslatorFunction.apply(new ArrayList<>());
         Assert.assertEquals("Expected empty list ", 0, result.size());
     }
-    
+
     /**
-     * Test of apply method, of class ScheduleTranslatorFunction.
-     * success extract null
+     * Test of apply method, of class ScheduleTranslatorFunction. success
+     * extract null
      */
     @Test
     public void testApplyDefaultTranslatorSuccessExtractNull() {
         System.out.println("testApplyDefaultTranslatorSuccessExtractNull");
         ScheduleTranslatorFunction defaultScheduleTranslatorFunction = scheduleTranslatorFunctionMockUp.initializeApplyExtractNullMockUp();
         List<Schedule> result = defaultScheduleTranslatorFunction.apply(scheduleTranslatorFunctionMockUp.getDummyElasticScheduleList());
-        if(null != result) {
+        if (null != result) {
             Assert.assertEquals("Expected empty result ", 0, result.size());
         } else {
             Assert.fail("No result to assert");
         }
     }
-    
+
     /**
-     * Test of apply method, of class ScheduleTranslatorFunction.
-     * null scheduleDataList null transport legs
+     * Test of apply method, of class ScheduleTranslatorFunction. null
+     * scheduleDataList null transport legs
      */
     @Test
     public void testApplyDefaultNullScheduleDataNullTransportLegs() {
@@ -127,10 +121,10 @@ public class ScheduleTranslatorFunctionTest {
         List<Schedule> result = defaultScheduleTranslatorFunction.apply(null);
         Assert.assertEquals("Expected empty list ", 0, result.size());
     }
-    
+
     /**
-     * Test of apply method, of class ScheduleTranslatorFunction.
-     * empty scheduleDataList null transport legs
+     * Test of apply method, of class ScheduleTranslatorFunction. empty
+     * scheduleDataList null transport legs
      */
     @Test
     public void testApplyDefaultEmptyScheduleDataNullTransportLegs() {
@@ -139,26 +133,26 @@ public class ScheduleTranslatorFunctionTest {
         List<Schedule> result = defaultScheduleTranslatorFunction.apply(new ArrayList<>());
         Assert.assertEquals("Expected empty list ", 0, result.size());
     }
-    
+
     /**
-     * Test of apply method, of class ScheduleTranslatorFunction.
-     * success null transport legs
+     * Test of apply method, of class ScheduleTranslatorFunction. success null
+     * transport legs
      */
     @Test
     public void testApplyDefaultTranslatorSuccessNullTransportLegs() {
         System.out.println("testApplyDefaultTranslatorSuccessNullTransportLegs");
         ScheduleTranslatorFunction defaultScheduleTranslatorFunction = scheduleTranslatorFunctionMockUp.initializeApplyNullTransportLegsMockUp();
         List<Schedule> result = defaultScheduleTranslatorFunction.apply(scheduleTranslatorFunctionMockUp.getDummyElasticScheduleList());
-        if(null != result && !result.isEmpty()) {
+        if (null != result && !result.isEmpty()) {
             Assert.assertEquals("Expected response matches mockUp ", "SCAC1001", result.get(0).getScac());
         } else {
             Assert.fail("No result to assert");
         }
     }
-    
+
     /**
-     * Test of apply method, of class ScheduleTranslatorFunction.
-     * null scheduleDataList extract exception
+     * Test of apply method, of class ScheduleTranslatorFunction. null
+     * scheduleDataList extract exception
      */
     @Test
     public void testApplyDefaultNullScheduleDataExtractException() {
@@ -167,10 +161,10 @@ public class ScheduleTranslatorFunctionTest {
         List<Schedule> result = defaultScheduleTranslatorFunction.apply(null);
         Assert.assertEquals("Expected empty list ", 0, result.size());
     }
-    
+
     /**
-     * Test of apply method, of class ScheduleTranslatorFunction.
-     * empty scheduleDataList extract exception
+     * Test of apply method, of class ScheduleTranslatorFunction. empty
+     * scheduleDataList extract exception
      */
     @Test
     public void testApplyDefaultEmptyScheduleDataExtractException() {
@@ -179,10 +173,10 @@ public class ScheduleTranslatorFunctionTest {
         List<Schedule> result = defaultScheduleTranslatorFunction.apply(new ArrayList<>());
         Assert.assertEquals("Expected empty list ", 0, result.size());
     }
-    
+
     /**
-     * Test of apply method, of class ScheduleTranslatorFunction.
-     * success extract exception
+     * Test of apply method, of class ScheduleTranslatorFunction. success
+     * extract exception
      */
     @Test
     public void testApplyDefaultTranslatorSuccessExtractException() {
@@ -191,15 +185,15 @@ public class ScheduleTranslatorFunctionTest {
         int errorCode = 999999999;
         try {
             defaultScheduleTranslatorFunction.apply(scheduleTranslatorFunctionMockUp.getDummyElasticScheduleList());
-        } catch(MercuryOSServiceException ex) {
+        } catch (MercuryOSServiceException ex) {
             errorCode = ex.getErrorCode();
         }
         Assert.assertEquals("Expected GENERIC_SERVICE_EXCEPTION", MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION.getErrorCode(), errorCode);
     }
-    
+
     /**
-     * Test of apply method, of class ScheduleTranslatorFunction.
-     * null scheduleDataList exception transport legs
+     * Test of apply method, of class ScheduleTranslatorFunction. null
+     * scheduleDataList exception transport legs
      */
     @Test
     public void testApplyDefaultNullScheduleDataTransportLegsException() {
@@ -208,10 +202,10 @@ public class ScheduleTranslatorFunctionTest {
         List<Schedule> result = defaultScheduleTranslatorFunction.apply(null);
         Assert.assertEquals("Expected empty list ", 0, result.size());
     }
-    
+
     /**
-     * Test of apply method, of class ScheduleTranslatorFunction.
-     * empty scheduleDataList exception transport legs
+     * Test of apply method, of class ScheduleTranslatorFunction. empty
+     * scheduleDataList exception transport legs
      */
     @Test
     public void testApplyDefaultEmptyScheduleDataTransportLegsException() {
@@ -220,10 +214,10 @@ public class ScheduleTranslatorFunctionTest {
         List<Schedule> result = defaultScheduleTranslatorFunction.apply(new ArrayList<>());
         Assert.assertEquals("Expected empty list ", 0, result.size());
     }
-    
+
     /**
-     * Test of apply method, of class ScheduleTranslatorFunction.
-     * success exception transport legs
+     * Test of apply method, of class ScheduleTranslatorFunction. success
+     * exception transport legs
      */
     @Test
     public void testApplyDefaultTranslatorSuccessTransportLegsException() {
@@ -232,28 +226,28 @@ public class ScheduleTranslatorFunctionTest {
         int errorCode = 999999999;
         try {
             defaultScheduleTranslatorFunction.apply(scheduleTranslatorFunctionMockUp.getDummyElasticScheduleList());
-        } catch(MercuryOSServiceException ex) {
+        } catch (MercuryOSServiceException ex) {
             errorCode = ex.getErrorCode();
         }
         Assert.assertEquals("Expected GENERIC_SERVICE_EXCEPTION", MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION.getErrorCode(), errorCode);
     }
-    
+
     /**
-     * Test of extractScheduleTranslation method, of class ScheduleTranslatorFunction.
-     * null scheduleMap
+     * Test of extractScheduleTranslation method, of class
+     * ScheduleTranslatorFunction. null scheduleMap
      */
     @Test
     public void testExtractScheduleTranslationNullScheduleMap() {
         System.out.println("testExtractScheduleTranslationNullScheduleMap");
         ScheduleTranslatorFunction scheduleTranslatorFunction = scheduleTranslatorFunctionMockUp.initializeExtractScheduleTranslationSuccessMockUp();
         Schedule result = Deencapsulation.invoke(scheduleTranslatorFunction, "extractScheduleTranslation",
-                new Class<?>[] {Map.class}, (Object) null);
+                new Class<?>[]{Map.class}, (Object) null);
         Assert.assertEquals("Expected null result ", null, result);
     }
-    
+
     /**
-     * Test of extractScheduleTranslation method, of class ScheduleTranslatorFunction.
-     * empty scheduleMap
+     * Test of extractScheduleTranslation method, of class
+     * ScheduleTranslatorFunction. empty scheduleMap
      */
     @Test
     public void testExtractScheduleTranslationEmptyScheduleMap() {
@@ -261,13 +255,13 @@ public class ScheduleTranslatorFunctionTest {
         ScheduleTranslatorFunction scheduleTranslatorFunction = new ScheduleTranslatorFunction(defaultScheduleTranslatorMock);
         Map<String, Object> scheduleMap = new HashMap<>();
         Schedule result = Deencapsulation.invoke(scheduleTranslatorFunction, "extractScheduleTranslation",
-                new Class<?>[] {Map.class}, scheduleMap);
+                new Class<?>[]{Map.class}, scheduleMap);
         Assert.assertEquals("Expected empty result object ", null, result.getScac());
     }
-    
+
     /**
-     * Test of extractScheduleTranslation method, of class ScheduleTranslatorFunction.
-     * success
+     * Test of extractScheduleTranslation method, of class
+     * ScheduleTranslatorFunction. success
      */
     @Test
     public void testExtractScheduleTranslationSuccess() {
@@ -276,13 +270,13 @@ public class ScheduleTranslatorFunctionTest {
         Map<String, Object> scheduleMap = new HashMap<>();
         scheduleMap.put("test", "value");
         Schedule result = Deencapsulation.invoke(scheduleTranslatorFunction, "extractScheduleTranslation",
-                new Class<?>[] {Map.class}, scheduleTranslatorFunctionMockUp.getDummyElasticScheduleList().get(0));
+                new Class<?>[]{Map.class}, scheduleTranslatorFunctionMockUp.getDummyElasticScheduleList().get(0));
         Assert.assertEquals("Expected empty result object ", null, result.getScac());
     }
-    
+
     /**
-     * Test of extractScheduleTranslation method, of class ScheduleTranslatorFunction.
-     * null scheduleTranslator
+     * Test of extractScheduleTranslation method, of class
+     * ScheduleTranslatorFunction. null scheduleTranslator
      */
     @Test
     public void testExtractScheduleTranslationNullScheduleTranslatorFunction() {
@@ -291,16 +285,16 @@ public class ScheduleTranslatorFunctionTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(scheduleTranslatorFunction, "extractScheduleTranslation",
-                new Class<?>[] {Map.class}, scheduleTranslatorFunctionMockUp.getDummyElasticScheduleList().get(0));
-        } catch(MercuryOSServiceException ex) {
+                    new Class<?>[]{Map.class}, scheduleTranslatorFunctionMockUp.getDummyElasticScheduleList().get(0));
+        } catch (MercuryOSServiceException ex) {
             errorCode = ex.getErrorCode();
         }
         Assert.assertEquals("Expected SCHEDULE_TRANSLATOR_NOT_AVAILABLE", MercuryOSServiceException.MER_OSSVC_EX.SCHEDULE_TRANSLATOR_NOT_AVAILABLE.getErrorCode(), errorCode);
     }
-    
+
     /**
-     * Test of extractScheduleTranslation method, of class ScheduleTranslatorFunction.
-     * scheduleTranslator exception
+     * Test of extractScheduleTranslation method, of class
+     * ScheduleTranslatorFunction. scheduleTranslator exception
      */
     @Test
     public void testExtractScheduleTranslationScheduleTranslatorException() {
@@ -309,17 +303,16 @@ public class ScheduleTranslatorFunctionTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(scheduleTranslatorFunction, "extractScheduleTranslation",
-                new Class<?>[] {Map.class}, scheduleTranslatorFunctionMockUp.getDummyElasticScheduleList().get(0));
-        } catch(MercuryOSServiceException ex) {
+                    new Class<?>[]{Map.class}, scheduleTranslatorFunctionMockUp.getDummyElasticScheduleList().get(0));
+        } catch (MercuryOSServiceException ex) {
             errorCode = ex.getErrorCode();
         }
         Assert.assertEquals("Expected GENERIC_SERVICE_EXCEPTION", MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION.getErrorCode(), errorCode);
     }
 
-    
     /**
-     * Test of applyTransportLegTranslation method, of class ScheduleTranslatorFunction.
-     * null all
+     * Test of applyTransportLegTranslation method, of class
+     * ScheduleTranslatorFunction. null all
      */
     @Test
     public void testApplyTransportLegTranslationNullAll() {
@@ -327,13 +320,13 @@ public class ScheduleTranslatorFunctionTest {
         Schedule schedule = null;
         ScheduleTranslatorFunction scheduleTranslatorFunction = scheduleTranslatorFunctionMockUp.initializeApplyTransportLegTranslationSuccessMockUp();
         Deencapsulation.invoke(scheduleTranslatorFunction, "applyTransportLegTranslation",
-                new Class<?>[] {Schedule.class, List.class}, schedule, (Object) null);
+                new Class<?>[]{Schedule.class, List.class}, schedule, (Object) null);
         Assert.assertEquals("Expected null result ", null, schedule);
     }
-    
+
     /**
-     * Test of applyTransportLegTranslation method, of class ScheduleTranslatorFunction.
-     * empty all
+     * Test of applyTransportLegTranslation method, of class
+     * ScheduleTranslatorFunction. empty all
      */
     @Test
     public void testApplyTransportLegTranslationEmptyAll() {
@@ -342,13 +335,13 @@ public class ScheduleTranslatorFunctionTest {
         List<Map> transportLegs = new ArrayList<>();
         ScheduleTranslatorFunction scheduleTranslatorFunction = scheduleTranslatorFunctionMockUp.initializeApplyTransportLegTranslationSuccessMockUp();
         Deencapsulation.invoke(scheduleTranslatorFunction, "applyTransportLegTranslation",
-                new Class<?>[] {Schedule.class, List.class}, schedule, transportLegs);
+                new Class<?>[]{Schedule.class, List.class}, schedule, transportLegs);
         Assert.assertEquals("Expected added transport legs in result ", scheduleTranslatorFunctionMockUp.getDummyTransportLegList(), schedule.getLegs());
     }
-    
+
     /**
-     * Test of applyTransportLegTranslation method, of class ScheduleTranslatorFunction.
-     * null schedule
+     * Test of applyTransportLegTranslation method, of class
+     * ScheduleTranslatorFunction. null schedule
      */
     @Test
     public void testApplyTransportLegTranslationNullSchedule() {
@@ -356,13 +349,13 @@ public class ScheduleTranslatorFunctionTest {
         ScheduleTranslatorFunction scheduleTranslatorFunction = scheduleTranslatorFunctionMockUp.initializeApplyTransportLegTranslationSuccessMockUp();
         Schedule schedule = null;
         Deencapsulation.invoke(scheduleTranslatorFunction, "applyTransportLegTranslation",
-                new Class<?>[] {Schedule.class, List.class}, schedule, scheduleTranslatorFunctionMockUp.getDummyTransportLegList());
+                new Class<?>[]{Schedule.class, List.class}, schedule, scheduleTranslatorFunctionMockUp.getDummyTransportLegList());
         Assert.assertEquals("Expected null result ", null, schedule);
     }
-    
+
     /**
-     * Test of applyTransportLegTranslation method, of class ScheduleTranslatorFunction.
-     * null transportLegList
+     * Test of applyTransportLegTranslation method, of class
+     * ScheduleTranslatorFunction. null transportLegList
      */
     @Test
     public void testApplyTransportLegTranslationNullTransportLegList() {
@@ -370,13 +363,13 @@ public class ScheduleTranslatorFunctionTest {
         ScheduleTranslatorFunction scheduleTranslatorFunction = scheduleTranslatorFunctionMockUp.initializeApplyTransportLegTranslationSuccessMockUp();
         Schedule schedule = new Schedule();
         Deencapsulation.invoke(scheduleTranslatorFunction, "applyTransportLegTranslation",
-                new Class<?>[] {Schedule.class, List.class}, schedule, (Object) null);
+                new Class<?>[]{Schedule.class, List.class}, schedule, (Object) null);
         Assert.assertEquals("Expected added transport legs in result ", scheduleTranslatorFunctionMockUp.getDummyTransportLegList(), schedule.getLegs());
     }
-    
+
     /**
-     * Test of applyTransportLegTranslation method, of class ScheduleTranslatorFunction.
-     * empty transportLegList
+     * Test of applyTransportLegTranslation method, of class
+     * ScheduleTranslatorFunction. empty transportLegList
      */
     @Test
     public void testApplyTransportLegTranslationEmptyTransportLegList() {
@@ -385,13 +378,13 @@ public class ScheduleTranslatorFunctionTest {
         Schedule schedule = null;
         List<Map> transportLegs = new ArrayList<>();
         Deencapsulation.invoke(scheduleTranslatorFunction, "applyTransportLegTranslation",
-                new Class<?>[] {Schedule.class, List.class}, schedule, transportLegs);
+                new Class<?>[]{Schedule.class, List.class}, schedule, transportLegs);
         Assert.assertEquals("Expected null result ", null, schedule);
     }
-    
+
     /**
-     * Test of applyTransportLegTranslation method, of class ScheduleTranslatorFunction.
-     * success
+     * Test of applyTransportLegTranslation method, of class
+     * ScheduleTranslatorFunction. success
      */
     @Test
     public void testApplyTransportLegTranslationSuccess() {
@@ -399,7 +392,7 @@ public class ScheduleTranslatorFunctionTest {
         ScheduleTranslatorFunction scheduleTranslatorFunction = scheduleTranslatorFunctionMockUp.initializeApplyTransportLegTranslationSuccessMockUp();
         Schedule schedule = new Schedule();
         Deencapsulation.invoke(scheduleTranslatorFunction, "applyTransportLegTranslation",
-                new Class<?>[] {Schedule.class, List.class}, schedule, scheduleTranslatorFunctionMockUp.getDummyTransportLegList());
+                new Class<?>[]{Schedule.class, List.class}, schedule, scheduleTranslatorFunctionMockUp.getDummyTransportLegList());
         Assert.assertEquals("Expected added transport legs in result ", scheduleTranslatorFunctionMockUp.getDummyTransportLegList(), schedule.getLegs());
     }
 }

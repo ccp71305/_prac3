@@ -16,6 +16,8 @@ import mockit.MockUp;
  */
 public class TranslatorServiceMockUp extends MockUpBase {
 
+    private final String elasticPayloadExampleJsonFilePath = "src/test/resources/elastic-payload-sample.json";
+    
     public void initializeTranslateCarrierSchedulesSuccessMockUp() {
         new MockUp<ScheduleTranslatorFunction>() {
             @Mock
@@ -75,4 +77,9 @@ public class TranslatorServiceMockUp extends MockUpBase {
             }
         };
     }
+
+    public String getElasticPayloadExampleJsonFilePath() {
+        return elasticPayloadExampleJsonFilePath;
+    }
+    
 }
