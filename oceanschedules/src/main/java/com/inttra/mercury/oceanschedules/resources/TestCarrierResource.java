@@ -2,17 +2,14 @@ package com.inttra.mercury.oceanschedules.resources;
 
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.rto.VesselDetails;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.io.IOException;
-import java.util.Optional;
+
 
  /*
   * This class is used to send carrier data with transshipments
@@ -23,103 +20,441 @@ import java.util.Optional;
 @Slf4j
 public class TestCarrierResource {
 
-    private final String result = "[{" +
-            "		\"scac\": \"CA20\"," +
-            "		\"carriername\": \"Imperial Shipping Lines Inc.\"," +
-            "		\"terminalcutoff\": \"2017-03-19T20:00:00\"," +
-            "		\"bkcutoff\": \"2017-03-14T20:00:00\"," +
-            "		\"sicutoff\": \"2017-03-14T20:00:00\"," +
-            "		\"hazbkcutoff\": \"2017-03-10T20:00:00\"," +
-            "		\"vgmcutoff\": \"2017-03-17T20:00:00\"," +
-            "		\"reefercutoff\": \"2017-03-11T20:00:00\"," +
-            "		\"servicename\": \"ISL-45292\"," +
-            "		\"vesselname\": \"Vessel - CE380A5\"," +
-            "		\"voyagenumber\": \"720E\"," +
-            "		\"imonumber\": \"9142281\"," +
-            "		\"originunloc\": \"SGSIN\"," +
-            "		\"origincityname\": \"SINGAPORE\"," +
-            "		\"originsubdivision\": null," +
-            "		\"origincountry\": \"SINGAPORE\"," +
-            "		\"originterminal\": \"PORT-578\"," +
-            "		\"origindeparturedate\": \"2017-03-25T20:00:00\"," +
-            "		\"destinationunloc\": \"JPFKY\"," +
-            "		\"destinationcityname\": \"FUKUYAMA\"," +
-            "		\"destinationsubdivision\": \"HIROSIMA (HIROSHIMA)\"," +
-            "		\"destinationcountry\": \"JAPAN\"," +
-            "		\"destinationterminal\": \"PORT-1DC\"," +
-            "		\"destinationarrivaldate\": \"2017-05-14T00:00:00\"," +
-            "		\"totalduration\": 50," +
-            "		\"legs\": [" +
-            "			[\"1\", \"ISL-45292\", \"Ocean Vessel\", \"Vessel - CE380A5\", \"720E\", \"9142281\", \"SGSIN\", \"SINGAPORE\", \"\", \"SINGAPORE\", \"PORT-578\", \"2017-03-25 20:00:00\", \"NZLYT\", \"LYTTELTON\", \"CANTERBURY\", \"NEW ZEALAND\", \"PORT-601\", \"2017-04-17 00:00:00\", \"24\", \"Y\"]," +
-            "			[\"2\", \"ISL-26610365\", \"Ocean Vessel\", \"Vessel - 32B1BEA\", \"130N\", \"9256681\", \"NZLYT\", \"LYTTELTON\", \"CANTERBURY\", \"NEW ZEALAND\", \"PORT-601\", \"2017-04-18 00:00:00\", \"JPYOK\", \"YOKOHAMA\", \"KANAGAWA\", \"JAPAN\", \"PORT-995\", \"2017-05-08 00:00:00\", \"21\", \"Y\"]," +
-            "			[\"3\", \"ISL-29347\", \"Ocean Vessel\", \"Vessel - 012347NW\", \"782N\", \"9293873\", \"JPYOK\", \"YOKOHAMA\", \"KANAGAWA\", \"JAPAN\", \"PORT-995\", \"2017-05-10 00:00:00\", \"JPFKY\", \"FUKUYAMA\", \"HIROSIMA (HIROSHIMA)\", \"JAPAN\", \"PORT-1DC\", \"2017-05-14 00:00:00\", \"4\", \"Y\"]" +
-            "		]" +
-            "	}," +
-            "	{" +
-            "		\"scac\": \"CA20\"," +
-            "		\"carriername\": \"Imperial Shipping Lines Inc.\"," +
-            "		\"terminalcutoff\": \"2017-03-29T11:54:00\"," +
-            "		\"bkcutoff\": \"2017-03-22T11:54:00\"," +
-            "		\"sicutoff\": \"2017-03-26T11:54:00\"," +
-            "		\"hazbkcutoff\": \"2017-03-21T11:54:00\"," +
-            "		\"vgmcutoff\": \"2017-03-27T11:54:00\"," +
-            "		\"reefercutoff\": \"2017-03-21T11:54:00\"," +
-            "		\"servicename\": \"ISL-B0180\"," +
-            "		\"vesselname\": \"Vessel - 2E20F9E\"," +
-            "		\"voyagenumber\": \"487E\"," +
-            "		\"imonumber\": \"9646642\"," +
-            "		\"originunloc\": \"KRPUS\"," +
-            "		\"origincityname\": \"BUSAN\"," +
-            "		\"originsubdivision\": null," +
-            "		\"origincountry\": \"KOREA, SOUTH\"," +
-            "		\"originterminal\": \"PORT-BCE\"," +
-            "		\"origindeparturedate\": \"2017-04-04T11:54:00\"," +
-            "		\"destinationunloc\": \"JPFKY\"," +
-            "		\"destinationcityname\": \"FUKUYAMA\"," +
-            "		\"destinationsubdivision\": \"HIROSIMA (HIROSHIMA)\"," +
-            "		\"destinationcountry\": \"JAPAN\"," +
-            "		\"destinationterminal\": \"PORT-1DC\"," +
-            "		\"destinationarrivaldate\": \"2017-05-14T00:00:00\"," +
-            "		\"totalduration\": 40," +
-            "		\"legs\": [" +
-            "			[\"1\", \"ISL-B0180\", \"Ocean Vessel\", \"Vessel - 2E20F9E\", \"487E\", \"9646642\", \"KRPUS\", \"BUSAN\", \"\", \"KOREA, SOUTH\", \"PORT-BCE\", \"2017-04-04 11:54:00\", \"CNCGS\", \"CHANGSHU PT\", \"SHANGHAI\", \"CHINA\", \"PORT-93B\", \"2017-04-15 00:00:00\", \"12\", \"Y\"]," +
-            "			[\"2\", \"ISL-50188203\", \"Ocean Vessel\", \"Vessel - 2D8CCAD\", \"309E\", \"9276807\", \"CNCGS\", \"CHANGSHU PT\", \"SHANGHAI\", \"CHINA\", \"PORT-93B\", \"2017-04-17 00:00:00\", \"JPYOK\", \"YOKOHAMA\", \"KANAGAWA\", \"JAPAN\", \"PORT-995\", \"2017-05-09 00:00:00\", \"23\", \"Y\"]," +
-            "			[\"3\", \"ISL-DS923784\", \"Ocean Vessel\", \"Vessel - 98h32\", \"562E\", \"9192376\", \"JPYOK\", \"YOKOHAMA\", \"KANAGAWA\", \"JAPAN\", \"PORT-995\", \"2017-05-10 00:00:00\", \"JPFKY\", \"FUKUYAMA\", \"HIROSIMA (HIROSHIMA)\", \"JAPAN\", \"PORT-1DC\", \"2017-05-14 00:00:00\", \"4\", \"Y\"]" +
-            "		]" +
-            "	}," +
-            "	{" +
-            "		\"scac\": \"CA20\"," +
-            "		\"carriername\": \"Imperial Shipping Lines Inc.\"," +
-            "		\"terminalcutoff\": \"2017-04-09T19:00:00\"," +
-            "		\"bkcutoff\": \"2017-04-02T19:00:00\"," +
-            "		\"sicutoff\": \"2017-04-06T19:00:00\"," +
-            "		\"hazbkcutoff\": \"2017-04-02T19:00:00\"," +
-            "		\"vgmcutoff\": \"2017-04-06T19:00:00\"," +
-            "		\"reefercutoff\": \"2017-04-01T19:00:00\"," +
-            "		\"servicename\": \"ISL-20C45\"," +
-            "		\"vesselname\": \"Vessel - FF0999B\"," +
-            "		\"voyagenumber\": \"751E\"," +
-            "		\"imonumber\": \"9363497\"," +
-            "		\"originunloc\": \"CNNGB\"," +
-            "		\"origincityname\": \"NINGBO\"," +
-            "		\"originsubdivision\": \"ZHEJIANG\"," +
-            "		\"origincountry\": \"CHINA\"," +
-            "		\"originterminal\": \"PORT-165\"," +
-            "		\"origindeparturedate\": \"2017-04-11T19:00:00\"," +
-            "		\"destinationunloc\": \"CNCKG\"," +
-            "		\"destinationcityname\": \"CHONGQING\"," +
-            "		\"destinationsubdivision\": \"SICHUAN\"," +
-            "		\"destinationcountry\": \"CHINA\"," +
-            "		\"destinationterminal\": \"PORT-D3B\"," +
-            "		\"destinationarrivaldate\": \"2017-05-03T00:00:00\"," +
-            "		\"totalduration\": 21," +
-            "		\"legs\": [" +
-            "			[\"1\", \"ISL-20C45\", \"Ocean Vessel\", \"Vessel - FF0999B\", \"751E\", \"9363497\", \"CNNGB\", \"NINGBO\", \"ZHEJIANG\", \"CHINA\", \"PORT-165\", \"2017-04-11 19:00:00\", \"CNWHI\", \"WUHU\", \"ANHUI\", \"CHINA\", \"PORT-AF6\", \"2017-04-21 00:00:00\", \"11\", \"Y\"]," +
-            "			[\"2\", \"ISL-76273174\", \"Ocean Vessel\", \"Vessel - 1960C0F\", \"511N\", \"9458283\", \"CNWHI\", \"WUHU\", \"ANHUI\", \"CHINA\", \"PORT-AF6\", \"2017-04-21 00:00:00\", \"CNWUH\", \"WUHAN\", \"HUBEI\", \"CHINA\", \"PORT-10C\", \"2017-04-25 00:00:00\", \"5\", \"Y\"]," +
-            "			[\"3\", \"ISL-IAGDF8\", \"Ocean Vessel\", \"Vessel - JDGU&13\", \"824E\", \"9163251\", \"CNWUH\", \"WUHAN\", \"HUBEI\", \"CHINA\", \"PORT-10C\", \"2017-04-25 00:00:00\", \"CNCKG\", \"CHONGQING\", \"SICHUAN\", \"CHINA\", \"PORT-D3B\", \"2017-05-03 00:00:00\", \"8\", \"Y\"]" +
-            "		]" +
-            "	}" +
-            "]";
+     private final static String result = new StringBuilder()
+             .append("[{")
+             .append(" \"scac\": \"CA20\",")
+             .append(" \"carriername\": \"Imperial Shipping Lines Inc.\",")
+             .append(" \"terminalcutoff\": \"2017-03-19 20:00:00\",")
+             .append(" \"estimatedterminalcutoff\":true,")
+             .append(" \"bkcutoff\": \"2017-03-13 20:00:00\",")
+             .append(" \"sicutoff\": \"2017-03-16 20:00:00\",")
+             .append(" \"hazbkcutoff\": \"2017-03-12 20:00:00\",")
+             .append(" \"vgmcutoff\": \"2017-03-17 20:00:00\",")
+             .append(" \"reefercutoff\": \"2017-03-10 20:00:00\",")
+             .append(" \"servicename\": \"ISL-45292\",")
+             .append(" \"vesselname\": \"Vessel - CE380A5\",")
+             .append(" \"voyagenumber\": \"720E\",")
+             .append(" \"imonumber\": \"9142281\",")
+             .append(" \"originunloc\": \"SGSIN\",")
+             .append(" \"origincityname\": \"SINGAPORE\",")
+             .append(" \"originsubdivision\": null,")
+             .append(" \"origincountry\": \"SINGAPORE\",")
+             .append(" \"originterminal\": \"PORT-578\",")
+             .append(" \"origindeparturedate\": \"2017-03-25 20:00:00\",")
+             .append(" \"destinationunloc\": \"JPFKY\",")
+             .append(" \"destinationcityname\": \"FUKUYAMA\",")
+             .append(" \"destinationsubdivision\": \"HIROSIMA (HIROSHIMA)\",")
+             .append(" \"destinationcountry\": \"JAPAN\",")
+             .append(" \"destinationterminal\": \"PORT-1DC\",")
+             .append(" \"destinationarrivaldate\": \"2017-05-14 00:00:00\",")
+             .append(" \"scheduletype\":\"transshipment\",")
+             .append(" \"totalduration\": 51,")
+             .append(" \"legs\": [{")
+             .append("  \"sequence\": 1,")
+             .append("  \"servicename\": \"ISL-45292\",")
+             .append("  \"transporttype\": \"Ocean Vessel\",")
+             .append("  \"transportname\": \"Vessel - CE380A5\",")
+             .append("  \"conveyancenumber\": \"720E\",")
+             .append("  \"transportid\": \"9142281\",")
+             .append("  \"departureunloc\": \"SGSIN\",")
+             .append("  \"departurecityname\": \"SINGAPORE\",")
+             .append("  \"departuresubdivision\": \"\",")
+             .append("  \"departurecountry\": \"SINGAPORE\",")
+             .append("  \"departureterminal\": \"PORT-578\",")
+             .append("  \"departuredate\": \"2017-03-25 20:00:00\",")
+             .append("  \"arrivalunloc\": \"VNVUT\",")
+             .append("  \"arrivalcityname\": \"VUNG TAU\",")
+             .append("  \"arrivalsubdivision\": \"\",")
+             .append("  \"arrivalcountry\": \"VIETNAM\",")
+             .append("  \"arrivalterminal\": \"PORT-E0F\",")
+             .append("  \"arrivaldate\": \"2017-03-29 00:00:00\",")
+             .append("  \"transitduration\": 5,")
+             .append("  \"transshipmentindicator\": \"Y\",")
+             .append("  \"prev_vsl\": null,")
+             .append("  \"last_leg\": 33,")
+             .append("  \"sched_id\": 6061")
+             .append(" }, {")
+             .append("  \"sequence\": 2,")
+             .append("  \"servicename\": \"ISL-26610365\",")
+             .append("  \"transporttype\": \"Ocean Vessel\",")
+             .append("  \"transportname\": \"Vessel - 32B1BEA\",")
+             .append("  \"conveyancenumber\": \"130N\",")
+             .append("  \"transportid\": \"9256681\",")
+             .append("  \"departureunloc\": \"VNVUT\",")
+             .append("  \"departurecityname\": \"VUNG TAU\",")
+             .append("  \"departuresubdivision\": \"\",")
+             .append("  \"departurecountry\": \"VIETNAM\",")
+             .append("  \"departureterminal\": \"PORT-E0F\",")
+             .append("  \"departuredate\": \"2017-03-29 00:00:00\",")
+             .append("  \"arrivalunloc\": \"NZAKL\",")
+             .append("  \"arrivalcityname\": \"AUCKLAND\",")
+             .append("  \"arrivalsubdivision\": \"AUCKLAND\",")
+             .append("  \"arrivalcountry\": \"NEW ZEALAND\",")
+             .append("  \"arrivalterminal\": \"PORT-6B3\",")
+             .append("  \"arrivaldate\": \"2017-04-18 00:00:00\",")
+             .append("  \"transitduration\": 21,")
+             .append("  \"transshipmentindicator\": \"Y\",")
+             .append("  \"prev_vsl\": \"Vessel - CE380A5\",")
+             .append("  \"last_leg\": 33,")
+             .append("  \"sched_id\": 6061")
+             .append(" }, {")
+             .append("  \"sequence\": 3,")
+             .append("  \"servicename\": \"ISL-918732\",")
+             .append("  \"transporttype\": \"Ocean Vessel\",")
+             .append("  \"transportname\": \"Vessel - 1923786\",")
+             .append("  \"conveyancenumber\": \"331E\",")
+             .append("  \"transportid\": \"9636363\",")
+             .append("  \"departureunloc\": \"NZAKL\",")
+             .append("  \"departurecityname\": \"AUCKLAND\",")
+             .append("  \"departuresubdivision\": \"AUCKLAND\",")
+             .append("  \"departurecountry\": \"NEW ZEALAND\",")
+             .append("  \"departureterminal\": \"PORT-6B3\",")
+             .append("  \"departuredate\": \"2017-04-18 00:00:00\",")
+             .append("  \"arrivalunloc\": \"JPFKY\",")
+             .append("  \"arrivalcityname\": \"FUKUYAMA\",")
+             .append("  \"arrivalsubdivision\": \"HIROSIMA (HIROSHIMA)\",")
+             .append("  \"arrivalcountry\": \"JAPAN\",")
+             .append("  \"arrivalterminal\": \"PORT-1DC\",")
+             .append("  \"arrivaldate\": \"2017-05-14 00:00:00\",")
+             .append("  \"transitduration\": 27,")
+             .append("  \"transshipmentindicator\": \"Y\",")
+             .append("  \"prev_vsl\": \"Vessel - 32B1BEA\",")
+             .append("  \"last_leg\": 33,")
+             .append("  \"sched_id\": 6061")
+             .append(" }]")
+             .append("}, {")
+             .append(" \"scac\": \"CA20\",")
+             .append(" \"carriername\": \"Imperial Shipping Lines Inc.\",")
+             .append(" \"terminalcutoff\": \"2017-03-29 11:54:00\",")
+             .append(" \"estimatedterminalcutoff\":false,")
+             .append(" \"bkcutoff\": \"2017-03-22 11:54:00\",")
+             .append(" \"sicutoff\": \"2017-03-24 11:54:00\",")
+             .append(" \"hazbkcutoff\": \"2017-03-22 11:54:00\",")
+             .append(" \"vgmcutoff\": \"2017-03-26 11:54:00\",")
+             .append(" \"reefercutoff\": \"2017-03-21 11:54:00\",")
+             .append(" \"servicename\": \"ISL-B0180\",")
+             .append(" \"vesselname\": \"Vessel - 2E20F9E\",")
+             .append(" \"voyagenumber\": \"487E\",")
+             .append(" \"imonumber\": \"9646642\",")
+             .append(" \"originunloc\": \"KRPUS\",")
+             .append(" \"origincityname\": \"BUSAN\",")
+             .append(" \"originsubdivision\": null,")
+             .append(" \"origincountry\": \"KOREA, SOUTH\",")
+             .append(" \"originterminal\": \"PORT-BCE\",")
+             .append(" \"origindeparturedate\": \"2017-04-04 11:54:00\",")
+             .append(" \"destinationunloc\": \"JPFKY\",")
+             .append(" \"destinationcityname\": \"FUKUYAMA\",")
+             .append(" \"destinationsubdivision\": \"HIROSIMA (HIROSHIMA)\",")
+             .append(" \"destinationcountry\": \"JAPAN\",")
+             .append(" \"destinationterminal\": \"PORT-1DC\",")
+             .append(" \"destinationarrivaldate\": \"2017-05-14 00:00:00\",")
+             .append(" \"totalduration\": 41,")
+             .append(" \"scheduletype\":\"transshipment\",")
+             .append(" \"legs\": [{")
+             .append("  \"sequence\": 1,")
+             .append("  \"servicename\": \"ISL-B0180\",")
+             .append("  \"transporttype\": \"Ocean Vessel\",")
+             .append("  \"transportname\": \"Vessel - 2E20F9E\",")
+             .append("  \"conveyancenumber\": \"487E\",")
+             .append("  \"transportid\": \"9646642\",")
+             .append("  \"departureunloc\": \"KRPUS\",")
+             .append("  \"departurecityname\": \"BUSAN\",")
+             .append("  \"departuresubdivision\": \"\",")
+             .append("  \"departurecountry\": \"KOREA, SOUTH\",")
+             .append("  \"departureterminal\": \"PORT-BCE\",")
+             .append("  \"departuredate\": \"2017-04-04 11:54:00\",")
+             .append("  \"arrivalunloc\": \"JPSEN\",")
+             .append("  \"arrivalcityname\": \"SATSUMASENDAI\",")
+             .append("  \"arrivalsubdivision\": \"KAGOSIMA (KAGOSHIMA)\",")
+             .append("  \"arrivalcountry\": \"JAPAN\",")
+             .append("  \"arrivalterminal\": \"PORT-E16\",")
+             .append("  \"arrivaldate\": \"2017-04-08 00:00:00\",")
+             .append("  \"transitduration\": 5,")
+             .append("  \"transshipmentindicator\": \"Y\",")
+             .append("  \"prev_vsl\": null,")
+             .append("  \"last_leg\": 16,")
+             .append("  \"sched_id\": 6065")
+             .append(" }, {")
+             .append("  \"sequence\": 2,")
+             .append("  \"servicename\": \"ISL-50188203\",")
+             .append("  \"transporttype\": \"Ocean Vessel\",")
+             .append("  \"transportname\": \"Vessel - 2D8CCAD\",")
+             .append("  \"conveyancenumber\": \"309E\",")
+             .append("  \"transportid\": \"9276807\",")
+             .append("  \"departureunloc\": \"JPSEN\",")
+             .append("  \"departurecityname\": \"SATSUMASENDAI\",")
+             .append("  \"departuresubdivision\": \"KAGOSIMA (KAGOSHIMA)\",")
+             .append("  \"departurecountry\": \"JAPAN\",")
+             .append("  \"departureterminal\": \"PORT-E16\",")
+             .append("  \"departuredate\": \"2017-04-08 00:00:00\",")
+             .append("  \"arrivalunloc\": \"CNNKG\",")
+             .append("  \"arrivalcityname\": \"NANJING LUKOU INTERNATIONAL APT\",")
+             .append("  \"arrivalsubdivision\": \"JIANGSU\",")
+             .append("  \"arrivalcountry\": \"CHINA\",")
+             .append("  \"arrivalterminal\": \"PORT-351\",")
+             .append("  \"arrivaldate\": \"2017-04-21 00:00:00\",")
+             .append("  \"transitduration\": 14,")
+             .append("  \"transshipmentindicator\": \"Y\",")
+             .append("  \"prev_vsl\": \"Vessel - 2E20F9E\",")
+             .append("  \"last_leg\": 16,")
+             .append("  \"sched_id\": 6065")
+             .append(" }, {")
+             .append("  \"sequence\": 3,")
+             .append("  \"servicename\": \"ISL-19723\",")
+             .append("  \"transporttype\": \"Ocean Vessel\",")
+             .append("  \"transportname\": \"Vessel - 01237\",")
+             .append("  \"conveyancenumber\": \"444E\",")
+             .append("  \"transportid\": \"9112312\",")
+             .append("  \"departureunloc\": \"CNNKG\",")
+             .append("  \"departurecityname\": \"NANJING LUKOU INTERNATIONAL APT\",")
+             .append("  \"departuresubdivision\": \"JIANGSU\",")
+             .append("  \"departurecountry\": \"CHINA\",")
+             .append("  \"departureterminal\": \"PORT-351\",")
+             .append("  \"departuredate\": \"2017-04-21 00:00:00\",")
+             .append("  \"arrivalunloc\": \"JPFKY\",")
+             .append("  \"arrivalcityname\": \"FUKUYAMA\",")
+             .append("  \"arrivalsubdivision\": \"HIROSIMA (HIROSHIMA)\",")
+             .append("  \"arrivalcountry\": \"JAPAN\",")
+             .append("  \"arrivalterminal\": \"PORT-1DC\",")
+             .append("  \"arrivaldate\": \"2017-05-14 00:00:00\",")
+             .append("  \"transitduration\": 24,")
+             .append("  \"transshipmentindicator\": \"Y\",")
+             .append("  \"prev_vsl\": \"Vessel - 2D8CCAD\",")
+             .append("  \"last_leg\": 16,")
+             .append("  \"sched_id\": 6065")
+             .append(" }]")
+             .append("}, {")
+             .append(" \"scac\": \"CA20\",")
+             .append(" \"carriername\": \"Imperial Shipping Lines Inc.\",")
+             .append(" \"terminalcutoff\": \"2017-04-09 19:00:00\",")
+             .append(" \"estimatedterminalcutoff\":true,")
+             .append(" \"bkcutoff\": \"2017-04-03 19:00:00\",")
+             .append(" \"sicutoff\": \"2017-04-06 19:00:00\",")
+             .append(" \"hazbkcutoff\": \"2017-03-31 19:00:00\",")
+             .append(" \"vgmcutoff\": \"2017-04-06 19:00:00\",")
+             .append(" \"reefercutoff\": \"2017-04-01 19:00:00\",")
+             .append(" \"servicename\": \"ISL-20C45\",")
+             .append(" \"vesselname\": \"Vessel - FF0999B\",")
+             .append(" \"voyagenumber\": \"751E\",")
+             .append(" \"imonumber\": \"9363497\",")
+             .append(" \"originunloc\": \"CNNGB\",")
+             .append(" \"origincityname\": \"NINGBO\",")
+             .append(" \"originsubdivision\": \"ZHEJIANG\",")
+             .append(" \"origincountry\": \"CHINA\",")
+             .append(" \"originterminal\": \"PORT-165\",")
+             .append(" \"origindeparturedate\": \"2017-04-11 19:00:00\",")
+             .append(" \"destinationunloc\": \"CNCKG\",")
+             .append(" \"destinationcityname\": \"CHONGQING\",")
+             .append(" \"destinationsubdivision\": \"SICHUAN\",")
+             .append(" \"destinationcountry\": \"CHINA\",")
+             .append(" \"destinationterminal\": \"PORT-D3B\",")
+             .append(" \"destinationarrivaldate\": \"2017-05-03 00:00:00\",")
+             .append(" \"totalduration\": 23,")
+             .append(" \"scheduletype\":\"transshipment\",")
+             .append(" \"legs\": [{")
+             .append("  \"sequence\": 1,")
+             .append("  \"servicename\": \"ISL-20C45\",")
+             .append("  \"transporttype\": \"Ocean Vessel\",")
+             .append("  \"transportname\": \"Vessel - FF0999B\",")
+             .append("  \"conveyancenumber\": \"751E\",")
+             .append("  \"transportid\": \"9363497\",")
+             .append("  \"departureunloc\": \"CNNGB\",")
+             .append("  \"departurecityname\": \"NINGBO\",")
+             .append("  \"departuresubdivision\": \"ZHEJIANG\",")
+             .append("  \"departurecountry\": \"CHINA\",")
+             .append("  \"departureterminal\": \"PORT-165\",")
+             .append("  \"departuredate\": \"2017-04-11 19:00:00\",")
+             .append("  \"arrivalunloc\": \"CNSHA\",")
+             .append("  \"arrivalcityname\": \"SHANGHAI\",")
+             .append("  \"arrivalsubdivision\": \"SHANGHAI\",")
+             .append("  \"arrivalcountry\": \"CHINA\",")
+             .append("  \"arrivalterminal\": \"PORT-C95\",")
+             .append("  \"arrivaldate\": \"2017-04-14 14:00:00\",")
+             .append("  \"transitduration\": 2,")
+             .append("  \"transshipmentindicator\": \"Y\",")
+             .append("  \"prev_vsl\": null,")
+             .append("  \"last_leg\": 7,")
+             .append("  \"sched_id\": 6066")
+             .append(" }, {")
+             .append("  \"sequence\": 2,")
+             .append("  \"servicename\": \"ISL-76273174\",")
+             .append("  \"transporttype\": \"Ocean Vessel\",")
+             .append("  \"transportname\": \"Vessel - 1960C0F\",")
+             .append("  \"conveyancenumber\": \"511N\",")
+             .append("  \"transportid\": \"9458283\",")
+             .append("  \"departureunloc\": \"CNSHA\",")
+             .append("  \"departurecityname\": \"SHANGHAI\",")
+             .append("  \"departuresubdivision\": \"SHANGHAI\",")
+             .append("  \"departurecountry\": \"CHINA\",")
+             .append("  \"departureterminal\": \"PORT-C95\",")
+             .append("  \"departuredate\": \"2017-04-14 14:00:00\",")
+             .append("  \"arrivalunloc\": \"CNYZH\",")
+             .append("  \"arrivalcityname\": \"YANGZHOU\",")
+             .append("  \"arrivalsubdivision\": \"JIANGSU\",")
+             .append("  \"arrivalcountry\": \"CHINA\",")
+             .append("  \"arrivalterminal\": \"PORT-BF6\",")
+             .append("  \"arrivaldate\": \"2017-04-22 00:00:00\",")
+             .append("  \"transitduration\": 9,")
+             .append("  \"transshipmentindicator\": \"Y\",")
+             .append("  \"prev_vsl\": \"Vessel - FF0999B\",")
+             .append("  \"last_leg\": 7,")
+             .append("  \"sched_id\": 6066")
+             .append(" }, {")
+             .append("  \"sequence\": 3,")
+             .append("  \"servicename\": \"ISL-017432\",")
+             .append("  \"transporttype\": \"Ocean Vessel\",")
+             .append("  \"transportname\": \"Vessel - 918473\",")
+             .append("  \"conveyancenumber\": \"651W\",")
+             .append("  \"transportid\": \"9938491\",")
+             .append("  \"departureunloc\": \"CNYZH\",")
+             .append("  \"departurecityname\": \"YANGZHOU\",")
+             .append("  \"departuresubdivision\": \"JIANGSU\",")
+             .append("  \"departurecountry\": \"CHINA\",")
+             .append("  \"departureterminal\": \"PORT-BF6\",")
+             .append("  \"departuredate\": \"2017-04-22 00:00:00\",")
+             .append("  \"arrivalunloc\": \"CNCKG\",")
+             .append("  \"arrivalcityname\": \"CHONGQING\",")
+             .append("  \"arrivalsubdivision\": \"SICHUAN\",")
+             .append("  \"arrivalcountry\": \"CHINA\",")
+             .append("  \"arrivalterminal\": \"PORT-D3B\",")
+             .append("  \"arrivaldate\": \"2017-05-03 00:00:00\",")
+             .append("  \"transitduration\": 12,")
+             .append("  \"transshipmentindicator\": \"Y\",")
+             .append("  \"prev_vsl\": \"Vessel - 1960C0F\",")
+             .append("  \"last_leg\": 7,")
+             .append("  \"sched_id\": 6066")
+             .append(" }]")
+             .append("}, {")
+             .append(" \"scac\": \"CA20\",")
+             .append(" \"carriername\": \"Imperial Shipping Lines Inc.\",")
+             .append(" \"terminalcutoff\": \"2017-04-10 14:00:00\",")
+             .append(" \"estimatedterminalcutoff\":false,")
+             .append(" \"bkcutoff\": \"2017-04-03 14:00:00\",")
+             .append(" \"sicutoff\": \"2017-04-06 14:00:00\",")
+             .append(" \"hazbkcutoff\": \"2017-04-03 14:00:00\",")
+             .append(" \"vgmcutoff\": \"2017-04-07 14:00:00\",")
+             .append(" \"reefercutoff\": \"2017-04-01 14:00:00\",")
+             .append(" \"servicename\": \"ISL-DA5C9\",")
+             .append(" \"vesselname\": \"Vessel - 4DE1840\",")
+             .append(" \"voyagenumber\": \"184S\",")
+             .append(" \"imonumber\": \"9660126\",")
+             .append(" \"originunloc\": \"CNSHA\",")
+             .append(" \"origincityname\": \"SHANGHAI\",")
+             .append(" \"originsubdivision\": \"SHANGHAI\",")
+             .append(" \"origincountry\": \"CHINA\",")
+             .append(" \"originterminal\": \"PORT-F43\",")
+             .append(" \"origindeparturedate\": \"2017-04-14 14:00:00\",")
+             .append(" \"destinationunloc\": \"CNCKG\",")
+             .append(" \"destinationcityname\": \"CHONGQING\",")
+             .append(" \"destinationsubdivision\": \"SICHUAN\",")
+             .append(" \"destinationcountry\": \"CHINA\",")
+             .append(" \"destinationterminal\": \"PORT-D3B\",")
+             .append(" \"destinationarrivaldate\": \"2017-05-03 00:00:00\",")
+             .append(" \"totalduration\": 19,")
+             .append(" \"scheduletype\":\"transshipment\",")
+             .append(" \"legs\": [{")
+             .append("  \"sequence\": 1,")
+             .append("  \"servicename\": \"ISL-DA5C9\",")
+             .append("  \"transporttype\": \"Ocean Vessel\",")
+             .append("  \"transportname\": \"Vessel - 4DE1840\",")
+             .append("  \"conveyancenumber\": \"184S\",")
+             .append("  \"transportid\": \"9660126\",")
+             .append("  \"departureunloc\": \"CNSHA\",")
+             .append("  \"departurecityname\": \"SHANGHAI\",")
+             .append("  \"departuresubdivision\": \"SHANGHAI\",")
+             .append("  \"departurecountry\": \"CHINA\",")
+             .append("  \"departureterminal\": \"PORT-F43\",")
+             .append("  \"departuredate\": \"2017-04-14 14:00:00\",")
+             .append("  \"arrivalunloc\": \"CNYTN\",")
+             .append("  \"arrivalcityname\": \"YANTIAN\",")
+             .append("  \"arrivalsubdivision\": \"GUANGDONG\",")
+             .append("  \"arrivalcountry\": \"CHINA\",")
+             .append("  \"arrivalterminal\": \"PORT-B94\",")
+             .append("  \"arrivaldate\": \"2017-04-16 06:00:00\",")
+             .append("  \"transitduration\": 3,")
+             .append("  \"transshipmentindicator\": \"Y\",")
+             .append("  \"prev_vsl\": null,")
+             .append("  \"last_leg\": 6,")
+             .append("  \"sched_id\": 6067")
+             .append(" }, {")
+             .append("  \"sequence\": 2,")
+             .append("  \"servicename\": \"ISL-82015876\",")
+             .append("  \"transporttype\": \"Ocean Vessel\",")
+             .append("  \"transportname\": \"Vessel - 08B0D94\",")
+             .append("  \"conveyancenumber\": \"204S\",")
+             .append("  \"transportid\": \"9161211\",")
+             .append("  \"departureunloc\": \"CNYTN\",")
+             .append("  \"departurecityname\": \"YANTIAN\",")
+             .append("  \"departuresubdivision\": \"GUANGDONG\",")
+             .append("  \"departurecountry\": \"CHINA\",")
+             .append("  \"departureterminal\": \"PORT-B94\",")
+             .append("  \"departuredate\": \"2017-04-16 06:00:00\",")
+             .append("  \"arrivalunloc\": \"CNWUH\",")
+             .append("  \"arrivalcityname\": \"WUHAN\",")
+             .append("  \"arrivalsubdivision\": \"HUBEI\",")
+             .append("  \"arrivalcountry\": \"CHINA\",")
+             .append("  \"arrivalterminal\": \"PORT-FB7\",")
+             .append("  \"arrivaldate\": \"2017-04-25 00:00:00\",")
+             .append("  \"transitduration\": 10,")
+             .append("  \"transshipmentindicator\": \"Y\",")
+             .append("  \"prev_vsl\": \"Vessel - 4DE1840\",")
+             .append("  \"last_leg\": 6,")
+             .append("  \"sched_id\": 6067")
+             .append(" }, {")
+             .append("  \"sequence\": 3,")
+             .append("  \"servicename\": \"ISL-917283\",")
+             .append("  \"transporttype\": \"Ocean Vessel\",")
+             .append("  \"transportname\": \"Vessel - KADSAKH\",")
+             .append("  \"conveyancenumber\": \"204S\",")
+             .append("  \"transportid\": \"9901237\",")
+             .append("  \"departureunloc\": \"CNWUH\",")
+             .append("  \"departurecityname\": \"WUHAN\",")
+             .append("  \"departuresubdivision\": \"HUBEI\",")
+             .append("  \"departurecountry\": \"CHINA\",")
+             .append("  \"departureterminal\": \"PORT-FB7\",")
+             .append("  \"departuredate\": \"2017-04-25 00:00:00\",")
+             .append("  \"arrivalunloc\": \"CNCKG\",")
+             .append("  \"arrivalcityname\": \"CHONGQING\",")
+             .append("  \"arrivalsubdivision\": \"SICHUAN\",")
+             .append("  \"arrivalcountry\": \"CHINA\",")
+             .append("  \"arrivalterminal\": \"PORT-D3B\",")
+             .append("  \"arrivaldate\": \"2017-05-03 00:00:00\",")
+             .append("  \"transitduration\": 9,")
+             .append("  \"transshipmentindicator\": \"Y\",")
+             .append("  \"prev_vsl\": \"Vessel - 08B0D94\",")
+             .append("  \"last_leg\": 6,")
+             .append("  \"sched_id\": 6067")
+             .append(" }]")
+             .append("}, {")
+             .append(" \"scac\": \"CA20\",")
+             .append(" \"carriername\": \"Imperial Shipping Lines Inc.\",")
+             .append(" \"terminalcutoff\": \"2017-03-28 19:48:00\",")
+             .append(" \"estimatedterminalcutoff\":true,")
+             .append(" \"bkcutoff\": \"2017-03-21 19:48:00\",")
+             .append(" \"sicutoff\": \"2017-03-23 19:48:00\",")
+             .append(" \"hazbkcutoff\": \"2017-03-21 19:48:00\",")
+             .append(" \"vgmcutoff\": \"2017-03-27 19:48:00\",")
+             .append(" \"reefercutoff\": \"2017-03-19 19:48:00\",")
+             .append(" \"servicename\": \"ISL-33ACB\",")
+             .append(" \"vesselname\": \"Vessel - 60EF93D\",")
+             .append(" \"voyagenumber\": \"655E\",")
+             .append(" \"imonumber\": \"9264334\",")
+             .append(" \"originunloc\": \"SGSIN\",")
+             .append(" \"origincityname\": \"SINGAPORE\",")
+             .append(" \"originsubdivision\": null,")
+             .append(" \"origincountry\": \"SINGAPORE\",")
+             .append(" \"originterminal\": \"PORT-578\",")
+             .append(" \"origindeparturedate\": \"2017-04-03 19:48:00\",")
+             .append(" \"destinationunloc\": \"CNZHE\",")
+             .append(" \"destinationcityname\": \"ZHENJIANG\",")
+             .append(" \"destinationsubdivision\": \"JIANGSU\",")
+             .append(" \"destinationcountry\": \"CHINA\",")
+             .append(" \"destinationterminal\": \"PORT-C97\",")
+             .append(" \"destinationarrivaldate\": \"2017-05-26 00:00:00\",")
+             .append(" \"totalduration\": 54,")
+             .append(" \"scheduletype\":\"direct\",")
+             .append(" \"legs\": []")
+             .append("}]").toString();
 
     public TestCarrierResource() {
     }

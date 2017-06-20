@@ -103,7 +103,7 @@ serviceDiscovery:
         endDate:
       payload:
     - type: schedule
-      owner: test_carrier
+      owner: 11
       method: GET
       protocol: http
       domain: localhost

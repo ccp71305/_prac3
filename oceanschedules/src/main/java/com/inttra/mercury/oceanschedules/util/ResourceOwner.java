@@ -8,7 +8,8 @@ package com.inttra.mercury.oceanschedules.util;
 public enum ResourceOwner {
     
     INTTRA("inttra"),
-    HAMBURG_SUD("hamburg_sud");
+    HAMBURG_SUD("hamburg_sud"),
+    TEST_CARRIER("11");
     
     private final String owner;
 
