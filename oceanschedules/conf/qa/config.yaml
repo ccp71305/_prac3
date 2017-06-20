@@ -85,7 +85,7 @@ serviceDiscovery:
       payload:
   carrierResources:
     - type: schedule
-      owner: hamburg_sud
+      owner: 3
       method: GET
       protocol: http
       domain: carrier1.com
@@ -95,6 +95,16 @@ serviceDiscovery:
       queryParams:
         startDate:
         endDate:
+      payload:
+    - type: schedule
+      owner: 11
+      method: GET
+      protocol: http
+      domain: localhost
+      port: 8080
+      baseUri: /oceanschedules
+      path: /testCarrier
+      queryParams:
       payload:
 surroundingPortMapping:
   usewr: 'east_coast'
