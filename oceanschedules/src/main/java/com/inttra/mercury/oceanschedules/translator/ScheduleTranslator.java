@@ -59,6 +59,8 @@ public interface ScheduleTranslator<T> {
     public ZonedDateTime getReeferCutoff(T object);
 
     public int getTotalDuration(T object);
+    
+    public String getScheduleType(T Object);
 
     public List<T> getTransportLegs(T object);
 
