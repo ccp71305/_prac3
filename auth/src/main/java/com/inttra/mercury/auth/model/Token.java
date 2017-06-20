@@ -20,28 +20,24 @@ import java.util.Date;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Token {
 
-    @JsonProperty("client_id")
-    private String clientId;
+    private String client_id;
 
-    private int userId;
+    private int user_id;
 
-    @JsonProperty("access_token")
-    private String accessToken;
+    private String access_token;
 
-    @JsonProperty("token_type")
-    private String tokenType;
+    private String token_type;
 
-    @JsonProperty("grant_type")
-    private String grantType;
+    private String grant_type;
 
-    private String tokenExpiryType;
+    private String token_expiry_type;
 
-    private int tokenTTL;
+    private int token_ttl;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date tokenGeneratedUtc;
+    private Date token_generated_utc;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date tokenLastAccessUtc;
+    private Date token_last_access_utc;
 
 }

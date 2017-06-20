@@ -77,28 +77,28 @@ public class AuthResource {
 
         // TODO: Better return codes
 
-        token.setTokenLastAccessUtc(new Date());
-        token.setTokenType("Bearer");
+        token.setToken_last_access_utc(new Date());
+        token.setToken_type("Bearer");
         tokenDao.updateToken(token);
 
         return token;
     }
 
     private boolean checkTTL(Token token) {
-        if (token.getTokenExpiryType().equals("InactivityTimeout")) {
-            return new Date().after(addSeconds(token.getTokenLastAccessUtc(), token.getTokenTTL()));
-        } else if (token.getTokenExpiryType().equals("FixedTimeout")) {
-            return new Date().after(addSeconds(token.getTokenGeneratedUtc(), token.getTokenTTL()));
+        if (token.getToken_expiry_type().equals("InactivityTimeout")) {
+            return new Date().after(addSeconds(token.getToken_last_access_utc(), token.getToken_ttl()));
+        } else if (token.getToken_expiry_type().equals("FixedTimeout")) {
+            return new Date().after(addSeconds(token.getToken_generated_utc(), token.getToken_ttl()));
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
 
     private Token generateToken(Client client) {
-        Token token = Token.builder().clientId(client.getClientId()).grantType("client_credentials")
-              .tokenExpiryType(client.getTokenExpiryType()).tokenTTL(client.getTokenTTL()).tokenType("Bearer")
-              .accessToken(generateToken(client.getClientId())).tokenGeneratedUtc(new Date())
-              .tokenLastAccessUtc(new Date()).build();
+        Token token = Token.builder().client_id(client.getClient_id()).grant_type("client_credentials")
+              .token_expiry_type(client.getToken_expiry_type()).token_ttl(client.getToken_ttl()).token_type("Bearer")
+              .access_token(generateToken(client.getClient_id())).token_generated_utc(new Date())
+              .token_last_access_utc(new Date()).build();
 
         return tokenDao.addToken(token);
     }
@@ -117,8 +117,8 @@ public class AuthResource {
         if (null == client) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         } else if (grantType.equals("client_credentials")
-              && (!Strings.isNullOrEmpty(client.getClientSecret()))
-              && !client.getClientSecret().equals(clientSecret)) {
+              && (!Strings.isNullOrEmpty(client.getClient_secret()))
+              && !client.getClient_secret().equals(clientSecret)) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         } else {
             return client;

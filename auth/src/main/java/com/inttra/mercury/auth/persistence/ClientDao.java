@@ -16,12 +16,12 @@ public class ClientDao {
 
     public Client createClient(Client client) {
         int id = mapper.insert(client);
-        return mapper.selectById(client.getClientId());
+        return mapper.selectById(client.getClient_id());
     }
 
     public Client updateClient(Client client) {
         int id = mapper.update(client);
-        return mapper.selectById(client.getClientId());
+        return mapper.selectById(client.getClient_id());
     }
 
     public Client getClient(String id) {

@@ -61,7 +61,7 @@ public class ClientResource {
     @Timed
     public Client updateClient(Client client, @PathParam("clientId") String clientId) {
         //ToDo: need to encrypt Client Secret
-        if (clientId == client.getClientId()) {
+        if (clientId == client.getClient_id()) {
             return persistenceLayer.updateClient(client);
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);

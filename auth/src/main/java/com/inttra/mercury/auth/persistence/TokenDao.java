@@ -14,12 +14,12 @@ public class TokenDao {
 
     public Token addToken(Token token) {
         int id = mapper.insert(token);
-        return mapper.getToken(token.getAccessToken());
+        return mapper.getToken(token.getAccess_token());
     }
 
     public Token updateToken(Token token) {
         int id = mapper.update(token);
-        return mapper.getToken(token.getAccessToken());
+        return mapper.getToken(token.getAccess_token());
     }
 
     public Token getToken(String accessToken) {

@@ -18,19 +18,17 @@ import java.util.Date;
 @NoArgsConstructor
 public class Client {
 
-    private String clientName;
+    private String client_name;
 
-    @JsonProperty("client_id")
-    private String clientId;
+    private String client_id;
 
-    @JsonProperty("client_secret")
-    private String clientSecret;
+    private String client_secret;
 
-    private String clientType;
+    private String client_type;
 
-    private String tokenExpiryType;
+    private String token_expiry_type;
 
-    private int tokenTTL;
+    private int token_ttl;
 
     private String status;
 

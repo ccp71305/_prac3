@@ -45,32 +45,32 @@ public class AuthResourceTest {
 
         authenticationResource = databaseRule.getInstance(AuthResource.class);
 
-        client = Client.builder().clientId("3").clientName("Test").clientSecret("Secret").clientType("Application")
-              .tokenExpiryType("InactivityTimeout").tokenTTL(3600).status("Active").build();
+        client = Client.builder().client_id("3").client_name("Test").client_secret("Secret").client_type("Application")
+              .token_expiry_type("InactivityTimeout").token_ttl(3600).status("Active").build();
         clientResource.addClient(client);
     }
 
     @Test
     public void authenticate() throws Exception {
-        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials", "");
+        Token token = authenticationResource.authenticate(client.getClient_id(), client.getClient_secret(), "client_credentials", "");
         assertTrue(token != null);
 
         if (token != null) {
-            assertTrue(!Strings.isNullOrEmpty(token.getAccessToken()));
-            System.out.println(token.getAccessToken());
+            assertTrue(!Strings.isNullOrEmpty(token.getAccess_token()));
+            System.out.println(token.getAccess_token());
         }
     }
 
     @Test
     public void validateToken() throws Exception {
-        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials", "");
-        authenticationResource.validateToken(token.getAccessToken());
+        Token token = authenticationResource.authenticate(client.getClient_id(), client.getClient_secret(), "client_credentials", "");
+        authenticationResource.validateToken(token.getAccess_token());
     }
 
     @AfterClass
     public static void after() {
-        clientResource.deleteClient(client.getClientId());
-        tokenDao.delete(client.getClientId());
+        clientResource.deleteClient(client.getClient_id());
+        tokenDao.delete(client.getClient_id());
     }
 
 }

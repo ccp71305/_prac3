@@ -38,38 +38,38 @@ public class ClientResourceTest {
     @BeforeClass
     public static void before() {
         instance = databaseRule.getInstance(ClientResource.class);
-        expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").build();
+        expectedClientResult = Client.builder().client_id("4").client_name("Test").client_secret("Secret").client_type("Application").status("Active").build();
         clientIds = new ArrayList<>();
     }
 
     @Test
     public void createClient() throws Exception {
-        expectedClientResult.setClientId("test1");
+        expectedClientResult.setClient_id("test1");
         Client client = instance.addClient(expectedClientResult);
-        clientIds.add(expectedClientResult.getClientId());
-        assertEquals(expectedClientResult.getClientId(), client.getClientId());
+        clientIds.add(expectedClientResult.getClient_id());
+        assertEquals(expectedClientResult.getClient_id(), client.getClient_id());
     }
 
     @Test
     public void updateClient() throws Exception {
-        expectedClientResult.setClientId("test2");
+        expectedClientResult.setClient_id("test2");
         Client client = instance.addClient(expectedClientResult);
-        clientIds.add(expectedClientResult.getClientId());
-        client.setClientName("updated test");
-        Client client1 = instance.updateClient(client, client.getClientId());
-        assertEquals("updated test", client.getClientName());
-        client.setClientName("Test");
+        clientIds.add(expectedClientResult.getClient_id());
+        client.setClient_name("updated test");
+        Client client1 = instance.updateClient(client, client.getClient_id());
+        assertEquals("updated test", client.getClient_name());
+        client.setClient_name("Test");
     }
 
     //TODO: Convert DAO to mock & predict the return result count (to replace flaky assert)
 
     @Test
     public void getClient() throws Exception {
-        expectedClientResult.setClientId("test4");
+        expectedClientResult.setClient_id("test4");
         Client client = instance.addClient(expectedClientResult);
-        clientIds.add(expectedClientResult.getClientId());
-        Client client1 = instance.getClient(client.getClientId());
-        assertEquals(expectedClientResult.getClientName(), client.getClientName());
+        clientIds.add(expectedClientResult.getClient_id());
+        Client client1 = instance.getClient(client.getClient_id());
+        assertEquals(expectedClientResult.getClient_name(), client.getClient_name());
     }
 
     @AfterClass
