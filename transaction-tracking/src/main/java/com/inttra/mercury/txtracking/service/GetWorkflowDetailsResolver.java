@@ -44,7 +44,7 @@ public class GetWorkflowDetailsResolver {
                 EventStoreConstants.META_DATA_EXIT_STATUS,
                 EventStoreConstants.META_DATA_BUCKET,
                 EventStoreConstants.META_DATA_FILENAME,
-                EventStoreConstants.TOKENS_OUTBOUND_FILE_NAME}, new String[]{});
+                EventStoreConstants.TOKENS_DELIVERY_FILE_NAME}, new String[]{});
         List<MatchQueryBuilder> lst = new ArrayList<MatchQueryBuilder>();
         BoolQueryBuilder b = QueryBuilders.boolQuery();
         b.must(QueryBuilders.matchQuery(EventStoreConstants.WORKFLOW_ID,

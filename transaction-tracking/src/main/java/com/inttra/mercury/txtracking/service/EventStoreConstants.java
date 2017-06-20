@@ -16,7 +16,7 @@ public class EventStoreConstants {
     public static final String META_DATA_MESSAGE_TYPE = "metaData.projections.MessageType";
 
     public static final String TOKENS = "tokens";
-    public static final String TOKENS_OUTBOUND_FILE_NAME = "tokens.outboundFileName";
+    public static final String TOKENS_DELIVERY_FILE_NAME = "tokens.deliveryFileName";
 
     public static final String COMPONENT = "component";
     public static final String ROOT_WORKFLOW_ID = "rootWorkflowId";

@@ -34,7 +34,7 @@
       "metaData.exitStatus",
       "metaData.bucket",
       "metaData.fileName",
-      "tokens.outboundFileName"
+      "tokens.deliveryFileName"
     ],
     "excludes":[
     ]
