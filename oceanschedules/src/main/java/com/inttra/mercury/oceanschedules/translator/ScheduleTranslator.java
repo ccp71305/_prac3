@@ -60,7 +60,7 @@ public interface ScheduleTranslator<T> {
 
     public int getTotalDuration(T object);
     
-    public String getScheduleType(T Object);
+    public String getScheduleType(T object);
 
     public List<T> getTransportLegs(T object);
 

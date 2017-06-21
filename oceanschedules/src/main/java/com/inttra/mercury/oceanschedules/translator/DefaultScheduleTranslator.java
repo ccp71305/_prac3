@@ -147,12 +147,12 @@ public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
     }
     
     @Override
-    public String getScheduleType(Map Object) {
+    public String getScheduleType(Map scheduleDataHit) {
         return ScheduleType.UNSPECIFIED.getType();
     }
 
     @Override
-    public List<Map> getTransportLegs(Map object) {
+    public List<Map> getTransportLegs(Map scheduleDataHit) {
         return null;
     }
 

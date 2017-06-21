@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.translator;
 
-import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
@@ -138,7 +137,7 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map> {
     }
     
     @Override
-    public String getScheduleType(Map Object) {
+    public String getScheduleType(Map object) {
         return null;
     }
 
