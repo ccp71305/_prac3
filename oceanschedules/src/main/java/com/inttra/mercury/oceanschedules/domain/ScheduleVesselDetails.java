@@ -16,8 +16,8 @@ import java.sql.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ScheduleVesselDetails {
-    private String vesselName;            // Name of vessel
-    private String imoNumber;                  // Lloyds number/IMO Number
+    private String vesselName;           // Name of vessel
+    private String imoNumber;            // Lloyds number/IMO Number
     private String operator;             // Entity operating the vessel
     private String callSign;             // Identifier used for radio communications
     private String flagName;             // Flag for country of registry

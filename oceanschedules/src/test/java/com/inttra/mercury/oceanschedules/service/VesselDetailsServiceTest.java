@@ -57,7 +57,7 @@ public class VesselDetailsServiceTest {
     }
 
     /**
-     * Invalid IMO in request, Empty result should be returned
+     * Valid IMO in request, Vessel details object should be returned
      */
     @Test
     public void getVesselDetailsWithValidIMO() throws Exception {
@@ -71,4 +71,19 @@ public class VesselDetailsServiceTest {
         }
     }
 
+    /**
+     * Valid IMO in request, with trailing space,
+     * Vessel details object should be returned
+     */
+    @Test
+    public void getVesselDetailsWithSpaceValidIMO() throws Exception {
+        String imo = "9228564 ";
+        try {
+            Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
+
+            Assert.assertNotNull(vesselDetails.get());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 }
