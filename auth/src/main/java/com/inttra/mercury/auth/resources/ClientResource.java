@@ -10,7 +10,6 @@ import lombok.extern.java.Log;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.util.List;
 
 /**
  * {@inheritDoc}
@@ -61,7 +60,7 @@ public class ClientResource {
     @Timed
     public Client updateClient(Client client, @PathParam("clientId") String clientId) {
         //ToDo: need to encrypt Client Secret
-        if (clientId == client.getClient_id()) {
+        if (clientId == client.getClientId()) {
             return persistenceLayer.updateClient(client);
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);

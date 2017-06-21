@@ -38,36 +38,36 @@ public class ClientDaoTest {
     @BeforeClass
     public static void before() {
         persistenceLayer = databaseRule.getInstance(ClientDao.class);
-        expectedClientResult = Client.builder().client_id("1").client_name("Test").client_secret("Secret").client_type("Application").status("Active").build();
+        expectedClientResult = Client.builder().clientId("1").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").build();
         clientIds = new ArrayList<>();
     }
 
     @Test
     public void createClient() throws Exception {
-        expectedClientResult.setClient_id("test1");
+        expectedClientResult.setClientId("test1");
         Client client = persistenceLayer.createClient(expectedClientResult);
-        clientIds.add(expectedClientResult.getClient_id());
-        assertEquals(expectedClientResult.getClient_id(), client.getClient_id());
+        clientIds.add(expectedClientResult.getClientId());
+        assertEquals(expectedClientResult.getClientId(), client.getClientId());
     }
 
     @Test
     public void updateClient() throws Exception {
-        expectedClientResult.setClient_id("test2");
+        expectedClientResult.setClientId("test2");
         Client client = persistenceLayer.createClient(expectedClientResult);
-        clientIds.add(expectedClientResult.getClient_id());
-        client.setClient_name("updated test");
+        clientIds.add(expectedClientResult.getClientId());
+        client.setClientName("updated test");
         Client client1 = persistenceLayer.updateClient(client);
-        assertEquals("updated test", client.getClient_name());
-        client.setClient_name("Test");
+        assertEquals("updated test", client.getClientName());
+        client.setClientName("Test");
     }
 
     @Test
     public void getClient() throws Exception {
-        expectedClientResult.setClient_id("test4");
+        expectedClientResult.setClientId("test4");
         Client client = persistenceLayer.createClient(expectedClientResult);
-        clientIds.add(expectedClientResult.getClient_id());
-        Client client1 = persistenceLayer.getClient(client.getClient_id());
-        assertEquals(expectedClientResult.getClient_name(), client.getClient_name());
+        clientIds.add(expectedClientResult.getClientId());
+        Client client1 = persistenceLayer.getClient(client.getClientId());
+        assertEquals(expectedClientResult.getClientName(), client.getClientName());
     }
 
     @AfterClass

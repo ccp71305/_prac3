@@ -4,8 +4,6 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 
-import java.util.List;
-
 /**
  *
  */
@@ -16,12 +14,12 @@ public class ClientDao {
 
     public Client createClient(Client client) {
         int id = mapper.insert(client);
-        return mapper.selectById(client.getClient_id());
+        return mapper.selectById(client.getClientId());
     }
 
     public Client updateClient(Client client) {
         int id = mapper.update(client);
-        return mapper.selectById(client.getClient_id());
+        return mapper.selectById(client.getClientId());
     }
 
     public Client getClient(String id) {

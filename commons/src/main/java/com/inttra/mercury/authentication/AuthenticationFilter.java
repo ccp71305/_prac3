@@ -59,14 +59,10 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
         String authToken = containerRequestContext.getHeaderString("Authorization");
 
-        log.info("Auth Token: " + authToken);
-
         if (!Strings.isNullOrEmpty(authToken)) {
             try {
                 String token_type = authToken.substring(0, 6);
                 String access_token = authToken.substring(7);
-
-                log.info("Access Token: " + access_token);
 
                 if ("Bearer".equals(token_type) && (!Strings.isNullOrEmpty(access_token))) {
                     boolean tokenValidity = oAuthProvider.validateToken(access_token);

@@ -1,42 +1,62 @@
 package com.inttra.mercury.authentication;
 
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import lombok.AllArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.util.Date;
 
 /**
  *
  */
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
+@JsonInclude(JsonInclude.Include.NON_DEFAULT)
 @Data
 @Builder
-@AllArgsConstructor
-@NoArgsConstructor
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class Token {
 
-    private String client_id;
+    @JsonProperty("client_id")
+    private String clientId;
 
-    private int user_id;
+    @JsonProperty("user_id")
+    private int userId;
 
-    private String access_token;
+    @JsonProperty("access_token")
+    private String accessToken;
 
-    private String token_type;
+    @JsonProperty("token_type")
+    private String tokenType;
 
-    private String grant_type;
+    @JsonProperty("grant_type")
+    private String grantType;
 
-    private String token_expiry_type;
+    @JsonProperty("token_expiry_type")
+    private String tokenExpiryType;
 
-    private int token_ttl;
+    @JsonProperty("token_ttl")
+    private int tokenTtl;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date token_generated_utc;
+    private Date tokenGeneratedUtc;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date token_last_access_utc;
+    private Date tokenLastAccessUtc;
 
+    public Token(String clientId, int userId, String accessToken, String tokenType, String grantType, String tokenExpiryType, int tokenTtl, Date tokenGeneratedUtc, Date tokenLastAccessUtc) {
+        this.clientId = clientId;
+        this.userId = userId;
+        this.accessToken = accessToken;
+        this.tokenType = tokenType;
+        this.grantType = grantType;
+        this.tokenExpiryType = tokenExpiryType;
+        this.tokenTtl = tokenTtl;
+        this.tokenGeneratedUtc = tokenGeneratedUtc;
+        this.tokenLastAccessUtc = tokenLastAccessUtc;
+    }
+
+    public Token() {
+    }
 }

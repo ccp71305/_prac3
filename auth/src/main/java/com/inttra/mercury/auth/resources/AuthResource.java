@@ -8,7 +8,6 @@ import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.auth.persistence.TokenDao;
-import lombok.extern.java.Log;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;
@@ -64,8 +63,6 @@ public class AuthResource {
     @Path("/validate")
     public Token validateToken(@HeaderParam("access_token")  String access_token) {
 
-        log.info("Incoming Token: " + access_token);
-
         if (Strings.isNullOrEmpty(access_token)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
@@ -74,24 +71,24 @@ public class AuthResource {
 
         if (null == token) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        } else if (checkTTL(token)) {
+        } else if (checkTTLExpiry(token)) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
 
         // TODO: Better return codes
 
-        token.setToken_last_access_utc(new Date());
-        token.setToken_type("Bearer");
+        token.setTokenLastAccessUtc(new Date());
+        token.setTokenType("Bearer");
         tokenDao.updateToken(token);
 
         return token;
     }
 
     private Token generateToken(Client client) {
-        Token token = Token.builder().client_id(client.getClient_id()).grant_type("client_credentials")
-              .token_expiry_type(client.getToken_expiry_type()).token_ttl(client.getToken_ttl()).token_type("Bearer")
-              .access_token(generateToken(client.getClient_id())).token_generated_utc(new Date())
-              .token_last_access_utc(new Date()).build();
+        Token token = Token.builder().clientId(client.getClientId()).grantType("client_credentials")
+              .tokenExpiryType(client.getTokenExpiryType()).tokenTtl(client.getTokenTtl()).tokenType("Bearer")
+              .accessToken(generateToken(client.getClientId())).tokenGeneratedUtc(new Date())
+              .tokenLastAccessUtc(new Date()).build();
 
         return tokenDao.addToken(token);
     }
@@ -110,19 +107,19 @@ public class AuthResource {
         if (null == client) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         } else if (grantType.equals("client_credentials")
-              && (!Strings.isNullOrEmpty(client.getClient_secret()))
-              && !client.getClient_secret().equals(clientSecret)) {
+              && (!Strings.isNullOrEmpty(client.getClientSecret()))
+              && !client.getClientSecret().equals(clientSecret)) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         } else {
             return client;
         }
     }
 
-    private boolean checkTTL(Token token) {
-        if (token.getToken_expiry_type().equals("InactivityTimeout")) {
-            return new Date().after(addSeconds(token.getToken_last_access_utc(), token.getToken_ttl()));
-        } else if (token.getToken_expiry_type().equals("FixedTimeout")) {
-            return new Date().after(addSeconds(token.getToken_generated_utc(), token.getToken_ttl()));
+    private boolean checkTTLExpiry(Token token) {
+        if (token.getTokenExpiryType().equals("InactivityTimeout")) {
+            return new Date().after(addSeconds(token.getTokenLastAccessUtc(), token.getTokenTtl()));
+        } else if (token.getTokenExpiryType().equals("FixedTimeout")) {
+            return new Date().after(addSeconds(token.getTokenGeneratedUtc(), token.getTokenTtl()));
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }

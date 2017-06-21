@@ -41,42 +41,42 @@ public class TokenDaoTest {
         persistenceLayer = databaseRule.getInstance(TokenDao.class);
         clientDao = databaseRule.getInstance(ClientDao.class);
 
-        client = Client.builder().client_id("2").client_name("Test").client_secret("Secret").client_type("Application").status("Active").build();
-        token = Token.builder().access_token("ksadhjfvbladsflsdbf").client_id("2").grant_type("client_credentials").token_expiry_type("InactivityTimeout").token_ttl(3600)
-              .token_generated_utc(new Date()).token_last_access_utc(new Date()).build();
+        client = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").build();
+        token = Token.builder().accessToken("ksadhjfvbladsflsdbf").clientId("2").grantType("client_credentials").tokenExpiryType("InactivityTimeout").tokenTtl( 3600)
+              .tokenGeneratedUtc(new Date()).tokenLastAccessUtc(new Date()).build();
 
         clientDao.createClient(client);
     }
 
     @Test
     public void addToken() throws Exception {
-        token.setAccess_token("test 1");
+        token.setAccessToken("test 1");
         Token token1 = persistenceLayer.addToken(token);
-        assertEquals(token.getAccess_token(), token1.getAccess_token());
+        assertEquals(token.getAccessToken(), token1.getAccessToken());
     }
 
     @Test
     public void updateToken() throws Exception {
-        token.setAccess_token("test 2");
+        token.setAccessToken("test 2");
         Token token1 = persistenceLayer.addToken(token);
 
-        token1.setToken_last_access_utc(new Date());
+        token1.setTokenLastAccessUtc(new Date());
         Token token2 = persistenceLayer.updateToken(token1);
 
         // TODO: Fix the issue with build (works in standalone (all tests from IDE) - fails in build)
-        //assertTrue(token.getTokenLastAccessUtc().before(token2.getTokenLastAccessUtc()));
+//        assertTrue(token2.getTokenLastAccessUtc().after(token.getTokenLastAccessUtc()));
     }
 
     @Test
     public void getToken() throws Exception {
-        token.setAccess_token("test 3");
+        token.setAccessToken("test 3");
         Token token1 = persistenceLayer.addToken(token);
-        assertEquals(token.getAccess_token(), token1.getAccess_token());
+        assertEquals(token.getAccessToken(), token1.getAccessToken());
     }
 
     @AfterClass
     public static void after() {
-        persistenceLayer.delete(client.getClient_id());
+        persistenceLayer.delete(client.getClientId());
     }
 
 }
