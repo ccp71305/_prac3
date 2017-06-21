@@ -18,7 +18,7 @@ public interface ClientMapper {
           @Result(column = "clientSecret", property = "clientSecret"),
           @Result(column = "clientType", property = "clientType"),
           @Result(column = "tokenExpiryType", property = "tokenExpiryType"),
-          @Result(column = "tokenTTL", property = "tokenTTL"),
+          @Result(column = "tokenTTL", property = "tokenTtl"),
           @Result(column = "status", property = "status"),
           @Result(column = "createdDate", property = "createdDateUtc"),
           @Result(column = "createdBy", property = "createdBy"),
@@ -28,11 +28,11 @@ public interface ClientMapper {
     Client selectById(String id);
 
     @Insert("INSERT INTO `Network`.`Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `tokenExpiryType`, `tokenTTL`, `status`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
-          "VALUES (#{clientId}, #{clientSecret}, #{clientName}, #{clientType}, #{tokenExpiryType}, #{tokenTTL}, #{status}, #{createdDateUtc}, #{createdBy}, #{lastModifiedByDateUtc}, #{lastModifiedBy});")
+          "VALUES (#{clientId}, #{clientSecret}, #{clientName}, #{clientType}, #{tokenExpiryType}, #{tokenTtl}, #{status}, #{createdDateUtc}, #{createdBy}, #{lastModifiedByDateUtc}, #{lastModifiedBy});")
     int insert(Client client);
 
     @Insert("UPDATE `Network`.`Client` SET `clientId` = #{clientId}, `clientSecret` = #{clientSecret}, `clientName` = #{clientName}, `clientType` = #{clientType}, " +
-          "`tokenExpiryType` = #{tokenExpiryType}, `tokenTTL` = #{tokenTTL}, `status` = #{status}, `createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, " +
+          "`tokenExpiryType` = #{tokenExpiryType}, `tokenTTL` = #{tokenTtl}, `status` = #{status}, `createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, " +
           "`lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy} WHERE `clientId` = #{clientId}")
      int update(Client client);
 

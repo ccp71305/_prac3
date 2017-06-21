@@ -1,23 +1,24 @@
 package com.inttra.mercury.auth.model;
 
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.util.Date;
 
 /**
  *
  */
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
+@JsonInclude(JsonInclude.Include.NON_DEFAULT)
 @Data
 @Builder
-@AllArgsConstructor
-@NoArgsConstructor
 public class Client {
 
+    @JsonProperty("client_name")
     private String clientName;
 
     @JsonProperty("client_id")
@@ -26,11 +27,14 @@ public class Client {
     @JsonProperty("client_secret")
     private String clientSecret;
 
+    @JsonProperty("client_type")
     private String clientType;
 
+    @JsonProperty("token_expiry_type")
     private String tokenExpiryType;
 
-    private int tokenTTL;
+    @JsonProperty("token_ttl")
+    private int tokenTtl;
 
     private String status;
 
@@ -44,4 +48,20 @@ public class Client {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedByDateUtc;
 
+    public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType, int tokenTtl, String status, String createdBy, Date createdDateUtc, String lastModifiedBy, Date lastModifiedByDateUtc) {
+        this.clientName = clientName;
+        this.clientId = clientId;
+        this.clientSecret = clientSecret;
+        this.clientType = clientType;
+        this.tokenExpiryType = tokenExpiryType;
+        this.tokenTtl = tokenTtl;
+        this.status = status;
+        this.createdBy = createdBy;
+        this.createdDateUtc = createdDateUtc;
+        this.lastModifiedBy = lastModifiedBy;
+        this.lastModifiedByDateUtc = lastModifiedByDateUtc;
+    }
+
+    public Client() {
+    }
 }

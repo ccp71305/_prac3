@@ -46,7 +46,7 @@ public class AuthResourceTest {
         authenticationResource = databaseRule.getInstance(AuthResource.class);
 
         client = Client.builder().clientId("3").clientName("Test").clientSecret("Secret").clientType("Application")
-              .tokenExpiryType("InactivityTimeout").tokenTTL(3600).status("Active").build();
+              .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);
     }
 

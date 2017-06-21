@@ -8,7 +8,7 @@ import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.auth.persistence.TokenDao;
-import lombok.extern.java.Log;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
@@ -24,7 +24,7 @@ import java.util.Date;
 @Path("/auth")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-@Log
+@Slf4j
 public class AuthResource {
 
     private final ClientDao clientDao;
@@ -71,7 +71,7 @@ public class AuthResource {
 
         if (null == token) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        } else if (checkTTL(token)) {
+        } else if (checkTTLExpiry(token)) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
 
@@ -84,19 +84,9 @@ public class AuthResource {
         return token;
     }
 
-    private boolean checkTTL(Token token) {
-        if (token.getTokenExpiryType().equals("InactivityTimeout")) {
-            return new Date().after(addSeconds(token.getTokenLastAccessUtc(), token.getTokenTTL()));
-        } else if (token.getTokenExpiryType().equals("FixedTimeout")) {
-            return new Date().after(addSeconds(token.getTokenGeneratedUtc(), token.getTokenTTL()));
-        } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        }
-    }
-
     private Token generateToken(Client client) {
         Token token = Token.builder().clientId(client.getClientId()).grantType("client_credentials")
-              .tokenExpiryType(client.getTokenExpiryType()).tokenTTL(client.getTokenTTL()).tokenType("Bearer")
+              .tokenExpiryType(client.getTokenExpiryType()).tokenTtl(client.getTokenTtl()).tokenType("Bearer")
               .accessToken(generateToken(client.getClientId())).tokenGeneratedUtc(new Date())
               .tokenLastAccessUtc(new Date()).build();
 
@@ -122,6 +112,16 @@ public class AuthResource {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         } else {
             return client;
+        }
+    }
+
+    private boolean checkTTLExpiry(Token token) {
+        if (token.getTokenExpiryType().equals("InactivityTimeout")) {
+            return new Date().after(addSeconds(token.getTokenLastAccessUtc(), token.getTokenTtl()));
+        } else if (token.getTokenExpiryType().equals("FixedTimeout")) {
+            return new Date().after(addSeconds(token.getTokenGeneratedUtc(), token.getTokenTtl()));
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
 

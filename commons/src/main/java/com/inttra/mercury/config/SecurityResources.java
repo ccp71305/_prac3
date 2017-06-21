@@ -11,6 +11,8 @@ public class SecurityResources {
 
     private String ptuiAuthenticationUri;
 
+    private String oauthTokenValidationUri;
+
     public SecurityResources() {
     }
 
@@ -37,5 +39,15 @@ public class SecurityResources {
     @JsonProperty
     public void setPtuiAuthenticationUri(String ptuiAuthenticationUri) {
         this.ptuiAuthenticationUri = ptuiAuthenticationUri;
+    }
+
+    @JsonProperty
+    public String getOauthTokenValidationUri() {
+        return oauthTokenValidationUri;
+    }
+
+    @JsonProperty
+    public void setOauthTokenValidationUri(String oauthTokenValidationUri) {
+        this.oauthTokenValidationUri = oauthTokenValidationUri;
     }
 }

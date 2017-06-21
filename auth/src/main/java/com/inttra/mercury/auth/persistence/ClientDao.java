@@ -4,8 +4,6 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 
-import java.util.List;
-
 /**
  *
  */

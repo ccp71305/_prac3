@@ -42,7 +42,7 @@ public class TokenDaoTest {
         clientDao = databaseRule.getInstance(ClientDao.class);
 
         client = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").build();
-        token = Token.builder().accessToken("ksadhjfvbladsflsdbf").clientId("2").grantType("client_credentials").tokenExpiryType("InactivityTimeout").tokenTTL(3600)
+        token = Token.builder().accessToken("ksadhjfvbladsflsdbf").clientId("2").grantType("client_credentials").tokenExpiryType("InactivityTimeout").tokenTtl( 3600)
               .tokenGeneratedUtc(new Date()).tokenLastAccessUtc(new Date()).build();
 
         clientDao.createClient(client);
@@ -64,7 +64,7 @@ public class TokenDaoTest {
         Token token2 = persistenceLayer.updateToken(token1);
 
         // TODO: Fix the issue with build (works in standalone (all tests from IDE) - fails in build)
-        //assertTrue(token.getTokenLastAccessUtc().before(token2.getTokenLastAccessUtc()));
+//        assertTrue(token2.getTokenLastAccessUtc().after(token.getTokenLastAccessUtc()));
     }
 
     @Test

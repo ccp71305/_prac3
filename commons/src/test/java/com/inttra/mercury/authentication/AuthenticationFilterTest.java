@@ -26,6 +26,8 @@ public class AuthenticationFilterTest {
 
     private ApplicationConfiguration applicationConfiguration;
 
+    private OAuthProvider oAuthProvider;
+
     private ContainerRequest mockedRequest;
 
     @Before
@@ -33,8 +35,9 @@ public class AuthenticationFilterTest {
         this.ptuiAuthenticator = mock(PtuiAuthenticator.class);
         this.ptuiAuthorizer = mock(PtuiAuthorizer.class);
         this.applicationConfiguration = mock(ApplicationConfiguration.class);
+        this.oAuthProvider = mock(OAuthProvider.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri"));
-        this.authenticationFilter = new AuthenticationFilter(ptuiAuthenticator, ptuiAuthorizer, applicationConfiguration);
+        this.authenticationFilter = new AuthenticationFilter(ptuiAuthenticator, ptuiAuthorizer, oAuthProvider, applicationConfiguration);
 
         this.mockedRequest = mock(ContainerRequest.class);
         Map<String, Cookie> cookies = new HashMap<>();

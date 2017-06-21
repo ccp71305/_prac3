@@ -22540,7 +22540,7 @@ SwaggerUi.Views.AuthView = Backbone.View.extend({
 
         url += '&redirect_uri=' + encodeURIComponent(redirectUrl);
         url += '&realm=' + encodeURIComponent(realm);
-        url += '&client_id=' + encodeURIComponent(clientId);
+        url += '&clientId=' + encodeURIComponent(clientId);
         url += '&scope=' + encodeURIComponent(scopes.join(scopeSeparator));
         url += '&state=' + encodeURIComponent(state);
         for (var key in additionalQueryStringParams) {
