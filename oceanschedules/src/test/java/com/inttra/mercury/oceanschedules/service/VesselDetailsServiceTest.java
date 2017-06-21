@@ -35,8 +35,28 @@ public class VesselDetailsServiceTest {
      * Null value submitted for IMO, expect empty list returned
      */
     @Test
-    public void getVesselDetailsNoIMO() throws Exception {
+    public void getVesselDetailsNullIMO() throws Exception {
         String imo = null;
+        Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
+        assertFalse(vesselDetails.isPresent());
+    }
+
+    /**
+     * "Blank" imo, expect empty list returned
+     */
+    @Test
+    public void getVesselDetailsBlankIMO() throws Exception {
+        String imo = "";
+        Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
+        assertFalse(vesselDetails.isPresent());
+    }
+
+    /**
+     * Whitepsace as imo, expect empty list returned
+     */
+    @Test
+    public void getVesselDetailsSpacseOnlyIMO() throws Exception {
+        String imo = "  ";
         Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
         assertFalse(vesselDetails.isPresent());
     }
