@@ -20,9 +20,9 @@ public class VesselDetailsDao {
         this.vesselDetailsMapper = vesselDetailsMapper;
     }
 
-    public Optional<ScheduleVesselDetails> selectVessel(String imo) throws IOException {
-        if (imo != null && imo.trim().length() > 0) {
-            ScheduleVesselDetails vesselDetails = vesselDetailsMapper.select(imo);
+    public Optional<ScheduleVesselDetails> selectVessel(String imoNumber) throws IOException {
+        if (imoNumber != null && imoNumber.trim().length() > 0) {
+            ScheduleVesselDetails vesselDetails = vesselDetailsMapper.select(imoNumber);
             if (vesselDetails != null) {
                 return Optional.of(vesselDetails);
             }

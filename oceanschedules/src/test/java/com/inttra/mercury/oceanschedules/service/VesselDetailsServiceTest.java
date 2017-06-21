@@ -35,8 +35,28 @@ public class VesselDetailsServiceTest {
      * Null value submitted for IMO, expect empty list returned
      */
     @Test
-    public void getVesselDetailsNoIMO() throws Exception {
+    public void getVesselDetailsNullIMO() throws Exception {
         String imo = null;
+        Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
+        assertFalse(vesselDetails.isPresent());
+    }
+
+    /**
+     * "Blank" imo, expect empty list returned
+     */
+    @Test
+    public void getVesselDetailsBlankIMO() throws Exception {
+        String imo = "";
+        Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
+        assertFalse(vesselDetails.isPresent());
+    }
+
+    /**
+     * Whitepsace as imo, expect empty list returned
+     */
+    @Test
+    public void getVesselDetailsSpacseOnlyIMO() throws Exception {
+        String imo = "  ";
         Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
         assertFalse(vesselDetails.isPresent());
     }
@@ -45,7 +65,7 @@ public class VesselDetailsServiceTest {
      * Invalid IMO in request, Empty result should be returned
      */
     @Test
-    public void getVesselDetailsWithIMO() throws Exception {
+    public void getVesselDetailsWithInvalidIMO() throws Exception {
         String imo = "SAMPLE";
         try {
             Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
@@ -56,6 +76,34 @@ public class VesselDetailsServiceTest {
         }
     }
 
-    //TODO Add appropraite tests when table is created (and loaded with data)
+    /**
+     * Valid IMO in request, Vessel details object should be returned
+     */
+    @Test
+    public void getVesselDetailsWithValidIMO() throws Exception {
+        String imo = "9228564";
+        try {
+            Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
 
+            Assert.assertNotNull(vesselDetails.get());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Valid IMO in request, with trailing space,
+     * Vessel details object should be returned
+     */
+    @Test
+    public void getVesselDetailsWithSpaceValidIMO() throws Exception {
+        String imo = "9228564 ";
+        try {
+            Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
+
+            Assert.assertNotNull(vesselDetails.get());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 }

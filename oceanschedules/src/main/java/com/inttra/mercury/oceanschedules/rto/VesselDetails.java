@@ -11,11 +11,12 @@ import java.time.ZonedDateTime;
 @Data
 public class VesselDetails {
     private int vesselId;		    // Internal unique identifier for a vessel
-    private String name;		    // Name of vessel
-    private String imo;			    // Lloyds number/IMO Number
+    private String vesselName;		// Name of vessel
+    private String imoNumber;		// Lloyds number/IMO Number
     private String owner;		    // Entity owning the vessel
     private String operator;		// Entity operating the vessel
     private String flag;		    // Country flag of the vessel
+    private String callSign;		// Code name used in radio communications
     private int yearBuilt;		    // Year the vessel was built
     private int teuCount;		    // Count of TEU
     private float grossTonnage;		// Gross tonnage capacity

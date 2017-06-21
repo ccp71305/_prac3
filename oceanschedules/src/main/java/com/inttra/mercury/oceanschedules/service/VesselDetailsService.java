@@ -36,11 +36,12 @@ public class VesselDetailsService {
             return null;
         }
         VesselDetails vesselDetails = new VesselDetails();
-        vesselDetails.setName(scheduleVesselDetails.getVesselName());
-        vesselDetails.setImo(scheduleVesselDetails.getImo());
+        vesselDetails.setVesselName(scheduleVesselDetails.getVesselName());
+        vesselDetails.setImoNumber(scheduleVesselDetails.getImoNumber());
         vesselDetails.setOwner(scheduleVesselDetails.getRegisteredOwner());
         vesselDetails.setOperator(scheduleVesselDetails.getOperator());
         vesselDetails.setFlag(scheduleVesselDetails.getFlagName());
+        vesselDetails.setCallSign(scheduleVesselDetails.getCallSign());
         vesselDetails.setYearBuilt(scheduleVesselDetails.getYearBuilt());
         vesselDetails.setTeuCount(scheduleVesselDetails.getTeuCount());
         vesselDetails.setGrossTonnage(scheduleVesselDetails.getGrossTonnage());

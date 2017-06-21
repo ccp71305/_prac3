@@ -3,10 +3,12 @@ package com.inttra.mercury.auth.resources;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -17,6 +19,7 @@ import static org.junit.Assert.*;
 /**
  *
  */
+@Category(IntegrationTest.class)
 public class ClientResourceTest {
 
     private static ClientResource instance;

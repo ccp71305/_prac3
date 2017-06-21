@@ -6,11 +6,13 @@ import com.inttra.mercury.auth.persistence.TokenDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
 import org.assertj.core.util.Strings;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import java.util.*;
 
@@ -19,6 +21,7 @@ import static org.junit.Assert.*;
 /**
  *
  */
+@Category(IntegrationTest.class)
 public class AuthResourceTest {
 
     private static ClientResource clientResource;
