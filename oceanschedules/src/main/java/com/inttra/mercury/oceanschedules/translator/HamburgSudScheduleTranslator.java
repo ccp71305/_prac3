@@ -135,6 +135,11 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map> {
     public int getTotalDuration(Map object) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
+    
+    @Override
+    public String getScheduleType(Map object) {
+        return null;
+    }
 
     @Override
     public List<Map> getTransportLegs(Map object) {

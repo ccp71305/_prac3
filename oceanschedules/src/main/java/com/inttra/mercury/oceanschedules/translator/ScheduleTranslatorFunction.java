@@ -79,6 +79,7 @@ public class ScheduleTranslatorFunction implements Function<List<Map>, List<Sche
             translatedSchedule.setVgmCutoff(scheduleTranslator.getVgmCutoff(scheduleMap));
             translatedSchedule.setReeferCutoff(scheduleTranslator.getReeferCutoff(scheduleMap));
             translatedSchedule.setTotalDuration(scheduleTranslator.getTotalDuration(scheduleMap));
+            translatedSchedule.setScheduleType(scheduleTranslator.getScheduleType(scheduleMap));
             return translatedSchedule;
         } else {
             return null;

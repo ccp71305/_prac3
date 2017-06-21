@@ -46,5 +46,6 @@ public class Schedule {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private ZonedDateTime reeferCutoff;
     private int totalDuration; //in days
+    private String scheduleType;
     private List<TransportLeg> legs;
 }

@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.translator;
 
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
+import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.time.ZonedDateTime;
 import java.util.HashMap;
@@ -144,9 +145,14 @@ public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
     public int getTotalDuration(Map scheduleDataHit) {
         return FunctionUtils.calculateDuration().apply(getOriginDepartureDate(scheduleDataHit), getDestinationArrivalDate(scheduleDataHit));
     }
+    
+    @Override
+    public String getScheduleType(Map scheduleDataHit) {
+        return ScheduleType.UNSPECIFIED.getType();
+    }
 
     @Override
-    public List<Map> getTransportLegs(Map object) {
+    public List<Map> getTransportLegs(Map scheduleDataHit) {
         return null;
     }
 

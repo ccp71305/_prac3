@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.translator;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
+import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import java.io.File;
 import java.io.IOException;
 import java.time.ZonedDateTime;
@@ -429,6 +430,22 @@ public class DefaultScheduleTranslatorTest {
     }
 
     /**
+     * Test of getScheduleType method, of class DefaultScheduleTranslator.
+     * success
+     */
+    @Test
+    public void testGetScheduleType() {
+        System.out.println("getScheduleType");
+        try {
+            Map elasticScheduleHit = objectMapper.readValue(new File(scheduleTranslatorMockUp.getElasticPayloadHitJsonFilePath()), Map.class);
+            String scheduleType = defaultScheduleTranslator.getScheduleType(elasticScheduleHit);
+            Assert.assertEquals("Expected scheduleType = unspecified ", ScheduleType.UNSPECIFIED.getType(), scheduleType);
+        } catch (IOException ex) {
+            Assert.fail("IOException occurred reading json file -> " + ex.getMessage());
+        }
+    }
+
+    /**
      * Test of getTransportLegs method, of class DefaultScheduleTranslator.
      * success
      */
@@ -516,7 +533,7 @@ public class DefaultScheduleTranslatorTest {
         String attribute = Deencapsulation.invoke(defaultScheduleTranslator, "extractAttributeFromSourceAttribute", new Class<?>[]{Map.class, String.class}, (Object) null, "@version");
         Assert.assertEquals("Expected null attribute ", null, attribute);
     }
-    
+
     /**
      * Test of extractAttributeFromSourceAttribute, of class
      * DefaultScheduleTranslator. null attribute
@@ -532,7 +549,7 @@ public class DefaultScheduleTranslatorTest {
             Assert.fail("IOException occurred reading json file -> " + ex.getMessage());
         }
     }
-    
+
     /**
      * Test of extractAttributeFromSourceAttribute, of class
      * DefaultScheduleTranslator. success
