@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.util.CarrierDataField;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -29,6 +30,9 @@ public class CarrierDataService extends AbstractOSRestExchangeService {
     }
 
     public List<CarrierData> getCarrierDataByScacs(List<String> requestedScacCodes) {
+        if(null == requestedScacCodes) {
+            return Collections.emptyList();
+        }
         ServiceDiscoveryConfig inttraCarrierDataResourceConfig = serviceLocator.getCarrierDataResource();
         if (inttraCarrierDataResourceConfig == null) {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED);

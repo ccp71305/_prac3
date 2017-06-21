@@ -9,13 +9,16 @@ import java.util.Map;
 import junit.framework.Assert;
 import mockit.Deencapsulation;
 import mockit.Mocked;
+import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 /**
  * test class for ScheduleTranslatorFunction.class
  *
  */
+@RunWith(JMockit.class)
 public class ScheduleTranslatorFunctionTest {
 
     private ScheduleTranslatorFunctionMockUp scheduleTranslatorFunctionMockUp;

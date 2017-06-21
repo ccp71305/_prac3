@@ -87,6 +87,7 @@ public class MockUpBase {
         carrierDataList = new ArrayList<>();
         CarrierData carrierData = new CarrierData();
         carrierData.setCarrierId("myCarrierId");
+        carrierData.setScacCode("scac1001");
         carrierDataList.add(carrierData);
     }
 
