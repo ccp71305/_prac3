@@ -29,7 +29,7 @@ public class ScheduleVesselDetails {
     private float breadth;               // Width of vessel
     private String registeredOwner;      // Entity owning the vessel
     private String vesselStatus;         // Current state of vessel (active, dead, on order, etc)
-    private Date vesselStatusDate;       // Current state of vessel (active, dead, on order, etc)
+    private String vesselStatusDate;     // Current state of vessel (active, dead, on order, etc)
     private String previousVesselName;   // Previous vessel name
     private String vesselTypeGroup;      // Category of vessel type
     private String registryPort;         // Port of registry

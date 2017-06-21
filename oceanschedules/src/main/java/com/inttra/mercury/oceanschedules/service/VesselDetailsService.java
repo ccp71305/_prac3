@@ -3,30 +3,33 @@ package com.inttra.mercury.oceanschedules.service;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.domain.ScheduleVesselDetails;
-import com.inttra.mercury.oceanschedules.persistence.VesselDetailsDao;
+import com.inttra.mercury.oceanschedules.persistence.ScheduleVesselDetailsDao;
 import com.inttra.mercury.oceanschedules.rto.VesselDetails;
 import lombok.extern.slf4j.Slf4j;
 
 
 import java.io.IOException;
 
-import java.sql.Date;
 import java.util.Optional;
 
 
 @Singleton
 @Slf4j
 public class VesselDetailsService {
-    private final VesselDetailsDao vesselDetailsDao;
+    private final ScheduleVesselDetailsDao vesselDetailsDao;
 
     @Inject
-    public VesselDetailsService(VesselDetailsDao vesselDetailsDao) {
+    public VesselDetailsService(ScheduleVesselDetailsDao vesselDetailsDao) {
         this.vesselDetailsDao = vesselDetailsDao;
     }
 
-    public Optional<VesselDetails> getVesselDetails(String imo) throws IOException {
-        if ((imo != null) && (imo.trim().length() > 0)) {
-            return Optional.ofNullable(scheduleVesselDetailsTOvesselDetails( vesselDetailsDao.selectVessel(imo.trim()).get()));
+    public Optional<VesselDetails> getVesselDetails(String imoNumber) throws IOException {
+        if ((imoNumber != null) && (imoNumber.trim().length() > 0)) {
+            Optional<ScheduleVesselDetails> scheduleVesselDetails = vesselDetailsDao.selectVessel(imoNumber.trim());
+            if (scheduleVesselDetails.isPresent()) {
+                return Optional.ofNullable(scheduleVesselDetailsTOvesselDetails(scheduleVesselDetails.get()));
+            }
+
         }
         return Optional.empty();
     }

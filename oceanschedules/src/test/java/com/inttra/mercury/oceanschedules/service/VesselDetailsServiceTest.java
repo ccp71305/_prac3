@@ -1,34 +1,35 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.inttra.mercury.oceanschedules.domain.ScheduleVesselDetails;
-import com.inttra.mercury.oceanschedules.persistence.VesselDetailsDao;
-import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.VesselDetailsMapper;
+import com.inttra.mercury.oceanschedules.persistence.ScheduleVesselDetailsDao;
+import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleVesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.rto.VesselDetails;
-import org.junit.Assert;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.util.List;
 import java.util.Optional;
 
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class VesselDetailsServiceTest {
 
     /**
      * Vessel Details Service should always return one object
      * If request has a value for IMO, then that value will be set in the response
-     * If request doesn;t have a value for IMO, then the response will have only null values
+     * If request doesn't have a value for IMO, then the response will have only null values
      */
     private VesselDetailsService vesselDetailsService;
 
-    private VesselDetailsMapper mockVesselDetailsMapper;
+    private ScheduleVesselDetailsMapper mockVesselDetailsMapper;
 
     @Before
     public void setUp() throws Exception {
-        mockVesselDetailsMapper = mock(VesselDetailsMapper.class);
-        vesselDetailsService = new VesselDetailsService(new VesselDetailsDao(mockVesselDetailsMapper));
+        mockVesselDetailsMapper = mock(ScheduleVesselDetailsMapper.class);
+        vesselDetailsService = new VesselDetailsService(new ScheduleVesselDetailsDao(mockVesselDetailsMapper));
     }
 
     /**
@@ -52,7 +53,7 @@ public class VesselDetailsServiceTest {
     }
 
     /**
-     * Whitepsace as imo, expect empty list returned
+     * Whitespace as imo, expect empty list returned
      */
     @Test
     public void getVesselDetailsSpacseOnlyIMO() throws Exception {
@@ -67,13 +68,8 @@ public class VesselDetailsServiceTest {
     @Test
     public void getVesselDetailsWithInvalidIMO() throws Exception {
         String imo = "SAMPLE";
-        try {
-            Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
-
-            Assert.assertNull(vesselDetails.get());
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+         Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
+         assertFalse(vesselDetails.isPresent());
     }
 
     /**
@@ -82,13 +78,25 @@ public class VesselDetailsServiceTest {
     @Test
     public void getVesselDetailsWithValidIMO() throws Exception {
         String imo = "9228564";
-        try {
-            Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
-
-            Assert.assertNotNull(vesselDetails.get());
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        // CASE : make sure data exists
+        when(mockVesselDetailsMapper.select("9228564"))
+                .thenReturn(ScheduleVesselDetails.builder()
+                        .vesselName("Lobivia")
+                        .imoNumber("9228564")
+                        .operator("MSK")
+                        .callSign("FCT82790VQ")
+                        .flagName("Liberia")
+                        .yearBuilt(2001)
+                        .groupBeneficialOwner("2078")
+                        .teuCount(23652)
+                        .grossTonnage(23652)
+                        .length(188.000f)
+                        .breadth(30.00f)
+                        .registeredOwner("MSK")
+                        .build()
+                );
+        Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
+        assertTrue(vesselDetails.isPresent());
     }
 
     /**
@@ -96,14 +104,55 @@ public class VesselDetailsServiceTest {
      * Vessel details object should be returned
      */
     @Test
-    public void getVesselDetailsWithSpaceValidIMO() throws Exception {
-        String imo = "9228564 ";
-        try {
-            Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
+    public void getVesselDetailsWithTrailSpaceValidIMO() throws Exception {
+        // CASE : make sure data exists
+        when(mockVesselDetailsMapper.select("9228563"))
+                .thenReturn(ScheduleVesselDetails.builder()
+                        .vesselName("Lobivia")
+                        .imoNumber("9228564")
+                        .operator("MSK")
+                        .callSign("FCT82790VQ")
+                        .flagName("Liberia")
+                        .yearBuilt(2001)
+                        .groupBeneficialOwner("2078")
+                        .teuCount(23652)
+                        .grossTonnage(23652)
+                        .length(188.000f)
+                        .breadth(30.00f)
+                        .registeredOwner("MSK")
+                        .build()
+                );
+        String imo = "9228563 ";
+        Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
 
-            Assert.assertNotNull(vesselDetails.get());
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        assertTrue(vesselDetails.isPresent());
+    }
+
+    /**
+     * Valid IMO in request, with leading space,
+     * Vessel details object should be returned
+     */
+    @Test
+    public void getVesselDetailsWithLeadSpaceValidIMO() throws Exception {
+        // CASE : make sure data exists
+        when(mockVesselDetailsMapper.select("9228562"))
+                .thenReturn(ScheduleVesselDetails.builder()
+                        .vesselName("Lobivia")
+                        .imoNumber("9228564")
+                        .operator("MSK")
+                        .callSign("FCT82790VQ")
+                        .flagName("Liberia")
+                        .yearBuilt(2001)
+                        .groupBeneficialOwner("2078")
+                        .teuCount(23652)
+                        .grossTonnage(23652)
+                        .length(188.000f)
+                        .breadth(30.00f)
+                        .registeredOwner("MSK")
+                        .build()
+                );
+        String imo = " 9228562";
+        Optional<VesselDetails> vesselDetails = vesselDetailsService.getVesselDetails(imo);
+        assertTrue(vesselDetails.isPresent());
     }
 }
