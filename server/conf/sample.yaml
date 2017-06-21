@@ -32,6 +32,7 @@ logging:
 securityResources:
   securityContextMocked: true
   ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session
+  oauthTokenValidationUri: http://localhost:8080/network/auth/validate
 
 jerseyClient:
   minThreads: 32

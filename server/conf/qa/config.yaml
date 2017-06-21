@@ -41,7 +41,7 @@ jerseyClient:
 securityResources:
   securityContextMocked: true
   ptuiAuthenticationUri: https://www.beta.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: http://www1.beta.inttra.com/network/auth/validate
+  oauthTokenValidationUri: https://mercury-api.beta.inttra.com/network/auth/validate
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-qa-es-tx-tracker-mu26gj3twl5io444fqids6ahee.us-east-1.es.amazonaws.com/
