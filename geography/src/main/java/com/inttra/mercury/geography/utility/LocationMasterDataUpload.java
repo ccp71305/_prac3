@@ -92,7 +92,7 @@ public class LocationMasterDataUpload extends Task {
                 } else {
                     for (int i = 9; i < 16; i++) {
                         if (!location[i].equals("-")) {
-                            functionList.add(functions.get(i));
+                            functionList.add(functions.get(i+1));
                         }
                     }
                     log.info("Location Name:" + location[5]);

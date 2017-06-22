@@ -52,7 +52,9 @@ public class AuthResource {
 
         if (grant_type.equals("client_credentials")) {
             Client client = validateCredentials(client_id, client_secret, "client_credentials");
-            return generateToken(client);
+            Token token = generateToken(client);
+            token.setTokenType("Bearer");
+            return token;
         } else {
             throw new WebApplicationException(Response.Status.NOT_IMPLEMENTED);
         }
