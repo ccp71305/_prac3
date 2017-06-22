@@ -30,7 +30,7 @@ public class CarrierDataService extends AbstractOSRestExchangeService {
     }
 
     public List<CarrierData> getCarrierDataByScacs(List<String> requestedScacCodes) {
-        if(null == requestedScacCodes) {
+        if (null == requestedScacCodes) {
             return Collections.emptyList();
         }
         ServiceDiscoveryConfig inttraCarrierDataResourceConfig = serviceLocator.getCarrierDataResource();
