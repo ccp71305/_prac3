@@ -122,8 +122,8 @@ public class CarrierDataServiceMockUp extends MockUpBase {
         };
     }
     
-    private List<Map> buildCarrierDataResponseList() {
-        List<Map> carrierResponse = new ArrayList<>();
+    private List<Map<String, Object>> buildCarrierDataResponseList() {
+        List<Map<String, Object>> carrierResponse = new ArrayList<>();
         Map<String, Object> carrierData = new HashMap<>();
         carrierData.put("id", 53);
         carrierData.put("globalId", 3);
