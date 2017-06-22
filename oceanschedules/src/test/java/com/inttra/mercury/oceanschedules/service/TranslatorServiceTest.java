@@ -12,14 +12,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import mockit.Deencapsulation;
+import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 /**
  * test class for the TranslatorService
  *
  */
+@RunWith(JMockit.class)
 public class TranslatorServiceTest {
 
     private final TranslatorService translatorService;
