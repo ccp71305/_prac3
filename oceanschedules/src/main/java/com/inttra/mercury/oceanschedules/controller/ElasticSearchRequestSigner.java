@@ -1,5 +1,8 @@
 package com.inttra.mercury.oceanschedules.controller;
 
+import com.amazonaws.auth.AWSCredentials;
+import com.amazonaws.auth.AWSCredentialsProvider;
+import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.google.common.base.Charsets;
 import com.google.common.base.Joiner;
 import com.google.common.base.Optional;
@@ -36,8 +39,8 @@ import lombok.extern.slf4j.Slf4j;
 public class ElasticSearchRequestSigner {
 
     //environment variables to be injecting based on environment
-    private final String AWS_ACCESS_KEY_ID = System.getenv("AWS_ACCESS_KEY_ID");
-    private final String AWS_SECRET_ACCESS_KEY = System.getenv("AWS_SECRET_ACCESS_KEY");
+    private String awsAccessKeyId;
+    private String awsSecretAccessKey;
     private final String AWS_ELASTIC_SEARCH_SERVICE = "es";
     private final String AWS_REGION = System.getenv("AWS_REGION");
 
@@ -64,6 +67,14 @@ public class ElasticSearchRequestSigner {
     private static final String POST = "POST";
 
     public ElasticSearchRequestSigner() {
+        initializeEnvironment();
+    }
+
+    private void initializeEnvironment() {
+        AWSCredentialsProvider provider = new DefaultAWSCredentialsProviderChain();
+        AWSCredentials awsCredentials = provider.getCredentials();
+        awsAccessKeyId = awsCredentials.getAWSAccessKeyId();
+        awsSecretAccessKey = awsCredentials.getAWSSecretKey();
     }
 
     public Map<String, Object> buildSignedHeaders(String host, String uri, String method, Map<String, String> queryParams, Map<String, Object> headers, byte[] payload) throws UnsupportedEncodingException, URISyntaxException {
@@ -131,7 +142,7 @@ public class ElasticSearchRequestSigner {
     }
 
     private void addRequiredAuthorizationHeader(String now, final String signedHeaderKeys, final String signature, String canonicalRequest, Map<String, Object> requiredHeadersMap) {
-        final String autorizationHeader = AUTHORIZATION_HEADER_LEAD + AWS_ACCESS_KEY_ID + FORWARD_SLASH + getCredentialScope(now)
+        final String autorizationHeader = AUTHORIZATION_HEADER_LEAD + awsAccessKeyId + FORWARD_SLASH + getCredentialScope(now)
                 + ", "
                 + SIGNED_HEADERS + signedHeaderKeys
                 + SIGNATURE + signature;
@@ -199,7 +210,7 @@ public class ElasticSearchRequestSigner {
     }
 
     private byte[] buildAWSSignatureKey(String now) {
-        final byte[] keySecretPart = (AWS4 + AWS_SECRET_ACCESS_KEY).getBytes(Charsets.UTF_8);
+        final byte[] keySecretPart = (AWS4 + awsSecretAccessKey).getBytes(Charsets.UTF_8);
         final byte[] keyDatePart = hmacSHA256(now.split(ISO_TIME_IDENTIFIER)[0], keySecretPart);
         final byte[] keyRegionPart = hmacSHA256(AWS_REGION, keyDatePart);
         final byte[] keyServicePart = hmacSHA256(AWS_ELASTIC_SEARCH_SERVICE, keyRegionPart);
