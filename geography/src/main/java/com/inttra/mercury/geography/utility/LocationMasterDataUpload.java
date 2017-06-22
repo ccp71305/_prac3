@@ -75,7 +75,7 @@ public class LocationMasterDataUpload extends Task {
                 List<String> functionList = new ArrayList<>();
 
                 if (location[0].equals("1")) {
-                    for (int i = 12; i < 20; i++) {
+                    for (int i = 10; i < 17; i++) {
                         if (!location[i].equals("-")) {
                             functionList.add(functions.get(i));
                         }
@@ -83,24 +83,24 @@ public class LocationMasterDataUpload extends Task {
                     String locationName=location[5] + "," + location[6];
                     locationName = locationName.replace("\"", "");
                     log.info("Location Name:" + locationName);
-                    log.info("Country Name:" + location[9]);
+                    log.info("Country Name:" + location[8]);
                     int countryId = getCountryId(location[2]);
 
-                    log.info(locationName + "," + location[4] + "," + getSubdivisionId(location[8], countryId) + "," + countryId + "," + functionList + "," + null + "," + null + "," + null);
+                    log.info(locationName + "," + location[4] + "," + getSubdivisionId(location[7], countryId) + "," + countryId + "," + functionList + "," + null + "," + null + "," + null);
                     //addNewLocation(location[5], location[2], location[3], location[4], getSubdivisionId(location[6]), getCountryId(location[8]), functionList, location[21], location[22], location[18] );
-                    addNewLocation(locationName, location[4],getSubdivisionId(location[8], countryId),countryId,functionList,null,null,null);
+                    addNewLocation(locationName, location[4],getSubdivisionId(location[7], countryId),countryId,functionList,null,null,null);
                 } else {
-                    for (int i = 11; i < 19; i++) {
+                    for (int i = 9; i < 16; i++) {
                         if (!location[i].equals("-")) {
                             functionList.add(functions.get(i));
                         }
                     }
                     log.info("Location Name:" + location[5]);
-                    log.info("Country Name:" + location[9]);
+                    log.info("Country Name:" + location[7]);
                     int countryId = getCountryId(location[2]);
-                    log.info(location[5] + "," + location[4] + "," + getSubdivisionId(location[7], countryId) + "," + countryId + "," + functionList + "," + null + "," + null + "," + null);
+                    log.info(location[5] + "," + location[4] + "," + getSubdivisionId(location[6], countryId) + "," + countryId + "," + functionList + "," + null + "," + null + "," + null);
                     //addNewLocation(location[5], location[2], location[3], location[4], getSubdivisionId(location[6]), getCountryId(location[8]), functionList, location[21], location[22], location[18] );
-                    addNewLocation(location[5], location[4],getSubdivisionId(location[7], countryId ), countryId,functionList,null,null,null);
+                    addNewLocation(location[5], location[4],getSubdivisionId(location[6], countryId ), countryId,functionList,null,null,null);
                 }
             }
         } catch (IOException | SQLException e) {
