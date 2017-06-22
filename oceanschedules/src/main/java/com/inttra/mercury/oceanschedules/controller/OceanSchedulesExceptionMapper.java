@@ -1,6 +1,7 @@
-package com.inttra.mercury.exception;
+package com.inttra.mercury.oceanschedules.controller;
 
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
+import com.inttra.mercury.exception.MercuryUuidException;
 import java.util.Locale;
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.core.Context;
@@ -9,6 +10,8 @@ import javax.ws.rs.ext.ExceptionMapper;
 import javax.ws.rs.ext.Provider;
 
 import com.inttra.mercury.exception.model.ExceptionResponseRTO;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import com.inttra.mercury.resources.util.LanguageMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -21,7 +24,7 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Provider
 @Slf4j
-public class MercuryExceptionMapper implements ExceptionMapper<Exception> {
+public class OceanSchedulesExceptionMapper implements ExceptionMapper<Exception> {
 
     @Context
     private HttpServletRequest httpServletRequest;
@@ -31,13 +34,13 @@ public class MercuryExceptionMapper implements ExceptionMapper<Exception> {
         log.error("Logging in MercuryExceptionMapper:");
         log.error("mercuryException -> ", exception);
 
-        if (exception instanceof MercuryUuidException) {
-            MercuryUuidException mercuryException = (MercuryUuidException) exception;
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(buildExceptionRTO(mercuryException)).build();
-        } else if (exception.getCause() instanceof MercuryUuidException) {
-            MercuryUuidException mercuryException = (MercuryUuidException) exception.getCause();
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(buildExceptionRTO(mercuryException)).build();
-        } //handle container exceptions turned off in yml config
+        if (exception instanceof MercuryOSServiceException) {
+            MercuryOSServiceException mse = (MercuryOSServiceException) exception;
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(buildExceptionRTO(mse)).build();
+        } else if (exception instanceof MercuryOSRequestException) {
+            MercuryOSRequestException mre = (MercuryOSRequestException) exception;
+            return Response.status(Response.Status.BAD_REQUEST).entity(buildExceptionRTO(mre)).build();
+        }
         else {
             if (exception instanceof UnrecognizedPropertyException) {
                 return Response.status(Response.Status.BAD_REQUEST).entity(buildExceptionRTO(new MercuryUuidException(0, "Invalid request payload"))).build();

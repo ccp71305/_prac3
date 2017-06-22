@@ -13,7 +13,6 @@ import com.inttra.mercury.config.*;
 import com.inttra.mercury.database.AuroraDataSourceProvider;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.elasticsearch.JestClientBuilder;
-import com.inttra.mercury.exception.MercuryExceptionMapper;
 import com.inttra.mercury.filters.CORSCustomFilter;
 import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.Application;
@@ -23,22 +22,17 @@ import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
 import io.searchbox.client.JestClient;
 import lombok.Builder;
-import org.eclipse.jetty.servlets.CrossOriginFilter;
 import org.eclipse.jetty.servlets.DoSFilter;
 import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
 import vc.inreach.aws.request.AWSSigner;
 import vc.inreach.aws.request.AWSSigningRequestInterceptor;
 
-import javax.servlet.DispatcherType;
-import javax.servlet.FilterRegistration;
 import javax.ws.rs.client.Client;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.*;
-import java.util.function.BiConsumer;
-import java.util.function.IntConsumer;
+import javax.ws.rs.ext.ExceptionMapper;
 
-import static org.eclipse.jetty.servlets.CrossOriginFilter.*;
 
 /**
  * Inttra Server
@@ -48,6 +42,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     private Injector injector = null;
     private Environment environment = null;
     private Class<T> configurationClass = null;
+    private ExceptionMapper exceptionMapper;
     protected List<Module> guiceModules = null;
     protected List<Class> resourceList = null;
     protected List<Task> taskList = null;
@@ -64,13 +59,14 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
     @Builder
     public InttraServer(List<Module> guiceModules, List<Class> resourceList, List<Task> taskList, HashMap<String,
-            HealthCheck> healthCheckMap, List<Class<?>> myBatisMapperClasses, Class configClass) {
+            HealthCheck> healthCheckMap, List<Class<?>> myBatisMapperClasses, Class configClass, ExceptionMapper exceptionMapper) {
         this.guiceModules = guiceModules;
         this.resourceList = resourceList;
         this.taskList = taskList;
         this.healthCheckMap = healthCheckMap;
         this.myBatisMapperClasses = myBatisMapperClasses;
         this.configurationClass = configClass;
+        this.exceptionMapper = exceptionMapper;
     }
 
     private void configureDependencyInjection(T configuration, Environment environment) {
@@ -148,7 +144,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     }
 
     private void registerExceptions() {
-        environment.jersey().register(new MercuryExceptionMapper());
+        environment.jersey().register(exceptionMapper);
     }
 
     private void registerGuiceModules(List<Module> guiceModules) {
