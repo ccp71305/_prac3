@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.persistence;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.VesselDetailsMapper;
+import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleVesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.domain.ScheduleVesselDetails;
 import lombok.extern.slf4j.Slf4j;
 
@@ -11,20 +11,20 @@ import java.util.*;
 
 @Singleton
 @Slf4j
-public class VesselDetailsDao {
+public class ScheduleVesselDetailsDao {
 
-    private VesselDetailsMapper vesselDetailsMapper;
+    private ScheduleVesselDetailsMapper vesselDetailsMapper;
 
     @Inject
-    public VesselDetailsDao(VesselDetailsMapper vesselDetailsMapper) {
+    public ScheduleVesselDetailsDao(ScheduleVesselDetailsMapper vesselDetailsMapper) {
         this.vesselDetailsMapper = vesselDetailsMapper;
     }
 
     public Optional<ScheduleVesselDetails> selectVessel(String imoNumber) throws IOException {
         if (imoNumber != null && imoNumber.trim().length() > 0) {
-            ScheduleVesselDetails vesselDetails = vesselDetailsMapper.select(imoNumber);
-            if (vesselDetails != null) {
-                return Optional.of(vesselDetails);
+            ScheduleVesselDetails scheduleVesselDetails = vesselDetailsMapper.select(imoNumber.trim());
+            if (scheduleVesselDetails != null) {
+                return Optional.of(scheduleVesselDetails);
             }
         }
         return Optional.empty();

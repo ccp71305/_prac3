@@ -17,7 +17,7 @@ public class VesselDetails {
     private String operator;		// Entity operating the vessel
     private String flag;		    // Country flag of the vessel
     private String callSign;		// Code name used in radio communications
-    private int yearBuilt;		    // Year the vessel was built
+    private String yearBuilt;		// Year the vessel was built
     private int teuCount;		    // Count of TEU
     private float grossTonnage;		// Gross tonnage capacity
     private float netTonnage;		// Net tonnagecapacity

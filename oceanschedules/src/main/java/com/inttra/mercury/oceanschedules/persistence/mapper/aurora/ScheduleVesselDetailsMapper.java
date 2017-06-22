@@ -6,12 +6,13 @@ import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 
-public interface VesselDetailsMapper {
+public interface ScheduleVesselDetailsMapper {
 
-    @Select("SELECT `vesselName`, `imoNumber`, `operator`, `callSign` " +
-            "`flagName`, `yearBuilt`, `groupBeneficialOwner`, `teuCount` " +
-            "`grossTonnage`, `length`, `breadth`, `registeredOwner`, `vesselStatus` " +
-            "`vesselStatusDate`, 'previousVesselName', `vesselTypeGroup`, `registryPort`, `draught` " +
+    @Select("SELECT `vesselName`, `imoNumber`, `operator`, `callSign`, " +
+            "`flagName`, `yearBuilt`, `groupBeneficialOwner`, `teuCount`, " +
+            "`grossTonnage`, `length`, `breadth`, `registeredOwner`, `vesselStatus`, " +
+            "`vesselStatusDate`, `previousVesselName`, `vesselTypeGroup`, " +
+            "`registryPort`, `draught` " +
             "FROM `Network`.`ScheduleVesselDetails` " +
             "WHERE imoNumber = #{imoNumber}")
     @Results(value = {
