@@ -11,6 +11,7 @@ public class UserDetails {
     private String sessionTimeOut;
     private String lastAccessedDate;
     private String cityName;
+    private String emailAddress;
     private String surName;
     private Boolean checkLegalAgreement;
     private String companyName;
