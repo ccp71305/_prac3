@@ -25,14 +25,17 @@ import lombok.extern.slf4j.Slf4j;
 @Provider
 @Priority(10000)
 public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
-
+    
     @Override
     public void filter(ClientRequestContext crc) throws IOException {
-
+        
         try {
-            ElasticSearchRequestSigner signer = new ElasticSearchRequestSigner();
+            String host = crc.getUri().getHost();
+            String serviceName = extractServiceName(host);
+            String region = extractRegion(host);
+            ElasticSearchRequestSigner signer = new ElasticSearchRequestSigner(serviceName, region);
             Map<String, Object> signedHeaders = signer.buildSignedHeaders(
-                    crc.getUri().getHost(),
+                    host,
                     crc.getUri().getPath(),
                     crc.getMethod(),
                     getQueryParamMap(crc.getUri().getQuery()),
@@ -48,6 +51,24 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
             log.error("Encountered error applying ElasticSearcchRequestSigner -> ", ex);
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_FAILURE_TO_ADD_AUTHORIZATIONS);
         }
+    }
+
+    private String extractRegion(String host) {
+        String serviceName = null;
+        String[] hostParts = host.split(Pattern.quote("."));
+        if(hostParts.length > 1) {
+            serviceName = hostParts[1];
+        }
+        return serviceName;
+    }
+    
+    private String extractServiceName(String host) {
+        String serviceName = null;
+        String[] hostParts = host.split(Pattern.quote("."));
+        if(hostParts.length > 2) {
+            serviceName = hostParts[2];
+        }
+        return serviceName;
     }
 
     private Map<String, String> getQueryParamMap(String queryParams) {

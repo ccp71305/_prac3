@@ -41,8 +41,8 @@ public class ElasticSearchRequestSigner {
     //environment variables to be injecting based on environment
     private String awsAccessKeyId;
     private String awsSecretAccessKey;
-    private final String AWS_ELASTIC_SEARCH_SERVICE = "es";
-    private final String AWS_REGION = System.getenv("AWS_REGION");
+    private final String awsElasticSearchService;
+    private final String awsRegion;
 
     private static final String HEX_ENCODE_FORMAT = "%040x";
     private static final DateTimeFormatter ISO_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(TimeAttribute.ISO_DATE_TIME_FORMAT.getAttribute());
@@ -66,10 +66,13 @@ public class ElasticSearchRequestSigner {
     private static final String EQUALS = "=";
     private static final String POST = "POST";
 
-    public ElasticSearchRequestSigner() {
+    public ElasticSearchRequestSigner(String serviceName, String region) {
+        this.awsElasticSearchService = serviceName;
+        this.awsRegion = region;
         initializeEnvironment();
     }
 
+    // TODO add region and service from injected environment
     private void initializeEnvironment() {
         AWSCredentialsProvider provider = new DefaultAWSCredentialsProviderChain();
         AWSCredentials awsCredentials = provider.getCredentials();
@@ -187,9 +190,9 @@ public class ElasticSearchRequestSigner {
         }
         return now.split(ISO_TIME_IDENTIFIER)[0]
                 + FORWARD_SLASH
-                + AWS_REGION
+                + awsRegion
                 + FORWARD_SLASH
-                + AWS_ELASTIC_SEARCH_SERVICE
+                + awsElasticSearchService
                 + FORWARD_SLASH
                 + AWS4_REQUEST;
     }
@@ -212,8 +215,8 @@ public class ElasticSearchRequestSigner {
     private byte[] buildAWSSignatureKey(String now) {
         final byte[] keySecretPart = (AWS4 + awsSecretAccessKey).getBytes(Charsets.UTF_8);
         final byte[] keyDatePart = hmacSHA256(now.split(ISO_TIME_IDENTIFIER)[0], keySecretPart);
-        final byte[] keyRegionPart = hmacSHA256(AWS_REGION, keyDatePart);
-        final byte[] keyServicePart = hmacSHA256(AWS_ELASTIC_SEARCH_SERVICE, keyRegionPart);
+        final byte[] keyRegionPart = hmacSHA256(awsRegion, keyDatePart);
+        final byte[] keyServicePart = hmacSHA256(awsElasticSearchService, keyRegionPart);
         return hmacSHA256(AWS_4_REQUEST, keyServicePart);
     }
 
