@@ -198,7 +198,7 @@ public class ElasticSearchRequestSigner {
     }
 
     private String convertHexEncodedHash(String canonicalRequest) {
-        return String.format(HEX_ENCODE_FORMAT, new BigInteger(1, hash(canonicalRequest.getBytes(Charsets.UTF_8))));
+        return new String(Hex.encodeHex(hash(canonicalRequest.getBytes(Charsets.UTF_8))));
     }
 
     private byte[] hash(byte[] payload) {

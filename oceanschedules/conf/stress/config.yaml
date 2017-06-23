@@ -44,9 +44,9 @@ serviceDiscovery:
       owner: inttra
       method: POST
       protocol: http
-      domain: search-inttra2-st-es-osng-xu5rbpwba43kkvqz7s2bqdy5cq.us-east-1.es.amazonaws.com
+      domain: search-oceanschedulespoc-6nveu2v7igg3umvieu6u2zi5dy.us-east-1.es.amazonaws.com
       port:
-      baseUri: /oceanschedulesdata
+      baseUri: /oceanschedulessearch
       path: /_search
       queryParams:
         startDate:
