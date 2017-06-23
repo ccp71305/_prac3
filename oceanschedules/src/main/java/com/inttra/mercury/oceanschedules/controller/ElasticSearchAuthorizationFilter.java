@@ -54,12 +54,12 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
     }
 
     private String extractRegion(String host) {
-        String serviceName = null;
+        String regionName = null;
         String[] hostParts = host.split(Pattern.quote("."));
         if(hostParts.length > 1) {
-            serviceName = hostParts[1];
+            regionName = hostParts[1];
         }
-        return serviceName;
+        return regionName;
     }
     
     private String extractServiceName(String host) {
