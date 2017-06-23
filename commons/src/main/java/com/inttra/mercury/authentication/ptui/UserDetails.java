@@ -1,8 +1,10 @@
 package com.inttra.mercury.authentication.ptui;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class UserDetails {
     private String dbUpdateDate;
     private Object companyAddress;
@@ -11,6 +13,7 @@ public class UserDetails {
     private String sessionTimeOut;
     private String lastAccessedDate;
     private String cityName;
+    private String primaryPhone;
     private String emailAddress;
     private String surName;
     private Boolean checkLegalAgreement;
