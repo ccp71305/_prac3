@@ -59,6 +59,8 @@ public class PtuiAuthenticator {
                     .surName(userDetails.getSurName())
                     .companyId(userDetails.getCompanyId())
                     .companyName(userDetails.getCompanyName())
+                    .emailAddress(userDetails.getEmailAddress())
+                    .primaryPhone(userDetails.getPrimaryPhone())
                     .roles(roles)
                     .build();
         }
