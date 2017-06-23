@@ -14,7 +14,6 @@ import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import java.io.UnsupportedEncodingException;
-import java.math.BigInteger;
 import java.net.URISyntaxException;
 import org.apache.commons.codec.binary.Hex;
 import javax.crypto.Mac;
@@ -44,7 +43,6 @@ public class ElasticSearchRequestSigner {
     private final String awsElasticSearchService;
     private final String awsRegion;
 
-    private static final String HEX_ENCODE_FORMAT = "%040x";
     private static final DateTimeFormatter ISO_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(TimeAttribute.ISO_DATE_TIME_FORMAT.getAttribute());
     private static final String HMAC_SHA256 = "HmacSHA256";
     private static final String FORWARD_SLASH = "/";
