@@ -144,7 +144,9 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     }
 
     private void registerExceptions() {
-        environment.jersey().register(exceptionMapper);
+        if (exceptionMapper != null) {
+            environment.jersey().register(exceptionMapper);
+        }
     }
 
     private void registerGuiceModules(List<Module> guiceModules) {
