@@ -4,8 +4,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.controller.ElasticSearchAuthorizationFilter;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
+import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 
 import java.util.List;
 import java.util.Map.Entry;
@@ -32,7 +34,7 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
 
     protected Client client;
     protected ServiceLocator serviceLocator;
-    
+
     public AbstractOSRestExchangeService() {
     }
 
@@ -63,7 +65,7 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
                 && null != serviceDiscoveryRTO.getBaseUri() && !serviceDiscoveryRTO.getBaseUri().isEmpty()) {
             String url = serviceDiscoveryRTO.getProtocol() + "://"
                     + serviceDiscoveryRTO.getDomain();
-            if(null != serviceDiscoveryRTO.getPort() && !serviceDiscoveryRTO.getPort().isEmpty()) {
+            if (null != serviceDiscoveryRTO.getPort() && !serviceDiscoveryRTO.getPort().isEmpty()) {
                 url = url + ":" + serviceDiscoveryRTO.getPort();
             }
             url = url + serviceDiscoveryRTO.getBaseUri();
@@ -71,6 +73,9 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
                 url = url + serviceDiscoveryRTO.getPath();
             }
             webTarget = client.target(url);
+            if (ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryRTO.getOwner()) && "schedule".equals(serviceDiscoveryRTO.getType())) {
+                webTarget.register(ElasticSearchAuthorizationFilter.class);
+            }
         }
         return webTarget;
     }

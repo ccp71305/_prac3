@@ -2,7 +2,7 @@ package com.inttra.mercury.resources.util;
 
 /**
  * enum holding http headers
- * 
+ *
  */
 public enum HttpHeaderEnum {
 
@@ -12,9 +12,10 @@ public enum HttpHeaderEnum {
     ACCEPT_LANGUAGE("Accept-Language"),
     ACCEPT("Accept"),
     CONTENT_TYPE("Content-Type"),
-    
+    CONTENT_LENGTH("Content-Length"),
+    HOST("Host"),
+    DATE("Date"),
     DATA_TYPE_VALUE_JSON("application/json"),
-    
     OAUTH_TYPE_ID("oauth"),
     BEARER_TYPE_ID("bearer");
 
@@ -27,6 +28,4 @@ public enum HttpHeaderEnum {
     public String getAttribute() {
         return attribute;
     }
-} 
-    
-
+}
