@@ -39,6 +39,7 @@ jerseyClient:
   timeout: 10s
   gzipEnabled: false
   gzipEnabledForRequests: false
+  retries: 1;
   
 securityResources:
   securityContextMocked: true
