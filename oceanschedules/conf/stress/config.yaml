@@ -36,7 +36,7 @@ jerseyClient:
 
 securityResources:
   securityContextMocked: true
-  ptuiAuthenticationUri: http://10.1.37.52:80/portalservices/v1/user/
+  ptuiAuthenticationUri: https://www.gamma.inttra.com/portalservices/v1/user/session
 
 serviceDiscovery:
   inttraResources:
