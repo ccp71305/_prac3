@@ -23,10 +23,6 @@ database:
   # the JDBC URL; the database is called Network
   url: jdbc:mysql://st-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/Network
 
-securityResources:
-  securityContextMocked: true
-  ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session
-
 logging:
   level: DEBUG
   loggers:
@@ -44,7 +40,7 @@ jerseyClient:
 
 securityResources:
   securityContextMocked: true
-  ptuiAuthenticationUri: http://10.1.37.52:80/portalservices/v1/user/
+  ptuiAuthenticationUri: https://www.gamma.inttra.com/portalservices/v1/user/
   oauthTokenValidationUri: https://mercury-api.gamma.inttra.com/network/auth/validate
 
 txTrackingElasticSearch:
