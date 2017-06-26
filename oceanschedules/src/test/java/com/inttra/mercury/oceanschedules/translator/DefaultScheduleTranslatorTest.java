@@ -426,7 +426,7 @@ public class DefaultScheduleTranslatorTest {
         try {
             Map elasticScheduleHit = objectMapper.readValue(new File(scheduleTranslatorMockUp.getElasticPayloadHitJsonFilePath()), Map.class);
             int duration = defaultScheduleTranslator.getTotalDuration(elasticScheduleHit);
-            Assert.assertEquals("Expected 31 ", 31, duration);
+            Assert.assertEquals("Expected 33 ", 33, duration);
         } catch (IOException ex) {
             Assert.fail("IOException occurred reading json file -> " + ex.getMessage());
         }
