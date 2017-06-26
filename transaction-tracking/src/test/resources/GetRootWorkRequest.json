@@ -27,7 +27,7 @@
     "distinct_root_worflow" : {
       "terms" : {
         "field" : "rootWorkflowId",
-        "size" : 10,
+        "size" : 100,
         "shard_size" : -1,
         "min_doc_count" : 1,
         "shard_min_doc_count" : 0,
