@@ -95,7 +95,7 @@ public class GetRootWorkflowsResolver {
 
         TermsAggregationBuilder agg = AggregationBuilders
                 .terms(EventStoreConstants.AGGREGATION_TERMS)
-                .field(EventStoreConstants.ROOT_WORKFLOW_ID).size(100)
+                .field(EventStoreConstants.ROOT_WORKFLOW_ID).size(10)
                 .order(Terms.Order.aggregation("max_timestamp", false))
                 .subAggregation(maxTimestampAggr);
 
