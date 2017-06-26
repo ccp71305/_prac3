@@ -21,5 +21,5 @@ CREATE TABLE ScheduleVesselDetails (
   vesselTypeGroup       VARCHAR(60),
   registryPort          VARCHAR(50),
   draught               DECIMAL(6,3),
-  PRIMARY KEY (imo)
+  PRIMARY KEY (imoNumber)
 );
