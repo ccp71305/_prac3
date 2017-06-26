@@ -1,13 +1,10 @@
 package com.inttra.mercury;
 
 import com.codahale.metrics.health.HealthCheck;
-
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.auth.resources.ClientResource;
-import com.inttra.mercury.config.ApplicationConfiguration;
-
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;

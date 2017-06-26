@@ -9,7 +9,6 @@ import com.inttra.mercury.txtracking.support.Json;
 import io.searchbox.core.SearchResult;
 import lombok.extern.log4j.Log4j;
 import org.elasticsearch.index.query.BoolQueryBuilder;
-import org.elasticsearch.index.query.MatchQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 
@@ -33,7 +32,7 @@ public class GetWorkflowDetailsResolver {
 
     public SearchSourceBuilder buildESRequestToGetWorkflowDetails(GetWorkflowDetailsRequest request) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        searchSourceBuilder.size(100); //TODO
+        searchSourceBuilder.size(1000);
         searchSourceBuilder.fetchSource(new String[]{
                 EventStoreConstants.RUN_ID,
                 EventStoreConstants.WORKFLOW_ID,
@@ -45,7 +44,6 @@ public class GetWorkflowDetailsResolver {
                 EventStoreConstants.META_DATA_BUCKET,
                 EventStoreConstants.META_DATA_FILENAME,
                 EventStoreConstants.TOKENS_DELIVERY_FILE_NAME}, new String[]{});
-        List<MatchQueryBuilder> lst = new ArrayList<MatchQueryBuilder>();
         BoolQueryBuilder b = QueryBuilders.boolQuery();
         b.must(QueryBuilders.matchQuery(EventStoreConstants.WORKFLOW_ID,
                 request.getWorkflowId()));
@@ -54,7 +52,7 @@ public class GetWorkflowDetailsResolver {
     }
 
     public GetWorkflowDetailsResult buildGetWorkflowDetails(SearchResult result) {
-        List<Component> returnList = new ArrayList();
+        List<Component> returnList = new ArrayList<>();
         WorkflowDetail workflowDetail = new WorkflowDetail();
         workflowDetail.setComponents(returnList);
 
@@ -103,7 +101,7 @@ public class GetWorkflowDetailsResolver {
                 String error = getContent((String) map.get("bucket"), (String) map.get("fileName"));
                 Annotations annotations = Json.fromJsonString(error, Annotations.class);
                 det.setExceptions(annotations.getAnnotations());
-            } catch (IOException ex) {
+            } catch (Exception ex) {
                 log.error(ex);
             }
         }
@@ -112,20 +110,19 @@ public class GetWorkflowDetailsResolver {
         if (EventStoreConstants.DISTRIBUTOR_COMPONENT
                 .equalsIgnoreCase((String) hit.source.get(EventStoreConstants.COMPONENT))) {
             Map tokens = (Map) hit.source.get(EventStoreConstants.TOKENS);
-            det.setOutboundFileName((String) tokens.get("outboundFileName"));
+            det.setOutboundFileName((String) tokens.get("deliveryFileName"));
         }
     }
 
-    //TODO:Refactor
     private Component matchRun(List<Component> list, String runId) {
-        for (Component wd : list) {
-            if (runId.equals(wd.getRunId())) {
-                return wd;
-            }
-        }
-        Component ww = new Component();
-        list.add(ww);
-        return ww;
+        return list.stream()
+                .filter(component -> runId.equals(component.getRunId()))
+                .findFirst()
+                .orElseGet(() -> {
+                    Component component = new Component();
+                    list.add(component);
+                    return component;
+                });
     }
 
     public String getContent(String bucket, String fileName) throws IOException {

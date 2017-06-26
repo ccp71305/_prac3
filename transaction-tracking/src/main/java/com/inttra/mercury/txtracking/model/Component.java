@@ -15,7 +15,6 @@ public class Component {
     private String startTimestamp;
     private String endTimestamp;
     private String exitStatus;
-    private String bucket;
     private List<Annotation> exceptions;
     private String outboundFileName;
 

@@ -10,7 +10,9 @@ import org.elasticsearch.index.query.MatchQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.index.query.RangeQueryBuilder;
 import org.elasticsearch.search.aggregations.AggregationBuilders;
+import org.elasticsearch.search.aggregations.bucket.terms.Terms;
 import org.elasticsearch.search.aggregations.bucket.terms.TermsAggregationBuilder;
+import org.elasticsearch.search.aggregations.metrics.max.MaxAggregationBuilder;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.sort.SortOrder;
 
@@ -87,9 +89,16 @@ public class GetRootWorkflowsResolver {
             queryBuilder = queryBuilder.must(queryDateRange);
         }
         searchSourceBuilder.query(queryBuilder);
+        MaxAggregationBuilder maxTimestampAggr = AggregationBuilders
+                .max("max_timestamp")
+                .field("timestamp");
+
         TermsAggregationBuilder agg = AggregationBuilders
                 .terms(EventStoreConstants.AGGREGATION_TERMS)
-                .field(EventStoreConstants.ROOT_WORKFLOW_ID).size(10);
+                .field(EventStoreConstants.ROOT_WORKFLOW_ID).size(10)
+                .order(Terms.Order.aggregation("max_timestamp", false))
+                .subAggregation(maxTimestampAggr);
+
         searchSourceBuilder.aggregation(agg);
         return searchSourceBuilder;
     }
@@ -143,7 +152,7 @@ public class GetRootWorkflowsResolver {
             return list.stream().map(TermsAggregation.Entry::getKey).collect(Collectors.toList());
 
         } else {
-            return Collections.EMPTY_LIST;
+            return Collections.emptyList();
         }
     }
 
@@ -167,7 +176,6 @@ public class GetRootWorkflowsResolver {
         return new GetRootWorkflowsResult(list);
     }
 
-    //TODO:Refactor
     public int getIntegrationProfileId(SearchResult result) {
         List<SearchResult.Hit<Map, Void>> hits = result.getHits(Map.class);
         SearchResult.Hit<Map, Void> hit = hits.get(0);
