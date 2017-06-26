@@ -56,22 +56,22 @@ public class ApiBuilderService extends AbstractOSRestExchangeService {
         }
     }
     
-    private void addUnsubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
+    private void addUnsubscribedCarrierApis(List<CarrierData> carrierData, Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
         if (null != carrierData && !carrierData.isEmpty() && null != apiServices) {
             ServiceDiscoveryConfig fallbackScheduleDataResource = serviceLocator.buildFallbackScheduleDataResource(carrierData, resolvedQueryParams);
             apiServices.add(fallbackScheduleDataResource);
         }
     }
 
-    private void addSubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
+    private void addSubscribedCarrierApis(List<CarrierData> carrierData, Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
         if (null != carrierData && !carrierData.isEmpty() && null != apiServices) {
-            List<ServiceDiscoveryConfig> services = extractCarrierSubscribedResource(carrierData, resolvedQueryParams);
+            List<ServiceDiscoveryConfig> services = extractCarrierSubscribedResources(carrierData, resolvedQueryParams);
             //TODO:: call authorizationService to apply authorizations
             apiServices.addAll(services);
         }
     }
     
-    private List<ServiceDiscoveryConfig> extractCarrierSubscribedResource(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams) {
+    private List<ServiceDiscoveryConfig> extractCarrierSubscribedResources(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams) {
         Map<String, ServiceDiscoveryConfig> subscribedCarrierResourcesMap = serviceLocator.buildSubscribedCarrierResourceMap();
         List<ServiceDiscoveryConfig> extractedCarrierSubscribedResources = new ArrayList<>();
         Iterator carrierDataIterator = carrierData.iterator();
@@ -79,13 +79,17 @@ public class ApiBuilderService extends AbstractOSRestExchangeService {
             CarrierData cData = (CarrierData) carrierDataIterator.next();
             if (FunctionUtils.mapContainsKey(subscribedCarrierResourcesMap, cData.getCarrierId())) {
                 ServiceDiscoveryConfig subscribedCarrierResource = subscribedCarrierResourcesMap.get(cData.getCarrierId());
-                mapRequestParamsToCarrierQueryParams(subscribedCarrierResource, resolvedQueryParams);
-                buildCarrierScacCodeToIdMapping(subscribedCarrierResource, cData.getCarrierId(), cData.getScacCode());
+                configureDynamicRequestProperties(subscribedCarrierResource, resolvedQueryParams, cData);
                 extractedCarrierSubscribedResources.add(subscribedCarrierResource);
                 carrierDataIterator.remove();
             }
         }
         return extractedCarrierSubscribedResources;
+    }
+
+    private void configureDynamicRequestProperties(ServiceDiscoveryConfig subscribedCarrierResource, final Map<String, String> resolvedQueryParams, CarrierData cData) {
+        mapRequestParamsToCarrierQueryParams(subscribedCarrierResource, resolvedQueryParams);
+        buildCarrierScacCodeToIdMapping(subscribedCarrierResource, cData.getCarrierId(), cData.getScacCode());
     }
     
     // NOTE: currently no carrier api data to map parameters so this method just sets them to the serviceDiscoveryConfig object
