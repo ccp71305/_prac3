@@ -4,7 +4,7 @@ DROP TABLE IF EXISTS ScheduleVesselDetails;
 
 CREATE TABLE ScheduleVesselDetails (
   vesselName            VARCHAR(50),
-  imo                   NVARCHAR(7),
+  imoNumber             NVARCHAR(7),
   operator              VARCHAR(50),
   callSign              VARCHAR(13),
   flagName              NVARCHAR(50),
