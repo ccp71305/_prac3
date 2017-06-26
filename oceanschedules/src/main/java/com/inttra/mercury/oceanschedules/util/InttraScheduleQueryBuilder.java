@@ -41,6 +41,7 @@ public class InttraScheduleQueryBuilder {
 
     private static final int QUERY_FROM = 0;
     private static final int QUERY_RESULT_SIZE = 100;
+    private static final long SINGLE_DAY_OFFSET = 1L;
 
     public static InternalScheduleSearch buildInternalScheduleSearchQuery(Set<String> carrierIds, Map<String, String> queryParams) {
         InternalScheduleSearch internalScheduleSearch = new InternalScheduleSearch();
@@ -118,7 +119,7 @@ public class InttraScheduleQueryBuilder {
     private static DateRange buildWeeksOutDateRange(ZonedDateTime searchDateTime, int numWeeksOut) {
         DateRange dateRange = new DateRange();
         dateRange.setGte(searchDateTime.format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
-        dateRange.setLte(searchDateTime.plusWeeks(numWeeksOut).format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
+        dateRange.setLt(searchDateTime.plusWeeks(numWeeksOut).plusDays(SINGLE_DAY_OFFSET).format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
         dateRange.setFormat(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute());
         return dateRange;
     }
@@ -126,7 +127,7 @@ public class InttraScheduleQueryBuilder {
     private static DateRange buildWeeksPriorDateRange(ZonedDateTime searchDateTime, int numWeeksPrior) {
         DateRange dateRange = new DateRange();
         dateRange.setGte(searchDateTime.minusWeeks(numWeeksPrior).format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
-        dateRange.setLte(searchDateTime.format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
+        dateRange.setLt(searchDateTime.plusDays(SINGLE_DAY_OFFSET).format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
         dateRange.setFormat(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute());
         return dateRange;
     }
