@@ -29,7 +29,7 @@ public class Geography {
     private List<Identifier<LocationIdentifierType>> identifiers;
 
     public String searchString() {
-        String result = "|" + this.locationName + "|" + this.subdivisionName + "|" + this.countryName + "|";
+        String result = "|" + prepareStringForSpaces(this.locationName) + prepareStringForSpaces(this.subdivisionName) + prepareStringForSpaces(this.countryName);
         if (identifiers != null) {
             Optional<Identifier<LocationIdentifierType>> identifier = identifiers.stream()
                     .filter(i -> i.getType() == LocationIdentifierType.UNLOCODE
@@ -39,6 +39,20 @@ public class Geography {
         }
         return result;
     }
+
+    private static String prepareStringForSpaces(String geo) {
+        if (geo.matches(".*\\s+.*")) {
+            StringBuffer stringBuffer = new StringBuffer();
+            String[] splitStr = geo.split("\\s+");
+            for (String s: splitStr) {
+                stringBuffer.append(s + "|");
+            }
+            return geo + "|" + stringBuffer.toString();
+        } else {
+            return geo + "|";
+        }
+    }
+
 }
 
 
