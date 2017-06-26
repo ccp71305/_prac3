@@ -49,30 +49,30 @@ public class TxTrackingService {
             SearchResult result = invoke(searchSourceBuilder, INTEGRATION_PROFILE_TYPE);
             request.setIntegrationProfileId(String.valueOf(rootWorkflowResolver.getIntegrationProfileId(result)));
         } catch (Exception e) {
-            request.setIntegrationProfileId("NA");
+            log.error("Error in getting Integration Profile", e);
+            request.setIntegrationProfileId("0");
         }
     }
 
     private GetRootWorkflowsResult populateRootWorkflowsDetails(List<String> list) {
         if (list.isEmpty()) {
-            return new GetRootWorkflowsResult(Collections.EMPTY_LIST);
+            return new GetRootWorkflowsResult(Collections.emptyList());
         }
         GetRootWorkflowsResult resultWithTimestamp = getRootWorkflowTimeStamps(list);
         GetRootWorkflowsResult resultWithIntegrationProfileName = getRootWorkflowIntegrationProfileName(list);
         return merge(resultWithTimestamp, resultWithIntegrationProfileName);
     }
 
-    //TODO:Refactor
     private GetRootWorkflowsResult merge(GetRootWorkflowsResult resultWithTimestamp,
                                          GetRootWorkflowsResult resultWithIntegrationProfileName) {
-        for (RootWorkflowSummary rootWorkflowWithTimestamp : resultWithTimestamp.getRootWorkflows()) {
-            for (RootWorkflowSummary rootWorkflowWithIPName : resultWithIntegrationProfileName.getRootWorkflows()) {
+        resultWithTimestamp.getRootWorkflows().forEach(rootWorkflowWithTimestamp -> {
+            resultWithIntegrationProfileName.getRootWorkflows().forEach(rootWorkflowWithIPName -> {
                 if (rootWorkflowWithTimestamp.getRootWorkflowId().equals(rootWorkflowWithIPName.getRootWorkflowId())) {
                     rootWorkflowWithTimestamp
                             .setIntegrationProfileName(rootWorkflowWithIPName.getIntegrationProfileName());
                 }
-            }
-        }
+            });
+        });
         return resultWithTimestamp;
     }
 
@@ -93,25 +93,22 @@ public class TxTrackingService {
     private Map<String, String> getOutboundFileName(List<String> workflowIds) {
         SearchSourceBuilder searchSourceBuilder = childWorkflowResolver.buildRequestToGetOutboundFileName(workflowIds);
         SearchResult results = invoke(searchSourceBuilder, EVENT_STORE_TYPE);
-        Map<String, String> map = childWorkflowResolver.buildResultOutboundFileName(results);
-        return map;
+        return childWorkflowResolver.buildResultOutboundFileName(results);
     }
 
     private String getInboundFileName(String rootWorkflowId) {
         SearchSourceBuilder searchSourceBuilder2 = childWorkflowResolver
                 .buildRequestToGetInboundFileName(rootWorkflowId);
         SearchResult results = invoke(searchSourceBuilder2, EVENT_STORE_TYPE);
-        String pickupFile = childWorkflowResolver.buildResultInboundFileName(results);
-        return pickupFile;
+        return childWorkflowResolver.buildResultInboundFileName(results);
     }
-
 
     public GetChildWorkflowsResult getChildWorkflows(GetChildWorkflowsRequest request) {
         SearchSourceBuilder searchSourceBuilder = childWorkflowResolver.buildESRequestGetChildWorkflows(request);
         SearchResult results = invoke(searchSourceBuilder, EVENT_STORE_TYPE);
         GetChildWorkflowsResult childWorkflowsResult = childWorkflowResolver.buildGetChildWorkflowsResult(results);
         if (childWorkflowsResult.getWorkflowIds().isEmpty()) {
-            return new GetChildWorkflowsResult(Collections.EMPTY_LIST);
+            return new GetChildWorkflowsResult(Collections.emptyList());
         }
         populateWorkflowFormat(childWorkflowsResult);
         populateWorkflowOutboundFileName(childWorkflowsResult);
@@ -121,7 +118,7 @@ public class TxTrackingService {
 
     private GetChildWorkflowsResult populateWorkflowFormat(GetChildWorkflowsResult childWorkflowsResult) {
         List<String> workflowIds = childWorkflowsResult.getWorkflowIds().stream()
-                .map(x -> x.getWorkflowId()).collect(Collectors.toList());
+                .map(WorkflowSummary::getWorkflowId).collect(Collectors.toList());
         SearchSourceBuilder searchSourceBuilderFormat = childWorkflowResolver
                 .buildSourceBuilderToFormatDetails(workflowIds);
         SearchResult results = invoke(searchSourceBuilderFormat, "format");
@@ -133,7 +130,7 @@ public class TxTrackingService {
     private GetChildWorkflowsResult populateWorkflowOutboundFileName(GetChildWorkflowsResult childWorkflowsResult) {
         List<String> workflowIds = childWorkflowsResult.getWorkflowIds().stream()
                 .filter(workflow -> "outbound".equals(workflow.getDirection()))
-                .map(workflow -> workflow.getWorkflowId()).collect(Collectors.toList());
+                .map(WorkflowSummary::getWorkflowId).collect(Collectors.toList());
         Map<String, String> outboundfileNames = getOutboundFileName(workflowIds);
         for (WorkflowSummary workflow : childWorkflowsResult.getWorkflowIds()) {
             workflow.setOutboundFileName(outboundfileNames.get(workflow.getWorkflowId()));
@@ -144,28 +141,34 @@ public class TxTrackingService {
     private GetChildWorkflowsResult populateWorkflowInboundFileName(GetChildWorkflowsResult childWorkflowsResult,
                                                                     String rootWorkflow) {
         String pickupFileName = getInboundFileName(rootWorkflow);
-        for (WorkflowSummary workflow : childWorkflowsResult.getWorkflowIds()) {
-            if (workflow.getWorkflowId().equals(rootWorkflow)) {
-                workflow.setPickupFileName(pickupFileName);
-                workflow.setDirection("inbound");
-            }
-        }
+        childWorkflowsResult.getWorkflowIds().stream()
+                .filter(workflow -> workflow.getWorkflowId().equals(rootWorkflow))
+                .forEach(workflow -> {
+                    workflow.setPickupFileName(pickupFileName);
+                    workflow.setDirection("inbound");
+                });
         return childWorkflowsResult;
     }
 
-    //TODO:Refactor
     private GetChildWorkflowsResult mergeGetChildWorkflowsResult(GetChildWorkflowsResult childWorkflowsResult,
                                                                  GetChildWorkflowsResult childWorkflowsWithFormat) {
-        for (WorkflowSummary workflow : childWorkflowsResult.getWorkflowIds()) {
-            for (WorkflowSummary workflowWithFormat : childWorkflowsWithFormat.getWorkflowIds()) {
-                if (workflow.getWorkflowId().equals(workflowWithFormat.getWorkflowId())) {
-                    workflow.setFormat(workflowWithFormat.getFormat());
-                    workflow.setDirection(workflowWithFormat.getDirection());
-                    workflow.setContext(workflowWithFormat.getContext());
-                }
-            }
-        }
+        childWorkflowsResult.getWorkflowIds().stream().forEach(
+                workflow ->
+                        childWorkflowsWithFormat.getWorkflowIds().forEach(
+                                workflowWithFormat -> copy(workflow, workflowWithFormat)
+                        )
+        );
         return childWorkflowsResult;
+    }
+
+    private WorkflowSummary copy(WorkflowSummary workflow, WorkflowSummary workflowWithFormat) {
+        if (workflow.getWorkflowId().equals(workflowWithFormat.getWorkflowId())) {
+            workflow.setFormat(workflowWithFormat.getFormat());
+            workflow.setDirection(workflowWithFormat.getDirection());
+            workflow.setContext(workflowWithFormat.getContext());
+
+        }
+        return workflow;
     }
 
     public GetWorkflowDetailsResult getWorkflowDetails(GetWorkflowDetailsRequest request) {

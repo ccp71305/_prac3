@@ -4,14 +4,11 @@ import com.google.gson.Gson;
 import com.inttra.mercury.txtracking.model.*;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.SearchResult;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
-import java.net.URI;
-import java.nio.file.Paths;
-import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -20,12 +17,8 @@ import static org.mockito.Mockito.when;
 public class TxTrackingServiceTest {
     @Mock
     private JestClient client;
+    @InjectMocks
     private TxTrackingService service;
-
-    @Before
-    public void setUp(){
-        service = new TxTrackingService(client);
-    }
 
     @Test
     public void shouldReturnEmptyRootWorkflowList() throws Exception {
@@ -55,9 +48,4 @@ public class TxTrackingServiceTest {
         assertThat(result1.getWorkflow().getComponents()).isEmpty();
     }
 
-    private String getFileContents(String fileName) throws Exception {
-        URI fileLocation = this.getClass().getClassLoader().getResource(fileName).toURI();
-        return java.nio.file.Files.lines(Paths.get(fileLocation)).collect(
-                Collectors.joining());
-    }
 }

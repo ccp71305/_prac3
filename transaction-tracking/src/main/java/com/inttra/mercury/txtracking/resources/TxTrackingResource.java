@@ -62,9 +62,9 @@ public class TxTrackingResource {
     @Path("/workflow")
     @Timed
     public GetChildWorkflowsResult getChildWorkflows(@QueryParam("rootWorkflowId") String rootWorkflowid) {
-        GetChildWorkflowsResult response=null;
+        GetChildWorkflowsResult response = null;
         try {
-            if(Strings.isNullOrEmpty(rootWorkflowid)){
+            if (Strings.isNullOrEmpty(rootWorkflowid)) {
                 return response;
             }
             GetChildWorkflowsRequest request = new GetChildWorkflowsRequest(rootWorkflowid);

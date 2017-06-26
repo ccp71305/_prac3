@@ -6,6 +6,7 @@ import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
 import com.inttra.mercury.txtracking.service.TxTrackingService;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import static org.mockito.ArgumentMatchers.any;
@@ -14,10 +15,11 @@ import static org.mockito.ArgumentMatchers.any;
 public class TxTrackingResourceTest {
     @Mock
     private TxTrackingService service;
+    @InjectMocks
+    private TxTrackingResource resource;
 
     @Test
     public void shouldInvokeServiceOnGetRootWorkflow(){
-        TxTrackingResource resource = new TxTrackingResource(service);
         resource.getRootWorkflowsByCriterion("inboundFileName",
                 "integrationProfileName",
                 "ediId",
@@ -32,17 +34,14 @@ public class TxTrackingResourceTest {
 
     @Test
     public void shouldInvokeServiceOnGetChildWorkflow(){
-        TxTrackingResource resource = new TxTrackingResource(service);
         resource.getChildWorkflows("test");
         Mockito.verify(service).getChildWorkflows(any(GetChildWorkflowsRequest.class));
     }
 
     @Test
     public void shouldInvokeServiceOnGetWorkflowDetails(){
-        TxTrackingResource resource = new TxTrackingResource(service);
         resource.getWorkflowDetails("test");
         Mockito.verify(service).getWorkflowDetails(any(GetWorkflowDetailsRequest.class));
     }
-
 }
 

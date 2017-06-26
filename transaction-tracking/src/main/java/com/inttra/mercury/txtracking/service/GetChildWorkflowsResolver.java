@@ -5,11 +5,9 @@ import com.inttra.mercury.txtracking.model.GetChildWorkflowsResult;
 import com.inttra.mercury.txtracking.model.WorkflowSummary;
 import io.searchbox.core.SearchResult;
 import org.elasticsearch.index.query.BoolQueryBuilder;
-import org.elasticsearch.index.query.MatchQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,7 +21,6 @@ public class GetChildWorkflowsResolver {
                         EventStoreConstants.PARENT_WORKFLOW_ID,
                         EventStoreConstants.START_TIMESTAMP},
                 new String[]{});
-        List<MatchQueryBuilder> lst = new ArrayList<MatchQueryBuilder>();
         BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
         boolQuery.must(QueryBuilders.matchQuery(EventStoreConstants.ROOT_WORKFLOW_ID,
                 request.getRootWorkflowId()));
@@ -53,9 +50,10 @@ public class GetChildWorkflowsResolver {
     private WorkflowSummary createWorkflowSummaryWithFormat(SearchResult.Hit<Map, Void> hit) {
         WorkflowSummary ws = new WorkflowSummary();
         ws.setWorkflowId((String) hit.source.get(EventStoreConstants.WORKFLOW_ID));
-        ws.setFormat((String) ((Map) hit.source.get("format")).get("format"));
-        ws.setDirection((String) ((Map) hit.source.get("format")).get("directionCode"));
-        ws.setContext((String) ((Map) hit.source.get("format")).get("contextCode"));
+        Map format = (Map) hit.source.get("format");
+        ws.setFormat((String) format.get("format"));
+        ws.setDirection((String) format.get("directionCode"));
+        ws.setContext((String) format.get("contextCode"));
         return ws;
     }
 
@@ -94,7 +92,7 @@ public class GetChildWorkflowsResolver {
 
     public Map<String, String> buildResultOutboundFileName(SearchResult results) {
         List<SearchResult.Hit<Map, Void>> hits = results.getHits(Map.class);
-        Map<String, String> map = new HashMap();
+        Map<String, String> map = new HashMap<>();
         for (SearchResult.Hit<Map, Void> hit : hits) {
             map.put((String) hit.source.get(EventStoreConstants.WORKFLOW_ID),
                     (String) ((Map) hit.source.get("tokens")).get("deliveryFileName"));
@@ -118,10 +116,13 @@ public class GetChildWorkflowsResolver {
 
     public String buildResultInboundFileName(SearchResult results) {
         List<SearchResult.Hit<Map, Void>> hits = results.getHits(Map.class);
-        SearchResult.Hit<Map, Void> hit = (SearchResult.Hit<Map, Void>) hits.get(0);
-        Map metaData = (Map) hit.source.get("metaData");
-        Map projections = (Map) metaData.get("projections");
-        return (String) projections.get("pickupFileName");
+        if (hits != null && !hits.isEmpty()) {
+            SearchResult.Hit<Map, Void> hit = (SearchResult.Hit<Map, Void>) hits.get(0);
+            Map metaData = (Map) hit.source.get("metaData");
+            Map projections = (Map) metaData.get("projections");
+            return (String) projections.get("pickupFileName");
+        }
+        return null;
     }
 
 }
