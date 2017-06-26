@@ -24,35 +24,19 @@ public class Geography {
 
     private String countryName;
 
-    private String unLocode;
-
     private List<Identifier<LocationIdentifierType>> identifiers;
 
     public String searchString() {
-        String result = "|" + tokenizeSpace(this.locationName) + tokenizeSpace(this.subdivisionName) + tokenizeSpace(this.countryName);
+        String result = "|" + this.locationName + "|" + this.subdivisionName + "|" + this.countryName + "|";
         if (identifiers != null) {
             Optional<Identifier<LocationIdentifierType>> identifier = identifiers.stream()
-                    .filter(i -> i.getType() == LocationIdentifierType.UNLOCODE
-                    && i.getEffectiveUntilUtc() == null)
-                    .findFirst();
+                  .filter(i -> i.getType() == LocationIdentifierType.ISO3166Alpha5
+                        && i.getEffectiveUntilUtc() == null)
+                  .findFirst();
             result += identifier.flatMap(x -> Optional.of(x.getValue().toUpperCase())).orElse("");
         }
         return result;
     }
-
-    private static String tokenizeSpace(String geo) {
-        if (geo.matches(".*\\s+.*")) {
-            StringBuilder stringBuilder = new StringBuilder();
-            String[] splitStr = geo.split("\\s+");
-            for (String s: splitStr) {
-                stringBuilder.append(s + "|");
-            }
-            return geo + "|" + stringBuilder.toString();
-        } else {
-            return geo + "|";
-        }
-    }
-
 }
 
 
