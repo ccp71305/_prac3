@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.config;
 
-
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
@@ -16,11 +15,14 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
     @Valid
     @NotNull
     private DataSourceFactory database = new DataSourceFactory();
+    
     @Valid
     @NotNull
     private ApiBehavior apiBehavior;
+    
     @Valid
     private ServiceDiscovery serviceDiscovery;
+    
     @Valid
     private Map<String, String> surroundingPortMapping;
 
