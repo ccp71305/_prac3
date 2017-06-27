@@ -4,7 +4,6 @@ import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
-import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,10 +34,6 @@ public class ScheduleServiceTest {
     
     private final CarrierDataService carrierDataService;
     
-    private final AuthorizationService authorizationService;
-    
-    private final ApiBuilderService apiBuilderService;
-    
     private final TranslatorService translatorService;
     
     private final GeoLocationService geoLocationService;
@@ -49,12 +44,10 @@ public class ScheduleServiceTest {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
         serviceLocator = new ServiceLocator(scheduleServiceMockUp.getConfig());
         carrierDataService = new CarrierDataService(client, serviceLocator);
-        authorizationService = new AuthorizationService(client, serviceLocator);
-        apiBuilderService = new ApiBuilderService(client, carrierDataService, authorizationService, serviceLocator);
         translatorService = new TranslatorService();
         geoLocationService = new GeoLocationService(client, serviceLocator);
         enrichmentService = new EnrichmentService(geoLocationService);
-        scheduleService = new ScheduleService(client, apiBuilderService, serviceLocator, translatorService, enrichmentService);
+        scheduleService = new ScheduleService(client, carrierDataService, serviceLocator, translatorService, enrichmentService);
     }
     
     /**
@@ -118,6 +111,111 @@ public class ScheduleServiceTest {
         }
         MercuryUuidException mex = new MercuryUuidException();
         Assert.assertEquals("Expected DEFAULT_MERCURY_EXCEPTION", mex.getErrorCode(), errorCode);
+    }
+    
+    /**
+     * Test of test getApiServices method, of class ScheduleService.
+     * test getApiServices null filterMap
+     */
+    @Test
+    public void testGetApiServicesNullFilterMap() {
+        System.out.println("testGetApiServicesNullFilterMap");
+        scheduleServiceMockUp.initializeGetApiServicesSuccessMockUp();
+        int errorCode = 999999999;
+        try {
+            Deencapsulation.invoke(scheduleService, "getApiServices",
+                    new Class<?>[] {Map.class},
+                    (Object) null);
+        } catch(MercuryOSRequestException mex) {
+            errorCode = mex.getErrorCode();
+        }
+        Assert.assertEquals("Expected exception type ", MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM.getErrorCode(), errorCode);
+    }
+    
+    /**
+     * Test of test getApiServices method, of class ScheduleService.
+     * test getApiServices success
+     */
+    @Test
+    public void testGetApiServicesSuccess() {
+        System.out.println("testGetApiServicesSuccess");
+        scheduleServiceMockUp.initializeGetApiServicesSuccessMockUp();
+        List<ServiceDiscoveryConfig> result = Deencapsulation.invoke(scheduleService, "getApiServices",
+                    new Class<?>[] {Map.class},
+                    scheduleServiceMockUp.populateDummyQueryParams());
+        Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).getOwner());
+    }
+    
+    /**
+     * Test of test getApiServices method, of class ScheduleService.
+     * test getApiServices null all requestedScacCodes null
+     */
+    @Test
+    public void testGetApiServicesNullAllRequestedScacNull() {
+        System.out.println("testGetApiServicesNullAllRequestedScacNull");
+        scheduleServiceMockUp.initializeGetApiServicesResolveRequestedScacCodesNullMockUp();
+        int errorCode = 999999999;
+        try {
+            Deencapsulation.invoke(scheduleService, "getApiServices",
+                    new Class<?>[] {Map.class},
+                    (Object) null);
+        } catch(MercuryOSRequestException mex) {
+            errorCode = mex.getErrorCode();
+        }
+        Assert.assertEquals("Expected exception type ", MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM.getErrorCode(), errorCode);
+    }
+    
+    /**
+     * Test of test getApiServices method, of class ScheduleService.
+     * test getApiServices null carrierResources
+     */
+    @Test
+    public void testGetApiServicesNullCarrierResourceRequestedScacNull() {
+        System.out.println("testGetApiServicesNullCarrierResourceRequestedScacNull");
+        scheduleServiceMockUp.initializeGetApiServicesResolveRequestedScacCodesNullMockUp();
+        List<ServiceDiscoveryConfig> result = Deencapsulation.invoke(scheduleService, "getApiServices",
+                    new Class<?>[] {Map.class},
+                    scheduleServiceMockUp.populateDummyQueryParams());
+        Assert.assertEquals("Expected null result ", null, result);
+    }
+    
+    /**
+     * Test of test getApiServices method, of class ScheduleService.
+     * test getApiServices success and requestedScacCodes exception
+     */
+    @Test
+    public void testGetApiServicesSuccessRequestedScacException() {
+        System.out.println("testGetApiServicesSuccessRequestedScacException");
+        scheduleServiceMockUp.initializeGetApiServicesResolveRequestedScacExceptionMockUp();
+        int errorCode = 999999999;
+        try {
+            Deencapsulation.invoke(scheduleService, "getApiServices",
+                new Class<?>[] {Map.class},
+                scheduleServiceMockUp.populateDummyQueryParams());
+        } catch(MercuryUuidException mux) {
+            errorCode = mux.getErrorCode();
+        }
+        MercuryUuidException mex = new MercuryUuidException();
+        Assert.assertEquals("Expected exception type default uuid exception", mex.getErrorCode(), errorCode);
+    }
+    
+    /**
+     * Test of test getApiServices method, of class ScheduleService.
+     * test getApiServices null all and requestedScacCodes exception
+     */
+    @Test
+    public void testGetApiServicesNullAllRequestedScacException() {
+        System.out.println("testGetApiServicesSuccessRequestedScacException");
+        scheduleServiceMockUp.initializeGetApiServicesResolveRequestedScacExceptionMockUp();
+        int errorCode = 999999999;
+        try {
+            Deencapsulation.invoke(scheduleService, "getApiServices",
+                    new Class<?>[] {Map.class},
+                    (Object) null);
+        } catch(MercuryOSRequestException mex) {
+            errorCode = mex.getErrorCode();
+        }
+        Assert.assertEquals("Expected exception type ", MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM.getErrorCode(), errorCode);
     }
     
     /**
