@@ -125,7 +125,7 @@ public class GeographyResource {
                 String[] geokeys;
                 List<Geography> geographies = getAll();
 
-                System.out.println("Geo Cache Map Load Start");
+                log.info("Geo Cache Map Load Start");
                 long mapStartTime = System.currentTimeMillis();
 
                 geokeys = new String[geographies.size()];
