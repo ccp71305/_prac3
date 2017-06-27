@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.service;
+package com.inttra.mercury.oceanschedules.client;
 
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
@@ -21,9 +21,9 @@ import org.junit.Test;
  * test class for CarrierDataService
  *
  */
-public class CarrierDataServiceTest {
+public class NetworkParticipantClientTest {
 
-    private final CarrierDataServiceMockUp carrierDataServiceMockUp = new CarrierDataServiceMockUp();
+    private final NetworkParticipantClientMockUp carrierDataServiceMockUp = new NetworkParticipantClientMockUp();
 
     private NetworkParticipantClient carrierDataService;
 
@@ -35,7 +35,7 @@ public class CarrierDataServiceTest {
     @Mocked
     private ServiceLocator serviceLocator;
 
-    public CarrierDataServiceTest() {
+    public NetworkParticipantClientTest() {
     }
 
     @Before

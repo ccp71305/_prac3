@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.service;
+package com.inttra.mercury.oceanschedules.client;
 
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.MockUpBase;
@@ -18,7 +18,7 @@ import mockit.MockUp;
  * handles initialization of mock ups for CarrierDataServiceTest
  *
  */
-public class CarrierDataServiceMockUp extends MockUpBase {
+public class NetworkParticipantClientMockUp extends MockUpBase {
 
     public void initializeGetCarrierDataByScacsSuccessMockUp() {
         new MockUp<ServiceLocator>() {
