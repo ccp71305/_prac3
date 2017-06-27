@@ -43,6 +43,9 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
 
     public void setApiBehavior(ApiBehavior apiBehavior) {
         this.apiBehavior = apiBehavior;
+        if(apiBehavior.getMaxScheduleQueryResultSize() == 0) {
+            apiBehavior.setMaxScheduleQueryResultSize(500);
+        }
     }
 
     @JsonProperty("serviceDiscovery")
