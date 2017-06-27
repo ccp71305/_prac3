@@ -101,8 +101,8 @@ public class ScheduleSearchHelper {
         }
     }
 
-    public static Object buildInternalScheduleSearchPayload(Set<String> carrierIds, Map<String, String> queryParams) {
-        InternalScheduleSearch internalScheduleSearchRTO = InttraScheduleQueryBuilder.buildInternalScheduleSearchQuery(carrierIds, queryParams);
+    public static Object buildInternalScheduleSearchPayload(Set<String> carrierIds, Map<String, String> queryParams, int maxQueryResultSize) {
+        InternalScheduleSearch internalScheduleSearchRTO = InttraScheduleQueryBuilder.buildInternalScheduleSearchQuery(carrierIds, queryParams, maxQueryResultSize);
         return internalScheduleSearchRTO;
     }
 

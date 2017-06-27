@@ -23,6 +23,9 @@ database:
   # the JDBC URL; the database is called Network
   url: jdbc:mysql://st-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/Network
 
+apiBehavior:
+  maxScheduleQueryResultSize: 500
+  
 jerseyClient:
   minThreads: 32
   maxThreads: 128

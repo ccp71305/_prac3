@@ -30,7 +30,7 @@ import org.junit.runner.RunWith;
 @RunWith(JMockit.class)
 public class AbstractOSRestExchangeServiceTest {
     
-    private final Client client = ClientBuilder.newClient();
+    private final Client client;
     
     private final ScheduleService abstractOSRestExchangeService;
     
@@ -43,11 +43,13 @@ public class AbstractOSRestExchangeServiceTest {
     @Mocked
     private TranslatorService translatorService;
     
+    @Mocked
     private EnrichmentService enrichmentService;
     
     private final AbstractOSRestExchangeServiceMockUp restClientMockUpHelper;
     
     public AbstractOSRestExchangeServiceTest() {
+        client = ClientBuilder.newClient();
         restClientMockUpHelper = new AbstractOSRestExchangeServiceMockUp(client);
         abstractOSRestExchangeService = new ScheduleService(client, carrierDataService, serviceLocator, translatorService, enrichmentService);
     }

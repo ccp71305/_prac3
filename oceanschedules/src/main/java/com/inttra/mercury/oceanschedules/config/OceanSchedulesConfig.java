@@ -17,6 +17,9 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
     @NotNull
     private DataSourceFactory database = new DataSourceFactory();
     @Valid
+    @NotNull
+    private ApiBehavior apiBehavior;
+    @Valid
     private ServiceDiscovery serviceDiscovery;
     @Valid
     private Map<String, String> surroundingPortMapping;
@@ -29,6 +32,15 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
     @JsonProperty("database")
     public void setDataSourceFactory(DataSourceFactory factory) {
         this.database = factory;
+    }
+
+    @JsonProperty("apiBehavior")
+    public ApiBehavior getApiBehavior() {
+        return apiBehavior;
+    }
+
+    public void setApiBehavior(ApiBehavior apiBehavior) {
+        this.apiBehavior = apiBehavior;
     }
 
     @JsonProperty("serviceDiscovery")
