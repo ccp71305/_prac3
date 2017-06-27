@@ -10,7 +10,8 @@ import com.inttra.mercury.MockUpBase;
 public class ScheduleTranslatorMockUp extends MockUpBase {
 
     private final String elasticPayloadHitJsonFilePath = "src/test/resources/elastic-payload-hit.json";
-    
+    private final String elasticPayloadBadDataFilePath = "src/test/resources/elastic-payload-bad-data.json";
+
     public ScheduleTranslatorMockUp() {
     }
 
@@ -18,4 +19,7 @@ public class ScheduleTranslatorMockUp extends MockUpBase {
         return elasticPayloadHitJsonFilePath;
     }
 
+    public String getSlasticPayloadBadDataFilePath() {
+        return elasticPayloadBadDataFilePath;
+    }
 }

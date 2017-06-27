@@ -433,6 +433,22 @@ public class DefaultScheduleTranslatorTest {
     }
 
     /**
+     * Test of getTotalDuration method, of class DefaultScheduleTranslator.
+     * Test bad from elastic search
+     */
+    @Test
+    public void testGetInvalidTotalDuration() {
+        System.out.println("getInvalidTotalDuration");
+        try {
+            Map elasticScheduleHit = objectMapper.readValue(new File(scheduleTranslatorMockUp.getSlasticPayloadBadDataFilePath()), Map.class);
+            Integer duration = defaultScheduleTranslator.getTotalDuration(elasticScheduleHit);
+            Assert.assertNull("Expected null value ", duration);
+        } catch (IOException ex) {
+            Assert.fail("IOException occurred reading json file -> " + ex.getMessage());
+        }
+    }
+
+    /**
      * Test of getScheduleType method, of class DefaultScheduleTranslator.
      * success
      */

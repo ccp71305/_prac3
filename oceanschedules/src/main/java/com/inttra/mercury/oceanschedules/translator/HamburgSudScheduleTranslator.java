@@ -132,7 +132,7 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map> {
     }
 
     @Override
-    public int getTotalDuration(Map object) {
+    public Integer getTotalDuration(Map object) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
     
