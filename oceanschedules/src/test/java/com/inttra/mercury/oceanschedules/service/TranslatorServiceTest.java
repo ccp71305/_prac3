@@ -25,16 +25,15 @@ import org.junit.runner.RunWith;
 @RunWith(JMockit.class)
 public class TranslatorServiceTest {
 
-    private final TranslatorService translatorService;
+    private TranslatorService translatorService;
     private TranslatorServiceMockUp translatorServiceMockUp;
 
     public TranslatorServiceTest() {
-        translatorService = new TranslatorService();
-        translatorServiceMockUp = new TranslatorServiceMockUp();
     }
 
     @Before
     public void setUp() {
+        translatorService = new TranslatorService();
         translatorServiceMockUp = new TranslatorServiceMockUp();
     }
 

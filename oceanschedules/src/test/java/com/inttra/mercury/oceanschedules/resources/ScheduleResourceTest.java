@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.resources;
 
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.exception.MercuryUuidException;
+import com.inttra.mercury.oceanschedules.service.ApiBuilderService;
 import com.inttra.mercury.oceanschedules.service.CarrierDataService;
 import com.inttra.mercury.oceanschedules.service.EnrichmentService;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
@@ -37,7 +38,7 @@ public class ScheduleResourceTest {
     private RecentSearchService recentSearchService;
     
     @Mocked
-    private CarrierDataService carrierDataService;
+    private ApiBuilderService apiBuilderService;
     
     @Mocked
     private ServiceLocator serviceLocator;
@@ -57,7 +58,7 @@ public class ScheduleResourceTest {
     @Before
     public void setUp() {
         scheduleResourceMockUp = new ScheduleResourceMockUp();
-        scheduleResource = new ScheduleResource(new ScheduleService(client, carrierDataService, serviceLocator, translatorService, enrichmentService), recentSearchService);
+        scheduleResource = new ScheduleResource(new ScheduleService(client, apiBuilderService, serviceLocator, translatorService, enrichmentService), recentSearchService);
     }
     
     /**

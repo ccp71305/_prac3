@@ -23,6 +23,8 @@ import javax.ws.rs.client.Client;
  */
 public class CarrierDataService extends AbstractOSRestExchangeService {
 
+    private final ServiceLocator serviceLocator;
+    
     @Inject
     public CarrierDataService(Client client, ServiceLocator serviceLocator) {
         this.client = client;
