@@ -33,6 +33,7 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
 
     protected Client client;
+    protected ServiceLocator serviceLocator;
 
     public AbstractOSRestExchangeService() {
     }
