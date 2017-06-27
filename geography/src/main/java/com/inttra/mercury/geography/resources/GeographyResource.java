@@ -119,22 +119,30 @@ public class GeographyResource {
      }
 
     private void loadGeoTypeAheadCache() {
-        log.info("Geo Cache Load Start");
         ExecutorService executor = Executors.newSingleThreadExecutor();
         executor.submit(() -> {
-            String[] geokeys;
-            List<Geography> geographies = getAll();
-            geokeys = new String[geographies.size()];
-            cache.put(GEO_CACHE, geokeys);
-            for (int i = 0; i < geographies.size(); i++) {
-                Geography geo = geographies.get(i);
-                updateUnLocode(geo);
-                geokeys[i] = geo.searchString().toUpperCase();
-                cache.put(geokeys[i], geo);
+            try {
+                String[] geokeys;
+                List<Geography> geographies = getAll();
+
+                log.info("Geo Cache Map Load Start");
+                long mapStartTime = System.currentTimeMillis();
+
+                geokeys = new String[geographies.size()];
+                cache.put(GEO_CACHE, geokeys);
+                for (int i = 0; i < geographies.size(); i++) {
+                    Geography geo = geographies.get(i);
+                    geokeys[i] = geo.searchString().toUpperCase();
+                    cache.put(geokeys[i], geo);
+                }
+                cacheLoaded.compareAndSet(false, true);
+                log.info("Cache Map Load Time: " + (System.currentTimeMillis() - mapStartTime));
+                log.info("Geo Cache Load Complete");
+            } catch (Exception e) {
+                log.error("Load Failed: " + e.getMessage());
+                log.error("Exception: ", e);
             }
-            cacheLoaded.compareAndSet(false, true);
         });
-        log.info("Geo Cache Load Complete");
     }
 
     private void updateUnLocode(Geography geography) {
@@ -144,6 +152,5 @@ public class GeographyResource {
                   .map(y -> y.getValue())
                   .orElse(null);
             geography.setUnLocode(unlocode);
-
     }
 }

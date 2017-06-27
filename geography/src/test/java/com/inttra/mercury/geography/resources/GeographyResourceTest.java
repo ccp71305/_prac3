@@ -29,6 +29,7 @@ public class GeographyResourceTest {
                 .countryName(s[0])
                 .subdivisionName(s[1])
                 .locationName(s[2])
+                      .unLocode(s[3])
                 .identifiers(
                         Collections.singletonList(Identifier.<LocationIdentifierType>builder()
                                 .value(s[3]).type(LocationIdentifierType.UNLOCODE).build())
@@ -44,6 +45,7 @@ public class GeographyResourceTest {
             {"Seven Kingdoms", "Westeros", "Harrenhall", "HA"},
             {"Seven Kingdoms", "Westeros", "Storm's End", "SE"},
             {"Seven Kingdoms", "Westeros", "HighgardenWF", "HG"},
+            {"North", "North Of The Wall", "Haunted Forest", "HF"},
     });
 
     @Test
@@ -55,11 +57,11 @@ public class GeographyResourceTest {
         Thread.sleep(500);
 
         List<Geography> geos = resource.search("wes");
-        assertEquals(geodata.size(), geos.size());
+        assertEquals(geodata.size() - 1, geos.size());
 
         // Case Insensitive
         geos = resource.search("WES");
-        assertEquals(geodata.size(), geos.size());
+        assertEquals(geodata.size() - 1, geos.size());
 
         geos = resource.search("doR");
         assertEquals(1, geos.size());
@@ -70,6 +72,10 @@ public class GeographyResourceTest {
 
         // Across Fields
         geos = resource.search("wf");
+        assertEquals(1, geos.size());
+
+        // Second Word in the Name
+        geos = resource.search("Wall");
         assertEquals(1, geos.size());
     }
 

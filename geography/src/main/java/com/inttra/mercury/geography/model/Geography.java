@@ -8,6 +8,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 @Data
 @Builder
@@ -15,6 +16,10 @@ import java.util.Optional;
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Geography {
+
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private static final Pattern p = Pattern.compile("\\s");
 
     private int locationId;
 
@@ -29,16 +34,11 @@ public class Geography {
     private List<Identifier<LocationIdentifierType>> identifiers;
 
     public String searchString() {
-        String result = "|" + this.locationName + "|" + this.subdivisionName + "|" + this.countryName + "|";
-        if (identifiers != null) {
-            Optional<Identifier<LocationIdentifierType>> identifier = identifiers.stream()
-                    .filter(i -> i.getType() == LocationIdentifierType.UNLOCODE
-                    && i.getEffectiveUntilUtc() == null)
-                    .findFirst();
-            result += identifier.flatMap(x -> Optional.of(x.getValue().toUpperCase())).orElse("");
-        }
-        return result;
+        String result = "|" + this.locationName + "|" + this.subdivisionName + "|" + this.countryName + "|" + this.unLocode;
+        String resultString = result + "|" + p.matcher(result).replaceAll("|");
+        return resultString;
     }
+
 }
 
 
