@@ -8,6 +8,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 @Data
 @Builder
@@ -29,8 +30,9 @@ public class Geography {
     private List<Identifier<LocationIdentifierType>> identifiers;
 
     public String searchString() {
+        final Pattern p = Pattern.compile("\\s");
         String result = "|" + this.locationName + "|" + this.subdivisionName + "|" + this.countryName + "|" + this.unLocode;
-        String resultString = result + "|" + result.replaceAll("\\s", "|");
+        String resultString = result + "|" + p.matcher(result).replaceAll("|");
         return resultString;
     }
 
