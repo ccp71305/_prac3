@@ -35,10 +35,13 @@ public class FunctionUtils {
 
     public static BiFunction<ZonedDateTime, ZonedDateTime, Integer> calculateDuration() {
         return (ZonedDateTime fromDate, ZonedDateTime toDate) -> {
-            if (null != fromDate && null != toDate) {
-                return ((Long) ChronoUnit.DAYS.between(fromDate, toDate)).intValue();
+            if ((null != fromDate) && (null != toDate) && (toDate.compareTo(fromDate) >= 0)) {
+                fromDate = fromDate.truncatedTo(ChronoUnit.DAYS);
+                toDate = toDate.truncatedTo(ChronoUnit.DAYS);
+                long duration = ChronoUnit.DAYS.between(fromDate, toDate) + 1;
+                return Long.valueOf(duration).intValue();
             } else {
-                return 0;
+                return null;
             }
         };
     }

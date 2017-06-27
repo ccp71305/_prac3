@@ -424,9 +424,75 @@ public class DefaultScheduleTranslatorTest {
     public void testGetTotalDuration() {
         System.out.println("getTotalDuration");
         try {
-            Map elasticScheduleHit = objectMapper.readValue(new File(scheduleTranslatorMockUp.getElasticPayloadHitJsonFilePath()), Map.class);
+            Map<String,Object> elasticScheduleHit = objectMapper.readValue(new File(scheduleTranslatorMockUp.getElasticPayloadHitJsonFilePath()), Map.class);
             int duration = defaultScheduleTranslator.getTotalDuration(elasticScheduleHit);
-            Assert.assertEquals("Expected 31 ", 31, duration);
+            Assert.assertEquals("Expected 33 ", 33, duration);
+        } catch (IOException ex) {
+            Assert.fail("IOException occurred reading json file -> " + ex.getMessage());
+        }
+    }
+
+    /**
+     * Test of getTotalDuration method, of class DefaultScheduleTranslator.
+     * Test departure date > arrival date from elastic search
+     */
+    @Test
+    public void testGetInvalidTotalDuration() {
+        System.out.println("getInvalidTotalDuration");
+        try {
+            Map<String,Object> elasticScheduleHit = objectMapper.readValue(new File(scheduleTranslatorMockUp.getElasticPayloadInvalidDatesFilePath()), Map.class);
+            Integer duration = defaultScheduleTranslator.getTotalDuration(elasticScheduleHit);
+            Assert.assertNull("Expected null value ", duration);
+        } catch (IOException ex) {
+            Assert.fail("IOException occurred reading json file -> " + ex.getMessage());
+        }
+    }
+
+    /**
+     * Test of getTotalDuration method, of class DefaultScheduleTranslator.
+     * Test null departure date will cause null return value
+     */
+    @Test
+    public void testGetNullTotalDuration() {
+        System.out.println("getLongTotalDuration");
+        try {
+            Map<String,Object> elasticScheduleHit = objectMapper.readValue(new File(scheduleTranslatorMockUp.getElasticPayloadNullDatesFilePath()), Map.class);
+            Integer duration = defaultScheduleTranslator.getTotalDuration(elasticScheduleHit);
+            Assert.assertNull("Expected null value ", duration);
+        } catch (IOException ex) {
+            Assert.fail("IOException occurred reading json file -> " + ex.getMessage());
+        }
+    }
+
+    /**
+     * Test of getTotalDuration method, of class DefaultScheduleTranslator.
+     * Test arrival date much larger than departure date
+     * Although this is not a real-world test, just making sure app can handle large values
+     */
+    @Test
+    public void testGetLongTotalDuration() {
+        System.out.println("getLongTotalDuration");
+        try {
+            Map<String,Object> elasticScheduleHit = objectMapper.readValue(new File(scheduleTranslatorMockUp.getElasticPayloadLongDateFilePath()), Map.class);
+            Integer duration = defaultScheduleTranslator.getTotalDuration(elasticScheduleHit);
+            Assert.assertEquals("Expected 1337186 ", 1337186, duration.intValue());
+        } catch (IOException ex) {
+            Assert.fail("IOException occurred reading json file -> " + ex.getMessage());
+        }
+    }
+
+    /**
+     * Test of getTotalDuration method, of class DefaultScheduleTranslator.
+     * Test leap year values for departure date and arrival date
+     * Although this is not a real-world test, just making sure app can handle leap year
+     */
+    @Test
+    public void testGetLeapYearTotalDuration() {
+        System.out.println("getLongTotalDuration");
+        try {
+            Map<String,Object> elasticScheduleHit = objectMapper.readValue(new File(scheduleTranslatorMockUp.getElasticPayloadLeapYearFilePath()), Map.class);
+            Integer duration = defaultScheduleTranslator.getTotalDuration(elasticScheduleHit);
+            Assert.assertEquals("Expected 1462 ", 1462, duration.intValue());
         } catch (IOException ex) {
             Assert.fail("IOException occurred reading json file -> " + ex.getMessage());
         }

@@ -138,15 +138,15 @@ public class TestCarrierTranslator implements ScheduleTranslator<Map<String,Obje
     }
 
     @Override
-    public int getTotalDuration(Map<String,Object> scheduleDataHit) {
+    public Integer getTotalDuration(Map<String,Object> scheduleDataHit) {
         String duration = getValue(scheduleDataHit,"totalduration");
         if (duration == null) {
-            return 0;
+            return null;
         }
         try {
             return Integer.valueOf(duration);
         } catch (NumberFormatException e) {
-            return 0;
+            return null;
         }
     }
 
