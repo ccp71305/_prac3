@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
@@ -23,12 +24,12 @@ import javax.ws.rs.client.Client;
  */
 public class ApiBuilderService extends AbstractOSRestExchangeService {
 
-    private final CarrierDataService carrierDataService;
+    private final NetworkParticipantClient carrierDataService;
     private final AuthorizationService authorizationService;
     private final ServiceLocator serviceLocator;
     
     @Inject
-    public ApiBuilderService(Client client, CarrierDataService carrierDataService, AuthorizationService authorizationService, ServiceLocator servicelocator) {
+    public ApiBuilderService(Client client, NetworkParticipantClient carrierDataService, AuthorizationService authorizationService, ServiceLocator servicelocator) {
         this.client = client;
         this.carrierDataService = carrierDataService;
         this.authorizationService = authorizationService;

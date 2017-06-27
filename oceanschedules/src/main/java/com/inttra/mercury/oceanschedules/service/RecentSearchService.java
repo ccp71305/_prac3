@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -21,10 +22,10 @@ public class RecentSearchService {
 
     private UserDataDao userDataDao;
 
-    private final GeoLocationService geoLocationService;
+    private final GeographyClient geoLocationService;
 
     @Inject
-    public RecentSearchService(UserDataDao userDataDao, GeoLocationService geoLocationService) {
+    public RecentSearchService(UserDataDao userDataDao, GeographyClient geoLocationService) {
         this.userDataDao = userDataDao;
         this.geoLocationService = geoLocationService;
     }
@@ -62,8 +63,8 @@ public class RecentSearchService {
     private void enrichWithGeographyData(List<LocationSearch> locationSearches) {
         locationSearches.parallelStream().forEach(locationSearch -> {
             // populate origin
-            if (GeoLocationService.simpleCache.containsKey(locationSearch.getOriginPort())) {
-                locationSearch.setOrigin(getGeographyLocation(GeoLocationService.simpleCache.get(locationSearch.getOriginPort())));
+            if (GeographyClient.simpleCache.containsKey(locationSearch.getOriginPort())) {
+                locationSearch.setOrigin(getGeographyLocation(GeographyClient.simpleCache.get(locationSearch.getOriginPort())));
             } else {
                 geoLocationService.getGeoLocationDataByCode(locationSearch.getOriginPort()).ifPresent( geo -> {
                     String location = getGeographyLocation(geo);
@@ -73,8 +74,8 @@ public class RecentSearchService {
             }
 
             // populate destination
-            if (GeoLocationService.simpleCache.containsKey(locationSearch.getDestinationPort())) {
-                locationSearch.setDestination(getGeographyLocation(GeoLocationService.simpleCache.get(locationSearch.getDestinationPort())));
+            if (GeographyClient.simpleCache.containsKey(locationSearch.getDestinationPort())) {
+                locationSearch.setDestination(getGeographyLocation(GeographyClient.simpleCache.get(locationSearch.getDestinationPort())));
             } else {
                 geoLocationService.getGeoLocationDataByCode(locationSearch.getDestinationPort()).ifPresent( geo -> {
                     String location = getGeographyLocation(geo);

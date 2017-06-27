@@ -1,5 +1,7 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
@@ -35,7 +37,7 @@ public class ScheduleServiceTest {
     private final ServiceLocator serviceLocator;
     
     @Mocked
-    private final CarrierDataService carrierDataService;
+    private final NetworkParticipantClient carrierDataService;
     
     @Mocked
     private final ApiBuilderService apiBuilderService;
@@ -47,7 +49,7 @@ public class ScheduleServiceTest {
     private final TranslatorService translatorService;
     
     @Mocked
-    private final GeoLocationService geoLocationService;
+    private final GeographyClient geoLocationService;
     
     @Mocked
     private final EnrichmentService enrichmentService;
@@ -55,11 +57,11 @@ public class ScheduleServiceTest {
     public ScheduleServiceTest() {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
         serviceLocator = new ServiceLocator(scheduleServiceMockUp.getConfig());
-        carrierDataService = new CarrierDataService(client, serviceLocator);
+        carrierDataService = new NetworkParticipantClient(client, serviceLocator);
         authorizationService = new AuthorizationService(client, serviceLocator);
         apiBuilderService = new ApiBuilderService(client, carrierDataService, authorizationService, serviceLocator);
         translatorService = new TranslatorService();
-        geoLocationService = new GeoLocationService(client, serviceLocator);
+        geoLocationService = new GeographyClient(client, serviceLocator);
         enrichmentService = new EnrichmentService(geoLocationService);
     }
     

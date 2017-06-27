@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
@@ -24,7 +25,7 @@ public class CarrierDataServiceTest {
 
     private final CarrierDataServiceMockUp carrierDataServiceMockUp = new CarrierDataServiceMockUp();
 
-    private CarrierDataService carrierDataService;
+    private NetworkParticipantClient carrierDataService;
 
     private List<Map> carrierDataResponseList;
 
@@ -39,7 +40,7 @@ public class CarrierDataServiceTest {
 
     @Before
     public void setUp() {
-        carrierDataService = new CarrierDataService(client, serviceLocator);
+        carrierDataService = new NetworkParticipantClient(client, serviceLocator);
         carrierDataResponseList = new ArrayList<>();
         loadCarrierData();
     }

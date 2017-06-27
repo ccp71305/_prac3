@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.MockUpBase;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
@@ -26,7 +27,7 @@ public class CarrierDataServiceMockUp extends MockUpBase {
                 return buildCarrierDataResource();
             }
         };
-        new MockUp<CarrierDataService>() {
+        new MockUp<NetworkParticipantClient>() {
             @Mock
             <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
                 return (List<T>) buildCarrierDataResponseList();
@@ -45,7 +46,7 @@ public class CarrierDataServiceMockUp extends MockUpBase {
                 return null;
             }
         };
-        new MockUp<CarrierDataService>() {
+        new MockUp<NetworkParticipantClient>() {
             @Mock
             <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
                 return (List<T>) buildCarrierDataResponseList();
@@ -64,7 +65,7 @@ public class CarrierDataServiceMockUp extends MockUpBase {
                 return buildCarrierDataResource();
             }
         };
-        new MockUp<CarrierDataService>() {
+        new MockUp<NetworkParticipantClient>() {
             @Mock
             <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
                 return null;
@@ -83,7 +84,7 @@ public class CarrierDataServiceMockUp extends MockUpBase {
                 return buildCarrierDataResource();
             }
         };
-        new MockUp<CarrierDataService>() {
+        new MockUp<NetworkParticipantClient>() {
             @Mock
             <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
                 return (List<T>) buildCarrierDataResponseList();
@@ -96,7 +97,7 @@ public class CarrierDataServiceMockUp extends MockUpBase {
     }
     
     public void initializeBuildCarrierDataSuccessMockUp() {
-        new MockUp<CarrierDataService>() {
+        new MockUp<NetworkParticipantClient>() {
             @Mock
             CarrierData mapCarrierData(Map carrierMap) {
                 return getCarrierDataList().get(0);
@@ -105,7 +106,7 @@ public class CarrierDataServiceMockUp extends MockUpBase {
     }
     
     public void initializeBuildCarrierDataMapNullCarrierDataMockUp() {
-        new MockUp<CarrierDataService>() {
+        new MockUp<NetworkParticipantClient>() {
             @Mock
             CarrierData mapCarrierData(Map carrierMap) {
                 return null;
@@ -114,7 +115,7 @@ public class CarrierDataServiceMockUp extends MockUpBase {
     }
     
     public void initializeBuildCarrierDataMapCarrierDataExceptionMockUp() {
-        new MockUp<CarrierDataService>() {
+        new MockUp<NetworkParticipantClient>() {
             @Mock
             CarrierData mapCarrierData(Map carrierMap) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION);

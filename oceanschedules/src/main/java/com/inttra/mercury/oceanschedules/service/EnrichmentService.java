@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
@@ -17,10 +18,10 @@ import java.util.Set;
  */
 public class EnrichmentService {
 
-    private final GeoLocationService geoLocationService;
+    private final GeographyClient geoLocationService;
 
     @Inject
-    public EnrichmentService(GeoLocationService geoLocationService) {
+    public EnrichmentService(GeographyClient geoLocationService) {
         this.geoLocationService = geoLocationService;
     }
 
@@ -51,8 +52,8 @@ public class EnrichmentService {
             Map<String, Geography> unLocationCodeMap = new HashMap<>();
             unLocationCodes.stream().parallel()
                 .forEach((String unLocCode) -> {
-                    if(FunctionUtils.mapContainsKey(GeoLocationService.simpleCache, unLocCode)) {
-                        unLocationCodeMap.put(unLocCode, GeoLocationService.simpleCache.get(unLocCode));
+                    if(FunctionUtils.mapContainsKey(GeographyClient.simpleCache, unLocCode)) {
+                        unLocationCodeMap.put(unLocCode, GeographyClient.simpleCache.get(unLocCode));
                     } else {
                         Optional<Geography> geography = geoLocationService.getGeoLocationDataByCode(unLocCode);
                         if (geography.isPresent()) {

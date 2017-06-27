@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.domain.ScheduleUserData;
 import com.inttra.mercury.oceanschedules.domain.UserDataType;
 import com.inttra.mercury.oceanschedules.persistence.UserDataDao;
@@ -25,7 +26,7 @@ public class RecentSearchServiceTest {
 
     private ServiceLocator mockedServiceLocator;
     
-    private GeoLocationService mockedGeoLocationService;
+    private GeographyClient mockedGeoLocationService;
 
     private Client mockedClient;
 
@@ -65,7 +66,7 @@ public class RecentSearchServiceTest {
         mockedUserDataMapper = mock(UserDataMapper.class);
         mockedServiceLocator = mock(ServiceLocator.class);
         mockedClient = mock(Client.class);
-        mockedGeoLocationService = mock(GeoLocationService.class);
+        mockedGeoLocationService = mock(GeographyClient.class);
         recentSearchService = new RecentSearchService(new UserDataDao(mockedUserDataMapper), mockedGeoLocationService);
     }
 
