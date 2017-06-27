@@ -35,14 +35,15 @@ import lombok.extern.slf4j.Slf4j;
 public class ScheduleService extends AbstractOSRestExchangeService {
 
     private static final int THREAD_POOL_SIZE = 60;
-    private final CarrierDataService carrierDataService;
+    private final ApiBuilderService apiBuilderService;
     private final TranslatorService translatorService;
     private final EnrichmentService enrichmentService;
+    private final ServiceLocator serviceLocator;
 
     @Inject
-    public ScheduleService(Client client, CarrierDataService carrierDataService, ServiceLocator serviceLocator, TranslatorService translatorService, EnrichmentService enrichmentService) {
+    public ScheduleService(Client client, ApiBuilderService apiBuilderService, ServiceLocator serviceLocator, TranslatorService translatorService, EnrichmentService enrichmentService) {
         this.client = client;
-        this.carrierDataService = carrierDataService;
+        this.apiBuilderService = apiBuilderService;
         this.serviceLocator = serviceLocator;
         this.translatorService = translatorService;
         this.enrichmentService = enrichmentService;
@@ -58,7 +59,7 @@ public class ScheduleService extends AbstractOSRestExchangeService {
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
         Map<String, String> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
         addRequestedNearbyPorts(queryParams);
-        final List<ServiceDiscoveryConfig> serviceDiscoveryApis = getApiServices(queryParams);
+        final List<ServiceDiscoveryConfig> serviceDiscoveryApis = apiBuilderService.getApiServices(queryParams);
         if (null != serviceDiscoveryApis && !serviceDiscoveryApis.isEmpty()) {
             final List<Schedule> scheduleCollection = aggregateCarrierSchedules(serviceDiscoveryApis, queryParams);
             if (null != scheduleCollection) {
@@ -67,27 +68,6 @@ public class ScheduleService extends AbstractOSRestExchangeService {
             }
         }
         return null;
-    }
-
-    /*
-    * build apiService objects which are required to be called to collect requested results
-     */
-    private List<ServiceDiscoveryConfig> getApiServices(final Map<String, String> resolvedQueryParams) {
-        if (null == resolvedQueryParams) {
-            throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
-        }
-        List<String> requestedScacCodes = ScheduleSearchHelper.resolveRequestedScacCodes(resolvedQueryParams.get(ScheduleSearchRequiredCriteria.SCACS.getAttribute()));
-        if (null != requestedScacCodes && !requestedScacCodes.isEmpty()) {
-            List<CarrierData> carrierData = carrierDataService.getCarrierDataByScacs(requestedScacCodes);
-            List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
-            carrierDataService.addSubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
-            if (!carrierData.isEmpty()) {
-                carrierDataService.addUnsubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
-            }
-            return apiServices;
-        } else {
-            return null;
-        }
     }
 
     private List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final Map<String, String> queryParams) {

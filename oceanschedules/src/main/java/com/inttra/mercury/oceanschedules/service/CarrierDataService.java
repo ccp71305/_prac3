@@ -10,8 +10,6 @@ import com.inttra.mercury.oceanschedules.util.CarrierDataField;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -23,6 +21,8 @@ import javax.ws.rs.client.Client;
  */
 public class CarrierDataService extends AbstractOSRestExchangeService {
 
+    private final ServiceLocator serviceLocator;
+    
     @Inject
     public CarrierDataService(Client client, ServiceLocator serviceLocator) {
         this.client = client;
@@ -46,19 +46,7 @@ public class CarrierDataService extends AbstractOSRestExchangeService {
         }
     }
 
-    public void addUnsubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
-        if (null != carrierData && !carrierData.isEmpty() && null != apiServices) {
-            ServiceDiscoveryConfig fallbackScheduleDataResource = serviceLocator.buildFallbackScheduleDataResource(carrierData, resolvedQueryParams);
-            apiServices.add(fallbackScheduleDataResource);
-        }
-    }
-
-    public void addSubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
-        if (null != carrierData && !carrierData.isEmpty() && null != apiServices) {
-            List<ServiceDiscoveryConfig> services = extractCarrierSubscribedResource(carrierData, resolvedQueryParams);
-            apiServices.addAll(services);
-        }
-    }
+    
 
     private List<CarrierData> buildCarrierData(List<Map> carrierDataMap) {
         if (carrierDataMap == null) {
@@ -106,35 +94,5 @@ public class CarrierDataService extends AbstractOSRestExchangeService {
                     });
         }
         return carrierData;
-    }
-
-    private List<ServiceDiscoveryConfig> extractCarrierSubscribedResource(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams) {
-        Map<String, ServiceDiscoveryConfig> subscribedCarrierResourcesMap = serviceLocator.buildSubscribedCarrierResourceMap();
-        List<ServiceDiscoveryConfig> extractedCarrierSubscribedResources = new ArrayList<>();
-        Iterator carrierDataIterator = carrierData.iterator();
-        while (carrierDataIterator.hasNext()) {
-            CarrierData cData = (CarrierData) carrierDataIterator.next();
-            if (FunctionUtils.mapContainsKey(subscribedCarrierResourcesMap, cData.getCarrierId())) {
-                ServiceDiscoveryConfig subscribedCarrierResource = subscribedCarrierResourcesMap.get(cData.getCarrierId());
-                mapRequestParamsToCarrierQueryParams(subscribedCarrierResource, resolvedQueryParams);
-                buildCarrierScacCodeToIdMapping(subscribedCarrierResource, cData.getCarrierId(), cData.getScacCode());
-                extractedCarrierSubscribedResources.add(subscribedCarrierResource);
-                carrierDataIterator.remove();
-            }
-        }
-        return extractedCarrierSubscribedResources;
-    }
-
-    // NOTE: currently no carrier api data to map parameters so this method just sets them to the serviceDiscoveryConfig object
-    private void mapRequestParamsToCarrierQueryParams(ServiceDiscoveryConfig subscribedCarrierResource, final Map<String, String> resolvedQueryParams) {
-        if (null != subscribedCarrierResource) {
-            subscribedCarrierResource.setQueryParams(resolvedQueryParams);
-        }
-    }
-
-    private void buildCarrierScacCodeToIdMapping(ServiceDiscoveryConfig serviceDiscoveryConfig, String carrierId, String scacCode) {
-        Map<String, String> scacCodeMap = new HashMap<>();
-        scacCodeMap.put(carrierId, scacCode);
-        serviceDiscoveryConfig.setScacCodeMapping(scacCodeMap);
     }
 }
