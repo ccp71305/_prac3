@@ -13,8 +13,11 @@ import java.util.List;
  */
 public interface GeographyMapper {
 
-    String GEOGRAPHY_PROJECTION = "select l.id as id, c.standardname as countryName, s.standardName as subdivisionName, l.standardName as locationName, l.statusCode as status " +
-            "from Network.Location l Left Join (Network.Country c, Network.Subdivision s) ON  (l.countryReferenceId = c.Id and l.subdivisionReferenceId = s.Id)";
+    String GEOGRAPHY_PROJECTION = "select l.id as id, c.standardname as countryName, s.standardName as subdivisionName, " +
+          "l.standardName as locationName, l.statusCode as status, li.value as unLocode " +
+          "from Network.Location l " + "Left Join Network.Country c ON l.countryReferenceId = c.Id " +
+          "Left Join Network.Subdivision s ON l.subdivisionReferenceId = s.Id " +
+          "Left Join Network.LocationIdentifier li ON li.locationReferenceId = l.Id and li.type = 'UNLOCODE' and li.effectiveUntil is null";
 
     @Select(GEOGRAPHY_PROJECTION + " where l.Id = #{id}")
     @Results(id = "GeographyResult", value = {
@@ -28,7 +31,13 @@ public interface GeographyMapper {
     Geography selectById(int id);
 
     @Select(GEOGRAPHY_PROJECTION)
-    @ResultMap("GeographyResult")
+    @Results(id = "GeographyResults", value = {
+          @Result(column = "id", property = "locationId", id = true),
+          @Result(column = "locationName", property = "locationName"),
+          @Result(column = "subdivisionName", property = "subdivisionName"),
+          @Result(column = "countryName", property = "countryName"),
+          @Result(column = "unLocode", property = "unLocode")
+    })
     List<Geography> selectAll();
 
     @SelectProvider(type = GeographySqlBuilder.class, method = "buildLocationCodeQuery")

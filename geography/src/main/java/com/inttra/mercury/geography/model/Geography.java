@@ -29,16 +29,11 @@ public class Geography {
     private List<Identifier<LocationIdentifierType>> identifiers;
 
     public String searchString() {
-        String result = "|" + this.locationName + "|" + this.subdivisionName + "|" + this.countryName + "|";
-        if (identifiers != null) {
-            Optional<Identifier<LocationIdentifierType>> identifier = identifiers.stream()
-                    .filter(i -> i.getType() == LocationIdentifierType.UNLOCODE
-                    && i.getEffectiveUntilUtc() == null)
-                    .findFirst();
-            result += identifier.flatMap(x -> Optional.of(x.getValue().toUpperCase())).orElse("");
-        }
-        return result;
+        String result = "|" + this.locationName + "|" + this.subdivisionName + "|" + this.countryName + "|" + this.unLocode;
+        String resultString = result + "|" + result.replaceAll("\\s", "|");
+        return resultString;
     }
+
 }
 
 
