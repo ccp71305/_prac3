@@ -10,7 +10,10 @@ import com.inttra.mercury.MockUpBase;
 public class ScheduleTranslatorMockUp extends MockUpBase {
 
     private final String elasticPayloadHitJsonFilePath = "src/test/resources/elastic-payload-hit.json";
-    private final String elasticPayloadBadDataFilePath = "src/test/resources/elastic-payload-bad-data.json";
+    private final String elasticPayloadInvalidDatesFilePath = "src/test/resources/elastic-payload-invalid-dates.json";
+    private final String elasticPayloadNullDatesFilePath = "src/test/resources/elastic-payload-null-dates.json";
+    private final String elasticPayloadLeapYearFilePath = "src/test/resources/elastic-payload-leap-year.json";
+    private final String elasticPayloadLongDateFilePath = "src/test/resources/elastic-payload-long-date-range.json";
 
     public ScheduleTranslatorMockUp() {
     }
@@ -19,7 +22,8 @@ public class ScheduleTranslatorMockUp extends MockUpBase {
         return elasticPayloadHitJsonFilePath;
     }
 
-    public String getSlasticPayloadBadDataFilePath() {
-        return elasticPayloadBadDataFilePath;
-    }
+    public String getElasticPayloadInvalidDatesFilePath() { return elasticPayloadInvalidDatesFilePath; }
+    public String getElasticPayloadNullDatesFilePath() { return elasticPayloadNullDatesFilePath; }
+    public String getElasticPayloadLeapYearFilePath() { return elasticPayloadLeapYearFilePath; }
+    public String getElasticPayloadLongDateFilePath() { return elasticPayloadLongDateFilePath; }
 }
