@@ -2,6 +2,7 @@ package com.inttra.mercury;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.oceanschedules.config.ApiBehavior;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscovery;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
@@ -36,13 +37,20 @@ public class MockUpBase {
     
     public MockUpBase() {
         ServiceDiscovery serviceDiscovery = initializeServiceDiscovery();
-        initializeConfiguration(serviceDiscovery);
+        ApiBehavior apiBehavior = initializeApiBehavior();
+        initializeConfiguration(serviceDiscovery, apiBehavior);
         initializeServiceLocator();
         initializeCarrierDataList();
         initializeDummyScheduleList();
         initializeDummyElasticScheduleMap();
         initializeDummyTransportLegList();
         initializeDummyTransportLegListMap();
+    }
+
+    private ApiBehavior initializeApiBehavior() {
+        ApiBehavior apiBehavior = new ApiBehavior();
+        apiBehavior.setMaxScheduleQueryResultSize(100);
+        return apiBehavior;
     }
 
     private ServiceDiscovery initializeServiceDiscovery() {
@@ -78,9 +86,10 @@ public class MockUpBase {
         serviceLocator = new ServiceLocator(config);
     }
 
-    private void initializeConfiguration(ServiceDiscovery serviceDiscovery) {
+    private void initializeConfiguration(ServiceDiscovery serviceDiscovery, ApiBehavior apiBehavior) {
         config = new OceanSchedulesConfig();
         config.setServiceDiscovery(serviceDiscovery);
+        config.setApiBehavior(apiBehavior);
     }
 
     private void initializeCarrierDataList() {

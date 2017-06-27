@@ -40,13 +40,12 @@ import lombok.extern.slf4j.Slf4j;
 public class InttraScheduleQueryBuilder {
 
     private static final int QUERY_FROM = 0;
-    private static final int QUERY_RESULT_SIZE = 100;
     private static final long SINGLE_DAY_OFFSET = 1L;
 
-    public static InternalScheduleSearch buildInternalScheduleSearchQuery(Set<String> carrierIds, Map<String, String> queryParams) {
+    public static InternalScheduleSearch buildInternalScheduleSearchQuery(Set<String> carrierIds, Map<String, String> queryParams, int maxQueryResultSize) {
         InternalScheduleSearch internalScheduleSearch = new InternalScheduleSearch();
         internalScheduleSearch.setFrom(QUERY_FROM);
-        internalScheduleSearch.setSize(QUERY_RESULT_SIZE);
+        internalScheduleSearch.setSize(maxQueryResultSize);
         internalScheduleSearch.setQuery(buildScheduleSearchQuery(carrierIds, queryParams));
         return internalScheduleSearch;
     }
