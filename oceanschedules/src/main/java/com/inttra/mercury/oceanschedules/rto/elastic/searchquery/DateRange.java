@@ -15,8 +15,8 @@ public class DateRange {
 
     @JsonProperty("gte")
     private String gte;
-    @JsonProperty("lte")
-    private String lte;
+    @JsonProperty("lt")
+    private String lt;
     @JsonProperty("format")
     private String format;
 }
