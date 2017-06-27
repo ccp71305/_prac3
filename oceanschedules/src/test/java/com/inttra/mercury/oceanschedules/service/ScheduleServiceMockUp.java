@@ -29,13 +29,16 @@ public class ScheduleServiceMockUp extends MockUpBase {
     public void initializeGetSchedulesSuccessMockUp() {
         new MockUp<ScheduleService>() {
             @Mock
-            List<ServiceDiscoveryConfig> getApiServices(final Map<String, String> queryParams) {
-                return getConfig().getServiceDiscovery().getCarrierResources();
-            }
-            @Mock
+            
             List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final Map<String, String> queryParams) {
                 return buildScheduleRTOs();
             }
+        };
+        new MockUp<ApiBuilderService>() {
+             @Mock
+             List<ServiceDiscoveryConfig> getApiServices(final Map<String, String> queryParams) {
+                 return getConfig().getServiceDiscovery().getCarrierResources();
+             }
         };
         new MockUp<ScheduleSearchHelper>() {
             @Mock
@@ -59,13 +62,15 @@ public class ScheduleServiceMockUp extends MockUpBase {
     public void initializeGetSchedulesGetApiServicesExceptionMockUp() {
         new MockUp<ScheduleService>() {
             @Mock
-            List<ServiceDiscoveryConfig> getApiServices(final Map<String, String> queryParams) {
-                throw new MercuryUuidException();
-            }
-            @Mock
             List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final Map<String, String> queryParams) {
                 return buildScheduleRTOs();
             }
+        };
+        new MockUp<ApiBuilderService>() {
+             @Mock
+             List<ServiceDiscoveryConfig> getApiServices(final Map<String, String> queryParams) {
+                 throw new MercuryUuidException();
+             }
         };
         new MockUp<ScheduleSearchHelper>() {
             @Mock
@@ -92,13 +97,15 @@ public class ScheduleServiceMockUp extends MockUpBase {
     public void initializeGetSchedulesAggregateCarrierSchedulesExceptionMockUp() {
         new MockUp<ScheduleService>() {
             @Mock
-            List<ServiceDiscoveryConfig> getApiServices(final Map<String, String> queryParams) {
-                return getConfig().getServiceDiscovery().getCarrierResources();
-            }
-            @Mock
             List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final Map<String, String> queryParams) {
                 throw new MercuryUuidException();
             }
+        };
+        new MockUp<ApiBuilderService>() {
+             @Mock
+             List<ServiceDiscoveryConfig> getApiServices(final Map<String, String> queryParams) {
+                 return getConfig().getServiceDiscovery().getCarrierResources();
+             }
         };
         new MockUp<ScheduleSearchHelper>() {
             @Mock
@@ -109,107 +116,6 @@ public class ScheduleServiceMockUp extends MockUpBase {
         new MockUp<EnrichmentService>() {
             @Mock
             void enrichScheduleData(List<Schedule> scheduleData) {
-            }
-        };
-    }
-    
-    public void initializeGetApiServicesSuccessMockUp() {
-        new MockUp<ScheduleSearchHelper>() {
-            @Mock
-            List<String> resolveRequestedScacCodes(String scacQueryParam) {
-                List<String> list = new ArrayList<>();
-                list.add("scac1001");
-                return list;
-            }
-        };
-        new MockUp<ScheduleService>() {
-            @Mock
-            ServiceDiscoveryConfig buildFallbackScheduleDataResource(List<String> scacs, Map<String, String> queryParams) {
-                ServiceDiscoveryConfig inttraFallbackResource = getInttraFallBackResource();
-                inttraFallbackResource.setOwner(scacs.get(0));
-                return inttraFallbackResource;
-            }
-        };
-        new MockUp<CarrierDataService>() {
-            @Mock
-            List<CarrierData> getCarrierDataByScacs(List<String> requestedScacCodes) {
-                return getCarrierDataList();
-            }
-            @Mock
-            void addSubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
-                ServiceDiscoveryConfig api = new ServiceDiscoveryConfig();
-                api.setOwner("scac1001");
-                apiServices.add(api);
-            }
-            @Mock
-            void addUnsubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
-                apiServices.add(getInttraFallBackResource());
-            }
-        };
-    }
-    
-    public void initializeGetApiServicesResolveRequestedScacCodesNullMockUp() {
-        new MockUp<ScheduleSearchHelper>() {
-            @Mock
-            List<String> resolveRequestedScacCodes(String scacQueryParam) {
-                return null;
-            }
-        };
-        new MockUp<ScheduleService>() {
-            @Mock
-            ServiceDiscoveryConfig buildFallbackScheduleDataResource(List<String> scacs, Map<String, String> queryParams) {
-                ServiceDiscoveryConfig inttraFallbackResource = getInttraFallBackResource();
-                inttraFallbackResource.setOwner(scacs.get(0));
-                return inttraFallbackResource;
-            }
-        };
-        new MockUp<CarrierDataService>() {
-            @Mock
-            List<CarrierData> getCarrierDataByScacs(List<String> requestedScacCodes) {
-                return getCarrierDataList();
-            }
-            @Mock
-            void addSubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
-                ServiceDiscoveryConfig api = new ServiceDiscoveryConfig();
-                api.setOwner("scac1001");
-                apiServices.add(api);
-            }
-            @Mock
-            void addUnsubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
-                apiServices.add(getInttraFallBackResource());
-            }
-        };
-    }
-    
-    public void initializeGetApiServicesResolveRequestedScacExceptionMockUp() {
-        new MockUp<ScheduleSearchHelper>() {
-            @Mock
-            List<String> resolveRequestedScacCodes(String scacQueryParam) {
-                throw new MercuryUuidException();
-            }
-        };
-        new MockUp<ScheduleService>() {
-            @Mock
-            ServiceDiscoveryConfig buildFallbackScheduleDataResource(List<String> scacs, Map<String, String> queryParams) {
-                ServiceDiscoveryConfig inttraFallbackResource = getInttraFallBackResource();
-                inttraFallbackResource.setOwner(scacs.get(0));
-                return inttraFallbackResource;
-            }
-        };
-        new MockUp<CarrierDataService>() {
-            @Mock
-            List<CarrierData> getCarrierDataByScacs(List<String> requestedScacCodes) {
-                return getCarrierDataList();
-            }
-            @Mock
-            void addSubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
-                ServiceDiscoveryConfig api = new ServiceDiscoveryConfig();
-                api.setOwner("scac1001");
-                apiServices.add(api);
-            }
-            @Mock
-            void addUnsubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
-                apiServices.add(getInttraFallBackResource());
             }
         };
     }

@@ -26,6 +26,7 @@ public class GeoLocationService extends AbstractOSRestExchangeService {
 
     // TODO: optimize later
     protected static Map<String, Geography> simpleCache = new HashMap<>();
+    private final ServiceLocator serviceLocator;
     
     @Inject
     public GeoLocationService(Client client, ServiceLocator serviceLocator) {
