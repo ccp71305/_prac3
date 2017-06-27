@@ -17,6 +17,10 @@ import java.util.regex.Pattern;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Geography {
 
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private static final Pattern p = Pattern.compile("\\s");
+
     private int locationId;
 
     private String locationName;
@@ -30,7 +34,6 @@ public class Geography {
     private List<Identifier<LocationIdentifierType>> identifiers;
 
     public String searchString() {
-        final Pattern p = Pattern.compile("\\s");
         String result = "|" + this.locationName + "|" + this.subdivisionName + "|" + this.countryName + "|" + this.unLocode;
         String resultString = result + "|" + p.matcher(result).replaceAll("|");
         return resultString;
