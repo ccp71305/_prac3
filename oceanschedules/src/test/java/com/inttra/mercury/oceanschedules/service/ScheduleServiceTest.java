@@ -5,12 +5,13 @@ import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
+import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import javax.ws.rs.client.Client;
+import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.core.MultivaluedMap;
 import mockit.Deencapsulation;
 import mockit.Mocked;
@@ -30,14 +31,16 @@ public class ScheduleServiceTest {
     private ScheduleService scheduleService;
     private ScheduleServiceMockUp scheduleServiceMockUp;
     
+    private final Client client;
+    
     @Mocked
-    private Client client;
+    private final OceanSchedulesRestExchangeService restExchangeService;
     
     @Mocked
     private final ServiceLocator serviceLocator;
     
     @Mocked
-    private final NetworkParticipantClient carrierDataService;
+    private final NetworkParticipantClient networkParticipantService;
     
     @Mocked
     private final ApiBuilderService apiBuilderService;
@@ -57,18 +60,20 @@ public class ScheduleServiceTest {
     public ScheduleServiceTest() {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
         serviceLocator = new ServiceLocator(scheduleServiceMockUp.getConfig());
-        carrierDataService = new NetworkParticipantClient(client, serviceLocator);
-        authorizationService = new AuthorizationService(client, serviceLocator);
-        apiBuilderService = new ApiBuilderService(client, carrierDataService, authorizationService, serviceLocator);
+        authorizationService = new AuthorizationService(serviceLocator);
+        client = ClientBuilder.newClient();
+        restExchangeService = new OceanSchedulesRestExchangeService(client, authorizationService);
+        networkParticipantService = new NetworkParticipantClient(restExchangeService, serviceLocator);
+        apiBuilderService = new ApiBuilderService(networkParticipantService, serviceLocator);
         translatorService = new TranslatorService();
-        geoLocationService = new GeographyClient(client, serviceLocator);
+        geoLocationService = new GeographyClient(restExchangeService, serviceLocator);
         enrichmentService = new EnrichmentService(geoLocationService);
     }
     
     @Before
     public void setUp() {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
-        scheduleService = new ScheduleService(client, apiBuilderService, serviceLocator, translatorService, enrichmentService);
+        scheduleService = new ScheduleService(restExchangeService, apiBuilderService, serviceLocator, translatorService, enrichmentService);
     }
     
     /**

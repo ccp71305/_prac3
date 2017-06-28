@@ -2,10 +2,8 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
-import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
@@ -22,7 +20,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import javax.ws.rs.client.Client;
 import javax.ws.rs.core.MultivaluedMap;
 import lombok.extern.slf4j.Slf4j;
 
@@ -32,17 +29,18 @@ import lombok.extern.slf4j.Slf4j;
  * schedule data and maps them to a proper rest contract object
  */
 @Slf4j
-public class ScheduleService extends OceanSchedulesRestExchangeService {
+public class ScheduleService {
 
     private static final int THREAD_POOL_SIZE = 60;
+    private final OceanSchedulesRestExchangeService restExchangeService;
     private final ApiBuilderService apiBuilderService;
     private final TranslatorService translatorService;
     private final EnrichmentService enrichmentService;
     protected ServiceLocator serviceLocator;
 
     @Inject
-    public ScheduleService(Client client, ApiBuilderService apiBuilderService, ServiceLocator serviceLocator, TranslatorService translatorService, EnrichmentService enrichmentService) {
-        this.client = client;
+    public ScheduleService(OceanSchedulesRestExchangeService restExchangeService, ApiBuilderService apiBuilderService, ServiceLocator serviceLocator, TranslatorService translatorService, EnrichmentService enrichmentService) {
+        this.restExchangeService = restExchangeService;
         this.apiBuilderService = apiBuilderService;
         this.serviceLocator = serviceLocator;
         this.translatorService = translatorService;
@@ -75,7 +73,7 @@ public class ScheduleService extends OceanSchedulesRestExchangeService {
             ExecutorService executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
             return IntStream.range(0, serviceDiscoveryApis.size()).parallel()
                     .boxed()
-                    .map((Integer index) -> CompletableFuture.supplyAsync(() -> doPerformRestRequest(serviceDiscoveryApis.get(index), Map.class), executorService)
+                    .map((Integer index) -> CompletableFuture.supplyAsync(() -> restExchangeService.doPerformRestRequest(serviceDiscoveryApis.get(index), Map.class), executorService)
                     .exceptionally((Throwable t) -> {
                         log.error("aggregateCarrierSchedules() -> asynchronous rest request exception -> ", t);
                         return handleCarrierResourceCompletionException(index, serviceDiscoveryApis, queryParams, executorService);
@@ -110,7 +108,7 @@ public class ScheduleService extends OceanSchedulesRestExchangeService {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED);
         }
         log.debug("Falling back to inttra data.");
-        return CompletableFuture.supplyAsync(() -> doPerformRestRequest(fallbackResourceApi, Map.class), executorService)
+        return CompletableFuture.supplyAsync(() -> restExchangeService.doPerformRestRequest(fallbackResourceApi, Map.class), executorService)
                 .exceptionally((Throwable tr) -> {
                     log.error("Asynchronous rest exception attempting search api call -> ", tr);
                     throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE);

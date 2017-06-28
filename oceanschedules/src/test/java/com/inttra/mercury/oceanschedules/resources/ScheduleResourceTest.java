@@ -3,13 +3,12 @@ package com.inttra.mercury.oceanschedules.resources;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.service.ApiBuilderService;
-import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
+import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.service.EnrichmentService;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
 import com.inttra.mercury.oceanschedules.service.TranslatorService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
-import javax.ws.rs.client.Client;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 import junit.framework.Assert;
@@ -32,7 +31,7 @@ public class ScheduleResourceTest {
     private ScheduleResourceMockUp scheduleResourceMockUp;
     
     @Mocked
-    private Client client;
+    private OceanSchedulesRestExchangeService restExchangeService;
     
     @Mocked
     private RecentSearchService recentSearchService;
@@ -58,7 +57,7 @@ public class ScheduleResourceTest {
     @Before
     public void setUp() {
         scheduleResourceMockUp = new ScheduleResourceMockUp();
-        scheduleResource = new ScheduleResource(new ScheduleService(client, apiBuilderService, serviceLocator, translatorService, enrichmentService), recentSearchService);
+        scheduleResource = new ScheduleResource(new ScheduleService(restExchangeService, apiBuilderService, serviceLocator, translatorService, enrichmentService), recentSearchService);
     }
     
     /**

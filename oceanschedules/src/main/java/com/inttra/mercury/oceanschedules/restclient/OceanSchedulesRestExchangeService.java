@@ -3,9 +3,10 @@ package com.inttra.mercury.oceanschedules.restclient;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.controller.ElasticSearchAuthorizationFilter;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.oceanschedules.service.AuthorizationService;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 
 import java.util.List;
@@ -26,14 +27,18 @@ import lombok.extern.slf4j.Slf4j;
  *
  */
 @Slf4j
-public abstract class OceanSchedulesRestExchangeService implements RestExchangeService {
+public class OceanSchedulesRestExchangeService implements RestExchangeService {
 
     private final RestClientErrorResolver restClientErrorResolver = new RestClientErrorResolver();
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
 
-    protected Client client;
+    private final Client client;
+    private final AuthorizationService authorizationService;
 
-    public OceanSchedulesRestExchangeService() {
+    @Inject
+    public OceanSchedulesRestExchangeService(Client client, AuthorizationService authorizationService) {
+        this.client = client;
+        this.authorizationService = authorizationService;
     }
 
     @Override

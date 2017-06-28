@@ -15,19 +15,19 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import javax.ws.rs.client.Client;
 
 /**
  * this class calls and manages carrier data retrieved from network-participant
  *
  */
-public class NetworkParticipantClient extends OceanSchedulesRestExchangeService {
+public class NetworkParticipantClient {
 
+    private final OceanSchedulesRestExchangeService restExchangeService;
     private final ServiceLocator serviceLocator;
     
     @Inject
-    public NetworkParticipantClient(Client client, ServiceLocator serviceLocator) {
-        this.client = client;
+    public NetworkParticipantClient(OceanSchedulesRestExchangeService restExchangeService, ServiceLocator serviceLocator) {
+        this.restExchangeService = restExchangeService;
         this.serviceLocator = serviceLocator;
     }
 
@@ -39,7 +39,7 @@ public class NetworkParticipantClient extends OceanSchedulesRestExchangeService 
         if (inttraCarrierDataResourceConfig == null) {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED);
         }
-        List<Map> carrierDataMap = doPerformRestRequest(inttraCarrierDataResourceConfig, Map.class);
+        List<Map> carrierDataMap = restExchangeService.doPerformRestRequest(inttraCarrierDataResourceConfig, Map.class);
         List<CarrierData> carrierData = buildCarrierData(carrierDataMap);
         if (null != carrierData && !carrierData.isEmpty()) {
             return carrierData.stream().filter((CarrierData data) -> requestedScacCodes.contains(data.getScacCode())).collect(Collectors.toList());

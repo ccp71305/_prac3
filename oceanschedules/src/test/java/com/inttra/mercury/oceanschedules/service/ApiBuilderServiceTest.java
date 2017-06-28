@@ -7,7 +7,6 @@ import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import java.util.List;
 import java.util.Map;
-import javax.ws.rs.client.Client;
 import mockit.Deencapsulation;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -27,13 +26,7 @@ public class ApiBuilderServiceTest {
     private ApiBuilderServiceMockUp apiBuilderServiceMockUp;
     
     @Mocked
-    private Client client;
-    
-    @Mocked
-    private NetworkParticipantClient carrierDataService;
-    
-    @Mocked
-    private AuthorizationService authorizationService;
+    private NetworkParticipantClient networkParticipantClient;
     
     @Mocked
     private ServiceLocator serviceLocator;
@@ -43,7 +36,7 @@ public class ApiBuilderServiceTest {
     @Before
     public void setUp() {
         apiBuilderServiceMockUp = new ApiBuilderServiceMockUp();
-        apiBuilderService = new ApiBuilderService(client, carrierDataService, authorizationService, serviceLocator);
+        apiBuilderService = new ApiBuilderService(networkParticipantClient, serviceLocator);
     }
     
     /**

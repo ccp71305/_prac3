@@ -1,8 +1,7 @@
 package com.inttra.mercury.oceanschedules.client;
 
-import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
-import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import java.io.IOException;
@@ -10,7 +9,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import javax.ws.rs.client.Client;
 import mockit.Deencapsulation;
 import mockit.Mocked;
 import org.junit.Assert;
@@ -30,7 +28,7 @@ public class NetworkParticipantClientTest {
     private List<Map> carrierDataResponseList;
 
     @Mocked
-    private Client client;
+    private OceanSchedulesRestExchangeService restExchangeService;
 
     @Mocked
     private ServiceLocator serviceLocator;
@@ -40,7 +38,7 @@ public class NetworkParticipantClientTest {
 
     @Before
     public void setUp() {
-        carrierDataService = new NetworkParticipantClient(client, serviceLocator);
+        carrierDataService = new NetworkParticipantClient(restExchangeService, serviceLocator);
         carrierDataResponseList = new ArrayList<>();
         loadCarrierData();
     }

@@ -13,7 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import javax.ws.rs.client.Client;
 import lombok.extern.slf4j.Slf4j;
 
 
@@ -22,15 +21,16 @@ import lombok.extern.slf4j.Slf4j;
  *
  */
 @Slf4j
-public class GeographyClient extends OceanSchedulesRestExchangeService {
+public class GeographyClient {
 
+    private final OceanSchedulesRestExchangeService restExchangeService;
     // TODO: optimize later
     public static Map<String, Geography> simpleCache = new HashMap<>();
     private final ServiceLocator serviceLocator;
     
     @Inject
-    public GeographyClient(Client client, ServiceLocator serviceLocator) {
-        this.client = client;
+    public GeographyClient(OceanSchedulesRestExchangeService restExchangeService, ServiceLocator serviceLocator) {
+        this.restExchangeService = restExchangeService;
         this.serviceLocator = serviceLocator;
     }
     
@@ -38,7 +38,7 @@ public class GeographyClient extends OceanSchedulesRestExchangeService {
         ServiceDiscoveryConfig serviceDiscoveryConfig = prepareRequestConfig(geoLocationPort);
         List<Geography> response = Collections.emptyList();
         try {
-            response = doPerformRestRequest(serviceDiscoveryConfig, Geography.class);
+            response = restExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Geography.class);
         } catch(Exception e) {
             log.error("Exception when fetch geo data", e);
         }

@@ -4,7 +4,6 @@ import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
-import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
@@ -15,24 +14,20 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import javax.ws.rs.client.Client;
 
 /**
  * hands building api objects required to aggregate carrier schedule data from
  * various sources
  *
  */
-public class ApiBuilderService extends OceanSchedulesRestExchangeService {
+public class ApiBuilderService {
 
-    private final NetworkParticipantClient carrierDataService;
-    private final AuthorizationService authorizationService;
+    private final NetworkParticipantClient networkParticipantClient;
     private final ServiceLocator serviceLocator;
     
     @Inject
-    public ApiBuilderService(Client client, NetworkParticipantClient carrierDataService, AuthorizationService authorizationService, ServiceLocator servicelocator) {
-        this.client = client;
-        this.carrierDataService = carrierDataService;
-        this.authorizationService = authorizationService;
+    public ApiBuilderService(NetworkParticipantClient networkParticipantClient, ServiceLocator servicelocator) {
+        this.networkParticipantClient = networkParticipantClient;
         this.serviceLocator = servicelocator;
     }
     
@@ -45,7 +40,7 @@ public class ApiBuilderService extends OceanSchedulesRestExchangeService {
         }
         List<String> requestedScacCodes = ScheduleSearchHelper.resolveRequestedScacCodes(resolvedQueryParams.get(ScheduleSearchRequiredCriteria.SCACS.getAttribute()));
         if (null != requestedScacCodes && !requestedScacCodes.isEmpty()) {
-            List<CarrierData> carrierData = carrierDataService.getCarrierDataByScacs(requestedScacCodes);
+            List<CarrierData> carrierData = networkParticipantClient.getCarrierDataByScacs(requestedScacCodes);
             List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
             addSubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
             if (!carrierData.isEmpty()) {

@@ -2,23 +2,20 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import java.util.Map;
-import javax.ws.rs.client.Client;
 
 /**
  * handles applying or re-applying authorizations to secure external api
  * requests
  *
  */
-public class AuthorizationService extends OceanSchedulesRestExchangeService {
+public class AuthorizationService {
 
     private final ServiceLocator serviceLocator;
 
     @Inject
-    public AuthorizationService(Client client, ServiceLocator serviceLocator) {
-        this.client = client;
+    public AuthorizationService(ServiceLocator serviceLocator) {
         this.serviceLocator = serviceLocator;
     }
 
