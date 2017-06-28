@@ -18,6 +18,7 @@ import org.elasticsearch.client.RestClient;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
@@ -44,16 +45,15 @@ public class OceanSchedulesElasticAdminTask {
 
     private void initialize() throws FileNotFoundException {
         StringBuilder result = new StringBuilder("");
-        ClassLoader classLoader = getClass().getClassLoader();
-        File file = new File(classLoader.getResource("config/OceanSchedulesElasticIndexDef.json").getFile());
+        InputStream inputStream = OceanSchedulesElasticAdminTask.class.getResourceAsStream("/config/OceanSchedulesElasticIndexDef.json");
 
-        try (Scanner scanner = new Scanner(file)) {
+        try (Scanner scanner = new Scanner(inputStream)) {
             while (scanner.hasNextLine()) {
                 String line = scanner.nextLine();
                 result.append(line).append("\n");
             }
             scanner.close();
-        } catch (IOException e) {
+        } catch (Exception e) {
             throw e;
         }
 
