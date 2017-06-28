@@ -47,7 +47,9 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             log.error("Required information not provided to perform request");
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
         }
-        
+        if(serviceDiscoveryRTO.isAuthorizationRequired()) {
+            
+        }
         return buildRequest(serviceDiscoveryRTO, responseClass);
     }
 

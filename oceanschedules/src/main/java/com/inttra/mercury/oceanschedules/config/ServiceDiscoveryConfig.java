@@ -19,6 +19,7 @@ public class ServiceDiscoveryConfig {
     private String port;
     private String baseUri;
     private String path;
+    private boolean authorizationRequired;
     private Map<String, String> queryParams;
     private Object payload;
     private Map<String, String> scacCodeMapping;
