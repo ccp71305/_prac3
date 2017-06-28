@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.service;
+package com.inttra.mercury.oceanschedules.client;
 
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.google.inject.Inject;
@@ -21,12 +21,12 @@ import javax.ws.rs.client.Client;
  * this class calls and manages carrier data retrieved from network-participant
  *
  */
-public class CarrierDataService extends AbstractOSRestExchangeService {
+public class NetworkParticipantClient extends AbstractOSRestExchangeService {
 
     private final ServiceLocator serviceLocator;
     
     @Inject
-    public CarrierDataService(Client client, ServiceLocator serviceLocator) {
+    public NetworkParticipantClient(Client client, ServiceLocator serviceLocator) {
         this.client = client;
         this.serviceLocator = serviceLocator;
     }

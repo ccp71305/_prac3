@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
@@ -29,7 +30,7 @@ public class ApiBuilderServiceTest {
     private Client client;
     
     @Mocked
-    private CarrierDataService carrierDataService;
+    private NetworkParticipantClient carrierDataService;
     
     @Mocked
     private AuthorizationService authorizationService;
