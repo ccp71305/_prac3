@@ -60,23 +60,24 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         String authToken = containerRequestContext.getHeaderString("Authorization");
 
         if (!Strings.isNullOrEmpty(authToken)) {
-            try {
-                String token_type = authToken.substring(0, 6);
-                String access_token = authToken.substring(7);
+            String token_type = authToken.substring(0, 6);
+            String access_token = authToken.substring(7);
 
-                if ("Bearer".equals(token_type) && (!Strings.isNullOrEmpty(access_token))) {
-                    boolean tokenValidity = oAuthProvider.validateToken(access_token);
-                    log.info("Token Validity: " + tokenValidity);
+            if ("Bearer".equals(token_type) && (!Strings.isNullOrEmpty(access_token))) {
+                boolean isTokenValid = oAuthProvider.validateToken(access_token);
+
+                log.info("Token Validity: " + isTokenValid);
+
+                if (!isTokenValid) {
+                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }
-            } catch (Exception e){
-                log.error("Auth Token is invalid", e);
-                //TODO: DO Nothing as of now - need to catch specific exceptions and fail the flow if token is invalid
             }
         }
 
         try {
             Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
             log.debug("Session key cookie: {}", sessionKeyCookie);
+
             if (sessionKeyCookie == null) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
@@ -86,7 +87,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             containerRequestContext.setSecurityContext(createSecurityContext(user));
         } catch (Throwable e) {
             // TODO : remove the exception handling and mock up security context
-            log.error("Authentication failure happens", e);
+            log.error("Cookie Authentication failure");
             containerRequestContext.setSecurityContext(mockedSecurityContext());
         }
     }
