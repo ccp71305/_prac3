@@ -8,5 +8,5 @@ elasticSearchConfig:
 s3Config:
   s3BucketPath: oceanschedules-data/1ksample
   s3ObjectName: CARRIER_SCHEDULE_Sample.tar.gz
-  fileStashLocation: c:/carrierschedules
+  fileStashLocation: /app/oceanschedules-loader/carrierschedules
 

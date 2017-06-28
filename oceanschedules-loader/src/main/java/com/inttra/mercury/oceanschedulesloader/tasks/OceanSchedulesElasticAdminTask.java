@@ -44,7 +44,7 @@ public class OceanSchedulesElasticAdminTask {
 
     private void initialize() throws FileNotFoundException {
         StringBuilder result = new StringBuilder("");
-        File file = new File(OceanSchedulesElasticAdminTask.class.getClassLoader().getResource("config/OceanSchedulesElasticIndexDef.json").getFile());
+        File file = new File("./config/OceanSchedulesElasticIndexDef.json");
 
         try (Scanner scanner = new Scanner(file)) {
             while (scanner.hasNextLine()) {
