@@ -18,13 +18,13 @@ import org.junit.runner.RunWith;
  * 
  */
 @RunWith(JMockit.class)
-public class OSRestExchangeServiceTest {
+public class RestExchangeServiceTest {
     
     private final Client client = ClientBuilder.newClient();
     
-    private final OSRestExchangeService osRestExchangeService;
+    private final RestExchangeService osRestExchangeService;
     
-    public OSRestExchangeServiceTest() {
+    public RestExchangeServiceTest() {
         osRestExchangeService = new OSRestExchangeServiceImpl();
     }
     
@@ -156,7 +156,7 @@ public class OSRestExchangeServiceTest {
     /**
      *
      */
-    public class OSRestExchangeServiceImpl implements OSRestExchangeService {
+    public class OSRestExchangeServiceImpl implements RestExchangeService {
         @Override
         public <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
             return null;

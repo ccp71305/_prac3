@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.client;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeService;
+import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
@@ -22,7 +22,7 @@ import lombok.extern.slf4j.Slf4j;
  *
  */
 @Slf4j
-public class GeographyClient extends AbstractOSRestExchangeService {
+public class GeographyClient extends OceanSchedulesRestExchangeService {
 
     // TODO: optimize later
     public static Map<String, Geography> simpleCache = new HashMap<>();

@@ -4,7 +4,7 @@ import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeService;
+import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.util.CarrierDataField;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
@@ -21,7 +21,7 @@ import javax.ws.rs.client.Client;
  * this class calls and manages carrier data retrieved from network-participant
  *
  */
-public class NetworkParticipantClient extends AbstractOSRestExchangeService {
+public class NetworkParticipantClient extends OceanSchedulesRestExchangeService {
 
     private final ServiceLocator serviceLocator;
     

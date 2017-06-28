@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.controller.ElasticSearchAuthorizationFilter;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 
 import java.util.List;
@@ -27,33 +26,40 @@ import lombok.extern.slf4j.Slf4j;
  *
  */
 @Slf4j
-public abstract class AbstractOSRestExchangeService implements OSRestExchangeService {
+public abstract class OceanSchedulesRestExchangeService implements RestExchangeService {
 
     private final RestClientErrorResolver restClientErrorResolver = new RestClientErrorResolver();
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
 
     protected Client client;
 
-    public AbstractOSRestExchangeService() {
+    public OceanSchedulesRestExchangeService() {
     }
 
     @Override
     public <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
-        if (null != serviceDiscoveryRTO && null != responseClass) {
-            WebTarget webTarget = buildWebTarget(serviceDiscoveryRTO);
-            if (null != webTarget) {
-                if (null != serviceDiscoveryRTO.getQueryParams()) {
-                    for (Entry queryParam : serviceDiscoveryRTO.getQueryParams().entrySet()) {
-                        if (null != queryParam.getKey()) {
-                            webTarget = webTarget.queryParam(queryParam.getKey().toString(), queryParam.getValue());
-                        }
+        if (null == serviceDiscoveryRTO || null == responseClass) {
+            log.error("Required information not provided to perform request");
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
+        }
+        
+        return buildRequest(serviceDiscoveryRTO, responseClass);
+    }
+
+    private <T> List<T> buildRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) throws MercuryOSServiceException {
+        WebTarget webTarget = buildWebTarget(serviceDiscoveryRTO);
+        if (null == webTarget) {
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_WEBTARGET_BUILD_FAILURE);
+        } else {
+            if (null != serviceDiscoveryRTO.getQueryParams()) {
+                for (Entry queryParam : serviceDiscoveryRTO.getQueryParams().entrySet()) {
+                    if (null != queryParam.getKey()) {
+                        webTarget = webTarget.queryParam(queryParam.getKey().toString(), queryParam.getValue());
                     }
                 }
-                return handleRestRequest(serviceDiscoveryRTO.getMethod(), webTarget, serviceDiscoveryRTO.getPayload(), responseClass);
             }
+            return handleRestRequest(serviceDiscoveryRTO.getMethod(), webTarget, serviceDiscoveryRTO.getPayload(), responseClass);
         }
-        log.error("Required information not provided to perform request");
-        throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
     }
 
     private WebTarget buildWebTarget(ServiceDiscoveryConfig serviceDiscoveryRTO) {

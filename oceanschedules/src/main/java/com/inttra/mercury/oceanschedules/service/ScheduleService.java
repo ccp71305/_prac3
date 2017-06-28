@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeService;
+import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
@@ -32,7 +32,7 @@ import lombok.extern.slf4j.Slf4j;
  * schedule data and maps them to a proper rest contract object
  */
 @Slf4j
-public class ScheduleService extends AbstractOSRestExchangeService {
+public class ScheduleService extends OceanSchedulesRestExchangeService {
 
     private static final int THREAD_POOL_SIZE = 60;
     private final ApiBuilderService apiBuilderService;

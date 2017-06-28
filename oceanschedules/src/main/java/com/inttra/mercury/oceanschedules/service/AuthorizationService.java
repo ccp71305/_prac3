@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeService;
+import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import java.util.Map;
 import javax.ws.rs.client.Client;
@@ -12,7 +12,7 @@ import javax.ws.rs.client.Client;
  * requests
  *
  */
-public class AuthorizationService extends AbstractOSRestExchangeService {
+public class AuthorizationService extends OceanSchedulesRestExchangeService {
 
     private final ServiceLocator serviceLocator;
 

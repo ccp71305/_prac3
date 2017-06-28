@@ -29,7 +29,7 @@ import org.junit.runner.RunWith;
  * 
  */
 @RunWith(JMockit.class)
-public class AbstractOSRestExchangeServiceTest {
+public class OceanSchedulesRestExchangeServiceTest {
     
     private final Client client;
     
@@ -47,11 +47,11 @@ public class AbstractOSRestExchangeServiceTest {
     @Mocked
     private EnrichmentService enrichmentService;
     
-    private final AbstractOSRestExchangeServiceMockUp restClientMockUpHelper;
+    private final OceanSchedulesRestExchangeServiceMockUp restClientMockUpHelper;
     
-    public AbstractOSRestExchangeServiceTest() {
+    public OceanSchedulesRestExchangeServiceTest() {
         client = ClientBuilder.newClient();
-        restClientMockUpHelper = new AbstractOSRestExchangeServiceMockUp(client);
+        restClientMockUpHelper = new OceanSchedulesRestExchangeServiceMockUp(client);
         abstractOSRestExchangeService = new ScheduleService(client, apiBuilderService, serviceLocator, translatorService, enrichmentService);
     }
     
@@ -87,7 +87,7 @@ public class AbstractOSRestExchangeServiceTest {
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
-        Assert.assertEquals("Expected errorCode ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE.getErrorCode(), errorCode);
+        Assert.assertEquals("Expected errorCode ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_WEBTARGET_BUILD_FAILURE.getErrorCode(), errorCode);
     }
     
     /**

@@ -9,7 +9,7 @@ import javax.ws.rs.client.Invocation;
  * Interface to be used for services requiring rest request exchanging
  *
  */
-public interface OSRestExchangeService {
+public interface RestExchangeService {
 
     public <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass);
 

@@ -4,7 +4,7 @@ import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
-import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeService;
+import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
@@ -22,7 +22,7 @@ import javax.ws.rs.client.Client;
  * various sources
  *
  */
-public class ApiBuilderService extends AbstractOSRestExchangeService {
+public class ApiBuilderService extends OceanSchedulesRestExchangeService {
 
     private final NetworkParticipantClient carrierDataService;
     private final AuthorizationService authorizationService;

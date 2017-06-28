@@ -19,19 +19,19 @@ import mockit.MockUp;
  * Handles the creation of mock objects used with the AbstractOSRestExchangeServiceTest class
  * 
  */
-public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
+public class OceanSchedulesRestExchangeServiceMockUp extends MockUpBase {
     
     private final Map<String, Object> map;
     private final Client client;
     
-    public AbstractOSRestExchangeServiceMockUp(Client client) {
+    public OceanSchedulesRestExchangeServiceMockUp(Client client) {
         map = new HashMap<>();
         map.put("scac", "scac1001");
         this.client = client;
     }
     
     public void initializeDoPerformRestRequestSuccessMockup() {
-        new MockUp<AbstractOSRestExchangeService>() {
+        new MockUp<OceanSchedulesRestExchangeService>() {
             
             @Mock
             WebTarget buildWebTarget(ServiceDiscoveryConfig serviceDiscoveryRTO) {
@@ -49,7 +49,7 @@ public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
     }
     
     public void initializeDoPerformRestRequestNullWebTargetMockUp() {
-        new MockUp<AbstractOSRestExchangeService>() {
+        new MockUp<OceanSchedulesRestExchangeService>() {
             
             @Mock
             WebTarget buildWebTarget(ServiceDiscoveryConfig serviceDiscoveryRTO) {
@@ -67,7 +67,7 @@ public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
     }
     
     public void initializeDoPerformRestRequestExceptionWebTargetMockUp() {
-        new MockUp<AbstractOSRestExchangeService>() {
+        new MockUp<OceanSchedulesRestExchangeService>() {
             
             @Mock
             WebTarget buildWebTarget(ServiceDiscoveryConfig serviceDiscoveryRTO) {
@@ -85,7 +85,7 @@ public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
     }
     
     public void initializeDoPerformRestRequestNullHandleMockUp() {
-        new MockUp<AbstractOSRestExchangeService>() {
+        new MockUp<OceanSchedulesRestExchangeService>() {
             
             @Mock
             WebTarget buildWebTarget(ServiceDiscoveryConfig serviceDiscoveryRTO) {
@@ -101,7 +101,7 @@ public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
     }
     
     public void initializeDoPerformRestRequestExceptionHandleMockUp() {
-        new MockUp<AbstractOSRestExchangeService>() {
+        new MockUp<OceanSchedulesRestExchangeService>() {
             
             @Mock
             WebTarget buildWebTarget(ServiceDiscoveryConfig serviceDiscoveryRTO) {
@@ -117,7 +117,7 @@ public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
     }
     
     public void initializeHandleRestRequestSuccessMockup() {
-        new MockUp<AbstractOSRestExchangeService>() {
+        new MockUp<OceanSchedulesRestExchangeService>() {
             @Mock
             Response handleGetRequest(WebTarget webTarget) {
                 return Response.status(Response.Status.OK).entity(map).build();
@@ -164,7 +164,7 @@ public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
     }
     
     public void initializeHandleRestRequestHandleNullMockup() {
-        new MockUp<AbstractOSRestExchangeService>() {
+        new MockUp<OceanSchedulesRestExchangeService>() {
             @Mock
             Response handleGetRequest(WebTarget webTarget) {
                 return null;
@@ -211,7 +211,7 @@ public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
     }
     
     public void initializeHandleRestRequestResolveNullMockup() {
-        new MockUp<AbstractOSRestExchangeService>() {
+        new MockUp<OceanSchedulesRestExchangeService>() {
             @Mock
             Response handleGetRequest(WebTarget webTarget) {
                 return Response.status(Response.Status.OK).entity(map).build();
@@ -250,7 +250,7 @@ public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
     }
     
     public void initializeHandleRestRequestHandleExceptionMockup() {
-        new MockUp<AbstractOSRestExchangeService>() {
+        new MockUp<OceanSchedulesRestExchangeService>() {
             @Mock
             Response handleGetRequest(WebTarget webTarget) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
@@ -297,7 +297,7 @@ public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
     }
     
     public void initializeHandleRestRequestResolveExceptionMockup() {
-        new MockUp<AbstractOSRestExchangeService>() {
+        new MockUp<OceanSchedulesRestExchangeService>() {
             @Mock
             Response handleGetRequest(WebTarget webTarget) {
                 return Response.status(Response.Status.OK).entity(map).build();
@@ -336,7 +336,7 @@ public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
     }
     
     public void initializeHandleHttpRequestSuccessMockUp() {
-        new MockUp<AbstractOSRestExchangeService>() {
+        new MockUp<OceanSchedulesRestExchangeService>() {
             
             @Mock
             Invocation.Builder applyDefaultGetHeaders(Invocation.Builder request) {
@@ -375,7 +375,7 @@ public class AbstractOSRestExchangeServiceMockUp extends MockUpBase {
     }
     
     public void initializeHandleHttpRequestPerformExceptionMockUp() {
-        new MockUp<AbstractOSRestExchangeService>() {
+        new MockUp<OceanSchedulesRestExchangeService>() {
             
             @Mock
             Invocation.Builder applyDefaultGetHeaders(Invocation.Builder request) {
