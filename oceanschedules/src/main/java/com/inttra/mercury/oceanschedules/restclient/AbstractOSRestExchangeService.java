@@ -74,6 +74,7 @@ public abstract class AbstractOSRestExchangeService implements OSRestExchangeSer
             webTarget = client.target(url);
             if (ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryRTO.getOwner()) && "schedule".equals(serviceDiscoveryRTO.getType())) {
                 //webTarget.register(ElasticSearchAuthorizationFilter.class);
+                String x = "a";
             }
         }
         return webTarget;
