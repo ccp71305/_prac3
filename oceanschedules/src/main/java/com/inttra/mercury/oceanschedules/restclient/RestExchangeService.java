@@ -3,7 +3,10 @@ package com.inttra.mercury.oceanschedules.restclient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
 import javax.ws.rs.client.Invocation;
+import javax.ws.rs.client.WebTarget;
 
 /**
  * Interface to be used for services requiring rest request exchanging
@@ -50,5 +53,26 @@ public interface RestExchangeService {
         }
         return request;
     }
-
+    
+    default public WebTarget addCustomHeaders(Map<String, String> headers, WebTarget webTarget) {
+        if (null != headers) {
+            for (Entry header : headers.entrySet()) {
+                if (null != header.getKey()) {
+                    webTarget = webTarget.queryParam(header.getKey().toString(), header.getValue());
+                }
+            }
+        }
+        return webTarget;
+    }
+    
+    default public WebTarget addQueryParameters(Map<String, String> queryParameters, WebTarget webTarget) {
+        if (null != queryParameters) {
+            for (Entry queryParam : queryParameters.entrySet()) {
+                if (null != queryParam.getKey()) {
+                    webTarget = webTarget.queryParam(queryParam.getKey().toString(), queryParam.getValue());
+                }
+            }
+        }
+        return webTarget;
+    }
 }

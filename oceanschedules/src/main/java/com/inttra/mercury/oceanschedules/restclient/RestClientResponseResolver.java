@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.util.List;
 import javax.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.http.Header;
 
 /**
  * Handles success responses encountered by the jersey rest client
@@ -86,18 +87,32 @@ public class RestClientResponseResolver {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESPONSE_MAPPING_ERROR);
         }
         JavaType type = objectMapper.getTypeFactory().constructCollectionType(List.class, responseClass);
-        if(responseClass.equals(Response.class)) {   
+        if(responseClass.equals(Response.class)) {
             return objectMapper.convertValue(response, type);
+        } else if(responseClass.equals(Header.class)) {
+            return objectMapper.convertValue(response.getHeaders(), type);
         } else {
             String responseString = response.readEntity(String.class);
             log.debug("api response string -> " + responseString);
             try {
-                
                 return objectMapper.readValue(responseString, type);
             } catch (IOException ex) {
                 log.error("mapResponseEntity() -> ", ex);
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESPONSE_MAPPING_ERROR);
             }
+        }
+    }
+    
+    public static <T> T mapSingleEntityString(ObjectMapper objectMapper, String responseEntity, Class<T> responseClass) {
+        if (null == responseEntity || null == responseClass) {
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESPONSE_MAPPING_ERROR);
+        }
+        log.debug("api response entity -> " + responseEntity);
+        try {
+            return objectMapper.readValue(responseEntity, responseClass);
+        } catch (IOException ex) {
+            log.error("mapResponseEntity() -> ", ex);
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESPONSE_MAPPING_ERROR);
         }
     }
 }

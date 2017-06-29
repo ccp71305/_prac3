@@ -11,6 +11,7 @@ import com.inttra.mercury.oceanschedules.service.AuthorizationService;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
 import javax.ws.rs.HttpMethod;
@@ -22,6 +23,7 @@ import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.http.Header;
 
 /**
  * This class is extended by api service classes to provide the functionality of
@@ -64,13 +66,8 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         if (null == webTarget) {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_WEBTARGET_BUILD_FAILURE);
         } else {
-            if (null != serviceDiscoveryRTO.getQueryParams()) {
-                for (Entry queryParam : serviceDiscoveryRTO.getQueryParams().entrySet()) {
-                    if (null != queryParam.getKey()) {
-                        webTarget = webTarget.queryParam(queryParam.getKey().toString(), queryParam.getValue());
-                    }
-                }
-            }
+            webTarget = addQueryParameters(serviceDiscoveryRTO.getQueryParams(), webTarget);
+            webTarget = addCustomHeaders(serviceDiscoveryRTO.getHeaders(), webTarget);
             return handleRestRequest(serviceDiscoveryRTO.getMethod(), webTarget, serviceDiscoveryRTO.getPayload(), responseClass);
         }
     }
