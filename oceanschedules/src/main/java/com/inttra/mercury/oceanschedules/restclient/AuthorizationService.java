@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.service;
+package com.inttra.mercury.oceanschedules.restclient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
