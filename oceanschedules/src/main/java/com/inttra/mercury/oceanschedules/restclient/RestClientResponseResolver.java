@@ -82,18 +82,22 @@ public class RestClientResponseResolver {
     }
 
     private static <T> List<T> mapResponseEntity(ObjectMapper objectMapper, Response response, Class<T> responseClass) {
-        if (null != response && null != responseClass) {
+        if (null == response || null == responseClass) {
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESPONSE_MAPPING_ERROR);
+        }
+        JavaType type = objectMapper.getTypeFactory().constructCollectionType(List.class, responseClass);
+        if(responseClass.equals(Response.class)) {   
+            return objectMapper.convertValue(response, type);
+        } else {
             String responseString = response.readEntity(String.class);
             log.debug("api response string -> " + responseString);
             try {
-                JavaType type = objectMapper.getTypeFactory().constructCollectionType(List.class, responseClass);
+                
                 return objectMapper.readValue(responseString, type);
             } catch (IOException ex) {
                 log.error("mapResponseEntity() -> ", ex);
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESPONSE_MAPPING_ERROR);
             }
-        } else {
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESPONSE_MAPPING_ERROR);
         }
     }
 }

@@ -20,6 +20,7 @@ public class ServiceLocator {
     private static final String SCHEDULE = "schedule";
     private static final String GEOGRAPHY = "geography-by-code";
     private static final String CARRIER_DATA = "carrier-data";
+    private static final String INTTRA_OAUTH = "inttra-oauth";
     private final List<ServiceDiscoveryConfig> inttraResources;
     private final List<ServiceDiscoveryConfig> allCarrierResources;
     private final Map<String, String> unlocCodeToPortGroupMapping;
@@ -60,6 +61,18 @@ public class ServiceLocator {
     public ServiceDiscoveryConfig getCarrierDataResource() {
         return inttraResources.stream()
                 .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> CARRIER_DATA.equals(serviceDiscoveryConfig.getType()))
+                .map(this::buildNewServiceDiscoveryConfig).findFirst().orElse(null);
+    }
+    
+    /**
+     * extracts the inttra oauth resource configuration
+     *
+     * @return a ServiceDiscoveryConfig object containing the inttra oauth
+     * data configuration
+     */
+    public ServiceDiscoveryConfig getInttraOAuthResource() {
+        return inttraResources.stream()
+                .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> INTTRA_OAUTH.equals(serviceDiscoveryConfig.getType()))
                 .map(this::buildNewServiceDiscoveryConfig).findFirst().orElse(null);
     }
 

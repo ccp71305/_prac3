@@ -11,7 +11,7 @@ import javax.ws.rs.client.Invocation;
  */
 public interface RestExchangeService {
 
-    public <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass);
+    public <T> List<T> exchange(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass);
 
     default public Invocation.Builder applyDefaultGetHeaders(Invocation.Builder request) {
         if (null != request) {

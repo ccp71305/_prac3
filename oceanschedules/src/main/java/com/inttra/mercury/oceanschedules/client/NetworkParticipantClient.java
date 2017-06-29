@@ -39,7 +39,7 @@ public class NetworkParticipantClient {
         if (inttraCarrierDataResourceConfig == null) {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED);
         }
-        List<Map> carrierDataMap = restExchangeService.doPerformRestRequest(inttraCarrierDataResourceConfig, Map.class);
+        List<Map> carrierDataMap = restExchangeService.exchange(inttraCarrierDataResourceConfig, Map.class);
         List<CarrierData> carrierData = buildCarrierData(carrierDataMap);
         if (null != carrierData && !carrierData.isEmpty()) {
             return carrierData.stream().filter((CarrierData data) -> requestedScacCodes.contains(data.getScacCode())).collect(Collectors.toList());

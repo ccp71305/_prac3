@@ -38,7 +38,7 @@ public class GeographyClient {
         ServiceDiscoveryConfig serviceDiscoveryConfig = prepareRequestConfig(geoLocationPort);
         List<Geography> response = Collections.emptyList();
         try {
-            response = restExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Geography.class);
+            response = restExchangeService.exchange(serviceDiscoveryConfig, Geography.class);
         } catch(Exception e) {
             log.error("Exception when fetch geo data", e);
         }

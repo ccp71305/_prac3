@@ -56,7 +56,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestNullWebTargetMockUp();
         int errorCode = 999999999;
         try {
-            restExchangeService.doPerformRestRequest(null, Map.class);
+            restExchangeService.exchange(null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -74,7 +74,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestNullWebTargetMockUp();
         int errorCode = 999999999;
         try {
-            restExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
+            restExchangeService.exchange(serviceDiscoveryConfig, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -91,7 +91,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
         int errorCode = 999999999;
         try {
-            restExchangeService.doPerformRestRequest(null, Map.class);
+            restExchangeService.exchange(null, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -110,7 +110,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
         int errorCode = 999999999;
         try {
-            restExchangeService.doPerformRestRequest(serviceDiscoveryConfig, null);
+            restExchangeService.exchange(serviceDiscoveryConfig, null);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -130,7 +130,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
         int errorCode = 999999999;
         try {
-            restExchangeService.doPerformRestRequest(serviceDiscoveryConfig, null);
+            restExchangeService.exchange(serviceDiscoveryConfig, null);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -149,7 +149,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
         int errorCode = 999999999;
         try {
-            restExchangeService.doPerformRestRequest(serviceDiscoveryConfig, null);
+            restExchangeService.exchange(serviceDiscoveryConfig, null);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -168,7 +168,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
         int errorCode = 999999999;
         try {
-            restExchangeService.doPerformRestRequest(serviceDiscoveryConfig, null);
+            restExchangeService.exchange(serviceDiscoveryConfig, null);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -185,7 +185,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         ServiceDiscoveryConfig serviceDiscoveryConfig = buildServiceDiscoveryConfig();
         serviceDiscoveryConfig.setMethod(HttpMethod.DELETE);
         restClientMockUpHelper.initializeDoPerformRestRequestNullHandleMockUp();
-        List<Map> result = restExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
+        List<Map> result = restExchangeService.exchange(serviceDiscoveryConfig, Map.class);
         Assert.assertEquals("Expected null result ", null, result);
     }
     
@@ -201,7 +201,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestExceptionWebTargetMockUp();
         int errorCode = 999999999;
         try {
-            restExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
+            restExchangeService.exchange(serviceDiscoveryConfig, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -220,7 +220,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         restClientMockUpHelper.initializeDoPerformRestRequestExceptionHandleMockUp();
         int errorCode = 999999999;
         try {
-            restExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
+            restExchangeService.exchange(serviceDiscoveryConfig, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -238,7 +238,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         serviceDiscoveryConfig.setMethod(HttpMethod.POST);
         serviceDiscoveryConfig.setPayload(null);
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
-        List<Map> result = restExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
+        List<Map> result = restExchangeService.exchange(serviceDiscoveryConfig, Map.class);
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).get("scac"));
     }
     
@@ -253,7 +253,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         serviceDiscoveryConfig.setMethod(HttpMethod.PUT);
         serviceDiscoveryConfig.setPayload(null);
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
-        List<Map> result = restExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
+        List<Map> result = restExchangeService.exchange(serviceDiscoveryConfig, Map.class);
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).get("scac"));
     }
     
@@ -270,7 +270,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("scac1001");
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
-        List<Map> response = restExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
+        List<Map> response = restExchangeService.exchange(serviceDiscoveryConfig, Map.class);
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", response.get(0).get("scac"));
     }
     
@@ -287,7 +287,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("scac1001");
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
-        List<Map> response = restExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
+        List<Map> response = restExchangeService.exchange(serviceDiscoveryConfig, Map.class);
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", response.get(0).get("scac"));
     }
     
@@ -304,7 +304,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("scac1001");
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
-        List<Map> response = restExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
+        List<Map> response = restExchangeService.exchange(serviceDiscoveryConfig, Map.class);
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", response.get(0).get("scac"));
     }
     
@@ -321,7 +321,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         Schedule scheduleRTO = new Schedule();
         scheduleRTO.setScac("scac1001");
         restClientMockUpHelper.initializeDoPerformRestRequestSuccessMockup();
-        List<Map> response = restExchangeService.doPerformRestRequest(serviceDiscoveryConfig, Map.class);
+        List<Map> response = restExchangeService.exchange(serviceDiscoveryConfig, Map.class);
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", response.get(0).get("scac"));
     }
     

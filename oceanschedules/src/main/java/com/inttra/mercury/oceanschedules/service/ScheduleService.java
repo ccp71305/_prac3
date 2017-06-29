@@ -73,7 +73,7 @@ public class ScheduleService {
             ExecutorService executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
             return IntStream.range(0, serviceDiscoveryApis.size()).parallel()
                     .boxed()
-                    .map((Integer index) -> CompletableFuture.supplyAsync(() -> restExchangeService.doPerformRestRequest(serviceDiscoveryApis.get(index), Map.class), executorService)
+                    .map((Integer index) -> CompletableFuture.supplyAsync(() -> restExchangeService.exchange(serviceDiscoveryApis.get(index), Map.class), executorService)
                     .exceptionally((Throwable t) -> {
                         log.error("aggregateCarrierSchedules() -> asynchronous rest request exception -> ", t);
                         return handleCarrierResourceCompletionException(index, serviceDiscoveryApis, queryParams, executorService);
@@ -108,7 +108,7 @@ public class ScheduleService {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED);
         }
         log.debug("Falling back to inttra data.");
-        return CompletableFuture.supplyAsync(() -> restExchangeService.doPerformRestRequest(fallbackResourceApi, Map.class), executorService)
+        return CompletableFuture.supplyAsync(() -> restExchangeService.exchange(fallbackResourceApi, Map.class), executorService)
                 .exceptionally((Throwable tr) -> {
                     log.error("Asynchronous rest exception attempting search api call -> ", tr);
                     throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE);

@@ -158,7 +158,7 @@ public class RestExchangeServiceTest {
      */
     public class OSRestExchangeServiceImpl implements RestExchangeService {
         @Override
-        public <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
+        public <T> List<T> exchange(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
             return null;
         }
     }

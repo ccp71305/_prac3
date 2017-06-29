@@ -6,11 +6,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.oceanschedules.rto.InttraAuthorization;
 import com.inttra.mercury.oceanschedules.service.AuthorizationService;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 
 import java.util.List;
 import java.util.Map.Entry;
+import java.util.Optional;
 import javax.ws.rs.HttpMethod;
 import javax.ws.rs.ProcessingException;
 import javax.ws.rs.client.Client;
@@ -42,18 +44,22 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     @Override
-    public <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
+    public <T> List<T> exchange(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
         if (null == serviceDiscoveryRTO || null == responseClass) {
             log.error("Required information not provided to perform request");
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
         }
         if(serviceDiscoveryRTO.isAuthorizationRequired()) {
-            
+            Optional<ServiceDiscoveryConfig> authorizationApi = authorizationService.getAuthorizationApi(serviceDiscoveryRTO.getOwner());
+            if(authorizationApi.isPresent()) {
+                List<Response> authorizationResponse = doPerformRestRequest(authorizationApi.get(), Response.class);
+                authorizationService.applyAuthorizationToRequest(serviceDiscoveryRTO, authorizationResponse.get(0), OBJECT_MAPPER);
+            }
         }
-        return buildRequest(serviceDiscoveryRTO, responseClass);
+        return doPerformRestRequest(serviceDiscoveryRTO, responseClass);
     }
 
-    private <T> List<T> buildRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) throws MercuryOSServiceException {
+    private <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) throws MercuryOSServiceException {
         WebTarget webTarget = buildWebTarget(serviceDiscoveryRTO);
         if (null == webTarget) {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_WEBTARGET_BUILD_FAILURE);
