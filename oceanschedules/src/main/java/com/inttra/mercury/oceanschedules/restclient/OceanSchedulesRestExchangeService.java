@@ -1,19 +1,17 @@
 package com.inttra.mercury.oceanschedules.restclient;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationConfig;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.rto.InttraAuthorization;
 import com.inttra.mercury.oceanschedules.service.AuthorizationService;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Optional;
 import javax.ws.rs.HttpMethod;
 import javax.ws.rs.ProcessingException;
 import javax.ws.rs.client.Client;
@@ -23,7 +21,6 @@ import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.Header;
 
 /**
  * This class is extended by api service classes to provide the functionality of
@@ -34,7 +31,9 @@ import org.apache.http.Header;
 public class OceanSchedulesRestExchangeService implements RestExchangeService {
 
     private final RestClientErrorResolver restClientErrorResolver = new RestClientErrorResolver();
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
+            .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     private final Client client;
     private final AuthorizationService authorizationService;
@@ -52,10 +51,13 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
         }
         if(serviceDiscoveryRTO.isAuthorizationRequired()) {
-            Optional<ServiceDiscoveryConfig> authorizationApi = authorizationService.getAuthorizationApi(serviceDiscoveryRTO.getOwner());
-            if(authorizationApi.isPresent()) {
-                List<Response> authorizationResponse = doPerformRestRequest(authorizationApi.get(), Response.class);
+            ServiceDiscoveryConfig authorizationApi = authorizationService.getAuthorizationApi(serviceDiscoveryRTO.getOwner());
+            if(null != authorizationApi) {
+                List<Response> authorizationResponse = doPerformRestRequest(authorizationApi, Response.class);
                 authorizationService.applyAuthorizationToRequest(serviceDiscoveryRTO, authorizationResponse.get(0), OBJECT_MAPPER);
+            } else {
+                log.error("Failed to add required authorizations for api call -> " + serviceDiscoveryRTO.toString());
+                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_FAILURE_TO_ADD_AUTHORIZATIONS);
             }
         }
         return doPerformRestRequest(serviceDiscoveryRTO, responseClass);
@@ -67,8 +69,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_WEBTARGET_BUILD_FAILURE);
         } else {
             webTarget = addQueryParameters(serviceDiscoveryRTO.getQueryParams(), webTarget);
-            webTarget = addCustomHeaders(serviceDiscoveryRTO.getHeaders(), webTarget);
-            return handleRestRequest(serviceDiscoveryRTO.getMethod(), webTarget, serviceDiscoveryRTO.getPayload(), responseClass);
+            return handleRestRequest(serviceDiscoveryRTO.getMethod(), webTarget, serviceDiscoveryRTO.getHeaders(), serviceDiscoveryRTO.getPayload(), responseClass);
         }
     }
 
@@ -96,26 +97,26 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         return webTarget;
     }
 
-    private <T> List<T> handleRestRequest(String httpMethod, WebTarget webTarget, Object payload, Class<T> responseClass) {
+    private <T> List<T> handleRestRequest(String httpMethod, WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
         if (null != httpMethod && null != webTarget && null != responseClass) {
             try {
                 List<T> responseData = null;
                 Response responseEntity;
                 switch (httpMethod) {
                     case HttpMethod.GET:
-                        responseEntity = handleGetRequest(webTarget);
+                        responseEntity = handleGetRequest(webTarget, headers);
                         responseData = RestClientResponseResolver.resolveGetResponse(OBJECT_MAPPER, responseEntity, responseClass);
                         break;
                     case HttpMethod.POST:
-                        responseEntity = handlePostRequest(webTarget, payload);
+                        responseEntity = handlePostRequest(webTarget, headers, payload);
                         responseData = RestClientResponseResolver.resolvePostResponse(OBJECT_MAPPER, responseEntity, responseClass);
                         break;
                     case HttpMethod.PUT:
-                        responseEntity = handlePutRequest(webTarget, payload);
+                        responseEntity = handlePutRequest(webTarget, headers, payload);
                         responseData = RestClientResponseResolver.resolvePutResponse(OBJECT_MAPPER, responseEntity, responseClass);
                         break;
                     case HttpMethod.DELETE:
-                        responseEntity = handleDeleteRequest(webTarget);
+                        responseEntity = handleDeleteRequest(webTarget, headers);
                         responseData = RestClientResponseResolver.resolveDeleteResponse(OBJECT_MAPPER, responseEntity, responseClass);
                         break;
                     default:
@@ -133,10 +134,11 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         }
     }
 
-    private Response handleGetRequest(WebTarget webTarget) {
+    private Response handleGetRequest(WebTarget webTarget, Map<String, String> headers) {
         if (null != webTarget) {
             Invocation.Builder request = webTarget.request();
             request = applyDefaultGetHeaders(request);
+            request = applyCustomHeaders(request, headers);
             log.debug("Making external GET request to " + webTarget);
             Response responseEntity = performGetRequest(request);
             restClientErrorResolver.checkErrorResponse(responseEntity);
@@ -146,10 +148,11 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         }
     }
 
-    private Response handlePostRequest(WebTarget webTarget, Object payload) {
+    private Response handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
         if (null != webTarget) {
             Invocation.Builder request = webTarget.request();
             request = applyDefaultPostHeaders(request);
+            request = applyCustomHeaders(request, headers);
             log.debug("Making external POST request to " + webTarget + " with payload = " + payload);
             Response responseEntity = performPostRequest(request, payload);
             restClientErrorResolver.checkErrorResponse(responseEntity);
@@ -159,10 +162,11 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         }
     }
 
-    private Response handlePutRequest(WebTarget webTarget, Object payload) {
+    private Response handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
         if (null != webTarget) {
             Invocation.Builder request = webTarget.request(MediaType.APPLICATION_JSON);
             request = applyDefaultPutHeaders(request);
+            request = applyCustomHeaders(request, headers);
             log.debug("Making external PUT request to " + webTarget + " with payload = " + payload);
             Response responseEntity = performPutRequest(request, payload);
             restClientErrorResolver.checkErrorResponse(responseEntity);
@@ -172,10 +176,11 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         }
     }
 
-    private Response handleDeleteRequest(WebTarget webTarget) {
+    private Response handleDeleteRequest(WebTarget webTarget, Map<String, String> headers) {
         if (null != webTarget) {
             Invocation.Builder request = webTarget.request(MediaType.APPLICATION_JSON);
             request = applyDefaultDeleteHeaders(request);
+            request = applyCustomHeaders(request, headers);
             log.debug("Making external DELETE request to " + webTarget);
             Response responseEntity = performDeleteRequest(request);
             restClientErrorResolver.checkErrorResponse(responseEntity);

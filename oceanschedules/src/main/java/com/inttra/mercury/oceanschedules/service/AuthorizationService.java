@@ -8,9 +8,8 @@ import com.inttra.mercury.oceanschedules.rto.InttraAuthorization;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
-import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.ws.rs.core.Response;
 
@@ -23,7 +22,10 @@ public class AuthorizationService {
 
     private final ServiceLocator serviceLocator;
     
-    //temporary cache
+    /*
+     * TODO::use cache to limit api requests and add retry functionality
+     * temporary cache only inserting now
+     */
     private static final Map<String, String> AUTH_CACHE = new ConcurrentHashMap<>();
 
     @Inject
@@ -31,11 +33,11 @@ public class AuthorizationService {
         this.serviceLocator = serviceLocator;
     }
 
-    public Optional<ServiceDiscoveryConfig> getAuthorizationApi(String owner) {
+    public ServiceDiscoveryConfig getAuthorizationApi(String owner) {
         if(ResourceOwner.INTTRA.getOwner().equals(owner)) {
-            return Optional.ofNullable(serviceLocator.getInttraOAuthResource());
+            return serviceLocator.getInttraOAuthResource();
         }
-        return Optional.empty();
+        return null;
     }
 
     public void applyAuthorizationToRequest(ServiceDiscoveryConfig serviceDiscoveryConfig, Response authorizationResponse, ObjectMapper objectMapper) {
@@ -44,7 +46,11 @@ public class AuthorizationService {
             String authorizationHeader = inttraAuthorization.getTokenType() + " " + inttraAuthorization.getAccessToken();
             AUTH_CACHE.put(ResourceOwner.INTTRA.getOwner(), authorizationHeader);
             Map<String, String> headers = serviceDiscoveryConfig.getHeaders();
+            if(null == headers) {
+                headers = new HashMap<>();
+            }
             headers.put(HttpHeaderEnum.AUTHORIZATION.getAttribute(), authorizationHeader);
+            serviceDiscoveryConfig.setHeaders(headers);
         }
     }
 

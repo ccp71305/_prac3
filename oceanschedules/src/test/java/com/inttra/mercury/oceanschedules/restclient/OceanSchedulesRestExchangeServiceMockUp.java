@@ -39,7 +39,7 @@ public class OceanSchedulesRestExchangeServiceMockUp extends MockUpBase {
             }
             
             @Mock
-            <T> List<T> handleRestRequest(String httpMethod, WebTarget webTarget, Object payload, Class<T> responseClass) {
+            <T> List<T> handleRestRequest(String httpMethod, WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
                 List<T> listOfMaps = new ArrayList<>();
                 listOfMaps.add((T) map);
                 return listOfMaps;
@@ -57,7 +57,7 @@ public class OceanSchedulesRestExchangeServiceMockUp extends MockUpBase {
             }
             
             @Mock
-            <T> List<T> handleRestRequest(String httpMethod, WebTarget webTarget, Object payload, Class<T> responseClass) {
+            <T> List<T> handleRestRequest(String httpMethod, WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
                 List<T> listOfMaps = new ArrayList<>();
                 listOfMaps.add((T) map);
                 return listOfMaps;
@@ -75,7 +75,7 @@ public class OceanSchedulesRestExchangeServiceMockUp extends MockUpBase {
             }
             
             @Mock
-            <T> List<T> handleRestRequest(String httpMethod, WebTarget webTarget, Object payload, Class<T> responseClass) {
+            <T> List<T> handleRestRequest(String httpMethod, WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
                 List<T> listOfMaps = new ArrayList<>();
                 listOfMaps.add((T) map);
                 return listOfMaps;
@@ -93,7 +93,7 @@ public class OceanSchedulesRestExchangeServiceMockUp extends MockUpBase {
             }
             
             @Mock
-            <T> List<T> handleRestRequest(String httpMethod, WebTarget webTarget, Object payload, Class<T> responseClass) {
+            <T> List<T> handleRestRequest(String httpMethod, WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
                 return null;
             }
             
@@ -109,7 +109,7 @@ public class OceanSchedulesRestExchangeServiceMockUp extends MockUpBase {
             }
             
             @Mock
-            <T> List<T> handleRestRequest(String httpMethod, WebTarget webTarget, Object payload, Class<T> responseClass) {
+            <T> List<T> handleRestRequest(String httpMethod, WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
             }
             
@@ -119,19 +119,19 @@ public class OceanSchedulesRestExchangeServiceMockUp extends MockUpBase {
     public void initializeHandleRestRequestSuccessMockup() {
         new MockUp<OceanSchedulesRestExchangeService>() {
             @Mock
-            Response handleGetRequest(WebTarget webTarget) {
+            Response handleGetRequest(WebTarget webTarget, Map<String, String> headers) {
                 return Response.status(Response.Status.OK).entity(map).build();
             }
             @Mock
-            Response handlePostRequest(WebTarget webTarget, Object payload) {
+            Response handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
                 return Response.status(Response.Status.CREATED).entity(map).build();
             }
             @Mock
-            Response handlePutRequest(WebTarget webTarget, Object payload) {
+            Response handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
                 return Response.status(Response.Status.OK).entity(map).build();
             }
             @Mock
-            Response handleDeleteRequest(WebTarget webTarget) {
+            Response handleDeleteRequest(WebTarget webTarget, Map<String, String> headers) {
                 return Response.status(Response.Status.ACCEPTED).entity(map).build();
             }
         };
@@ -166,19 +166,19 @@ public class OceanSchedulesRestExchangeServiceMockUp extends MockUpBase {
     public void initializeHandleRestRequestHandleNullMockup() {
         new MockUp<OceanSchedulesRestExchangeService>() {
             @Mock
-            Response handleGetRequest(WebTarget webTarget) {
+            Response handleGetRequest(WebTarget webTarget, Map<String, String> headers) {
                 return null;
             }
             @Mock
-            Response handlePostRequest(WebTarget webTarget, Object payload) {
+            Response handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
                 return null;
             }
             @Mock
-            Response handlePutRequest(WebTarget webTarget, Object payload) {
+            Response handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
                 return null;
             }
             @Mock
-            Response handleDeleteRequest(WebTarget webTarget) {
+            Response handleDeleteRequest(WebTarget webTarget, Map<String, String> headers) {
                 return null;
             }
         };
@@ -213,19 +213,19 @@ public class OceanSchedulesRestExchangeServiceMockUp extends MockUpBase {
     public void initializeHandleRestRequestResolveNullMockup() {
         new MockUp<OceanSchedulesRestExchangeService>() {
             @Mock
-            Response handleGetRequest(WebTarget webTarget) {
+            Response handleGetRequest(WebTarget webTarget, Map<String, String> headers) {
                 return Response.status(Response.Status.OK).entity(map).build();
             }
             @Mock
-            Response handlePostRequest(WebTarget webTarget, Object payload) {
+            Response handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
                 return Response.status(Response.Status.CREATED).entity(map).build();
             }
             @Mock
-            Response handlePutRequest(WebTarget webTarget, Object payload) {
+            Response handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
                 return Response.status(Response.Status.OK).entity(map).build();
             }
             @Mock
-            Response handleDeleteRequest(WebTarget webTarget) {
+            Response handleDeleteRequest(WebTarget webTarget, Map<String, String> headers) {
                 return Response.status(Response.Status.ACCEPTED).entity(map).build();
             }
         };
@@ -252,19 +252,19 @@ public class OceanSchedulesRestExchangeServiceMockUp extends MockUpBase {
     public void initializeHandleRestRequestHandleExceptionMockup() {
         new MockUp<OceanSchedulesRestExchangeService>() {
             @Mock
-            Response handleGetRequest(WebTarget webTarget) {
+            Response handleGetRequest(WebTarget webTarget, Map<String, String> headers) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
             }
             @Mock
-            Response handlePostRequest(WebTarget webTarget, Object payload) {
+            Response handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
             }
             @Mock
-            Response handlePutRequest(WebTarget webTarget, Object payload) {
+            Response handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
             }
             @Mock
-            Response handleDeleteRequest(WebTarget webTarget) {
+            Response handleDeleteRequest(WebTarget webTarget, Map<String, String> headers) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
             }
         };
@@ -299,19 +299,19 @@ public class OceanSchedulesRestExchangeServiceMockUp extends MockUpBase {
     public void initializeHandleRestRequestResolveExceptionMockup() {
         new MockUp<OceanSchedulesRestExchangeService>() {
             @Mock
-            Response handleGetRequest(WebTarget webTarget) {
+            Response handleGetRequest(WebTarget webTarget, Map<String, String> headers) {
                 return Response.status(Response.Status.OK).entity(map).build();
             }
             @Mock
-            Response handlePostRequest(WebTarget webTarget, Object payload) {
+            Response handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
                 return Response.status(Response.Status.CREATED).entity(map).build();
             }
             @Mock
-            Response handlePutRequest(WebTarget webTarget, Object payload) {
+            Response handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
                 return Response.status(Response.Status.OK).entity(map).build();
             }
             @Mock
-            Response handleDeleteRequest(WebTarget webTarget) {
+            Response handleDeleteRequest(WebTarget webTarget, Map<String, String> headers) {
                 return Response.status(Response.Status.ACCEPTED).entity(map).build();
             }
         };

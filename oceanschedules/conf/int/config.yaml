@@ -60,6 +60,9 @@ serviceDiscovery:
       path: /auth
       queryParams:
       headers:
+        client_id: AppianWaySvcs
+        client_secret: UltraSecretKey
+        grant_type: client_credentials
       payload:
       authorizationRequired: false
     - type: carrier-data

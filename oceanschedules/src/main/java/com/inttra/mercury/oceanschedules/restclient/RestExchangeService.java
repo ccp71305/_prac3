@@ -54,15 +54,15 @@ public interface RestExchangeService {
         return request;
     }
     
-    default public WebTarget addCustomHeaders(Map<String, String> headers, WebTarget webTarget) {
+    default public Invocation.Builder applyCustomHeaders(Invocation.Builder request, Map<String, String> headers) {
         if (null != headers) {
             for (Entry header : headers.entrySet()) {
                 if (null != header.getKey()) {
-                    webTarget = webTarget.queryParam(header.getKey().toString(), header.getValue());
+                    request = request.header(header.getKey().toString(), header.getValue());
                 }
             }
         }
-        return webTarget;
+        return request;
     }
     
     default public WebTarget addQueryParameters(Map<String, String> queryParameters, WebTarget webTarget) {

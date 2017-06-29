@@ -130,6 +130,8 @@ public class ServiceLocator {
         serviceDiscoveryConfig.setProtocol(fromServiceDiscoveryConfig.getProtocol());
         serviceDiscoveryConfig.setPayload(fromServiceDiscoveryConfig.getPayload());
         serviceDiscoveryConfig.setQueryParams(fromServiceDiscoveryConfig.getQueryParams());
+        serviceDiscoveryConfig.setHeaders(fromServiceDiscoveryConfig.getHeaders());
+        serviceDiscoveryConfig.setAuthorizationRequired(fromServiceDiscoveryConfig.isAuthorizationRequired());
         return serviceDiscoveryConfig;
     }
 

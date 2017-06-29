@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import javax.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
@@ -88,7 +89,7 @@ public class RestClientResponseResolver {
         }
         JavaType type = objectMapper.getTypeFactory().constructCollectionType(List.class, responseClass);
         if(responseClass.equals(Response.class)) {
-            return objectMapper.convertValue(response, type);
+            return (List<T>) Arrays.asList(response);
         } else if(responseClass.equals(Header.class)) {
             return objectMapper.convertValue(response.getHeaders(), type);
         } else {
