@@ -55,23 +55,26 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             return;
         }
 
-        //TODO: Remove Log Statements of the Tokens
+        //TODO: Remove Exception Block, Log Statements of the Tokens
 
-        String authToken = containerRequestContext.getHeaderString("Authorization");
+        try {
+            String authToken = containerRequestContext.getHeaderString("Authorization");
+            if (!Strings.isNullOrEmpty(authToken)) {
+                String token_type = authToken.substring(0, 6);
+                String access_token = authToken.substring(7);
 
-        if (!Strings.isNullOrEmpty(authToken)) {
-            String token_type = authToken.substring(0, 6);
-            String access_token = authToken.substring(7);
+                if ("Bearer".equals(token_type) && (!Strings.isNullOrEmpty(access_token))) {
+                    boolean isTokenValid = oAuthProvider.validateToken(access_token);
+                    log.info("Token Validity: " + isTokenValid);
 
-            if ("Bearer".equals(token_type) && (!Strings.isNullOrEmpty(access_token))) {
-                boolean isTokenValid = oAuthProvider.validateToken(access_token);
-
-                log.info("Token Validity: " + isTokenValid);
-
-                if (!isTokenValid) {
-                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                    if (!isTokenValid) {
+                        log.error("Token Validation Failed");
+                        // throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                    }
                 }
             }
+        } catch (Exception e) {
+            log.error("Token Validation Failed");
         }
 
         try {
