@@ -4,7 +4,7 @@ import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeService;
+import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.util.CarrierDataField;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
@@ -15,22 +15,30 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import javax.ws.rs.client.Client;
 
 /**
  * this class calls and manages carrier data retrieved from network-participant
  *
  */
-public class NetworkParticipantClient extends AbstractOSRestExchangeService {
+public class NetworkParticipantClient {
 
+    private final OceanSchedulesRestExchangeService restExchangeService;
     private final ServiceLocator serviceLocator;
-    
+
     @Inject
-    public NetworkParticipantClient(Client client, ServiceLocator serviceLocator) {
-        this.client = client;
+    public NetworkParticipantClient(OceanSchedulesRestExchangeService restExchangeService, ServiceLocator serviceLocator) {
+        this.restExchangeService = restExchangeService;
         this.serviceLocator = serviceLocator;
     }
 
+    /**
+     * This method takes list of scac codes and exchanges a rest request with
+     * the corresponding NetworkParticipant api in order to return CarrierData
+     * associated with the scac codes
+     *
+     * @param requestedScacCodes
+     * @return
+     */
     public List<CarrierData> getCarrierDataByScacs(List<String> requestedScacCodes) {
         if (null == requestedScacCodes) {
             return Collections.emptyList();
@@ -39,7 +47,7 @@ public class NetworkParticipantClient extends AbstractOSRestExchangeService {
         if (inttraCarrierDataResourceConfig == null) {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED);
         }
-        List<Map> carrierDataMap = doPerformRestRequest(inttraCarrierDataResourceConfig, Map.class);
+        List<Map> carrierDataMap = restExchangeService.exchange(inttraCarrierDataResourceConfig, Map.class);
         List<CarrierData> carrierData = buildCarrierData(carrierDataMap);
         if (null != carrierData && !carrierData.isEmpty()) {
             return carrierData.stream().filter((CarrierData data) -> requestedScacCodes.contains(data.getScacCode())).collect(Collectors.toList());

@@ -26,6 +26,7 @@ public class MercuryOSServiceException extends MercuryUuidException {
         //rest client method not implemented
         REST_CLIENT_UNKNOWN_METHOD_REQUEST(3300, "Unknown rest client method request"),
         REST_CLIENT_REQUEST_FAILURE(3301, "Rest client request failed."),
+        REST_CLIENT_WEBTARGET_BUILD_FAILURE(3302, "Rest client webtarget build failure"),
         //rest client get request failures
         REST_CLIENT_GET_FAILURE(3305, "Failed to resolve get request."),
         //rest client post request failures

@@ -44,6 +44,21 @@ securityResources:
 
 serviceDiscovery:
   inttraResources:
+    - type: inttra-oauth
+      owner: inttra
+      method: GET
+      protocol: https
+      domain: mercury-api.gamma.inttra.com
+      port:
+      baseUri: /network
+      path: /auth
+      queryParams:
+      headers:
+        client_id: AppianWaySvcs
+        client_secret: UltraSecretKey
+        grant_type: client_credentials
+      payload:
+      authorizationRequired: false
     - type: carrier-data
       owner: inttra
       method: GET
@@ -54,7 +69,9 @@ serviceDiscovery:
       path: /reference/participants
       queryParams:
         networkFunctionCode: Carrier_VO
+      headers:
       payload:
+      authorizationRequired: true
     - type: schedule
       owner: inttra
       method: POST
@@ -66,7 +83,9 @@ serviceDiscovery:
       queryParams:
         startDate:
         endDate:
+      headers:
       payload:
+      authorizationRequired: false
     - type: geography
       owner: inttra
       method: GET
@@ -76,7 +95,9 @@ serviceDiscovery:
       baseUri: /network/reference/geography
       path: /all
       queryParams:
+      headers:
       payload:
+      authorizationRequired: true
     - type: geography-by-code
       owner: inttra
       method: GET
@@ -86,7 +107,9 @@ serviceDiscovery:
       baseUri: /network/reference/geography
       path:
       queryParams:
+      headers:
       payload:
+      authorizationRequired: true
   carrierResources:
     - type: schedule
       owner: 3
@@ -99,7 +122,9 @@ serviceDiscovery:
       queryParams:
         startDate:
         endDate:
+      headers:
       payload:
+      authorizationRequired: false
     - type: schedule
       owner: 11
       method: GET
@@ -109,7 +134,9 @@ serviceDiscovery:
       baseUri: /oceanschedules
       path: /testCarrier
       queryParams:
+      headers:
       payload:
+      authorizationRequired: true
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
   USPEB: 'NEW_YORK_NY_UNITED_STATES'

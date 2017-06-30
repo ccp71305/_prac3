@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.client;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.restclient.AbstractOSRestExchangeService;
+import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
@@ -13,33 +13,40 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import javax.ws.rs.client.Client;
 import lombok.extern.slf4j.Slf4j;
-
 
 /**
  * handles retrieving of geo-location data from network services
  *
  */
 @Slf4j
-public class GeographyClient extends AbstractOSRestExchangeService {
+public class GeographyClient {
 
+    private final OceanSchedulesRestExchangeService restExchangeService;
     // TODO: optimize later
     public static Map<String, Geography> simpleCache = new HashMap<>();
     private final ServiceLocator serviceLocator;
-    
+
     @Inject
-    public GeographyClient(Client client, ServiceLocator serviceLocator) {
-        this.client = client;
+    public GeographyClient(OceanSchedulesRestExchangeService restExchangeService, ServiceLocator serviceLocator) {
+        this.restExchangeService = restExchangeService;
         this.serviceLocator = serviceLocator;
     }
-    
+
+    /**
+     * This method takes a geoLocationPort and exchanges a rest call with the
+     * corresponding Geography service endpoint to get the geographical data
+     * associated with the port
+     *
+     * @param geoLocationPort requesting geography data of
+     * @return
+     */
     public Optional<Geography> getGeoLocationDataByCode(String geoLocationPort) {
         ServiceDiscoveryConfig serviceDiscoveryConfig = prepareRequestConfig(geoLocationPort);
         List<Geography> response = Collections.emptyList();
         try {
-            response = doPerformRestRequest(serviceDiscoveryConfig, Geography.class);
-        } catch(Exception e) {
+            response = restExchangeService.exchange(serviceDiscoveryConfig, Geography.class);
+        } catch (Exception e) {
             log.error("Exception when fetch geo data", e);
         }
         if (null != response && !response.isEmpty()) {
@@ -52,11 +59,11 @@ public class GeographyClient extends AbstractOSRestExchangeService {
 
     private void storeGeographyInSimpleCache(String geoLocationPort, List<Geography> response) {
         Geography geo = response.get(0);
-        if(null != geo) {
+        if (null != geo) {
             simpleCache.put(geoLocationPort, geo);
         }
     }
-    
+
     private ServiceDiscoveryConfig prepareRequestConfig(String port) {
         ServiceDiscoveryConfig serviceDiscoveryConfig = serviceLocator.getGeographyResource();
         Map<String, String> queryParams = new HashMap<>();
