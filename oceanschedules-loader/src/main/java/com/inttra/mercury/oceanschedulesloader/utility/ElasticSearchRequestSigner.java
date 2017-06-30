@@ -78,6 +78,7 @@ public class ElasticSearchRequestSigner {
 
     public Map<String, Object> buildSignedHeaders(String host, String uri, String method, Map<String, String> queryParams, Map<String, Object> headers, byte[] payload)
           throws UnsupportedEncodingException, URISyntaxException, NoSuchAlgorithmException, InvalidKeyException {
+
         String now = getCurrentTimeStamp();
         Map<String, Object> requiredHeadersMap = buildRequiredHeadersMap(headers, host, now);
         final StringBuilder headersString = new StringBuilder();
@@ -113,6 +114,7 @@ public class ElasticSearchRequestSigner {
                 signedHeaders.add(entry.getKey().toLowerCase());
             }
         });
+
 /*        signedHeaders.add("Content-Length".toLowerCase());
         signedHeaders.add("Content-Type".toLowerCase());
         signedHeaders.add("Connection".toLowerCase());
@@ -122,6 +124,10 @@ public class ElasticSearchRequestSigner {
     }
 
     private String buildCanonicalRequest(String method, String uri, Map<String, String> queryParams, final StringBuilder headersString, final String signedHeaderKeys, byte[] payload) throws NoSuchAlgorithmException {
+        return signedHeaders;
+    }
+
+    private String buildCanonicalRequest(String method, String uri, Map<String, String> queryParams, final StringBuilder headersString, final String signedHeaderKeys, byte[] payload) {
         String canonicalRequest = method + RETURN
                 + uri + RETURN
                 + buildQueryParamsString(queryParams) + RETURN
@@ -196,6 +202,7 @@ public class ElasticSearchRequestSigner {
                 + AWS4_REQUEST;
     }
 
+
     private String convertHexEncodedHash(String canonicalRequest) throws NoSuchAlgorithmException {
         return new String(Hex.encodeHex(hash(canonicalRequest.getBytes(Charsets.UTF_8))));
     }
@@ -230,6 +237,7 @@ public class ElasticSearchRequestSigner {
         } catch (InvalidKeyException ex) {
             log.error("InvalidKeyException -> ", ex);
             throw ex;
+
         }
     }
 }
