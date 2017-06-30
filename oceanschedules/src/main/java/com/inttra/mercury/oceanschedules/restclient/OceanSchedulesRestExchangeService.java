@@ -51,19 +51,23 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
         }
         if (serviceDiscoveryRTO.isAuthorizationRequired()) {
-            ServiceDiscoveryConfig authorizationApi = authorizationService.getAuthorizationApi(serviceDiscoveryRTO.getOwner());
-            if (null != authorizationApi) {
-                List<Response> authorizationResponse = doPerformRestRequest(authorizationApi, Response.class);
-                authorizationService.applyAuthorizationToRequest(serviceDiscoveryRTO, authorizationResponse.get(0), OBJECT_MAPPER);
-            } else {
-                log.error("Failed to add required authorizations for api call -> " + serviceDiscoveryRTO.toString());
-                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_FAILURE_TO_ADD_AUTHORIZATIONS);
-            }
+            applySecurityAuthorizations(serviceDiscoveryRTO);
         }
         return doPerformRestRequest(serviceDiscoveryRTO, responseClass);
     }
 
-    private <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) throws MercuryOSServiceException {
+    private void applySecurityAuthorizations(ServiceDiscoveryConfig serviceDiscoveryRTO){
+        ServiceDiscoveryConfig authorizationApi = authorizationService.getAuthorizationApi(serviceDiscoveryRTO.getOwner());
+        if (null != authorizationApi) {
+            List<Response> authorizationResponse = doPerformRestRequest(authorizationApi, Response.class);
+            authorizationService.applyAuthorizationToRequest(serviceDiscoveryRTO, authorizationResponse.get(0), OBJECT_MAPPER);
+        } else {
+            log.error("Failed to add required authorizations for api call -> " + serviceDiscoveryRTO.toString());
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_FAILURE_TO_ADD_AUTHORIZATIONS);
+        }
+    }
+
+    private <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
         WebTarget webTarget = buildWebTarget(serviceDiscoveryRTO);
         if (null == webTarget) {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_WEBTARGET_BUILD_FAILURE);
