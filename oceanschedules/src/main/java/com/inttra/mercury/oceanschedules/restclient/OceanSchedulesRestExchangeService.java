@@ -44,6 +44,15 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         this.authorizationService = authorizationService;
     }
 
+    /**
+     * This method is the entry point for exchanging a rest request
+     * configuration for an external resource response
+     *
+     * @param <T> is the type of class the requester would like returned 
+     * @param serviceDiscoveryRTO holds the request configuration
+     * @param responseClass tells the method what object the requester should return
+     * @return a list of rest objects resulting from the rest uri request
+     */
     @Override
     public <T> List<T> exchange(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
         if (null == serviceDiscoveryRTO || null == responseClass) {
@@ -56,7 +65,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         return doPerformRestRequest(serviceDiscoveryRTO, responseClass);
     }
 
-    private void applySecurityAuthorizations(ServiceDiscoveryConfig serviceDiscoveryRTO){
+    private void applySecurityAuthorizations(ServiceDiscoveryConfig serviceDiscoveryRTO) {
         ServiceDiscoveryConfig authorizationApi = authorizationService.getAuthorizationApi(serviceDiscoveryRTO.getOwner());
         if (null != authorizationApi) {
             List<Response> authorizationResponse = doPerformRestRequest(authorizationApi, Response.class);
@@ -93,7 +102,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
                 url = url + serviceDiscoveryRTO.getPath();
             }
             webTarget = client.target(url);
-            if (ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryRTO.getOwner()) 
+            if (ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryRTO.getOwner())
                     && "schedule".equals(serviceDiscoveryRTO.getType())
                     && serviceDiscoveryRTO.isAuthorizationRequired()) {
                 webTarget.register(ElasticSearchAuthorizationFilter.class);
@@ -135,7 +144,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         List<T> responseData = RestClientResponseResolver.resolveGetResponse(OBJECT_MAPPER, responseEntity, responseClass);
         return responseData;
     }
-    
+
     private <T> List<T> handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
         Invocation.Builder request = buildPostRequest(webTarget, headers);
         log.debug("Making external POST request to " + webTarget + " with payload = " + payload);
@@ -144,7 +153,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         List<T> responseData = RestClientResponseResolver.resolvePostResponse(OBJECT_MAPPER, responseEntity, responseClass);
         return responseData;
     }
-    
+
     private <T> List<T> handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
         Invocation.Builder request = buildPutRequest(webTarget, headers);
         log.debug("Making external PUT request to " + webTarget + " with payload = " + payload);
@@ -153,7 +162,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         List<T> responseData = RestClientResponseResolver.resolvePutResponse(OBJECT_MAPPER, responseEntity, responseClass);
         return responseData;
     }
-    
+
     private <T> List<T> handleDeleteRequest(WebTarget webTarget, Map<String, String> headers, Class<T> responseClass) {
         Invocation.Builder request = buildDeleteRequest(webTarget, headers);
         log.debug("Making external DELETE request to " + webTarget);
