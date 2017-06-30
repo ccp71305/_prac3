@@ -4,8 +4,10 @@ package com.inttra.mercury.oceanschedulesloader.tasks;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
+import com.inttra.mercury.oceanschedulesloader.utility.ElasticSearchAuthorizationFilter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.time.DateUtils;
+import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpHost;
 import org.apache.http.entity.ContentType;
@@ -15,7 +17,6 @@ import org.elasticsearch.client.Response;
 import org.elasticsearch.client.ResponseException;
 import org.elasticsearch.client.RestClient;
 
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -32,12 +33,16 @@ public class OceanSchedulesElasticAdminTask {
 
     private static final String DATE_PATTERN = "yyyyMMdd";
     private static String esJsonIndexRequest = "";
+    private static String esBaseURL = "";
 
     private OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
+    private ElasticSearchAuthorizationFilter elasticSearchAuthorizationFilter;
 
     @Inject
-    public OceanSchedulesElasticAdminTask(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig) throws FileNotFoundException {
+    public OceanSchedulesElasticAdminTask(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig, ElasticSearchAuthorizationFilter elasticSearchAuthorizationFilter) throws FileNotFoundException {
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
+        this.elasticSearchAuthorizationFilter = elasticSearchAuthorizationFilter;
+        this.esBaseURL = "http://" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_node();
         if (Strings.isNullOrEmpty(esJsonIndexRequest)) {
             initialize();
         }
@@ -63,19 +68,18 @@ public class OceanSchedulesElasticAdminTask {
     public String createIndex() throws IOException {
         RestClient client = getElasticRestClient();
         HttpEntity entity = new NStringEntity(esJsonIndexRequest, ContentType.APPLICATION_JSON);
-
         String indexName = "/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_base_name() + new SimpleDateFormat(DATE_PATTERN).format(new Date());
 
         try {
-            Response response = client.performRequest("PUT", indexName, Collections.<String, String>emptyMap(), entity);
+            Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(esBaseURL + indexName, "PUT", esJsonIndexRequest.getBytes());
+            Response response = client.performRequest("PUT", indexName, Collections.<String, String>emptyMap(), entity, signedHeaders);
             log.info(EntityUtils.toString(response.getEntity()));
-        } catch (ResponseException re) {
+        } catch (Exception re) {
             log.error(re.getMessage());
             System.exit(1);
         } finally {
             client.close();
         }
-
         return indexName;
     }
 
@@ -90,13 +94,15 @@ public class OceanSchedulesElasticAdminTask {
 
         try {
             // Add alias to new index
-            Response assignResponse = client.performRequest("PUT", aliasURL, Collections.<String, String>emptyMap(),entity);
+            Header[] signedHeadersNew = elasticSearchAuthorizationFilter.getHeaders(esBaseURL + aliasURL, "PUT", "".getBytes());
+            Response assignResponse = client.performRequest("PUT", aliasURL, Collections.<String, String>emptyMap(), entity, signedHeadersNew);
             log.info(EntityUtils.toString(assignResponse.getEntity()));
 
-            // Remove Alias fron Old Index
-            Response deleteResponse = client.performRequest("DELETE", oldIndexAliasURL, Collections.<String, String>emptyMap(),entity);
+            // Remove Alias from Old Index
+            Header[] signedHeadersOld = elasticSearchAuthorizationFilter.getHeaders(esBaseURL + oldIndexAliasURL, "DELETE", "".getBytes());
+            Response deleteResponse = client.performRequest("DELETE", oldIndexAliasURL, Collections.<String, String>emptyMap(), entity, signedHeadersOld);
             log.info(EntityUtils.toString(deleteResponse.getEntity()));
-        } catch (ResponseException re) {
+        } catch (Exception re) {
             // Not do anything if the alias reassign fails
             log.error(re.getMessage());
         } finally {
@@ -112,9 +118,10 @@ public class OceanSchedulesElasticAdminTask {
               + new SimpleDateFormat(DATE_PATTERN).format(DateUtils.addDays(new Date(), -2));
 
         try {
+            Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(esBaseURL + oldIndexURL, "DELETE", "".getBytes());
             Response deleteResponse = client.performRequest("DELETE", oldIndexURL, Collections.<String, String>emptyMap(), entity);
             log.info(EntityUtils.toString(deleteResponse.getEntity()));
-        } catch (ResponseException re) {
+        } catch (Exception re) {
             // Not do anything when the delete fails (due to index not exists)
             log.error(re.getMessage());
         } finally {
