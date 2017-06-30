@@ -10,9 +10,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.escape.Escaper;
 import com.google.common.net.UrlEscapers;
-import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.util.TimeAttribute;
-import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Hex;
 
@@ -79,7 +76,9 @@ public class ElasticSearchRequestSigner {
         awsSecretAccessKey = awsCredentials.getAWSSecretKey();
     }
 
-    public Map<String, Object> buildSignedHeaders(String host, String uri, String method, Map<String, String> queryParams, Map<String, Object> headers, byte[] payload) throws UnsupportedEncodingException, URISyntaxException {
+    public Map<String, Object> buildSignedHeaders(String host, String uri, String method, Map<String, String> queryParams, Map<String, Object> headers, byte[] payload)
+          throws UnsupportedEncodingException, URISyntaxException, NoSuchAlgorithmException, InvalidKeyException {
+
         String now = getCurrentTimeStamp();
         Map<String, Object> requiredHeadersMap = buildRequiredHeadersMap(headers, host, now);
         final StringBuilder headersString = new StringBuilder();
@@ -115,6 +114,16 @@ public class ElasticSearchRequestSigner {
                 signedHeaders.add(entry.getKey().toLowerCase());
             }
         });
+
+/*        signedHeaders.add("Content-Length".toLowerCase());
+        signedHeaders.add("Content-Type".toLowerCase());
+        signedHeaders.add("Connection".toLowerCase());
+        signedHeaders.add("User-Agent".toLowerCase());*/
+
+        return signedHeaders;
+    }
+
+    private String buildCanonicalRequest(String method, String uri, Map<String, String> queryParams, final StringBuilder headersString, final String signedHeaderKeys, byte[] payload) throws NoSuchAlgorithmException {
         return signedHeaders;
     }
 
@@ -130,7 +139,7 @@ public class ElasticSearchRequestSigner {
         return canonicalRequest;
     }
 
-    private String createStringToSign(String canonicalRequest, String now) {
+    private String createStringToSign(String canonicalRequest, String now) throws NoSuchAlgorithmException {
         String stringToSign = AWS4_HMAC_SHA256
                 + now + RETURN
                 + getCredentialScope(now) + RETURN
@@ -139,7 +148,7 @@ public class ElasticSearchRequestSigner {
         return stringToSign;
     }
 
-    private String signStringToSign(String stringToSign, String now) {
+    private String signStringToSign(String stringToSign, String now) throws InvalidKeyException, NoSuchAlgorithmException {
         return Hex.encodeHexString(hmacSHA256(stringToSign, buildAWSSignatureKey(now)));
     }
 
@@ -184,9 +193,6 @@ public class ElasticSearchRequestSigner {
     }
 
     private String getCredentialScope(String now) {
-        if (null == now) {
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_ELASTIC_SCOPE_TIME);
-        }
         return now.split(ISO_TIME_IDENTIFIER)[0]
                 + FORWARD_SLASH
                 + awsRegion
@@ -196,22 +202,23 @@ public class ElasticSearchRequestSigner {
                 + AWS4_REQUEST;
     }
 
-    private String convertHexEncodedHash(String canonicalRequest) {
+
+    private String convertHexEncodedHash(String canonicalRequest) throws NoSuchAlgorithmException {
         return new String(Hex.encodeHex(hash(canonicalRequest.getBytes(Charsets.UTF_8))));
     }
 
-    private byte[] hash(byte[] payload) {
+    private byte[] hash(byte[] payload) throws NoSuchAlgorithmException {
         try {
             final MessageDigest md = MessageDigest.getInstance(PAYLOAD_DIGEST_ALGORITHM);
             md.update(payload);
             return md.digest();
         } catch (NoSuchAlgorithmException e) {
             log.error("NoSuchAlgorithmException -> ", e);
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_ALROGITHM);
+            throw e;
         }
     }
 
-    private byte[] buildAWSSignatureKey(String now) {
+    private byte[] buildAWSSignatureKey(String now) throws NoSuchAlgorithmException, InvalidKeyException {
         final byte[] keySecretPart = (AWS4 + awsSecretAccessKey).getBytes(Charsets.UTF_8);
         final byte[] keyDatePart = hmacSHA256(now.split(ISO_TIME_IDENTIFIER)[0], keySecretPart);
         final byte[] keyRegionPart = hmacSHA256(awsRegion, keyDatePart);
@@ -219,17 +226,18 @@ public class ElasticSearchRequestSigner {
         return hmacSHA256(AWS_4_REQUEST, keyServicePart);
     }
 
-    private byte[] hmacSHA256(String data, byte[] key) {
+    private byte[] hmacSHA256(String data, byte[] key) throws InvalidKeyException, NoSuchAlgorithmException {
         try {
             final Mac mac = Mac.getInstance(HMAC_SHA256);
             mac.init(new SecretKeySpec(key, HMAC_SHA256));
             return mac.doFinal(data.getBytes(Charsets.UTF_8));
         } catch (NoSuchAlgorithmException e) {
             log.error("NoSuchAlgorithmException -> ", e);
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_ALROGITHM);
+            throw e;
         } catch (InvalidKeyException ex) {
             log.error("InvalidKeyException -> ", ex);
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_KEY_IN_KEYSPEC);
+            throw ex;
+
         }
     }
 }
