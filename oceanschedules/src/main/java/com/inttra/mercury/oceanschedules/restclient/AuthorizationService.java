@@ -57,22 +57,34 @@ public class AuthorizationService {
      * handled here because carriers as well as inttra api calls have different
      * security constraints on secure api requests
      *
-     * @param serviceDiscoveryConfig is the secure request configuration requiring applied authorizations
-     * @param authorizationResponse the result of the authorization api resolved by getAuthorizationApi()
-     * @param objectMapper pre-configured object mapper to be used in extracting authorizations from the authorizationResponse, ie. header, payload
+     * @param serviceDiscoveryConfig is the secure request configuration
+     * requiring applied authorizations
+     * @param authorizationResponse the result of the authorization api resolved
+     * by getAuthorizationApi()
+     * @param objectMapper pre-configured object mapper to be used in extracting
+     * authorizations from the authorizationResponse, ie. header, payload
      */
     public void applyAuthorizationToRequest(ServiceDiscoveryConfig serviceDiscoveryConfig, Response authorizationResponse, ObjectMapper objectMapper) {
         if (ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryConfig.getOwner())) {
             InttraAuthorization inttraAuthorization = getInttraAuthorization(objectMapper, authorizationResponse);
-            String authorizationHeader = inttraAuthorization.getTokenType() + " " + inttraAuthorization.getAccessToken();
+            String authorizationHeader = buildInttraAuthorizationHeader(inttraAuthorization);
             AUTH_CACHE.put(ResourceOwner.INTTRA.getOwner(), authorizationHeader);
-            Map<String, String> headers = serviceDiscoveryConfig.getHeaders();
-            if (null == headers) {
-                headers = new HashMap<>();
-            }
-            headers.put(HttpHeaderEnum.AUTHORIZATION.getAttribute(), authorizationHeader);
-            serviceDiscoveryConfig.setHeaders(headers);
+            addAuthorizationToHeaders(serviceDiscoveryConfig, authorizationHeader);
         }
+    }
+
+    private String buildInttraAuthorizationHeader(InttraAuthorization inttraAuthorization) {
+        String authorizationHeader = inttraAuthorization.getTokenType() + " " + inttraAuthorization.getAccessToken();
+        return authorizationHeader;
+    }
+
+    private void addAuthorizationToHeaders(ServiceDiscoveryConfig serviceDiscoveryConfig, String authorizationHeader) {
+        Map<String, String> headers = serviceDiscoveryConfig.getHeaders();
+        if (null == headers) {
+            headers = new HashMap<>();
+        }
+        headers.put(HttpHeaderEnum.AUTHORIZATION.getAttribute(), authorizationHeader);
+        serviceDiscoveryConfig.setHeaders(headers);
     }
 
     private InttraAuthorization getInttraAuthorization(ObjectMapper objectMapper, Response authorizationResponse) {
