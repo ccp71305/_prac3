@@ -1,11 +1,11 @@
 package com.inttra.mercury.oceanschedules.restclient;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationConfig;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.controller.ElasticSearchAuthorizationFilter;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 
@@ -22,8 +22,9 @@ import javax.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * This class is extended by api service classes to provide the functionality of
- * making rest calls
+ * This class is the entry point for handling restful api calls. It requires
+ * ServiceDiscoveryConfig objects that describe an api request and will handle
+ * the flow of the exchange
  *
  */
 @Slf4j
@@ -49,9 +50,9 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             log.error("Required information not provided to perform request");
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
         }
-        if(serviceDiscoveryRTO.isAuthorizationRequired()) {
+        if (serviceDiscoveryRTO.isAuthorizationRequired()) {
             ServiceDiscoveryConfig authorizationApi = authorizationService.getAuthorizationApi(serviceDiscoveryRTO.getOwner());
-            if(null != authorizationApi) {
+            if (null != authorizationApi) {
                 List<Response> authorizationResponse = doPerformRestRequest(authorizationApi, Response.class);
                 authorizationService.applyAuthorizationToRequest(serviceDiscoveryRTO, authorizationResponse.get(0), OBJECT_MAPPER);
             } else {
@@ -88,102 +89,115 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
                 url = url + serviceDiscoveryRTO.getPath();
             }
             webTarget = client.target(url);
-            if (ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryRTO.getOwner()) && "schedule".equals(serviceDiscoveryRTO.getType())) {
-                //webTarget.register(ElasticSearchAuthorizationFilter.class);
-                String x = "a";
+            if (ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryRTO.getOwner()) 
+                    && "schedule".equals(serviceDiscoveryRTO.getType())
+                    && serviceDiscoveryRTO.isAuthorizationRequired()) {
+                webTarget.register(ElasticSearchAuthorizationFilter.class);
             }
         }
         return webTarget;
     }
 
     private <T> List<T> handleRestRequest(String httpMethod, WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
-        if (null != httpMethod && null != webTarget && null != responseClass) {
+        if (null == httpMethod) {
+            log.error("Required information not provided to perform request");
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
+        } else {
             try {
-                List<T> responseData = null;
-                Response responseEntity;
                 switch (httpMethod) {
                     case HttpMethod.GET:
-                        responseEntity = handleGetRequest(webTarget, headers);
-                        responseData = RestClientResponseResolver.resolveGetResponse(OBJECT_MAPPER, responseEntity, responseClass);
-                        break;
+                        return handleGetRequest(webTarget, headers, responseClass);
                     case HttpMethod.POST:
-                        responseEntity = handlePostRequest(webTarget, headers, payload);
-                        responseData = RestClientResponseResolver.resolvePostResponse(OBJECT_MAPPER, responseEntity, responseClass);
-                        break;
+                        return handlePostRequest(webTarget, headers, payload, responseClass);
                     case HttpMethod.PUT:
-                        responseEntity = handlePutRequest(webTarget, headers, payload);
-                        responseData = RestClientResponseResolver.resolvePutResponse(OBJECT_MAPPER, responseEntity, responseClass);
-                        break;
+                        return handlePutRequest(webTarget, headers, payload, responseClass);
                     case HttpMethod.DELETE:
-                        responseEntity = handleDeleteRequest(webTarget, headers);
-                        responseData = RestClientResponseResolver.resolveDeleteResponse(OBJECT_MAPPER, responseEntity, responseClass);
-                        break;
+                        return handleDeleteRequest(webTarget, headers, responseClass);
                     default:
                         throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_UNKNOWN_METHOD_REQUEST);
                 }
-                return responseData;
-
             } catch (ProcessingException | IllegalStateException pex) {
                 log.error("Rest client exception -> ", pex);
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
             }
-        } else {
-            log.error("Required information not provided to perform request");
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
         }
     }
 
-    private Response handleGetRequest(WebTarget webTarget, Map<String, String> headers) {
+    private <T> List<T> handleGetRequest(WebTarget webTarget, Map<String, String> headers, Class<T> responseClass) {
+        Invocation.Builder request = buildGetRequest(webTarget, headers);
+        log.debug("Making external GET request to " + webTarget);
+        Response responseEntity = performGetRequest(request);
+        restClientErrorResolver.checkErrorResponse(responseEntity);
+        List<T> responseData = RestClientResponseResolver.resolveGetResponse(OBJECT_MAPPER, responseEntity, responseClass);
+        return responseData;
+    }
+    
+    private <T> List<T> handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
+        Invocation.Builder request = buildPostRequest(webTarget, headers);
+        log.debug("Making external POST request to " + webTarget + " with payload = " + payload);
+        Response responseEntity = performPostRequest(request, payload);
+        restClientErrorResolver.checkErrorResponse(responseEntity);
+        List<T> responseData = RestClientResponseResolver.resolvePostResponse(OBJECT_MAPPER, responseEntity, responseClass);
+        return responseData;
+    }
+    
+    private <T> List<T> handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
+        Invocation.Builder request = buildPutRequest(webTarget, headers);
+        log.debug("Making external PUT request to " + webTarget + " with payload = " + payload);
+        Response responseEntity = performPutRequest(request, payload);
+        restClientErrorResolver.checkErrorResponse(responseEntity);
+        List<T> responseData = RestClientResponseResolver.resolvePutResponse(OBJECT_MAPPER, responseEntity, responseClass);
+        return responseData;
+    }
+    
+    private <T> List<T> handleDeleteRequest(WebTarget webTarget, Map<String, String> headers, Class<T> responseClass) {
+        Invocation.Builder request = buildDeleteRequest(webTarget, headers);
+        log.debug("Making external DELETE request to " + webTarget);
+        Response responseEntity = performDeleteRequest(request);
+        restClientErrorResolver.checkErrorResponse(responseEntity);
+        List<T> responseData = RestClientResponseResolver.resolveDeleteResponse(OBJECT_MAPPER, responseEntity, responseClass);
+        return responseData;
+    }
+
+    private Invocation.Builder buildGetRequest(WebTarget webTarget, Map<String, String> headers) {
         if (null != webTarget) {
             Invocation.Builder request = webTarget.request();
             request = applyDefaultGetHeaders(request);
             request = applyCustomHeaders(request, headers);
-            log.debug("Making external GET request to " + webTarget);
-            Response responseEntity = performGetRequest(request);
-            restClientErrorResolver.checkErrorResponse(responseEntity);
-            return responseEntity;
+            return request;
         } else {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_GET_FAILURE);
         }
     }
 
-    private Response handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
+    private Invocation.Builder buildPostRequest(WebTarget webTarget, Map<String, String> headers) {
         if (null != webTarget) {
             Invocation.Builder request = webTarget.request();
             request = applyDefaultPostHeaders(request);
             request = applyCustomHeaders(request, headers);
-            log.debug("Making external POST request to " + webTarget + " with payload = " + payload);
-            Response responseEntity = performPostRequest(request, payload);
-            restClientErrorResolver.checkErrorResponse(responseEntity);
-            return responseEntity;
+            return request;
         } else {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }
     }
 
-    private Response handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
+    private Invocation.Builder buildPutRequest(WebTarget webTarget, Map<String, String> headers) {
         if (null != webTarget) {
             Invocation.Builder request = webTarget.request(MediaType.APPLICATION_JSON);
             request = applyDefaultPutHeaders(request);
             request = applyCustomHeaders(request, headers);
-            log.debug("Making external PUT request to " + webTarget + " with payload = " + payload);
-            Response responseEntity = performPutRequest(request, payload);
-            restClientErrorResolver.checkErrorResponse(responseEntity);
-            return responseEntity;
+            return request;
         } else {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_PUT_FAILURE);
         }
     }
 
-    private Response handleDeleteRequest(WebTarget webTarget, Map<String, String> headers) {
+    private Invocation.Builder buildDeleteRequest(WebTarget webTarget, Map<String, String> headers) {
         if (null != webTarget) {
             Invocation.Builder request = webTarget.request(MediaType.APPLICATION_JSON);
             request = applyDefaultDeleteHeaders(request);
             request = applyCustomHeaders(request, headers);
-            log.debug("Making external DELETE request to " + webTarget);
-            Response responseEntity = performDeleteRequest(request);
-            restClientErrorResolver.checkErrorResponse(responseEntity);
-            return responseEntity;
+            return request;
         } else {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_DELETE_FAILURE);
         }

@@ -119,46 +119,20 @@ public class OceanSchedulesRestExchangeServiceMockUp extends MockUpBase {
     public void initializeHandleRestRequestSuccessMockup() {
         new MockUp<OceanSchedulesRestExchangeService>() {
             @Mock
-            Response handleGetRequest(WebTarget webTarget, Map<String, String> headers) {
-                return Response.status(Response.Status.OK).entity(map).build();
+            <T> List<T> handleGetRequest(WebTarget webTarget, Map<String, String> headers, Class<T> responseClass) {
+                return (List<T>) getDummyElasticScheduleList();
             }
             @Mock
-            Response handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
-                return Response.status(Response.Status.CREATED).entity(map).build();
+            <T> List<T> handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
+                return (List<T>) getDummyElasticScheduleList();
             }
             @Mock
-            Response handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
-                return Response.status(Response.Status.OK).entity(map).build();
+            <T> List<T> handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
+                return (List<T>) getDummyElasticScheduleList();
             }
             @Mock
-            Response handleDeleteRequest(WebTarget webTarget, Map<String, String> headers) {
-                return Response.status(Response.Status.ACCEPTED).entity(map).build();
-            }
-        };
-        new MockUp<RestClientResponseResolver>() {
-            @Mock
-            <T> List<T> resolveGetResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                List<T> list = new ArrayList<>();
-                list.add((T) map);
-                return list;
-            }
-            @Mock
-            <T> List<T> resolvePostResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                List<T> list = new ArrayList<>();
-                list.add((T) map);
-                return list;
-            }
-            @Mock
-            <T> List<T> resolvePutResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                List<T> list = new ArrayList<>();
-                list.add((T) map);
-                return list;
-            }
-            @Mock
-            <T> List<T> resolveDeleteResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                List<T> list = new ArrayList<>();
-                list.add((T) map);
-                return list;
+            <T> List<T> handleDeleteRequest(WebTarget webTarget, Map<String, String> headers, Class<T> responseClass) {
+                return null;
             }
         };
     }
@@ -166,84 +140,19 @@ public class OceanSchedulesRestExchangeServiceMockUp extends MockUpBase {
     public void initializeHandleRestRequestHandleNullMockup() {
         new MockUp<OceanSchedulesRestExchangeService>() {
             @Mock
-            Response handleGetRequest(WebTarget webTarget, Map<String, String> headers) {
+            <T> List<T> handleGetRequest(WebTarget webTarget, Map<String, String> headers, Class<T> responseClass) {
                 return null;
             }
             @Mock
-            Response handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
+            <T> List<T> handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
                 return null;
             }
             @Mock
-            Response handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
+            <T> List<T> handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
                 return null;
             }
             @Mock
-            Response handleDeleteRequest(WebTarget webTarget, Map<String, String> headers) {
-                return null;
-            }
-        };
-        new MockUp<RestClientResponseResolver>() {
-            @Mock
-            <T> List<T> resolveGetResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                List<T> list = new ArrayList<>();
-                list.add((T) map);
-                return list;
-            }
-            @Mock
-            <T> List<T> resolvePostResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                List<T> list = new ArrayList<>();
-                list.add((T) map);
-                return list;
-            }
-            @Mock
-            <T> List<T> resolvePutResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                List<T> list = new ArrayList<>();
-                list.add((T) map);
-                return list;
-            }
-            @Mock
-            <T> List<T> resolveDeleteResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                List<T> list = new ArrayList<>();
-                list.add((T) map);
-                return list;
-            }
-        };
-    }
-    
-    public void initializeHandleRestRequestResolveNullMockup() {
-        new MockUp<OceanSchedulesRestExchangeService>() {
-            @Mock
-            Response handleGetRequest(WebTarget webTarget, Map<String, String> headers) {
-                return Response.status(Response.Status.OK).entity(map).build();
-            }
-            @Mock
-            Response handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
-                return Response.status(Response.Status.CREATED).entity(map).build();
-            }
-            @Mock
-            Response handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
-                return Response.status(Response.Status.OK).entity(map).build();
-            }
-            @Mock
-            Response handleDeleteRequest(WebTarget webTarget, Map<String, String> headers) {
-                return Response.status(Response.Status.ACCEPTED).entity(map).build();
-            }
-        };
-        new MockUp<RestClientResponseResolver>() {
-            @Mock
-            <T> List<T> resolveGetResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                return null;
-            }
-            @Mock
-            <T> List<T> resolvePostResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                return null;
-            }
-            @Mock
-            <T> List<T> resolvePutResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                return null;
-            }
-            @Mock
-            <T> List<T> resolveDeleteResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
+            <T> List<T> handleDeleteRequest(WebTarget webTarget, Map<String, String> headers, Class<T> responseClass) {
                 return null;
             }
         };
@@ -252,90 +161,25 @@ public class OceanSchedulesRestExchangeServiceMockUp extends MockUpBase {
     public void initializeHandleRestRequestHandleExceptionMockup() {
         new MockUp<OceanSchedulesRestExchangeService>() {
             @Mock
-            Response handleGetRequest(WebTarget webTarget, Map<String, String> headers) {
+            <T> List<T> handleGetRequest(WebTarget webTarget, Map<String, String> headers, Class<T> responseClass) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
             }
             @Mock
-            Response handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
+            <T> List<T> handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
             }
             @Mock
-            Response handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
+            <T> List<T> handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
             }
             @Mock
-            Response handleDeleteRequest(WebTarget webTarget, Map<String, String> headers) {
+            <T> List<T> handleDeleteRequest(WebTarget webTarget, Map<String, String> headers, Class<T> responseClass) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
-            }
-        };
-        new MockUp<RestClientResponseResolver>() {
-            @Mock
-            <T> List<T> resolveGetResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                List<T> list = new ArrayList<>();
-                list.add((T) map);
-                return list;
-            }
-            @Mock
-            <T> List<T> resolvePostResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                List<T> list = new ArrayList<>();
-                list.add((T) map);
-                return list;
-            }
-            @Mock
-            <T> List<T> resolvePutResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                List<T> list = new ArrayList<>();
-                list.add((T) map);
-                return list;
-            }
-            @Mock
-            <T> List<T> resolveDeleteResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                List<T> list = new ArrayList<>();
-                list.add((T) map);
-                return list;
             }
         };
     }
     
-    public void initializeHandleRestRequestResolveExceptionMockup() {
-        new MockUp<OceanSchedulesRestExchangeService>() {
-            @Mock
-            Response handleGetRequest(WebTarget webTarget, Map<String, String> headers) {
-                return Response.status(Response.Status.OK).entity(map).build();
-            }
-            @Mock
-            Response handlePostRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
-                return Response.status(Response.Status.CREATED).entity(map).build();
-            }
-            @Mock
-            Response handlePutRequest(WebTarget webTarget, Map<String, String> headers, Object payload) {
-                return Response.status(Response.Status.OK).entity(map).build();
-            }
-            @Mock
-            Response handleDeleteRequest(WebTarget webTarget, Map<String, String> headers) {
-                return Response.status(Response.Status.ACCEPTED).entity(map).build();
-            }
-        };
-        new MockUp<RestClientResponseResolver>() {
-            @Mock
-            <T> List<T> resolveGetResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_GET_FAILURE);
-            }
-            @Mock
-            <T> List<T> resolvePostResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
-            }
-            @Mock
-            <T> List<T> resolvePutResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_PUT_FAILURE);
-            }
-            @Mock
-            <T> List<T> resolveDeleteResponse(ObjectMapper objectMapper, Response responseEntity, Class<T> responseClass) {
-                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_DELETE_FAILURE);
-            }
-        };
-    }
-    
-    public void initializeHandleHttpRequestSuccessMockUp() {
+    public void initializeBuildHttpRequestSuccessMockUp() {
         new MockUp<OceanSchedulesRestExchangeService>() {
             
             @Mock
@@ -353,23 +197,6 @@ public class OceanSchedulesRestExchangeServiceMockUp extends MockUpBase {
             @Mock
             Invocation.Builder applyDefaultDeleteHeaders(Invocation.Builder request) {
                 return request;
-            }
-            
-            @Mock
-            Response performGetRequest(Invocation.Builder request) {
-                return Response.status(Response.Status.OK).entity(map).build();
-            }
-            @Mock
-            Response performPostRequest(Invocation.Builder request, Object payload) {
-                return Response.status(Response.Status.CREATED).entity(map).build();
-            }
-            @Mock
-            Response performPutRequest(Invocation.Builder request, Object payload) {
-                return Response.status(Response.Status.OK).entity(map).build();
-            }
-            @Mock
-            Response performDeleteRequest(Invocation.Builder request) {
-                return Response.status(Response.Status.ACCEPTED).entity(map).build();
             }
         };
     }
@@ -392,23 +219,6 @@ public class OceanSchedulesRestExchangeServiceMockUp extends MockUpBase {
             @Mock
             Invocation.Builder applyDefaultDeleteHeaders(Invocation.Builder request) {
                 return request;
-            }
-            
-            @Mock
-            Response performGetRequest(Invocation.Builder request) {
-                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_GET_FAILURE);
-            }
-            @Mock
-            Response performPostRequest(Invocation.Builder request, Object payload) {
-                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
-            }
-            @Mock
-            Response performPutRequest(Invocation.Builder request, Object payload) {
-                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_PUT_FAILURE);
-            }
-            @Mock
-            Response performDeleteRequest(Invocation.Builder request) {
-                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_DELETE_FAILURE);
             }
         };
     }

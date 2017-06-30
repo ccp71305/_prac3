@@ -10,6 +10,7 @@ import java.util.Map;
 import javax.ws.rs.HttpMethod;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
+import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.Response;
 import mockit.Deencapsulation;
@@ -543,15 +544,11 @@ public class OceanSchedulesRestExchangeServiceTest {
     public void testHandleRestRequestNullWebTarget() {
         System.out.println("testHandleRestRequestNullWebTarget");
         restClientMockUpHelper.initializeHandleRestRequestSuccessMockup();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(restExchangeService, "handleRestRequest",
+        
+        List result = Deencapsulation.invoke(restExchangeService, "handleRestRequest",
                 new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class},
                 HttpMethod.GET, null, null, "payload", Map.class);
-        } catch(MercuryOSServiceException mse) {
-            errorCode = mse.getErrorCode();
-        }
-        Assert.assertEquals("Expected errorCode ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE.getErrorCode(), errorCode);
+        Assert.assertEquals("Expected result returned ", restClientMockUpHelper.getDummyElasticScheduleList(), result);
     }
     
     /**
@@ -562,15 +559,10 @@ public class OceanSchedulesRestExchangeServiceTest {
     public void testHandleRestRequestNullResponseClass() {
         System.out.println("testHandleRestRequestNullResponseClass");
         restClientMockUpHelper.initializeHandleRestRequestSuccessMockup();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(restExchangeService, "handleRestRequest",
+        List result = Deencapsulation.invoke(restExchangeService, "handleRestRequest",
                 new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class},
                 HttpMethod.GET, client.target("target"), null, "payload", null);
-        } catch(MercuryOSServiceException mse) {
-            errorCode = mse.getErrorCode();
-        }
-        Assert.assertEquals("Expected errorCode ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE.getErrorCode(), errorCode);
+        Assert.assertEquals("Expected result returned ", restClientMockUpHelper.getDummyElasticScheduleList(), result);
     }
     
     /**
@@ -619,15 +611,10 @@ public class OceanSchedulesRestExchangeServiceTest {
     public void testHandleRestRequestNullTargetPlusNullResponseClass() {
         System.out.println("testHandleRestRequestNullTargetPlusNullResponseClass");
         restClientMockUpHelper.initializeHandleRestRequestSuccessMockup();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(restExchangeService, "handleRestRequest",
+        List result = Deencapsulation.invoke(restExchangeService, "handleRestRequest",
                 new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class},
                 HttpMethod.GET, null, null, "payload", null);
-        } catch(MercuryOSServiceException mse) {
-            errorCode = mse.getErrorCode();
-        }
-        Assert.assertEquals("Expected errorCode ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE.getErrorCode(), errorCode);
+        Assert.assertNotEquals("Expected to find non null result", null, result);
     }
     
     /**
@@ -641,7 +628,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         List<Map> result = Deencapsulation.invoke(restExchangeService, "handleRestRequest", 
                 new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class}, 
                 HttpMethod.GET, client.target("target"), null, "payload", Map.class);
-        Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).get("scac"));
+        Assert.assertEquals("Expected result returned ", restClientMockUpHelper.getDummyElasticScheduleList(), result);
     }
     
     /**
@@ -655,7 +642,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         List<Map> result = Deencapsulation.invoke(restExchangeService, "handleRestRequest", 
                 new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class}, 
                 HttpMethod.POST, client.target("target"), null, "payload", Map.class);
-        Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).get("scac"));
+        Assert.assertEquals("Expected result returned ", restClientMockUpHelper.getDummyElasticScheduleList(), result);
     }
     
     /**
@@ -669,7 +656,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         List<Map> result = Deencapsulation.invoke(restExchangeService, "handleRestRequest", 
                 new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class}, 
                 HttpMethod.PUT, client.target("target"), null, "payload", Map.class);
-        Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).get("scac"));
+        Assert.assertEquals("Expected result returned ", restClientMockUpHelper.getDummyElasticScheduleList(), result);
     }
     
     /**
@@ -683,7 +670,7 @@ public class OceanSchedulesRestExchangeServiceTest {
         List<Map> result = Deencapsulation.invoke(restExchangeService, "handleRestRequest", 
                 new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class}, 
                 HttpMethod.DELETE, client.target("target"), null, "payload", Map.class);
-        Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).get("scac"));
+        Assert.assertEquals("Expected null result returned ", null, result);
     }
     
     /**
@@ -764,63 +751,7 @@ public class OceanSchedulesRestExchangeServiceTest {
     
     /**
      * Test of handleRestRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleRestRequest resolveGetResponse null
-     */
-    @Test
-    public void testHandleRestRequestResolveGetResponseNull() {
-        System.out.println("testHandleRestRequestResolveGetResponseNull");
-        restClientMockUpHelper.initializeHandleRestRequestResolveNullMockup();
-        List<Map> result = Deencapsulation.invoke(restExchangeService, "handleRestRequest", 
-                new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class},
-                HttpMethod.GET, client.target("target"), null, "payload", Map.class);
-        Assert.assertEquals("Expected null response body data ", null, result);
-    }
-    
-    /**
-     * Test of handleRestRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleRestRequest resolvePostResponse null
-     */
-    @Test
-    public void testHandleRestRequestResolvePostResponseNull() {
-        System.out.println("testHandleRestRequestResolvePostResponseNull");
-        restClientMockUpHelper.initializeHandleRestRequestResolveNullMockup();
-        List<Map> result = Deencapsulation.invoke(restExchangeService, "handleRestRequest", 
-                new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class},
-                HttpMethod.POST, client.target("target"), null, "payload", Map.class);
-        Assert.assertEquals("Expected null response body data ", null, result);
-    }
-    
-    /**
-     * Test of handleRestRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleRestRequest resolvePutResponse null
-     */
-    @Test
-    public void testHandleRestRequestResolvePutResponseNull() {
-        System.out.println("testHandleRestRequestResolvePutResponseNull");
-        restClientMockUpHelper.initializeHandleRestRequestResolveNullMockup();
-        List<Map> result = Deencapsulation.invoke(restExchangeService, "handleRestRequest", 
-                new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class},
-                HttpMethod.PUT, client.target("target"), null, "payload", Map.class);
-        Assert.assertEquals("Expected null response body data ", null, result);
-    }
-    
-    /**
-     * Test of handleRestRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleRestRequest resolveDeleteResponse null
-     */
-    @Test
-    public void testHandleRestRequestResolveDeleteResponseNull() {
-        System.out.println("testHandleRestRequestResolveDeleteResponseNull");
-        restClientMockUpHelper.initializeHandleRestRequestResolveNullMockup();
-        List<Map> result = Deencapsulation.invoke(restExchangeService, "handleRestRequest", 
-                new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class},
-                HttpMethod.DELETE, client.target("target"), null, "payload", Map.class);
-        Assert.assertEquals("Expected null response body data ", null, result);
-    }
-    
-    /**
-     * Test of handleRestRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleRestRequest handleGetRequest exception
+     * test handleRestRequest handleGetRequest null
      */
     @Test
     public void testHandleRestRequestHandleGetRequestNull() {
@@ -829,12 +760,12 @@ public class OceanSchedulesRestExchangeServiceTest {
         List<Map> result = Deencapsulation.invoke(restExchangeService, "handleRestRequest", 
                 new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class},
                 HttpMethod.GET, client.target("target"), null, "payload", Map.class);
-        Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).get("scac"));
+        Assert.assertEquals("Expected to find null result", null, result);
     }
     
     /**
      * Test of handleRestRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleRestRequest handlePostRequest exception
+     * test handleRestRequest handlePostRequest null
      */
     @Test
     public void testHandleRestRequestHandlePostRequestNull() {
@@ -843,12 +774,12 @@ public class OceanSchedulesRestExchangeServiceTest {
         List<Map> result = Deencapsulation.invoke(restExchangeService, "handleRestRequest", 
                 new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class},
                 HttpMethod.POST, client.target("target"), null, "payload", Map.class);
-        Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).get("scac"));
+        Assert.assertEquals("Expected to find null result", null, result);
     }
     
     /**
      * Test of handleRestRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleRestRequest handlePutRequest exception
+     * test handleRestRequest handlePutRequest null
      */
     @Test
     public void testHandleRestRequestHandlePutRequestNull() {
@@ -857,12 +788,12 @@ public class OceanSchedulesRestExchangeServiceTest {
         List<Map> result = Deencapsulation.invoke(restExchangeService, "handleRestRequest", 
                 new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class},
                 HttpMethod.PUT, client.target("target"), null, "payload", Map.class);
-        Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).get("scac"));
+        Assert.assertEquals("Expected to find null result", null, result);
     }
     
     /**
      * Test of handleRestRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleRestRequest handleDeleteRequest exception
+     * test handleRestRequest handleDeleteRequest null
      */
     @Test
     public void testHandleRestRequestHandleDeleteRequestNull() {
@@ -871,96 +802,20 @@ public class OceanSchedulesRestExchangeServiceTest {
         List<Map> result = Deencapsulation.invoke(restExchangeService, "handleRestRequest", 
                 new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class},
                 HttpMethod.DELETE, client.target("target"), null, "payload", Map.class);
-        Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).get("scac"));
+        Assert.assertEquals("Expected to find null result", null, result);
     }
     
     /**
-     * Test of handleRestRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleRestRequest resolveGetResponse exception
+     * Test of buildGetRequest method, of class OceanSchedulesRestExchangeService.
+     * test buildGetRequest null webTarget
      */
     @Test
-    public void testHandleRestRequestResolveGetResponseException() {
-        System.out.println("testHandleRestRequestResolveGetResponseException");
-        restClientMockUpHelper.initializeHandleRestRequestResolveExceptionMockup();
+    public void testBuildGetRequestNullWebTarget() {
+        System.out.println("testBuildGetRequestNullWebTarget");
+        restClientMockUpHelper.initializeBuildHttpRequestSuccessMockUp();
         int errorCode = 999999999;
         try {
-            Deencapsulation.invoke(restExchangeService, "handleRestRequest", 
-                    new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class}, 
-                    HttpMethod.GET, client.target("target"), null, "payload", Map.class);
-        } catch(MercuryOSServiceException mse) {
-            errorCode = mse.getErrorCode();
-        }
-        Assert.assertEquals("Expected errorCode ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_GET_FAILURE.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of handleRestRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleRestRequest resolvePostResponse exception
-     */
-    @Test
-    public void testHandleRestRequestResolvePostResponseException() {
-        System.out.println("testHandleRestRequestResolvePostResponseException");
-        restClientMockUpHelper.initializeHandleRestRequestResolveExceptionMockup();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(restExchangeService, "handleRestRequest", 
-                    new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class}, 
-                    HttpMethod.POST, client.target("target"), null, "payload", Map.class);
-        } catch(MercuryOSServiceException mse) {
-            errorCode = mse.getErrorCode();
-        }
-        Assert.assertEquals("Expected errorCode ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of handleRestRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleRestRequest resolvePutResponse exception
-     */
-    @Test
-    public void testHandleRestRequestResolvePutResponseException() {
-        System.out.println("testHandleRestRequestResolvePutresponseException");
-        restClientMockUpHelper.initializeHandleRestRequestResolveExceptionMockup();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(restExchangeService, "handleRestRequest", 
-                    new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class}, 
-                    HttpMethod.PUT, client.target("target"), null, "payload", Map.class);
-        } catch(MercuryOSServiceException mse) {
-            errorCode = mse.getErrorCode();
-        }
-        Assert.assertEquals("Expected errorCode ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_PUT_FAILURE.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of handleRestRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleRestRequest resolveDeleteResponse exception
-     */
-    @Test
-    public void testHandleRestRequestResolveDeleteResponseException() {
-        System.out.println("testHandleRestRequestResolveDeleteResponseException");
-        restClientMockUpHelper.initializeHandleRestRequestResolveExceptionMockup();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(restExchangeService, "handleRestRequest", 
-                    new Class<?>[] {String.class, WebTarget.class, Map.class, Object.class, Class.class}, 
-                    HttpMethod.DELETE, client.target("target"), null, "payload", Map.class);
-        } catch(MercuryOSServiceException mse) {
-            errorCode = mse.getErrorCode();
-        }
-        Assert.assertEquals("Expected errorCode ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_DELETE_FAILURE.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of handleGetRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleGetRequest null webTarget
-     */
-    @Test
-    public void testHandleGetRequestNullWebTarget() {
-        System.out.println("testHandleGetRequestNullWebTarget");
-        restClientMockUpHelper.initializeHandleHttpRequestSuccessMockUp();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(restExchangeService, "handleGetRequest", 
+            Deencapsulation.invoke(restExchangeService, "buildGetRequest", 
                     WebTarget.class, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
@@ -969,17 +824,17 @@ public class OceanSchedulesRestExchangeServiceTest {
     }
     
     /**
-     * Test of handleGetRequest method, of class OceanSchedulesRestExchangeService.
-     * test handlePostRequest null webTarget
+     * Test of buildGetRequest method, of class OceanSchedulesRestExchangeService.
+     * test buildPostRequest null webTarget
      */
     @Test
-    public void testHandlePostRequestNullWebTarget() {
-        System.out.println("testHandlePostRequestNullWebTarget");
-        restClientMockUpHelper.initializeHandleHttpRequestSuccessMockUp();
+    public void testBuildPostRequestNullWebTarget() {
+        System.out.println("testBuildPostRequestNullWebTarget");
+        restClientMockUpHelper.initializeBuildHttpRequestSuccessMockUp();
         int errorCode = 999999999;
         try {
-            Deencapsulation.invoke(restExchangeService, "handlePostRequest", 
-                    WebTarget.class, Map.class, "payload");
+            Deencapsulation.invoke(restExchangeService, "buildPostRequest", 
+                    WebTarget.class, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -987,17 +842,17 @@ public class OceanSchedulesRestExchangeServiceTest {
     }
     
     /**
-     * Test of handleGetRequest method, of class OceanSchedulesRestExchangeService.
-     * test handlePutRequest null webTarget
+     * Test of buildGetRequest method, of class OceanSchedulesRestExchangeService.
+     * test buildPutRequest null webTarget
      */
     @Test
-    public void testHandlePutRequestNullWebTarget() {
-        System.out.println("testHandlePutRequestNullWebTarget");
-        restClientMockUpHelper.initializeHandleHttpRequestSuccessMockUp();
+    public void testBuildPutRequestNullWebTarget() {
+        System.out.println("testBuildPutRequestNullWebTarget");
+        restClientMockUpHelper.initializeBuildHttpRequestSuccessMockUp();
         int errorCode = 999999999;
         try {
-            Deencapsulation.invoke(restExchangeService, "handlePutRequest", 
-                    WebTarget.class, Map.class, "payload");
+            Deencapsulation.invoke(restExchangeService, "buildPutRequest", 
+                    WebTarget.class, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
         }
@@ -1005,16 +860,16 @@ public class OceanSchedulesRestExchangeServiceTest {
     }
     
     /**
-     * Test of handleGetRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleDeleteRequest null webTarget
+     * Test of buildGetRequest method, of class OceanSchedulesRestExchangeService.
+     * test buildDeleteRequest null webTarget
      */
     @Test
-    public void testHandleDeleteRequestNullWebTarget() {
-        System.out.println("testHandleDeleteRequestNullWebTarget");
-        restClientMockUpHelper.initializeHandleHttpRequestSuccessMockUp();
+    public void testBuildDeleteRequestNullWebTarget() {
+        System.out.println("testBuildDeleteRequestNullWebTarget");
+        restClientMockUpHelper.initializeBuildHttpRequestSuccessMockUp();
         int errorCode = 999999999;
         try {
-            Deencapsulation.invoke(restExchangeService, "handleDeleteRequest", 
+            Deencapsulation.invoke(restExchangeService, "buildDeleteRequest", 
                     WebTarget.class, Map.class);
         } catch(MercuryOSServiceException mse) {
             errorCode = mse.getErrorCode();
@@ -1023,123 +878,51 @@ public class OceanSchedulesRestExchangeServiceTest {
     }
     
     /**
-     * Test of handleGetRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleGetRequest success
+     * Test of buildGetRequest method, of class OceanSchedulesRestExchangeService.
+     * test buildGetRequest success
      */
     @Test
-    public void testHandleGetRequestSuccess() {
-        System.out.println("testHandleGetRequestSuccess");
-        restClientMockUpHelper.initializeHandleHttpRequestSuccessMockUp();
-        Response result = Deencapsulation.invoke(restExchangeService, "handleGetRequest", new Class<?>[] { WebTarget.class, Map.class }, client.target("target"), null);
-        Assert.assertEquals("Expected to find result response status OK", Response.Status.OK.getStatusCode(), result.getStatus());
+    public void testBuildGetRequestSuccess() {
+        System.out.println("testBuildGetRequestSuccess");
+        restClientMockUpHelper.initializeBuildHttpRequestSuccessMockUp();
+        Invocation.Builder result = Deencapsulation.invoke(restExchangeService, "buildGetRequest", new Class<?>[] { WebTarget.class, Map.class }, client.target("target"), null);
+        Assert.assertNotEquals("Expected to find non null result", null, result);
     }
     
     /**
-     * Test of handleGetRequest method, of class OceanSchedulesRestExchangeService.
-     * test handlePostRequest success
+     * Test of buildGetRequest method, of class OceanSchedulesRestExchangeService.
+     * test buildPostRequest success
      */
     @Test
-    public void testHandlePostRequestSuccess() {
-        System.out.println("testHandlePostRequestSuccess");
-        restClientMockUpHelper.initializeHandleHttpRequestSuccessMockUp();
-        Response result = Deencapsulation.invoke(restExchangeService, "handlePostRequest", new Class<?>[] { WebTarget.class, Map.class, Object.class }, client.target("target"), null, "payload");
-        Assert.assertEquals("Expected to find result response status CREATED", Response.Status.CREATED.getStatusCode(), result.getStatus());
+    public void testBuildPostRequestSuccess() {
+        System.out.println("testBuildPostRequestSuccess");
+        restClientMockUpHelper.initializeBuildHttpRequestSuccessMockUp();
+        Invocation.Builder result = Deencapsulation.invoke(restExchangeService, "buildPostRequest", new Class<?>[] { WebTarget.class, Map.class }, client.target("target"), null);
+        Assert.assertNotEquals("Expected to find non null result", null, result);
     }
     
     /**
-     * Test of handleGetRequest method, of class OceanSchedulesRestExchangeService.
-     * test handlePutRequest success
+     * Test of builGetRequest method, of class OceanSchedulesRestExchangeService.
+     * test buildPutRequest success
      */
     @Test
-    public void testHandlePutRequestSuccess() {
-        System.out.println("testHandlePutRequestSuccess");
-        restClientMockUpHelper.initializeHandleHttpRequestSuccessMockUp();
-        Response result = Deencapsulation.invoke(restExchangeService, "handlePutRequest", new Class<?>[] { WebTarget.class, Map.class, Object.class }, client.target("target"), null, "payload");
-        Assert.assertEquals("Expected to find result response status OK", Response.Status.OK.getStatusCode(), result.getStatus());
+    public void testBuildPutRequestSuccess() {
+        System.out.println("testBuildPutRequestSuccess");
+        restClientMockUpHelper.initializeBuildHttpRequestSuccessMockUp();
+        Invocation.Builder result = Deencapsulation.invoke(restExchangeService, "buildPutRequest", new Class<?>[] { WebTarget.class, Map.class }, client.target("target"), null);
+        Assert.assertNotEquals("Expected to find non null result", null, result);
     }
     
     /**
-     * Test of handleGetRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleDeleteRequest success
+     * Test of buildGetRequest method, of class OceanSchedulesRestExchangeService.
+     * test buildDeleteRequest success
      */
     @Test
-    public void testHandleDeleteRequestSuccess() {
-        System.out.println("testHandleDeleteRequestSuccess");
-        restClientMockUpHelper.initializeHandleHttpRequestSuccessMockUp();
-        Response result = Deencapsulation.invoke(restExchangeService, "handleDeleteRequest", new Class<?>[] { WebTarget.class, Map.class }, client.target("target"), (Object) null);
-        Assert.assertEquals("Expected to find result response status OK", Response.Status.ACCEPTED.getStatusCode(), result.getStatus());
-    }
-    
-    /**
-     * Test of handleGetRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleGetRequest perform exception
-     */
-    @Test
-    public void testHandleGetRequestPerformException() {
-        System.out.println("testHandleGetRequestPerformException");
-        restClientMockUpHelper.initializeHandleHttpRequestPerformExceptionMockUp();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(restExchangeService, "handleGetRequest", new Class<?>[] { WebTarget.class, Map.class },
-                    client.target("target"), null);
-        } catch(MercuryOSServiceException mse) {
-            errorCode = mse.getErrorCode();
-        }
-        Assert.assertEquals("Expected errorCode ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_GET_FAILURE.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of handleGetRequest method, of class OceanSchedulesRestExchangeService.
-     * test handlePostRequest perform exception
-     */
-    @Test
-    public void testHandlePostRequestPerformException() {
-        System.out.println("testHandlePostRequestPerformException");
-        restClientMockUpHelper.initializeHandleHttpRequestPerformExceptionMockUp();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(restExchangeService, "handlePostRequest", new Class<?>[] { WebTarget.class, Map.class, Object.class },
-                    client.target("target"), null, "payload");
-        } catch(MercuryOSServiceException mse) {
-            errorCode = mse.getErrorCode();
-        }
-        Assert.assertEquals("Expected errorCode ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of handleGetRequest method, of class OceanSchedulesRestExchangeService.
-     * test handlePutRequest perform exception
-     */
-    @Test
-    public void testHandlePutRequestPerformException() {
-        System.out.println("testHandlePutRequestPerformException");
-        restClientMockUpHelper.initializeHandleHttpRequestPerformExceptionMockUp();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(restExchangeService, "handlePutRequest", new Class<?>[] { WebTarget.class, Map.class, Object.class },
-                    client.target("target"), null, "payload");
-        } catch(MercuryOSServiceException mse) {
-            errorCode = mse.getErrorCode();
-        }
-        Assert.assertEquals("Expected errorCode ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_PUT_FAILURE.getErrorCode(), errorCode);
-    }
-    
-    /**
-     * Test of handleGetRequest method, of class OceanSchedulesRestExchangeService.
-     * test handleDeleteRequest perform exception
-     */
-    @Test
-    public void testHandleDeleteRequestPerformException() {
-        System.out.println("testHandleDeleteRequestPerformException");
-        restClientMockUpHelper.initializeHandleHttpRequestPerformExceptionMockUp();
-        int errorCode = 999999999;
-        try {
-            Deencapsulation.invoke(restExchangeService, "handleDeleteRequest", new Class<?>[] { WebTarget.class, Map.class },
-                    client.target("target"), null);
-        } catch(MercuryOSServiceException mse) {
-            errorCode = mse.getErrorCode();
-        }
-        Assert.assertEquals("Expected errorCode ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_DELETE_FAILURE.getErrorCode(), errorCode);
+    public void testBuildDeleteRequestSuccess() {
+        System.out.println("testBuildDeleteRequestSuccess");
+        restClientMockUpHelper.initializeBuildHttpRequestSuccessMockUp();
+        Invocation.Builder result = Deencapsulation.invoke(restExchangeService, "buildDeleteRequest", new Class<?>[] { WebTarget.class, Map.class }, client.target("target"), (Object) null);
+        Assert.assertNotEquals("Expected to find non null result", null, result);
     }
     
     private ServiceDiscoveryConfig buildServiceDiscoveryConfig() {

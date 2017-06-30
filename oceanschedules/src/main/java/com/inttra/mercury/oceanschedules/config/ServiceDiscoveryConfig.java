@@ -6,7 +6,9 @@ import java.util.Map;
 import lombok.ToString;
 
 /**
- * rest contract object holding rest api details
+ * rest contract object holding rest api details. These details are used to
+ * build a restful api request by the OceanSchedulesRestExchangeService. It is
+ * then exchanged for a Response object
  *
  */
 @ToString
@@ -131,5 +133,5 @@ public class ServiceDiscoveryConfig {
     public void setScacCodeMapping(Map<String, String> scacCodeMapping) {
         this.scacCodeMapping = scacCodeMapping;
     }
-    
+
 }
