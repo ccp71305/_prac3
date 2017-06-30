@@ -44,13 +44,24 @@ securityResources:
 
 serviceDiscovery:
   inttraResources:
+    - type: carrier-data
+      owner: inttra
+      method: GET
+      protocol: https
+      domain: mercury-api.gamma.inttra.com
+      port:
+      baseUri: /network
+      path: /reference/participants
+      queryParams:
+        networkFunctionCode: Carrier_VO
+      payload:
     - type: schedule
       owner: inttra
       method: POST
       protocol: http
-      domain: search-oceanschedulespoc-6nveu2v7igg3umvieu6u2zi5dy.us-east-1.es.amazonaws.com
+      domain: search-elasticspike-wk5vxztfobd5pn73wgeku6ptom.us-east-1.es.amazonaws.com
       port:
-      baseUri: /oceanschedulessearch
+      baseUri: /oceanschedulesspike
       path: /_search
       queryParams:
         startDate:
@@ -60,10 +71,20 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: http
-      domain: localhost
+      domain: mercury-api.gamma.inttra.com
       port: 8080
       baseUri: /network/reference/geography
       path: /all
+      queryParams:
+      payload:
+    - type: geography-by-code
+      owner: inttra
+      method: GET
+      protocol: https
+      domain: mercury-api.gamma.inttra.com
+      port:
+      baseUri: /network/reference/geography
+      path:
       queryParams:
       payload:
   carrierResources:
