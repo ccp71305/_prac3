@@ -124,10 +124,6 @@ public class ElasticSearchRequestSigner {
     }
 
     private String buildCanonicalRequest(String method, String uri, Map<String, String> queryParams, final StringBuilder headersString, final String signedHeaderKeys, byte[] payload) throws NoSuchAlgorithmException {
-        return signedHeaders;
-    }
-
-    private String buildCanonicalRequest(String method, String uri, Map<String, String> queryParams, final StringBuilder headersString, final String signedHeaderKeys, byte[] payload) {
         String canonicalRequest = method + RETURN
                 + uri + RETURN
                 + buildQueryParamsString(queryParams) + RETURN

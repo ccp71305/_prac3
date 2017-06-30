@@ -1,9 +1,7 @@
 package com.inttra.mercury.oceanschedulesloader.utility;
 
-import com.sun.javafx.collections.MappingChange;
 import org.apache.http.Header;
 import org.apache.http.HttpHost;
-import org.apache.http.message.BasicHeader;
 import org.apache.http.util.EntityUtils;
 import org.elasticsearch.client.Response;
 import org.elasticsearch.client.ResponseException;
@@ -13,7 +11,7 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
-import java.util.*;
+import java.util.Properties;
 
 /**
  *

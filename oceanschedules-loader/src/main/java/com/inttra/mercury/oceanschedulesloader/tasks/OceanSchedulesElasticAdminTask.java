@@ -3,11 +3,8 @@ package com.inttra.mercury.oceanschedulesloader.tasks;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-import com.inttra.mercury.oceanschedulesloader.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedulesloader.utility.ElasticSearchAuthorizationFilter;
-import com.inttra.mercury.oceanschedulesloader.utility.ElasticSearchRequestSigner;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.time.DateUtils;
 import org.apache.http.Header;
@@ -17,19 +14,14 @@ import org.apache.http.entity.ContentType;
 import org.apache.http.nio.entity.NStringEntity;
 import org.apache.http.util.EntityUtils;
 import org.elasticsearch.client.Response;
-import org.elasticsearch.client.ResponseException;
 import org.elasticsearch.client.RestClient;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
-import java.util.Map;
 import java.util.Scanner;
 
 /**
