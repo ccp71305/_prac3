@@ -55,7 +55,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
      */
     @Override
     public <T> List<T> exchange(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
-        if (null == serviceDiscoveryRTO || null == responseClass) {
+        if (serviceDiscoveryRTO == null || responseClass == null) {
             log.error("Required information not provided to perform request");
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
         }
@@ -67,7 +67,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
 
     private void applySecurityAuthorizations(ServiceDiscoveryConfig serviceDiscoveryRTO) {
         ServiceDiscoveryConfig authorizationApi = authorizationService.getAuthorizationApi(serviceDiscoveryRTO.getOwner());
-        if (null != authorizationApi) {
+        if (authorizationApi != null) {
             List<Response> authorizationResponse = doPerformRestRequest(authorizationApi, Response.class);
             authorizationService.applyAuthorizationToRequest(serviceDiscoveryRTO, authorizationResponse.get(0), OBJECT_MAPPER);
         } else {
@@ -78,7 +78,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
 
     private <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
         WebTarget webTarget = buildWebTarget(serviceDiscoveryRTO);
-        if (null == webTarget) {
+        if (webTarget == null) {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_WEBTARGET_BUILD_FAILURE);
         } else {
             webTarget = addQueryParameters(serviceDiscoveryRTO.getQueryParams(), webTarget);
@@ -88,17 +88,17 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
 
     private WebTarget buildWebTarget(ServiceDiscoveryConfig serviceDiscoveryRTO) {
         WebTarget webTarget = null;
-        if (null != serviceDiscoveryRTO
-                && null != serviceDiscoveryRTO.getProtocol() && !serviceDiscoveryRTO.getProtocol().isEmpty()
-                && null != serviceDiscoveryRTO.getDomain() && !serviceDiscoveryRTO.getDomain().isEmpty()
-                && null != serviceDiscoveryRTO.getBaseUri() && !serviceDiscoveryRTO.getBaseUri().isEmpty()) {
+        if (serviceDiscoveryRTO != null
+                && serviceDiscoveryRTO.getProtocol() != null && !serviceDiscoveryRTO.getProtocol().isEmpty()
+                && serviceDiscoveryRTO.getDomain() != null && !serviceDiscoveryRTO.getDomain().isEmpty()
+                && serviceDiscoveryRTO.getBaseUri() != null && !serviceDiscoveryRTO.getBaseUri().isEmpty()) {
             String url = serviceDiscoveryRTO.getProtocol() + "://"
                     + serviceDiscoveryRTO.getDomain();
-            if (null != serviceDiscoveryRTO.getPort() && !serviceDiscoveryRTO.getPort().isEmpty()) {
+            if (serviceDiscoveryRTO.getPort() != null && !serviceDiscoveryRTO.getPort().isEmpty()) {
                 url = url + ":" + serviceDiscoveryRTO.getPort();
             }
             url = url + serviceDiscoveryRTO.getBaseUri();
-            if (null != serviceDiscoveryRTO.getPath() && !serviceDiscoveryRTO.getPath().isEmpty()) {
+            if (serviceDiscoveryRTO.getPath() != null && !serviceDiscoveryRTO.getPath().isEmpty()) {
                 url = url + serviceDiscoveryRTO.getPath();
             }
             webTarget = client.target(url);
@@ -112,7 +112,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private <T> List<T> handleRestRequest(String httpMethod, WebTarget webTarget, Map<String, String> headers, Object payload, Class<T> responseClass) {
-        if (null == httpMethod) {
+        if (httpMethod == null) {
             log.error("Required information not provided to perform request");
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
         } else {
@@ -173,7 +173,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private Invocation.Builder buildGetRequest(WebTarget webTarget, Map<String, String> headers) {
-        if (null != webTarget) {
+        if (webTarget != null) {
             Invocation.Builder request = webTarget.request();
             request = applyDefaultGetHeaders(request);
             request = applyCustomHeaders(request, headers);
@@ -184,7 +184,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private Invocation.Builder buildPostRequest(WebTarget webTarget, Map<String, String> headers) {
-        if (null != webTarget) {
+        if (webTarget != null) {
             Invocation.Builder request = webTarget.request();
             request = applyDefaultPostHeaders(request);
             request = applyCustomHeaders(request, headers);
@@ -195,7 +195,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private Invocation.Builder buildPutRequest(WebTarget webTarget, Map<String, String> headers) {
-        if (null != webTarget) {
+        if (webTarget != null) {
             Invocation.Builder request = webTarget.request(MediaType.APPLICATION_JSON);
             request = applyDefaultPutHeaders(request);
             request = applyCustomHeaders(request, headers);
@@ -206,7 +206,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private Invocation.Builder buildDeleteRequest(WebTarget webTarget, Map<String, String> headers) {
-        if (null != webTarget) {
+        if (webTarget != null) {
             Invocation.Builder request = webTarget.request(MediaType.APPLICATION_JSON);
             request = applyDefaultDeleteHeaders(request);
             request = applyCustomHeaders(request, headers);

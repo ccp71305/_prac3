@@ -24,13 +24,21 @@ public class NetworkParticipantClient {
 
     private final OceanSchedulesRestExchangeService restExchangeService;
     private final ServiceLocator serviceLocator;
-    
+
     @Inject
     public NetworkParticipantClient(OceanSchedulesRestExchangeService restExchangeService, ServiceLocator serviceLocator) {
         this.restExchangeService = restExchangeService;
         this.serviceLocator = serviceLocator;
     }
 
+    /**
+     * This method takes list of scac codes and exchanges a rest request with
+     * the corresponding NetworkParticipant api in order to return CarrierData
+     * associated with the scac codes
+     *
+     * @param requestedScacCodes
+     * @return
+     */
     public List<CarrierData> getCarrierDataByScacs(List<String> requestedScacCodes) {
         if (null == requestedScacCodes) {
             return Collections.emptyList();

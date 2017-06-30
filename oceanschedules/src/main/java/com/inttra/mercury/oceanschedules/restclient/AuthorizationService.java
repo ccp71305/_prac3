@@ -80,7 +80,7 @@ public class AuthorizationService {
 
     private void addAuthorizationToHeaders(ServiceDiscoveryConfig serviceDiscoveryConfig, String authorizationHeader) {
         Map<String, String> headers = serviceDiscoveryConfig.getHeaders();
-        if (null == headers) {
+        if (headers == null) {
             headers = new HashMap<>();
         }
         headers.put(HttpHeaderEnum.AUTHORIZATION.getAttribute(), authorizationHeader);

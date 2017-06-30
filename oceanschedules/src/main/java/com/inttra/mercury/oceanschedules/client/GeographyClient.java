@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 
-
 /**
  * handles retrieving of geo-location data from network services
  *
@@ -27,19 +26,27 @@ public class GeographyClient {
     // TODO: optimize later
     public static Map<String, Geography> simpleCache = new HashMap<>();
     private final ServiceLocator serviceLocator;
-    
+
     @Inject
     public GeographyClient(OceanSchedulesRestExchangeService restExchangeService, ServiceLocator serviceLocator) {
         this.restExchangeService = restExchangeService;
         this.serviceLocator = serviceLocator;
     }
-    
+
+    /**
+     * This method takes a geoLocationPort and exchanges a rest call with the
+     * corresponding Geography service endpoint to get the geographical data
+     * associated with the port
+     *
+     * @param geoLocationPort requesting geography data of
+     * @return
+     */
     public Optional<Geography> getGeoLocationDataByCode(String geoLocationPort) {
         ServiceDiscoveryConfig serviceDiscoveryConfig = prepareRequestConfig(geoLocationPort);
         List<Geography> response = Collections.emptyList();
         try {
             response = restExchangeService.exchange(serviceDiscoveryConfig, Geography.class);
-        } catch(Exception e) {
+        } catch (Exception e) {
             log.error("Exception when fetch geo data", e);
         }
         if (null != response && !response.isEmpty()) {
@@ -52,11 +59,11 @@ public class GeographyClient {
 
     private void storeGeographyInSimpleCache(String geoLocationPort, List<Geography> response) {
         Geography geo = response.get(0);
-        if(null != geo) {
+        if (null != geo) {
             simpleCache.put(geoLocationPort, geo);
         }
     }
-    
+
     private ServiceDiscoveryConfig prepareRequestConfig(String port) {
         ServiceDiscoveryConfig serviceDiscoveryConfig = serviceLocator.getGeographyResource();
         Map<String, String> queryParams = new HashMap<>();

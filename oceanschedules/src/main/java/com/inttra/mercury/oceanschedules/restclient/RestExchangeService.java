@@ -14,6 +14,16 @@ import javax.ws.rs.client.WebTarget;
  */
 public interface RestExchangeService {
 
+    /**
+     * This method should make a rest call to the resource described by the
+     * serviceDiscoveryRTO and return an object requested as an instance of
+     * responseClass
+     *
+     * @param <T> 
+     * @param serviceDiscoveryRTO described the rest call to be made
+     * @param responseClass is a type of object instance to be returned
+     * @return
+     */
     public <T> List<T> exchange(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass);
 
     default public Invocation.Builder applyDefaultGetHeaders(Invocation.Builder request) {
@@ -53,7 +63,7 @@ public interface RestExchangeService {
         }
         return request;
     }
-    
+
     default public Invocation.Builder applyCustomHeaders(Invocation.Builder request, Map<String, String> headers) {
         if (null != headers) {
             for (Entry header : headers.entrySet()) {
@@ -64,7 +74,7 @@ public interface RestExchangeService {
         }
         return request;
     }
-    
+
     default public WebTarget addQueryParameters(Map<String, String> queryParameters, WebTarget webTarget) {
         if (null != queryParameters) {
             for (Entry queryParam : queryParameters.entrySet()) {
