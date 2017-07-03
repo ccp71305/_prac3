@@ -74,8 +74,10 @@ public class ElasticSearchRequestSigner {
     private void initializeEnvironment() {
         AWSCredentialsProvider provider = new DefaultAWSCredentialsProviderChain();
         AWSCredentials awsCredentials = provider.getCredentials();
-        awsAccessKeyId = awsCredentials.getAWSAccessKeyId();
-        awsSecretAccessKey = awsCredentials.getAWSSecretKey();
+        awsAccessKeyId = "AKIAIUHQZURNM2M7B2ZA";
+        awsSecretAccessKey = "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";
+        //awsAccessKeyId = awsCredentials.getAWSAccessKeyId();
+        //awsSecretAccessKey = awsCredentials.getAWSSecretKey();
     }
 
     public Map<String, Object> buildSignedHeaders(String host, String uri, String method, Map<String, String> queryParams, Map<String, Object> headers, byte[] payload) throws UnsupportedEncodingException, URISyntaxException {
