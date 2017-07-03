@@ -84,7 +84,7 @@ serviceDiscovery:
       protocol: https
       domain: search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com
       port:
-      baseUri: /oceanschedulesdata
+      baseUri: /oceanschedulesintegration20170630
       path: /_search
       queryParams:
         startDate:
