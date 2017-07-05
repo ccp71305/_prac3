@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.controller;
 
 import com.amazonaws.auth.AWSCredentials;
 import com.amazonaws.auth.AWSCredentialsProvider;
-import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
+import com.amazonaws.auth.EC2ContainerCredentialsProviderWrapper;
 import com.google.common.base.Charsets;
 import com.google.common.base.Joiner;
 import com.google.common.base.Optional;
@@ -72,12 +72,10 @@ public class ElasticSearchRequestSigner {
 
     // TODO add region and service from injected environment
     private void initializeEnvironment() {
-        AWSCredentialsProvider provider = new DefaultAWSCredentialsProviderChain();
+        AWSCredentialsProvider provider = new EC2ContainerCredentialsProviderWrapper();
         AWSCredentials awsCredentials = provider.getCredentials();
-        awsAccessKeyId = "AKIAIUHQZURNM2M7B2ZA";
-        awsSecretAccessKey = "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";
-        //awsAccessKeyId = awsCredentials.getAWSAccessKeyId();
-        //awsSecretAccessKey = awsCredentials.getAWSSecretKey();
+        awsAccessKeyId = awsCredentials.getAWSAccessKeyId();
+        awsSecretAccessKey = awsCredentials.getAWSSecretKey();
     }
 
     public Map<String, Object> buildSignedHeaders(String host, String uri, String method, Map<String, String> queryParams, Map<String, Object> headers, byte[] payload) throws UnsupportedEncodingException, URISyntaxException {
