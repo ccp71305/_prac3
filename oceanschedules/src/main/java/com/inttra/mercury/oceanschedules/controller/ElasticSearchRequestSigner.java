@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.controller;
 import com.amazonaws.auth.AWSCredentials;
 import com.amazonaws.auth.AWSCredentialsProvider;
 import com.amazonaws.auth.AWSSessionCredentials;
-import com.amazonaws.auth.EC2ContainerCredentialsProviderWrapper;
+import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.google.common.base.Charsets;
 import com.google.common.base.Joiner;
 import com.google.common.base.Optional;
@@ -75,7 +75,7 @@ public class ElasticSearchRequestSigner {
 
     // TODO add region and service from injected environment
     private void initializeEnvironment() {
-        AWSCredentialsProvider provider = new EC2ContainerCredentialsProviderWrapper();
+        AWSCredentialsProvider provider = new DefaultAWSCredentialsProviderChain();
         awsCredentials = provider.getCredentials();
         awsAccessKeyId = awsCredentials.getAWSAccessKeyId();
         awsSecretAccessKey = awsCredentials.getAWSSecretKey();
