@@ -91,7 +91,7 @@ serviceDiscovery:
         endDate:
       headers:
       payload:
-      authorizationRequired: false
+      authorizationRequired: true
     - type: geography
       owner: inttra
       method: GET
