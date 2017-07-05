@@ -10,7 +10,11 @@ import io.dropwizard.testing.junit.ResourceTestRule;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.ExpectedException;
+
+import javax.ws.rs.WebApplicationException;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
@@ -31,6 +35,9 @@ public class IntegrationProfileWebServiceTest {
           .addResource(new IntegrationProfileResource(integrationProfileDao))
           .addResource(new IntegrationProfileFormatResource(integrationProfileFormatDao))
           .build();
+
+    @Rule
+    public ExpectedException expectedException = ExpectedException.none();
 
     private static final String SAMPLE_UUID_STRING = "2640e74a-9217-40d5-a5c3-114e70b86aef";
     private IntegrationProfile expectedResultNoUid;
@@ -116,6 +123,9 @@ public class IntegrationProfileWebServiceTest {
     public void testIntegrationProfileFormatGet_exception() throws Exception {
         when(integrationProfileFormatDao.getIntegrationProfileFormatById(eq(1))).thenThrow(RuntimeException.class);
 
+        expectedException.expect(WebApplicationException.class);
+        expectedException.expectMessage("HTTP 500 Internal Server Error");
+
         // Create an actual client for the web service, go to the specified URL, and get the result
         // de-serialized as a NetworkParticipant.
         final IntegrationProfileFormat result = resources
@@ -123,8 +133,6 @@ public class IntegrationProfileWebServiceTest {
               .target(String.format("/participant/integrationProfile/format/%s", 1))
               .request()
               .get(IntegrationProfileFormat.class);
-
-        assertNull(result);
     }
 
 //
