@@ -25,7 +25,13 @@ database:
 
 apiBehavior:
   maxScheduleQueryResultSize: 500
-  
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+
 jerseyClient:
   minThreads: 32
   maxThreads: 128
