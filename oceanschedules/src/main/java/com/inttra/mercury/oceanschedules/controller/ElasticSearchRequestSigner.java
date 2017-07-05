@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.controller;
 
 import com.amazonaws.auth.AWSCredentials;
 import com.amazonaws.auth.AWSCredentialsProvider;
+import com.amazonaws.auth.AWSSessionCredentials;
 import com.amazonaws.auth.EC2ContainerCredentialsProviderWrapper;
 import com.google.common.base.Charsets;
 import com.google.common.base.Joiner;
@@ -38,6 +39,7 @@ import lombok.extern.slf4j.Slf4j;
 public class ElasticSearchRequestSigner {
 
     //environment variables to be injecting based on environment
+    private AWSCredentials awsCredentials;
     private String awsAccessKeyId;
     private String awsSecretAccessKey;
     private final String awsElasticSearchService;
@@ -47,6 +49,7 @@ public class ElasticSearchRequestSigner {
     private static final String HMAC_SHA256 = "HmacSHA256";
     private static final String FORWARD_SLASH = "/";
     private static final String X_AMZ_DATE = "x-amz-date";
+    private static final String X_AMZ_SECURITY_TOKEN = "x-amz-security-token";
     private static final String RETURN = "\n";
     private static final String AWS4_HMAC_SHA256 = "AWS4-HMAC-SHA256\n";
     private static final String AWS4_REQUEST = "aws4_request";
@@ -73,7 +76,7 @@ public class ElasticSearchRequestSigner {
     // TODO add region and service from injected environment
     private void initializeEnvironment() {
         AWSCredentialsProvider provider = new EC2ContainerCredentialsProviderWrapper();
-        AWSCredentials awsCredentials = provider.getCredentials();
+        awsCredentials = provider.getCredentials();
         awsAccessKeyId = awsCredentials.getAWSAccessKeyId();
         awsSecretAccessKey = awsCredentials.getAWSSecretKey();
     }
@@ -96,13 +99,16 @@ public class ElasticSearchRequestSigner {
     }
 
     private SortedMap<String, Object> buildRequiredHeadersMap(Map<String, Object> headers, String host, String now) {
-        final SortedMap<String, Object> result = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-        result.putAll(headers);
-        result.put(HttpHeaderEnum.HOST.getAttribute(), host);
-        if (!result.containsKey(HttpHeaderEnum.DATE.getAttribute())) {
-            result.put(X_AMZ_DATE, now);
+        final SortedMap<String, Object> sortedHeaders = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        sortedHeaders.putAll(headers);
+        sortedHeaders.put(HttpHeaderEnum.HOST.getAttribute(), host);
+        if (!sortedHeaders.containsKey(HttpHeaderEnum.DATE.getAttribute())) {
+            sortedHeaders.put(X_AMZ_DATE, now);
         }
-        return result;
+        if (AWSSessionCredentials.class.isAssignableFrom(awsCredentials.getClass())) {
+            sortedHeaders.put(X_AMZ_SECURITY_TOKEN, ((AWSSessionCredentials) awsCredentials).getSessionToken());
+        }
+        return sortedHeaders;
     }
 
     private ImmutableList.Builder<String> buildSignedHeadersPart(Map<String, Object> requiredHeadersMap, String method, final StringBuilder headersString) {
