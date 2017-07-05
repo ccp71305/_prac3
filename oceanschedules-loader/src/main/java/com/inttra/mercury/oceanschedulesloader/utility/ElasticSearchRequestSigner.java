@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedulesloader.utility;
 
 import com.amazonaws.auth.AWSCredentials;
 import com.amazonaws.auth.AWSCredentialsProvider;
+import com.amazonaws.auth.AWSSessionCredentials;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.google.common.base.Charsets;
 import com.google.common.base.Joiner;
@@ -28,6 +29,8 @@ import java.util.Map.Entry;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
+import static com.amazonaws.auth.internal.SignerConstants.X_AMZ_SECURITY_TOKEN;
+
 /**
  * handles signing of requests to elastic-search
  * TODO - MOVE TO OWN LIBRARY SO IT CAN BE SHARED WITH OTHER INTTRA SERVICES
@@ -40,6 +43,7 @@ public class ElasticSearchRequestSigner {
     private String awsSecretAccessKey;
     private final String awsElasticSearchService;
     private final String awsRegion;
+    private AWSCredentials awsCredentials;
 
     private static final DateTimeFormatter ISO_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(TimeAttribute.ISO_DATE_TIME_FORMAT.getAttribute());
     private static final String HMAC_SHA256 = "HmacSHA256";
@@ -71,7 +75,7 @@ public class ElasticSearchRequestSigner {
     // TODO add region and service from injected environment
     private void initializeEnvironment() {
         AWSCredentialsProvider provider = new DefaultAWSCredentialsProviderChain();
-        AWSCredentials awsCredentials = provider.getCredentials();
+        awsCredentials = provider.getCredentials();
         awsAccessKeyId = awsCredentials.getAWSAccessKeyId();
         awsSecretAccessKey = awsCredentials.getAWSSecretKey();
     }
@@ -99,9 +103,15 @@ public class ElasticSearchRequestSigner {
         final SortedMap<String, Object> result = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         result.putAll(headers);
         result.put(HttpHeaderEnum.HOST.getAttribute(), host);
+
         if (!result.containsKey(HttpHeaderEnum.DATE.getAttribute())) {
             result.put(X_AMZ_DATE, now);
         }
+
+        if (AWSSessionCredentials.class.isAssignableFrom(awsCredentials.getClass())) {
+            result.put(X_AMZ_SECURITY_TOKEN, ((AWSSessionCredentials) awsCredentials).getSessionToken());
+        }
+
         return result;
     }
 

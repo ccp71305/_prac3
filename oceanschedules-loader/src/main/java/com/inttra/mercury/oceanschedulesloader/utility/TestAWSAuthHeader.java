@@ -19,11 +19,11 @@ import java.util.Properties;
 public class TestAWSAuthHeader {
     public String getIndex() throws IOException {
         RestClient client = getElasticRestClient();
-        String indexName = "/" + "oceanschedulesdata";
+        String indexName = "/" + "oceanschedulesintegration20170630";
 
         ElasticSearchAuthorizationFilter elasticSearchAuthorizationFilter = new ElasticSearchAuthorizationFilter();
         try {
-            Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders("http://search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com/oceanschedulesdata", "GET", "".getBytes());
+            Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders("http://search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com/oceanschedulesintegration20170630", "GET", "".getBytes());
             Response response = client.performRequest("GET", indexName, signedHeaders);
             System.out.println(EntityUtils.toString(response.getEntity()));
         } catch (ResponseException re) {
