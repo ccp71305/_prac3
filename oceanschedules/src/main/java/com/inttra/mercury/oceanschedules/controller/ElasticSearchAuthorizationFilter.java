@@ -4,6 +4,7 @@ import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,22 +26,28 @@ import lombok.extern.slf4j.Slf4j;
 @Provider
 @Priority(10000)
 public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
-    
+
+    private static final int ELASTIC_URL_PARTS_LENGTH = 5;
+    private static final String ELASTIC_SEARCH_SERVICE_NAME = "es";
+
     @Override
     public void filter(ClientRequestContext crc) throws IOException {
-        
         try {
-            String host = crc.getUri().getHost();
+            URI uri = crc.getUri();
+            String host = uri.getHost();
             String serviceName = extractServiceName(host);
             String region = extractRegion(host);
+            if(serviceName == null || region == null) {
+                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_INVALID_ELASTIC_SEARCH_URL);
+            }
             ElasticSearchRequestSigner signer = new ElasticSearchRequestSigner(serviceName, region);
             Map<String, Object> signedHeaders = signer.buildSignedHeaders(
                     host,
-                    crc.getUri().getPath(),
+                    uri.getPath(),
                     crc.getMethod(),
-                    getQueryParamMap(crc.getUri().getQuery()),
+                    getQueryParamMap(uri.getQuery()),
                     getHeaderMap(crc.getHeaders()),
-                    crc.getEntity().toString().getBytes());
+                    getEntityByteArray(crc.getEntity()));
             signedHeaders.entrySet().forEach((Entry<String, Object> headerEntry) -> {
                 if (FunctionUtils.mapContainsKey(crc.getHeaders(), headerEntry.getKey())) {
                     crc.getHeaders().remove(headerEntry.getKey());
@@ -55,18 +62,23 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
 
     private String extractRegion(String host) {
         String regionName = null;
-        String[] hostParts = host.split(Pattern.quote("."));
-        if(hostParts.length > 1) {
-            regionName = hostParts[1];
+        if (host != null) {
+            String[] regionParts = host.split(Pattern.quote("."));
+            if (regionParts.length == ELASTIC_URL_PARTS_LENGTH) {
+                regionName = regionParts[1];
+            }
         }
         return regionName;
     }
-    
+
     private String extractServiceName(String host) {
         String serviceName = null;
-        String[] hostParts = host.split(Pattern.quote("."));
-        if(hostParts.length > 2) {
-            serviceName = hostParts[2];
+        if (host != null) {
+            String[] hostParts = host.split(Pattern.quote("."));
+            if (hostParts.length == ELASTIC_URL_PARTS_LENGTH 
+                    && hostParts[2].equals(ELASTIC_SEARCH_SERVICE_NAME)) {
+                serviceName = hostParts[2];
+            }
         }
         return serviceName;
     }
@@ -92,5 +104,12 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
             return map;
         }
         return null;
+    }
+
+    private byte[] getEntityByteArray(Object entity) {
+        if (entity == null) {
+            entity = "";
+        }
+        return entity.toString().getBytes();
     }
 }

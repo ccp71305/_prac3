@@ -34,6 +34,7 @@ public class MockUpBase {
     private List<Map> dummyElasticScheduleList;
     private List<TransportLeg> dummyTransportLegList;
     private List dummyTransportLegListMap;
+    private Map<String, Object> dummyHeaders;
     
     public MockUpBase() {
         ServiceDiscovery serviceDiscovery = initializeServiceDiscovery();
@@ -45,6 +46,7 @@ public class MockUpBase {
         initializeDummyElasticScheduleMap();
         initializeDummyTransportLegList();
         initializeDummyTransportLegListMap();
+        initializeDummyHeaders();
     }
 
     private ApiBehavior initializeApiBehavior() {
@@ -121,6 +123,12 @@ public class MockUpBase {
         transportLegMap.put("transportID", "1");
         dummyTransportLegListMap.add(transportLegMap);
     }
+    
+    private void initializeDummyHeaders() {
+        dummyHeaders = new HashMap<>();
+        dummyHeaders.put("content-type", "application/json");
+        dummyHeaders.put("accept", "application/json");
+    }
 
     public ObjectMapper getObjectMapper() {
         return objectMapper;
@@ -180,5 +188,9 @@ public class MockUpBase {
     
     public <T> List<T> getTransportLegListOfMaps() {
         return dummyTransportLegListMap;
+    }
+
+    public Map<String, Object> getDummyHeaders() {
+        return dummyHeaders;
     }
 }
