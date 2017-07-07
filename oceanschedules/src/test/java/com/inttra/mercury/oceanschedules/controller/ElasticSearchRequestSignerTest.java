@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.inttra.mercury.oceanschedules.controller;
 
 import com.google.common.base.Optional;
@@ -23,8 +18,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /**
- *
- * @author rmr001
+ * Test class for ElasticSearchRequestSigner
+ * 
  */
 @RunWith(JMockit.class)
 public class ElasticSearchRequestSignerTest {
