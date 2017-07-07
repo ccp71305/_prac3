@@ -45,10 +45,10 @@ public class OceanSchedulesLoaderTask {
             JavaSparkContext jsc = new JavaSparkContext(sparkConf);
             Function mapFunction = (Function<String, OSRecord>) line -> {
                 List<String> parsedLine = CSVReader.parseLine(line, ";".charAt(0));
-                OSRecord sd = new OSRecord(parsedLine.get(0), parsedLine.get(1), parsedLine.get(2), parsedLine.get(4),
+                OSRecord sd = new OSRecord(parsedLine.get(0), parsedLine.get(1), parsedLine.get(3), parsedLine.get(4),
                       parsedLine.get(5), parsedLine.get(6), parsedLine.get(7), parsedLine.get(8), parsedLine.get(9),
-                      new SimpleDateFormat(DATE_FORMAT).parse(parsedLine.get(13)), parsedLine.get(15), parsedLine.get(16),
-                      parsedLine.get(17), new SimpleDateFormat(DATE_FORMAT).parse(parsedLine.get(19)), parsedLine.get(25));
+                      parsedLine.get(13), parsedLine.get(15), parsedLine.get(16),
+                      parsedLine.get(17), parsedLine.get(19), parsedLine.get(25));
                 return sd;
             };
             JavaRDD<OSRecord> rdd_records = (JavaRDD<OSRecord>) jsc.textFile(file).map(mapFunction);

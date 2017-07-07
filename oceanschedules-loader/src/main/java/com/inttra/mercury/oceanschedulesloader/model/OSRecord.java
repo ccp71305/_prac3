@@ -24,11 +24,11 @@ public class OSRecord {
     private String LOAD_PORT_ID;
     private String LOAD_PORT_DESCRIPTION;
     private String LOAD_PORT_UN_CODE;
-    private Date LOAD_DEPARTURE_DATE;
+    private String LOAD_DEPARTURE_DATE;
     private String DESTINATION_PORT_ID;
     private String DESTINATION_PORT_DESCRIPTION;
     private String DESTINATION_PORT_UN_CODE;
-    private Date DESTINATION_ARRIVAL_DATE;
+    private String DESTINATION_ARRIVAL_DATE;
     private String SERVICE_NAME;
 }
 
