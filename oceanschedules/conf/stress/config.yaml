@@ -146,7 +146,7 @@ serviceDiscovery:
       queryParams:
       headers:
       payload:
-      authorizationRequired: true
+      authorizationRequired: false
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
   USPEB: 'NEW_YORK_NY_UNITED_STATES'
