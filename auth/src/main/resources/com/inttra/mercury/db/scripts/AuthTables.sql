@@ -26,3 +26,5 @@ CREATE TABLE Token (
   tokenLastAccessUtc	DATETIME,
   PRIMARY KEY (accessToken)
 );
+
+ALTER TABLE tbl_name ADD COLUMN

@@ -6,8 +6,10 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.auth.persistence.TokenDao;
+import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;
@@ -29,13 +31,15 @@ public class AuthResource {
 
     private final ClientDao clientDao;
     private final TokenDao tokenDao;
+    private final PtuiAuthenticator ptuiAuthenticator;
 
     protected static SecureRandom random = new SecureRandom();
 
     @Inject
-    public AuthResource(ClientDao clientDao, TokenDao tokenDao) {
+    public AuthResource(ClientDao clientDao, TokenDao tokenDao, PtuiAuthenticator ptuiAuthenticator) {
         this.clientDao = clientDao;
         this.tokenDao = tokenDao;
+        this.ptuiAuthenticator = ptuiAuthenticator;
     }
 
     /**
@@ -55,6 +59,10 @@ public class AuthResource {
             Token token = generateToken(client);
             token.setTokenType("Bearer");
             return token;
+        } else if (grant_type.equals("authorization_code")) {
+            User user = ptuiAuthenticator.authenticate(code);
+            Client client = validateCredentials(client_id, null, "authorization_code");
+
         } else {
             throw new WebApplicationException(Response.Status.NOT_IMPLEMENTED);
         }
