@@ -62,6 +62,7 @@ serviceDiscovery:
         client_secret: UltraSecretKey
         grant_type: client_credentials
       payload:
+      authorizationRequired: false
     - type: carrier-data
       owner: inttra
       method: GET
