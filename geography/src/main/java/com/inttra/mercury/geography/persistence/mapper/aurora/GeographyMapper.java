@@ -60,7 +60,7 @@ public interface GeographyMapper {
             @Result(column = "identifierId", property = "identifiers", javaType = List.class,
                     one = @One(select = "getIdentifierByValueDate"))
     })
-    List<Geography> selectByLocationCodes(List<String> locationCodes);
+    List<Geography> selectByLocationCodes(@Param("locationCodes") List<String> locationCodes);
 
     @SelectProvider(type = GeographySqlBuilder.class, method = "buildCompositeSearchQuery")
     @ResultMap("GeographyResult")

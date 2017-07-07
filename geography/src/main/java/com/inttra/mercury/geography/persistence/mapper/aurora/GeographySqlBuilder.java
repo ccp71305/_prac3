@@ -6,6 +6,7 @@ import org.apache.ibatis.jdbc.SQL;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 
@@ -31,8 +32,8 @@ public class GeographySqlBuilder {
         return sql;
     }
 
-    public String buildLocationCodesQuery(final List<String> locationCodes) {
-
+    public String buildLocationCodesQuery(Map<String, Object> params) {
+        final List<String> locationCodes = (List<String>) params.get("locationCodes");
         final String locationCodesAsString = "(" + locationCodes.stream()
                 .map(s -> '\''+ s +'\'')
                 .collect(Collectors.joining(",")) + ")";
