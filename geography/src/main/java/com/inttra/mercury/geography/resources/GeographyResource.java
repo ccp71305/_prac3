@@ -7,9 +7,16 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.GeographyDao;
+import com.inttra.mercury.model.Identifier;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
@@ -17,12 +24,13 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.stream.Collectors;
 
 
 /**
@@ -66,7 +74,7 @@ public class GeographyResource {
     @Path("/{code}")
     @Timed
     public Geography getByLocationCode(@PathParam("code") String code,
-                                             @QueryParam("effectiveDate") String dateString) {
+                                       @QueryParam("effectiveDate") String dateString) {
         try {
             if (Strings.isNullOrEmpty(code)) {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -92,6 +100,25 @@ public class GeographyResource {
     }
 
     @GET
+    @Path("/codes")
+    @Timed
+    public List<Geography> getByLocationCodes(@QueryParam("code") final List<String> codes) {
+        try {
+            if (codes.isEmpty()) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+            final List<Geography> geographies = persistenceLayer.getByLocationCodes(codes);
+            if (geographies != null) {
+                updateUnLocode(geographies);
+            }
+            return geographies;
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+    }
+
+    @GET
     @Path("/search")
     @Timed
     public List<Geography> search(@QueryParam("input") String input) {
@@ -99,7 +126,7 @@ public class GeographyResource {
         String[] geokeys;
         if (!Strings.isNullOrEmpty(input)) {
             if (cacheLoaded.get()) {
-                geokeys = (String[])cache.get(GEO_CACHE);
+                geokeys = (String[]) cache.get(GEO_CACHE);
             } else {
                 throw new WebApplicationException(Response.Status.SERVICE_UNAVAILABLE);
             }
@@ -108,7 +135,7 @@ public class GeographyResource {
             List<Geography> searchList = new ArrayList<>();
             for (int i = 0; i < geokeys.length && c < 20; i++) {
                 if (geokeys[i].contains(textinput)) {
-                    searchList.add((Geography)cache.get(geokeys[i]));
+                    searchList.add((Geography) cache.get(geokeys[i]));
                     c++;
                 }
             }
@@ -116,7 +143,7 @@ public class GeographyResource {
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-     }
+    }
 
     private void loadGeoTypeAheadCache() {
         ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -146,11 +173,15 @@ public class GeographyResource {
     }
 
     private void updateUnLocode(Geography geography) {
-            String unlocode = geography.getIdentifiers().stream()
+            final String unlocode = geography.getIdentifiers().stream()
                   .filter(x -> x.getType() == LocationIdentifierType.UNLOCODE)
                   .findAny()
-                  .map(y -> y.getValue())
+                  .map(Identifier::getValue)
                   .orElse(null);
             geography.setUnLocode(unlocode);
+    }
+
+    private void updateUnLocode(final List<Geography> geographies) {
+        geographies.forEach(this::updateUnLocode);
     }
 }

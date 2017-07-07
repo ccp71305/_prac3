@@ -1,5 +1,6 @@
 package com.inttra.mercury.geography.persistence;
 
+import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.geography.model.*;
@@ -40,7 +41,7 @@ public class GeographyDaoTest {
                     SubdivisionMapper.class,
                     CountryMapper.class
             ),
-          Collections.emptyList()
+            Collections.emptyList()
     );
     private static CountryMapper countryMapper;
     private static SubdivisionMapper subMapper;
@@ -72,7 +73,7 @@ public class GeographyDaoTest {
 
         subMapper.insert(testSubDiv);
 
-        names = new String[] {"King's Landing", "Dorne", "Winterfell", "Eyrie",
+        names = new String[]{"King's Landing", "Dorne", "Winterfell", "Eyrie",
                 "Harrenhall", "Storm's End", "Highgarden"};
 
         List<Location> locs = Arrays.stream(names).map(name -> {
@@ -83,11 +84,11 @@ public class GeographyDaoTest {
                     .subdivisionReference(testSubDiv.getId())
                     .identifiers(Arrays.asList(
                             Identifier.<LocationIdentifierType>builder()
-                            .type(LocationIdentifierType.UNLOCODE)
-                            .value(name.substring(0, 2).toUpperCase())
-                            .effectiveFromUtc(new Date())
-                            .effectiveUntilUtc(null)
-                            .build())
+                                    .type(LocationIdentifierType.UNLOCODE)
+                                    .value(name.substring(0, 2).toUpperCase())
+                                    .effectiveFromUtc(new Date())
+                                    .effectiveUntilUtc(null)
+                                    .build())
                     )
                     .build();
         }).collect(Collectors.toList());
@@ -104,7 +105,7 @@ public class GeographyDaoTest {
 
     @AfterClass
     public static void after() {
-        locations.forEach((k,v) -> {
+        locations.forEach((k, v) -> {
             locMapper.deleteIdentifiers(k);
             locMapper.delete(k);
         });
@@ -112,8 +113,9 @@ public class GeographyDaoTest {
         countryMapper.delete(testCountry.getId());
     }
 
-     /**
+    /**
      * Unit test for getting location by Standard Name
+     *
      * @throws IOException
      * @throws ParseException
      */
@@ -215,5 +217,38 @@ public class GeographyDaoTest {
         assertNull(geography);
     }
 
+    @Test
+    public void getLocationByCodes_shouldReturnAppropriateGeographies() throws IOException {
+        // given
+        final String code1 = getValidCode(1);
+        final String code2 = getValidCode(0);
+        final List<String> codes = ImmutableList.of(code1, code2);
 
+        // when
+        final List<Geography> geographies = persistenceLayer.getByLocationCodes(codes);
+
+        // then
+        assertEquals(geographies.size(), codes.size());
+        assertTrue(geographies.stream().anyMatch(g -> g.getLocationName().equals(names[0])));
+        assertTrue(geographies.stream().anyMatch(g -> g.getLocationName().equals(names[1])));
+    }
+
+    @Test
+    public void getLocationByCodes_shouldReturnOnlyAvailableGeographies() throws IOException {
+        // given
+        final String code1 = getValidCode(1);
+        final String code2 = "INVALID";
+        final List<String> codes = ImmutableList.of(code1, code2);
+
+        // when
+        final List<Geography> geographies = persistenceLayer.getByLocationCodes(codes);
+
+        // then
+        assertEquals(geographies.size(), 1);
+        assertEquals(geographies.get(0).getLocationName(), names[0]);
+    }
+
+    private String getValidCode(int index) {
+        return names[index].substring(0, 2).toUpperCase();
+    }
 }
