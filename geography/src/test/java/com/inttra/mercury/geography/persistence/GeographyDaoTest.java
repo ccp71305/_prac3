@@ -236,7 +236,7 @@ public class GeographyDaoTest {
     @Test
     public void getLocationByCodes_shouldReturnOnlyAvailableGeographies() throws IOException {
         // given
-        final String code1 = getValidCode(1);
+        final String code1 = getValidCode(0);
         final String code2 = "INVALID";
         final List<String> codes = ImmutableList.of(code1, code2);
 
