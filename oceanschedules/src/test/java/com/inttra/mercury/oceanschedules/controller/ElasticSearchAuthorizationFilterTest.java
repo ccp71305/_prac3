@@ -449,17 +449,43 @@ public class ElasticSearchAuthorizationFilterTest {
      * Test getEntityByteArray method of class ElasticSearchAuthorizationFilter
      * success
      */
-    /*@Test
-    public void testGetEntityByteArray() {
-        System.out.println("testGetEntityByteArray");
-        Object[] methodArgs = new Object[1];
-        Object input = "";
-        methodArgs[0] = input;
+    @Test
+    public void testGetEntityByteArraySuccess() {
+        System.out.println("testGetEntityByteArraySuccess");
+        Object input = "somePayload";
+        byte[] expectedByteArray = input.toString().getBytes();
+        byte[] result = Deencapsulation.invoke(esAuthFilter, "getEntityByteArray",
+                new Class<?>[] { Object.class }, input);
+        Assert.assertEquals("Expected empty byte[] ", Arrays.toString(expectedByteArray), Arrays.toString(result));
+    }
+    
+    /**
+     * Test getEntityByteArray method of class ElasticSearchAuthorizationFilter
+     * null
+     */
+    @Test
+    public void testGetEntityByteArrayNull() {
+        System.out.println("testGetEntityByteArrayNull");
+        Object input = null;
         byte[] expectedByteArray = "".getBytes();
-        Map<String, String> result = Deencapsulation.invoke(esAuthFilter, "getEntityByteArray",
-                new Class<?>[] { Object.class }, methodArgs);
-        Assert.assertSame("Expected empty byte[] ", expectedByteArray, result);
-    }*/
+        byte[] result = Deencapsulation.invoke(esAuthFilter, "getEntityByteArray",
+                new Class<?>[] { Object.class }, input);
+        Assert.assertEquals("Expected empty byte[] ", Arrays.toString(expectedByteArray), Arrays.toString(result));
+    }
+    
+    /**
+     * Test getEntityByteArray method of class ElasticSearchAuthorizationFilter
+     * success
+     */
+    @Test
+    public void testGetEntityByteArrayEmpty() {
+        System.out.println("testGetEntityByteArrayEmpty");
+        Object input = "";
+        byte[] expectedByteArray = input.toString().getBytes();
+        byte[] result = Deencapsulation.invoke(esAuthFilter, "getEntityByteArray",
+                new Class<?>[] { Object.class }, input);
+        Assert.assertEquals("Expected empty byte[] ", Arrays.toString(expectedByteArray), Arrays.toString(result));
+    }
     
     private Map<String, Object> buildSignedHeadersMap() {
         Map<String, Object> signedHeaders = new HashMap<>();
