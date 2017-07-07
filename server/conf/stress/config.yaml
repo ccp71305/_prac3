@@ -24,10 +24,10 @@ database:
   url: jdbc:mysql://st-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/Network
 
 logging:
-  level: DEBUG
+  level: ERROR
   loggers:
     "org.eclipse.jetty":
-      level: INFO
+      level: ERROR
 
 jerseyClient:
   minThreads: 32
