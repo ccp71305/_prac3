@@ -52,7 +52,7 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: https
-      domain: mercury-api.alpha.inttra.com
+      domain: mercury-api.beta.inttra.com
       port:
       baseUri: /network
       path: /auth
