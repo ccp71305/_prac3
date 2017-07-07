@@ -28,10 +28,10 @@ database:
   maxSize: 35
 
 logging:
-  level: DEBUG
+  level: ERROR
   loggers:
     "org.eclipse.jetty":
-      level: INFO
+      level: ERROR
 
 jerseyClient:
   minThreads: 32
