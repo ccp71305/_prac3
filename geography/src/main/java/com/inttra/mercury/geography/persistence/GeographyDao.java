@@ -23,4 +23,8 @@ public class GeographyDao {
     public Geography getByLocationCode(String locationCode, LocalDate effectiveDate) throws IOException {
         return mapper.selectByLocationCode(locationCode, effectiveDate);
     }
+
+    public List<Geography> getByLocationCodes(List<String> locationCodes) throws IOException {
+        return mapper.selectByLocationCodes(locationCodes);
+    }
 }

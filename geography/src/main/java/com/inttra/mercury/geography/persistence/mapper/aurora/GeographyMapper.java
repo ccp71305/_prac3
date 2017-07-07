@@ -51,6 +51,17 @@ public interface GeographyMapper {
     })
     Geography selectByLocationCode(String locationCode, LocalDate effectiveDate);
 
+    @SelectProvider(type = GeographySqlBuilder.class, method = "buildLocationCodesQuery")
+    @Results(value = {
+            @Result(column = "id", property = "locationId", id = true),
+            @Result(column = "locationName", property = "locationName"),
+            @Result(column = "subdivisionName", property = "subdivisionName"),
+            @Result(column = "countryName", property = "countryName"),
+            @Result(column = "identifierId", property = "identifiers", javaType = List.class,
+                    one = @One(select = "getIdentifierByValueDate"))
+    })
+    List<Geography> selectByLocationCodes(List<String> locationCodes);
+
     @SelectProvider(type = GeographySqlBuilder.class, method = "buildCompositeSearchQuery")
     @ResultMap("GeographyResult")
     List<Geography> select(String standardName, String status, String unlocode, String alternativeName);
