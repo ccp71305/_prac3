@@ -69,6 +69,9 @@ public class MercuryOSServiceException extends MercuryUuidException {
         //carrier data service exceptions
         NO_CARRIER_DATA_FOUND(3701, "No carrier data found."),
         
+        //request configurator exceptions
+        API_REQUEST_CONFIGURATOR_NOT_AVAILABLE(3751, "No api request configurator is available to configure external request"),
+        
         //translator exceptions
         SCHEDULE_TRANSLATOR_NOT_AVAILABLE(3801, "No translator is available to interpret schedule data.");
         

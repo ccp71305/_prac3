@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
  */
 public class ServiceLocator {
 
-    private static final String SCHEDULE = "schedule";
+    public static final String SCHEDULE = "schedule";
     private static final String GEOGRAPHY = "geography-by-code";
     private static final String CARRIER_DATA = "carrier-data";
     private static final String INTTRA_OAUTH = "inttra-oauth";
@@ -85,6 +85,7 @@ public class ServiceLocator {
         if (null != allCarrierResources) {
             allCarrierResourcesMap = allCarrierResources.stream()
                     .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> null != serviceDiscoveryConfig.getOwner())
+                    .map(this::buildNewServiceDiscoveryConfig)
                     .collect(Collectors.toMap((ServiceDiscoveryConfig serviceDiscoveryConfig) -> serviceDiscoveryConfig.getOwner(),
                             (ServiceDiscoveryConfig serviceDiscoveryConfig) -> serviceDiscoveryConfig));
         }

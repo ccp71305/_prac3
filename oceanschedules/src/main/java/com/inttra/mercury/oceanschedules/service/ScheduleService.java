@@ -33,13 +33,13 @@ public class ScheduleService {
 
     private static final int THREAD_POOL_SIZE = 60;
     private final OceanSchedulesRestExchangeService restExchangeService;
-    private final ApiBuilderService apiBuilderService;
+    private final CarrierApiConfigurationService apiBuilderService;
     private final TranslatorService translatorService;
     private final EnrichmentService enrichmentService;
     protected ServiceLocator serviceLocator;
 
     @Inject
-    public ScheduleService(OceanSchedulesRestExchangeService restExchangeService, ApiBuilderService apiBuilderService, ServiceLocator serviceLocator, TranslatorService translatorService, EnrichmentService enrichmentService) {
+    public ScheduleService(OceanSchedulesRestExchangeService restExchangeService, CarrierApiConfigurationService apiBuilderService, ServiceLocator serviceLocator, TranslatorService translatorService, EnrichmentService enrichmentService) {
         this.restExchangeService = restExchangeService;
         this.apiBuilderService = apiBuilderService;
         this.serviceLocator = serviceLocator;

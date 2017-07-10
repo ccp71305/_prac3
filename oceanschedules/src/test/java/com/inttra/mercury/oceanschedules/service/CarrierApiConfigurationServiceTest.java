@@ -21,9 +21,9 @@ import org.junit.runner.RunWith;
  *
  */
 @RunWith(JMockit.class)
-public class ApiBuilderServiceTest {
+public class CarrierApiConfigurationServiceTest {
     
-    private ApiBuilderServiceMockUp apiBuilderServiceMockUp;
+    private CarrierApiConfigurationServiceMockUp apiConfigurationServiceMockUp;
     
     @Mocked
     private NetworkParticipantClient networkParticipantClient;
@@ -31,25 +31,25 @@ public class ApiBuilderServiceTest {
     @Mocked
     private ServiceLocator serviceLocator;
     
-    private ApiBuilderService apiBuilderService;
+    private CarrierApiConfigurationService apiConfigurationService;
     
     @Before
     public void setUp() {
-        apiBuilderServiceMockUp = new ApiBuilderServiceMockUp();
-        apiBuilderService = new ApiBuilderService(networkParticipantClient, serviceLocator);
+        apiConfigurationServiceMockUp = new CarrierApiConfigurationServiceMockUp();
+        apiConfigurationService = new CarrierApiConfigurationService(networkParticipantClient, serviceLocator);
     }
     
     /**
-     * Test of test getApiServices method, of class ApiBuilderService.
+     * Test of test getApiServices method, of class CarrierApiConfigurationService.
      * test getApiServices null filterMap
      */
     @Test
     public void testGetApiServicesNullFilterMap() {
         System.out.println("testGetApiServicesNullFilterMap");
-        apiBuilderServiceMockUp.initializeGetApiServicesSuccessMockUp();
+        apiConfigurationServiceMockUp.initializeGetApiServicesSuccessMockUp();
         int errorCode = 999999999;
         try {
-            Deencapsulation.invoke(apiBuilderService, "getApiServices",
+            Deencapsulation.invoke(apiConfigurationService, "getApiServices",
                     new Class<?>[] {Map.class},
                     (Object) null);
         } catch(MercuryOSRequestException mex) {
@@ -59,30 +59,30 @@ public class ApiBuilderServiceTest {
     }
     
     /**
-     * Test of test getApiServices method, of class ApiBuilderService.
+     * Test of test getApiServices method, of class CarrierApiConfigurationService.
      * test getApiServices success
      */
     @Test
     public void testGetApiServicesSuccess() {
         System.out.println("testGetApiServicesSuccess");
-        apiBuilderServiceMockUp.initializeGetApiServicesSuccessMockUp();
-        List<ServiceDiscoveryConfig> result = Deencapsulation.invoke(apiBuilderService, "getApiServices",
+        apiConfigurationServiceMockUp.initializeGetApiServicesSuccessMockUp();
+        List<ServiceDiscoveryConfig> result = Deencapsulation.invoke(apiConfigurationService, "getApiServices",
                     new Class<?>[] {Map.class},
-                    apiBuilderServiceMockUp.populateDummyQueryParams());
+                    apiConfigurationServiceMockUp.populateDummyQueryParams());
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).getOwner());
     }
     
     /**
-     * Test of test getApiServices method, of class ApiBuilderService.
+     * Test of test getApiServices method, of class CarrierApiConfigurationService.
      * test getApiServices null all requestedScacCodes null
      */
     @Test
     public void testGetApiServicesNullAllRequestedScacNull() {
         System.out.println("testGetApiServicesNullAllRequestedScacNull");
-        apiBuilderServiceMockUp.initializeGetApiServicesResolveRequestedScacCodesNullMockUp();
+        apiConfigurationServiceMockUp.initializeGetApiServicesResolveRequestedScacCodesNullMockUp();
         int errorCode = 999999999;
         try {
-            Deencapsulation.invoke(apiBuilderService, "getApiServices",
+            Deencapsulation.invoke(apiConfigurationService, "getApiServices",
                     new Class<?>[] {Map.class},
                     (Object) null);
         } catch(MercuryOSRequestException mex) {
@@ -92,32 +92,32 @@ public class ApiBuilderServiceTest {
     }
     
     /**
-     * Test of test getApiServices method, of class ApiBuilderService.
+     * Test of test getApiServices method, of class CarrierApiConfigurationService.
      * test getApiServices null carrierResources
      */
     @Test
     public void testGetApiServicesNullCarrierResourceRequestedScacNull() {
         System.out.println("testGetApiServicesNullCarrierResourceRequestedScacNull");
-        apiBuilderServiceMockUp.initializeGetApiServicesResolveRequestedScacCodesNullMockUp();
-        List<ServiceDiscoveryConfig> result = Deencapsulation.invoke(apiBuilderService, "getApiServices",
+        apiConfigurationServiceMockUp.initializeGetApiServicesResolveRequestedScacCodesNullMockUp();
+        List<ServiceDiscoveryConfig> result = Deencapsulation.invoke(apiConfigurationService, "getApiServices",
                     new Class<?>[] {Map.class},
-                    apiBuilderServiceMockUp.populateDummyQueryParams());
+                    apiConfigurationServiceMockUp.populateDummyQueryParams());
         Assert.assertEquals("Expected null result ", null, result);
     }
     
     /**
-     * Test of test getApiServices method, of class ApiBuilderService.
+     * Test of test getApiServices method, of class CarrierApiConfigurationService.
      * test getApiServices success and requestedScacCodes exception
      */
     @Test
     public void testGetApiServicesSuccessRequestedScacException() {
         System.out.println("testGetApiServicesSuccessRequestedScacException");
-        apiBuilderServiceMockUp.initializeGetApiServicesResolveRequestedScacExceptionMockUp();
+        apiConfigurationServiceMockUp.initializeGetApiServicesResolveRequestedScacExceptionMockUp();
         int errorCode = 999999999;
         try {
-            Deencapsulation.invoke(apiBuilderService, "getApiServices",
+            Deencapsulation.invoke(apiConfigurationService, "getApiServices",
                 new Class<?>[] {Map.class},
-                apiBuilderServiceMockUp.populateDummyQueryParams());
+                apiConfigurationServiceMockUp.populateDummyQueryParams());
         } catch(MercuryUuidException mux) {
             errorCode = mux.getErrorCode();
         }
@@ -126,16 +126,16 @@ public class ApiBuilderServiceTest {
     }
     
     /**
-     * Test of test getApiServices method, of class ApiBuilderService.
+     * Test of test getApiServices method, of class CarrierApiConfigurationService.
      * test getApiServices null all and requestedScacCodes exception
      */
     @Test
     public void testGetApiServicesNullAllRequestedScacException() {
         System.out.println("testGetApiServicesSuccessRequestedScacException");
-        apiBuilderServiceMockUp.initializeGetApiServicesResolveRequestedScacExceptionMockUp();
+        apiConfigurationServiceMockUp.initializeGetApiServicesResolveRequestedScacExceptionMockUp();
         int errorCode = 999999999;
         try {
-            Deencapsulation.invoke(apiBuilderService, "getApiServices",
+            Deencapsulation.invoke(apiConfigurationService, "getApiServices",
                     new Class<?>[] {Map.class},
                     (Object) null);
         } catch(MercuryOSRequestException mex) {
