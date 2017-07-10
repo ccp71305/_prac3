@@ -20,9 +20,7 @@ public class AuthenticationFilterTest {
 
     private AuthenticationFilter authenticationFilter;
 
-    private PtuiAuthenticator ptuiAuthenticator;
-
-    private PtuiAuthorizer ptuiAuthorizer;
+    private MercuryAuthorizer mercuryAuthorizer;
 
     private ApplicationConfiguration applicationConfiguration;
 
@@ -32,12 +30,10 @@ public class AuthenticationFilterTest {
 
     @Before
     public void setup() throws URISyntaxException {
-        this.ptuiAuthenticator = mock(PtuiAuthenticator.class);
-        this.ptuiAuthorizer = mock(PtuiAuthorizer.class);
-        this.applicationConfiguration = mock(ApplicationConfiguration.class);
+        this.mercuryAuthorizer = mock(MercuryAuthorizer.class);
         this.oAuthProvider = mock(OAuthProvider.class);
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri"));
-        this.authenticationFilter = new AuthenticationFilter(ptuiAuthenticator, ptuiAuthorizer, oAuthProvider, applicationConfiguration);
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
+        this.authenticationFilter = new AuthenticationFilter(mercuryAuthorizer, oAuthProvider);
 
         this.mockedRequest = mock(ContainerRequest.class);
         Map<String, Cookie> cookies = new HashMap<>();
@@ -48,11 +44,12 @@ public class AuthenticationFilterTest {
         URI mockedUri = new URI("/somepath");
         when(mockedUriRoutingContext.getRequestUri()).thenReturn(mockedUri);
         when(mockedRequest.getUriInfo()).thenReturn(mockedUriRoutingContext);
+        when(mockedRequest.getHeaderString("Authorization")).thenReturn("Bearer TestToken");
     }
 
     @Test
     public void filterNoCookie() throws Exception {
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri"));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
         when(mockedRequest.getCookies()).thenReturn(new HashMap<>());
         boolean exceptionHappens = false;
         try {
@@ -66,14 +63,14 @@ public class AuthenticationFilterTest {
 
     @Test
     public void filterMocked() throws Exception {
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(true, "uri"));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(true, "uri", "uri", "uri"));
         authenticationFilter.filter(mockedRequest);
 
     }
 
     @Test
     public void filterAuthorized() throws Exception {
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri"));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
         authenticationFilter.filter(mockedRequest);
         verify(mockedRequest, times(1)).setSecurityContext(any());
     }

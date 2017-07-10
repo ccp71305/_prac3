@@ -1,9 +1,6 @@
-package com.inttra.mercury.authentication;
+package com.inttra.mercury.authentication.model;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.*;
 import lombok.Builder;
 import lombok.Data;
 
@@ -45,7 +42,10 @@ public class Token {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date tokenLastAccessUtc;
 
-    public Token(String clientId, int userId, String accessToken, String tokenType, String grantType, String tokenExpiryType, int tokenTtl, Date tokenGeneratedUtc, Date tokenLastAccessUtc) {
+    @JsonIgnore
+    private String userDetails;
+
+    public Token(String clientId, int userId, String accessToken, String tokenType, String grantType, String tokenExpiryType, int tokenTtl, Date tokenGeneratedUtc, Date tokenLastAccessUtc, String userDetails) {
         this.clientId = clientId;
         this.userId = userId;
         this.accessToken = accessToken;
@@ -55,6 +55,7 @@ public class Token {
         this.tokenTtl = tokenTtl;
         this.tokenGeneratedUtc = tokenGeneratedUtc;
         this.tokenLastAccessUtc = tokenLastAccessUtc;
+        this.userDetails = userDetails;
     }
 
     public Token() {

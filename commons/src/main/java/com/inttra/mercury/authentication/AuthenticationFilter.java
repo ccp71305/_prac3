@@ -3,6 +3,8 @@ package com.inttra.mercury.authentication;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.authentication.model.Token;
+import com.inttra.mercury.authentication.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.extern.slf4j.Slf4j;
 
@@ -12,7 +14,6 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerRequestFilter;
 import javax.ws.rs.container.PreMatching;
-import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
@@ -23,39 +24,26 @@ import java.security.Principal;
 @Slf4j
 public class AuthenticationFilter implements ContainerRequestFilter {
 
-    /**
-     * Authenticator used for validate user session
-     */
-    private PtuiAuthenticator ptuiAuthenticator;
+    public static final String AUTHORIZATION_CODE = "authorization_code";
 
     private OAuthProvider oAuthProvider;
-
-    /**
-     * Authorizer used for check the privilege for a specific role
-     */
-    private PtuiAuthorizer ptuiAuthorizer;
-
-    private boolean securityContextMocked;
+    private MercuryAuthorizer mercuryAuthorizer;
 
     @Inject
-    public AuthenticationFilter(PtuiAuthenticator ptuiAuthenticator, PtuiAuthorizer ptuiAuthorizer,
-                                OAuthProvider oAuthProvider, ApplicationConfiguration applicationConfiguration) {
-        this.ptuiAuthenticator = ptuiAuthenticator;
-        this.ptuiAuthorizer = ptuiAuthorizer;
-        this.securityContextMocked = applicationConfiguration.getSecurityResources().isSecurityContextMocked();
+    public AuthenticationFilter(MercuryAuthorizer mercuryAuthorizer, OAuthProvider oAuthProvider) {
+        this.mercuryAuthorizer = mercuryAuthorizer;
         this.oAuthProvider = oAuthProvider;
     }
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext) {
-        // TODO : make this into configuration file
         String path = containerRequestContext.getUriInfo().getRequestUri().getPath();
+
+        // TODO : move URL's below into configuration file
         if ("/oceanschedules/services/ping".equals(path) || "/network/services/ping".equals(path)
               || "/network/auth".equals(path) || "/network/auth/validate".equals(path)) {
             return;
         }
-
-        //TODO: Remove Exception Block, Log Statements of the Tokens
 
         try {
             String authToken = containerRequestContext.getHeaderString("Authorization");
@@ -63,35 +51,45 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 String token_type = authToken.substring(0, 6);
                 String access_token = authToken.substring(7);
 
-                if ("Bearer".equals(token_type) && (!Strings.isNullOrEmpty(access_token))) {
-                    boolean isTokenValid = oAuthProvider.validateToken(access_token);
-                    log.info("Token Validity: " + isTokenValid);
-
-                    if (!isTokenValid) {
-                        log.error("Token Validation Failed");
-                        // throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-                    }
-                }
+                Token token = validateToken(token_type, access_token);
+                loadUserInfo(containerRequestContext, access_token, token);
+            } else {
+                //TODO: Uncomment when implementation is complete
+                // throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
-        } catch (Exception e) {
-            log.error("Token Validation Failed");
+        } catch (StringIndexOutOfBoundsException sbe) {
+            log.error("Token Validation Failed", sbe);
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
+    }
 
+    private void loadUserInfo(ContainerRequestContext containerRequestContext, String access_token, Token token) {
         try {
-            Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
-            log.debug("Session key cookie: {}", sessionKeyCookie);
-
-            if (sessionKeyCookie == null) {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            if (token.getGrantType().equals(AUTHORIZATION_CODE)) {
+                User user = oAuthProvider.getUserInfo(access_token);
+                containerRequestContext.setSecurityContext(createSecurityContext(user));
             }
-
-            // authenticate and update security context
-            User user = ptuiAuthenticator.authenticate(sessionKeyCookie.getValue());
-            containerRequestContext.setSecurityContext(createSecurityContext(user));
         } catch (Throwable e) {
             // TODO : remove the exception handling and mock up security context
             log.error("Cookie Authentication failure");
             containerRequestContext.setSecurityContext(mockedSecurityContext());
+        }
+    }
+
+    private Token validateToken(String token_type, String access_token) {
+        if ("Bearer".equals(token_type) && (!Strings.isNullOrEmpty(access_token))) {
+            Token token = oAuthProvider.getToken(access_token);
+            boolean isTokenValid = oAuthProvider.validateToken(token);
+            log.info("Token Validity: " + isTokenValid);
+
+            if (!isTokenValid) {
+                log.error("Token Validation Failed");
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            } else {
+                return token;
+            }
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
 
@@ -104,7 +102,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
             @Override
             public boolean isUserInRole(String role) {
-                return ptuiAuthorizer.authorize(user, role);
+                return mercuryAuthorizer.authorize(user, role);
             }
 
             @Override

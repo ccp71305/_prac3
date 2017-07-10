@@ -2,9 +2,9 @@ package com.inttra.mercury.auth.providers.ptui;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.ptui.model.ResponseContent;
 import com.inttra.mercury.auth.providers.ptui.model.UserDetails;
+import com.inttra.mercury.authentication.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.extern.slf4j.Slf4j;
 

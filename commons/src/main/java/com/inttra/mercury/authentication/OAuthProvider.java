@@ -1,6 +1,8 @@
 package com.inttra.mercury.authentication;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.authentication.model.Token;
+import com.inttra.mercury.authentication.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.extern.slf4j.Slf4j;
 
@@ -23,19 +25,20 @@ public class OAuthProvider {
     private Client jerseyClient;
 
     private final String oauthTokenValidationUri;
+    private final String getUserInfoUri;
 
     @Inject
     public OAuthProvider(Client jerseyClient, ApplicationConfiguration applicationConfiguration) {
         this.jerseyClient = jerseyClient;
         this.oauthTokenValidationUri = applicationConfiguration.getSecurityResources().getOauthTokenValidationUri();
+        this.getUserInfoUri = applicationConfiguration.getSecurityResources().getUserInfoUri();
     }
 
-
-    public boolean validateToken(String access_token) {
-        return checkTTL(getToken(access_token));
+    public boolean validateToken(Token token) {
+        return checkTTL(token);
     }
 
-    private Token getToken(String access_token) {
+    protected Token getToken(String access_token) {
         WebTarget webResource = jerseyClient.target(oauthTokenValidationUri);
         Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("access_token", access_token);
         Response response = invocationBuilder.get();
@@ -45,6 +48,19 @@ public class OAuthProvider {
             return token;
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+    }
+
+    protected User getUserInfo(String access_token) {
+        WebTarget webResource = jerseyClient.target(getUserInfoUri);
+        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("access_token", access_token);
+        Response response = invocationBuilder.get();
+
+        if (response.getStatus() == HTTP_SUCCESS_RETURN_CODE) {
+            User user = response.readEntity(User.class);
+            return user;
+        } else {
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 

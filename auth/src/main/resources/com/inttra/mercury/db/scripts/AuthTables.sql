@@ -27,4 +27,4 @@ CREATE TABLE Token (
   PRIMARY KEY (accessToken)
 );
 
-ALTER TABLE tbl_name ADD COLUMN
+ALTER TABLE Token ADD COLUMN userDetails VARCHAR(2000) AFTER tokenLastAccessUtc;

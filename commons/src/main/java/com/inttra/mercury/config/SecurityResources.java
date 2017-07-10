@@ -13,12 +13,16 @@ public class SecurityResources {
 
     private String oauthTokenValidationUri;
 
+    private String userInfoUri;
+
     public SecurityResources() {
     }
 
-    public SecurityResources(boolean securityContextMocked, String ptuiAuthenticationUri) {
+    public SecurityResources(boolean securityContextMocked, String ptuiAuthenticationUri, String oauthTokenValidationUri, String userInfoUri) {
         this.securityContextMocked = securityContextMocked;
         this.ptuiAuthenticationUri = ptuiAuthenticationUri;
+        this.oauthTokenValidationUri = oauthTokenValidationUri;
+        this.userInfoUri = userInfoUri;
     }
 
     @JsonProperty
@@ -49,5 +53,15 @@ public class SecurityResources {
     @JsonProperty
     public void setOauthTokenValidationUri(String oauthTokenValidationUri) {
         this.oauthTokenValidationUri = oauthTokenValidationUri;
+    }
+
+    @JsonProperty
+    public String getUserInfoUri() {
+        return userInfoUri;
+    }
+
+    @JsonProperty
+    public void setUserInfoUri(String getUserInfoUri) {
+        this.userInfoUri = getUserInfoUri;
     }
 }

@@ -39,9 +39,9 @@ jerseyClient:
   timeout: 2s
 
 securityResources:
-  securityContextMocked: true
   ptuiAuthenticationUri: https://www.beta.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://mercury-api.beta.inttra.com/network/auth/validate
+  userInfoUri: https://mercury-api.beta.inttra.com/network/auth/getUserInfo
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-qa-es-tx-tracker-mu26gj3twl5io444fqids6ahee.us-east-1.es.amazonaws.com/

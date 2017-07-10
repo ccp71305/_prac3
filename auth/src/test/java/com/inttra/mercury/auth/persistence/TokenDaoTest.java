@@ -1,9 +1,9 @@
 package com.inttra.mercury.auth.persistence;
 
 import com.inttra.mercury.auth.model.Client;
-import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.authentication.model.Token;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import org.junit.AfterClass;
@@ -63,8 +63,7 @@ public class TokenDaoTest {
         token1.setTokenLastAccessUtc(new Date());
         Token token2 = persistenceLayer.updateToken(token1);
 
-        // TODO: Fix the issue with build (works in standalone (all tests from IDE) - fails in build)
-//        assertTrue(token2.getTokenLastAccessUtc().after(token.getTokenLastAccessUtc()));
+        assertTrue(token2.getTokenLastAccessUtc().after(token.getTokenLastAccessUtc()));
     }
 
     @Test
