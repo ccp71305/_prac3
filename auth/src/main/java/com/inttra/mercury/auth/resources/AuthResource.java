@@ -90,15 +90,10 @@ public class AuthResource {
     @Timed
     @Path("/validate")
     public Token validateToken(@HeaderParam("access_token")  String access_token) {
-
         Token token = getToken(access_token);
-
-        // TODO: Better return codes
-
         token.setTokenLastAccessUtc(new Date());
         token.setTokenType(TOKEN_TYPE_BEARER);
         tokenDao.updateToken(token);
-
         return token;
     }
 
