@@ -34,8 +34,14 @@ public class OAuthProvider {
         this.getUserInfoUri = applicationConfiguration.getSecurityResources().getUserInfoUri();
     }
 
-    public boolean validateToken(Token token) {
-        return checkTTL(token);
+    protected boolean isTokenValid(Token token) {
+        if (token.getTokenExpiryType().equals("InactivityTimeout")) {
+            return new Date().before(addSeconds(token.getTokenLastAccessUtc(), token.getTokenTtl()));
+        } else if (token.getTokenExpiryType().equals("FixedTimeout")) {
+            return new Date().before(addSeconds(token.getTokenGeneratedUtc(), token.getTokenTtl()));
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
     }
 
     protected Token getToken(String access_token) {
@@ -61,16 +67,6 @@ public class OAuthProvider {
             return user;
         } else {
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
-        }
-    }
-
-    private boolean checkTTL(Token token) {
-        if (token.getTokenExpiryType().equals("InactivityTimeout")) {
-            return new Date().before(addSeconds(token.getTokenLastAccessUtc(), token.getTokenTtl()));
-        } else if (token.getTokenExpiryType().equals("FixedTimeout")) {
-            return new Date().before(addSeconds(token.getTokenGeneratedUtc(), token.getTokenTtl()));
-        } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
 

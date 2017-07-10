@@ -5,7 +5,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.authentication.model.Token;
 import com.inttra.mercury.authentication.model.User;
-import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.Priority;
@@ -79,10 +78,9 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     private Token validateToken(String token_type, String access_token) {
         if ("Bearer".equals(token_type) && (!Strings.isNullOrEmpty(access_token))) {
             Token token = oAuthProvider.getToken(access_token);
-            boolean isTokenValid = oAuthProvider.validateToken(token);
-            log.info("Token Validity: " + isTokenValid);
 
-            if (!isTokenValid) {
+            if (null == token || !oAuthProvider.isTokenValid(token)) {
+                System.out.println(token.getAccessToken());
                 log.error("Token Validation Failed");
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             } else {
