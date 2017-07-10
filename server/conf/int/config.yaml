@@ -32,6 +32,10 @@ logging:
   loggers:
     "org.eclipse.jetty":
       level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
 
 jerseyClient:
   minThreads: 32
@@ -53,14 +57,15 @@ txTrackingElasticSearch:
    service: es
 
 metrics:
-  frequency: 1 second                       # Default is 1 second.
+  frequency: 5 second                       # Default is 1 second.
   reporters:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags: network-services-int            # Optional. Defaults to (empty)
+      tags:
+        - network-services-alpha            # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
       #excludes:                             # Optional. Defaults to (none).
-      prefix: inttra.int.networkservices     # Optional. Defaults to (none).
+      prefix: inttra.alpha.networkservices   # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).
