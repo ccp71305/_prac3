@@ -15,7 +15,7 @@ import mockit.MockUp;
  */
 public class ElasticSearchAuthorizationFilterMockUp extends MockUpBase {
 
-    public static final String ELASTIC_SEARCH_URL = "search-elasticspike-wk5vxztfobd5pn73wgeku6ptom.us-east-1.es.amazonaws.com";
+    public static final String ELASTIC_SEARCH_URL = "my-elasticsearch-abcdefg.us-east-1.es.amazonaws.com";
     public static final String GOOGLE_SEARCH_URL = "http://www.google.com";
     public static final String SIGNED_HEADER_NAME = "signedHeaderName";
     public static final String SIGNED_HEADER_VALUE = "signedHeaderValue";
