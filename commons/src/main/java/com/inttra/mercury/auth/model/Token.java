@@ -1,4 +1,4 @@
-package com.inttra.mercury.authentication.model;
+package com.inttra.mercury.auth.model;
 
 import com.fasterxml.jackson.annotation.*;
 import lombok.Builder;

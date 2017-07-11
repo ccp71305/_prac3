@@ -1,7 +1,7 @@
-package com.inttra.mercury.authentication;
+package com.inttra.mercury.auth;
 
 import com.google.inject.Singleton;
-import com.inttra.mercury.authentication.model.User;
+import com.inttra.mercury.auth.model.User;
 
 @Singleton
 public class MercuryAuthorizer {

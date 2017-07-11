@@ -1,10 +1,12 @@
-package com.inttra.mercury.authentication;
+package com.inttra.mercury.auth;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.authentication.model.Token;
-import com.inttra.mercury.authentication.model.User;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
+import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.Priority;
@@ -13,6 +15,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerRequestFilter;
 import javax.ws.rs.container.PreMatching;
+import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
@@ -26,19 +29,21 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     public static final String SESSION_KEY = "session_key";
 
     private OAuthProvider oAuthProvider;
+    private PtuiAuthenticator ptuiAuthenticator;
     private MercuryAuthorizer mercuryAuthorizer;
 
     @Inject
-    public AuthenticationFilter(MercuryAuthorizer mercuryAuthorizer, OAuthProvider oAuthProvider) {
+    public AuthenticationFilter(PtuiAuthenticator ptuiAuthenticator, MercuryAuthorizer mercuryAuthorizer, OAuthProvider oAuthProvider) {
         this.mercuryAuthorizer = mercuryAuthorizer;
         this.oAuthProvider = oAuthProvider;
+        this.ptuiAuthenticator = ptuiAuthenticator;
     }
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext) {
         String path = containerRequestContext.getUriInfo().getRequestUri().getPath();
 
-        // TODO : move URL's below into configuration file
+        // TODO : Change to DynamicFeature or equivalent (Annotation based)
         if ("/oceanschedules/services/ping".equals(path) || "/network/services/ping".equals(path)
               || "/network/auth".equals(path) || "/network/auth/validate".equals(path)) {
             return;
@@ -59,6 +64,23 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         } catch (StringIndexOutOfBoundsException sbe) {
             log.error("Token Validation Failed", sbe);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
+
+        try {
+            Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
+            log.debug("Session key cookie: {}", sessionKeyCookie);
+
+            if (sessionKeyCookie == null) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+
+            // authenticate and update security context
+            User user = ptuiAuthenticator.authenticate(sessionKeyCookie.getValue());
+            containerRequestContext.setSecurityContext(createSecurityContext(user));
+        } catch (Throwable e) {
+            // TODO : remove the exception handling and mock up security context
+            log.error("Cookie Authentication failure");
+            containerRequestContext.setSecurityContext(mockedSecurityContext());
         }
     }
 

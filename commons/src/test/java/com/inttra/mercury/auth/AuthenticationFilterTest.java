@@ -1,7 +1,9 @@
-package com.inttra.mercury.authentication;
+package com.inttra.mercury.auth;
 
-import com.inttra.mercury.authentication.model.Token;
-import com.inttra.mercury.authentication.model.User;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
+import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.SecurityResources;
 import org.glassfish.jersey.server.ContainerRequest;
@@ -10,7 +12,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Cookie;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.*;
@@ -22,6 +23,8 @@ import static org.mockito.Mockito.*;
 public class AuthenticationFilterTest {
 
     private AuthenticationFilter authenticationFilter;
+
+    private PtuiAuthenticator ptuiAuthenticator;
 
     private MercuryAuthorizer mercuryAuthorizer;
 
@@ -35,9 +38,10 @@ public class AuthenticationFilterTest {
     public void setup() throws URISyntaxException {
         this.mercuryAuthorizer = mock(MercuryAuthorizer.class);
         this.oAuthProvider = mock(OAuthProvider.class);
+        this.ptuiAuthenticator = mock(PtuiAuthenticator.class);
         this.applicationConfiguration = mock(ApplicationConfiguration.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
-        this.authenticationFilter = new AuthenticationFilter(mercuryAuthorizer, oAuthProvider);
+        this.authenticationFilter = new AuthenticationFilter(ptuiAuthenticator, mercuryAuthorizer, oAuthProvider);
 
         this.mockedRequest = mock(ContainerRequest.class);
 

@@ -1,8 +1,8 @@
-package com.inttra.mercury.authentication;
+package com.inttra.mercury.auth.providers.oauth;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.authentication.model.Token;
-import com.inttra.mercury.authentication.model.User;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.extern.slf4j.Slf4j;
 
@@ -34,7 +34,7 @@ public class OAuthProvider {
         this.getUserInfoUri = applicationConfiguration.getSecurityResources().getUserInfoUri();
     }
 
-    protected boolean isTokenValid(Token token) {
+    public boolean isTokenValid(Token token) {
         if (token.getTokenExpiryType().equals("InactivityTimeout")) {
             return new Date().before(addSeconds(token.getTokenLastAccessUtc(), token.getTokenTtl()));
         } else if (token.getTokenExpiryType().equals("FixedTimeout")) {
@@ -44,7 +44,7 @@ public class OAuthProvider {
         }
     }
 
-    protected Token getToken(String access_token) {
+    public Token getToken(String access_token) {
         WebTarget webResource = jerseyClient.target(oauthTokenValidationUri);
         Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("access_token", access_token);
         Response response = invocationBuilder.get();
@@ -57,7 +57,7 @@ public class OAuthProvider {
         }
     }
 
-    protected User getUserInfo(String access_token) {
+    public User getUserInfo(String access_token) {
         WebTarget webResource = jerseyClient.target(getUserInfoUri);
         Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("access_token", access_token);
         Response response = invocationBuilder.get();

@@ -3,7 +3,7 @@ package com.inttra.mercury.auth.persistence;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
-import com.inttra.mercury.authentication.model.Token;
+import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import org.junit.AfterClass;

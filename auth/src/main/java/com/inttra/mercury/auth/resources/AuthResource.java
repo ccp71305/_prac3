@@ -10,8 +10,8 @@ import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.auth.persistence.TokenDao;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
-import com.inttra.mercury.authentication.model.Token;
-import com.inttra.mercury.authentication.model.User;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;
