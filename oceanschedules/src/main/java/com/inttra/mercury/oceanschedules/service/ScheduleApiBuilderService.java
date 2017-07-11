@@ -54,18 +54,20 @@ public class ScheduleApiBuilderService {
         if (null == resolvedQueryParams) {
             throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
         }
-        List<String> requestedScacCodes = ScheduleSearchHelper.resolveRequestedScacCodes(resolvedQueryParams.get(ScheduleSearchRequiredCriteria.SCACS.getAttribute()).toString());
-        if (null != requestedScacCodes && !requestedScacCodes.isEmpty()) {
-            List<CarrierData> carrierData = networkParticipantClient.getCarrierDataByScacs(requestedScacCodes);
-            List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
-            addSubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
-            if (!carrierData.isEmpty()) {
-                addUnsubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
+        if(FunctionUtils.mapContainsKey(resolvedQueryParams, ScheduleSearchRequiredCriteria.SCACS.getAttribute())) {
+            String scacString = resolvedQueryParams.get(ScheduleSearchRequiredCriteria.SCACS.getAttribute()).toString();
+            List<String> requestedScacCodes = ScheduleSearchHelper.resolveRequestedScacCodes(scacString);
+            if (null != requestedScacCodes && !requestedScacCodes.isEmpty()) {
+                List<CarrierData> carrierData = networkParticipantClient.getCarrierDataByScacs(requestedScacCodes);
+                List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
+                addSubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
+                if (!carrierData.isEmpty()) {
+                    addUnsubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
+                }
+                return apiServices;
             }
-            return apiServices;
-        } else {
-            return null;
         }
+        return null;
     }
     
     public ServiceDiscoveryConfig buildUnsubscribedCarrierApi(Set<String> carrierIds, Map<String, String> scacCodeMap, Map<String, Object> resolvedQueryParams) {

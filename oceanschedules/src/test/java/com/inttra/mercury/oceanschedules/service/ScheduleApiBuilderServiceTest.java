@@ -136,11 +136,11 @@ public class ScheduleApiBuilderServiceTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(apiBuilderService, "getApiServices",
-                    new Class<?>[] {Map.class},
-                    (Object) null);
+            new Class<?>[] {Map.class},
+            (Object) null);
         } catch(MercuryOSRequestException mex) {
             errorCode = mex.getErrorCode();
         }
-        Assert.assertEquals("Expected exception type ", MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM.getErrorCode(), errorCode);
+            Assert.assertEquals("Expected exception type ", MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM.getErrorCode(), errorCode);
     }
 }
