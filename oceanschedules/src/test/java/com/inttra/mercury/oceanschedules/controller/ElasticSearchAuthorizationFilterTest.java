@@ -83,12 +83,12 @@ public class ElasticSearchAuthorizationFilterTest {
     }
     
     /**
-     * Test filter method of class ElasticSearchAuthorizationFilter
+     * Test addSignedHeadersToRequest method of class ElasticSearchAuthorizationFilter
      * success
      */
     @Test
-    public void testFilterSuccess() {
-        System.out.println("testFilterSuccess");
+    public void testAddSignedHeadersToRequestSuccess() {
+        System.out.println("testAddSignedHeadersToRequestSuccess");
         try {
             elasticSearchAuthFilterMockUp.initializeFilterSuccessMockUp();
             new Expectations() {
@@ -111,20 +111,17 @@ public class ElasticSearchAuthorizationFilterTest {
         } catch (URISyntaxException | UnsupportedEncodingException ex) {
             Assert.fail("MockUp initialization / Expectation failure");
         }
-        try {
-            esAuthFilter.filter(clientRequestContext);
-        } catch (IOException ex) {
-            Assert.fail("IOException occurred during execution");
-        }
+        Deencapsulation.invoke(esAuthFilter, "addSignedHeadersToRequest",
+                new Class<?>[] { ClientRequestContext.class }, clientRequestContext);
     }
     
     /**
-     * Test filter method of class ElasticSearchAuthorizationFilter
+     * Test addSignedHeadersToRequest method of class ElasticSearchAuthorizationFilter
      * null service name
      */
     @Test
-    public void testFilterNullServiceName() {
-        System.out.println("testFilterNullServiceName");
+    public void testAddSignedHeadersToRequestNullServiceName() {
+        System.out.println("testAddSignedHeadersToRequestNullServiceName");
         try {
             elasticSearchAuthFilterMockUp.initializeFilterNullServiceNameMockUp();
             new Expectations() {
@@ -139,22 +136,21 @@ public class ElasticSearchAuthorizationFilterTest {
         }
         int errorCode = 999999999;
         try {
-            esAuthFilter.filter(clientRequestContext);
+            Deencapsulation.invoke(esAuthFilter, "addSignedHeadersToRequest",
+                new Class<?>[] { ClientRequestContext.class }, clientRequestContext);
         } catch (MercuryOSServiceException ex) {
             errorCode = ex.getErrorCode();
-        } catch (IOException ex) {
-            Assert.fail("IOException occurred during execution");
         }
         Assert.assertEquals("Expected exception type ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_INVALID_ELASTIC_SEARCH_URL.getErrorCode(), errorCode);
     }
     
     /**
-     * Test filter method of class ElasticSearchAuthorizationFilter
+     * Test addSignedHeadersToRequest method of class ElasticSearchAuthorizationFilter
      * null region
      */
     @Test
-    public void testFilterNullRegion() {
-        System.out.println("testFilterNullRegion");
+    public void testAddSignedHeadersToRequestNullRegion() {
+        System.out.println("testAddSignedHeadersToRequestNullRegion");
         try {
             elasticSearchAuthFilterMockUp.initializeFilterNullRegionMockUp();
             new Expectations() {
@@ -169,31 +165,31 @@ public class ElasticSearchAuthorizationFilterTest {
         }
         int errorCode = 999999999;
         try {
-            esAuthFilter.filter(clientRequestContext);
+            Deencapsulation.invoke(esAuthFilter, "addSignedHeadersToRequest",
+                new Class<?>[] { ClientRequestContext.class }, clientRequestContext);
         } catch (MercuryOSServiceException ex) {
             errorCode = ex.getErrorCode();
-        } catch (IOException ex) {
-            Assert.fail("IOException occurred during execution");
         }
         Assert.assertEquals("Expected exception type ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_INVALID_ELASTIC_SEARCH_URL.getErrorCode(), errorCode);
     }
     
     /**
-     * Test filter method of class ElasticSearchAuthorizationFilter
+     * Test addSignedHeadersToRequest method of class ElasticSearchAuthorizationFilter
      * null clientRequestContext
      */
     @Test
-    public void testFilterNullClientRequestContext() {
-        System.out.println("testFilterNullClientRequestContext");
+    public void testAddSignedHeadersToRequestNullClientRequestContext() {
+        System.out.println("testAddSignedHeadersToRequestNullClientRequestContext");
         try {
             elasticSearchAuthFilterMockUp.initializeFilterSuccessMockUp();
         } catch (URISyntaxException | UnsupportedEncodingException ex) {
             Assert.fail("MockUp initialization / Expectation failure");
         }
         try {
-            esAuthFilter.filter(null);
+            Deencapsulation.invoke(esAuthFilter, "addSignedHeadersToRequest",
+                new Class<?>[] { ClientRequestContext.class }, (Object) null);
             Assert.fail("Expected NullPointerException to occur");
-        } catch (NullPointerException | IOException ex) {
+        } catch (NullPointerException ex) {
             Assert.assertSame("IOException occurred during execution", NullPointerException.class, ex.getClass());
         }
     }

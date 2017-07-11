@@ -33,31 +33,35 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
     @Override
     public void filter(ClientRequestContext crc) throws IOException {
         try {
-            URI uri = crc.getUri();
-            String host = uri.getHost();
-            String serviceName = extractServiceName(host);
-            String region = extractRegion(host);
-            if (serviceName == null || region == null) {
-                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_INVALID_ELASTIC_SEARCH_URL);
-            }
-            ElasticSearchRequestSigner signer = new ElasticSearchRequestSigner(serviceName, region);
-            Map<String, Object> signedHeaders = signer.buildSignedHeaders(
-                    host,
-                    uri.getPath(),
-                    crc.getMethod(),
-                    getQueryParamMap(uri.getQuery()),
-                    getHeaderMap(crc.getHeaders()),
-                    getEntityByteArray(crc.getEntity()));
-            signedHeaders.entrySet().forEach((Entry<String, Object> headerEntry) -> {
-                if (FunctionUtils.mapContainsKey(crc.getHeaders(), headerEntry.getKey())) {
-                    crc.getHeaders().remove(headerEntry.getKey());
-                }
-                crc.getHeaders().add(headerEntry.getKey(), headerEntry.getValue());
-            });
+            addSignedHeadersToRequest(crc);
         } catch (UnsupportedEncodingException | URISyntaxException ex) {
             log.error("Encountered error applying ElasticSearcchRequestSigner -> ", ex);
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_FAILURE_TO_ADD_AUTHORIZATIONS);
         }
+    }
+
+    private void addSignedHeadersToRequest(ClientRequestContext crc) throws UnsupportedEncodingException, URISyntaxException, MercuryOSServiceException {
+        URI uri = crc.getUri();
+        String host = uri.getHost();
+        String serviceName = extractServiceName(host);
+        String region = extractRegion(host);
+        if (serviceName == null || region == null) {
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_INVALID_ELASTIC_SEARCH_URL);
+        }
+        ElasticSearchRequestSigner signer = new ElasticSearchRequestSigner(serviceName, region);
+        Map<String, Object> signedHeaders = signer.buildSignedHeaders(
+                host,
+                uri.getPath(),
+                crc.getMethod(),
+                getQueryParamMap(uri.getQuery()),
+                getHeaderMap(crc.getHeaders()),
+                getEntityByteArray(crc.getEntity()));
+        signedHeaders.entrySet().forEach((Entry<String, Object> headerEntry) -> {
+            if (FunctionUtils.mapContainsKey(crc.getHeaders(), headerEntry.getKey())) {
+                crc.getHeaders().remove(headerEntry.getKey());
+            }
+            crc.getHeaders().add(headerEntry.getKey(), headerEntry.getValue());
+        });
     }
 
     /**
