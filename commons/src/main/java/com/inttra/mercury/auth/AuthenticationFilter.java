@@ -66,6 +66,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
 
+
+        //TODO: Need to remove below block once Web Client moves to OAuth Implementation
         try {
             Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
             log.debug("Session key cookie: {}", sessionKeyCookie);
