@@ -1,30 +1,46 @@
 package com.inttra.mercury.oceanschedules.service;
 
-import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
-import com.inttra.mercury.oceanschedules.persistence.UserDataDao;
-import com.inttra.mercury.oceanschedules.rto.LocationSearch;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.mybatis.guice.transactional.Transactional;
 
-import java.io.IOException;
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 @Singleton
 @Slf4j
 public class TestCarrierService {
+    private final static int DATE_LENGTH = 10;
+    private final class Durations {
+        int total;
+        int leg1;
+        int leg2;
+        int leg3;
+
+        public Durations(int total,
+                         int leg1,
+                         int leg2,
+                         int leg3) {
+            this.total = total;
+            this.leg1 = leg1;
+            this.leg2 = leg2;
+            this.leg3 = leg3;
+        }
+
+    }
+    private  final Durations SCHEdULE_1 = new Durations(51, 5, 21,27);
+    private  final Durations SCHEdULE_2 = new Durations(41, 5, 14,24);
+    private  final Durations SCHEdULE_3 = new Durations(23, 5, 9,12);
+    private  final Durations SCHEdULE_4 = new Durations(19, 3, 10,9);
+    private  final Durations SCHEdULE_5 = new Durations(54, 0, 0,0);
+
     private final static String result = new StringBuilder()
             .append("[{")
             .append(" \"scac\": \"CA20\",")
@@ -476,11 +492,11 @@ public class TestCarrierService {
                                        String destinationPort,
                                        String searchDate,
                                        String searchDateType) {
-        ArrayList<Schedule> schedules = new ArrayList<>();
+        List<Schedule> schedules = new ArrayList<>();
         Geography origin = getPort(originPort);
         Geography destination = getPort(destinationPort);
         ZonedDateTime startDate, endDate;
-        if (searchDate.trim().length() == 10) {
+        if (searchDate.trim().length() == DATE_LENGTH) {
             searchDate = searchDate.trim() + " 00:00:00";
         }
         if (searchDateType.toLowerCase().contains("depart")) {
@@ -531,7 +547,7 @@ public class TestCarrierService {
         sched.setDestinationCountry(destination.getCountryName());
         sched.setDestinationTerminal("PORT-1DC");
 
-        int duration = 51;
+        int duration = SCHEdULE_1.total;
         if (startDate == null) {
             startDate = endDate.minusDays(duration-1);
         } else if (endDate == null) {
@@ -549,9 +565,9 @@ public class TestCarrierService {
         sched.setTotalDuration(duration);
         sched.setScheduleType("transshipment");
 
-        ArrayList<TransportLeg> legs = new ArrayList<>();
+        List<TransportLeg> legs = new ArrayList<>();
         TransportLeg leg1 = new TransportLeg();
-        duration = 5;
+        duration = SCHEdULE_1.leg1;
         leg1.setSequence(1);
         leg1.setServiceName("ISL-45292");
         leg1.setTransportType("Ocean Vessel");
@@ -574,7 +590,7 @@ public class TestCarrierService {
         leg1.setTransitDuration(duration);
         legs.add(leg1);
 
-        duration = 21;
+        duration = SCHEdULE_1.leg2;
         TransportLeg leg2 = new TransportLeg();
         leg2.setSequence(2);
         leg2.setServiceName("ISL-26610365");
@@ -596,7 +612,7 @@ public class TestCarrierService {
         leg2.setTransitDuration(duration);
         legs.add(leg2);
 
-        duration = 27;
+        duration = SCHEdULE_1.leg3;
         TransportLeg leg3 = new TransportLeg();
         leg3.setSequence(3);
         leg3.setServiceName("ISL-918732");
@@ -642,7 +658,7 @@ public class TestCarrierService {
         sched.setDestinationCountry(destination.getCountryName());
         sched.setDestinationTerminal("PORT-1DC");
 
-        int duration = 41;
+        int duration = SCHEdULE_2.total;
         if (startDate == null) {
             startDate = endDate.minusDays(duration-1);
         } else if (endDate == null) {
@@ -660,9 +676,9 @@ public class TestCarrierService {
         sched.setTotalDuration(duration);
         sched.setScheduleType("transshipment");
 
-        ArrayList<TransportLeg> legs = new ArrayList<>();
+        List<TransportLeg> legs = new ArrayList<>();
         TransportLeg leg1 = new TransportLeg();
-        duration = 5;
+        duration = SCHEdULE_2.leg1;
         leg1.setSequence(1);
         leg1.setServiceName("ISL-B0180");
         leg1.setTransportType("Ocean Vessel");
@@ -685,7 +701,7 @@ public class TestCarrierService {
         leg1.setTransitDuration(duration);
         legs.add(leg1);
 
-        duration = 14;
+        duration = SCHEdULE_2.leg2;
         TransportLeg leg2 = new TransportLeg();
         leg2.setSequence(2);
         leg2.setServiceName("ISL-50188203");
@@ -707,7 +723,7 @@ public class TestCarrierService {
         leg2.setTransitDuration(duration);
         legs.add(leg2);
 
-        duration = 24;
+        duration = SCHEdULE_2.leg3;
         TransportLeg leg3 = new TransportLeg();
         leg3.setSequence(3);
         leg3.setServiceName("ISL-19723");
@@ -753,7 +769,7 @@ public class TestCarrierService {
         sched.setDestinationCountry(destination.getCountryName());
         sched.setDestinationTerminal("PORT-D3B");
 
-        int duration = 23;
+        int duration = SCHEdULE_3.total;
         if (startDate == null) {
             startDate = endDate.minusDays(duration-1);
         } else if (endDate == null) {
@@ -771,9 +787,9 @@ public class TestCarrierService {
         sched.setTotalDuration(duration);
         sched.setScheduleType("transshipment");
 
-        ArrayList<TransportLeg> legs = new ArrayList<>();
+        List<TransportLeg> legs = new ArrayList<>();
         TransportLeg leg1 = new TransportLeg();
-        duration = 5;
+        duration = SCHEdULE_3.leg1;
         leg1.setSequence(1);
         leg1.setServiceName("ISL-20C45");
         leg1.setTransportType("Ocean Vessel");
@@ -796,7 +812,7 @@ public class TestCarrierService {
         leg1.setTransitDuration(duration);
         legs.add(leg1);
 
-        duration = 9;
+        duration = SCHEdULE_3.leg2;
         TransportLeg leg2 = new TransportLeg();
         leg2.setSequence(2);
         leg2.setServiceName("ISL-76273174");
@@ -818,7 +834,7 @@ public class TestCarrierService {
         leg2.setTransitDuration(duration);
         legs.add(leg2);
 
-        duration = 12;
+        duration = SCHEdULE_3.leg3;
         TransportLeg leg3 = new TransportLeg();
         leg3.setSequence(3);
         leg3.setServiceName("ISL-017432");
@@ -864,7 +880,7 @@ public class TestCarrierService {
         sched.setDestinationCountry(destination.getCountryName());
         sched.setDestinationTerminal("PORT-D3B");
 
-        int duration = 19;
+        int duration = SCHEdULE_4.total;
         if (startDate == null) {
             startDate = endDate.minusDays(duration-1);
         } else if (endDate == null) {
@@ -882,9 +898,9 @@ public class TestCarrierService {
         sched.setTotalDuration(duration);
         sched.setScheduleType("transshipment");
 
-        ArrayList<TransportLeg> legs = new ArrayList<>();
+        List<TransportLeg> legs = new ArrayList<>();
         TransportLeg leg1 = new TransportLeg();
-        duration = 3;
+        duration = SCHEdULE_4.leg1;
         leg1.setSequence(1);
         leg1.setServiceName("ISL-DA5C9");
         leg1.setTransportType("Ocean Vessel");
@@ -907,7 +923,7 @@ public class TestCarrierService {
         leg1.setTransitDuration(duration);
         legs.add(leg1);
 
-        duration = 10;
+        duration = SCHEdULE_4.leg2;
         TransportLeg leg2 = new TransportLeg();
         leg2.setSequence(2);
         leg2.setServiceName("ISL-82015876");
@@ -929,7 +945,7 @@ public class TestCarrierService {
         leg2.setTransitDuration(duration);
         legs.add(leg2);
 
-        duration = 9;
+        duration = SCHEdULE_4.leg3;
         TransportLeg leg3 = new TransportLeg();
         leg3.setSequence(3);
         leg3.setServiceName("ISL-917283");
@@ -975,7 +991,7 @@ public class TestCarrierService {
         sched.setDestinationCountry(destination.getCountryName());
         sched.setDestinationTerminal("PORT-C97");
 
-        int duration = 54;
+        int duration = SCHEdULE_5.total;
         if (startDate == null) {
             startDate = endDate.minusDays(duration-1);
         } else if (endDate == null) {

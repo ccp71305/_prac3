@@ -31,6 +31,7 @@ import java.util.List;
 public class TestCarrierResource {
 
     private final TestCarrierService testCarrierService;
+
     @Inject
     public TestCarrierResource(TestCarrierService testCarrierService) {
         this.testCarrierService = testCarrierService;
