@@ -1,9 +1,12 @@
-package com.inttra.mercury.authentication;
+package com.inttra.mercury.auth;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
+import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.Priority;
@@ -23,39 +26,28 @@ import java.security.Principal;
 @Slf4j
 public class AuthenticationFilter implements ContainerRequestFilter {
 
-    /**
-     * Authenticator used for validate user session
-     */
-    private PtuiAuthenticator ptuiAuthenticator;
+    public static final String SESSION_KEY = "session_key";
 
     private OAuthProvider oAuthProvider;
-
-    /**
-     * Authorizer used for check the privilege for a specific role
-     */
-    private PtuiAuthorizer ptuiAuthorizer;
-
-    private boolean securityContextMocked;
+    private PtuiAuthenticator ptuiAuthenticator;
+    private MercuryAuthorizer mercuryAuthorizer;
 
     @Inject
-    public AuthenticationFilter(PtuiAuthenticator ptuiAuthenticator, PtuiAuthorizer ptuiAuthorizer,
-                                OAuthProvider oAuthProvider, ApplicationConfiguration applicationConfiguration) {
-        this.ptuiAuthenticator = ptuiAuthenticator;
-        this.ptuiAuthorizer = ptuiAuthorizer;
-        this.securityContextMocked = applicationConfiguration.getSecurityResources().isSecurityContextMocked();
+    public AuthenticationFilter(PtuiAuthenticator ptuiAuthenticator, MercuryAuthorizer mercuryAuthorizer, OAuthProvider oAuthProvider) {
+        this.mercuryAuthorizer = mercuryAuthorizer;
         this.oAuthProvider = oAuthProvider;
+        this.ptuiAuthenticator = ptuiAuthenticator;
     }
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext) {
-        // TODO : make this into configuration file
         String path = containerRequestContext.getUriInfo().getRequestUri().getPath();
+
+        // TODO : Change to DynamicFeature or equivalent (Annotation based)
         if ("/oceanschedules/services/ping".equals(path) || "/network/services/ping".equals(path)
               || "/network/auth".equals(path) || "/network/auth/validate".equals(path)) {
             return;
         }
-
-        //TODO: Remove Exception Block, Log Statements of the Tokens
 
         try {
             String authToken = containerRequestContext.getHeaderString("Authorization");
@@ -63,20 +55,19 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 String token_type = authToken.substring(0, 6);
                 String access_token = authToken.substring(7);
 
-                if ("Bearer".equals(token_type) && (!Strings.isNullOrEmpty(access_token))) {
-                    boolean isTokenValid = oAuthProvider.validateToken(access_token);
-                    log.info("Token Validity: " + isTokenValid);
-
-                    if (!isTokenValid) {
-                        log.error("Token Validation Failed");
-                        // throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-                    }
-                }
+                Token token = validateToken(token_type, access_token);
+                loadUserInfo(containerRequestContext, access_token, token);
+            } else {
+                //TODO: Uncomment when implementation is complete
+                // throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
-        } catch (Exception e) {
-            log.error("Token Validation Failed");
+        } catch (StringIndexOutOfBoundsException sbe) {
+            log.error("Token Validation Failed", sbe);
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
 
+
+        //TODO: Need to remove below block once Web Client moves to OAuth Implementation
         try {
             Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
             log.debug("Session key cookie: {}", sessionKeyCookie);
@@ -95,6 +86,35 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
     }
 
+    private void loadUserInfo(ContainerRequestContext containerRequestContext, String access_token, Token token) {
+        try {
+            if (token.getGrantType().equals(SESSION_KEY)) {
+                User user = oAuthProvider.getUserInfo(access_token);
+                containerRequestContext.setSecurityContext(createSecurityContext(user));
+            }
+        } catch (Throwable e) {
+            // TODO : remove the exception handling and mock up security context
+            log.error("Cookie Authentication failure");
+            containerRequestContext.setSecurityContext(mockedSecurityContext());
+        }
+    }
+
+    private Token validateToken(String token_type, String access_token) {
+        if ("Bearer".equals(token_type) && (!Strings.isNullOrEmpty(access_token))) {
+            Token token = oAuthProvider.getToken(access_token);
+
+            if (null == token || !oAuthProvider.isTokenValid(token)) {
+                System.out.println(token.getAccessToken());
+                log.error("Token Validation Failed");
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            } else {
+                return token;
+            }
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+    }
+
     private SecurityContext createSecurityContext(User user) {
         return new SecurityContext() {
             @Override
@@ -104,7 +124,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
             @Override
             public boolean isUserInRole(String role) {
-                return ptuiAuthorizer.authorize(user, role);
+                return mercuryAuthorizer.authorize(user, role);
             }
 
             @Override

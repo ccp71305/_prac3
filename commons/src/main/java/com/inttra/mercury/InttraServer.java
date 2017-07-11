@@ -8,7 +8,7 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
-import com.inttra.mercury.authentication.AuthenticationFilter;
+import com.inttra.mercury.auth.AuthenticationFilter;
 import com.inttra.mercury.config.*;
 import com.inttra.mercury.database.AuroraDataSourceProvider;
 import com.inttra.mercury.database.MyBatisConfigModule;

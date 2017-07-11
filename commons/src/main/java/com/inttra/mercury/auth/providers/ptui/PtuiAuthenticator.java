@@ -1,9 +1,10 @@
-package com.inttra.mercury.authentication;
+package com.inttra.mercury.auth.providers.ptui;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.authentication.ptui.ResponseContent;
-import com.inttra.mercury.authentication.ptui.UserDetails;
+import com.inttra.mercury.auth.providers.ptui.model.ResponseContent;
+import com.inttra.mercury.auth.providers.ptui.model.UserDetails;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.extern.slf4j.Slf4j;
 
@@ -14,7 +15,6 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 @Singleton
@@ -34,37 +34,42 @@ public class PtuiAuthenticator {
     public User authenticate(String sessionKey) {
         ResponseContent authServiceResponse = this.sendRequest(sessionKey);
         log.debug("cookie session authServiceResponse: {}", authServiceResponse);
+
         if (!"Success".equals(authServiceResponse.getStatus())) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
 
-        User user = convertFromResponse(authServiceResponse);
+        User user = mapUserInfo(authServiceResponse);
         log.debug("User {} {} passed authentication", user.getLoginName(), user.getUserId());
+
         // populate user principal
         return user;
     }
 
-    private User convertFromResponse(ResponseContent authServiceResponse) {
+    private User mapUserInfo(ResponseContent authServiceResponse) {
         // TODO : enhance this by adding more properties later
-        User.UserBuilder builder = User.builder();
-        builder.userId(authServiceResponse.getUserDetails().getUserId());
         UserDetails userDetails = authServiceResponse.getUserDetails();
-        Set<String> roles = null;
-        if (userDetails.getUserAccess() != null) {
-            roles = new HashSet<>(userDetails.getUserAccess().getUserRoles());
-        }
+
         if (userDetails != null) {
-            return builder.loginName(userDetails.getLoginName())
-                    .firstName(userDetails.getFirstName())
-                    .surName(userDetails.getSurName())
-                    .companyId(userDetails.getCompanyId())
-                    .companyName(userDetails.getCompanyName())
-                    .emailAddress(userDetails.getEmailAddress())
-                    .primaryPhone(userDetails.getPrimaryPhone())
-                    .roles(roles)
-                    .build();
+            Set<String> roles = null;
+            if (userDetails.getUserAccess() != null) {
+                roles = new HashSet<>(userDetails.getUserAccess().getUserRoles());
+            }
+
+            return User.builder()
+                  .userId(authServiceResponse.getUserDetails().getUserId())
+                  .loginName(userDetails.getLoginName())
+                  .firstName(userDetails.getFirstName())
+                  .surName(userDetails.getSurName())
+                  .companyId(userDetails.getCompanyId())
+                  .companyName(userDetails.getCompanyName())
+                  .emailAddress(userDetails.getEmailAddress())
+                  .primaryPhone(userDetails.getPrimaryPhone())
+                  .roles(roles)
+                  .build();
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
-        return builder.build();
     }
 
     private ResponseContent sendRequest(String sessionKey) {

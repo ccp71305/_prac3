@@ -1,4 +1,4 @@
-package com.inttra.mercury.authentication.ptui;
+package com.inttra.mercury.auth.providers.ptui.model;
 
 import lombok.Data;
 

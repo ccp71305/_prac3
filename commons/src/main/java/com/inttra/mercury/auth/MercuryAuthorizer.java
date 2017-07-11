@@ -1,9 +1,10 @@
-package com.inttra.mercury.authentication;
+package com.inttra.mercury.auth;
 
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.User;
 
 @Singleton
-public class PtuiAuthorizer {
+public class MercuryAuthorizer {
 
     public boolean authorize(User user, String role) {
         if (user.getRoles() != null) {
