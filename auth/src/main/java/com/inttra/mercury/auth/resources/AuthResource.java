@@ -33,7 +33,7 @@ import java.util.Date;
 public class AuthResource {
 
     public static final String CLIENT_CREDENTIALS = "client_credentials";
-    public static final String AUTHORIZATION_CODE = "authorization_code";
+    public static final String SESSION_KEY = "session_key";
     public static final String TOKEN_TYPE_BEARER = "Bearer";
     public static final String INACTIVITY_TIMEOUT = "InactivityTimeout";
     public static final String FIXED_TIMEOUT = "FixedTimeout";
@@ -68,9 +68,14 @@ public class AuthResource {
             Token token = generateToken(client, CLIENT_CREDENTIALS,null);
             token.setTokenType(TOKEN_TYPE_BEARER);
             return token;
-        } else if (grant_type.equals(AUTHORIZATION_CODE)) {
+        } else if (grant_type.equals(SESSION_KEY)) {
+
+            /*
+             * Note: Creating a new Extension Grant Type Session_Key -> to be retired for password grant when implementing SSO
+             */
+
             User user = ptuiAuthenticator.authenticate(code);
-            Client client = validateCredentials(client_id, null, AUTHORIZATION_CODE);
+            Client client = validateCredentials(client_id, null, SESSION_KEY);
             final ObjectMapper mapper = new ObjectMapper();
             String userJson;
             try {
@@ -78,7 +83,7 @@ public class AuthResource {
             } catch (JsonProcessingException e) {
                 throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
             }
-            Token token = generateToken(client, AUTHORIZATION_CODE, userJson);
+            Token token = generateToken(client, SESSION_KEY, userJson);
             token.setTokenType(TOKEN_TYPE_BEARER);
             return token;
         } else {

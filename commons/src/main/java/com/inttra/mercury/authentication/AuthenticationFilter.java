@@ -23,7 +23,7 @@ import java.security.Principal;
 @Slf4j
 public class AuthenticationFilter implements ContainerRequestFilter {
 
-    public static final String AUTHORIZATION_CODE = "authorization_code";
+    public static final String SESSION_KEY = "session_key";
 
     private OAuthProvider oAuthProvider;
     private MercuryAuthorizer mercuryAuthorizer;
@@ -64,7 +64,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
     private void loadUserInfo(ContainerRequestContext containerRequestContext, String access_token, Token token) {
         try {
-            if (token.getGrantType().equals(AUTHORIZATION_CODE)) {
+            if (token.getGrantType().equals(SESSION_KEY)) {
                 User user = oAuthProvider.getUserInfo(access_token);
                 containerRequestContext.setSecurityContext(createSecurityContext(user));
             }

@@ -28,3 +28,5 @@ CREATE TABLE Token (
 );
 
 ALTER TABLE Token ADD COLUMN userDetails VARCHAR(2000) AFTER tokenLastAccessUtc;
+ALTER TABLE Token ADD CHECK (grantType IN ('client_credentials', 'authorization_code', 'password', 'session_key'));
+

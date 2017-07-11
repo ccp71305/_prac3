@@ -82,7 +82,7 @@ public class AuthResourceTest {
               .emailAddress("a@b.com").firstName("John").surName("Doe").lastAccess("last access").checkLegalAgreement(true).loginName("Tester")
               .activityId("1").primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
 
-        Token token2 = authenticationResource.authenticate(client.getClientId(), null, "authorization_code", "12345");
+        Token token2 = authenticationResource.authenticate(client.getClientId(), null, "session_key", "12345");
         assertTrue(token2 != null);
     }
 
@@ -98,7 +98,7 @@ public class AuthResourceTest {
               .emailAddress("a@b.com").firstName("John").surName("Doe").lastAccess("last access").checkLegalAgreement(true).loginName("Tester")
               .activityId("1").primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
 
-        Token token2 = authenticationResource.authenticate(client.getClientId(), null, "authorization_code", "12345");
+        Token token2 = authenticationResource.authenticate(client.getClientId(), null, "session_key", "12345");
         assertTrue(token2 != null);
 
         User user = authenticationResource.getUserInfo(token2.getAccessToken());
