@@ -127,7 +127,7 @@ public class ScheduleService {
         }
         return schedules;
     }
-    
+
     private void addRequestedNearbyPorts(Map<String, Object> queryParams) {
         if (ScheduleSearchHelper.isIncludingNearbyOriginPorts(queryParams)) {
             log.info("request includes nearby origin ports.");

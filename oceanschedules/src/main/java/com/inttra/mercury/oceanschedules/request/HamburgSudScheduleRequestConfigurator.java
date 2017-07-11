@@ -4,9 +4,9 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import java.util.Map;
 
 /**
- * Consumes a Hamburg Sud ServiceDiscoveryConfig for schedule data and
- * applies the necessary mapping configuration from Inttra schedule request
- * parameters to Hamburg Sud api specific requirements
+ * Consumes a Hamburg Sud ServiceDiscoveryConfig for schedule data and applies
+ * the necessary mapping configuration from Inttra schedule request parameters
+ * to Hamburg Sud api specific requirements
  *
  */
 public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfiguratorFunction {

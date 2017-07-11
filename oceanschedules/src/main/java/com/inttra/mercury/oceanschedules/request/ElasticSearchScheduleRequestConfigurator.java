@@ -48,22 +48,22 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
     public static final String MAX_RESULTS_SIZE_QUERY_PARAM = "maxResults";
     private static final int QUERY_FROM = 0;
     private static final long SINGLE_DAY_OFFSET = 1L;
-    
+
     @Override
     public void accept(ServiceDiscoveryConfig serviceDiscoveryConfig, Map requestQueryParameters) {
         serviceDiscoveryConfig.setPayload(buildInternalScheduleSearchPayload(requestQueryParameters));
         serviceDiscoveryConfig.setScacCodeMapping(serviceDiscoveryConfig.getScacCodeMapping());
     }
-    
+
     private static Object buildInternalScheduleSearchPayload(Map<String, Object> queryParams) {
         InternalScheduleSearch internalScheduleSearchRTO = buildInternalScheduleSearchQuery(queryParams);
         return internalScheduleSearchRTO;
     }
-    
+
     public static InternalScheduleSearch buildInternalScheduleSearchQuery(Map<String, Object> queryParams) {
         InternalScheduleSearch internalScheduleSearch = new InternalScheduleSearch();
         internalScheduleSearch.setFrom(QUERY_FROM);
-        if(FunctionUtils.mapContainsKey(queryParams, MAX_RESULTS_SIZE_QUERY_PARAM)) {
+        if (FunctionUtils.mapContainsKey(queryParams, MAX_RESULTS_SIZE_QUERY_PARAM)) {
             internalScheduleSearch.setSize(Integer.parseInt(queryParams.get(MAX_RESULTS_SIZE_QUERY_PARAM).toString()));
         }
         internalScheduleSearch.setQuery(buildScheduleSearchQuery(queryParams));

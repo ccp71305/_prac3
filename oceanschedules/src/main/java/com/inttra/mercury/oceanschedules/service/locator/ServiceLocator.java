@@ -63,12 +63,12 @@ public class ServiceLocator {
                 .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> CARRIER_DATA.equals(serviceDiscoveryConfig.getType()))
                 .map(this::buildNewServiceDiscoveryConfig).findFirst().orElse(null);
     }
-    
+
     /**
      * extracts the inttra oauth resource configuration
      *
-     * @return a ServiceDiscoveryConfig object containing the inttra oauth
-     * data configuration
+     * @return a ServiceDiscoveryConfig object containing the inttra oauth data
+     * configuration
      */
     public ServiceDiscoveryConfig getInttraOAuthResource() {
         return inttraResources.stream()
@@ -91,7 +91,7 @@ public class ServiceLocator {
         }
         return allCarrierResourcesMap;
     }
-    
+
     private ServiceDiscoveryConfig buildNewServiceDiscoveryConfig(ServiceDiscoveryConfig fromServiceDiscoveryConfig) {
         ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
         serviceDiscoveryConfig.setType(fromServiceDiscoveryConfig.getType());
@@ -123,5 +123,5 @@ public class ServiceLocator {
     public int getMaxInttraScheduleQueryResultSize() {
         return maxInttraScheduleQueryResultSize;
     }
-    
+
 }
