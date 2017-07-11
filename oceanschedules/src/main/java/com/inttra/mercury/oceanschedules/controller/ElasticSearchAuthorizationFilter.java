@@ -37,7 +37,7 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
             String host = uri.getHost();
             String serviceName = extractServiceName(host);
             String region = extractRegion(host);
-            if(serviceName == null || region == null) {
+            if (serviceName == null || region == null) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_INVALID_ELASTIC_SEARCH_URL);
             }
             ElasticSearchRequestSigner signer = new ElasticSearchRequestSigner(serviceName, region);
@@ -60,6 +60,13 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
         }
     }
 
+    /**
+     * This method extracts the region value from the elastic search host string
+     * which is always the 2nd period separated part
+     *
+     * @param host is the elastic search host string
+     * @return extracted region value from the host string
+     */
     private String extractRegion(String host) {
         String regionName = null;
         if (host != null) {
@@ -71,11 +78,18 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
         return regionName;
     }
 
+    /**
+     * This method extracts the service name, in this case elastic search = es, value from the elastic search host string
+     * which is always the 3nd period separated part
+     *
+     * @param host is the elastic search host string
+     * @return extracted region value from the host string
+     */
     private String extractServiceName(String host) {
         String serviceName = null;
         if (host != null) {
             String[] hostParts = host.split(Pattern.quote("."));
-            if (hostParts.length == ELASTIC_URL_PARTS_LENGTH 
+            if (hostParts.length == ELASTIC_URL_PARTS_LENGTH
                     && hostParts[2].equals(ELASTIC_SEARCH_SERVICE_NAME)) {
                 serviceName = hostParts[2];
             }

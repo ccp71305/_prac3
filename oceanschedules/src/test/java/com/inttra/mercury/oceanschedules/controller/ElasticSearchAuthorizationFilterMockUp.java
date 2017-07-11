@@ -33,7 +33,7 @@ public class ElasticSearchAuthorizationFilterMockUp extends MockUpBase {
                 return REGION;
             }
             @Mock
-            Map<String, String> getQueryParamMap(String queryParams) {
+            Map<String, Object> getQueryParamMap(String queryParams) {
                 return populateDummyQueryParams();
             }
             @Mock
@@ -58,7 +58,7 @@ public class ElasticSearchAuthorizationFilterMockUp extends MockUpBase {
                 return REGION;
             }
             @Mock
-            Map<String, String> getQueryParamMap(String queryParams) {
+            Map<String, Object> getQueryParamMap(String queryParams) {
                 return populateDummyQueryParams();
             }
             @Mock
@@ -83,7 +83,7 @@ public class ElasticSearchAuthorizationFilterMockUp extends MockUpBase {
                 return null;
             }
             @Mock
-            Map<String, String> getQueryParamMap(String queryParams) {
+            Map<String, Object> getQueryParamMap(String queryParams) {
                 return populateDummyQueryParams();
             }
             @Mock
