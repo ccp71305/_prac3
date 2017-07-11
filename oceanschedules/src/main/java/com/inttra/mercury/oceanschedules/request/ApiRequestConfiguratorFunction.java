@@ -5,13 +5,15 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 /**
- *
+ * Functional interface for consuming a schedule ServiceDiscoveryConfig and
+ * applying the necessary mapping configuration from Inttra schedule request
+ * parameters to api specific requirements
  *
  */
 @FunctionalInterface
 public interface ApiRequestConfiguratorFunction extends BiConsumer<ServiceDiscoveryConfig, Map<String, String>> {
 
     @Override
-    public void accept(ServiceDiscoveryConfig subscribedCarrierResource, Map resolvedQueryParams);
+    public void accept(ServiceDiscoveryConfig serviceDiscoveryConfig, Map resolvedQueryParams);
 
 }

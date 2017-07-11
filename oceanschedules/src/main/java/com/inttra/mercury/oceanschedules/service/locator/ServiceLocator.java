@@ -24,14 +24,14 @@ public class ServiceLocator {
     private final List<ServiceDiscoveryConfig> inttraResources;
     private final List<ServiceDiscoveryConfig> allCarrierResources;
     private final Map<String, String> unlocCodeToPortGroupMapping;
-    private final int maxScheduleQueryResultSize;
+    private final int maxInttraScheduleQueryResultSize;
 
     @Inject
     public ServiceLocator(OceanSchedulesConfig config) {
         allCarrierResources = config.getServiceDiscovery().getCarrierResources();
         inttraResources = config.getServiceDiscovery().getInttraResources();
         unlocCodeToPortGroupMapping = config.getSurroundingPortMapping();
-        maxScheduleQueryResultSize = config.getApiBehavior().getMaxScheduleQueryResultSize();
+        maxInttraScheduleQueryResultSize = config.getApiBehavior().getMaxScheduleQueryResultSize();
     }
 
     public ServiceDiscoveryConfig getGeographyResource() {
@@ -91,34 +91,7 @@ public class ServiceLocator {
         }
         return allCarrierResourcesMap;
     }
-
-    public ServiceDiscoveryConfig buildFallbackScheduleDataResource(List<CarrierData> carrierData, Map<String, String> queryParams) {
-        ServiceDiscoveryConfig inttraFallbackResource = getInttraScheduleResource();
-        if (null == inttraFallbackResource) {
-            return null;
-        } else {
-            ServiceDiscoveryConfig unsubscribedFallbackResource = buildNewServiceDiscoveryConfig(inttraFallbackResource);
-            Map<String, String> scacCodeMap = carrierData.stream()
-                    .collect(Collectors.toMap((CarrierData cData) -> cData.getCarrierId(), (CarrierData cData) -> cData.getScacCode()));
-            Set<String> carrierIds = scacCodeMap.keySet();
-            unsubscribedFallbackResource.setPayload(ScheduleSearchHelper.buildInternalScheduleSearchPayload(carrierIds, queryParams, maxScheduleQueryResultSize));
-            unsubscribedFallbackResource.setScacCodeMapping(scacCodeMap);
-            return unsubscribedFallbackResource;
-        }
-    }
-
-    public ServiceDiscoveryConfig buildFallbackScheduleDataResource(Set<String> carrierIds, Map<String, String> scacCodeMap, Map<String, String> queryParams) {
-        ServiceDiscoveryConfig inttraFallbackResource = getInttraScheduleResource();
-        if (null == inttraFallbackResource) {
-            return null;
-        } else {
-            ServiceDiscoveryConfig unsubscribedFallbackResource = buildNewServiceDiscoveryConfig(inttraFallbackResource);
-            unsubscribedFallbackResource.setPayload(ScheduleSearchHelper.buildInternalScheduleSearchPayload(carrierIds, queryParams, maxScheduleQueryResultSize));
-            unsubscribedFallbackResource.setScacCodeMapping(scacCodeMap);
-            return unsubscribedFallbackResource;
-        }
-    }
-
+    
     private ServiceDiscoveryConfig buildNewServiceDiscoveryConfig(ServiceDiscoveryConfig fromServiceDiscoveryConfig) {
         ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
         serviceDiscoveryConfig.setType(fromServiceDiscoveryConfig.getType());
@@ -146,4 +119,9 @@ public class ServiceLocator {
             return unLocationCodePort;
         }
     }
+
+    public int getMaxInttraScheduleQueryResultSize() {
+        return maxInttraScheduleQueryResultSize;
+    }
+    
 }

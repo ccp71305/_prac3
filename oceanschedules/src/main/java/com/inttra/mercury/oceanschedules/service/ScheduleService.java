@@ -33,13 +33,13 @@ public class ScheduleService {
 
     private static final int THREAD_POOL_SIZE = 60;
     private final OceanSchedulesRestExchangeService restExchangeService;
-    private final CarrierApiConfigurationService apiBuilderService;
+    private final ScheduleApiBuilderService apiBuilderService;
     private final TranslatorService translatorService;
     private final EnrichmentService enrichmentService;
     protected ServiceLocator serviceLocator;
 
     @Inject
-    public ScheduleService(OceanSchedulesRestExchangeService restExchangeService, CarrierApiConfigurationService apiBuilderService, ServiceLocator serviceLocator, TranslatorService translatorService, EnrichmentService enrichmentService) {
+    public ScheduleService(OceanSchedulesRestExchangeService restExchangeService, ScheduleApiBuilderService apiBuilderService, ServiceLocator serviceLocator, TranslatorService translatorService, EnrichmentService enrichmentService) {
         this.restExchangeService = restExchangeService;
         this.apiBuilderService = apiBuilderService;
         this.serviceLocator = serviceLocator;
@@ -55,7 +55,7 @@ public class ScheduleService {
      * @return a list of schedules found based on input search criteria
      */
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
-        Map<String, String> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
+        Map<String, Object> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
         addRequestedNearbyPorts(queryParams);
         final List<ServiceDiscoveryConfig> serviceDiscoveryApis = apiBuilderService.getApiServices(queryParams);
         if (null != serviceDiscoveryApis && !serviceDiscoveryApis.isEmpty()) {
@@ -68,7 +68,7 @@ public class ScheduleService {
         return null;
     }
 
-    private List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final Map<String, String> queryParams) {
+    private List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final Map<String, Object> queryParams) {
         if (null != serviceDiscoveryApis && serviceDiscoveryApis.size() > 0) {
             ExecutorService executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
             return IntStream.range(0, serviceDiscoveryApis.size()).parallel()
@@ -89,12 +89,12 @@ public class ScheduleService {
         }
     }
 
-    private List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, String> queryParams, ExecutorService executorService) {
+    private List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, Object> queryParams, ExecutorService executorService) {
         if (null != serviceDiscoveryApis) {
             ServiceDiscoveryConfig serviceDiscoveryConfig = serviceDiscoveryApis.get(index);
             if (null != serviceDiscoveryConfig && !ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryConfig.getOwner())) {
                 Set<String> carrierIds = buildCarrierIdSetFromConfig(serviceDiscoveryConfig);
-                ServiceDiscoveryConfig configuredInttraFallbackResource = serviceLocator.buildFallbackScheduleDataResource(carrierIds, serviceDiscoveryConfig.getScacCodeMapping(), queryParams);
+                ServiceDiscoveryConfig configuredInttraFallbackResource = apiBuilderService.buildUnsubscribedCarrierApi(carrierIds, serviceDiscoveryConfig.getScacCodeMapping(), queryParams);
                 serviceDiscoveryApis.set(index, configuredInttraFallbackResource);
                 return handleFallback(configuredInttraFallbackResource, executorService);
             }
@@ -128,14 +128,14 @@ public class ScheduleService {
         return schedules;
     }
     
-    private void addRequestedNearbyPorts(Map<String, String> queryParams) {
+    private void addRequestedNearbyPorts(Map<String, Object> queryParams) {
         if (ScheduleSearchHelper.isIncludingNearbyOriginPorts(queryParams)) {
             log.info("request includes nearby origin ports.");
-            queryParams.put(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), serviceLocator.getNearbyPorts(queryParams.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute())));
+            queryParams.put(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), serviceLocator.getNearbyPorts(queryParams.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute()).toString()));
         }
         if (ScheduleSearchHelper.isIncludingNearbyDestinationPorts(queryParams)) {
             log.info("request includes nearby destination ports.");
-            queryParams.put(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(), serviceLocator.getNearbyPorts(queryParams.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())));
+            queryParams.put(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(), serviceLocator.getNearbyPorts(queryParams.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute()).toString()));
         }
     }
 

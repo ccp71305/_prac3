@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.util;
 import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
-import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.InternalScheduleSearch;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -13,7 +12,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.ws.rs.core.MultivaluedMap;
@@ -47,9 +45,9 @@ public class ScheduleSearchHelper {
         return requestedScacCodes;
     }
 
-    public static Map<String, String> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
+    public static Map<String, Object> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
         if (null != filterMap) {
-            Map<String, String> queryParams = new HashMap<>();
+            Map<String, Object> queryParams = new HashMap<>();
             resolveRequiredQueryParams(filterMap, queryParams);
             resolveOptionalQueryParams(filterMap, queryParams);
             return queryParams;
@@ -57,7 +55,7 @@ public class ScheduleSearchHelper {
         return null;
     }
 
-    private static void resolveOptionalQueryParams(MultivaluedMap<String, String> filterMap, Map<String, String> queryParams) {
+    private static void resolveOptionalQueryParams(MultivaluedMap<String, String> filterMap, Map<String, Object> queryParams) {
         for (ScheduleSearchOptionalCriteria scheduleSearchOptionalCriteria : ScheduleSearchOptionalCriteria.values()) {
             if (FunctionUtils.mapContainsKey(filterMap, scheduleSearchOptionalCriteria.getAttribute())) {
                 String optionalParam = filterMap.getFirst(scheduleSearchOptionalCriteria.getAttribute());
@@ -70,7 +68,7 @@ public class ScheduleSearchHelper {
         enforceNearbyDestinationPortsParamValue(queryParams);
     }
 
-    private static void resolveRequiredQueryParams(MultivaluedMap<String, String> filterMap, Map<String, String> queryParams) throws MercuryOSRequestException {
+    private static void resolveRequiredQueryParams(MultivaluedMap<String, String> filterMap, Map<String, Object> queryParams) throws MercuryOSRequestException {
         for (ScheduleSearchRequiredCriteria scheduleSearchRequiredCriteria : ScheduleSearchRequiredCriteria.values()) {
             if (FunctionUtils.mapContainsKey(filterMap, scheduleSearchRequiredCriteria.getAttribute())
                     && !Strings.isNullOrEmpty(filterMap.getFirst(scheduleSearchRequiredCriteria.getAttribute()))) {
@@ -83,32 +81,27 @@ public class ScheduleSearchHelper {
         enforceSearchDateFormat(queryParams);
     }
 
-    public static boolean isIncludingNearbyOriginPorts(Map<String, String> queryParams) {
+    public static boolean isIncludingNearbyOriginPorts(Map<String, Object> queryParams) {
         String includeNearbyOriginPortsParam = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute();
         if (FunctionUtils.mapContainsKey(queryParams, includeNearbyOriginPortsParam)) {
-            return Boolean.parseBoolean(queryParams.get(includeNearbyOriginPortsParam));
+            return Boolean.parseBoolean(queryParams.get(includeNearbyOriginPortsParam).toString());
         } else {
             return false;
         }
     }
 
-    public static boolean isIncludingNearbyDestinationPorts(Map<String, String> queryParams) {
+    public static boolean isIncludingNearbyDestinationPorts(Map<String, Object> queryParams) {
         String includeNearbyDestinationPortsParam = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute();
         if (FunctionUtils.mapContainsKey(queryParams, includeNearbyDestinationPortsParam)) {
-            return Boolean.parseBoolean(queryParams.get(includeNearbyDestinationPortsParam));
+            return Boolean.parseBoolean(queryParams.get(includeNearbyDestinationPortsParam).toString());
         } else {
             return false;
         }
     }
 
-    public static Object buildInternalScheduleSearchPayload(Set<String> carrierIds, Map<String, String> queryParams, int maxQueryResultSize) {
-        InternalScheduleSearch internalScheduleSearchRTO = InttraScheduleQueryBuilder.buildInternalScheduleSearchQuery(carrierIds, queryParams, maxQueryResultSize);
-        return internalScheduleSearchRTO;
-    }
-
-    private static void enforceSearchByTypeParamValue(Map<String, String> queryParams) {
+    private static void enforceSearchByTypeParamValue(Map<String, Object> queryParams) {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute())) {
-            String searchDateType = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute());
+            String searchDateType = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute()).toString();
             if (!searchDateType.equalsIgnoreCase(SearchDateType.ByDepartureDate.name())
                     && !searchDateType.equalsIgnoreCase(SearchDateType.ByArrivalDate.name())) {
                 throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_TYPE);
@@ -116,10 +109,10 @@ public class ScheduleSearchHelper {
         }
     }
 
-    private static void enforceSearchDateFormat(Map<String, String> queryParams) {
+    private static void enforceSearchDateFormat(Map<String, Object> queryParams) {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute())
                 && null != queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute())) {
-            String searchDate = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute());
+            String searchDate = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute()).toString();
             try {
                 SimpleDateFormat scheduleQueryParamDateFormat = new SimpleDateFormat(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute());
                 scheduleQueryParamDateFormat.setLenient(false);
@@ -135,9 +128,9 @@ public class ScheduleSearchHelper {
         }
     }
 
-    private static void enforceNearbyOriginPortsParamValue(Map<String, String> queryParams) {
+    private static void enforceNearbyOriginPortsParamValue(Map<String, Object> queryParams) {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute())) {
-            String includeNearbyOriginPorts = queryParams.get(ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute());
+            String includeNearbyOriginPorts = queryParams.get(ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute()).toString();
             if (!Boolean.TRUE.toString().equalsIgnoreCase(includeNearbyOriginPorts)
                     && !Boolean.FALSE.toString().equalsIgnoreCase(includeNearbyOriginPorts)) {
                 throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_NEARBY_ORIGIN_PORTS_PARAM_FORMAT);
@@ -145,9 +138,9 @@ public class ScheduleSearchHelper {
         }
     }
 
-    private static void enforceNearbyDestinationPortsParamValue(Map<String, String> queryParams) {
+    private static void enforceNearbyDestinationPortsParamValue(Map<String, Object> queryParams) {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute())) {
-            String includeNearbyDestinationPorts = queryParams.get(ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute());
+            String includeNearbyDestinationPorts = queryParams.get(ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute()).toString();
             if (!Boolean.TRUE.toString().equalsIgnoreCase(includeNearbyDestinationPorts)
                     && !Boolean.FALSE.toString().equalsIgnoreCase(includeNearbyDestinationPorts)) {
                 throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_NEARBY_DESTINATION_PORTS_PARAM_FORMAT);

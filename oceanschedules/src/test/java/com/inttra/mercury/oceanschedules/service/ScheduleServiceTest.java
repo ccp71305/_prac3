@@ -44,7 +44,7 @@ public class ScheduleServiceTest {
     private final NetworkParticipantClient networkParticipantService;
     
     @Mocked
-    private final CarrierApiConfigurationService apiConfigurationService;
+    private final ScheduleApiBuilderService apiConfigurationService;
     
     @Mocked
     private final AuthorizationService authorizationService;
@@ -65,7 +65,7 @@ public class ScheduleServiceTest {
         client = ClientBuilder.newClient();
         restExchangeService = new OceanSchedulesRestExchangeService(client, authorizationService);
         networkParticipantService = new NetworkParticipantClient(restExchangeService, serviceLocator);
-        apiConfigurationService = new CarrierApiConfigurationService(networkParticipantService, serviceLocator);
+        apiConfigurationService = new ScheduleApiBuilderService(networkParticipantService, serviceLocator);
         translatorService = new TranslatorService();
         geoLocationService = new GeographyClient(restExchangeService, serviceLocator);
         enrichmentService = new EnrichmentService(geoLocationService);
