@@ -1,6 +1,9 @@
 package com.inttra.mercury.oceanschedules;
 
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
+import com.inttra.mercury.health.AppHealthCheck;
+import com.inttra.mercury.health.DatabaseHealthCheck;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.controller.OceanSchedulesExceptionMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
@@ -9,6 +12,7 @@ import com.inttra.mercury.oceanschedules.resources.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -33,13 +37,19 @@ public class OceanSchedulesServices {
         resourceList.add(TestCarrierResource.class);
 
         List<Class<?>> myBatisMapperClasses = Arrays.asList(
+              DatabaseHealthCheckMapper.class,
                 UserDataMapper.class,
                 ScheduleVesselDetailsMapper.class
         );
-        
+
+        HashMap<String, Class> healthCheckMap = new HashMap<>();
+        healthCheckMap.put("Basic functionality", AppHealthCheck.class);
+        healthCheckMap.put("Database Health Check", DatabaseHealthCheck.class);
+
         InttraServer<OceanSchedulesConfig> server = InttraServer.<OceanSchedulesConfig>builder()
                 .configClass(OceanSchedulesConfig.class)
                 .resourceList(resourceList)
+                .healthCheckMap(healthCheckMap)
                 .myBatisMapperClasses(myBatisMapperClasses)
                 .exceptionMapper(new OceanSchedulesExceptionMapper())
                 .build();

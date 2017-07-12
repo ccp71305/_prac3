@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.auth.resources.ClientResource;
+import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
@@ -17,6 +18,7 @@ import com.inttra.mercury.geography.utility.CountryMasterDataUpload;
 import com.inttra.mercury.geography.utility.LocationMasterDataUpload;
 import com.inttra.mercury.geography.utility.SubdivisionMasterDataUpload;
 import com.inttra.mercury.health.AppHealthCheck;
+import com.inttra.mercury.health.DatabaseHealthCheck;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
@@ -50,6 +52,7 @@ public class NetworkServices {
      */
     public static void main(final String[] args) throws Exception {
         List<Class<?>> myBatisMapperClasses = Arrays.asList(
+                DatabaseHealthCheckMapper.class,
                 IntegrationProfileMapper.class,
                 IntegrationProfileFormatMapper.class,
                 NetworkParticipantMapper.class,
@@ -77,8 +80,9 @@ public class NetworkServices {
         resourceList.add(AuthResource.class);
         resourceList.add(TxTrackingResource.class);
 
-        HashMap<String, HealthCheck> healthCheckMap = new HashMap<>();
-        healthCheckMap.put("Basic functionality", new AppHealthCheck());
+        HashMap<String, Class> healthCheckMap = new HashMap<>();
+        healthCheckMap.put("Basic functionality", AppHealthCheck.class);
+        healthCheckMap.put("Database Health Check", DatabaseHealthCheck.class);
 
         List<Task> taskList = new ArrayList<>();
         taskList.add(new CountryMasterDataUpload());
