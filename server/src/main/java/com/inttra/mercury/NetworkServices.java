@@ -44,6 +44,9 @@ import java.util.List;
  */
 public class NetworkServices {
 
+    public static final String HEALTH_CHECK_BASIC_FUNCTIONALITY = "Basic functionality";
+    public static final String DATABASE_HEALTH_CHECK = "Database Health Check";
+
     /**
      * Main entry point to the service application.
      *
@@ -81,8 +84,8 @@ public class NetworkServices {
         resourceList.add(TxTrackingResource.class);
 
         HashMap<String, Class<? extends HealthCheck>> healthCheckMap = new HashMap<>();
-        healthCheckMap.put("Basic functionality", AppHealthCheck.class);
-        healthCheckMap.put("Database Health Check", DatabaseHealthCheck.class);
+        healthCheckMap.put(HEALTH_CHECK_BASIC_FUNCTIONALITY, AppHealthCheck.class);
+        healthCheckMap.put(DATABASE_HEALTH_CHECK, DatabaseHealthCheck.class);
 
         List<Task> taskList = new ArrayList<>();
         taskList.add(new CountryMasterDataUpload());
