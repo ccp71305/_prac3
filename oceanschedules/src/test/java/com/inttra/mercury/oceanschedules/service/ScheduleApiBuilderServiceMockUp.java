@@ -14,10 +14,10 @@ import mockit.MockUp;
 
 
 /**
- * handles initialization of mock ups for ApiBuilderServiceTest class
+ * handles initialization of mock ups for CarrierApiConfigurationServiceTest class
  *
  */
-public class ApiBuilderServiceMockUp extends MockUpBase {
+public class ScheduleApiBuilderServiceMockUp extends MockUpBase {
 
     public void initializeGetApiServicesSuccessMockUp() {
         new MockUp<ScheduleSearchHelper>() {
@@ -28,15 +28,15 @@ public class ApiBuilderServiceMockUp extends MockUpBase {
                 return list;
             }
         };
-        new MockUp<ApiBuilderService>() {
+        new MockUp<ScheduleApiBuilderService>() {
             @Mock
-            void addSubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
+            void addSubscribedCarrierApis(List<CarrierData> carrierData, Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
                 ServiceDiscoveryConfig api = new ServiceDiscoveryConfig();
                 api.setOwner("scac1001");
                 apiServices.add(api);
             }
             @Mock
-            void addUnsubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
+            void addUnsubscribedCarrierApis(List<CarrierData> carrierData, Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
                 apiServices.add(getInttraFallBackResource());
             }
         };
@@ -55,15 +55,15 @@ public class ApiBuilderServiceMockUp extends MockUpBase {
                 return null;
             }
         };
-        new MockUp<ApiBuilderService>() {
+        new MockUp<ScheduleApiBuilderService>() {
             @Mock
-            void addSubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
+            void addSubscribedCarrierApis(List<CarrierData> carrierData, Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
                 ServiceDiscoveryConfig api = new ServiceDiscoveryConfig();
                 api.setOwner("scac1001");
                 apiServices.add(api);
             }
             @Mock
-            void addUnsubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
+            void addUnsubscribedCarrierApis(List<CarrierData> carrierData, Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
                 apiServices.add(getInttraFallBackResource());
             }
         };
@@ -82,15 +82,15 @@ public class ApiBuilderServiceMockUp extends MockUpBase {
                 throw new MercuryUuidException();
             }
         };
-        new MockUp<ApiBuilderService>() {
+        new MockUp<ScheduleApiBuilderService>() {
             @Mock
-            void addSubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
+            void addSubscribedCarrierApis(List<CarrierData> carrierData, Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
                 ServiceDiscoveryConfig api = new ServiceDiscoveryConfig();
                 api.setOwner("scac1001");
                 apiServices.add(api);
             }
             @Mock
-            void addUnsubscribedCarrierApis(List<CarrierData> carrierData, final Map<String, String> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
+            void addUnsubscribedCarrierApis(List<CarrierData> carrierData, Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
                 apiServices.add(getInttraFallBackResource());
             }
         };

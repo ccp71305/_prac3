@@ -31,19 +31,19 @@ public class ScheduleServiceMockUp extends MockUpBase {
         new MockUp<ScheduleService>() {
             @Mock
             
-            List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final Map<String, String> queryParams) {
+            List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final Map<String, Object> queryParams) {
                 return buildScheduleRTOs();
             }
         };
-        new MockUp<ApiBuilderService>() {
+        new MockUp<ScheduleApiBuilderService>() {
              @Mock
-             List<ServiceDiscoveryConfig> getApiServices(final Map<String, String> queryParams) {
+             List<ServiceDiscoveryConfig> getApiServices(final Map<String, Object> queryParams) {
                  return getConfig().getServiceDiscovery().getCarrierResources();
              }
         };
         new MockUp<ScheduleSearchHelper>() {
             @Mock
-            Map<String, String> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
+            Map<String, Object> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
                 return populateDummyQueryParams();
             }
         };
@@ -63,19 +63,19 @@ public class ScheduleServiceMockUp extends MockUpBase {
     public void initializeGetSchedulesGetApiServicesExceptionMockUp() {
         new MockUp<ScheduleService>() {
             @Mock
-            List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final Map<String, String> queryParams) {
+            List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final Map<String, Object> queryParams) {
                 return buildScheduleRTOs();
             }
         };
-        new MockUp<ApiBuilderService>() {
+        new MockUp<ScheduleApiBuilderService>() {
              @Mock
-             List<ServiceDiscoveryConfig> getApiServices(final Map<String, String> queryParams) {
+             List<ServiceDiscoveryConfig> getApiServices(final Map<String, Object> queryParams) {
                  throw new MercuryUuidException();
              }
         };
         new MockUp<ScheduleSearchHelper>() {
             @Mock
-            Map<String, String> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
+            Map<String, Object> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
                 return populateDummyQueryParams();
             }
         };
@@ -98,19 +98,19 @@ public class ScheduleServiceMockUp extends MockUpBase {
     public void initializeGetSchedulesAggregateCarrierSchedulesExceptionMockUp() {
         new MockUp<ScheduleService>() {
             @Mock
-            List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final Map<String, String> queryParams) {
+            List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final Map<String, Object> queryParams) {
                 throw new MercuryUuidException();
             }
         };
-        new MockUp<ApiBuilderService>() {
+        new MockUp<ScheduleApiBuilderService>() {
              @Mock
-             List<ServiceDiscoveryConfig> getApiServices(final Map<String, String> queryParams) {
+             List<ServiceDiscoveryConfig> getApiServices(final Map<String, Object> queryParams) {
                  return getConfig().getServiceDiscovery().getCarrierResources();
              }
         };
         new MockUp<ScheduleSearchHelper>() {
             @Mock
-            Map<String, String> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
+            Map<String, Object> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
                 return populateDummyQueryParams();
             }
         };
@@ -132,7 +132,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return buildScheduleRTOs();
             }
             @Mock
-            List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, String> queryParams, ExecutorService executorService) {
+            List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, Object> queryParams, ExecutorService executorService) {
                 return buildResponseList();
             }
         };
@@ -155,7 +155,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return buildScheduleRTOs();
             }
             @Mock
-            List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, String> queryParams, ExecutorService executorService) {
+            List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, Object> queryParams, ExecutorService executorService) {
                 return buildResponseList();
             }
         };
@@ -172,7 +172,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return buildScheduleRTOs();
             }
             @Mock
-            List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, String> queryParams, ExecutorService executorService) {
+            List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, Object> queryParams, ExecutorService executorService) {
                 return buildResponseList();
             }
         };

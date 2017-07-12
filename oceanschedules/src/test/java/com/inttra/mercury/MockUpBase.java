@@ -149,11 +149,12 @@ public class MockUpBase {
         return mvmap;
     }
     
-    public Map<String, String> populateDummyQueryParams() {
-        Map<String, String> map = new HashMap<>();
+    public Map<String, Object> populateDummyQueryParams() {
+        Map<String, Object> map = new HashMap<>();
         map.put("aaa", "zzz");
         map.put("bbb", "yyy");
         map.put("ccc", "xxx");
+        map.put(ScheduleSearchRequiredCriteria.SCACS.getAttribute(), "scac1001");
         return map;
     }
 

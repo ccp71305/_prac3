@@ -17,21 +17,21 @@ import java.util.stream.Collectors;
  */
 public class ServiceLocator {
 
-    private static final String SCHEDULE = "schedule";
+    public static final String SCHEDULE = "schedule";
     private static final String GEOGRAPHY = "geography-by-code";
     private static final String CARRIER_DATA = "carrier-data";
     private static final String INTTRA_OAUTH = "inttra-oauth";
     private final List<ServiceDiscoveryConfig> inttraResources;
     private final List<ServiceDiscoveryConfig> allCarrierResources;
     private final Map<String, String> unlocCodeToPortGroupMapping;
-    private final int maxScheduleQueryResultSize;
+    private final int maxInttraScheduleQueryResultSize;
 
     @Inject
     public ServiceLocator(OceanSchedulesConfig config) {
         allCarrierResources = config.getServiceDiscovery().getCarrierResources();
         inttraResources = config.getServiceDiscovery().getInttraResources();
         unlocCodeToPortGroupMapping = config.getSurroundingPortMapping();
-        maxScheduleQueryResultSize = config.getApiBehavior().getMaxScheduleQueryResultSize();
+        maxInttraScheduleQueryResultSize = config.getApiBehavior().getMaxScheduleQueryResultSize();
     }
 
     public ServiceDiscoveryConfig getGeographyResource() {
@@ -63,12 +63,12 @@ public class ServiceLocator {
                 .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> CARRIER_DATA.equals(serviceDiscoveryConfig.getType()))
                 .map(this::buildNewServiceDiscoveryConfig).findFirst().orElse(null);
     }
-    
+
     /**
      * extracts the inttra oauth resource configuration
      *
-     * @return a ServiceDiscoveryConfig object containing the inttra oauth
-     * data configuration
+     * @return a ServiceDiscoveryConfig object containing the inttra oauth data
+     * configuration
      */
     public ServiceDiscoveryConfig getInttraOAuthResource() {
         return inttraResources.stream()
@@ -85,37 +85,11 @@ public class ServiceLocator {
         if (null != allCarrierResources) {
             allCarrierResourcesMap = allCarrierResources.stream()
                     .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> null != serviceDiscoveryConfig.getOwner())
+                    .map(this::buildNewServiceDiscoveryConfig)
                     .collect(Collectors.toMap((ServiceDiscoveryConfig serviceDiscoveryConfig) -> serviceDiscoveryConfig.getOwner(),
                             (ServiceDiscoveryConfig serviceDiscoveryConfig) -> serviceDiscoveryConfig));
         }
         return allCarrierResourcesMap;
-    }
-
-    public ServiceDiscoveryConfig buildFallbackScheduleDataResource(List<CarrierData> carrierData, Map<String, String> queryParams) {
-        ServiceDiscoveryConfig inttraFallbackResource = getInttraScheduleResource();
-        if (null == inttraFallbackResource) {
-            return null;
-        } else {
-            ServiceDiscoveryConfig unsubscribedFallbackResource = buildNewServiceDiscoveryConfig(inttraFallbackResource);
-            Map<String, String> scacCodeMap = carrierData.stream()
-                    .collect(Collectors.toMap((CarrierData cData) -> cData.getCarrierId(), (CarrierData cData) -> cData.getScacCode()));
-            Set<String> carrierIds = scacCodeMap.keySet();
-            unsubscribedFallbackResource.setPayload(ScheduleSearchHelper.buildInternalScheduleSearchPayload(carrierIds, queryParams, maxScheduleQueryResultSize));
-            unsubscribedFallbackResource.setScacCodeMapping(scacCodeMap);
-            return unsubscribedFallbackResource;
-        }
-    }
-
-    public ServiceDiscoveryConfig buildFallbackScheduleDataResource(Set<String> carrierIds, Map<String, String> scacCodeMap, Map<String, String> queryParams) {
-        ServiceDiscoveryConfig inttraFallbackResource = getInttraScheduleResource();
-        if (null == inttraFallbackResource) {
-            return null;
-        } else {
-            ServiceDiscoveryConfig unsubscribedFallbackResource = buildNewServiceDiscoveryConfig(inttraFallbackResource);
-            unsubscribedFallbackResource.setPayload(ScheduleSearchHelper.buildInternalScheduleSearchPayload(carrierIds, queryParams, maxScheduleQueryResultSize));
-            unsubscribedFallbackResource.setScacCodeMapping(scacCodeMap);
-            return unsubscribedFallbackResource;
-        }
     }
 
     private ServiceDiscoveryConfig buildNewServiceDiscoveryConfig(ServiceDiscoveryConfig fromServiceDiscoveryConfig) {
@@ -145,4 +119,9 @@ public class ServiceLocator {
             return unLocationCodePort;
         }
     }
+
+    public int getMaxInttraScheduleQueryResultSize() {
+        return maxInttraScheduleQueryResultSize;
+    }
+
 }

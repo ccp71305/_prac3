@@ -17,13 +17,13 @@ import org.junit.runner.RunWith;
 
 
 /**
- *
+ * Test class for the ScheduleApiBuilderService
  *
  */
 @RunWith(JMockit.class)
-public class ApiBuilderServiceTest {
+public class ScheduleApiBuilderServiceTest {
     
-    private ApiBuilderServiceMockUp apiBuilderServiceMockUp;
+    private ScheduleApiBuilderServiceMockUp apiBuilderServiceMockUp;
     
     @Mocked
     private NetworkParticipantClient networkParticipantClient;
@@ -31,16 +31,16 @@ public class ApiBuilderServiceTest {
     @Mocked
     private ServiceLocator serviceLocator;
     
-    private ApiBuilderService apiBuilderService;
+    private ScheduleApiBuilderService apiBuilderService;
     
     @Before
     public void setUp() {
-        apiBuilderServiceMockUp = new ApiBuilderServiceMockUp();
-        apiBuilderService = new ApiBuilderService(networkParticipantClient, serviceLocator);
+        apiBuilderServiceMockUp = new ScheduleApiBuilderServiceMockUp();
+        apiBuilderService = new ScheduleApiBuilderService(networkParticipantClient, serviceLocator);
     }
     
     /**
-     * Test of test getApiServices method, of class ApiBuilderService.
+     * Test of test getApiServices method, of class ScheduleApiBuilderService.
      * test getApiServices null filterMap
      */
     @Test
@@ -59,7 +59,7 @@ public class ApiBuilderServiceTest {
     }
     
     /**
-     * Test of test getApiServices method, of class ApiBuilderService.
+     * Test of test getApiServices method, of class ScheduleApiBuilderService.
      * test getApiServices success
      */
     @Test
@@ -73,7 +73,7 @@ public class ApiBuilderServiceTest {
     }
     
     /**
-     * Test of test getApiServices method, of class ApiBuilderService.
+     * Test of test getApiServices method, of class ScheduleApiBuilderService.
      * test getApiServices null all requestedScacCodes null
      */
     @Test
@@ -92,7 +92,7 @@ public class ApiBuilderServiceTest {
     }
     
     /**
-     * Test of test getApiServices method, of class ApiBuilderService.
+     * Test of test getApiServices method, of class ScheduleApiBuilderService.
      * test getApiServices null carrierResources
      */
     @Test
@@ -106,7 +106,7 @@ public class ApiBuilderServiceTest {
     }
     
     /**
-     * Test of test getApiServices method, of class ApiBuilderService.
+     * Test of test getApiServices method, of class ScheduleApiBuilderService.
      * test getApiServices success and requestedScacCodes exception
      */
     @Test
@@ -126,7 +126,7 @@ public class ApiBuilderServiceTest {
     }
     
     /**
-     * Test of test getApiServices method, of class ApiBuilderService.
+     * Test of test getApiServices method, of class ScheduleApiBuilderService.
      * test getApiServices null all and requestedScacCodes exception
      */
     @Test
@@ -136,11 +136,11 @@ public class ApiBuilderServiceTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(apiBuilderService, "getApiServices",
-                    new Class<?>[] {Map.class},
-                    (Object) null);
+            new Class<?>[] {Map.class},
+            (Object) null);
         } catch(MercuryOSRequestException mex) {
             errorCode = mex.getErrorCode();
         }
-        Assert.assertEquals("Expected exception type ", MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM.getErrorCode(), errorCode);
+            Assert.assertEquals("Expected exception type ", MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM.getErrorCode(), errorCode);
     }
 }
