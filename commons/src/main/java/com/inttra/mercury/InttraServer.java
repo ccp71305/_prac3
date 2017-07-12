@@ -46,7 +46,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     protected List<Module> guiceModules = null;
     protected List<Class> resourceList = null;
     protected List<Task> taskList = null;
-    protected HashMap<String, Class> healthCheckMap = null;
+    protected HashMap<String, Class<? extends HealthCheck>> healthCheckMap = null;
     protected List<Class<?>> myBatisMapperClasses = null;
 
 
@@ -59,7 +59,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
     @Builder
     public InttraServer(List<Module> guiceModules, List<Class> resourceList, List<Task> taskList, HashMap<String,
-            Class> healthCheckMap, List<Class<?>> myBatisMapperClasses, Class configClass, ExceptionMapper exceptionMapper) {
+            Class<? extends HealthCheck>> healthCheckMap, List<Class<?>> myBatisMapperClasses, Class configClass, ExceptionMapper exceptionMapper) {
         this.guiceModules = guiceModules;
         this.resourceList = resourceList;
         this.taskList = taskList;
@@ -153,10 +153,10 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         injector = Guice.createInjector(guiceModules);
     }
 
-    private void registerHealthChecks(HashMap<String, Class> healthCheckMap) {
+    private void registerHealthChecks(HashMap<String, Class<? extends HealthCheck>> healthCheckMap) {
         if (healthCheckMap != null) {
-            for (Map.Entry<String, Class> healthCheck : healthCheckMap.entrySet()) {
-                environment.healthChecks().register(healthCheck.getKey(), injector.getInstance((Class<HealthCheck>) healthCheck.getValue()));
+            for (Map.Entry<String, Class<? extends HealthCheck>> healthCheck : healthCheckMap.entrySet()) {
+                environment.healthChecks().register(healthCheck.getKey(), injector.getInstance(healthCheck.getValue()));
             }
         }
     }

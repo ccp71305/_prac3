@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules;
 
+import com.codahale.metrics.health.HealthCheck;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.health.AppHealthCheck;
@@ -42,7 +43,7 @@ public class OceanSchedulesServices {
                 ScheduleVesselDetailsMapper.class
         );
 
-        HashMap<String, Class> healthCheckMap = new HashMap<>();
+        HashMap<String, Class<? extends HealthCheck>> healthCheckMap = new HashMap<>();
         healthCheckMap.put("Basic functionality", AppHealthCheck.class);
         healthCheckMap.put("Database Health Check", DatabaseHealthCheck.class);
 

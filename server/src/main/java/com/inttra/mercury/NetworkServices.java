@@ -80,7 +80,7 @@ public class NetworkServices {
         resourceList.add(AuthResource.class);
         resourceList.add(TxTrackingResource.class);
 
-        HashMap<String, Class> healthCheckMap = new HashMap<>();
+        HashMap<String, Class<? extends HealthCheck>> healthCheckMap = new HashMap<>();
         healthCheckMap.put("Basic functionality", AppHealthCheck.class);
         healthCheckMap.put("Database Health Check", DatabaseHealthCheck.class);
 
