@@ -45,7 +45,7 @@ public class Schedule {
     private ZonedDateTime vgmCutoff;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private ZonedDateTime reeferCutoff;
-    private int totalDuration; //in days
+    private Integer totalDuration; //in days
     private String scheduleType;
     private List<TransportLeg> legs;
 }

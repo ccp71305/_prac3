@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.request.ApiRequestConfiguratorFunction;
 import com.inttra.mercury.oceanschedules.request.ElasticSearchScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.request.HamburgSudScheduleRequestConfigurator;
+import com.inttra.mercury.oceanschedules.request.TestCarrierScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
@@ -45,6 +46,7 @@ public class ScheduleApiBuilderService {
         configuratorFunctionMap = new HashMap<>();
         configuratorFunctionMap.put(ResourceOwner.INTTRA.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new ElasticSearchScheduleRequestConfigurator());
         configuratorFunctionMap.put(ResourceOwner.HAMBURG_SUD.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new HamburgSudScheduleRequestConfigurator());
+        configuratorFunctionMap.put(ResourceOwner.TEST_CARRIER.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new TestCarrierScheduleRequestConfigurator());
     }
 
     /*

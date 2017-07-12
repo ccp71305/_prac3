@@ -33,6 +33,6 @@ public class TransportLeg {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private ZonedDateTime arrivalDate;
     private String transshipmentIndicator;
-    private int transitDuration; //in days
+    private Integer transitDuration; //in days
 
 }
