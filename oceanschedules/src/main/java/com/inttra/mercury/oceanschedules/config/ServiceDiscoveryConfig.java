@@ -22,7 +22,7 @@ public class ServiceDiscoveryConfig {
     private String port;
     private String baseUri;
     private String path;
-    private Map<String, String> queryParams;
+    private Map<String, Object> queryParams;
     private Map<String, String> headers;
     private boolean authorizationRequired;
     private Object payload;
@@ -92,11 +92,11 @@ public class ServiceDiscoveryConfig {
         this.path = path;
     }
 
-    public Map<String, String> getQueryParams() {
+    public Map<String, Object> getQueryParams() {
         return queryParams;
     }
 
-    public void setQueryParams(Map<String, String> queryParams) {
+    public void setQueryParams(Map<String, Object> queryParams) {
         this.queryParams = queryParams;
     }
 

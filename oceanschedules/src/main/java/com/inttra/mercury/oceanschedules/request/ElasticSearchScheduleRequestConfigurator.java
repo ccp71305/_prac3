@@ -50,7 +50,7 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
     private static final long SINGLE_DAY_OFFSET = 1L;
 
     @Override
-    public void accept(ServiceDiscoveryConfig serviceDiscoveryConfig, Map requestQueryParameters) {
+    public void accept(ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> requestQueryParameters) {
         serviceDiscoveryConfig.setPayload(buildInternalScheduleSearchPayload(requestQueryParameters));
         serviceDiscoveryConfig.setScacCodeMapping(serviceDiscoveryConfig.getScacCodeMapping());
     }

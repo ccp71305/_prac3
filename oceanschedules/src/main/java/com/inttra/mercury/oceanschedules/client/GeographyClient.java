@@ -66,7 +66,7 @@ public class GeographyClient {
 
     private ServiceDiscoveryConfig prepareRequestConfig(String port) {
         ServiceDiscoveryConfig serviceDiscoveryConfig = serviceLocator.getGeographyResource();
-        Map<String, String> queryParams = new HashMap<>();
+        Map<String, Object> queryParams = new HashMap<>();
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute());
         String date = simpleDateFormat.format(new Date());
         queryParams.put("effectiveDate", date);

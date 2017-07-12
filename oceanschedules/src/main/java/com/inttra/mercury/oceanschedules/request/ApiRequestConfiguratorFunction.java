@@ -11,9 +11,9 @@ import java.util.function.BiConsumer;
  *
  */
 @FunctionalInterface
-public interface ApiRequestConfiguratorFunction extends BiConsumer<ServiceDiscoveryConfig, Map<String, String>> {
+public interface ApiRequestConfiguratorFunction extends BiConsumer<ServiceDiscoveryConfig, Map<String, Object>> {
 
     @Override
-    public void accept(ServiceDiscoveryConfig serviceDiscoveryConfig, Map resolvedQueryParams);
+    public void accept(ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> resolvedQueryParams);
 
 }

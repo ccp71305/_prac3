@@ -46,6 +46,8 @@ public class ScheduleApiBuilderService {
         configuratorFunctionMap = new HashMap<>();
         configuratorFunctionMap.put(ResourceOwner.INTTRA.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new ElasticSearchScheduleRequestConfigurator());
         configuratorFunctionMap.put(ResourceOwner.HAMBURG_SUD.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new HamburgSudScheduleRequestConfigurator());
+        configuratorFunctionMap.put(ResourceOwner.ALIANCA.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new HamburgSudScheduleRequestConfigurator());
+        configuratorFunctionMap.put(ResourceOwner.CCNI.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new HamburgSudScheduleRequestConfigurator());
         configuratorFunctionMap.put(ResourceOwner.TEST_CARRIER.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new TestCarrierScheduleRequestConfigurator());
     }
 
