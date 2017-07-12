@@ -12,7 +12,6 @@ import java.util.Map;
 import mockit.Mock;
 import mockit.MockUp;
 
-
 /**
  * handles initialization of mock ups for CarrierApiConfigurationServiceTest class
  *
@@ -35,6 +34,7 @@ public class ScheduleApiBuilderServiceMockUp extends MockUpBase {
                 api.setOwner("scac1001");
                 apiServices.add(api);
             }
+
             @Mock
             void addUnsubscribedCarrierApis(List<CarrierData> carrierData, Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
                 apiServices.add(getInttraFallBackResource());
@@ -47,7 +47,7 @@ public class ScheduleApiBuilderServiceMockUp extends MockUpBase {
             }
         };
     }
-    
+
     public void initializeGetApiServicesResolveRequestedScacCodesNullMockUp() {
         new MockUp<ScheduleSearchHelper>() {
             @Mock
@@ -62,6 +62,7 @@ public class ScheduleApiBuilderServiceMockUp extends MockUpBase {
                 api.setOwner("scac1001");
                 apiServices.add(api);
             }
+
             @Mock
             void addUnsubscribedCarrierApis(List<CarrierData> carrierData, Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
                 apiServices.add(getInttraFallBackResource());
@@ -74,7 +75,7 @@ public class ScheduleApiBuilderServiceMockUp extends MockUpBase {
             }
         };
     }
-    
+
     public void initializeGetApiServicesResolveRequestedScacExceptionMockUp() {
         new MockUp<ScheduleSearchHelper>() {
             @Mock
@@ -89,6 +90,7 @@ public class ScheduleApiBuilderServiceMockUp extends MockUpBase {
                 api.setOwner("scac1001");
                 apiServices.add(api);
             }
+
             @Mock
             void addUnsubscribedCarrierApis(List<CarrierData> carrierData, Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
                 apiServices.add(getInttraFallBackResource());

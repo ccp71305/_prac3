@@ -13,7 +13,6 @@ import mockit.Expectations;
 import mockit.Mock;
 import mockit.MockUp;
 
-
 /**
  * Handles the creation of mock objects used with the ScheduleResourceTest class
  *
@@ -21,14 +20,14 @@ import mockit.MockUp;
 public class ScheduleResourceMockUp extends MockUpBase {
 
     private List<Schedule> schedules;
-    
+
     public ScheduleResourceMockUp() {
         schedules = new ArrayList<>();
         Schedule schedule = new Schedule();
         schedule.setScac("scac1001");
         schedules.add(schedule);
     }
-    
+
     public void initializeGetSchedulesNullServiceFilterMapMockUp(UriInfo uriInfo) {
         new MockUp<ScheduleService>() {
             @Mock
@@ -38,15 +37,18 @@ public class ScheduleResourceMockUp extends MockUpBase {
         };
         new MockUp<ScheduleResource>() {
             @Mock
-            void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) { }
+            void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) {
+            }
         };
-        new Expectations() {{
-            uriInfo.getQueryParameters();
-            result = populateRequiredQueryParams();
-            times = 0;
-        }};
+        new Expectations() {
+            {
+                uriInfo.getQueryParameters();
+                result = populateRequiredQueryParams();
+                times = 0;
+            }
+        };
     }
-    
+
     public void initializeGetSchedulesNullServiceResponseMockUp(UriInfo uriInfo) {
         new MockUp<ScheduleService>() {
             @Mock
@@ -56,14 +58,17 @@ public class ScheduleResourceMockUp extends MockUpBase {
         };
         new MockUp<ScheduleResource>() {
             @Mock
-            void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) { }
+            void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) {
+            }
         };
-        new Expectations() {{
-            uriInfo.getQueryParameters();
-            result = populateRequiredQueryParams();
-        }};
+        new Expectations() {
+            {
+                uriInfo.getQueryParameters();
+                result = populateRequiredQueryParams();
+            }
+        };
     }
-    
+
     public void initializeGetSchedulesNullServiceFilterMapNullResponseMockUp(UriInfo uriInfo) {
         new MockUp<ScheduleService>() {
             @Mock
@@ -73,15 +78,18 @@ public class ScheduleResourceMockUp extends MockUpBase {
         };
         new MockUp<ScheduleResource>() {
             @Mock
-            void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) { }
+            void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) {
+            }
         };
-        new Expectations() {{
-            uriInfo.getQueryParameters();
-            result = populateRequiredQueryParams();
-            times = 0;
-        }};
+        new Expectations() {
+            {
+                uriInfo.getQueryParameters();
+                result = populateRequiredQueryParams();
+                times = 0;
+            }
+        };
     }
-    
+
     public void initializeGetSchedulesSuccessMockUp(UriInfo uriInfo) {
         new MockUp<ScheduleService>() {
             @Mock
@@ -91,14 +99,17 @@ public class ScheduleResourceMockUp extends MockUpBase {
         };
         new MockUp<ScheduleResource>() {
             @Mock
-            void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) { }
+            void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) {
+            }
         };
-        new Expectations() {{
-            uriInfo.getQueryParameters();
-            result = populateRequiredQueryParams();
-        }};
+        new Expectations() {
+            {
+                uriInfo.getQueryParameters();
+                result = populateRequiredQueryParams();
+            }
+        };
     }
-    
+
     public void initializeGetSchedulesServiceExceptionMockUp(UriInfo uriInfo) {
         new MockUp<ScheduleService>() {
             @Mock
@@ -108,14 +119,17 @@ public class ScheduleResourceMockUp extends MockUpBase {
         };
         new MockUp<ScheduleResource>() {
             @Mock
-            void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) { }
+            void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) {
+            }
         };
-        new Expectations() {{
-            uriInfo.getQueryParameters();
-            result = populateRequiredQueryParams();
-        }};
+        new Expectations() {
+            {
+                uriInfo.getQueryParameters();
+                result = populateRequiredQueryParams();
+            }
+        };
     }
-    
+
     public List<Schedule> getSchedules() {
         return schedules;
     }

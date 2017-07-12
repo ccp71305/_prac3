@@ -9,7 +9,6 @@ import java.util.Map;
 import mockit.Mock;
 import mockit.MockUp;
 
-
 /**
  * handles initialization of mock objects for TranslatorService methods
  *
@@ -17,7 +16,7 @@ import mockit.MockUp;
 public class TranslatorServiceMockUp extends MockUpBase {
 
     private final String elasticPayloadExampleJsonFilePath = "src/test/resources/elastic-payload-sample.json";
-    
+
     public void initializeTranslateCarrierSchedulesSuccessMockUp() {
         new MockUp<ScheduleTranslatorFunction>() {
             @Mock
@@ -32,7 +31,7 @@ public class TranslatorServiceMockUp extends MockUpBase {
             }
         };
     }
-    
+
     public void initializeTranslateCarrierSchedulesNullApplyMockUp() {
         new MockUp<ScheduleTranslatorFunction>() {
             @Mock
@@ -62,7 +61,7 @@ public class TranslatorServiceMockUp extends MockUpBase {
             }
         };
     }
-    
+
     public void initializeTranslateCarrierSchedulesExceptionExtractMockUp() {
         new MockUp<ScheduleTranslatorFunction>() {
             @Mock
@@ -81,5 +80,5 @@ public class TranslatorServiceMockUp extends MockUpBase {
     public String getElasticPayloadExampleJsonFilePath() {
         return elasticPayloadExampleJsonFilePath;
     }
-    
+
 }

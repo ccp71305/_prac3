@@ -13,13 +13,6 @@ import org.junit.runner.RunWith;
 @RunWith(JMockit.class)
 public class AccessControlAllowablesTest {
     
-    public AccessControlAllowablesTest() {
-    }
-    
-    @Before
-    public void setUp() {
-    }
-    
     /**
      * Test of values method, of class AccessControlAllowables.
      * success expected values present
