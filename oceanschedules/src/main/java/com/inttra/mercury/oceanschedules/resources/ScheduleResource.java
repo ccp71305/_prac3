@@ -1,31 +1,18 @@
 package com.inttra.mercury.oceanschedules.resources;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.exception.MercuryUuidException;
-import com.inttra.mercury.oceanschedules.rto.LocationSearch;
-import com.inttra.mercury.oceanschedules.rto.SearchDateType;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
-import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-import java.io.IOException;
-import java.util.*;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
+
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.MultivaluedMap;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.SecurityContext;
-import javax.ws.rs.core.UriInfo;
-import lombok.extern.slf4j.Slf4j;
+import javax.ws.rs.core.*;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Schedule resources related to carrier scheduling
@@ -36,12 +23,10 @@ import lombok.extern.slf4j.Slf4j;
 public class ScheduleResource {
 
     private final ScheduleService scheduleService;
-    private final RecentSearchService recentSearchService;
 
     @Inject
-    public ScheduleResource(ScheduleService scheduleService, RecentSearchService recentSearchService) {
+    public ScheduleResource(ScheduleService scheduleService) {
         this.scheduleService = scheduleService;
-        this.recentSearchService = recentSearchService;
     }
 
     /**
@@ -63,7 +48,6 @@ public class ScheduleResource {
             log.debug("uriInfo -> {0}", queryParameters.toString());
         }
         List<Schedule> schedules = scheduleService.getSchedules(queryParameters);
-        saveLocationSearch(queryParameters, securityContext);
         if (null != schedules) {
             return Response.status(Response.Status.OK).entity(schedules).build();
         } else {
@@ -71,51 +55,4 @@ public class ScheduleResource {
         }
     }
 
-    private void saveLocationSearch(MultivaluedMap<String, String> queryParameters, SecurityContext securityContext) {
-        String dateType = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute()));
-        SearchDateType matchedSearchDateType = SearchDateType.ByArrivalDate;
-        for (SearchDateType searchDateType : SearchDateType.values()) {
-            if (searchDateType.toString().equalsIgnoreCase(dateType)) {
-                matchedSearchDateType = searchDateType;
-            }
-        }
-        String durationParam = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute()));
-        String directOnly = null;
-        if (FunctionUtils.mapContainsKey(queryParameters, ScheduleSearchOptionalCriteria.DIRECT_ONLY.getAttribute())) {
-            directOnly = String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchOptionalCriteria.DIRECT_ONLY.getAttribute()));
-        }
-
-        List<String> nearByPortOrigin = queryParameters.get(ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute());
-        boolean includeNearByOriginPort = false;
-        if(nearByPortOrigin != null && !nearByPortOrigin.isEmpty()) {
-            includeNearByOriginPort = Boolean.valueOf(nearByPortOrigin.get(0));
-        }
-
-        List<String> nearByPortDestination = queryParameters.get(ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute());
-        boolean includeNearByDestinationPort = false;
-        if(nearByPortDestination != null && !nearByPortDestination.isEmpty()) {
-            includeNearByDestinationPort = Boolean.valueOf(nearByPortDestination.get(0));
-        }
-
-        List<String> scacs = Arrays.asList(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchRequiredCriteria.SCACS.getAttribute())).split(","));
-        Set<String> uniqueNonEmptyScacs = scacs.stream().filter(scac -> !scac.isEmpty()).map(scac -> scac.toLowerCase()).collect(Collectors.toSet());
-
-        try {
-            LocationSearch locationSearch = LocationSearch.builder()
-                    .scacs(uniqueNonEmptyScacs)
-                    .originPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute())).toUpperCase())
-                    .destinationPort(String.join(Pattern.quote(","), queryParameters.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())).toUpperCase())
-                    .searchDateType(matchedSearchDateType)
-                    .weeksOut(Integer.parseInt(durationParam))
-                    .services(Collections.emptyList())
-                    .updateTimestamp(new Date())
-                    .directOnly(Boolean.valueOf(String.join(Pattern.quote(","), directOnly)))
-                    .includeNearbyOriginPorts(includeNearByOriginPort)
-                    .includeNearbyDestinationPorts(includeNearByDestinationPort)
-                    .build();
-            recentSearchService.saveRecentLocationSearch(locationSearch, ((User) securityContext.getUserPrincipal()).getUserId());
-        } catch (NumberFormatException | IOException ex) {
-            log.error("SaveLocationSearch error -> ", ex);
-        }
-    }
 }
