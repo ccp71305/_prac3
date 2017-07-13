@@ -116,8 +116,8 @@ public class ScheduleApiBuilderService {
             CarrierData cData = (CarrierData) carrierDataIterator.next();
             if (FunctionUtils.mapContainsKey(subscribedCarrierResourcesMap, cData.getCarrierId())) {
                 ServiceDiscoveryConfig subscribedCarrierResource = subscribedCarrierResourcesMap.get(cData.getCarrierId());
-                configureDynamicRequestProperties(subscribedCarrierResource, resolvedQueryParams);
                 buildCarrierScacCodeToIdMapping(subscribedCarrierResource, cData.getCarrierId(), cData.getScacCode());
+                configureDynamicRequestProperties(subscribedCarrierResource, resolvedQueryParams);
                 extractedCarrierSubscribedResources.add(subscribedCarrierResource);
                 carrierDataIterator.remove();
             }
