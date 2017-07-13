@@ -1,6 +1,5 @@
 package com.inttra.mercury;
 
-import com.codahale.metrics.health.HealthCheck;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.resources.AuthResource;
@@ -17,8 +16,6 @@ import com.inttra.mercury.geography.resources.SubdivisionResource;
 import com.inttra.mercury.geography.utility.CountryMasterDataUpload;
 import com.inttra.mercury.geography.utility.LocationMasterDataUpload;
 import com.inttra.mercury.geography.utility.SubdivisionMasterDataUpload;
-import com.inttra.mercury.health.AppHealthCheck;
-import com.inttra.mercury.health.DatabaseHealthCheck;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
@@ -35,7 +32,6 @@ import io.dropwizard.servlets.tasks.Task;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -44,9 +40,6 @@ import java.util.List;
  */
 public class NetworkServices {
 
-    public static final String HEALTH_CHECK_BASIC_FUNCTIONALITY = "Basic functionality";
-    public static final String DATABASE_HEALTH_CHECK = "Database Health Check";
-
     /**
      * Main entry point to the service application.
      *
@@ -54,49 +47,42 @@ public class NetworkServices {
      * @throws Exception if something goes wrong.
      */
     public static void main(final String[] args) throws Exception {
-        List<Class<?>> myBatisMapperClasses = Arrays.asList(
-                DatabaseHealthCheckMapper.class,
-                IntegrationProfileMapper.class,
-                IntegrationProfileFormatMapper.class,
-                NetworkParticipantMapper.class,
-                CountryMapper.class,
-                SubdivisionMapper.class,
-                LocationMapper.class,
-                GeographyMapper.class,
-                FormatMapper.class,
-                SubscriptionsMapper.class,
-                ClientMapper.class,
-                TokenMapper.class);
+        List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
+              IntegrationProfileMapper.class,
+              IntegrationProfileFormatMapper.class,
+              NetworkParticipantMapper.class,
+              CountryMapper.class,
+              SubdivisionMapper.class,
+              LocationMapper.class,
+              GeographyMapper.class,
+              FormatMapper.class,
+              SubscriptionsMapper.class,
+              ClientMapper.class,
+              TokenMapper.class));
 
-        List<Class> resourceList = new ArrayList<>();
+        List<Class> resourceList = new ArrayList<>(Arrays.asList(
+              NetworkParticipantResource.class,
+              CountryResource.class,
+              SubdivisionResource.class,
+              LocationResource.class,
+              GeographyResource.class,
+              FormatResource.class,
+              IntegrationProfileResource.class,
+              IntegrationProfileFormatResource.class,
+              SubscriptionsResource.class,
+              ClientResource.class,
+              AuthResource.class,
+              TxTrackingResource.class));
 
-        resourceList.add(NetworkParticipantResource.class);
-        resourceList.add(CountryResource.class);
-        resourceList.add(SubdivisionResource.class);
-        resourceList.add(LocationResource.class);
-        resourceList.add(GeographyResource.class);
-        resourceList.add(FormatResource.class);
-        resourceList.add(IntegrationProfileResource.class);
-        resourceList.add(IntegrationProfileFormatResource.class);
-        resourceList.add(SubscriptionsResource.class);
-        resourceList.add(ClientResource.class);
-        resourceList.add(AuthResource.class);
-        resourceList.add(TxTrackingResource.class);
-
-        HashMap<String, Class<? extends HealthCheck>> healthCheckMap = new HashMap<>();
-        healthCheckMap.put(HEALTH_CHECK_BASIC_FUNCTIONALITY, AppHealthCheck.class);
-        healthCheckMap.put(DATABASE_HEALTH_CHECK, DatabaseHealthCheck.class);
-
-        List<Task> taskList = new ArrayList<>();
-        taskList.add(new CountryMasterDataUpload());
-        taskList.add(new SubdivisionMasterDataUpload());
-        taskList.add(new LocationMasterDataUpload());
+        List<Task> taskList = new ArrayList<>(Arrays.asList(
+              new CountryMasterDataUpload(),
+              new SubdivisionMasterDataUpload(),
+              new LocationMasterDataUpload()));
 
         InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
-                .configClass(NetworkServicesConfig.class)
+                .configurationClass(NetworkServicesConfig.class)
                 .resourceList(resourceList)
                 .taskList(taskList)
-                .healthCheckMap(healthCheckMap)
                 .myBatisMapperClasses(myBatisMapperClasses)
                 .build();
 
