@@ -12,8 +12,11 @@ import com.inttra.mercury.auth.AuthenticationFilter;
 import com.inttra.mercury.config.*;
 import com.inttra.mercury.database.AuroraDataSourceProvider;
 import com.inttra.mercury.database.MyBatisConfigModule;
+import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.elasticsearch.JestClientBuilder;
 import com.inttra.mercury.filters.CORSCustomFilter;
+import com.inttra.mercury.health.AppHealthCheck;
+import com.inttra.mercury.health.DatabaseHealthCheck;
 import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.Application;
 import io.dropwizard.client.JerseyClientBuilder;
@@ -39,16 +42,19 @@ import javax.ws.rs.ext.ExceptionMapper;
  */
 public class InttraServer<T extends ApplicationConfiguration> extends Application<T> {
 
+    public static final String HEALTH_CHECK_BASIC_FUNCTIONALITY = "Basic functionality";
+    public static final String DATABASE_HEALTH_CHECK = "Database Health Check";
+
     private Injector injector = null;
     private Environment environment = null;
-    private Class<T> configurationClass = null;
-    private ExceptionMapper exceptionMapper;
+
     protected List<Module> guiceModules = null;
     protected List<Class> resourceList = null;
     protected List<Task> taskList = null;
-    protected HashMap<String, HealthCheck> healthCheckMap = null;
+    protected HashMap<String, Class<? extends HealthCheck>> healthCheckMap = null;
     protected List<Class<?>> myBatisMapperClasses = null;
-
+    private Class<T> configurationClass = null;
+    private ExceptionMapper exceptionMapper;
 
     /**
      * Hack for Testing, Dropwizard Apprule requires a default constructor boo!
@@ -59,30 +65,20 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
     @Builder
     public InttraServer(List<Module> guiceModules, List<Class> resourceList, List<Task> taskList, HashMap<String,
-            HealthCheck> healthCheckMap, List<Class<?>> myBatisMapperClasses, Class configClass, ExceptionMapper exceptionMapper) {
+          Class<? extends HealthCheck>> healthCheckMap, List<Class<?>> myBatisMapperClasses, Class configurationClass, ExceptionMapper exceptionMapper) {
         this.guiceModules = guiceModules;
         this.resourceList = resourceList;
         this.taskList = taskList;
         this.healthCheckMap = healthCheckMap;
         this.myBatisMapperClasses = myBatisMapperClasses;
-        this.configurationClass = configClass;
+        this.configurationClass = configurationClass;
         this.exceptionMapper = exceptionMapper;
     }
 
-    private void configureDependencyInjection(T configuration, Environment environment) {
-        if (guiceModules == null) {
-            guiceModules = new ArrayList<>();
-        }
-
-        if (configuration instanceof DatabaseAppConfig) {
-            if (myBatisMapperClasses != null) {
-                MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(myBatisMapperClasses,
-                        AuroraDataSourceProvider.getAuroraDataSourceProvider(environment, ((DatabaseAppConfig)configuration).getDataSourceFactory()));
-                guiceModules.add(myBatisConfigModule);
-            }
-        }
-
-        guiceModules.add(new ApplicationConfigurationInjector(configuration, configurationClass));
+    @Override
+    public void initialize(Bootstrap<T> bootstrap) {
+        bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory(configurationClass));
+        super.initialize(bootstrap);
     }
 
     /**
@@ -108,13 +104,33 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         registerResources(resourceList);
         registerHealthChecks(healthCheckMap);
         registerTasks(taskList);
-        //TODO: Persistence Health Check
     }
 
-    @Override
-    public void initialize(Bootstrap<T> bootstrap) {
-        bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory(configurationClass));
-        super.initialize(bootstrap);
+    private void configureDependencyInjection(T configuration, Environment environment) {
+        if (guiceModules == null) {
+            guiceModules = new ArrayList<>();
+        }
+
+        if (configuration instanceof DatabaseAppConfig) {
+            if (myBatisMapperClasses != null) {
+                myBatisMapperClasses.add(DatabaseHealthCheckMapper.class);
+                if (null == healthCheckMap) {
+                    healthCheckMap = new HashMap<>();
+                }
+
+                healthCheckMap.put(DATABASE_HEALTH_CHECK, DatabaseHealthCheck.class);
+
+                MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(myBatisMapperClasses,
+                        AuroraDataSourceProvider.getAuroraDataSourceProvider(environment, ((DatabaseAppConfig)configuration).getDataSourceFactory()));
+                guiceModules.add(myBatisConfigModule);
+            }
+        }
+
+        guiceModules.add(new ApplicationConfigurationInjector(configuration, configurationClass));
+    }
+
+    private void registerGuiceModules(List<Module> guiceModules) {
+        injector = Guice.createInjector(guiceModules);
     }
 
     private void configureSecurity(Environment environment) {
@@ -130,34 +146,17 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         environment.jersey().register(RolesAllowedDynamicFeature.class);
     }
 
-    private void registerTasks(List<Task> taskList) {
-        if (taskList != null) {
-            for (Task task : taskList) {
-                Task task1 = injector.getInstance(task.getClass());
-                environment.admin().addTask(task1);
-            }
-        }
-    }
-
     private void registerJerseyClient() {
         environment.jersey().register(injector.getInstance(Client.class));
+    }
+
+    private void registerFilters() {
+        environment.jersey().register(CORSCustomFilter.class);
     }
 
     private void registerExceptions() {
         if (exceptionMapper != null) {
             environment.jersey().register(exceptionMapper);
-        }
-    }
-
-    private void registerGuiceModules(List<Module> guiceModules) {
-        injector = Guice.createInjector(guiceModules);
-    }
-
-    private void registerHealthChecks(HashMap<String, HealthCheck> healthCheckMap) {
-        if (healthCheckMap != null) {
-            for (Map.Entry<String, HealthCheck> healthCheck : healthCheckMap.entrySet()) {
-                environment.healthChecks().register(healthCheck.getKey(), healthCheck.getValue());
-            }
         }
     }
 
@@ -170,8 +169,25 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         }
     }
 
-    private void registerFilters() {
-        environment.jersey().register(CORSCustomFilter.class);
+    private void registerHealthChecks(HashMap<String, Class<? extends HealthCheck>> healthCheckMap) {
+        if (null == healthCheckMap) {
+            healthCheckMap = new HashMap<>();
+        }
+
+        healthCheckMap.put(HEALTH_CHECK_BASIC_FUNCTIONALITY, AppHealthCheck.class);
+
+        for (Map.Entry<String, Class<? extends HealthCheck>> healthCheck : healthCheckMap.entrySet()) {
+            environment.healthChecks().register(healthCheck.getKey(), injector.getInstance(healthCheck.getValue()));
+        }
+    }
+
+    private void registerTasks(List<Task> taskList) {
+        if (taskList != null) {
+            for (Task task : taskList) {
+                Task task1 = injector.getInstance(task.getClass());
+                environment.admin().addTask(task1);
+            }
+        }
     }
 
     private class ApplicationConfigurationInjector<T extends ApplicationConfiguration> extends AbstractModule {

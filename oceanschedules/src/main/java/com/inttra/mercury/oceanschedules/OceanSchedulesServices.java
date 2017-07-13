@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules;
 
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.controller.OceanSchedulesExceptionMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
@@ -33,13 +34,13 @@ public class OceanSchedulesServices {
         resourceList.add(TestCarrierResource.class);
         resourceList.add(ProgressiveRenderTestResource.class);
 
-        List<Class<?>> myBatisMapperClasses = Arrays.asList(
+        List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
                 UserDataMapper.class,
                 ScheduleVesselDetailsMapper.class
-        );
-        
+        ));
+
         InttraServer<OceanSchedulesConfig> server = InttraServer.<OceanSchedulesConfig>builder()
-                .configClass(OceanSchedulesConfig.class)
+                .configurationClass(OceanSchedulesConfig.class)
                 .resourceList(resourceList)
                 .myBatisMapperClasses(myBatisMapperClasses)
                 .exceptionMapper(new OceanSchedulesExceptionMapper())
