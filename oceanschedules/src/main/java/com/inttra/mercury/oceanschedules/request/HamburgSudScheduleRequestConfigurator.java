@@ -1,10 +1,8 @@
 package com.inttra.mercury.oceanschedules.request;
 
-import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
@@ -14,8 +12,6 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Set;
 import java.util.regex.Pattern;
 import org.apache.commons.lang3.SerializationUtils;
 
@@ -29,6 +25,7 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
 
     private static final String GENERAL_PURPOSE_EQUIPMENT_TYPE = "GeneralPurpose";
     private static final String GENERAL_CARGO_TYPE = "General";
+    private static final int QUERY_RESULT_LIMIT = 20;
     private static final String COMMA_REGEX_PATTERN_QUOTE = Pattern.quote(",");
     
     private enum HamburgSudQueryParameters {
@@ -141,7 +138,7 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
     
     
     private void setLimit(Map<String, Object> hamburgSudQueryParameters) {
-        hamburgSudQueryParameters.put(HamburgSudQueryParameters.LIMIT.getParam(), 20);
+        hamburgSudQueryParameters.put(HamburgSudQueryParameters.LIMIT.getParam(), QUERY_RESULT_LIMIT);
     }
     
     private void setDirectOnly(Map<String, Object> requestQueryParameters, Map<String, Object> hamburgSudQueryParameters) {
