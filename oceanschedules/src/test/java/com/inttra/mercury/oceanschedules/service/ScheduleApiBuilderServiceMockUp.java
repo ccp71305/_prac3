@@ -21,7 +21,7 @@ public class ScheduleApiBuilderServiceMockUp extends MockUpBase {
     public void initializeGetApiServicesSuccessMockUp() {
         new MockUp<ScheduleSearchHelper>() {
             @Mock
-            List<String> resolveRequestedScacCodes(String scacQueryParam) {
+            List<String> splitScacCodeStringToUppercase(String scacQueryParam) {
                 List<String> list = new ArrayList<>();
                 list.add("scac1001");
                 return list;
@@ -51,7 +51,7 @@ public class ScheduleApiBuilderServiceMockUp extends MockUpBase {
     public void initializeGetApiServicesResolveRequestedScacCodesNullMockUp() {
         new MockUp<ScheduleSearchHelper>() {
             @Mock
-            List<String> resolveRequestedScacCodes(String scacQueryParam) {
+            List<String> splitScacCodeStringToUppercase(String scacQueryParam) {
                 return null;
             }
         };
@@ -79,7 +79,7 @@ public class ScheduleApiBuilderServiceMockUp extends MockUpBase {
     public void initializeGetApiServicesResolveRequestedScacExceptionMockUp() {
         new MockUp<ScheduleSearchHelper>() {
             @Mock
-            List<String> resolveRequestedScacCodes(String scacQueryParam) {
+            List<String> splitScacCodeStringToUppercase(String scacQueryParam) {
                 throw new MercuryUuidException();
             }
         };
