@@ -25,13 +25,13 @@ import java.util.stream.Collectors;
  */
 @Path("/subscribedcarriers")
 @Slf4j
-public class ConfiguredCarrierResource {
+public class SubscribedCarrierResource {
 
     private final ServiceLocator serviceLocator;
     private final NetworkParticipantClient networkParticipantClient;
 
     @Inject
-    public ConfiguredCarrierResource(ServiceLocator serviceLocator, NetworkParticipantClient networkParticipantClient) {
+    public SubscribedCarrierResource(ServiceLocator serviceLocator, NetworkParticipantClient networkParticipantClient) {
         this.serviceLocator = serviceLocator;
         this.networkParticipantClient = networkParticipantClient;
     }

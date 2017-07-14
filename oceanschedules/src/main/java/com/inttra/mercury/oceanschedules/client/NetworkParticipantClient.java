@@ -29,6 +29,29 @@ public class NetworkParticipantClient {
         this.serviceLocator = serviceLocator;
     }
 
+
+    /**
+     * This method lists all carriers provided by
+     * the corresponding NetworkParticipant api
+     * NOTE: In the future, this list should be limited to carriers
+     * providing OS schedules data (either by API or EDI)
+     *
+     * @return
+     */
+    public List<CarrierData> getAllCarrierData() {
+        ServiceDiscoveryConfig inttraCarrierDataResourceConfig = serviceLocator.getCarrierDataResource();
+        if (inttraCarrierDataResourceConfig == null) {
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED);
+        }
+        List<Map> carrierDataMap = restExchangeService.exchange(inttraCarrierDataResourceConfig, Map.class);
+        List<CarrierData> carrierData = buildCarrierData(carrierDataMap);
+        if (null != carrierData && !carrierData.isEmpty()) {
+            return carrierData;
+        } else {
+            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
+        }
+    }
+
     /**
      * This method takes list of scac codes and exchanges a rest request with
      * the corresponding NetworkParticipant api in order to return CarrierData
