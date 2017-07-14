@@ -5,6 +5,8 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
@@ -43,6 +45,20 @@ public class FunctionUtils {
             } else {
                 return null;
             }
+        };
+    }
+    
+    public static BiFunction<List<String>, List<String>, Map<String, String>> calculatePermutations() {
+        return (List<String> origins, List<String> destinations) -> {
+            Map<String, String> permutations = new HashMap<>();
+            if(origins != null && destinations != null) {
+                origins.stream().forEach((String origin) -> {
+                    destinations.stream().forEach((String destination) -> {
+                        permutations.put(origin, destination);
+                    });
+                });
+            }
+            return permutations;
         };
     }
 }

@@ -28,7 +28,7 @@ public class ScheduleSearchHelper {
     public ScheduleSearchHelper() {
     }
 
-    public static List<String> resolveRequestedScacCodes(String scacQueryParam) {
+    public static List<String> splitScacCodeStringToUppercase(String scacQueryParam) {
         List<String> requestedScacCodes = null;
         if (null != scacQueryParam && !scacQueryParam.isEmpty()) {
             requestedScacCodes = Arrays.asList(scacQueryParam.split(Pattern.quote(","))).stream()
