@@ -35,6 +35,10 @@ logging:
   loggers:
     "org.eclipse.jetty":
       level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
