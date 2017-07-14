@@ -153,8 +153,6 @@ serviceDiscovery:
       baseUri: /carrier1/api
       path: /schedule
       queryParams:
-        startDate:
-        endDate:
       headers:
       payload:
       authorizationRequired: false
