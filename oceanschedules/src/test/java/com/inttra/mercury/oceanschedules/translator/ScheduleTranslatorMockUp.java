@@ -2,7 +2,6 @@ package com.inttra.mercury.oceanschedules.translator;
 
 import com.inttra.mercury.MockUpBase;
 
-
 /**
  * handles initialization of mock objects for ScheduleTranslator implementations
  *
@@ -15,15 +14,23 @@ public class ScheduleTranslatorMockUp extends MockUpBase {
     private final String elasticPayloadLeapYearFilePath = "src/test/resources/elastic-payload-leap-year.json";
     private final String elasticPayloadLongDateFilePath = "src/test/resources/elastic-payload-long-date-range.json";
 
-    public ScheduleTranslatorMockUp() {
-    }
-
     public String getElasticPayloadHitJsonFilePath() {
         return elasticPayloadHitJsonFilePath;
     }
 
-    public String getElasticPayloadInvalidDatesFilePath() { return elasticPayloadInvalidDatesFilePath; }
-    public String getElasticPayloadNullDatesFilePath() { return elasticPayloadNullDatesFilePath; }
-    public String getElasticPayloadLeapYearFilePath() { return elasticPayloadLeapYearFilePath; }
-    public String getElasticPayloadLongDateFilePath() { return elasticPayloadLongDateFilePath; }
+    public String getElasticPayloadInvalidDatesFilePath() {
+        return elasticPayloadInvalidDatesFilePath;
+    }
+
+    public String getElasticPayloadNullDatesFilePath() {
+        return elasticPayloadNullDatesFilePath;
+    }
+
+    public String getElasticPayloadLeapYearFilePath() {
+        return elasticPayloadLeapYearFilePath;
+    }
+
+    public String getElasticPayloadLongDateFilePath() {
+        return elasticPayloadLongDateFilePath;
+    }
 }

@@ -87,7 +87,7 @@ public class ElasticSearchRequestSigner {
         final StringBuilder headersString = new StringBuilder();
         ImmutableList.Builder<String> signedHeaders = buildSignedHeadersPart(requiredHeadersMap, method, headersString);
         final String signedHeaderKeys = Joiner.on(SEMICOLON).join(signedHeaders.build());
-        String canonicalRequest = buildCanonicalRequest(method, uri, queryParams, headersString, signedHeaderKeys, payload);
+        String canonicalRequest = buildCanonicalRequest(method, uri, queryParams, headersString.toString(), signedHeaderKeys, payload);
         final String stringToSign = createStringToSign(canonicalRequest, now);
         final String signature = signStringToSign(stringToSign, now);
         addRequiredAuthorizationHeader(now, signedHeaderKeys, signature, canonicalRequest, requiredHeadersMap);
@@ -123,11 +123,11 @@ public class ElasticSearchRequestSigner {
         return signedHeaders;
     }
 
-    private String buildCanonicalRequest(String method, String uri, Map<String, String> queryParams, final StringBuilder headersString, final String signedHeaderKeys, byte[] payload) {
+    private String buildCanonicalRequest(String method, String uri, Map<String, String> queryParams, String headersString, String signedHeaderKeys, byte[] payload) {
         String canonicalRequest = method + RETURN
                 + uri + RETURN
                 + buildQueryParamsString(queryParams) + RETURN
-                + headersString.toString() + RETURN
+                + headersString + RETURN
                 + signedHeaderKeys + RETURN;
         if (null != payload) {
             canonicalRequest = canonicalRequest + convertHexEncodedHash(new String(payload));
@@ -174,15 +174,15 @@ public class ElasticSearchRequestSigner {
     /*
      * this method filters out headers that, if signed, currently break elastic-search authorization signature resolution
      * remove the connection header
-     * remove Content-Length for non post requests
+     * remove Content-Length value for non post requests
      */
     private Optional<String> filterValidHeader(Entry<String, Object> header, String method) {
-        if (header.getKey().equalsIgnoreCase(CONNECTION)) {
+        if (header == null || header.getKey().equalsIgnoreCase(CONNECTION)) {
             return Optional.absent();
         }
         if (header.getKey().equalsIgnoreCase(HttpHeaderEnum.CONTENT_LENGTH.getAttribute())
                 && header.getValue().equals(ZERO)
-                && !method.equalsIgnoreCase(POST)) {
+                && !POST.equalsIgnoreCase(method)) {
             return Optional.of(header.getKey().toLowerCase() + ":");
         }
         return Optional.of(header.getKey().toLowerCase() + ":" + header.getValue());

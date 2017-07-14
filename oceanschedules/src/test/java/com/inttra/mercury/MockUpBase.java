@@ -20,10 +20,10 @@ import javax.ws.rs.core.MultivaluedMap;
 
 /**
  * Base class for all classes implementing mock objects
- * 
+ *
  */
 public class MockUpBase {
-    
+
     private final ObjectMapper objectMapper = new ObjectMapper().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
     private static final String INTTRA_OWNER = "inttra";
     private OceanSchedulesConfig config;
@@ -34,7 +34,8 @@ public class MockUpBase {
     private List<Map> dummyElasticScheduleList;
     private List<TransportLeg> dummyTransportLegList;
     private List dummyTransportLegListMap;
-    
+    private Map<String, Object> dummyHeaders;
+
     public MockUpBase() {
         ServiceDiscovery serviceDiscovery = initializeServiceDiscovery();
         ApiBehavior apiBehavior = initializeApiBehavior();
@@ -45,6 +46,7 @@ public class MockUpBase {
         initializeDummyElasticScheduleMap();
         initializeDummyTransportLegList();
         initializeDummyTransportLegListMap();
+        initializeDummyHeaders();
     }
 
     private ApiBehavior initializeApiBehavior() {
@@ -66,7 +68,7 @@ public class MockUpBase {
         serviceDiscovery.setInttraResources(inttraResources);
         return serviceDiscovery;
     }
-    
+
     private void initializeDummyElasticScheduleMap() {
         dummyElasticScheduleList = new ArrayList<>();
         Map<String, Object> map = new HashMap<>();
@@ -106,20 +108,29 @@ public class MockUpBase {
         schedule.setScac("SCAC1001");
         dummyScheduleList.add(schedule);
     }
-    
+
     private void initializeDummyTransportLegList() {
         dummyTransportLegList = new ArrayList<>();
         TransportLeg transportLeg = new TransportLeg();
         transportLeg.setTransportID("1");
         dummyTransportLegList.add(transportLeg);
     }
-    
-    
+
     private void initializeDummyTransportLegListMap() {
         dummyTransportLegListMap = new ArrayList<>();
         Map<String, String> transportLegMap = new HashMap<>();
         transportLegMap.put("transportID", "1");
         dummyTransportLegListMap.add(transportLegMap);
+    }
+
+    /**
+     * these headers are used by mocks to return data or as input in unit tests
+     * that require some header data. Values can be arbitrary
+     */
+    private void initializeDummyHeaders() {
+        dummyHeaders = new HashMap<>();
+        dummyHeaders.put("content-type", "application/json");
+        dummyHeaders.put("accept", "application/json");
     }
 
     public ObjectMapper getObjectMapper() {
@@ -137,7 +148,7 @@ public class MockUpBase {
     public ServiceDiscoveryConfig getInttraFallBackResource() {
         return inttraFallBackResource;
     }
-    
+
     public MultivaluedMap<String, String> populateRequiredQueryParams() {
         MultivaluedMap<String, String> mvmap = new MultivaluedHashMap();
         mvmap.add(ScheduleSearchRequiredCriteria.SCACS.getAttribute(), "scac1001");
@@ -177,8 +188,12 @@ public class MockUpBase {
     public List<TransportLeg> getDummyTransportLegList() {
         return dummyTransportLegList;
     }
-    
+
     public <T> List<T> getTransportLegListOfMaps() {
         return dummyTransportLegListMap;
+    }
+
+    public Map<String, Object> getDummyHeaders() {
+        return dummyHeaders;
     }
 }
