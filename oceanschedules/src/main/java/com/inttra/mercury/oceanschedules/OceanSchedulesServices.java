@@ -32,6 +32,7 @@ public class OceanSchedulesServices {
         resourceList.add(VesselDetailsResource.class);
         resourceList.add(UserPreferenceResource.class);
         resourceList.add(TestCarrierResource.class);
+        resourceList.add(SubscribedCarrierResource.class);
         resourceList.add(ProgressiveRenderTestResource.class);
 
         List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
