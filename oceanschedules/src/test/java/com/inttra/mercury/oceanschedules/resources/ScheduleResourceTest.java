@@ -34,9 +34,6 @@ public class ScheduleResourceTest {
     private OceanSchedulesRestExchangeService restExchangeService;
     
     @Mocked
-    private RecentSearchService recentSearchService;
-    
-    @Mocked
     private ScheduleApiBuilderService apiBuilderService;
     
     @Mocked
@@ -57,7 +54,7 @@ public class ScheduleResourceTest {
     @Before
     public void setUp() {
         scheduleResourceMockUp = new ScheduleResourceMockUp();
-        scheduleResource = new ScheduleResource(new ScheduleService(restExchangeService, apiBuilderService, serviceLocator, translatorService, enrichmentService), recentSearchService);
+        scheduleResource = new ScheduleResource(new ScheduleService(restExchangeService, apiBuilderService, serviceLocator, translatorService, enrichmentService));
     }
     
     /**
