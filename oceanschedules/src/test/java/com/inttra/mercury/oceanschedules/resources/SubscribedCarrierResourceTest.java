@@ -59,6 +59,7 @@ public class SubscribedCarrierResourceTest {
         subscribedCarrierResource = new SubscribedCarrierResource(null, networkParticipantClient);
         try {
             Response response = subscribedCarrierResource.get();
+            Assert.fail("Expected exception to be thrown!");
         } catch (MercuryOSServiceException e) {
             Assert.assertEquals("Expected RESOURCE_CREATE_EXCEPTION", MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_CREATE_EXCEPTION.getErrorCode(), e.getErrorCode());
         }
@@ -73,6 +74,7 @@ public class SubscribedCarrierResourceTest {
         subscribedCarrierResource = new SubscribedCarrierResource(serviceLocator, null);
         try {
             Response response = subscribedCarrierResource.get();
+            Assert.fail("Expected exception to be thrown!");
         } catch (MercuryOSServiceException e) {
             Assert.assertEquals("Expected RESOURCE_CREATE_EXCEPTION", MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_CREATE_EXCEPTION.getErrorCode(), e.getErrorCode());
         }
