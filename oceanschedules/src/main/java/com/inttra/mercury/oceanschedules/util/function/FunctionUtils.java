@@ -1,5 +1,7 @@
 package com.inttra.mercury.oceanschedules.util.function;
 
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -48,9 +50,9 @@ public class FunctionUtils {
         };
     }
     
-    public static BiFunction<List<String>, List<String>, Map<String, String>> calculatePermutations() {
+    public static BiFunction<List<String>, List<String>, Multimap<String, String>> calculatePermutations() {
         return (List<String> origins, List<String> destinations) -> {
-            Map<String, String> permutations = new HashMap<>();
+            Multimap<String, String> permutations = HashMultimap.create();
             if(origins != null && destinations != null) {
                 origins.stream().forEach((String origin) -> {
                     destinations.stream().forEach((String destination) -> {
