@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
  * Produces a list of carriers who provided an external OS API
  *
  */
-@Path("/subscribedcarriers")
+@Path("/apicarriers")
 @Slf4j
 public class SubscribedCarrierResource {
 
