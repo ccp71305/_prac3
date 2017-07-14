@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.controller;
 
 import com.google.common.base.Optional;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -10,6 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.TreeMap;
+import java.util.regex.Pattern;
 import mockit.Deencapsulation;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
@@ -40,7 +42,7 @@ public class ElasticSearchRequestSignerTest {
 
     /**
      * Test of getCurrentTimeStamp method, of class ElasticSearchRequestSigner.
-     * success
+     * success valid format
      */
     @Test
     public void testGetCurrentTimeStampSuccessValidFormat() {
@@ -52,6 +54,45 @@ public class ElasticSearchRequestSignerTest {
             System.out.println(ex);
             Assert.fail("Invalid date time format");
         }
+    }
+    
+    /**
+     * Test of getCurrentTimeStamp method, of class ElasticSearchRequestSigner.
+     * success valid datetime
+     */
+    @Test
+    public void testGetCurrentTimeStampSuccessValidDate() {
+        System.out.println("testGetCurrentTimeStampSuccessValidDate");
+        String result = Deencapsulation.invoke(signer, "getCurrentTimeStamp");
+        try {
+            ZonedDateTime parsedResultDate = ZonedDateTime.parse(result, DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'").withZone(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())));
+            ZonedDateTime now = ZonedDateTime.now(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute()));
+            ZonedDateTime upperBound = now.plusSeconds(3);
+            ZonedDateTime lowerBound = now.minusSeconds(3);
+            Assert.assertTrue("Time generated within reasonable constraints (3 second window)", parsedResultDate.isBefore(upperBound) && parsedResultDate.isAfter(lowerBound));
+        } catch (DateTimeParseException ex) {
+            System.out.println(ex);
+            Assert.fail("Invalid date time format");
+        }
+    }
+    
+    /**
+     * Test of getCredentialScope method, of class ElasticSearchRequestSigner
+     * valid time frame
+     */
+    @Test
+    public void testGetCredentialScopeValidTimeFrame() {
+        System.out.println("testGetCredentialScopeValidTimeFrame");
+        String timeString = null;
+        int errorCode = 999999999;
+        try {
+            Deencapsulation.invoke(signer, "getCredentialScope", new Class<?>[] { String.class }, timeString );
+        } catch (MercuryOSServiceException ex) {
+            errorCode = ex.getErrorCode();
+        }
+        Assert.assertEquals("Expected exception type REST_CLIENT_AUTHORIZATIONS_INVALID_ELASTIC_SCOPE_TIME",
+                MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_ELASTIC_SCOPE_TIME.getErrorCode(),
+                errorCode);
     }
     
     /**
