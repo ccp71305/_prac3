@@ -21,6 +21,8 @@ public class ApplicationConfiguration extends Configuration {
     @JsonProperty("securityResources")
     private SecurityResources securityResources;
 
+    private
+
     @JsonProperty("jerseyClient")
     public JerseyClientConfiguration getJerseyClientConfiguration() {
         return jerseyClient;

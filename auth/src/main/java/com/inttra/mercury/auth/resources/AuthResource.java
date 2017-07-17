@@ -12,12 +12,15 @@ import com.inttra.mercury.auth.persistence.TokenDao;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.UriBuilder;
 import java.io.IOException;
+import java.net.URI;
 import java.security.SecureRandom;
 import java.util.Calendar;
 import java.util.Date;
@@ -38,6 +41,9 @@ public class AuthResource {
     public static final String INACTIVITY_TIMEOUT = "InactivityTimeout";
     public static final String FIXED_TIMEOUT = "FixedTimeout";
 
+    public static final URI uri2;
+
+
     private final ClientDao clientDao;
     private final TokenDao tokenDao;
     private final PtuiAuthenticator ptuiAuthenticator;
@@ -45,10 +51,11 @@ public class AuthResource {
     protected static SecureRandom random = new SecureRandom();
 
     @Inject
-    public AuthResource(ClientDao clientDao, TokenDao tokenDao, PtuiAuthenticator ptuiAuthenticator) {
+    public AuthResource(ApplicationConfiguration applicationConfiguration, ClientDao clientDao, TokenDao tokenDao, PtuiAuthenticator ptuiAuthenticator) {
         this.clientDao = clientDao;
         this.tokenDao = tokenDao;
         this.ptuiAuthenticator = ptuiAuthenticator;
+        this.uri2 = UriBuilder.fromUri(applicationConfiguration.getSecurityResources()).build(
     }
 
     /**
@@ -56,8 +63,8 @@ public class AuthResource {
      */
     @GET
     @Timed
-    public Token authenticate(@HeaderParam("client_id")  String client_id,
-                              @HeaderParam("client_secret")  String client_secret,
+    public Token authenticate(@HeaderParam("client_id") String client_id,
+                              @HeaderParam("client_secret") String client_secret,
                               @HeaderParam("grant_type") String grant_type,
                               @HeaderParam("code") String code){
 
@@ -94,7 +101,7 @@ public class AuthResource {
     @GET
     @Timed
     @Path("/validate")
-    public Token validateToken(@HeaderParam("access_token")  String access_token) {
+    public Token validateToken(@HeaderParam("access_token") String access_token) {
         Token token = getToken(access_token);
         token.setTokenLastAccessUtc(new Date());
         token.setTokenType(TOKEN_TYPE_BEARER);
@@ -104,13 +111,34 @@ public class AuthResource {
 
     @GET
     @Timed
-    @Path("/getUserInfo")
-    public User getUserInfo(@HeaderParam("access_token")  String access_token) {
+    @Path("/sso")
+    public void sso(@HeaderParam("Authorization") String authorization, @QueryParam("partner") String partner) {
+        if (!Strings.isNullOrEmpty(authorization)) {
+            String access_token = authorization.substring(7);
+            Token token = validateToken(access_token);
+            Client client = clientDao.getClient(partner);
+            if (null != client && client.getStatus().equals("Active")) {
+                Response response = Response.seeOther(uri2).build();
+                throw new WebApplicationException(response)
+            }
+        } else {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+    }
+
+    @GET
+    @Timed
+    @Path("/validate-user")
+    public User validateUser(@HeaderParam("Authorization") String authorization) {
         try {
-            Token token = getToken(access_token);
-            final ObjectMapper mapper = new ObjectMapper();
-            User user = mapper.readValue(token.getUserDetails(), User.class);
-            return user;
+            if (!Strings.isNullOrEmpty(authorization)) {
+                String access_token = authorization.substring(7);
+                Token token = getToken(access_token);
+                return new ObjectMapper().readValue(token.getUserDetails(), User.class);
+            } else {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
         } catch (IOException ioe) {
             log.error("User Info Parse Exception", ioe);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
