@@ -36,7 +36,11 @@ logging:
 securityResources:
   ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session
   oauthTokenValidationUri: http://localhost:8080/network/auth/validate
-  userInfoUri: http://localhost:8080/network/auth/getUserInfo
+  userInfoUri: http://localhost:8080/network/auth/validate-user
+
+partnerDetails:
+  partnerName: odex
+  partnerURL: https://odex.co/sso/inttra.do
 
 jerseyClient:
   minThreads: 32

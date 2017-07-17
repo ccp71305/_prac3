@@ -7,6 +7,7 @@ import io.dropwizard.db.DataSourceFactory;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+import java.util.List;
 
 /**
  * ApplicationConfiguration for dropwizard yml
@@ -21,7 +22,7 @@ public class ApplicationConfiguration extends Configuration {
     @JsonProperty("securityResources")
     private SecurityResources securityResources;
 
-    private
+    private List<PartnerDetails> partnerDetails;
 
     @JsonProperty("jerseyClient")
     public JerseyClientConfiguration getJerseyClientConfiguration() {
@@ -41,4 +42,12 @@ public class ApplicationConfiguration extends Configuration {
         this.securityResources = securityResources;
     }
 
+    @JsonProperty("partnerDetails")
+    public List<PartnerDetails> getPartnerDetails() {
+        return partnerDetails;
+    }
+
+    public void setPartnerDetails(List<PartnerDetails> partnerDetails) {
+        this.partnerDetails = partnerDetails;
+    }
 }

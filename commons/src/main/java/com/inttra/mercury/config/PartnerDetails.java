@@ -8,7 +8,7 @@ import lombok.Data;
 @Data
 public class PartnerDetails {
 
-    private partnerName;
-    private partnerURL;
+    private String partnerName;
+    private String partnerURL;
 
 }

@@ -13,6 +13,7 @@ import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.PartnerDetails;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;
@@ -41,9 +42,7 @@ public class AuthResource {
     public static final String INACTIVITY_TIMEOUT = "InactivityTimeout";
     public static final String FIXED_TIMEOUT = "FixedTimeout";
 
-    public static final URI uri2;
-
-
+    private final URI odexRedirectURL;
     private final ClientDao clientDao;
     private final TokenDao tokenDao;
     private final PtuiAuthenticator ptuiAuthenticator;
@@ -55,7 +54,17 @@ public class AuthResource {
         this.clientDao = clientDao;
         this.tokenDao = tokenDao;
         this.ptuiAuthenticator = ptuiAuthenticator;
-        this.uri2 = UriBuilder.fromUri(applicationConfiguration.getSecurityResources()).build(
+
+        String odexRedirect = "";
+
+        for (PartnerDetails partnerDetails : applicationConfiguration.getPartnerDetails()) {
+            if (partnerDetails.getPartnerName().equals("odex")) {
+                odexRedirect = partnerDetails.getPartnerURL();
+            }
+        }
+
+        this.odexRedirectURL = UriBuilder.fromUri(odexRedirect).build();
+
     }
 
     /**
@@ -118,8 +127,8 @@ public class AuthResource {
             Token token = validateToken(access_token);
             Client client = clientDao.getClient(partner);
             if (null != client && client.getStatus().equals("Active")) {
-                Response response = Response.seeOther(uri2).build();
-                throw new WebApplicationException(response)
+                Response response = Response.seeOther(odexRedirectURL).build();
+                throw new WebApplicationException(response);
             }
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
