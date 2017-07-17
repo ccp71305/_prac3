@@ -51,7 +51,7 @@ public class TestCarrierResource {
                     (destinationPort != null) && (!destinationPort.isEmpty()) &&
                     (searchDate != null) && (!searchDate.isEmpty()) &&
                     (searchDateType != null) && (!searchDateType.isEmpty())) {
-                List<Schedule> schedules = testCarrierService.getSchedules(originPort.split(",",-1)[0], destinationPort.split(",",-1)[0], searchDate, searchDateType);
+                List<Schedule> schedules = testCarrierService.getSchedules(getFirstPort(originPort), getFirstPort(destinationPort), searchDate, searchDateType);
                 return Response.status(Response.Status.OK).entity(schedules).build();
             } else {
                 return Response.status(Response.Status.OK).entity(testCarrierService.getDefaultResult()).build();
@@ -62,6 +62,8 @@ public class TestCarrierResource {
         }
     }
 
-
+    private String getFirstPort(String unlocList) {
+        return unlocList.split(",",-1)[0];
+    }
 
 }
