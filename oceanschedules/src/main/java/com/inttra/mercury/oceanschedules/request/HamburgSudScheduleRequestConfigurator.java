@@ -68,23 +68,22 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
     }
 
     private List<String> extractOriginUnlocCodes(Map<String, Object> requestQueryParameters) {
-        List<String> originUnlocCodes = new ArrayList<>();
-        if (FunctionUtils.mapContainsKey(requestQueryParameters, ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute())) {
-            String originUnlocCodeString = requestQueryParameters.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute()).toString();
-            originUnlocCodes.addAll(Arrays.asList(originUnlocCodeString.split(COMMA_REGEX_PATTERN_QUOTE)));
-        }
-        return originUnlocCodes;
+        return extractUnlocCodes(requestQueryParameters, ScheduleSearchRequiredCriteria.ORIGIN_PORT);
     }
 
     private List<String> extractDestinationUnlocCodes(Map<String, Object> requestQueryParameters) {
-        List<String> destinationUnlocCodes = new ArrayList<>();
-        if (FunctionUtils.mapContainsKey(requestQueryParameters, ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())) {
-            String destinationUnlocCodeString = requestQueryParameters.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute()).toString();
-            destinationUnlocCodes.addAll(Arrays.asList(destinationUnlocCodeString.split(COMMA_REGEX_PATTERN_QUOTE)));
-        }
-        return destinationUnlocCodes;
+        return extractUnlocCodes(requestQueryParameters, ScheduleSearchRequiredCriteria.DESTINATION_PORT);
     }
 
+    private List<String> extractUnlocCodes(Map<String, Object> requestQueryParameters, ScheduleSearchRequiredCriteria scheduleSearchRequiredCriteria) {
+        List<String> unlocCodes = new ArrayList<>();
+        if (FunctionUtils.mapContainsKey(requestQueryParameters, scheduleSearchRequiredCriteria.getAttribute())) {
+            String originUnlocCodeString = requestQueryParameters.get(scheduleSearchRequiredCriteria.getAttribute()).toString();
+            unlocCodes.addAll(Arrays.asList(originUnlocCodeString.split(COMMA_REGEX_PATTERN_QUOTE)));
+        }
+        return unlocCodes;
+    }
+    
     private List<ServiceDiscoveryConfig> mapAllQueryParameters(Multimap<String, String> originDestinationPermutations, ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> requestQueryParameters) {
         List<ServiceDiscoveryConfig> serviceDiscoveryConfigs = new ArrayList<>();
         if(originDestinationPermutations != null && serviceDiscoveryConfig != null && serviceDiscoveryConfig.getScacCodeMapping() != null) {
