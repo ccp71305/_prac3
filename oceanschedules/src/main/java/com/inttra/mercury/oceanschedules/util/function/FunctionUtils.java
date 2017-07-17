@@ -49,11 +49,11 @@ public class FunctionUtils {
             }
         };
     }
-    
+
     public static BiFunction<List<String>, List<String>, Multimap<String, String>> calculatePermutations() {
         return (List<String> origins, List<String> destinations) -> {
             Multimap<String, String> permutations = HashMultimap.create();
-            if(origins != null && destinations != null) {
+            if (origins != null && destinations != null) {
                 origins.stream().forEach((String origin) -> {
                     destinations.stream().forEach((String destination) -> {
                         permutations.put(origin, destination);

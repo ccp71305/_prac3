@@ -28,6 +28,11 @@ public class ScheduleSearchHelper {
     public ScheduleSearchHelper() {
     }
 
+    /**
+     * This helper method splits a comma separated list of scac codes, and uppercases them, into a list of String objects
+     * @param scacQueryParam comma separated string of scac codes
+     * @return 
+     */
     public static List<String> splitScacCodeStringToUppercase(String scacQueryParam) {
         List<String> requestedScacCodes = null;
         if (null != scacQueryParam && !scacQueryParam.isEmpty()) {
