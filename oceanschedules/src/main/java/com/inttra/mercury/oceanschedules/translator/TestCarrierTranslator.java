@@ -24,122 +24,122 @@ public class TestCarrierTranslator implements ScheduleTranslator<Map<String,Obje
 
     @Override
     public String getCarrierName(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"carriername");
+        return getValue(scheduleDataHit,"carrierName");
     }
 
     @Override
     public String getServiceName(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"servicename");
+        return getValue(scheduleDataHit,"serviceName");
     }
 
     @Override
     public String getVesselName(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"vesselname");
+        return getValue(scheduleDataHit,"vesselName");
     }
 
     @Override
     public String getVoyageNumber(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"voyagenumber");
+        return getValue(scheduleDataHit,"voyagenNmber");
     }
 
     @Override
     public String getImoNumber(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"imonumber");
+        return getValue(scheduleDataHit,"imoNumber");
     }
 
     @Override
     public String getOriginUnloc(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"originunloc");
+        return getValue(scheduleDataHit,"originUnloc");
     }
 
     @Override
     public String getOriginCountry(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"origincountry");
+        return getValue(scheduleDataHit,"originCountry");
     }
 
     @Override
     public String getOriginCityName(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"origincityname");
+        return getValue(scheduleDataHit,"originCityName");
     }
 
     @Override
     public String getOriginSubdivision(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"originsubdivision");
+        return getValue(scheduleDataHit,"originSubdivision");
     }
 
     @Override
     public String getOriginTerminal(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"originterminal");
+        return getValue(scheduleDataHit,"originTerminal");
     }
 
     @Override
     public String getDestinationUnloc(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"destinationunloc");
+        return getValue(scheduleDataHit,"destinationUnloc");
     }
 
     @Override
     public String getDestinationCountry(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"destinationcountry");
+        return getValue(scheduleDataHit,"destinationCountry");
     }
 
     @Override
     public String getDestinationSubdivision(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"destinationsubdivision");
+        return getValue(scheduleDataHit,"destinationSubdivision");
     }
 
     @Override
     public String getDestinationCityName(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"destinationcityname");
+        return getValue(scheduleDataHit,"destinationCityName");
     }
 
     @Override
     public String getDestinationTerminal(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"destinationterminal");
+        return getValue(scheduleDataHit,"destinationTerminal");
     }
 
     @Override
     public ZonedDateTime getOriginDepartureDate(Map<String,Object> scheduleDataHit) {
-        return getDate(scheduleDataHit,"origindeparturedate");
+        return getDate(scheduleDataHit,"originDepartureDate");
     }
 
     @Override
     public ZonedDateTime getDestinationArrivalDate(Map<String,Object> scheduleDataHit) {
-        return getDate(scheduleDataHit,"destinationarrivaldate");
+        return getDate(scheduleDataHit,"destinationArrivalDate");
     }
 
     @Override
     public ZonedDateTime getTerminalCutoff(Map<String,Object> scheduleDataHit) {
-        return getDate(scheduleDataHit,"terminalcutoff");
+        return getDate(scheduleDataHit,"terminalCutoff");
     }
 
     @Override
     public ZonedDateTime getBkCutoff(Map<String,Object> scheduleDataHit) {
-        return getDate(scheduleDataHit,"bkcutoff");
+        return getDate(scheduleDataHit,"bkCutoff");
     }
 
     @Override
     public ZonedDateTime getSiCutoff(Map<String,Object> scheduleDataHit) {
-        return getDate(scheduleDataHit,"sicutoff");
+        return getDate(scheduleDataHit,"sicCtoff");
     }
 
     @Override
     public ZonedDateTime getHazBkCutoff(Map<String,Object> scheduleDataHit) {
-        return getDate(scheduleDataHit,"hazbkcutoff");
+        return getDate(scheduleDataHit,"hazBkCutoff");
     }
 
     @Override
     public ZonedDateTime getVgmCutoff(Map<String,Object> scheduleDataHit) {
-        return getDate(scheduleDataHit,"vgmcutoff");
+        return getDate(scheduleDataHit,"vgmCutoff");
     }
 
     @Override
     public ZonedDateTime getReeferCutoff(Map<String,Object> scheduleDataHit) {
-        return getDate(scheduleDataHit,"reefercutoff");
+        return getDate(scheduleDataHit,"reeferCutoff");
     }
 
     @Override
     public Integer getTotalDuration(Map<String,Object> scheduleDataHit) {
-        String duration = getValue(scheduleDataHit,"totalduration");
+        String duration = getValue(scheduleDataHit,"totalDuration");
         if (duration == null) {
             return null;
         }
@@ -161,11 +161,11 @@ public class TestCarrierTranslator implements ScheduleTranslator<Map<String,Obje
     }
 
     public String getEstimatedTermincalCutoffIndicator(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"estimatedterminalcutoff");
+        return getValue(scheduleDataHit,"estimatedterminalCutoff");
     }
 
     public String getScheduleType(Map<String,Object> scheduleDataHit) {
-        return getValue(scheduleDataHit,"scheduletype");
+        return getValue(scheduleDataHit,"scheduleType");
     }
 
     private String getValue(Map<String,Object> scheduleDataHit, String key) {
