@@ -55,15 +55,7 @@ public class AuthResource {
         this.tokenDao = tokenDao;
         this.ptuiAuthenticator = ptuiAuthenticator;
 
-        String odexRedirect = "";
-
-        for (PartnerDetails partnerDetails : applicationConfiguration.getPartnerDetails()) {
-            if (partnerDetails.getPartnerName().equals("odex")) {
-                odexRedirect = partnerDetails.getPartnerURL();
-            }
-        }
-
-        this.odexRedirectURL = UriBuilder.fromUri(odexRedirect).build();
+        this.odexRedirectURL = UriBuilder.fromUri(applicationConfiguration.getPartnerDetails().getPartnerURL()).build();
 
     }
 

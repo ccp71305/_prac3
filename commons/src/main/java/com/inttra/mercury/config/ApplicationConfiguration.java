@@ -22,7 +22,7 @@ public class ApplicationConfiguration extends Configuration {
     @JsonProperty("securityResources")
     private SecurityResources securityResources;
 
-    private List<PartnerDetails> partnerDetails;
+    private PartnerDetails partnerDetails;
 
     @JsonProperty("jerseyClient")
     public JerseyClientConfiguration getJerseyClientConfiguration() {
@@ -42,12 +42,11 @@ public class ApplicationConfiguration extends Configuration {
         this.securityResources = securityResources;
     }
 
-    @JsonProperty("partnerDetails")
-    public List<PartnerDetails> getPartnerDetails() {
+    public PartnerDetails getPartnerDetails() {
         return partnerDetails;
     }
 
-    public void setPartnerDetails(List<PartnerDetails> partnerDetails) {
+    public void setPartnerDetails(PartnerDetails partnerDetails) {
         this.partnerDetails = partnerDetails;
     }
 }
