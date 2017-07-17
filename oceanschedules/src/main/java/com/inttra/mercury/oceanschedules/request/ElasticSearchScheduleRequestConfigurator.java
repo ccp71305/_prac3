@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.request;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
@@ -51,10 +51,10 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
     private static final long SINGLE_DAY_OFFSET = 1L;
 
     @Override
-    public List<ServiceDiscoveryConfig> apply(ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> requestQueryParameters) {
+    public Set<ServiceDiscoveryConfig> apply(ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> requestQueryParameters) {
         serviceDiscoveryConfig.setPayload(buildInternalScheduleSearchPayload(requestQueryParameters));
         serviceDiscoveryConfig.setScacCodeMapping(serviceDiscoveryConfig.getScacCodeMapping());
-        return Lists.newArrayList(serviceDiscoveryConfig);
+        return Sets.newHashSet(serviceDiscoveryConfig);
     }
 
     private Object buildInternalScheduleSearchPayload(Map<String, Object> queryParams) {

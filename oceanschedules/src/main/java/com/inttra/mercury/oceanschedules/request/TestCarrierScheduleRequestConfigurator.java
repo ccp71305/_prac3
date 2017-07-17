@@ -1,9 +1,9 @@
 package com.inttra.mercury.oceanschedules.request;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Consumes a Test Carrier ServiceDiscoveryConfig for schedule data and applies
@@ -14,10 +14,10 @@ import java.util.Map;
 public class TestCarrierScheduleRequestConfigurator implements ApiRequestConfiguratorFunction {
 
     @Override
-    public List<ServiceDiscoveryConfig> apply(ServiceDiscoveryConfig serviceDiscoveryConfig, Map requestQueryParameters) {
+    public Set<ServiceDiscoveryConfig> apply(ServiceDiscoveryConfig serviceDiscoveryConfig, Map requestQueryParameters) {
         //test carrier used same query params
         serviceDiscoveryConfig.setQueryParams(requestQueryParameters);
-        return Lists.newArrayList(serviceDiscoveryConfig);
+        return Sets.newHashSet(serviceDiscoveryConfig);
     }
 
 }

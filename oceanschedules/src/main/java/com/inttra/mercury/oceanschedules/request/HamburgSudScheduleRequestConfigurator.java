@@ -6,12 +6,12 @@ import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 import org.apache.commons.lang3.SerializationUtils;
 
@@ -27,7 +27,7 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
     private static final String GENERAL_CARGO_TYPE = "General";
     private static final int QUERY_RESULT_LIMIT = 20;
     private static final String COMMA_REGEX_PATTERN_QUOTE = Pattern.quote(",");
-    
+
     private enum HamburgSudQueryParameters {
         FROM("from"),
         TO("to"),
@@ -50,45 +50,47 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
             return param;
         }
     }
-    
+
     private enum DateQualifier {
         earliestDeparture, latestArrival;
     }
-    
+
     @Override
-    public List<ServiceDiscoveryConfig> apply(ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> requestQueryParameters) {
-        List<ServiceDiscoveryConfig> serviceDiscoveryConfigs = new ArrayList<>();
-        List<String> originUnlocCodes = extractOriginUnlocCodes(requestQueryParameters);
-        List<String> destinationUnlocCodes = extractDestinationUnlocCodes(requestQueryParameters);
-        if(!originUnlocCodes.isEmpty() && !destinationUnlocCodes.isEmpty()) {
+    public Set<ServiceDiscoveryConfig> apply(ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> requestQueryParameters) {
+        Set<ServiceDiscoveryConfig> serviceDiscoveryConfigs = new HashSet<>();
+        Set<String> originUnlocCodes = extractOriginUnlocCodes(requestQueryParameters);
+        Set<String> destinationUnlocCodes = extractDestinationUnlocCodes(requestQueryParameters);
+        if (!originUnlocCodes.isEmpty() && !destinationUnlocCodes.isEmpty()) {
             Multimap<String, String> originDestinationPermutations = FunctionUtils.calculatePermutations().apply(originUnlocCodes, destinationUnlocCodes);
-            serviceDiscoveryConfigs.addAll(mapAllQueryParameters(originDestinationPermutations, serviceDiscoveryConfig, requestQueryParameters));
+            serviceDiscoveryConfigs = mapAllQueryParameters(originDestinationPermutations, serviceDiscoveryConfig, requestQueryParameters);
         }
         return serviceDiscoveryConfigs;
     }
 
-    private List<String> extractOriginUnlocCodes(Map<String, Object> requestQueryParameters) {
+    private Set<String> extractOriginUnlocCodes(Map<String, Object> requestQueryParameters) {
         return extractUnlocCodes(requestQueryParameters, ScheduleSearchRequiredCriteria.ORIGIN_PORT);
     }
 
-    private List<String> extractDestinationUnlocCodes(Map<String, Object> requestQueryParameters) {
+    private Set<String> extractDestinationUnlocCodes(Map<String, Object> requestQueryParameters) {
         return extractUnlocCodes(requestQueryParameters, ScheduleSearchRequiredCriteria.DESTINATION_PORT);
     }
 
-    private List<String> extractUnlocCodes(Map<String, Object> requestQueryParameters, ScheduleSearchRequiredCriteria scheduleSearchRequiredCriteria) {
-        List<String> unlocCodes = new ArrayList<>();
-        if (FunctionUtils.mapContainsKey(requestQueryParameters, scheduleSearchRequiredCriteria.getAttribute())) {
-            String originUnlocCodeString = requestQueryParameters.get(scheduleSearchRequiredCriteria.getAttribute()).toString();
-            unlocCodes.addAll(Arrays.asList(originUnlocCodeString.split(COMMA_REGEX_PATTERN_QUOTE)));
+    private Set<String> extractUnlocCodes(Map<String, Object> requestQueryParameters, ScheduleSearchRequiredCriteria scheduleSearchRequiredCriteria) {
+        Set<String> unlocCodes = new HashSet<>();
+        if (ScheduleSearchRequiredCriteria.ORIGIN_PORT.equals(scheduleSearchRequiredCriteria) || ScheduleSearchRequiredCriteria.DESTINATION_PORT.equals(scheduleSearchRequiredCriteria)) {
+            if (FunctionUtils.mapContainsKey(requestQueryParameters, scheduleSearchRequiredCriteria.getAttribute())) {
+                String originUnlocCodeString = requestQueryParameters.get(scheduleSearchRequiredCriteria.getAttribute()).toString();
+                unlocCodes.addAll(Arrays.asList(originUnlocCodeString.split(COMMA_REGEX_PATTERN_QUOTE)));
+            }
         }
         return unlocCodes;
     }
-    
-    private List<ServiceDiscoveryConfig> mapAllQueryParameters(Multimap<String, String> originDestinationPermutations, ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> requestQueryParameters) {
-        List<ServiceDiscoveryConfig> serviceDiscoveryConfigs = new ArrayList<>();
-        if(originDestinationPermutations != null && serviceDiscoveryConfig != null && serviceDiscoveryConfig.getScacCodeMapping() != null) {
+
+    private Set<ServiceDiscoveryConfig> mapAllQueryParameters(Multimap<String, String> originDestinationPermutations, ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> requestQueryParameters) {
+        Set<ServiceDiscoveryConfig> serviceDiscoveryConfigs = new HashSet<>();
+        if (originDestinationPermutations != null && serviceDiscoveryConfig != null && serviceDiscoveryConfig.getScacCodeMapping() != null) {
             Map<String, Object> hamburgSudQueryParameters = serviceDiscoveryConfig.getQueryParams();
-            if(hamburgSudQueryParameters == null) {
+            if (hamburgSudQueryParameters == null) {
                 hamburgSudQueryParameters = new HashMap<>();
             }
             mapSearchDateParameter(requestQueryParameters, hamburgSudQueryParameters);
@@ -100,7 +102,7 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
             setDirectOnly(requestQueryParameters, hamburgSudQueryParameters);
             String scacCode = serviceDiscoveryConfig.getScacCodeMapping().get(serviceDiscoveryConfig.getOwner());
             setScacCode(scacCode, hamburgSudQueryParameters);
-            serviceDiscoveryConfigs.addAll(buildServiceDiscoveryConfigPortPermutations(originDestinationPermutations, serviceDiscoveryConfig, hamburgSudQueryParameters));
+            serviceDiscoveryConfigs = buildServiceDiscoveryConfigPortPermutations(originDestinationPermutations, serviceDiscoveryConfig, hamburgSudQueryParameters);
         }
         return serviceDiscoveryConfigs;
     }
@@ -111,56 +113,57 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
             hamburgSudQueryParameters.put(HamburgSudQueryParameters.SEARCH_DATE.getParam(), searchDate);
         }
     }
-    
+
     private void mapDateQualifierParameter(Map<String, Object> requestQueryParameters, Map<String, Object> hamburgSudQueryParameters) {
         if (FunctionUtils.mapContainsKey(requestQueryParameters, ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute())) {
             String searchDateType = requestQueryParameters.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute()).toString();
-            if(SearchDateType.ByArrivalDate.name().equalsIgnoreCase(searchDateType)) {
+            if (SearchDateType.ByArrivalDate.name().equalsIgnoreCase(searchDateType)) {
                 hamburgSudQueryParameters.put(HamburgSudQueryParameters.DATE_QUALIFIER.getParam(), DateQualifier.latestArrival);
-            } else if(SearchDateType.ByDepartureDate.name().equalsIgnoreCase(searchDateType)) {
+            } else if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase(searchDateType)) {
                 hamburgSudQueryParameters.put(HamburgSudQueryParameters.DATE_QUALIFIER.getParam(), DateQualifier.earliestDeparture);
             }
         }
     }
-    
+
     private void mapEquipmentSize(Map<String, Object> requestQueryParameters, Map<String, Object> hamburgSudQueryParameters) {
         //valus are 20 and 40 if requested, by default all sizes will be searched, hence, do nothing and return
     }
-    
+
     private void mapEquipmentType(Map<String, Object> hamburgSudQueryParameters) {
         hamburgSudQueryParameters.put(HamburgSudQueryParameters.EQUIPMENT_TYPE.getParam(), GENERAL_PURPOSE_EQUIPMENT_TYPE);
     }
-    
+
     private void mapCargoType(Map<String, Object> hamburgSudQueryParameters) {
         hamburgSudQueryParameters.put(HamburgSudQueryParameters.CARGO_TYPE.getParam(), GENERAL_CARGO_TYPE);
     }
-    
-    
+
     private void setLimit(Map<String, Object> hamburgSudQueryParameters) {
         hamburgSudQueryParameters.put(HamburgSudQueryParameters.LIMIT.getParam(), QUERY_RESULT_LIMIT);
     }
-    
+
     private void setDirectOnly(Map<String, Object> requestQueryParameters, Map<String, Object> hamburgSudQueryParameters) {
         if (FunctionUtils.mapContainsKey(requestQueryParameters, ScheduleSearchOptionalCriteria.DIRECT_ONLY.getAttribute())) {
             Boolean directOnly = Boolean.parseBoolean(requestQueryParameters.get(ScheduleSearchOptionalCriteria.DIRECT_ONLY.getAttribute()).toString());
             hamburgSudQueryParameters.put(HamburgSudQueryParameters.DIRECT_ONLY.getParam(), directOnly);
         }
     }
-    
+
     private void setScacCode(String scacCode, Map<String, Object> hamburgSudQueryParameters) {
         hamburgSudQueryParameters.put(HamburgSudQueryParameters.SCAC.getParam(), scacCode);
     }
-    
+
     /**
-     * builds multiple ServiceDiscoveryConfig objects based on permutations, if any, to support nearby origin and destination ports
+     * builds multiple ServiceDiscoveryConfig objects based on permutations, if
+     * any, to support nearby origin and destination ports
+     *
      * @param originDestinationPermutations
      * @param serviceDiscoveryConfig
      * @param hamburgSudQueryParameters
-     * @return 
+     * @return
      */
-    private List<ServiceDiscoveryConfig> buildServiceDiscoveryConfigPortPermutations(Multimap<String, String> originDestinationPermutations, ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> hamburgSudQueryParameters) {
-        List<ServiceDiscoveryConfig> serviceDiscoveryConfigs = new ArrayList<>();
-        if(null != originDestinationPermutations && null != hamburgSudQueryParameters) {
+    private Set<ServiceDiscoveryConfig> buildServiceDiscoveryConfigPortPermutations(Multimap<String, String> originDestinationPermutations, ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> hamburgSudQueryParameters) {
+        Set<ServiceDiscoveryConfig> serviceDiscoveryConfigs = new HashSet<>();
+        if (originDestinationPermutations != null && hamburgSudQueryParameters != null) {
             originDestinationPermutations.keySet().stream().forEach((String origin) -> {
                 ServiceDiscoveryConfig serviceDiscoveryConfigClone = SerializationUtils.clone(serviceDiscoveryConfig);
                 Map<String, Object> clonedHamburgSudQueryParameters = SerializationUtils.clone((HashMap) hamburgSudQueryParameters);
@@ -171,16 +174,16 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
                     serviceDiscoveryConfigClone.setQueryParams(clonedHamburgSudQueryParameters);
                     serviceDiscoveryConfigs.add(serviceDiscoveryConfigClone);
                 });
-                    
+
             });
         }
         return serviceDiscoveryConfigs;
     }
-    
+
     private void setFromParameter(String fromUnlocCode, Map<String, Object> hamburgSudQueryParameters) {
         hamburgSudQueryParameters.put(HamburgSudQueryParameters.FROM.getParam(), fromUnlocCode.toLowerCase());
     }
-    
+
     private void setToParameter(String toUnlocCode, Map<String, Object> hamburgSudQueryParameters) {
         hamburgSudQueryParameters.put(HamburgSudQueryParameters.TO.getParam(), toUnlocCode.toLowerCase());
     }

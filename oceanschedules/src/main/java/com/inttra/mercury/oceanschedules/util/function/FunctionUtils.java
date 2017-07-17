@@ -7,9 +7,9 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
@@ -50,8 +50,8 @@ public class FunctionUtils {
         };
     }
 
-    public static BiFunction<List<String>, List<String>, Multimap<String, String>> calculatePermutations() {
-        return (List<String> origins, List<String> destinations) -> {
+    public static BiFunction<Set<String>, Set<String>, Multimap<String, String>> calculatePermutations() {
+        return (Set<String> origins, Set<String> destinations) -> {
             Multimap<String, String> permutations = HashMultimap.create();
             if (origins != null && destinations != null) {
                 origins.stream().forEach((String origin) -> {

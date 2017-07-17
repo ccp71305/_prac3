@@ -94,7 +94,7 @@ public class ScheduleApiBuilderService {
         }
     }
 
-    private List<ServiceDiscoveryConfig> configureStaticElasticSearchRequestProperties(Set<String> carrierIds, Map<String, Object> resolvedQueryParams, ServiceDiscoveryConfig fallbackScheduleDataResource) {
+    private Set<ServiceDiscoveryConfig> configureStaticElasticSearchRequestProperties(Set<String> carrierIds, Map<String, Object> resolvedQueryParams, ServiceDiscoveryConfig fallbackScheduleDataResource) {
         resolvedQueryParams.put(ElasticSearchScheduleRequestConfigurator.CARRIER_IDS_QUERY_PARAM, carrierIds);
         resolvedQueryParams.put(ElasticSearchScheduleRequestConfigurator.MAX_RESULTS_SIZE_QUERY_PARAM, serviceLocator.getMaxInttraScheduleQueryResultSize());
         return configureDynamicRequestProperties(fallbackScheduleDataResource, resolvedQueryParams);
@@ -123,7 +123,7 @@ public class ScheduleApiBuilderService {
         return extractedCarrierSubscribedResources;
     }
 
-    private List<ServiceDiscoveryConfig> configureDynamicRequestProperties(ServiceDiscoveryConfig subscribedCarrierResource, Map<String, Object> resolvedQueryParams) {
+    private Set<ServiceDiscoveryConfig> configureDynamicRequestProperties(ServiceDiscoveryConfig subscribedCarrierResource, Map<String, Object> resolvedQueryParams) {
         ApiRequestConfiguratorFunction apiRequestConfiguratorFunction = extractApiConfiguratorFunction(subscribedCarrierResource);
         return apiRequestConfiguratorFunction.apply(subscribedCarrierResource, resolvedQueryParams);
     }
