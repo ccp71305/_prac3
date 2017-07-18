@@ -37,6 +37,8 @@ apiParameters:
 securityResources:
   securityContextMocked: true
   ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session
+  oauthTokenValidationUri: http://localhost:8080/network/auth/validate
+  userInfoUri: http://localhost:8080/network/auth/validate-user
 
 jerseyClient:
   minThreads: 32
