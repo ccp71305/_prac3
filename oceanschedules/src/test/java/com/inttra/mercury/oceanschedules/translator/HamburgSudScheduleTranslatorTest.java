@@ -1,6 +1,8 @@
 package com.inttra.mercury.oceanschedules.translator;
 
+import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleDataResponse;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
@@ -267,8 +269,10 @@ public class HamburgSudScheduleTranslatorTest {
     @Test
     public void testGetTransportLegs() {
         System.out.println("getTransportLegs");
-        TransportLegTranslator transportLegTranslator = hamburgSudScheduleTranslator.getTransportLegTranslator();
-        Assert.assertTrue("Expected HamburgSudTransportLegTranslator implementation ", transportLegTranslator instanceof HamburgSudTransportLegTranslator);
+        Map<String, Object> scheduleMap = getScheduleMap();
+        List<Map<String, Object>> expectedLegs = (ArrayList<Map<String, Object>>) scheduleMap.get(HamburgSudScheduleDataResponse.LEG.getAttribute());
+        List<Map<String, Object>> transportLegs = hamburgSudScheduleTranslator.getTransportLegs(scheduleMap);
+        Assert.assertEquals("Expected legs to match ", expectedLegs, transportLegs);
     }
 
     /**
@@ -277,7 +281,8 @@ public class HamburgSudScheduleTranslatorTest {
     @Test
     public void testGetTransportLegTranslator() {
         System.out.println("getTransportLegTranslator");
-        
+        TransportLegTranslator transportLegTranslator = hamburgSudScheduleTranslator.getTransportLegTranslator();
+        Assert.assertTrue("Expected HamburgSudTransportLegTranslator implementation ", transportLegTranslator instanceof HamburgSudTransportLegTranslator);
     }
     
     
