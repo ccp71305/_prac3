@@ -37,7 +37,7 @@ public class FunctionUtils {
         };
     }
 
-    public static BiFunction<ZonedDateTime, ZonedDateTime, Integer> calculateDuration() {
+    public static BiFunction<ZonedDateTime, ZonedDateTime, Integer> calculateScheduleTransitDuration() {
         return (ZonedDateTime fromDate, ZonedDateTime toDate) -> {
             if ((null != fromDate) && (null != toDate) && (toDate.compareTo(fromDate) >= 0)) {
                 fromDate = fromDate.truncatedTo(ChronoUnit.DAYS);
