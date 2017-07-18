@@ -1,0 +1,104 @@
+package com.inttra.mercury.auth.resources;
+
+import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.persistence.ClientDao;
+import com.inttra.mercury.auth.persistence.TokenDao;
+import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
+import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.PartnerDetails;
+import com.inttra.mercury.config.SecurityResources;
+import io.dropwizard.testing.junit.ResourceTestRule;
+import org.assertj.core.util.Strings;
+import org.glassfish.jersey.client.ClientResponse;
+import org.junit.*;
+
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+
+import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+public class OAuthResourceTest {
+
+    private static ClientResource clientResource;
+
+    private static Client client;
+
+    private static TokenDao tokenDao;
+
+    private static ClientDao clientDao;
+
+    private static PtuiAuthenticator ptuiAuthenticator;
+
+    private static AuthResource authenticationResource;
+
+    private static ApplicationConfiguration applicationConfiguration;
+
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+          Arrays.asList(ClientMapper.class, TokenMapper.class),
+          Collections.emptyList()
+    );
+
+    @BeforeClass
+    public static void OAuthResourceTest() {
+        clientResource = databaseRule.getInstance(ClientResource.class);
+        tokenDao = databaseRule.getInstance(TokenDao.class);
+        clientDao = databaseRule.getInstance(ClientDao.class);
+
+        ptuiAuthenticator = mock(PtuiAuthenticator.class);
+        applicationConfiguration = mock(ApplicationConfiguration.class);
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
+        when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails("odex", "/redirect/validate"));
+        when(ptuiAuthenticator.authenticate("12345")).thenReturn(User.builder().companyId(1).companyName("Test")
+              .emailAddress("a@b.com").firstName("John").surName("Doe").lastAccess("last access").checkLegalAgreement(true).loginName("Tester")
+              .activityId("1").primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
+
+        authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator);
+
+        client = Client.builder().clientId("odex").clientName("Test").clientSecret("Secret").clientType("Application")
+              .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
+        clientResource.addClient(client);
+    }
+
+    @Rule
+    public ResourceTestRule resources = ResourceTestRule.builder()
+          .addResource(new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator))
+          .addResource(new TestRedirectResource())
+          .build();
+
+    @Test
+    public void OAuthResource() throws IOException {
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "session_key", "12345");
+        assertTrue(token != null);
+
+        if (token != null) {
+            assertTrue(!Strings.isNullOrEmpty(token.getAccessToken()));
+            String authorizationToken = token.getTokenType() + " " + token.getAccessToken();
+            try {
+                String ssoResponse = resources.client().target("/auth/sso")
+                  .queryParam("partner", "odex")
+                      .request().header("Authorization", authorizationToken).get(String.class);
+
+                assertTrue(authorizationToken.equals(ssoResponse));
+
+                User validateUserResponse = resources.client().target("/auth/validate-user")
+                      .request().header("Authorization", ssoResponse).get(User.class);
+
+                assertTrue("Test".equals(validateUserResponse.getCompanyName()));
+            } catch (WebApplicationException wae) {
+                wae.printStackTrace();
+            }
+        }
+    }
+}

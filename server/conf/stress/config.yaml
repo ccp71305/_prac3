@@ -37,6 +37,10 @@ logging:
     "org.coursera.metrics.datadog.transport":
       level: ERROR
 
+partnerDetails:
+  partnerName: odex
+  partnerURL: https://odex.co/sso/inttra.do
+
 jerseyClient:
   minThreads: 32
   maxThreads: 128
@@ -49,7 +53,7 @@ jerseyClient:
 securityResources:
   ptuiAuthenticationUri: https://www.gamma.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://mercury-api.gamma.inttra.com/network/auth/validate
-  userInfoUri: https://mercury-api.gamma.inttra.com/network/auth/getUserInfo
+  userInfoUri: https://mercury-api.gamma.inttra.com/network/auth/validate-user
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-st-es-tx-tracker-t55ii4zhnxsink2chd7gz6bjya.us-east-1.es.amazonaws.com/

@@ -61,9 +61,9 @@ public class AuthResourceTest {
         applicationConfiguration = mock(ApplicationConfiguration.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
 
-        authenticationResource = new AuthResource(clientDao, tokenDao, ptuiAuthenticator);
+        authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator);
 
-        client = Client.builder().clientId("3").clientName("Test").clientSecret("Secret").clientType("Application")
+        client = Client.builder().clientId("3").clientName("odex").clientSecret("Secret").clientType("Application")
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);
     }
@@ -101,7 +101,7 @@ public class AuthResourceTest {
         Token token2 = authenticationResource.authenticate(client.getClientId(), null, "session_key", "12345");
         assertTrue(token2 != null);
 
-        User user = authenticationResource.getUserInfo(token2.getAccessToken());
+        User user = authenticationResource.validateUser(token2.getAccessToken());
         assertTrue(user != null);
         assertEquals("Test", user.getCompanyName());
     }
