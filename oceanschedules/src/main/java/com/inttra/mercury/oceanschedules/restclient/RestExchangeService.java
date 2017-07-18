@@ -12,6 +12,7 @@ import javax.ws.rs.client.WebTarget;
  * Interface to be used for services requiring rest request exchanging
  *
  */
+@FunctionalInterface
 public interface RestExchangeService {
 
     /**
