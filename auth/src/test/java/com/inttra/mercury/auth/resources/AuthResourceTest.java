@@ -11,6 +11,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.PartnerDetails;
 import com.inttra.mercury.config.SecurityResources;
 import org.assertj.core.util.Strings;
 import org.junit.AfterClass;
@@ -60,7 +61,7 @@ public class AuthResourceTest {
         ptuiAuthenticator = mock(PtuiAuthenticator.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
-
+        when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails("odex", "/redirect/validate"));
         authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator);
 
         client = Client.builder().clientId("3").clientName("odex").clientSecret("Secret").clientType("Application")
@@ -101,7 +102,7 @@ public class AuthResourceTest {
         Token token2 = authenticationResource.authenticate(client.getClientId(), null, "session_key", "12345");
         assertTrue(token2 != null);
 
-        User user = authenticationResource.validateUser(token2.getAccessToken());
+        User user = authenticationResource.validateUser(token2.getTokenType() + " " + token2.getAccessToken());
         assertTrue(user != null);
         assertEquals("Test", user.getCompanyName());
     }

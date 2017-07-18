@@ -56,7 +56,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 String access_token = authToken.substring(7);
 
                 Token token = validateToken(token_type, access_token);
-                loadUserInfo(containerRequestContext, access_token, token);
+                loadUserInfo(containerRequestContext, authToken, token);
             } else {
                 //TODO: Uncomment when implementation is complete
                 // throw new WebApplicationException(Response.Status.UNAUTHORIZED);
@@ -86,10 +86,10 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
     }
 
-    private void loadUserInfo(ContainerRequestContext containerRequestContext, String access_token, Token token) {
+    private void loadUserInfo(ContainerRequestContext containerRequestContext, String authToken, Token token) {
         try {
             if (token.getGrantType().equals(SESSION_KEY)) {
-                User user = oAuthProvider.getUserInfo(access_token);
+                User user = oAuthProvider.getUserInfo(authToken);
                 containerRequestContext.setSecurityContext(createSecurityContext(user));
             }
         } catch (Throwable e) {

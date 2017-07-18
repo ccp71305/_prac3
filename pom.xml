@@ -11,6 +11,7 @@
 
     <modules>
         <module>commons</module>
+        <module>auth</module>
         <module>network-participant</module>
         <module>geography</module>
         <module>integration-profile</module>
@@ -18,7 +19,6 @@
         <module>oceanschedules</module>
         <module>oceanschedules-loader</module>
         <module>subscriptions</module>
-        <module>auth</module>
         <module>transaction-tracking</module>
     </modules>
 </project>
