@@ -10,5 +10,4 @@ public class PartnerDetails {
 
     private String partnerName;
     private String partnerURL;
-
 }
