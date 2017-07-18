@@ -66,6 +66,45 @@ public class FunctionUtilsTest {
     }
 
     /**
+     * Test of calculateScheduleTransitDuration method, of class FunctionUtils.
+     * null times
+     */
+    @Test
+    public void testCalculateScheduleTransitDurationNullTimes() {
+        System.out.println("testCalculateScheduleTransitDurationNullTimes");
+        ZonedDateTime dateBegin = null;
+        ZonedDateTime dateEnd = null;
+        Integer scheduleTransitDuration = FunctionUtils.calculateScheduleTransitDuration().apply(dateBegin, dateEnd);
+        Assert.assertEquals("Expected duration is null", null, scheduleTransitDuration);
+    }
+    
+    /**
+     * Test of calculateScheduleTransitDuration method, of class FunctionUtils.
+     * same times
+     */
+    @Test
+    public void testCalculateScheduleTransitDurationSameTimes() {
+        System.out.println("testCalculateScheduleTransitDurationSameTimes");
+        ZonedDateTime dateBegin = ZonedDateTime.now();
+        ZonedDateTime dateEnd = dateBegin;
+        Integer scheduleTransitDuration = FunctionUtils.calculateScheduleTransitDuration().apply(dateBegin, dateEnd);
+        Assert.assertEquals("Expected duration = 0 + 1", new Integer(1), scheduleTransitDuration);
+    }
+    
+    /**
+     * Test of calculateScheduleTransitDuration method, of class FunctionUtils.
+     * success
+     */
+    @Test
+    public void testCalculateScheduleTransitDurationSuccess() {
+        System.out.println("testCalculateScheduleTransitDurationSuccess");
+        ZonedDateTime dateBegin = ZonedDateTime.now();
+        ZonedDateTime dateEnd = dateBegin.plusDays(3);
+        Integer scheduleTransitDuration = FunctionUtils.calculateScheduleTransitDuration().apply(dateBegin, dateEnd);
+        Assert.assertEquals("Expected duration = 3 + 1", new Integer(4), scheduleTransitDuration);
+    }
+    
+    /**
      * Test of calculatePermutations method, of class FunctionUtils.
      * null sets
      */
