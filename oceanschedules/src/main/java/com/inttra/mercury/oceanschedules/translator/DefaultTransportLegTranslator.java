@@ -10,102 +10,102 @@ import java.util.Map;
 public class DefaultTransportLegTranslator implements TransportLegTranslator<Map> {
 
     @Override
-    public int getSequence(Map object) {
+    public int getSequence(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public String getTransportId(Map object) {
+    public String getTransportId(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public String getServiceName(Map object) {
+    public String getServiceName(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public String getTransportType(Map object) {
+    public String getTransportType(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public String getTranportName(Map object) {
+    public String getTranportName(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public String getConveyanceNumber(Map object) {
+    public String getConveyanceNumber(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public String getDepartureUnloc(Map object) {
+    public String getDepartureUnloc(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public String getDepartureCityName(Map object) {
+    public String getDepartureCityName(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public String getDepartureCountry(Map object) {
+    public String getDepartureCountry(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public String getDepartureSubdivision(Map object) {
+    public String getDepartureSubdivision(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public String getDepartureTerminal(Map object) {
+    public String getDepartureTerminal(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public ZonedDateTime getDepartureDate(Map object) {
+    public ZonedDateTime getDepartureDate(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public String getArrivalUnloc(Map object) {
+    public String getArrivalUnloc(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public String getArrivalCityName(Map object) {
+    public String getArrivalCityName(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public String getArrivalCountry(Map object) {
+    public String getArrivalCountry(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public String getArrivalSubdivision(Map object) {
+    public String getArrivalSubdivision(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public String getArrivalTerminal(Map object) {
+    public String getArrivalTerminal(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public ZonedDateTime getArrivalDate(Map object) {
+    public ZonedDateTime getArrivalDate(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public String getTransshipmentIndicator(Map object) {
+    public String getTransshipmentIndicator(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public int getTransitDuration(Map object) {
+    public int getTransitDuration(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 }
