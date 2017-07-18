@@ -13,12 +13,9 @@ import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.config.PartnerDetails;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.servlet.http.HttpServletResponse;
 import javax.ws.rs.*;
-import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriBuilder;
@@ -56,9 +53,7 @@ public class AuthResource {
         this.clientDao = clientDao;
         this.tokenDao = tokenDao;
         this.ptuiAuthenticator = ptuiAuthenticator;
-
         this.odexRedirectURL = UriBuilder.fromUri(applicationConfiguration.getPartnerDetails().getPartnerURL()).build();
-
     }
 
     /**
@@ -115,8 +110,7 @@ public class AuthResource {
     @GET
     @Timed
     @Path("/sso")
-    public void sso(@HeaderParam("Authorization") String authorization, @QueryParam("partner") String partner) {
-
+    public Response sso(@HeaderParam("Authorization") String authorization, @QueryParam("partner") String partner) {
         if (Strings.isNullOrEmpty(partner)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
@@ -127,9 +121,11 @@ public class AuthResource {
                 Client client = clientDao.getClient(partner);
                 if (null != client && client.getStatus().equals("Active")) {
                     Token oneTimeToken = generateToken(client, SESSION_KEY, token.getUserDetails());
-                    Response response = Response.seeOther(odexRedirectURL).build();
+                    Response response = Response.seeOther(odexRedirectURL).status(Response.Status.FOUND).build();
                     response.getHeaders().add("Authorization", oneTimeToken.getTokenType() + " " + oneTimeToken.getAccessToken());
-                    throw new WebApplicationException(response);
+                    return response;
+                } else {
+                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
                 }
             } else {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);

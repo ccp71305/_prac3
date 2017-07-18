@@ -63,7 +63,7 @@ public class AuthResourceTest {
 
         authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator);
 
-        client = Client.builder().clientId("3").clientName("Test").clientSecret("Secret").clientType("Application")
+        client = Client.builder().clientId("3").clientName("odex").clientSecret("Secret").clientType("Application")
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);
     }
