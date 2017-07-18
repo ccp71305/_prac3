@@ -75,7 +75,7 @@ public interface RestExchangeService {
         return request;
     }
 
-    default public WebTarget addQueryParameters(Map<String, String> queryParameters, WebTarget webTarget) {
+    default public WebTarget addQueryParameters(Map<String, Object> queryParameters, WebTarget webTarget) {
         if (null != queryParameters) {
             for (Entry queryParam : queryParameters.entrySet()) {
                 if (null != queryParam.getKey()) {

@@ -1,11 +1,15 @@
 package com.inttra.mercury.oceanschedules.util.function;
 
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
@@ -33,7 +37,7 @@ public class FunctionUtils {
         };
     }
 
-    public static BiFunction<ZonedDateTime, ZonedDateTime, Integer> calculateDuration() {
+    public static BiFunction<ZonedDateTime, ZonedDateTime, Integer> calculateScheduleTransitDuration() {
         return (ZonedDateTime fromDate, ZonedDateTime toDate) -> {
             if ((null != fromDate) && (null != toDate) && (toDate.compareTo(fromDate) >= 0)) {
                 fromDate = fromDate.truncatedTo(ChronoUnit.DAYS);
@@ -43,6 +47,20 @@ public class FunctionUtils {
             } else {
                 return null;
             }
+        };
+    }
+
+    public static BiFunction<Set<String>, Set<String>, Multimap<String, String>> calculatePermutations() {
+        return (Set<String> origins, Set<String> destinations) -> {
+            Multimap<String, String> permutations = HashMultimap.create();
+            if (origins != null && destinations != null) {
+                origins.stream().forEach((String origin) -> {
+                    destinations.stream().forEach((String destination) -> {
+                        permutations.put(origin, destination);
+                    });
+                });
+            }
+            return permutations;
         };
     }
 }

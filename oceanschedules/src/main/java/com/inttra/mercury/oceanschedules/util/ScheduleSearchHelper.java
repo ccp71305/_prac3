@@ -28,7 +28,12 @@ public class ScheduleSearchHelper {
     public ScheduleSearchHelper() {
     }
 
-    public static List<String> resolveRequestedScacCodes(String scacQueryParam) {
+    /**
+     * This helper method splits a comma separated list of scac codes, and uppercases them, into a list of String objects
+     * @param scacQueryParam comma separated string of scac codes
+     * @return 
+     */
+    public static List<String> splitScacCodeStringToUppercase(String scacQueryParam) {
         List<String> requestedScacCodes = null;
         if (null != scacQueryParam && !scacQueryParam.isEmpty()) {
             requestedScacCodes = Arrays.asList(scacQueryParam.split(Pattern.quote(","))).stream()

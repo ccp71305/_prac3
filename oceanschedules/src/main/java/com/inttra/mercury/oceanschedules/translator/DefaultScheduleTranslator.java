@@ -143,7 +143,7 @@ public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
 
     @Override
     public Integer getTotalDuration(Map scheduleDataHit) {
-        return FunctionUtils.calculateDuration().apply(getOriginDepartureDate(scheduleDataHit), getDestinationArrivalDate(scheduleDataHit));
+        return FunctionUtils.calculateScheduleTransitDuration().apply(getOriginDepartureDate(scheduleDataHit), getDestinationArrivalDate(scheduleDataHit));
     }
     
     @Override

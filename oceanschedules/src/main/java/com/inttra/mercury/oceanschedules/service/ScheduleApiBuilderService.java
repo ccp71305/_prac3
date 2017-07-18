@@ -46,6 +46,8 @@ public class ScheduleApiBuilderService {
         configuratorFunctionMap = new HashMap<>();
         configuratorFunctionMap.put(ResourceOwner.INTTRA.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new ElasticSearchScheduleRequestConfigurator());
         configuratorFunctionMap.put(ResourceOwner.HAMBURG_SUD.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new HamburgSudScheduleRequestConfigurator());
+        configuratorFunctionMap.put(ResourceOwner.ALIANCA.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new HamburgSudScheduleRequestConfigurator());
+        configuratorFunctionMap.put(ResourceOwner.CCNI.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new HamburgSudScheduleRequestConfigurator());
         configuratorFunctionMap.put(ResourceOwner.TEST_CARRIER.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new TestCarrierScheduleRequestConfigurator());
     }
 
@@ -58,7 +60,7 @@ public class ScheduleApiBuilderService {
         }
         if (FunctionUtils.mapContainsKey(resolvedQueryParams, ScheduleSearchRequiredCriteria.SCACS.getAttribute())) {
             String scacString = resolvedQueryParams.get(ScheduleSearchRequiredCriteria.SCACS.getAttribute()).toString();
-            List<String> requestedScacCodes = ScheduleSearchHelper.resolveRequestedScacCodes(scacString);
+            List<String> requestedScacCodes = ScheduleSearchHelper.splitScacCodeStringToUppercase(scacString);
             if (null != requestedScacCodes && !requestedScacCodes.isEmpty()) {
                 List<CarrierData> carrierData = networkParticipantClient.getCarrierDataByScacs(requestedScacCodes);
                 List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
@@ -88,15 +90,14 @@ public class ScheduleApiBuilderService {
             Map<String, String> scacCodeMap = carrierData.stream()
                     .collect(Collectors.toMap((CarrierData cData) -> cData.getCarrierId(), (CarrierData cData) -> cData.getScacCode()));
             fallbackScheduleDataResource.setScacCodeMapping(scacCodeMap);
-            configureStaticElasticSearchRequestProperties(scacCodeMap.keySet(), resolvedQueryParams, fallbackScheduleDataResource);
-            apiServices.add(fallbackScheduleDataResource);
+            apiServices.addAll(configureStaticElasticSearchRequestProperties(scacCodeMap.keySet(), resolvedQueryParams, fallbackScheduleDataResource));
         }
     }
 
-    private void configureStaticElasticSearchRequestProperties(Set<String> carrierIds, Map<String, Object> resolvedQueryParams, ServiceDiscoveryConfig fallbackScheduleDataResource) {
+    private Set<ServiceDiscoveryConfig> configureStaticElasticSearchRequestProperties(Set<String> carrierIds, Map<String, Object> resolvedQueryParams, ServiceDiscoveryConfig fallbackScheduleDataResource) {
         resolvedQueryParams.put(ElasticSearchScheduleRequestConfigurator.CARRIER_IDS_QUERY_PARAM, carrierIds);
         resolvedQueryParams.put(ElasticSearchScheduleRequestConfigurator.MAX_RESULTS_SIZE_QUERY_PARAM, serviceLocator.getMaxInttraScheduleQueryResultSize());
-        configureDynamicRequestProperties(fallbackScheduleDataResource, resolvedQueryParams);
+        return configureDynamicRequestProperties(fallbackScheduleDataResource, resolvedQueryParams);
     }
 
     private void addSubscribedCarrierApis(List<CarrierData> carrierData, Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
@@ -114,18 +115,17 @@ public class ScheduleApiBuilderService {
             CarrierData cData = (CarrierData) carrierDataIterator.next();
             if (FunctionUtils.mapContainsKey(subscribedCarrierResourcesMap, cData.getCarrierId())) {
                 ServiceDiscoveryConfig subscribedCarrierResource = subscribedCarrierResourcesMap.get(cData.getCarrierId());
-                configureDynamicRequestProperties(subscribedCarrierResource, resolvedQueryParams);
                 buildCarrierScacCodeToIdMapping(subscribedCarrierResource, cData.getCarrierId(), cData.getScacCode());
-                extractedCarrierSubscribedResources.add(subscribedCarrierResource);
+                extractedCarrierSubscribedResources.addAll(configureDynamicRequestProperties(subscribedCarrierResource, resolvedQueryParams));
                 carrierDataIterator.remove();
             }
         }
         return extractedCarrierSubscribedResources;
     }
 
-    private void configureDynamicRequestProperties(ServiceDiscoveryConfig subscribedCarrierResource, Map<String, Object> resolvedQueryParams) {
+    private Set<ServiceDiscoveryConfig> configureDynamicRequestProperties(ServiceDiscoveryConfig subscribedCarrierResource, Map<String, Object> resolvedQueryParams) {
         ApiRequestConfiguratorFunction apiRequestConfiguratorFunction = extractApiConfiguratorFunction(subscribedCarrierResource);
-        apiRequestConfiguratorFunction.accept(subscribedCarrierResource, resolvedQueryParams);
+        return apiRequestConfiguratorFunction.apply(subscribedCarrierResource, resolvedQueryParams);
     }
 
     private ApiRequestConfiguratorFunction extractApiConfiguratorFunction(ServiceDiscoveryConfig inttraCarrierResource) throws MercuryOSServiceException {

@@ -21,46 +21,46 @@ public class ScheduleSearchHelperTest {
     }
     
     /**
-     * Test of resolveRequestedScacCodes method, of class ScheduleSearchHelper.
+     * Test of splitScacCodeStringToUppercase method, of class ScheduleSearchHelper.
      * null values
      */
     @Test
-    public void testResolveRequestedScacCodesNullAll() {
-        System.out.println("resolveRequestedScacCodesNullAll");
-        List<String> result = Deencapsulation.invoke(scheduleSearchHelper, "resolveRequestedScacCodes", String.class);
+    public void testSplitScacCodeStringToUppercaseNullAll() {
+        System.out.println("testSplitScacCodeStringToUppercaseNullAll");
+        List<String> result = Deencapsulation.invoke(scheduleSearchHelper, "splitScacCodeStringToUppercase", String.class);
         Assert.assertEquals("Expected result to be null ", null, result);
     }
     
     /**
-     * Test of resolveRequestedScacCodes method, of class ScheduleSearchHelper.
+     * Test of splitScacCodeStringToUppercase method, of class ScheduleSearchHelper.
      * success with invalid scac
      */
     @Test
-    public void testResolveRequestedScacCodesSuccessWithInValidScac() {
-        System.out.println("testResolveRequestedScacCodesSuccess");
-        List<String> result = Deencapsulation.invoke(scheduleSearchHelper, "resolveRequestedScacCodes", "scacXXXXXXXX1001");
+    public void testSplitScacCodeStringToUppercaseSuccessWithInValidScac() {
+        System.out.println("testSplitScacCodeStringToUppercaseSuccessWithInValidScac");
+        List<String> result = Deencapsulation.invoke(scheduleSearchHelper, "splitScacCodeStringToUppercase", "scacXXXXXXXX1001");
         Assert.assertEquals("Expected result to be \"SCACXXXXXXXX1001\" ", "SCACXXXXXXXX1001", result.get(0));
     }
     
     /**
-     * Test of resolveRequestedScacCodes method, of class ScheduleSearchHelper.
+     * Test of splitScacCodeStringToUppercase method, of class ScheduleSearchHelper.
      * success no scac filter
      */
     @Test
-    public void testResolveRequestedScacCodesSuccessWithNoScac() {
-        System.out.println("testResolveRequestedScacCodesSuccess");
-        List<String> result = Deencapsulation.invoke(scheduleSearchHelper, "resolveRequestedScacCodes", "");
+    public void testSplitScacCodeStringToUppercaseSuccessWithNoScac() {
+        System.out.println("testSplitScacCodeStringToUppercaseSuccessWithNoScac");
+        List<String> result = Deencapsulation.invoke(scheduleSearchHelper, "splitScacCodeStringToUppercase", "");
         Assert.assertEquals("Expected result to be null ", null, result);
     }
     
     /**
-     * Test of resolveRequestedScacCodes method, of class ScheduleSearchHelper.
+     * Test of splitScacCodeStringToUppercase method, of class ScheduleSearchHelper.
      * success null scac code
      */
     @Test
-    public void testResolveRequestedScacCodesSuccessWithNullScac() {
-        System.out.println("testResolveRequestedScacCodesSuccess");
-        List<String> result = Deencapsulation.invoke(scheduleSearchHelper, "resolveRequestedScacCodes", String.class);
+    public void testSplitScacCodeStringToUppercaseSuccessWithNullScac() {
+        System.out.println("testSplitScacCodeStringToUppercaseSuccessWithNullScac");
+        List<String> result = Deencapsulation.invoke(scheduleSearchHelper, "splitScacCodeStringToUppercase", String.class);
         Assert.assertEquals("Expected result to be null ", null, result);
     }
 }

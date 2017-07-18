@@ -1,8 +1,10 @@
 package com.inttra.mercury.oceanschedules.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.io.Serializable;
 
 import java.util.Map;
+import java.util.Objects;
 import lombok.ToString;
 
 /**
@@ -12,8 +14,10 @@ import lombok.ToString;
  *
  */
 @ToString
-public class ServiceDiscoveryConfig {
+public class ServiceDiscoveryConfig implements Serializable {
 
+    private static final long serialVersionUID = 1943L;
+    
     private String type;
     private String owner;
     private String method;
@@ -22,7 +26,7 @@ public class ServiceDiscoveryConfig {
     private String port;
     private String baseUri;
     private String path;
-    private Map<String, String> queryParams;
+    private Map<String, Object> queryParams;
     private Map<String, String> headers;
     private boolean authorizationRequired;
     private Object payload;
@@ -92,11 +96,11 @@ public class ServiceDiscoveryConfig {
         this.path = path;
     }
 
-    public Map<String, String> getQueryParams() {
+    public Map<String, Object> getQueryParams() {
         return queryParams;
     }
 
-    public void setQueryParams(Map<String, String> queryParams) {
+    public void setQueryParams(Map<String, Object> queryParams) {
         this.queryParams = queryParams;
     }
 
@@ -132,6 +136,79 @@ public class ServiceDiscoveryConfig {
 
     public void setScacCodeMapping(Map<String, String> scacCodeMapping) {
         this.scacCodeMapping = scacCodeMapping;
+    }
+
+    @Override
+    public int hashCode() {
+        int hash = 3;
+        hash = 37 * hash + Objects.hashCode(this.type);
+        hash = 37 * hash + Objects.hashCode(this.owner);
+        hash = 37 * hash + Objects.hashCode(this.method);
+        hash = 37 * hash + Objects.hashCode(this.protocol);
+        hash = 37 * hash + Objects.hashCode(this.domain);
+        hash = 37 * hash + Objects.hashCode(this.port);
+        hash = 37 * hash + Objects.hashCode(this.baseUri);
+        hash = 37 * hash + Objects.hashCode(this.path);
+        hash = 37 * hash + Objects.hashCode(this.queryParams);
+        hash = 37 * hash + Objects.hashCode(this.headers);
+        hash = 37 * hash + (this.authorizationRequired ? 1 : 0);
+        hash = 37 * hash + Objects.hashCode(this.payload);
+        hash = 37 * hash + Objects.hashCode(this.scacCodeMapping);
+        return hash;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        final ServiceDiscoveryConfig other = (ServiceDiscoveryConfig) obj;
+        if (this.authorizationRequired != other.authorizationRequired) {
+            return false;
+        }
+        if (!Objects.equals(this.type, other.type)) {
+            return false;
+        }
+        if (!Objects.equals(this.owner, other.owner)) {
+            return false;
+        }
+        if (!Objects.equals(this.method, other.method)) {
+            return false;
+        }
+        if (!Objects.equals(this.protocol, other.protocol)) {
+            return false;
+        }
+        if (!Objects.equals(this.domain, other.domain)) {
+            return false;
+        }
+        if (!Objects.equals(this.port, other.port)) {
+            return false;
+        }
+        if (!Objects.equals(this.baseUri, other.baseUri)) {
+            return false;
+        }
+        if (!Objects.equals(this.path, other.path)) {
+            return false;
+        }
+        if (!Objects.equals(this.queryParams, other.queryParams)) {
+            return false;
+        }
+        if (!Objects.equals(this.headers, other.headers)) {
+            return false;
+        }
+        if (!Objects.equals(this.payload, other.payload)) {
+            return false;
+        }
+        if (!Objects.equals(this.scacCodeMapping, other.scacCodeMapping)) {
+            return false;
+        }
+        return true;
     }
 
 }

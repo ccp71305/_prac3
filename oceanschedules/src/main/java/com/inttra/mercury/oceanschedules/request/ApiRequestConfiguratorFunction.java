@@ -2,7 +2,8 @@ package com.inttra.mercury.oceanschedules.request;
 
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import java.util.Map;
-import java.util.function.BiConsumer;
+import java.util.Set;
+import java.util.function.BiFunction;
 
 /**
  * Functional interface for consuming a schedule ServiceDiscoveryConfig and
@@ -11,9 +12,9 @@ import java.util.function.BiConsumer;
  *
  */
 @FunctionalInterface
-public interface ApiRequestConfiguratorFunction extends BiConsumer<ServiceDiscoveryConfig, Map<String, String>> {
+public interface ApiRequestConfiguratorFunction extends BiFunction<ServiceDiscoveryConfig, Map<String, Object>, Set<ServiceDiscoveryConfig>> {
 
     @Override
-    public void accept(ServiceDiscoveryConfig serviceDiscoveryConfig, Map resolvedQueryParams);
+    public Set<ServiceDiscoveryConfig> apply(ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> resolvedQueryParams);
 
 }
