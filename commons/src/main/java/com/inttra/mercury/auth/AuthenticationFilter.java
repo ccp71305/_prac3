@@ -66,24 +66,6 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
 
-
-        //TODO: Need to remove below block once Web Client moves to OAuth Implementation
-        try {
-            Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
-            log.debug("Session key cookie: {}", sessionKeyCookie);
-
-            if (sessionKeyCookie == null) {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-            }
-
-            // authenticate and update security context
-            User user = ptuiAuthenticator.authenticate(sessionKeyCookie.getValue());
-            containerRequestContext.setSecurityContext(createSecurityContext(user));
-        } catch (Throwable e) {
-            // TODO : remove the exception handling and mock up security context
-            log.error("Cookie Authentication failure");
-            containerRequestContext.setSecurityContext(mockedSecurityContext());
-        }
     }
 
     private void loadUserInfo(ContainerRequestContext containerRequestContext, String authToken, Token token) {
