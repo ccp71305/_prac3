@@ -19,7 +19,6 @@ import java.util.Set;
 
 @Singleton
 @Slf4j
-@Deprecated
 public class PtuiAuthenticator {
 
     private Client jerseyClient;
