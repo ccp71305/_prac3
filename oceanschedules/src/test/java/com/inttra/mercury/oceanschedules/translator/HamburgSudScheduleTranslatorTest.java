@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.inttra.mercury.oceanschedules.translator;
 
 import java.io.IOException;
@@ -15,8 +10,8 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- *
- * @author rmr001
+ * Test class for HamburgSudScheduleTranslatorTest
+ * 
  */
 public class HamburgSudScheduleTranslatorTest {
     
