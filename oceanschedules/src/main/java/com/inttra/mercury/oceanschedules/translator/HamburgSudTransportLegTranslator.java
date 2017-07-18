@@ -31,7 +31,7 @@ public class HamburgSudTransportLegTranslator implements TransportLegTranslator<
     }
 
     @Override
-    public String getTranportName(Map<String, Object> leg) {
+    public String getTransportName(Map<String, Object> leg) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 

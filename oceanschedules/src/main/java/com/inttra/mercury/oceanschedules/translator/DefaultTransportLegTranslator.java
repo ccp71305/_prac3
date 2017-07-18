@@ -30,7 +30,7 @@ public class DefaultTransportLegTranslator implements TransportLegTranslator<Map
     }
 
     @Override
-    public String getTranportName(Map leg) {
+    public String getTransportName(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
