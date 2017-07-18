@@ -6,7 +6,6 @@ import java.io.Serializable;
 import java.util.Map;
 import java.util.Objects;
 import lombok.ToString;
-import lombok.EqualsAndHashCode;
 
 /**
  * rest contract object holding rest api details. These details are used to
