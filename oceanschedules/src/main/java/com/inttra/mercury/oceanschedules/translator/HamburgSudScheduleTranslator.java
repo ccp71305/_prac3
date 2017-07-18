@@ -13,142 +13,142 @@ import java.util.Map;
  * handles data extraction from hamburg sud schedule data
  *
  */
-public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map> {
+public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<String, Object>> {
 
     @Override
-    public String getScac(Map pointToPoint) {
+    public String getScac(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public String getCarrierName(Map pointToPoint) {
+    public String getCarrierName(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public String getServiceName(Map pointToPoint) {
+    public String getServiceName(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public String getVesselName(Map pointToPoint) {
+    public String getVesselName(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public String getVoyageNumber(Map pointToPoint) {
+    public String getVoyageNumber(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public String getImoNumber(Map pointToPoint) {
+    public String getImoNumber(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public String getOriginUnloc(Map pointToPoint) {
+    public String getOriginUnloc(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public String getOriginCountry(Map pointToPoint) {
+    public String getOriginCountry(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public String getOriginCityName(Map pointToPoint) {
+    public String getOriginCityName(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public String getOriginSubdivision(Map pointToPoint) {
+    public String getOriginSubdivision(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public String getOriginTerminal(Map pointToPoint) {
+    public String getOriginTerminal(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public String getDestinationUnloc(Map pointToPoint) {
+    public String getDestinationUnloc(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public String getDestinationCountry(Map pointToPoint) {
+    public String getDestinationCountry(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public String getDestinationSubdivision(Map pointToPoint) {
+    public String getDestinationSubdivision(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public String getDestinationCityName(Map pointToPoint) {
+    public String getDestinationCityName(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public String getDestinationTerminal(Map pointToPoint) {
+    public String getDestinationTerminal(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public ZonedDateTime getOriginDepartureDate(Map pointToPoint) {
+    public ZonedDateTime getOriginDepartureDate(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public ZonedDateTime getDestinationArrivalDate(Map pointToPoint) {
+    public ZonedDateTime getDestinationArrivalDate(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public ZonedDateTime getTerminalCutoff(Map pointToPoint) {
+    public ZonedDateTime getTerminalCutoff(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public ZonedDateTime getBkCutoff(Map pointToPoint) {
+    public ZonedDateTime getBkCutoff(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public ZonedDateTime getSiCutoff(Map pointToPoint) {
+    public ZonedDateTime getSiCutoff(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public ZonedDateTime getHazBkCutoff(Map pointToPoint) {
+    public ZonedDateTime getHazBkCutoff(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public ZonedDateTime getVgmCutoff(Map pointToPoint) {
+    public ZonedDateTime getVgmCutoff(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public ZonedDateTime getReeferCutoff(Map pointToPoint) {
+    public ZonedDateTime getReeferCutoff(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public Integer getTotalDuration(Map pointToPoint) {
+    public Integer getTotalDuration(Map<String, Object> pointToPoint) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
     
     @Override
-    public String getScheduleType(Map pointToPoint) {
+    public String getScheduleType(Map<String, Object> pointToPoint) {
         return null;
     }
 
     @Override
-    public List<Map> getTransportLegs(Map pointToPoint) {
+    public List<Map<String, Object>> getTransportLegs(Map<String, Object> pointToPoint) {
         if(FunctionUtils.mapContainsKey(pointToPoint, HamburgSudScheduleDataResponse.LEG.getAttribute())) {
-            return (ArrayList) pointToPoint.get(HamburgSudScheduleDataResponse.LEG.getAttribute());
+            return (ArrayList<Map<String, Object>>) pointToPoint.get(HamburgSudScheduleDataResponse.LEG.getAttribute());
         }
         return Collections.emptyList();
     }
