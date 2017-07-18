@@ -142,7 +142,7 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<Stri
     
     @Override
     public String getScheduleType(Map<String, Object> pointToPoint) {
-        return null;
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
