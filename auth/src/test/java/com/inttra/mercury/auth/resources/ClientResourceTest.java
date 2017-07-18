@@ -57,7 +57,7 @@ public class ClientResourceTest {
         clientIds.add(expectedClientResult.getClientId());
         client.setClientName("updated test");
         Client client1 = instance.updateClient(client, client.getClientId());
-        assertEquals("updated test", client.getClientName());
+        assertEquals("updated test", client1.getClientName());
         client.setClientName("Test");
     }
 
