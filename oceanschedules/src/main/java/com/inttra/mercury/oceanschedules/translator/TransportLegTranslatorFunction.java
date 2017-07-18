@@ -49,7 +49,7 @@ public class TransportLegTranslatorFunction implements Function<List<Map>, List<
         translatedTransportLeg.setTransportID(transportLegTranslator.getTransportId(transportLeg));
         translatedTransportLeg.setServiceName(transportLegTranslator.getServiceName(transportLeg));
         translatedTransportLeg.setTransportType(transportLegTranslator.getTransportType(transportLeg));
-        translatedTransportLeg.setTransportName(transportLegTranslator.getTranportName(transportLeg));
+        translatedTransportLeg.setTransportName(transportLegTranslator.getTransportName(transportLeg));
         translatedTransportLeg.setConveyanceNumber(transportLegTranslator.getConveyanceNumber(transportLeg));
         translatedTransportLeg.setDepartureUnloc(transportLegTranslator.getDepartureUnloc(transportLeg));
         translatedTransportLeg.setDepartureCityName(transportLegTranslator.getDepartureCityName(transportLeg));

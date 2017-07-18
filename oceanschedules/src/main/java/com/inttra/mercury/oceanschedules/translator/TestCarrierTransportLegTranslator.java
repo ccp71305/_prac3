@@ -40,7 +40,7 @@ public class TestCarrierTransportLegTranslator implements TransportLegTranslator
     }
 
     @Override
-    public String getTranportName(Map<String,Object> scheduleDataHit) {
+    public String getTransportName(Map<String,Object> scheduleDataHit) {
         return getValue(scheduleDataHit,"transportName");
     }
 

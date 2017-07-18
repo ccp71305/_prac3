@@ -18,7 +18,7 @@ public interface TransportLegTranslator<T> {
 
     public String getTransportType(T object);
 
-    public String getTranportName(T object);
+    public String getTransportName(T object);
 
     public String getConveyanceNumber(T object);
 
