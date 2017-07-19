@@ -18,7 +18,8 @@ public class HamburgSudTransportLegTranslator implements TransportLegTranslator<
 
     @Override
     public String getTransportId(Map<String, Object> leg) {
-        return null;
+        Map<String, Object> vesselAttributes = FunctionUtils.extractMapAttributes().apply(leg, HamburgSudScheduleDataResponse.VESSEL.getAttribute());
+        return FunctionUtils.extractSingleMapAttribute().apply(vesselAttributes, HamburgSudScheduleDataResponse.IMO_NUMBER.getAttribute());
     }
 
     @Override
@@ -28,22 +29,24 @@ public class HamburgSudTransportLegTranslator implements TransportLegTranslator<
 
     @Override
     public String getTransportType(Map<String, Object> leg) {
-        return null;
+        return FunctionUtils.extractSingleMapAttribute().apply(leg, HamburgSudScheduleDataResponse.TRANSPORT_MODE.getAttribute());
     }
 
     @Override
     public String getTransportName(Map<String, Object> leg) {
-        return null;
+        Map<String, Object> vesselAttributes = FunctionUtils.extractMapAttributes().apply(leg, HamburgSudScheduleDataResponse.VESSEL.getAttribute());
+        return FunctionUtils.extractSingleMapAttribute().apply(vesselAttributes, HamburgSudScheduleDataResponse.NAME.getAttribute());
     }
 
     @Override
     public String getConveyanceNumber(Map<String, Object> leg) {
-        return null;
+        Map<String, Object> vesselAttributes = FunctionUtils.extractMapAttributes().apply(leg, HamburgSudScheduleDataResponse.VESSEL.getAttribute());
+        return FunctionUtils.extractSingleMapAttribute().apply(vesselAttributes, HamburgSudScheduleDataResponse.VOYAGE.getAttribute());
     }
 
     @Override
     public String getDepartureUnloc(Map<String, Object> leg) {
-        Map<String, Object> fromAttributes = extractFromAttributes(leg);
+        Map<String, Object> fromAttributes = FunctionUtils.extractMapAttributes().apply(leg, HamburgSudScheduleDataResponse.FROM.getAttribute());
         return FunctionUtils.extractSingleMapAttribute().apply(fromAttributes, HamburgSudScheduleDataResponse.UNLOCODE.getAttribute());
     }
 
@@ -75,7 +78,7 @@ public class HamburgSudTransportLegTranslator implements TransportLegTranslator<
 
     @Override
     public String getArrivalUnloc(Map<String, Object> leg) {
-        Map<String, Object> toAttributes = extractToAttributes(leg);
+        Map<String, Object> toAttributes = FunctionUtils.extractMapAttributes().apply(leg, HamburgSudScheduleDataResponse.TO.getAttribute());
         return FunctionUtils.extractSingleMapAttribute().apply(toAttributes, HamburgSudScheduleDataResponse.UNLOCODE.getAttribute());
     }
 
@@ -117,17 +120,5 @@ public class HamburgSudTransportLegTranslator implements TransportLegTranslator<
             return Integer.parseInt(duration);
         }
         return null;
-    }
-
-    private Map<String, Object> extractFromAttributes(Map<String, Object> leg) {
-        return FunctionUtils.extractMapAttributes().apply(leg, HamburgSudScheduleDataResponse.FROM.getAttribute());
-    }
-
-    private Map<String, Object> extractToAttributes(Map<String, Object> leg) {
-        return FunctionUtils.extractMapAttributes().apply(leg, HamburgSudScheduleDataResponse.TO.getAttribute());
-    }
-
-    private Map<String, Object> extractVesselAttributes(Map<String, Object> leg) {
-        return FunctionUtils.extractMapAttributes().apply(leg, HamburgSudScheduleDataResponse.VESSEL.getAttribute());
     }
 }

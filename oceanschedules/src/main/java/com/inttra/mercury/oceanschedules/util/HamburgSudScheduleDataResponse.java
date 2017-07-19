@@ -17,6 +17,7 @@ public enum HamburgSudScheduleDataResponse {
     FACILITY_CODE("facilityCode"),
     FACILITY_NAME("facilityName"),
     TRANSPORT_MODE("transportMode"),
+    TRANSPORT_MODE_LINER("Liner"),
     IS_TRANSSHIPMENT("isTransshipment"),
     DURATION_IN_DAYS("duration"),
     CARGO_CUTOFF_IN_LOCAL_TIME("cargoCutOffLT"),

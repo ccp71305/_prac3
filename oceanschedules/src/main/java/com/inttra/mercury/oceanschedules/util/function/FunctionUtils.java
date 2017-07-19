@@ -8,11 +8,14 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * contains helper utility functions used throughout this application
@@ -79,9 +82,36 @@ public class FunctionUtils {
     public static BiFunction<Map<String, Object>, String, Map<String, Object>> extractMapAttributes() {
         return (Map<String, Object> attributeMap, String attribute) -> {
             if (mapContainsKey(attributeMap, attribute)) {
-                return (Map<String, Object>) attributeMap.get(attribute);
+                Map<String, Object> extractedMap = (Map<String, Object>) attributeMap.get(attribute);
+                if(extractedMap != null) {
+                    return extractedMap;
+                }
             }
-            return null;
+            return Collections.emptyMap();
+        };
+    }
+    
+    public static BiFunction<Map<String, Object>, String, List<String>> extractListOfSingleAttributes() {
+        return (Map<String, Object> attributeMap, String attribute) -> {
+            if (mapContainsKey(attributeMap, attribute)) {
+                List<String> attributeList = (List<String>) attributeMap.get(attribute);
+                if(attributeList != null) {
+                    return attributeList;
+                }
+            }
+            return Collections.emptyList();
+        };
+    }
+    
+    public static BiFunction<Map<String, Object>, String, List<Map<String, Object>>> extractListOfMapAttributes() {
+        return (Map<String, Object> attributeMap, String attribute) -> {
+            if (mapContainsKey(attributeMap, attribute)) {
+                List<Map<String, Object>> attributeList = (List<Map<String, Object>>) attributeMap.get(attribute);
+                if(attributeList != null) {
+                    return attributeList;
+                }
+            }
+            return Collections.emptyList();
         };
     }
 }
