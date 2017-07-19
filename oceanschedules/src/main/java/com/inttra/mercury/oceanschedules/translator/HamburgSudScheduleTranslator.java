@@ -4,12 +4,9 @@ import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleDataResponse;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.time.ZonedDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * handles data extraction from hamburg sud schedule data
@@ -165,7 +162,7 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<Stri
         boolean hasTransshipment = linerTypeTransportLegs.stream().anyMatch((Map<String, Object> linerTypeTransportLeg) -> {
             String isTransshipmentString = FunctionUtils.extractSingleMapAttribute().apply(linerTypeTransportLeg, HamburgSudScheduleDataResponse.IS_TRANSSHIPMENT.getAttribute());
             boolean isTransshipment = Boolean.parseBoolean(isTransshipmentString);
-            return isTransshipment == true;
+            return isTransshipment;
         });
         if(hasTransshipment) {
             return ScheduleType.TRANSSHIPMENT.getType();

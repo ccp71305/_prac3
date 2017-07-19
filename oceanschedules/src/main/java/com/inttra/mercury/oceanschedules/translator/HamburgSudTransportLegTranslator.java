@@ -52,22 +52,23 @@ public class HamburgSudTransportLegTranslator implements TransportLegTranslator<
 
     @Override
     public String getDepartureCityName(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return null;
     }
 
     @Override
     public String getDepartureCountry(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return null;
     }
 
     @Override
     public String getDepartureSubdivision(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return null;
     }
 
     @Override
     public String getDepartureTerminal(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        Map<String, Object> fromAttribute = FunctionUtils.extractMapAttributes().apply(leg, HamburgSudScheduleDataResponse.FROM.getAttribute());
+        return FunctionUtils.extractSingleMapAttribute().apply(fromAttribute, HamburgSudScheduleDataResponse.FACILITY_NAME.getAttribute());
     }
 
     @Override
@@ -84,22 +85,23 @@ public class HamburgSudTransportLegTranslator implements TransportLegTranslator<
 
     @Override
     public String getArrivalCityName(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return null;
     }
 
     @Override
     public String getArrivalCountry(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return null;
     }
 
     @Override
     public String getArrivalSubdivision(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return null;
     }
 
     @Override
     public String getArrivalTerminal(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        Map<String, Object> toAttribute = FunctionUtils.extractMapAttributes().apply(leg, HamburgSudScheduleDataResponse.TO.getAttribute());
+        return FunctionUtils.extractSingleMapAttribute().apply(toAttribute, HamburgSudScheduleDataResponse.FACILITY_NAME.getAttribute());
     }
 
     @Override

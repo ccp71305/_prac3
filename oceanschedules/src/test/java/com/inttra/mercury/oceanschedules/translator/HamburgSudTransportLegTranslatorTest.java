@@ -96,37 +96,41 @@ public class HamburgSudTransportLegTranslatorTest {
     /**
      * Test of getDepartureCityName method, of class HamburgSudTransportLegTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetDepartureCityName() throws UnsupportedOperationException {
+    @Test
+    public void testGetDepartureCityName() {
         System.out.println("getDepartureCityName");
-        hamburgSudTransportLegTranslator.getDepartureCityName(null);
+        String departureCityName = hamburgSudTransportLegTranslator.getDepartureCityName(null);
+        Assert.assertEquals("Expected null result ", null, departureCityName);
     }
 
     /**
      * Test of getDepartureCountry method, of class HamburgSudTransportLegTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetDepartureCountry() throws UnsupportedOperationException {
+    @Test
+    public void testGetDepartureCountry() {
         System.out.println("getDepartureCountry");
-        hamburgSudTransportLegTranslator.getDepartureCountry(null);
+        String departureCountry = hamburgSudTransportLegTranslator.getDepartureCountry(null);
+        Assert.assertEquals("Expected null result ", null, departureCountry);
     }
 
     /**
      * Test of getDepartureSubdivision method, of class HamburgSudTransportLegTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetDepartureSubdivision() throws UnsupportedOperationException {
+    @Test
+    public void testGetDepartureSubdivision() {
         System.out.println("getDepartureSubdivision");
-        hamburgSudTransportLegTranslator.getDepartureSubdivision(null);
+        String departureSubdivision = hamburgSudTransportLegTranslator.getDepartureSubdivision(null);
+        Assert.assertEquals("Expected null result ", null, departureSubdivision);
     }
 
     /**
      * Test of getDepartureTerminal method, of class HamburgSudTransportLegTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetDepartureTerminal() throws UnsupportedOperationException {
+    @Test
+    public void testGetDepartureTerminal() {
         System.out.println("getDepartureTerminal");
-        hamburgSudTransportLegTranslator.getDepartureTerminal(null);
+        String departureTerminal = hamburgSudTransportLegTranslator.getDepartureTerminal(null);
+        Assert.assertEquals("Expected null result ", null, departureTerminal);
     }
 
     /**
@@ -152,8 +156,8 @@ public class HamburgSudTransportLegTranslatorTest {
     /**
      * Test of getArrivalCityName method, of class HamburgSudTransportLegTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetArrivalCityName() throws UnsupportedOperationException {
+    @Test
+    public void testGetArrivalCityName() {
         System.out.println("getArrivalCityName");
         hamburgSudTransportLegTranslator.getArrivalCityName(null);
     }
@@ -161,8 +165,8 @@ public class HamburgSudTransportLegTranslatorTest {
     /**
      * Test of getArrivalCountry method, of class HamburgSudTransportLegTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetArrivalCountry() throws UnsupportedOperationException {
+    @Test
+    public void testGetArrivalCountry() {
         System.out.println("getArrivalCountry");
         hamburgSudTransportLegTranslator.getArrivalCountry(null);
     }
@@ -170,8 +174,8 @@ public class HamburgSudTransportLegTranslatorTest {
     /**
      * Test of getArrivalSubdivision method, of class HamburgSudTransportLegTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetArrivalSubdivision() throws UnsupportedOperationException {
+    @Test
+    public void testGetArrivalSubdivision() {
         System.out.println("getArrivalSubdivision");
         hamburgSudTransportLegTranslator.getArrivalSubdivision(null);
     }
@@ -179,10 +183,11 @@ public class HamburgSudTransportLegTranslatorTest {
     /**
      * Test of getArrivalTerminal method, of class HamburgSudTransportLegTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetArrivalTerminal() throws UnsupportedOperationException {
+    @Test
+    public void testGetArrivalTerminal() {
         System.out.println("getArrivalTerminal");
-        hamburgSudTransportLegTranslator.getArrivalTerminal(null);
+        String arrivalTerminal = hamburgSudTransportLegTranslator.getArrivalTerminal(null);
+        Assert.assertEquals("Expected null result ", null, arrivalTerminal);
     }
 
     /**
