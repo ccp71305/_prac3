@@ -6,7 +6,6 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
-import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.Priority;
@@ -15,7 +14,6 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerRequestFilter;
 import javax.ws.rs.container.PreMatching;
-import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
@@ -29,14 +27,12 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     public static final String SESSION_KEY = "session_key";
 
     private OAuthProvider oAuthProvider;
-    private PtuiAuthenticator ptuiAuthenticator;
     private MercuryAuthorizer mercuryAuthorizer;
 
     @Inject
-    public AuthenticationFilter(PtuiAuthenticator ptuiAuthenticator, MercuryAuthorizer mercuryAuthorizer, OAuthProvider oAuthProvider) {
+    public AuthenticationFilter(MercuryAuthorizer mercuryAuthorizer, OAuthProvider oAuthProvider) {
         this.mercuryAuthorizer = mercuryAuthorizer;
         this.oAuthProvider = oAuthProvider;
-        this.ptuiAuthenticator = ptuiAuthenticator;
     }
 
     @Override
@@ -66,24 +62,6 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
 
-
-        //TODO: Need to remove below block once Web Client moves to OAuth Implementation
-        try {
-            Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
-            log.debug("Session key cookie: {}", sessionKeyCookie);
-
-            if (sessionKeyCookie == null) {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-            }
-
-            // authenticate and update security context
-            User user = ptuiAuthenticator.authenticate(sessionKeyCookie.getValue());
-            containerRequestContext.setSecurityContext(createSecurityContext(user));
-        } catch (Throwable e) {
-            // TODO : remove the exception handling and mock up security context
-            log.error("Cookie Authentication failure");
-            containerRequestContext.setSecurityContext(mockedSecurityContext());
-        }
     }
 
     private void loadUserInfo(ContainerRequestContext containerRequestContext, String authToken, Token token) {
