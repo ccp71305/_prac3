@@ -74,8 +74,8 @@ jerseyClient:
 securityResources:
   securityContextMocked: true
   ptuiAuthenticationUri: https://www.gamma.inttra.com/portalservices/v1/user/session
-    oauthTokenValidationUri: https://mercury-api.gamma.inttra.com/network/auth/validate
-    userInfoUri: https://mercury-api.gamma.inttra.com/network/auth/validate-user
+  oauthTokenValidationUri: https://mercury-api.gamma.inttra.com/network/auth/validate
+  userInfoUri: https://mercury-api.gamma.inttra.com/network/auth/validate-user
 
 serviceDiscovery:
   inttraResources:
