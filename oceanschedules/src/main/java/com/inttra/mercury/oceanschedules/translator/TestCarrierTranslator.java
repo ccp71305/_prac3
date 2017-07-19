@@ -184,6 +184,6 @@ public class TestCarrierTranslator implements ScheduleTranslator<Map<String,Obje
         if (date == null) {
             return null;
         }
-        return FunctionUtils.convertElasticScheduleDateFormat().apply(date.toString());
+        return FunctionUtils.convertToCanonicalScheduleDateFormat().apply(date.toString());
     }
 }

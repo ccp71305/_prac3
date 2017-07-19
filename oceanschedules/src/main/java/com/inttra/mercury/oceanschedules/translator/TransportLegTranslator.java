@@ -10,7 +10,7 @@ import java.time.ZonedDateTime;
  */
 public interface TransportLegTranslator<T> {
 
-    public int getSequence(T object);
+    public Integer getSequence(T object);
 
     public String getTransportId(T object);
 
@@ -48,5 +48,5 @@ public interface TransportLegTranslator<T> {
 
     public String getTransshipmentIndicator(T object);
 
-    public int getTransitDuration(T object);
+    public Integer getTransitDuration(T object);
 }

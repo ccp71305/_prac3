@@ -12,7 +12,7 @@ import java.util.Map;
 public class TestCarrierTransportLegTranslator implements TransportLegTranslator<Map<String,Object>> {
 
     @Override
-    public int getSequence(Map<String,Object> scheduleDataHit) {
+    public Integer getSequence(Map<String,Object> scheduleDataHit) {
         Object sequence =  scheduleDataHit.get("sequence");
         if (sequence == null) {
             return 0;
@@ -115,7 +115,7 @@ public class TestCarrierTransportLegTranslator implements TransportLegTranslator
     }
 
     @Override
-    public int getTransitDuration(Map<String,Object> scheduleDataHit) {
+    public Integer getTransitDuration(Map<String,Object> scheduleDataHit) {
         Object duration =  scheduleDataHit.get("transitDuration");
         if (duration == null) {
             return 0;
@@ -143,7 +143,7 @@ public class TestCarrierTransportLegTranslator implements TransportLegTranslator
         if (date == null) {
             return null;
         }
-        return FunctionUtils.convertElasticScheduleDateFormat().apply(date.toString());
+        return FunctionUtils.convertToCanonicalScheduleDateFormat().apply(date.toString());
     }
 
 }

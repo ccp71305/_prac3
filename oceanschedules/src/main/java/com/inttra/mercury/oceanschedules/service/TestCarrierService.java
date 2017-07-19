@@ -500,10 +500,10 @@ public class TestCarrierService {
             searchDate = searchDate.trim() + " 00:00:00";
         }
         if (searchDateType.toLowerCase().contains("depart")) {
-            startDate =FunctionUtils.convertElasticScheduleDateFormat().apply(searchDate);
+            startDate =FunctionUtils.convertToCanonicalScheduleDateFormat().apply(searchDate);
             endDate = null;
         } else {
-            endDate =FunctionUtils.convertElasticScheduleDateFormat().apply(searchDate);
+            endDate =FunctionUtils.convertToCanonicalScheduleDateFormat().apply(searchDate);
             startDate = null;
         }
         schedules.add(getScheduleOne(origin, destination, startDate, endDate));

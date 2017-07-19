@@ -102,13 +102,13 @@ public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
     @Override
     public ZonedDateTime getOriginDepartureDate(Map scheduleDataHit) {
         String originDepartureDate = extractAttributeFromSourceAttribute(scheduleDataHit, InttraScheduleDataResponse.ORIGIN_DEPARTURE_DATE.getAttribute());
-        return FunctionUtils.convertElasticScheduleDateFormat().apply(originDepartureDate);
+        return FunctionUtils.convertToCanonicalScheduleDateFormat().apply(originDepartureDate);
     }
 
     @Override
     public ZonedDateTime getDestinationArrivalDate(Map scheduleDataHit) {
         String destinationArrivalDate = extractAttributeFromSourceAttribute(scheduleDataHit, InttraScheduleDataResponse.DESTINATION_ARRIVAL_DATE.getAttribute());
-        return FunctionUtils.convertElasticScheduleDateFormat().apply(destinationArrivalDate);
+        return FunctionUtils.convertToCanonicalScheduleDateFormat().apply(destinationArrivalDate);
     }
 
     @Override

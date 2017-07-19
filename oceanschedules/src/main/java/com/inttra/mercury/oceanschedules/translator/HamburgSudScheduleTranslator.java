@@ -137,7 +137,12 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<Stri
 
     @Override
     public Integer getTotalDuration(Map<String, Object> pointToPoint) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        Map<String, Object> routingAttributes = FunctionUtils.extractMapAttributes().apply(pointToPoint, HamburgSudScheduleDataResponse.ROUTING.getAttribute());
+        String commercialTransitTime = FunctionUtils.extractSingleMapAttribute().apply(routingAttributes, HamburgSudScheduleDataResponse.COMMERCIAL_TRANSIT_TIME.getAttribute());
+        if(commercialTransitTime != null) {
+            return Integer.parseInt(commercialTransitTime);
+        }
+        return null;
     }
     
     @Override

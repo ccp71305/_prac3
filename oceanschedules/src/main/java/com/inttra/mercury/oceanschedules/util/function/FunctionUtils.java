@@ -2,12 +2,12 @@ package com.inttra.mercury.oceanschedules.util.function;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
+import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleDataResponse;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
@@ -26,10 +26,10 @@ public class FunctionUtils {
         return mapContainsKey.test(map, key);
     }
 
-    public static Function<String, ZonedDateTime> convertElasticScheduleDateFormat() {
+    public static Function<String, ZonedDateTime> convertToCanonicalScheduleDateFormat() {
         return (String dateString) -> {
             if (null != dateString) {
-                return ZonedDateTime.parse(dateString, DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())
+                return ZonedDateTime.parse(dateString, DateTimeFormatter.ofPattern(TimeAttribute.SCHEDULE_DATE_PATTERN.getAttribute())
                         .withZone(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())));
             } else {
                 return null;
@@ -61,6 +61,27 @@ public class FunctionUtils {
                 });
             }
             return permutations;
+        };
+    }
+    
+    public static BiFunction<Map<String, Object>, String, String> extractSingleMapAttribute() {
+        return (Map<String, Object> attributeMap, String attribute) -> {
+            if (mapContainsKey(attributeMap, attribute)) {
+                Object extractedAttribute = attributeMap.get(attribute);
+                if (extractedAttribute != null) {
+                    return extractedAttribute.toString();
+                }
+            }
+            return null;
+        };
+    }
+    
+    public static BiFunction<Map<String, Object>, String, Map<String, Object>> extractMapAttributes() {
+        return (Map<String, Object> attributeMap, String attribute) -> {
+            if (mapContainsKey(attributeMap, attribute)) {
+                return (Map<String, Object>) attributeMap.get(attribute);
+            }
+            return null;
         };
     }
 }

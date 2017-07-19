@@ -1,8 +1,9 @@
 package com.inttra.mercury.oceanschedules.translator;
 
+import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleDataResponse;
+import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.time.ZonedDateTime;
 import java.util.Map;
-
 
 /**
  * handles data extraction from hamburg sud transport leg data
@@ -11,38 +12,39 @@ import java.util.Map;
 public class HamburgSudTransportLegTranslator implements TransportLegTranslator<Map<String, Object>> {
 
     @Override
-    public int getSequence(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    public Integer getSequence(Map<String, Object> leg) {
+        return null;
     }
 
     @Override
     public String getTransportId(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return null;
     }
 
     @Override
     public String getServiceName(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return null;
     }
 
     @Override
     public String getTransportType(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return null;
     }
 
     @Override
     public String getTransportName(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return null;
     }
 
     @Override
     public String getConveyanceNumber(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return null;
     }
 
     @Override
     public String getDepartureUnloc(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        Map<String, Object> fromAttributes = extractFromAttributes(leg);
+        return FunctionUtils.extractSingleMapAttribute().apply(fromAttributes, HamburgSudScheduleDataResponse.UNLOCODE.getAttribute());
     }
 
     @Override
@@ -67,12 +69,14 @@ public class HamburgSudTransportLegTranslator implements TransportLegTranslator<
 
     @Override
     public ZonedDateTime getDepartureDate(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        String expectedDeparture = FunctionUtils.extractSingleMapAttribute().apply(leg, HamburgSudScheduleDataResponse.EXPECTED_DEPARTURE_IN_UTC.getAttribute());
+        return FunctionUtils.convertToCanonicalScheduleDateFormat().apply(expectedDeparture);
     }
 
     @Override
     public String getArrivalUnloc(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        Map<String, Object> toAttributes = extractToAttributes(leg);
+        return FunctionUtils.extractSingleMapAttribute().apply(toAttributes, HamburgSudScheduleDataResponse.UNLOCODE.getAttribute());
     }
 
     @Override
@@ -97,17 +101,33 @@ public class HamburgSudTransportLegTranslator implements TransportLegTranslator<
 
     @Override
     public ZonedDateTime getArrivalDate(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        String expectedArrival = FunctionUtils.extractSingleMapAttribute().apply(leg, HamburgSudScheduleDataResponse.EXPECTED_ARRIVAL_IN_UTC.getAttribute());
+        return FunctionUtils.convertToCanonicalScheduleDateFormat().apply(expectedArrival);
     }
 
     @Override
     public String getTransshipmentIndicator(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return FunctionUtils.extractSingleMapAttribute().apply(leg, HamburgSudScheduleDataResponse.IS_TRANSSHIPMENT.getAttribute());
     }
 
     @Override
-    public int getTransitDuration(Map<String, Object> leg) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    public Integer getTransitDuration(Map<String, Object> leg) {
+        String duration = FunctionUtils.extractSingleMapAttribute().apply(leg, HamburgSudScheduleDataResponse.DURATION_IN_DAYS.getAttribute());
+        if(duration != null) {
+            return Integer.parseInt(duration);
+        }
+        return null;
     }
 
+    private Map<String, Object> extractFromAttributes(Map<String, Object> leg) {
+        return FunctionUtils.extractMapAttributes().apply(leg, HamburgSudScheduleDataResponse.FROM.getAttribute());
+    }
+
+    private Map<String, Object> extractToAttributes(Map<String, Object> leg) {
+        return FunctionUtils.extractMapAttributes().apply(leg, HamburgSudScheduleDataResponse.TO.getAttribute());
+    }
+
+    private Map<String, Object> extractVesselAttributes(Map<String, Object> leg) {
+        return FunctionUtils.extractMapAttributes().apply(leg, HamburgSudScheduleDataResponse.VESSEL.getAttribute());
+    }
 }
