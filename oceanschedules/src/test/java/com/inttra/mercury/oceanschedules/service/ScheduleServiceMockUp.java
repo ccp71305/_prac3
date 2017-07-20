@@ -53,11 +53,6 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return getCarrierDataList();
             }
         };
-        new MockUp<EnrichmentService>() {
-            @Mock
-            void enrichScheduleData(List<Schedule> scheduleData) {
-            }
-        };
     }
 
     public void initializeGetSchedulesGetApiServicesExceptionMockUp() {
@@ -88,11 +83,6 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return serviceDiscoveryConfig;
             }
         };
-        new MockUp<EnrichmentService>() {
-            @Mock
-            void enrichScheduleData(List<Schedule> scheduleData) {
-            }
-        };
     }
 
     public void initializeGetSchedulesAggregateCarrierSchedulesExceptionMockUp() {
@@ -114,11 +104,6 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return populateDummyQueryParams();
             }
         };
-        new MockUp<EnrichmentService>() {
-            @Mock
-            void enrichScheduleData(List<Schedule> scheduleData) {
-            }
-        };
     }
 
     public void initializeAggregateCarrierSchedulesSuccessMockUp() {
@@ -136,6 +121,12 @@ public class ScheduleServiceMockUp extends MockUpBase {
             @Mock
             List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, Object> queryParams, ExecutorService executorService) {
                 return buildResponseList();
+            }
+        };
+        
+        new MockUp<EnrichmentService>() {
+            @Mock
+            void enrichScheduleData(List<Schedule> scheduleData) {
             }
         };
     }
@@ -162,6 +153,12 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return buildResponseList();
             }
         };
+        
+        new MockUp<EnrichmentService>() {
+            @Mock
+            void enrichScheduleData(List<Schedule> scheduleData) {
+            }
+        };
     }
 
     public void initializeAggregateCarrierSchedulesDoPerformRestRequestExceptionMockUp() {
@@ -179,6 +176,12 @@ public class ScheduleServiceMockUp extends MockUpBase {
             @Mock
             List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, Object> queryParams, ExecutorService executorService) {
                 return buildResponseList();
+            }
+        };
+        
+        new MockUp<EnrichmentService>() {
+            @Mock
+            void enrichScheduleData(List<Schedule> scheduleData) {
             }
         };
     }
