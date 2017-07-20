@@ -17,17 +17,20 @@ import java.util.List;
 @Singleton
 @Slf4j
 public class TestCarrierService {
+
     private final static int DATE_LENGTH = 10;
+
     private final class Durations {
+
         int total;
         int leg1;
         int leg2;
         int leg3;
 
         public Durations(int total,
-                         int leg1,
-                         int leg2,
-                         int leg3) {
+                int leg1,
+                int leg2,
+                int leg3) {
             this.total = total;
             this.leg1 = leg1;
             this.leg2 = leg2;
@@ -35,11 +38,11 @@ public class TestCarrierService {
         }
 
     }
-    private  final Durations SCHEdULE_1 = new Durations(51, 5, 21,27);
-    private  final Durations SCHEdULE_2 = new Durations(41, 5, 14,24);
-    private  final Durations SCHEdULE_3 = new Durations(23, 5, 9,12);
-    private  final Durations SCHEdULE_4 = new Durations(19, 3, 10,9);
-    private  final Durations SCHEdULE_5 = new Durations(54, 0, 0,0);
+    private final Durations SCHEdULE_1 = new Durations(51, 5, 21, 27);
+    private final Durations SCHEdULE_2 = new Durations(41, 5, 14, 24);
+    private final Durations SCHEdULE_3 = new Durations(23, 5, 9, 12);
+    private final Durations SCHEdULE_4 = new Durations(19, 3, 10, 9);
+    private final Durations SCHEdULE_5 = new Durations(54, 0, 0, 0);
 
     private final static String result = new StringBuilder()
             .append("[{")
@@ -489,9 +492,9 @@ public class TestCarrierService {
      * {@inheritDoc}
      */
     public List<Schedule> getSchedules(String originPort,
-                                       String destinationPort,
-                                       String searchDate,
-                                       String searchDateType) {
+            String destinationPort,
+            String searchDate,
+            String searchDateType) {
         List<Schedule> schedules = new ArrayList<>();
         Geography origin = getPort(originPort);
         Geography destination = getPort(destinationPort);
@@ -500,10 +503,10 @@ public class TestCarrierService {
             searchDate = searchDate.trim() + " 00:00:00";
         }
         if (searchDateType.toLowerCase().contains("depart")) {
-            startDate =FunctionUtils.convertElasticScheduleDateFormat().apply(searchDate);
+            startDate = FunctionUtils.convertToCanonicalScheduleDateFormat().apply(searchDate);
             endDate = null;
         } else {
-            endDate =FunctionUtils.convertElasticScheduleDateFormat().apply(searchDate);
+            endDate = FunctionUtils.convertToCanonicalScheduleDateFormat().apply(searchDate);
             startDate = null;
         }
         schedules.add(getScheduleOne(origin, destination, startDate, endDate));
@@ -549,9 +552,9 @@ public class TestCarrierService {
 
         int duration = SCHEdULE_1.total;
         if (startDate == null) {
-            startDate = endDate.minusDays(duration-1);
+            startDate = endDate.minusDays(duration - 1);
         } else if (endDate == null) {
-            endDate = startDate.plusDays(duration-1);
+            endDate = startDate.plusDays(duration - 1);
         }
 
         sched.setOriginDepartureDate(startDate);
@@ -585,7 +588,7 @@ public class TestCarrierService {
         leg1.setArrivalSubdivision("");
         leg1.setArrivalCountry("VIETNAM");
         leg1.setArrivalTerminal("PORT-E0F");
-        leg1.setArrivalDate(startDate.plusDays(duration-1));
+        leg1.setArrivalDate(startDate.plusDays(duration - 1));
         leg1.setTransshipmentIndicator("Y");
         leg1.setTransitDuration(duration);
         legs.add(leg1);
@@ -597,18 +600,18 @@ public class TestCarrierService {
         leg2.setTransportName("Vessel - 32B1BEA");
         leg2.setConveyanceNumber("130N");
         leg2.setTransportID("9256681");
-        leg2.setDepartureUnloc( leg1.getArrivalUnloc() );
-        leg2.setDepartureCityName( leg1.getArrivalCityName() );
-        leg2.setDepartureCountry( leg1.getArrivalCountry() );
-        leg2.setDepartureSubdivision( leg1.getArrivalSubdivision() );
-        leg2.setDepartureTerminal( leg1.getArrivalTerminal() );
-        leg2.setDepartureDate( leg1.getArrivalDate() );
+        leg2.setDepartureUnloc(leg1.getArrivalUnloc());
+        leg2.setDepartureCityName(leg1.getArrivalCityName());
+        leg2.setDepartureCountry(leg1.getArrivalCountry());
+        leg2.setDepartureSubdivision(leg1.getArrivalSubdivision());
+        leg2.setDepartureTerminal(leg1.getArrivalTerminal());
+        leg2.setDepartureDate(leg1.getArrivalDate());
         leg2.setArrivalUnloc("NZAKL");
         leg2.setArrivalCityName("AUCKLAND");
         leg2.setArrivalSubdivision("AUCKLAND");
         leg2.setArrivalCountry("NEW ZEALAND");
         leg2.setArrivalTerminal("PORT-6B3");
-        leg2.setArrivalDate(leg1.getDepartureDate().plusDays(duration-1));
+        leg2.setArrivalDate(leg1.getDepartureDate().plusDays(duration - 1));
         leg2.setTransitDuration(duration);
         legs.add(leg2);
 
@@ -619,12 +622,12 @@ public class TestCarrierService {
         leg3.setTransportName("Vessel - 1923786");
         leg3.setConveyanceNumber("331E");
         leg3.setTransportID("9636363");
-        leg3.setDepartureUnloc( leg2.getArrivalUnloc() );
-        leg3.setDepartureCityName( leg2.getArrivalCityName() );
-        leg3.setDepartureCountry( leg2.getArrivalCountry() );
-        leg3.setDepartureSubdivision( leg2.getArrivalSubdivision() );
-        leg3.setDepartureTerminal( leg2.getArrivalTerminal() );
-        leg3.setDepartureDate( leg2.getArrivalDate() );
+        leg3.setDepartureUnloc(leg2.getArrivalUnloc());
+        leg3.setDepartureCityName(leg2.getArrivalCityName());
+        leg3.setDepartureCountry(leg2.getArrivalCountry());
+        leg3.setDepartureSubdivision(leg2.getArrivalSubdivision());
+        leg3.setDepartureTerminal(leg2.getArrivalTerminal());
+        leg3.setDepartureDate(leg2.getArrivalDate());
         leg3.setArrivalUnloc(destination.getUnLocode());
         leg3.setArrivalCityName(destination.getLocationName());
         leg3.setArrivalSubdivision(destination.getSubdivisionName());
@@ -660,9 +663,9 @@ public class TestCarrierService {
 
         int duration = SCHEdULE_2.total;
         if (startDate == null) {
-            startDate = endDate.minusDays(duration-1);
+            startDate = endDate.minusDays(duration - 1);
         } else if (endDate == null) {
-            endDate = startDate.plusDays(duration-1);
+            endDate = startDate.plusDays(duration - 1);
         }
 
         sched.setOriginDepartureDate(startDate);
@@ -696,7 +699,7 @@ public class TestCarrierService {
         leg1.setArrivalSubdivision("KAGOSIMA (KAGOSHIMA");
         leg1.setArrivalCountry("JAPAN");
         leg1.setArrivalTerminal("PORT-E16");
-        leg1.setArrivalDate(startDate.plusDays(duration-1));
+        leg1.setArrivalDate(startDate.plusDays(duration - 1));
         leg1.setTransshipmentIndicator("Y");
         leg1.setTransitDuration(duration);
         legs.add(leg1);
@@ -708,18 +711,18 @@ public class TestCarrierService {
         leg2.setTransportName("Vessel - 2D8CCAD");
         leg2.setConveyanceNumber("309E");
         leg2.setTransportID("9276807");
-        leg2.setDepartureUnloc( leg1.getArrivalUnloc() );
-        leg2.setDepartureCityName( leg1.getArrivalCityName() );
-        leg2.setDepartureCountry( leg1.getArrivalCountry() );
-        leg2.setDepartureSubdivision( leg1.getArrivalSubdivision() );
-        leg2.setDepartureTerminal( leg1.getArrivalTerminal() );
-        leg2.setDepartureDate( leg1.getArrivalDate() );
+        leg2.setDepartureUnloc(leg1.getArrivalUnloc());
+        leg2.setDepartureCityName(leg1.getArrivalCityName());
+        leg2.setDepartureCountry(leg1.getArrivalCountry());
+        leg2.setDepartureSubdivision(leg1.getArrivalSubdivision());
+        leg2.setDepartureTerminal(leg1.getArrivalTerminal());
+        leg2.setDepartureDate(leg1.getArrivalDate());
         leg2.setArrivalUnloc("CNNKG");
         leg2.setArrivalCityName("NANJING LUKOU INTERNATIONAL APT");
         leg2.setArrivalSubdivision("JIANGSU");
         leg2.setArrivalCountry("CHINA");
         leg2.setArrivalTerminal("PORT-351");
-        leg2.setArrivalDate(leg1.getDepartureDate().plusDays(duration-1));
+        leg2.setArrivalDate(leg1.getDepartureDate().plusDays(duration - 1));
         leg2.setTransitDuration(duration);
         legs.add(leg2);
 
@@ -730,12 +733,12 @@ public class TestCarrierService {
         leg3.setTransportName("Vessel - 01237");
         leg3.setConveyanceNumber("444E");
         leg3.setTransportID("9112312");
-        leg3.setDepartureUnloc( leg2.getArrivalUnloc() );
-        leg3.setDepartureCityName( leg2.getArrivalCityName() );
-        leg3.setDepartureCountry( leg2.getArrivalCountry() );
-        leg3.setDepartureSubdivision( leg2.getArrivalSubdivision() );
-        leg3.setDepartureTerminal( leg2.getArrivalTerminal() );
-        leg3.setDepartureDate( leg2.getArrivalDate() );
+        leg3.setDepartureUnloc(leg2.getArrivalUnloc());
+        leg3.setDepartureCityName(leg2.getArrivalCityName());
+        leg3.setDepartureCountry(leg2.getArrivalCountry());
+        leg3.setDepartureSubdivision(leg2.getArrivalSubdivision());
+        leg3.setDepartureTerminal(leg2.getArrivalTerminal());
+        leg3.setDepartureDate(leg2.getArrivalDate());
         leg3.setArrivalUnloc(destination.getUnLocode());
         leg3.setArrivalCityName(destination.getLocationName());
         leg3.setArrivalSubdivision(destination.getSubdivisionName());
@@ -771,9 +774,9 @@ public class TestCarrierService {
 
         int duration = SCHEdULE_3.total;
         if (startDate == null) {
-            startDate = endDate.minusDays(duration-1);
+            startDate = endDate.minusDays(duration - 1);
         } else if (endDate == null) {
-            endDate = startDate.plusDays(duration-1);
+            endDate = startDate.plusDays(duration - 1);
         }
 
         sched.setOriginDepartureDate(startDate);
@@ -807,7 +810,7 @@ public class TestCarrierService {
         leg1.setArrivalSubdivision("SHANGHAI");
         leg1.setArrivalCountry("CHINA");
         leg1.setArrivalTerminal("PORT-C95");
-        leg1.setArrivalDate(startDate.plusDays(duration-1));
+        leg1.setArrivalDate(startDate.plusDays(duration - 1));
         leg1.setTransshipmentIndicator("Y");
         leg1.setTransitDuration(duration);
         legs.add(leg1);
@@ -819,18 +822,18 @@ public class TestCarrierService {
         leg2.setTransportName("Vessel - 1960C0F");
         leg2.setConveyanceNumber("511N");
         leg2.setTransportID("9458283");
-        leg2.setDepartureUnloc( leg1.getArrivalUnloc() );
-        leg2.setDepartureCityName( leg1.getArrivalCityName() );
-        leg2.setDepartureCountry( leg1.getArrivalCountry() );
-        leg2.setDepartureSubdivision( leg1.getArrivalSubdivision() );
-        leg2.setDepartureTerminal( leg1.getArrivalTerminal() );
-        leg2.setDepartureDate( leg1.getArrivalDate() );
+        leg2.setDepartureUnloc(leg1.getArrivalUnloc());
+        leg2.setDepartureCityName(leg1.getArrivalCityName());
+        leg2.setDepartureCountry(leg1.getArrivalCountry());
+        leg2.setDepartureSubdivision(leg1.getArrivalSubdivision());
+        leg2.setDepartureTerminal(leg1.getArrivalTerminal());
+        leg2.setDepartureDate(leg1.getArrivalDate());
         leg2.setArrivalUnloc("CNYZH");
         leg2.setArrivalCityName("YANGZHOU");
         leg2.setArrivalSubdivision("JIANGSU");
         leg2.setArrivalCountry("CHINA");
         leg2.setArrivalTerminal("PORT-BF6");
-        leg2.setArrivalDate(leg1.getDepartureDate().plusDays(duration-1));
+        leg2.setArrivalDate(leg1.getDepartureDate().plusDays(duration - 1));
         leg2.setTransitDuration(duration);
         legs.add(leg2);
 
@@ -841,12 +844,12 @@ public class TestCarrierService {
         leg3.setTransportName("Vessel - 918473");
         leg3.setConveyanceNumber("651W");
         leg3.setTransportID("9938491");
-        leg3.setDepartureUnloc( leg2.getArrivalUnloc() );
-        leg3.setDepartureCityName( leg2.getArrivalCityName() );
-        leg3.setDepartureCountry( leg2.getArrivalCountry() );
-        leg3.setDepartureSubdivision( leg2.getArrivalSubdivision() );
-        leg3.setDepartureTerminal( leg2.getArrivalTerminal() );
-        leg3.setDepartureDate( leg2.getArrivalDate() );
+        leg3.setDepartureUnloc(leg2.getArrivalUnloc());
+        leg3.setDepartureCityName(leg2.getArrivalCityName());
+        leg3.setDepartureCountry(leg2.getArrivalCountry());
+        leg3.setDepartureSubdivision(leg2.getArrivalSubdivision());
+        leg3.setDepartureTerminal(leg2.getArrivalTerminal());
+        leg3.setDepartureDate(leg2.getArrivalDate());
         leg3.setArrivalUnloc(destination.getUnLocode());
         leg3.setArrivalCityName(destination.getLocationName());
         leg3.setArrivalSubdivision(destination.getSubdivisionName());
@@ -882,9 +885,9 @@ public class TestCarrierService {
 
         int duration = SCHEdULE_4.total;
         if (startDate == null) {
-            startDate = endDate.minusDays(duration-1);
+            startDate = endDate.minusDays(duration - 1);
         } else if (endDate == null) {
-            endDate = startDate.plusDays(duration-1);
+            endDate = startDate.plusDays(duration - 1);
         }
 
         sched.setOriginDepartureDate(startDate);
@@ -918,7 +921,7 @@ public class TestCarrierService {
         leg1.setArrivalSubdivision("GUANGDONG");
         leg1.setArrivalCountry("CHINA");
         leg1.setArrivalTerminal("PORT-B94");
-        leg1.setArrivalDate(startDate.plusDays(duration-1));
+        leg1.setArrivalDate(startDate.plusDays(duration - 1));
         leg1.setTransshipmentIndicator("Y");
         leg1.setTransitDuration(duration);
         legs.add(leg1);
@@ -930,18 +933,18 @@ public class TestCarrierService {
         leg2.setTransportName("Vessel - 08B0D94");
         leg2.setConveyanceNumber("204S");
         leg2.setTransportID("9161211");
-        leg2.setDepartureUnloc( leg1.getArrivalUnloc() );
-        leg2.setDepartureCityName( leg1.getArrivalCityName() );
-        leg2.setDepartureCountry( leg1.getArrivalCountry() );
-        leg2.setDepartureSubdivision( leg1.getArrivalSubdivision() );
-        leg2.setDepartureTerminal( leg1.getArrivalTerminal() );
-        leg2.setDepartureDate( leg1.getArrivalDate() );
+        leg2.setDepartureUnloc(leg1.getArrivalUnloc());
+        leg2.setDepartureCityName(leg1.getArrivalCityName());
+        leg2.setDepartureCountry(leg1.getArrivalCountry());
+        leg2.setDepartureSubdivision(leg1.getArrivalSubdivision());
+        leg2.setDepartureTerminal(leg1.getArrivalTerminal());
+        leg2.setDepartureDate(leg1.getArrivalDate());
         leg2.setArrivalUnloc("CNWUH");
         leg2.setArrivalCityName("WUHAN");
         leg2.setArrivalSubdivision("HUBEI");
         leg2.setArrivalCountry("CHINA");
         leg2.setArrivalTerminal("PORT-FB7");
-        leg2.setArrivalDate(leg1.getDepartureDate().plusDays(duration-1));
+        leg2.setArrivalDate(leg1.getDepartureDate().plusDays(duration - 1));
         leg2.setTransitDuration(duration);
         legs.add(leg2);
 
@@ -952,12 +955,12 @@ public class TestCarrierService {
         leg3.setTransportName("Vessel - KADSAKH");
         leg3.setConveyanceNumber("204S");
         leg3.setTransportID("9901237");
-        leg3.setDepartureUnloc( leg2.getArrivalUnloc() );
-        leg3.setDepartureCityName( leg2.getArrivalCityName() );
-        leg3.setDepartureCountry( leg2.getArrivalCountry() );
-        leg3.setDepartureSubdivision( leg2.getArrivalSubdivision() );
-        leg3.setDepartureTerminal( leg2.getArrivalTerminal() );
-        leg3.setDepartureDate( leg2.getArrivalDate() );
+        leg3.setDepartureUnloc(leg2.getArrivalUnloc());
+        leg3.setDepartureCityName(leg2.getArrivalCityName());
+        leg3.setDepartureCountry(leg2.getArrivalCountry());
+        leg3.setDepartureSubdivision(leg2.getArrivalSubdivision());
+        leg3.setDepartureTerminal(leg2.getArrivalTerminal());
+        leg3.setDepartureDate(leg2.getArrivalDate());
         leg3.setArrivalUnloc(destination.getUnLocode());
         leg3.setArrivalCityName(destination.getLocationName());
         leg3.setArrivalSubdivision(destination.getSubdivisionName());
@@ -993,9 +996,9 @@ public class TestCarrierService {
 
         int duration = SCHEdULE_5.total;
         if (startDate == null) {
-            startDate = endDate.minusDays(duration-1);
+            startDate = endDate.minusDays(duration - 1);
         } else if (endDate == null) {
-            endDate = startDate.plusDays(duration-1);
+            endDate = startDate.plusDays(duration - 1);
         }
 
         sched.setOriginDepartureDate(startDate);

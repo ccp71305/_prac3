@@ -139,17 +139,17 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
 
     private DateRange buildWeeksOutDateRange(ZonedDateTime searchDateTime, int numWeeksOut) {
         DateRange dateRange = new DateRange();
-        dateRange.setGte(searchDateTime.format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
-        dateRange.setLt(searchDateTime.plusWeeks(numWeeksOut).plusDays(SINGLE_DAY_OFFSET).format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
-        dateRange.setFormat(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute());
+        dateRange.setGte(searchDateTime.format(DateTimeFormatter.ofPattern(TimeAttribute.SCHEDULE_DATE_PATTERN.getAttribute())));
+        dateRange.setLt(searchDateTime.plusWeeks(numWeeksOut).plusDays(SINGLE_DAY_OFFSET).format(DateTimeFormatter.ofPattern(TimeAttribute.SCHEDULE_DATE_PATTERN.getAttribute())));
+        dateRange.setFormat(TimeAttribute.SCHEDULE_DATE_PATTERN.getAttribute());
         return dateRange;
     }
 
     private DateRange buildWeeksPriorDateRange(ZonedDateTime searchDateTime, int numWeeksPrior) {
         DateRange dateRange = new DateRange();
-        dateRange.setGte(searchDateTime.minusWeeks(numWeeksPrior).format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
-        dateRange.setLt(searchDateTime.plusDays(SINGLE_DAY_OFFSET).format(DateTimeFormatter.ofPattern(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute())));
-        dateRange.setFormat(TimeAttribute.ELASTIC_DATE_PATTERN.getAttribute());
+        dateRange.setGte(searchDateTime.minusWeeks(numWeeksPrior).format(DateTimeFormatter.ofPattern(TimeAttribute.SCHEDULE_DATE_PATTERN.getAttribute())));
+        dateRange.setLt(searchDateTime.plusDays(SINGLE_DAY_OFFSET).format(DateTimeFormatter.ofPattern(TimeAttribute.SCHEDULE_DATE_PATTERN.getAttribute())));
+        dateRange.setFormat(TimeAttribute.SCHEDULE_DATE_PATTERN.getAttribute());
         return dateRange;
     }
 

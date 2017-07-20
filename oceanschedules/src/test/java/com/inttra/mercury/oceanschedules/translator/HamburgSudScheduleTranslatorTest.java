@@ -1,7 +1,9 @@
 package com.inttra.mercury.oceanschedules.translator;
 
 import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleDataResponse;
+import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import java.io.IOException;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -32,235 +34,261 @@ public class HamburgSudScheduleTranslatorTest {
     /**
      * Test of getScac method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetScac() throws UnsupportedOperationException {
+    @Test
+    public void testGetScac() {
         System.out.println("getScac");
-        hamburgSudScheduleTranslator.getScac(null);
+        String scac = hamburgSudScheduleTranslator.getScac(null);
+        Assert.assertNull("Expected null result ", scac);
     }
 
     /**
      * Test of getCarrierName method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetCarrierName() throws UnsupportedOperationException {
+    @Test
+    public void testGetCarrierName() {
         System.out.println("getCarrierName");
-        hamburgSudScheduleTranslator.getCarrierName(null);
+        String carrierName = hamburgSudScheduleTranslator.getCarrierName(null);
+        Assert.assertNull("Expected null result ", carrierName);
     }
 
     /**
      * Test of getServiceName method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetServiceName() throws UnsupportedOperationException {
+    @Test
+    public void testGetServiceName() {
         System.out.println("getServiceName");
-        hamburgSudScheduleTranslator.getServiceName(null);
+        String serviceName = hamburgSudScheduleTranslator.getServiceName(null);
+        Assert.assertNull("Expected null result ", serviceName);
     }
 
     /**
      * Test of getVesselName method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetVesselName() throws UnsupportedOperationException {
+    @Test
+    public void testGetVesselName() {
         System.out.println("getVesselName");
-        hamburgSudScheduleTranslator.getVesselName(null);
+        String vesselName = hamburgSudScheduleTranslator.getVesselName(null);
+        Assert.assertNull("Expected null result ", vesselName);
     }
 
     /**
      * Test of getVoyageNumber method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetVoyageNumber() throws UnsupportedOperationException {
+    @Test
+    public void testGetVoyageNumber() {
         System.out.println("getVoyageNumber");
-        hamburgSudScheduleTranslator.getVoyageNumber(null);
+        String voyageNumber = hamburgSudScheduleTranslator.getVoyageNumber(null);
+        Assert.assertNull("Expected null result ", voyageNumber);
     }
 
     /**
      * Test of getImoNumber method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetImoNumber() throws UnsupportedOperationException {
+    @Test
+    public void testGetImoNumber() {
         System.out.println("getImoNumber");
-        hamburgSudScheduleTranslator.getImoNumber(null);
+        String imoNumber = hamburgSudScheduleTranslator.getImoNumber(null);
+        Assert.assertNull("Expected null result ", imoNumber);
     }
 
     /**
      * Test of getOriginUnloc method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetOriginUnloc() throws UnsupportedOperationException {
+    @Test
+    public void testGetOriginUnloc() {
         System.out.println("getOriginUnloc");
-        hamburgSudScheduleTranslator.getOriginUnloc(null);
+        String originUnloc = hamburgSudScheduleTranslator.getOriginUnloc(null);
+        Assert.assertNull("Expected null result ", originUnloc);
     }
 
     /**
      * Test of getOriginCountry method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetOriginCountry() throws UnsupportedOperationException {
+    @Test
+    public void testGetOriginCountry() {
         System.out.println("getOriginCountry");
-        hamburgSudScheduleTranslator.getOriginCountry(null);
+        String originCountry = hamburgSudScheduleTranslator.getOriginCountry(null);
+        Assert.assertNull("Expected null result ", originCountry);
     }
 
     /**
      * Test of getOriginCityName method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetOriginCityName() throws UnsupportedOperationException {
+    @Test
+    public void testGetOriginCityName() {
         System.out.println("getOriginCityName");
-        hamburgSudScheduleTranslator.getOriginCityName(null);
+        String originCityName = hamburgSudScheduleTranslator.getOriginCityName(null);
+        Assert.assertNull("Expected null result ", originCityName);
     }
 
     /**
      * Test of getOriginSubdivision method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetOriginSubdivision() throws UnsupportedOperationException {
+    @Test
+    public void testGetOriginSubdivision() {
         System.out.println("getOriginSubdivision");
-        hamburgSudScheduleTranslator.getOriginSubdivision(null);
+        String originSubdivision = hamburgSudScheduleTranslator.getOriginSubdivision(null);
+        Assert.assertNull("Expected null result ", originSubdivision);
     }
 
     /**
      * Test of getOriginTerminal method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetOriginTerminal() throws UnsupportedOperationException {
+    @Test
+    public void testGetOriginTerminal(){
         System.out.println("getOriginTerminal");
-        hamburgSudScheduleTranslator.getOriginTerminal(null);
+        String originTerminal = hamburgSudScheduleTranslator.getOriginTerminal(null);
+        Assert.assertNull("Expected null result ", originTerminal);
     }
 
     /**
      * Test of getDestinationUnloc method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetDestinationUnloc() throws UnsupportedOperationException {
+    @Test
+    public void testGetDestinationUnloc() {
         System.out.println("getDestinationUnloc");
-        hamburgSudScheduleTranslator.getDestinationUnloc(null);
+        String destinationUnloc = hamburgSudScheduleTranslator.getDestinationUnloc(null);
+        Assert.assertNull("Expected null result ", destinationUnloc);
     }
 
     /**
      * Test of getDestinationCountry method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetDestinationCountry() throws UnsupportedOperationException {
+    @Test
+    public void testGetDestinationCountry() {
         System.out.println("getDestinationCountry");
-        hamburgSudScheduleTranslator.getDestinationCountry(null);
+        String destinationCountry = hamburgSudScheduleTranslator.getDestinationCountry(null);
+        Assert.assertNull("Expected null result ", destinationCountry);
     }
 
     /**
      * Test of getDestinationSubdivision method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetDestinationSubdivision() throws UnsupportedOperationException {
+    @Test
+    public void testGetDestinationSubdivision() {
         System.out.println("getDestinationSubdivision");
-        hamburgSudScheduleTranslator.getDestinationSubdivision(null);
+        String destinationSubdivision = hamburgSudScheduleTranslator.getDestinationSubdivision(null);
+        Assert.assertNull("Expected null result ", destinationSubdivision);
     }
 
     /**
      * Test of getDestinationCityName method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetDestinationCityName() throws UnsupportedOperationException {
+    @Test
+    public void testGetDestinationCityName() {
         System.out.println("getDestinationCityName");
-        hamburgSudScheduleTranslator.getDestinationCityName(null);
+        String destinationCityName = hamburgSudScheduleTranslator.getDestinationCityName(null);
+        Assert.assertNull("Expected null result ", destinationCityName);
     }
 
     /**
      * Test of getDestinationTerminal method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetDestinationTerminal() throws UnsupportedOperationException {
+    @Test
+    public void testGetDestinationTerminal() {
         System.out.println("getDestinationTerminal");
-        hamburgSudScheduleTranslator.getDestinationTerminal(null);
+        String destinationTerminal = hamburgSudScheduleTranslator.getDestinationTerminal(null);
+        Assert.assertNull("Expected null result ", destinationTerminal);
     }
 
     /**
      * Test of getOriginDepartureDate method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetOriginDepartureDate() throws UnsupportedOperationException {
+    @Test
+    public void testGetOriginDepartureDate() {
         System.out.println("getOriginDepartureDate");
-        hamburgSudScheduleTranslator.getOriginDepartureDate(null);
+        ZonedDateTime originDepartureDate = hamburgSudScheduleTranslator.getOriginDepartureDate(null);
+        Assert.assertNull("Expected null result ", originDepartureDate);
     }
 
     /**
      * Test of getDestinationArrivalDate method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetDestinationArrivalDate() throws UnsupportedOperationException {
+    @Test
+    public void testGetDestinationArrivalDate() {
         System.out.println("getDestinationArrivalDate");
-        hamburgSudScheduleTranslator.getDestinationArrivalDate(null);
+        ZonedDateTime destinationArrivalDate = hamburgSudScheduleTranslator.getDestinationArrivalDate(null);
+        Assert.assertNull("Expected null result ", destinationArrivalDate);
     }
 
     /**
      * Test of getTerminalCutoff method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetTerminalCutoff() throws UnsupportedOperationException {
+    @Test
+    public void testGetTerminalCutoff() {
         System.out.println("getTerminalCutoff");
-        hamburgSudScheduleTranslator.getTerminalCutoff(null);
+        ZonedDateTime terminalCutoff = hamburgSudScheduleTranslator.getTerminalCutoff(null);
+        Assert.assertNull("Expected null result ", terminalCutoff);
     }
 
     /**
      * Test of getBkCutoff method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetBkCutoff() throws UnsupportedOperationException {
+    @Test
+    public void testGetBkCutoff() {
         System.out.println("getBkCutoff");
-        hamburgSudScheduleTranslator.getBkCutoff(null);
+        ZonedDateTime bkCutoff = hamburgSudScheduleTranslator.getBkCutoff(null);
+        Assert.assertNull("Expected null result ", bkCutoff);
     }
 
     /**
      * Test of getSiCutoff method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetSiCutoff() throws UnsupportedOperationException {
+    @Test
+    public void testGetSiCutoff() {
         System.out.println("getSiCutoff");
-        hamburgSudScheduleTranslator.getSiCutoff(null);
+        ZonedDateTime siCutoff = hamburgSudScheduleTranslator.getSiCutoff(null);
+        Assert.assertNull("Expected null result ", siCutoff);
     }
 
     /**
      * Test of getHazBkCutoff method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetHazBkCutoff() throws UnsupportedOperationException {
+    @Test
+    public void testGetHazBkCutoff() {
         System.out.println("getHazBkCutoff");
-        hamburgSudScheduleTranslator.getHazBkCutoff(null);
+        ZonedDateTime hazBkCutoff = hamburgSudScheduleTranslator.getHazBkCutoff(null);
+        Assert.assertNull("Expected null result ", hazBkCutoff);
     }
 
     /**
      * Test of getVgmCutoff method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetVgmCutoff() throws UnsupportedOperationException {
+    @Test
+    public void testGetVgmCutoff() {
         System.out.println("getVgmCutoff");
-        hamburgSudScheduleTranslator.getVgmCutoff(null);
+        ZonedDateTime vgmCutoff = hamburgSudScheduleTranslator.getVgmCutoff(null);
+        Assert.assertNull("Expected null result ", vgmCutoff);
     }
 
     /**
      * Test of getReeferCutoff method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetReeferCutoff() throws UnsupportedOperationException {
+    @Test
+    public void testGetReeferCutoff() {
         System.out.println("getReeferCutoff");
-        hamburgSudScheduleTranslator.getReeferCutoff(null);
+        ZonedDateTime reeferCutoff = hamburgSudScheduleTranslator.getReeferCutoff(null);
+        Assert.assertNull("Expected null result ", reeferCutoff);
     }
 
     /**
      * Test of getTotalDuration method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetTotalDuration() throws UnsupportedOperationException {
+    @Test
+    public void testGetTotalDuration() {
         System.out.println("getTotalDuration");
-        hamburgSudScheduleTranslator.getTotalDuration(null);
+        Integer totalDuration = hamburgSudScheduleTranslator.getTotalDuration(null);
+        Assert.assertNull("Expected null result ", totalDuration);
     }
 
     /**
      * Test of getScheduleType method, of class HamburgSudScheduleTranslator.
      */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetScheduleType() throws UnsupportedOperationException {
+    @Test
+    public void testGetScheduleType() {
         System.out.println("getScheduleType");
-        hamburgSudScheduleTranslator.getScheduleType(null);
+        String scheduleType = hamburgSudScheduleTranslator.getScheduleType(null);
+        Assert.assertEquals("Expected direct only result ", ScheduleType.DIRECT.getType(), scheduleType);
     }
 
     /**

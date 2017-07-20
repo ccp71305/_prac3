@@ -10,7 +10,7 @@ import java.util.Map;
 public class DefaultTransportLegTranslator implements TransportLegTranslator<Map> {
 
     @Override
-    public int getSequence(Map leg) {
+    public Integer getSequence(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
@@ -105,7 +105,7 @@ public class DefaultTransportLegTranslator implements TransportLegTranslator<Map
     }
 
     @Override
-    public int getTransitDuration(Map leg) {
+    public Integer getTransitDuration(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 }
