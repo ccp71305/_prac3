@@ -7,6 +7,7 @@ import java.time.ZonedDateTime;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -26,12 +27,12 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<Stri
     @Override
     public String getScac(Map<String, Object> pointToPoint) {
         Map<String, Object> products = FunctionUtils.extractMapAttributes().apply(pointToPoint, HamburgSudScheduleDataResponse.PRODUCTS.getAttribute());
-        List<String> scacs = FunctionUtils.extractListOfSingleAttributes().apply(products, HamburgSudScheduleDataResponse.SCAC.getAttribute());
+        Set<String> scacs = FunctionUtils.extractSetOfSingleAttributes().apply(products, HamburgSudScheduleDataResponse.SCAC.getAttribute());
         if (scacs != null && !scacs.isEmpty()) {
-            if(scacs.size() > 1) {
+            if (scacs.size() > 1) {
                 log.debug("Hamburg Sud scacs array contains more than a single value");
             }
-            return scacs.get(0);
+            return scacs.iterator().next();
         }
         return null;
     }
@@ -169,25 +170,27 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<Stri
             boolean isTransshipment = Boolean.parseBoolean(isTransshipmentString);
             return isTransshipment;
         });
-        if(hasTransshipment) {
+        if (hasTransshipment) {
             return ScheduleType.TRANSSHIPMENT.getType();
         }
         return ScheduleType.DIRECT.getType();
     }
 
     /**
-     * This method filters and returns only legs marked with "Transport Mode" = "Liner"
+     * This method filters and returns only legs marked with "Transport Mode" =
+     * "Liner"
+     *
      * @param pointToPoint
-     * @return 
+     * @return
      */
     @Override
     public List<Map<String, Object>> getTransportLegs(Map<String, Object> pointToPoint) {
         List<Map<String, Object>> transportLegs = FunctionUtils.extractListOfMapAttributes().apply(pointToPoint, HamburgSudScheduleDataResponse.LEG.getAttribute());
         Iterator transportLegsIterator = transportLegs.iterator();
-        while(transportLegsIterator.hasNext()) {
+        while (transportLegsIterator.hasNext()) {
             Map<String, Object> transportLeg = (Map<String, Object>) transportLegsIterator.next();
             String transportMode = FunctionUtils.extractSingleMapAttribute().apply(transportLeg, HamburgSudScheduleDataResponse.TRANSPORT_MODE.getAttribute());
-            if(!HamburgSudScheduleDataResponse.TRANSPORT_MODE_LINER.getAttribute().equals(transportMode)) {
+            if (!HamburgSudScheduleDataResponse.TRANSPORT_MODE_LINER.getAttribute().equals(transportMode)) {
                 transportLegsIterator.remove();
             }
         }

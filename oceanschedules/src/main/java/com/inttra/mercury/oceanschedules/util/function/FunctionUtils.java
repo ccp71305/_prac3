@@ -15,7 +15,6 @@ import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
-import org.apache.commons.lang3.StringUtils;
 
 /**
  * contains helper utility functions used throughout this application
@@ -29,6 +28,12 @@ public class FunctionUtils {
         return mapContainsKey.test(map, key);
     }
 
+    /**
+     * This Function is used to convert dates to the canonical format required
+     * by the Schedule objects
+     *
+     * @return
+     */
     public static Function<String, ZonedDateTime> convertToCanonicalScheduleDateFormat() {
         return (String dateString) -> {
             if (null != dateString) {
@@ -40,6 +45,12 @@ public class FunctionUtils {
         };
     }
 
+    /**
+     * This Function calculates the Inttra defined duration of schedule transit,
+     * which is actual transit time +1 day
+     *
+     * @return
+     */
     public static BiFunction<ZonedDateTime, ZonedDateTime, Integer> calculateScheduleTransitDuration() {
         return (ZonedDateTime fromDate, ZonedDateTime toDate) -> {
             if ((null != fromDate) && (null != toDate) && (toDate.compareTo(fromDate) >= 0)) {
@@ -53,6 +64,12 @@ public class FunctionUtils {
         };
     }
 
+    /**
+     * This method takes in 2 Set collections and returns a map containing all
+     * permutations from SetA to SetB
+     *
+     * @return
+     */
     public static BiFunction<Set<String>, Set<String>, Multimap<String, String>> calculatePermutations() {
         return (Set<String> origins, Set<String> destinations) -> {
             Multimap<String, String> permutations = HashMultimap.create();
@@ -66,7 +83,13 @@ public class FunctionUtils {
             return permutations;
         };
     }
-    
+
+    /**
+     * This method extracts a single map attribute returned as a String from any
+     * Map<String, Object>
+     *
+     * @return
+     */
     public static BiFunction<Map<String, Object>, String, String> extractSingleMapAttribute() {
         return (Map<String, Object> attributeMap, String attribute) -> {
             if (mapContainsKey(attributeMap, attribute)) {
@@ -78,36 +101,69 @@ public class FunctionUtils {
             return null;
         };
     }
-    
+
+    /**
+     * This method extract an object as a Map<String, Object> from another Map
+     *
+     * @return
+     */
     public static BiFunction<Map<String, Object>, String, Map<String, Object>> extractMapAttributes() {
         return (Map<String, Object> attributeMap, String attribute) -> {
             if (mapContainsKey(attributeMap, attribute)) {
                 Map<String, Object> extractedMap = (Map<String, Object>) attributeMap.get(attribute);
-                if(extractedMap != null) {
+                if (extractedMap != null) {
                     return extractedMap;
                 }
             }
             return Collections.emptyMap();
         };
     }
-    
+
+    /**
+     * This method extracts an object as a List from a Map object. May contain
+     * duplicates
+     *
+     * @return
+     */
     public static BiFunction<Map<String, Object>, String, List<String>> extractListOfSingleAttributes() {
         return (Map<String, Object> attributeMap, String attribute) -> {
             if (mapContainsKey(attributeMap, attribute)) {
                 List<String> attributeList = (List<String>) attributeMap.get(attribute);
-                if(attributeList != null) {
+                if (attributeList != null) {
                     return attributeList;
                 }
             }
             return Collections.emptyList();
         };
     }
-    
+
+    /**
+     * This method extracts an object as a distinct Set from a Map object.
+     *
+     * @return
+     */
+    public static BiFunction<Map<String, Object>, String, Set<String>> extractSetOfSingleAttributes() {
+        return (Map<String, Object> attributeMap, String attribute) -> {
+            if (mapContainsKey(attributeMap, attribute)) {
+                Set<String> attributeList = (Set<String>) attributeMap.get(attribute);
+                if (attributeList != null) {
+                    return attributeList;
+                }
+            }
+            return Collections.emptySet();
+        };
+    }
+
+    /**
+     * This Function extracts a List of of objects as Maps from a Map object
+     *
+     * @return
+     */
     public static BiFunction<Map<String, Object>, String, List<Map<String, Object>>> extractListOfMapAttributes() {
         return (Map<String, Object> attributeMap, String attribute) -> {
             if (mapContainsKey(attributeMap, attribute)) {
                 List<Map<String, Object>> attributeList = (List<Map<String, Object>>) attributeMap.get(attribute);
-                if(attributeList != null) {
+                if (attributeList != null) {
                     return attributeList;
                 }
             }
