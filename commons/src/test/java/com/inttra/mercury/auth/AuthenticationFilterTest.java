@@ -46,6 +46,7 @@ public class AuthenticationFilterTest {
         URI mockedUri = new URI("/somepath");
         when(mockedUriRoutingContext.getRequestUri()).thenReturn(mockedUri);
         when(mockedRequest.getUriInfo()).thenReturn(mockedUriRoutingContext);
+        when(mockedRequest.getMethod()).thenReturn("GET");
         when(mockedRequest.getHeaderString("Authorization")).thenReturn("Bearer TestToken");
     }
 
@@ -53,6 +54,7 @@ public class AuthenticationFilterTest {
     public void testFilterNoToken() throws Exception {
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
         when(mockedRequest.getHeaderString("Authorization")).thenReturn("Bearer ");
+        when(mockedRequest.getMethod()).thenReturn("GET");
 
         boolean exceptionHappens = false;
         try {
