@@ -30,7 +30,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetSequence() {
         System.out.println("getSequence");
         Integer sequence = hamburgSudTransportLegTranslator.getSequence(null);
-        Assert.assertEquals("Expected null result ", null, sequence);
+        Assert.assertNull("Expected null result ", sequence);
     }
 
     /**
@@ -40,7 +40,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetTransportId() {
         System.out.println("getTransportId");
         String transportId = hamburgSudTransportLegTranslator.getTransportId(null);
-        Assert.assertEquals("Expected null result ", null, transportId);
+        Assert.assertNull("Expected null result ", transportId);
     }
 
     /**
@@ -50,7 +50,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetServiceName() {
         System.out.println("getServiceName");
         String serviceName = hamburgSudTransportLegTranslator.getServiceName(null);
-        Assert.assertEquals("Expected null result ", null, serviceName);
+        Assert.assertNull("Expected null result ", serviceName);
     }
 
     /**
@@ -60,7 +60,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetTransportType() {
         System.out.println("getTransportType");
         String transportType = hamburgSudTransportLegTranslator.getTransportType(null);
-        Assert.assertEquals("Expected null result ", null, transportType);
+        Assert.assertNull("Expected null result ", transportType);
     }
 
     /**
@@ -70,7 +70,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetTransportName() {
         System.out.println("getTranportName");
         String transportName = hamburgSudTransportLegTranslator.getTransportName(null);
-        Assert.assertEquals("Expected null result ", null, transportName);
+        Assert.assertNull("Expected null result ", transportName);
     }
 
     /**
@@ -80,7 +80,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetConveyanceNumber() {
         System.out.println("getConveyanceNumber");
         String conveyanceNumber = hamburgSudTransportLegTranslator.getConveyanceNumber(null);
-        Assert.assertEquals("Expected null result ", null, conveyanceNumber);
+        Assert.assertNull("Expected null result ", conveyanceNumber);
     }
 
     /**
@@ -90,7 +90,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetDepartureUnloc() {
         System.out.println("getDepartureUnloc");
         String departureUnloc = hamburgSudTransportLegTranslator.getDepartureUnloc(null);
-        Assert.assertEquals("Expected null result ", null, departureUnloc);
+        Assert.assertNull("Expected null result ", departureUnloc);
     }
 
     /**
@@ -100,7 +100,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetDepartureCityName() {
         System.out.println("getDepartureCityName");
         String departureCityName = hamburgSudTransportLegTranslator.getDepartureCityName(null);
-        Assert.assertEquals("Expected null result ", null, departureCityName);
+        Assert.assertNull("Expected null result ", departureCityName);
     }
 
     /**
@@ -110,7 +110,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetDepartureCountry() {
         System.out.println("getDepartureCountry");
         String departureCountry = hamburgSudTransportLegTranslator.getDepartureCountry(null);
-        Assert.assertEquals("Expected null result ", null, departureCountry);
+        Assert.assertNull("Expected null result ", departureCountry);
     }
 
     /**
@@ -120,7 +120,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetDepartureSubdivision() {
         System.out.println("getDepartureSubdivision");
         String departureSubdivision = hamburgSudTransportLegTranslator.getDepartureSubdivision(null);
-        Assert.assertEquals("Expected null result ", null, departureSubdivision);
+        Assert.assertNull("Expected null result ", departureSubdivision);
     }
 
     /**
@@ -130,7 +130,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetDepartureTerminal() {
         System.out.println("getDepartureTerminal");
         String departureTerminal = hamburgSudTransportLegTranslator.getDepartureTerminal(null);
-        Assert.assertEquals("Expected null result ", null, departureTerminal);
+        Assert.assertNull("Expected null result ", departureTerminal);
     }
 
     /**
@@ -140,7 +140,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetDepartureDate() {
         System.out.println("getDepartureDate");
         ZonedDateTime departureDate = hamburgSudTransportLegTranslator.getDepartureDate(null);
-        Assert.assertEquals("Expected null result ", null, departureDate);
+        Assert.assertNull("Expected null result ", departureDate);
     }
 
     /**
@@ -150,7 +150,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetArrivalUnloc() {
         System.out.println("getArrivalUnloc");
         String arrivalUnloc = hamburgSudTransportLegTranslator.getArrivalUnloc(null);
-        Assert.assertEquals("Expected null result ", null, arrivalUnloc);
+        Assert.assertNull("Expected null result ", arrivalUnloc);
     }
 
     /**
@@ -159,7 +159,8 @@ public class HamburgSudTransportLegTranslatorTest {
     @Test
     public void testGetArrivalCityName() {
         System.out.println("getArrivalCityName");
-        hamburgSudTransportLegTranslator.getArrivalCityName(null);
+        String arrivalCityName = hamburgSudTransportLegTranslator.getArrivalCityName(null);
+        Assert.assertNull("Expected null result ", arrivalCityName);
     }
 
     /**
@@ -168,7 +169,8 @@ public class HamburgSudTransportLegTranslatorTest {
     @Test
     public void testGetArrivalCountry() {
         System.out.println("getArrivalCountry");
-        hamburgSudTransportLegTranslator.getArrivalCountry(null);
+        String arrivalCountry = hamburgSudTransportLegTranslator.getArrivalCountry(null);
+        Assert.assertNull("Expected null result ", arrivalCountry);
     }
 
     /**
@@ -177,7 +179,8 @@ public class HamburgSudTransportLegTranslatorTest {
     @Test
     public void testGetArrivalSubdivision() {
         System.out.println("getArrivalSubdivision");
-        hamburgSudTransportLegTranslator.getArrivalSubdivision(null);
+        String arrivalSubdivision = hamburgSudTransportLegTranslator.getArrivalSubdivision(null);
+        Assert.assertNull("Expected null result ", arrivalSubdivision);
     }
 
     /**
@@ -187,7 +190,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetArrivalTerminal() {
         System.out.println("getArrivalTerminal");
         String arrivalTerminal = hamburgSudTransportLegTranslator.getArrivalTerminal(null);
-        Assert.assertEquals("Expected null result ", null, arrivalTerminal);
+        Assert.assertNull("Expected null result ", arrivalTerminal);
     }
 
     /**
@@ -197,7 +200,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetArrivalDate() {
         System.out.println("getArrivalDate");
         ZonedDateTime arrivalDate = hamburgSudTransportLegTranslator.getArrivalDate(null);
-        Assert.assertEquals("Expected null result ", null, arrivalDate);
+        Assert.assertNull("Expected null result ", arrivalDate);
     }
 
     /**
@@ -207,7 +210,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetTransshipmentIndicator() {
         System.out.println("getTransshipmentIndicator");
         String transshipmentIndicator = hamburgSudTransportLegTranslator.getTransshipmentIndicator(null);
-        Assert.assertEquals("Expected null result ", null, transshipmentIndicator);
+        Assert.assertNull("Expected null result ", transshipmentIndicator);
     }
 
     /**
@@ -217,7 +220,7 @@ public class HamburgSudTransportLegTranslatorTest {
     public void testGetTransitDuration() {
         System.out.println("getTransitDuration");
         Integer transitDuration = hamburgSudTransportLegTranslator.getTransitDuration(null);
-        Assert.assertEquals("Expected null result ", null, transitDuration);
+        Assert.assertNull("Expected null result ", transitDuration);
     }
     
 }

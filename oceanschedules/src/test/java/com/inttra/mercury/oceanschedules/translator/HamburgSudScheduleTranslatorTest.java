@@ -38,7 +38,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetScac() {
         System.out.println("getScac");
         String scac = hamburgSudScheduleTranslator.getScac(null);
-        Assert.assertEquals("Expected null result ", null, scac);
+        Assert.assertNull("Expected null result ", scac);
     }
 
     /**
@@ -48,7 +48,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetCarrierName() {
         System.out.println("getCarrierName");
         String carrierName = hamburgSudScheduleTranslator.getCarrierName(null);
-        Assert.assertEquals("Expected null result ", null, carrierName);
+        Assert.assertNull("Expected null result ", carrierName);
     }
 
     /**
@@ -58,7 +58,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetServiceName() {
         System.out.println("getServiceName");
         String serviceName = hamburgSudScheduleTranslator.getServiceName(null);
-        Assert.assertEquals("Expected null result ", null, serviceName);
+        Assert.assertNull("Expected null result ", serviceName);
     }
 
     /**
@@ -68,7 +68,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetVesselName() {
         System.out.println("getVesselName");
         String vesselName = hamburgSudScheduleTranslator.getVesselName(null);
-        Assert.assertEquals("Expected null result ", null, vesselName);
+        Assert.assertNull("Expected null result ", vesselName);
     }
 
     /**
@@ -78,7 +78,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetVoyageNumber() {
         System.out.println("getVoyageNumber");
         String voyageNumber = hamburgSudScheduleTranslator.getVoyageNumber(null);
-        Assert.assertEquals("Expected null result ", null, voyageNumber);
+        Assert.assertNull("Expected null result ", voyageNumber);
     }
 
     /**
@@ -88,7 +88,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetImoNumber() {
         System.out.println("getImoNumber");
         String imoNumber = hamburgSudScheduleTranslator.getImoNumber(null);
-        Assert.assertEquals("Expected null result ", null, imoNumber);
+        Assert.assertNull("Expected null result ", imoNumber);
     }
 
     /**
@@ -98,7 +98,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetOriginUnloc() {
         System.out.println("getOriginUnloc");
         String originUnloc = hamburgSudScheduleTranslator.getOriginUnloc(null);
-        Assert.assertEquals("Expected null result ", null, originUnloc);
+        Assert.assertNull("Expected null result ", originUnloc);
     }
 
     /**
@@ -108,7 +108,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetOriginCountry() {
         System.out.println("getOriginCountry");
         String originCountry = hamburgSudScheduleTranslator.getOriginCountry(null);
-        Assert.assertEquals("Expected null result ", null, originCountry);
+        Assert.assertNull("Expected null result ", originCountry);
     }
 
     /**
@@ -118,7 +118,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetOriginCityName() {
         System.out.println("getOriginCityName");
         String originCityName = hamburgSudScheduleTranslator.getOriginCityName(null);
-        Assert.assertEquals("Expected null result ", null, originCityName);
+        Assert.assertNull("Expected null result ", originCityName);
     }
 
     /**
@@ -128,7 +128,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetOriginSubdivision() {
         System.out.println("getOriginSubdivision");
         String originSubdivision = hamburgSudScheduleTranslator.getOriginSubdivision(null);
-        Assert.assertEquals("Expected null result ", null, originSubdivision);
+        Assert.assertNull("Expected null result ", originSubdivision);
     }
 
     /**
@@ -138,7 +138,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetOriginTerminal(){
         System.out.println("getOriginTerminal");
         String originTerminal = hamburgSudScheduleTranslator.getOriginTerminal(null);
-        Assert.assertEquals("Expected null result ", null, originTerminal);
+        Assert.assertNull("Expected null result ", originTerminal);
     }
 
     /**
@@ -148,7 +148,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetDestinationUnloc() {
         System.out.println("getDestinationUnloc");
         String destinationUnloc = hamburgSudScheduleTranslator.getDestinationUnloc(null);
-        Assert.assertEquals("Expected null result ", null, destinationUnloc);
+        Assert.assertNull("Expected null result ", destinationUnloc);
     }
 
     /**
@@ -158,7 +158,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetDestinationCountry() {
         System.out.println("getDestinationCountry");
         String destinationCountry = hamburgSudScheduleTranslator.getDestinationCountry(null);
-        Assert.assertEquals("Expected null result ", null, destinationCountry);
+        Assert.assertNull("Expected null result ", destinationCountry);
     }
 
     /**
@@ -168,7 +168,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetDestinationSubdivision() {
         System.out.println("getDestinationSubdivision");
         String destinationSubdivision = hamburgSudScheduleTranslator.getDestinationSubdivision(null);
-        Assert.assertEquals("Expected null result ", null, destinationSubdivision);
+        Assert.assertNull("Expected null result ", destinationSubdivision);
     }
 
     /**
@@ -178,7 +178,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetDestinationCityName() {
         System.out.println("getDestinationCityName");
         String destinationCityName = hamburgSudScheduleTranslator.getDestinationCityName(null);
-        Assert.assertEquals("Expected null result ", null, destinationCityName);
+        Assert.assertNull("Expected null result ", destinationCityName);
     }
 
     /**
@@ -188,7 +188,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetDestinationTerminal() {
         System.out.println("getDestinationTerminal");
         String destinationTerminal = hamburgSudScheduleTranslator.getDestinationTerminal(null);
-        Assert.assertEquals("Expected null result ", null, destinationTerminal);
+        Assert.assertNull("Expected null result ", destinationTerminal);
     }
 
     /**
@@ -198,7 +198,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetOriginDepartureDate() {
         System.out.println("getOriginDepartureDate");
         ZonedDateTime originDepartureDate = hamburgSudScheduleTranslator.getOriginDepartureDate(null);
-        Assert.assertEquals("Expected null result ", null, originDepartureDate);
+        Assert.assertNull("Expected null result ", originDepartureDate);
     }
 
     /**
@@ -208,7 +208,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetDestinationArrivalDate() {
         System.out.println("getDestinationArrivalDate");
         ZonedDateTime destinationArrivalDate = hamburgSudScheduleTranslator.getDestinationArrivalDate(null);
-        Assert.assertEquals("Expected null result ", null, destinationArrivalDate);
+        Assert.assertNull("Expected null result ", destinationArrivalDate);
     }
 
     /**
@@ -218,7 +218,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetTerminalCutoff() {
         System.out.println("getTerminalCutoff");
         ZonedDateTime terminalCutoff = hamburgSudScheduleTranslator.getTerminalCutoff(null);
-        Assert.assertEquals("Expected null result ", null, terminalCutoff);
+        Assert.assertNull("Expected null result ", terminalCutoff);
     }
 
     /**
@@ -228,7 +228,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetBkCutoff() {
         System.out.println("getBkCutoff");
         ZonedDateTime bkCutoff = hamburgSudScheduleTranslator.getBkCutoff(null);
-        Assert.assertEquals("Expected null result ", null, bkCutoff);
+        Assert.assertNull("Expected null result ", bkCutoff);
     }
 
     /**
@@ -238,7 +238,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetSiCutoff() {
         System.out.println("getSiCutoff");
         ZonedDateTime siCutoff = hamburgSudScheduleTranslator.getSiCutoff(null);
-        Assert.assertEquals("Expected null result ", null, siCutoff);
+        Assert.assertNull("Expected null result ", siCutoff);
     }
 
     /**
@@ -248,7 +248,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetHazBkCutoff() {
         System.out.println("getHazBkCutoff");
         ZonedDateTime hazBkCutoff = hamburgSudScheduleTranslator.getHazBkCutoff(null);
-        Assert.assertEquals("Expected null result ", null, hazBkCutoff);
+        Assert.assertNull("Expected null result ", hazBkCutoff);
     }
 
     /**
@@ -258,7 +258,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetVgmCutoff() {
         System.out.println("getVgmCutoff");
         ZonedDateTime vgmCutoff = hamburgSudScheduleTranslator.getVgmCutoff(null);
-        Assert.assertEquals("Expected null result ", null, vgmCutoff);
+        Assert.assertNull("Expected null result ", vgmCutoff);
     }
 
     /**
@@ -268,7 +268,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetReeferCutoff() {
         System.out.println("getReeferCutoff");
         ZonedDateTime reeferCutoff = hamburgSudScheduleTranslator.getReeferCutoff(null);
-        Assert.assertEquals("Expected null result ", null, reeferCutoff);
+        Assert.assertNull("Expected null result ", reeferCutoff);
     }
 
     /**
@@ -278,7 +278,7 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetTotalDuration() {
         System.out.println("getTotalDuration");
         Integer totalDuration = hamburgSudScheduleTranslator.getTotalDuration(null);
-        Assert.assertEquals("Expected null result ", null, totalDuration);
+        Assert.assertNull("Expected null result ", totalDuration);
     }
 
     /**
