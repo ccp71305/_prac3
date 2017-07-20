@@ -58,7 +58,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             }
         } catch (StringIndexOutOfBoundsException sbe) {
             log.error("Token Validation Failed", sbe);
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
     }
