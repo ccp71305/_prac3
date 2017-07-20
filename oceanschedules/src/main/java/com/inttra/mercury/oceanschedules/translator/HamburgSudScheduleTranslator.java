@@ -7,11 +7,13 @@ import java.time.ZonedDateTime;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * handles data extraction from hamburg sud schedule data
  *
  */
+@Slf4j
 public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<String, Object>> {
 
     /**
@@ -26,6 +28,9 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<Stri
         Map<String, Object> products = FunctionUtils.extractMapAttributes().apply(pointToPoint, HamburgSudScheduleDataResponse.PRODUCTS.getAttribute());
         List<String> scacs = FunctionUtils.extractListOfSingleAttributes().apply(products, HamburgSudScheduleDataResponse.SCAC.getAttribute());
         if (scacs != null && !scacs.isEmpty()) {
+            if(scacs.size() > 1) {
+                log.debug("Hamburg Sud scacs array contains more than a single value");
+            }
             return scacs.get(0);
         }
         return null;
