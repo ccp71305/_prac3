@@ -71,7 +71,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             }
         } catch (Throwable e) {
             // TODO : remove the exception handling and mock up security context
-            log.error("Cookie Authentication failure");
+            log.error("Cookie Authentication failure", e);
             containerRequestContext.setSecurityContext(mockedSecurityContext());
         }
     }
@@ -81,7 +81,6 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             Token token = oAuthProvider.getToken(access_token);
 
             if (null == token || !oAuthProvider.isTokenValid(token)) {
-                System.out.println(token.getAccessToken());
                 log.error("Token Validation Failed");
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             } else {

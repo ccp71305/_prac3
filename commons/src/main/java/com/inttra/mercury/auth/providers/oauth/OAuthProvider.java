@@ -66,6 +66,7 @@ public class OAuthProvider {
             User user = response.readEntity(User.class);
             return user;
         } else {
+            log.error("Load User Exception: " + response.getStatus());
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
