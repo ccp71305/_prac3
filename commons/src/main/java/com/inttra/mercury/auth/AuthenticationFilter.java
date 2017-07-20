@@ -40,8 +40,11 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         String path = containerRequestContext.getUriInfo().getRequestUri().getPath();
 
         // TODO : Change to DynamicFeature or equivalent (Annotation based)
-        if ("/oceanschedules/services/ping".equals(path) || "/network/services/ping".equals(path)
-              || "/network/auth".equals(path) || "/network/auth/validate".equals(path) || containerRequestContext.getMethod().equalsIgnoreCase("OPTIONS")) {
+        if ("/oceanschedules/services/ping".equals(path)
+              || "/network/services/ping".equals(path)
+              || "/network/auth".equals(path)
+              || "/network/auth/validate".equals(path)
+              || containerRequestContext.getMethod().equalsIgnoreCase("OPTIONS")) {
             return;
         }
 
@@ -52,7 +55,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 String access_token = authToken.substring(7);
 
                 Token token = validateToken(token_type, access_token);
-                loadUserInfo(containerRequestContext, authToken, token);
+                loadUserInfo(containerRequestContext, authToken, token, path);
             } else {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
@@ -63,9 +66,9 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
     }
 
-    private void loadUserInfo(ContainerRequestContext containerRequestContext, String authToken, Token token) {
+    private void loadUserInfo(ContainerRequestContext containerRequestContext, String authToken, Token token, String path) {
         try {
-            if (token.getGrantType().equals(SESSION_KEY)) {
+            if (token.getGrantType().equals(SESSION_KEY) && !("/network/auth/validate-user").equals(path)) {
                 User user = oAuthProvider.getUserInfo(authToken);
                 containerRequestContext.setSecurityContext(createSecurityContext(user));
             }
