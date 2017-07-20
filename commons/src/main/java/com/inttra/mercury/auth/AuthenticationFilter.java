@@ -54,8 +54,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 Token token = validateToken(token_type, access_token);
                 loadUserInfo(containerRequestContext, authToken, token);
             } else {
-                //TODO: Uncomment when implementation is complete
-                // throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
         } catch (StringIndexOutOfBoundsException sbe) {
             log.error("Token Validation Failed", sbe);
