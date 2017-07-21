@@ -65,6 +65,14 @@ public class ScheduleService {
         return null;
     }
 
+    /**
+     * This method loops through the list of serviceDiscoveryApis, and collects
+     * all the valid schedule object responses
+     *
+     * @param serviceDiscoveryApis
+     * @param queryParams
+     * @return
+     */
     private List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final Map<String, Object> queryParams) {
         if (null != serviceDiscoveryApis && serviceDiscoveryApis.size() > 0) {
             return IntStream.range(0, serviceDiscoveryApis.size()).parallel()
@@ -79,11 +87,23 @@ public class ScheduleService {
         }
     }
 
+    /**
+     * This method is responsible for thread creation and execution flow for
+     * external schedule api calls. A Future is submitted to a thread pool. The
+     * thread makes a REST call, translates the schedule response, and handles
+     * enrichment of that response
+     *
+     * @param serviceDiscoveryApis are each submitted to individual threads for
+     * handling
+     * @param queryParams are the original resolved query parameters submitted
+     * by the schedule api consumer
+     * @return
+     */
     private Function<Integer, CompletableFuture<List<Schedule>>> executeScheduleListFuture(List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, Object> queryParams) {
         ExecutorService executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
         return (Integer index) -> CompletableFuture.supplyAsync(() -> restExchangeService.exchange(serviceDiscoveryApis.get(index), Map.class), executorService)
                 .exceptionally((Throwable t) -> {
-                    log.error("aggregateCarrierSchedules() -> asynchronous rest request exception -> ", t);
+                    log.error("aggregateCarrierSchedules() -> asynchronous rest request exception -> " + serviceDiscoveryApis.get(index).toString(), t);
                     return handleCarrierResourceCompletionException(index, serviceDiscoveryApis, queryParams, executorService);
                 })
                 .thenApply((List<Map> restResponses) -> {
