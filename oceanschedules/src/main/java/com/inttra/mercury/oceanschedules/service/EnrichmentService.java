@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.enrichment.ElasticSearchScheduleEnrichmentFunction;
 import com.inttra.mercury.oceanschedules.enrichment.EnrichmentFunction;
 import com.inttra.mercury.oceanschedules.enrichment.HamburgSudScheduleEnrichmentFunction;
@@ -44,8 +45,9 @@ public class EnrichmentService {
         enrichmentFunctionMap.put(ResourceOwner.TEST_CARRIER.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE, new TestCarrierScheduleEnrichmentFunction());
     }
 
-    public void enrichScheduleData(String apiOwner, List<Schedule> scheduleData, Map<String, Object> requestQueryParams) {
-        if (null != scheduleData && !scheduleData.isEmpty()) {
+    public List<Schedule> enrichScheduleData(ServiceDiscoveryConfig serviceDiscoveryConfig, List<Schedule> scheduleData, Map<String, Object> requestQueryParams) {
+        if (serviceDiscoveryConfig != null && scheduleData != null && !scheduleData.isEmpty()) {
+            String apiOwner = serviceDiscoveryConfig.getOwner();
             String enrichmentFunctionMapKey = apiOwner + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE;
             if (FunctionUtils.mapContainsKey(enrichmentFunctionMap, enrichmentFunctionMapKey)) {
                 EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(enrichmentFunctionMapKey);
@@ -54,5 +56,6 @@ public class EnrichmentService {
                 log.error("enrichScheduleData() -> no function available to enrich schedule data for " + apiOwner);
             }
         }
+        return scheduleData;
     }
 }

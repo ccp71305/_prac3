@@ -182,7 +182,7 @@ public class ScheduleServiceTest {
         List<Schedule> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
                 new Class<?>[] {List.class, Map.class},
                 singleCarrierResource, scheduleServiceMockUp.populateRequiredQueryParams());
-        Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).getScac());
+        Assert.assertEquals("Expected to find scac1001 in defined map result", "SCAC1001", result.get(0).getScac());
     }
     
     /**
@@ -190,81 +190,15 @@ public class ScheduleServiceTest {
      *  test exception all doPerformRestRequest()
      */
     @Test
-    public void testAggregateCarrierSchedulesDoPerformRestRequestException() {
+    public void testAggregateCarrierSchedulesExecuteScheduleListFutureException() {
         System.out.println("testAggregateCarrierSchedulesDoPerformRestRequestException");
         List<ServiceDiscoveryConfig> carrierResources = scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources();
         List<ServiceDiscoveryConfig> singleCarrierResource = new ArrayList<>();
         singleCarrierResource.add(carrierResources.get(0));
-        scheduleServiceMockUp.initializeAggregateCarrierSchedulesDoPerformRestRequestExceptionMockUp();
+        scheduleServiceMockUp.initializeAggregateCarrierSchedulesSuccessMockUp();
         List<Schedule> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
                 new Class<?>[] {List.class, Map.class},
                 singleCarrierResource, scheduleServiceMockUp.populateRequiredQueryParams());
-        Assert.assertEquals("Expected to find scac1001 in defined map result", "scac1001", result.get(0).getScac());
+        Assert.assertEquals("Expected to find scac1001 in defined map result", "SCAC1001", result.get(0).getScac());
         }
-    
-    /**
-     * Test of testMapResponse method, of class ScheduleService.
-     * test mapResponse null serviceDiscoveryRTOs
-     */
-    @Test
-    public void testMapResponseNullServiceDiscovery() {
-        System.out.println("testMapResponseNullServiceDiscovery");
-        scheduleServiceMockUp.initializeMapResponseTranslatorServiceSuccessMockUp();
-        List<Map> restResponses = scheduleServiceMockUp.buildResponseList();
-        List<Schedule> result = Deencapsulation.invoke(scheduleService, "mapResponse", ServiceDiscoveryConfig.class, restResponses);
-        Assert.assertEquals("Expected null ", null, result);
-    }
-    
-    /**
-     * Test of testMapResponse method, of class ScheduleService.
-     * test mapResponse null restResponses
-     */
-    @Test
-    public void testMapResponseNullRestResponses() {
-        System.out.println("testMapResponseNullRestResponses");
-        scheduleServiceMockUp.initializeMapResponseTranslatorServiceSuccessMockUp();
-        List<ServiceDiscoveryConfig> serviceDiscoveryRTOs = scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources();
-        List<Schedule> result = Deencapsulation.invoke(scheduleService, "mapResponse", serviceDiscoveryRTOs.get(0), List.class);
-        Assert.assertEquals("Expected null ", null, result);
-    }
-    
-    /**
-     * Test of testMapResponse method, of class ScheduleService.
-     * test mapResponse null serviceDiscovery && restResponses
-     */
-    @Test
-    public void testMapResponseNullServiceDiscoveryAndRestResponses() {
-        System.out.println("testMapResponseNullServiceDiscoveryAndRestResponses");
-        scheduleServiceMockUp.initializeMapResponseTranslatorServiceSuccessMockUp();
-        List<Schedule> result = Deencapsulation.invoke(scheduleService, "mapResponse", ServiceDiscoveryConfig.class, List.class);
-        Assert.assertEquals("Expected null ", null, result);
-    }
-    
-    /**
-     * Test of testMapResponse method, of class ScheduleService.
-     * test mapResponse null valued restResponses
-     */
-    @Test
-    public void testMapResponseNullValuedRestResponses() {
-        System.out.println("testMapResponseNullValuedRestResponses");
-        scheduleServiceMockUp.initializeMapResponseTranslatorServiceSuccessMockUp();
-        List<ServiceDiscoveryConfig> serviceDiscoveryRTOs = scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources();
-        List<Map> nullValuedResponseList = scheduleServiceMockUp.buildNullValuedResponseList();
-        List<Schedule> result = Deencapsulation.invoke(scheduleService, "mapResponse", serviceDiscoveryRTOs.get(0), nullValuedResponseList);
-        Assert.assertEquals("Expected list size = 1 ", 1, result.size());
-    }
-    
-    /**
-     * Test of testMapResponse method, of class ScheduleService.
-     * test success mapResponse
-     */
-    @Test
-    public void testMapResponseSuccess() {
-        System.out.println("testMapResponseSuccess");
-        scheduleServiceMockUp.initializeMapResponseTranslatorServiceSuccessMockUp();
-        List<ServiceDiscoveryConfig> serviceDiscoveryRTOs = scheduleServiceMockUp.getConfig().getServiceDiscovery().getInttraResources();
-        List<Map> restResponses = scheduleServiceMockUp.buildResponseList();
-        List<Schedule> result = Deencapsulation.invoke(scheduleService, "mapResponse", serviceDiscoveryRTOs.get(0), restResponses);
-        Assert.assertEquals("Expected schedule does not match actual", "scac1001", result.get(0).getScac());
-    }
 }

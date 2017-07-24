@@ -102,14 +102,14 @@ public class ScheduleService {
     private Function<Integer, CompletableFuture<List<Schedule>>> executeScheduleListFuture(List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, Object> queryParams) {
         ExecutorService executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
         return (Integer index) -> CompletableFuture.supplyAsync(() -> restExchangeService.exchange(serviceDiscoveryApis.get(index), Map.class), executorService)
-                .exceptionally((Throwable t) -> {
-                    log.error("aggregateCarrierSchedules() -> asynchronous rest request exception -> " + serviceDiscoveryApis.get(index).toString(), t);
+                .exceptionally((Throwable throwable) -> {
+                    log.error("aggregateCarrierSchedules() -> asynchronous rest request exception -> " + serviceDiscoveryApis.get(index).toString(), throwable);
                     return handleCarrierResourceCompletionException(index, serviceDiscoveryApis, queryParams, executorService);
                 })
                 .thenApply((List<Map> restResponses) -> {
-                    List<Schedule> scheduleCollection = mapResponse(serviceDiscoveryApis.get(index), restResponses);
-                    enrichmentService.enrichScheduleData(scheduleCollection);
-                    return scheduleCollection;
+                    return translatorService.translateCarrierSchedules(serviceDiscoveryApis.get(index), restResponses);
+                }).thenApply((List<Schedule> translatedScheduleData) -> {
+                    return enrichmentService.enrichScheduleData(serviceDiscoveryApis.get(index), translatedScheduleData, queryParams);
                 });
     }
 
@@ -117,8 +117,7 @@ public class ScheduleService {
         if (null != serviceDiscoveryApis) {
             ServiceDiscoveryConfig serviceDiscoveryConfig = serviceDiscoveryApis.get(index);
             if (null != serviceDiscoveryConfig && !ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryConfig.getOwner())) {
-                Set<String> carrierIds = buildCarrierIdSetFromConfig(serviceDiscoveryConfig);
-                ServiceDiscoveryConfig configuredInttraFallbackResource = apiBuilderService.buildUnsubscribedCarrierApi(carrierIds, serviceDiscoveryConfig.getScacCodeMapping(), queryParams);
+                ServiceDiscoveryConfig configuredInttraFallbackResource = apiBuilderService.buildUnsubscribedCarrierApi(serviceDiscoveryConfig.getScacCodeMapping(), queryParams);
                 serviceDiscoveryApis.set(index, configuredInttraFallbackResource);
                 return handleFallback(configuredInttraFallbackResource, executorService);
             }
@@ -139,19 +138,6 @@ public class ScheduleService {
                 }).join();
     }
 
-    private List<Schedule> mapResponse(ServiceDiscoveryConfig serviceDiscoveryRTO, List<Map> scheduleResults) {
-        List<Schedule> schedules = null;
-        if (null != scheduleResults && null != serviceDiscoveryRTO) {
-            schedules = new ArrayList<>();
-            List<Schedule> transformedScheduleData = translatorService.translateCarrierSchedules(serviceDiscoveryRTO.getOwner(), scheduleResults);
-            translatorService.replaceCarrierIdWithScacCodes(transformedScheduleData, serviceDiscoveryRTO.getScacCodeMapping());
-            if (null != transformedScheduleData) {
-                schedules.addAll(transformedScheduleData);
-            }
-        }
-        return schedules;
-    }
-
     private void addRequestedNearbyPorts(Map<String, Object> queryParams) {
         if (ScheduleSearchHelper.isIncludingNearbyOriginPorts(queryParams)) {
             log.info("request includes nearby origin ports.");
@@ -161,11 +147,5 @@ public class ScheduleService {
             log.info("request includes nearby destination ports.");
             queryParams.put(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(), serviceLocator.getNearbyPorts(queryParams.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute()).toString()));
         }
-    }
-
-    private Set<String> buildCarrierIdSetFromConfig(ServiceDiscoveryConfig serviceDiscoveryConfig) {
-        Set<String> carrierIds = new HashSet<>();
-        carrierIds.add(serviceDiscoveryConfig.getOwner());
-        return carrierIds;
     }
 }
