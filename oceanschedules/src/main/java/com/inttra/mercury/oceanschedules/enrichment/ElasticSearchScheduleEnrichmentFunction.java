@@ -4,7 +4,6 @@ import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -23,8 +22,8 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
 
     @Override
     public void accept(List<Schedule> scheduleData, Map<String, Object> requestQueryParams) {
-        Set<String> unLocationCodes = extractUnLocationCodes(scheduleData);
-        Map<String, Geography> unLocationCodeMap = geographyClient.buildGeographyList(unLocationCodes);
+        Set<String> unLocationCodes = EnrichmentHelper.extractScheduleUnLocCodes(scheduleData);
+        Map<String, Geography> unLocationCodeMap = geographyClient.buildGeographyMap(unLocationCodes);
         applyGeographyEnrichment(scheduleData, unLocationCodeMap);
     }
 
@@ -33,37 +32,12 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
             scheduleData.stream()
                     .forEach((Schedule schedule) -> {
                         if (FunctionUtils.mapContainsKey(unLocationCodeMap, schedule.getOriginUnloc())) {
-                            applyOriginEnrichment(schedule, unLocationCodeMap.get(schedule.getOriginUnloc()));
+                            EnrichmentHelper.applyOriginEnrichment(schedule, unLocationCodeMap.get(schedule.getOriginUnloc()));
                         }
                         if (FunctionUtils.mapContainsKey(unLocationCodeMap, schedule.getDestinationUnloc())) {
-                            applyDestinationEnrichment(schedule, unLocationCodeMap.get(schedule.getDestinationUnloc()));
+                            EnrichmentHelper.applyDestinationEnrichment(schedule, unLocationCodeMap.get(schedule.getDestinationUnloc()));
                         }
                     });
         }
-    }
-
-    private Set<String> extractUnLocationCodes(List<Schedule> scheduleData) {
-        if (null != scheduleData) {
-            Set<String> unLocationCodes = new HashSet<>();
-            scheduleData.stream()
-                    .forEach((Schedule schedule) -> {
-                        unLocationCodes.add(schedule.getOriginUnloc());
-                        unLocationCodes.add(schedule.getDestinationUnloc());
-                    });
-            return unLocationCodes;
-        }
-        return null;
-    }
-
-    private void applyDestinationEnrichment(Schedule schedule, Geography geography) {
-        schedule.setDestinationCountry(geography.getCountryName());
-        schedule.setDestinationCityName(geography.getLocationName());
-        schedule.setDestinationSubdivision(geography.getSubdivisionName());
-    }
-
-    private void applyOriginEnrichment(Schedule schedule, Geography geography) {
-        schedule.setOriginCountry(geography.getCountryName());
-        schedule.setOriginCityName(geography.getLocationName());
-        schedule.setOriginSubdivision(geography.getSubdivisionName());
     }
 }

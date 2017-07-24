@@ -30,7 +30,6 @@ public class RecentSearchService {
         this.geoLocationService = geoLocationService;
     }
 
-
     @Transactional
     public void saveRecentLocationSearch(LocationSearch inputLocationSearch, Integer userId) throws IOException {
         log.debug("save location search: {}", inputLocationSearch);
@@ -48,14 +47,13 @@ public class RecentSearchService {
         userDataDao.insertOrUpdateRecentSearch(userId, recentSearches);
     }
 
-
     public List<LocationSearch> getRecentSearch(Integer userId) throws IOException {
         List<LocationSearch> locationSearches = userDataDao.selectRecentSearch(userId);
         enrichWithGeographyData(locationSearches);
 
         // filter out those still null
         locationSearches = locationSearches.stream()
-                .filter(e -> e.getDestination() != null && e.getOrigin() != null )
+                .filter(e -> e.getDestination() != null && e.getOrigin() != null)
                 .collect(Collectors.toList());
         return Lists.reverse(locationSearches);
     }
@@ -63,21 +61,18 @@ public class RecentSearchService {
     private void enrichWithGeographyData(List<LocationSearch> locationSearches) {
         locationSearches.parallelStream().forEach(locationSearch -> {
             // populate origin
-            geoLocationService.getGeoLocationDataByCode(locationSearch.getOriginPort()).ifPresent( geo -> {
+            geoLocationService.getGeoLocationDataByCode(locationSearch.getOriginPort()).ifPresent(geo -> {
                 String location = getGeographyLocation(geo);
                 locationSearch.setOrigin(location);
             });
 
             // populate destination
-            geoLocationService.getGeoLocationDataByCode(locationSearch.getDestinationPort()).ifPresent( geo -> {
+            geoLocationService.getGeoLocationDataByCode(locationSearch.getDestinationPort()).ifPresent(geo -> {
                 String location = getGeographyLocation(geo);
                 locationSearch.setDestination(location);
             });
         });
     }
-
-    
-
 
     private String getGeographyLocation(Geography geography) {
         List<String> locations = new ArrayList<>();
@@ -86,6 +81,6 @@ public class RecentSearchService {
         String joinedLocation = locations.stream()
                 .filter(Objects::nonNull)
                 .collect(Collectors.joining(", "));
-       return joinedLocation;
+        return joinedLocation;
     }
 }

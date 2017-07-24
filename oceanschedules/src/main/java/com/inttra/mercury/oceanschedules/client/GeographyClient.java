@@ -69,7 +69,7 @@ public class GeographyClient {
      * @param unLocationCodes
      * @return
      */
-    public Map<String, Geography> buildGeographyList(Set<String> unLocationCodes) {
+    public Map<String, Geography> buildGeographyMap(Set<String> unLocationCodes) {
         if (null != unLocationCodes) {
             Map<String, Geography> unLocationCodeMap = new HashMap<>();
             unLocationCodes.stream().parallel()

@@ -9,12 +9,9 @@ import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -109,8 +106,8 @@ public class ScheduleService {
                 .thenApply((List<Map> restResponses) -> {
                     return translatorService.translateCarrierSchedules(serviceDiscoveryApis.get(index), restResponses);
                 }).thenApply((List<Schedule> translatedScheduleData) -> {
-                    return enrichmentService.enrichScheduleData(serviceDiscoveryApis.get(index), translatedScheduleData, queryParams);
-                });
+            return enrichmentService.enrichScheduleData(serviceDiscoveryApis.get(index), translatedScheduleData, queryParams);
+        });
     }
 
     private List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, Object> queryParams, ExecutorService executorService) {
