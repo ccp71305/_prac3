@@ -23,15 +23,15 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
 
     @Override
     public void accept(List<Schedule> scheduleData, Map<String, Object> requestQueryParams) {
+        if(scheduleData == null) {
+            return;
+        }
         enrichTransportLegsWithGeographyData(scheduleData);
         filterTransshipments(scheduleData);
         updateScheduleOriginsAndDepartures(scheduleData);
     }
 
     private void enrichTransportLegsWithGeographyData(List<Schedule> scheduleData) {
-        if (scheduleData == null) {
-            return;
-        }
         Set<String> unLocCodes = EnrichmentHelper.extractTransportLegUnLocCodes(scheduleData);
         Map<String, Geography> geographyData = geographyClient.buildGeographyMap(unLocCodes);
         applyTransportLegGeographyEnrichment(scheduleData, geographyData);
@@ -52,9 +52,6 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
     
     
     private void filterTransshipments(List<Schedule> scheduleData) {
-        if(scheduleData == null) {
-            return;
-        }
         scheduleData.stream().forEach((Schedule schedule) -> {
             //TODO:: rebuild transport legs based on calculated transshipments and set transshipment/directOnly indicator
         });
@@ -68,9 +65,6 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
      * @param scheduleData
      */
     private void updateScheduleOriginsAndDepartures(List<Schedule> scheduleData) {
-        if (scheduleData == null) {
-            return;
-        }
         scheduleData.stream().forEach((Schedule schedule) -> {
             List<TransportLeg> transportLegs = schedule.getLegs();
             if (!transportLegs.isEmpty()) {
