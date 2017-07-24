@@ -35,8 +35,9 @@ public class EnrichmentHelperTest {
     @Test
     public void testExtractScheduleUnLocCodesNull() {
         System.out.println("testExtractScheduleUnLocCodesNull");
+        Set<String> expected = new HashSet<>();
         Set<String> result = EnrichmentHelper.extractScheduleUnLocCodes(null);
-        assertNull(result);
+        assertEquals(expected, result);
     }
     
     /**
