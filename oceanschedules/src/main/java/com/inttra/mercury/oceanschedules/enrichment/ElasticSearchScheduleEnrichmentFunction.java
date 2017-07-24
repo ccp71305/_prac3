@@ -28,7 +28,7 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
     }
 
     private void applyGeographyEnrichment(List<Schedule> scheduleData, Map<String, Geography> unLocationCodeMap) {
-        if (null != scheduleData && null != unLocationCodeMap) {
+        if (scheduleData != null && unLocationCodeMap != null) {
             scheduleData.stream()
                     .forEach((Schedule schedule) -> {
                         if (FunctionUtils.mapContainsKey(unLocationCodeMap, schedule.getOriginUnloc())) {

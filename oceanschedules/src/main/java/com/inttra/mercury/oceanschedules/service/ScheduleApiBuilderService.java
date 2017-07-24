@@ -96,7 +96,7 @@ public class ScheduleApiBuilderService {
     }
 
     private Set<ServiceDiscoveryConfig> configureStaticElasticSearchRequestProperties(Map<String, Object> resolvedQueryParams, ServiceDiscoveryConfig fallbackScheduleDataResource) {
-        if(fallbackScheduleDataResource != null && fallbackScheduleDataResource.getScacCodeMapping() != null) {
+        if (fallbackScheduleDataResource != null && fallbackScheduleDataResource.getScacCodeMapping() != null) {
             resolvedQueryParams.put(ElasticSearchScheduleRequestConfigurator.CARRIER_IDS_QUERY_PARAM, fallbackScheduleDataResource.getScacCodeMapping().keySet());
         }
         resolvedQueryParams.put(ElasticSearchScheduleRequestConfigurator.MAX_RESULTS_SIZE_QUERY_PARAM, serviceLocator.getMaxInttraScheduleQueryResultSize());

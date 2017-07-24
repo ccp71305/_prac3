@@ -22,16 +22,15 @@ public class EnrichmentHelper {
      * @return
      */
     public static Set<String> extractScheduleUnLocCodes(List<Schedule> scheduleData) {
-        if (null != scheduleData) {
-            Set<String> unLocationCodes = new HashSet<>();
+        Set<String> unLocationCodes = new HashSet<>();
+        if (scheduleData != null) {
             scheduleData.stream()
                     .forEach((Schedule schedule) -> {
                         unLocationCodes.add(schedule.getOriginUnloc());
                         unLocationCodes.add(schedule.getDestinationUnloc());
                     });
-            return unLocationCodes;
         }
-        return null;
+        return unLocationCodes;
     }
 
     public static void applyDestinationEnrichment(Schedule schedule, Geography geography) {
@@ -48,7 +47,8 @@ public class EnrichmentHelper {
 
     /**
      * This method extracts arrival and departure unLocCodes from each list of
-     * transport leg objects provided with a schedule and returns a unique Set of them
+     * transport leg objects provided with a schedule and returns a unique Set
+     * of them
      *
      * @param scheduleData
      * @return

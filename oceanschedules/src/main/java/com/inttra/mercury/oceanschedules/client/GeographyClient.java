@@ -26,7 +26,7 @@ public class GeographyClient {
 
     private final OceanSchedulesRestExchangeService restExchangeService;
     // TODO: optimize later
-    private final static Map<String, Geography> SIMPLE_CACHE = new HashMap<>();
+    private final static Map<String, Geography> SIMPLE_CACHE = Collections.synchronizedMap(new HashMap<>());
     private final ServiceLocator serviceLocator;
 
     @Inject
