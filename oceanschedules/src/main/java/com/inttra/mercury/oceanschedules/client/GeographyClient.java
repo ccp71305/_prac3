@@ -6,6 +6,7 @@ import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeSe
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
+import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
@@ -13,6 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -24,7 +26,7 @@ public class GeographyClient {
 
     private final OceanSchedulesRestExchangeService restExchangeService;
     // TODO: optimize later
-    public static Map<String, Geography> simpleCache = new HashMap<>();
+    private final static Map<String, Geography> SIMPLE_CACHE = new HashMap<>();
     private final ServiceLocator serviceLocator;
 
     @Inject
@@ -42,6 +44,9 @@ public class GeographyClient {
      * @return
      */
     public Optional<Geography> getGeoLocationDataByCode(String geoLocationPort) {
+        if (FunctionUtils.mapContainsKey(GeographyClient.SIMPLE_CACHE, geoLocationPort)) {
+            return Optional.of(GeographyClient.SIMPLE_CACHE.get(geoLocationPort));
+        }
         ServiceDiscoveryConfig serviceDiscoveryConfig = prepareRequestConfig(geoLocationPort);
         List<Geography> response = Collections.emptyList();
         try {
@@ -57,10 +62,32 @@ public class GeographyClient {
         }
     }
 
+    /**
+     * This method will return a map of Geography objects based on the Set of
+     * unLocationCodes provided
+     *
+     * @param unLocationCodes
+     * @return
+     */
+    public Map<String, Geography> buildGeographyList(Set<String> unLocationCodes) {
+        if (null != unLocationCodes) {
+            Map<String, Geography> unLocationCodeMap = new HashMap<>();
+            unLocationCodes.stream().parallel()
+                    .forEach((String unLocCode) -> {
+                        Optional<Geography> geography = getGeoLocationDataByCode(unLocCode);
+                        if (geography.isPresent()) {
+                            unLocationCodeMap.put(unLocCode, geography.get());
+                        }
+                    });
+            return unLocationCodeMap;
+        }
+        return null;
+    }
+
     private void storeGeographyInSimpleCache(String geoLocationPort, List<Geography> response) {
         Geography geo = response.get(0);
         if (null != geo) {
-            simpleCache.put(geoLocationPort, geo);
+            SIMPLE_CACHE.put(geoLocationPort, geo);
         }
     }
 

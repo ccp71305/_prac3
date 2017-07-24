@@ -4,11 +4,9 @@ import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -26,7 +24,7 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
     @Override
     public void accept(List<Schedule> scheduleData, Map<String, Object> requestQueryParams) {
         Set<String> unLocationCodes = extractUnLocationCodes(scheduleData);
-        Map<String, Geography> unLocationCodeMap = buildGeographyList(unLocationCodes);
+        Map<String, Geography> unLocationCodeMap = geographyClient.buildGeographyList(unLocationCodes);
         applyGeographyEnrichment(scheduleData, unLocationCodeMap);
     }
 
@@ -42,25 +40,6 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
                         }
                     });
         }
-    }
-
-    private Map<String, Geography> buildGeographyList(Set<String> unLocationCodes) {
-        if (null != unLocationCodes) {
-            Map<String, Geography> unLocationCodeMap = new HashMap<>();
-            unLocationCodes.stream().parallel()
-                    .forEach((String unLocCode) -> {
-                        if (FunctionUtils.mapContainsKey(GeographyClient.simpleCache, unLocCode)) {
-                            unLocationCodeMap.put(unLocCode, GeographyClient.simpleCache.get(unLocCode));
-                        } else {
-                            Optional<Geography> geography = geographyClient.getGeoLocationDataByCode(unLocCode);
-                            if (geography.isPresent()) {
-                                unLocationCodeMap.put(unLocCode, geography.get());
-                            }
-                        }
-                    });
-            return unLocationCodeMap;
-        }
-        return null;
     }
 
     private Set<String> extractUnLocationCodes(List<Schedule> scheduleData) {

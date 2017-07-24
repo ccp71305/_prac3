@@ -13,6 +13,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Singleton
 @Slf4j
@@ -519,15 +520,13 @@ public class TestCarrierService {
     }
 
     private Geography getPort(String port) {
-        if (!GeographyClient.simpleCache.containsKey(port)) {
-            geoLocationService.getGeoLocationDataByCode(port);
+        Optional<Geography> geoLocationDataByCode = geoLocationService.getGeoLocationDataByCode(port);
+        Geography geography = null;
+        if (geoLocationDataByCode.isPresent()) {
+            geography = geoLocationDataByCode.get();
+            geography.setUnLocode(port);
         }
-        Geography g = GeographyClient.simpleCache.get(port);
-        if (g == null) {
-            g = new Geography();
-            g.setUnLocode(port);
-        }
-        return g;
+        return geography;
     }
 
     private Schedule getScheduleOne(Geography origin, Geography destination, ZonedDateTime startDate, ZonedDateTime endDate) {

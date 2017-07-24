@@ -20,6 +20,14 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
     
     @Override
     public void accept(List<Schedule> scheduleData, Map<String, Object> requestQueryParams) {
+        applyGeographyEnrichment(scheduleData);
+    }
+
+    private void applyGeographyEnrichment(List<Schedule> scheduleData) {
+        //extract geography unlocCodes from all transport legs in all schedules
+        //add geography data to all transport legs
+        //update transport legs based on calculated transshipments
+        //update parent schedule object with arrival and departure data based on first and last leg
     }
 
 }
