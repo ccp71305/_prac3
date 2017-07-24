@@ -29,6 +29,8 @@ public class CORSCustomFilter implements ContainerResponseFilter {
             headers.add(ACCESS_CONTROL_ALLOW_ORIGIN, originHeader);
             headers.add(ACCESS_CONTROL_ALLOW_HEADERS, "origin, content-type, accept, authorization, " +
                   "cache-control, pragma, if-modified-since, client_id, client_secret, grant_type, code");
+            headers.add(ACCESS_CONTROL_EXPOSE_HEADERS, "origin, content-type, accept, authorization, " +
+                  "cache-control, pragma, if-modified-since, location");
             headers.add(ACCESS_CONTROL_ALLOW_CREDENTIALS, "true");
             headers.add(ACCESS_CONTROL_ALLOW_METHODS, "GET, POST, PUT, DELETE, OPTIONS, HEAD");
             headers.add(ACCESS_CONTROL_MAX_AGE, ACCESS_CONTROL_MAX_AGE_IN_SECONDS);
