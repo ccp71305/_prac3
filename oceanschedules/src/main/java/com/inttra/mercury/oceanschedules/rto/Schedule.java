@@ -1,4 +1,4 @@
- package com.inttra.mercury.oceanschedules.rto;
+package com.inttra.mercury.oceanschedules.rto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
