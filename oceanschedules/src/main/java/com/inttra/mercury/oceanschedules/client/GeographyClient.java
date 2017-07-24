@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -26,7 +27,7 @@ public class GeographyClient {
 
     private final OceanSchedulesRestExchangeService restExchangeService;
     // TODO: optimize later
-    private final static Map<String, Geography> SIMPLE_CACHE = Collections.synchronizedMap(new HashMap<>());
+    private final static Map<String, Geography> SIMPLE_CACHE = new ConcurrentHashMap<>();
     private final ServiceLocator serviceLocator;
 
     @Inject
