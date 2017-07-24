@@ -79,7 +79,7 @@ public class TranslatorServiceTest {
     public void testTranslateCarrierSchedulesNullScheduleData() {
         System.out.println("testTranslateCarrierSchedulesNullScheduleData");
         translatorServiceMockUp.initializeTranslateCarrierSchedulesSuccessMockUp();
-        List<Schedule> result = translatorService.translateCarrierSchedules(ResourceOwner.INTTRA.getOwner(), null);
+        List<Schedule> result = translatorService.translateCarrierSchedules(translatorServiceMockUp.getInttraFallBackResource(), null);
         String expectedScacInSchedule = translatorServiceMockUp.getDummyScheduleList().get(0).getScac();
         Assert.assertEquals("Expected ", result.get(0).getScac(), expectedScacInSchedule);
     }
@@ -92,7 +92,7 @@ public class TranslatorServiceTest {
     public void testTranslateCarrierSchedulesSuccess() {
         System.out.println("testTranslateCarrierSchedulesSuccess");
         translatorServiceMockUp.initializeTranslateCarrierSchedulesSuccessMockUp();
-        List<Schedule> result = translatorService.translateCarrierSchedules(ResourceOwner.INTTRA.getOwner(), translatorServiceMockUp.getDummyElasticScheduleList());
+        List<Schedule> result = translatorService.translateCarrierSchedules(translatorServiceMockUp.getInttraFallBackResource(), translatorServiceMockUp.getDummyElasticScheduleList());
         String expectedScacInSchedule = translatorServiceMockUp.getDummyScheduleList().get(0).getScac();
         Assert.assertEquals("Expected ", result.get(0).getScac(), expectedScacInSchedule);
     }
@@ -139,7 +139,7 @@ public class TranslatorServiceTest {
     public void testTranslateCarrierSchedulesNullScheduleDataNullTranslate() {
         System.out.println("testTranslateCarrierSchedulesNullScheduleDataNullTranslate");
         translatorServiceMockUp.initializeTranslateCarrierSchedulesNullApplyMockUp();
-        List<Schedule> result = translatorService.translateCarrierSchedules(ResourceOwner.INTTRA.getOwner(), null);
+        List<Schedule> result = translatorService.translateCarrierSchedules(translatorServiceMockUp.getInttraFallBackResource(), null);
         Assert.assertEquals("Expected null response ", null, result);
     }
 
@@ -151,7 +151,7 @@ public class TranslatorServiceTest {
     public void testTranslateCarrierSchedulesSuccessNullTranslate() {
         System.out.println("testTranslateCarrierSchedulesSuccessNullTranslate");
         translatorServiceMockUp.initializeTranslateCarrierSchedulesNullApplyMockUp();
-        List<Schedule> result = translatorService.translateCarrierSchedules(ResourceOwner.INTTRA.getOwner(), translatorServiceMockUp.getDummyElasticScheduleList());
+        List<Schedule> result = translatorService.translateCarrierSchedules(translatorServiceMockUp.getInttraFallBackResource(), translatorServiceMockUp.getDummyElasticScheduleList());
         Assert.assertEquals("Expected null response ", null, result);
     }
 
@@ -164,7 +164,8 @@ public class TranslatorServiceTest {
         System.out.println("testReplaceCarrierIdWithScacCodesNullAll");
         List<Schedule> scheduleData = null;
         Map<String, String> carrierToScacMapping = null;
-        translatorService.replaceCarrierIdWithScacCodes(scheduleData, carrierToScacMapping);
+        Deencapsulation.invoke(translatorService, "replaceCarrierIdWithScacCodes",
+                new Class<?>[] {List.class, Map.class}, scheduleData, carrierToScacMapping);
         Assert.assertEquals("Expected null response ", null, scheduleData);
     }
 
@@ -177,7 +178,8 @@ public class TranslatorServiceTest {
         System.out.println("testReplaceCarrierIdWithScacCodesEmptyAll");
         List<Schedule> scheduleData = new ArrayList<>();
         Map<String, String> carrierToScacMapping = new HashMap<>();
-        translatorService.replaceCarrierIdWithScacCodes(scheduleData, carrierToScacMapping);
+        Deencapsulation.invoke(translatorService, "replaceCarrierIdWithScacCodes",
+                new Class<?>[] {List.class, Map.class}, scheduleData, carrierToScacMapping);
         Assert.assertEquals("Expected empty response ", 0, scheduleData.size());
     }
 
@@ -190,7 +192,8 @@ public class TranslatorServiceTest {
         System.out.println("testReplaceCarrierIdWithScacCodesNullScheduleData");
         List<Schedule> scheduleData = null;
         Map<String, String> carrierToScacMapping = new HashMap();
-        translatorService.replaceCarrierIdWithScacCodes(scheduleData, carrierToScacMapping);
+        Deencapsulation.invoke(translatorService, "replaceCarrierIdWithScacCodes",
+                new Class<?>[] {List.class, Map.class}, scheduleData, carrierToScacMapping);
         Assert.assertEquals("Expected null response ", null, scheduleData);
     }
 
@@ -204,7 +207,8 @@ public class TranslatorServiceTest {
         List<Schedule> scheduleData = translatorServiceMockUp.getDummyScheduleList();
         String scac = scheduleData.get(0).getScac();
         Map<String, String> carrierToScacMapping = null;
-        translatorService.replaceCarrierIdWithScacCodes(scheduleData, carrierToScacMapping);
+        Deencapsulation.invoke(translatorService, "replaceCarrierIdWithScacCodes",
+                new Class<?>[] {List.class, Map.class}, scheduleData, carrierToScacMapping);
         Assert.assertEquals("Expected schedule data unchanged ", scac, scheduleData.get(0).getScac());
     }
 
@@ -219,7 +223,8 @@ public class TranslatorServiceTest {
         String scac = scheduleData.get(0).getScac();
         Map<String, String> carrierToScacMapping = new HashMap<>();
         carrierToScacMapping.put(scac, "newScacValue");
-        translatorService.replaceCarrierIdWithScacCodes(scheduleData, carrierToScacMapping);
+        Deencapsulation.invoke(translatorService, "replaceCarrierIdWithScacCodes",
+                new Class<?>[] {List.class, Map.class}, scheduleData, carrierToScacMapping);
         Assert.assertEquals("Expected schedule data changed ", "newScacValue", scheduleData.get(0).getScac());
     }
 
@@ -233,7 +238,8 @@ public class TranslatorServiceTest {
         List<Schedule> scheduleData = translatorServiceMockUp.getDummyScheduleList();
         Map<String, String> carrierToScacMapping = new HashMap<>();
         carrierToScacMapping.put("someScac", "newScacValue");
-        translatorService.replaceCarrierIdWithScacCodes(scheduleData, carrierToScacMapping);
+        Deencapsulation.invoke(translatorService, "replaceCarrierIdWithScacCodes",
+                new Class<?>[] {List.class, Map.class}, scheduleData, carrierToScacMapping);
         Assert.assertEquals("Expected schedule data unchanged ", "SCAC1001", scheduleData.get(0).getScac());
     }
 
@@ -279,7 +285,7 @@ public class TranslatorServiceTest {
     public void testTranslateCarrierSchedulesNullScheduleDataNullExtract() {
         System.out.println("testTranslateCarrierSchedulesNullScheduleDataNullExtract");
         translatorServiceMockUp.initializeTranslateCarrierSchedulesNullExtractMockUp();
-        List<Schedule> result = translatorService.translateCarrierSchedules(ResourceOwner.INTTRA.getOwner(), null);
+        List<Schedule> result = translatorService.translateCarrierSchedules(translatorServiceMockUp.getInttraFallBackResource(), null);
         String expectedScacInSchedule = translatorServiceMockUp.getDummyScheduleList().get(0).getScac();
         Assert.assertEquals("Expected ", result.get(0).getScac(), expectedScacInSchedule);
     }
@@ -292,7 +298,7 @@ public class TranslatorServiceTest {
     public void testTranslateCarrierSchedulesSuccessNullExtract() {
         System.out.println("testTranslateCarrierSchedulesSuccessNullExtract");
         translatorServiceMockUp.initializeTranslateCarrierSchedulesNullExtractMockUp();
-        List<Schedule> result = translatorService.translateCarrierSchedules(ResourceOwner.INTTRA.getOwner(), translatorServiceMockUp.getDummyElasticScheduleList());
+        List<Schedule> result = translatorService.translateCarrierSchedules(translatorServiceMockUp.getInttraFallBackResource(), translatorServiceMockUp.getDummyElasticScheduleList());
         String expectedScacInSchedule = translatorServiceMockUp.getDummyScheduleList().get(0).getScac();
         Assert.assertEquals("Expected ", result.get(0).getScac(), expectedScacInSchedule);
     }

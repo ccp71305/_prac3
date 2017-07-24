@@ -74,12 +74,13 @@ public class ScheduleApiBuilderService {
         return null;
     }
 
-    public ServiceDiscoveryConfig buildUnsubscribedCarrierApi(Set<String> carrierIds, Map<String, String> scacCodeMap, Map<String, Object> resolvedQueryParams) {
+    public ServiceDiscoveryConfig buildUnsubscribedCarrierApi(Map<String, String> scacCodeMap, Map<String, Object> resolvedQueryParams) {
         ServiceDiscoveryConfig inttraFallbackResource = serviceLocator.getInttraScheduleResource();
         if (null == inttraFallbackResource) {
             return null;
         } else {
-            configureStaticElasticSearchRequestProperties(scacCodeMap.keySet(), resolvedQueryParams, inttraFallbackResource);
+            inttraFallbackResource.setScacCodeMapping(scacCodeMap);
+            configureStaticElasticSearchRequestProperties(resolvedQueryParams, inttraFallbackResource);
             return inttraFallbackResource;
         }
     }
@@ -90,12 +91,14 @@ public class ScheduleApiBuilderService {
             Map<String, String> scacCodeMap = carrierData.stream()
                     .collect(Collectors.toMap((CarrierData cData) -> cData.getCarrierId(), (CarrierData cData) -> cData.getScacCode()));
             fallbackScheduleDataResource.setScacCodeMapping(scacCodeMap);
-            apiServices.addAll(configureStaticElasticSearchRequestProperties(scacCodeMap.keySet(), resolvedQueryParams, fallbackScheduleDataResource));
+            apiServices.addAll(configureStaticElasticSearchRequestProperties(resolvedQueryParams, fallbackScheduleDataResource));
         }
     }
 
-    private Set<ServiceDiscoveryConfig> configureStaticElasticSearchRequestProperties(Set<String> carrierIds, Map<String, Object> resolvedQueryParams, ServiceDiscoveryConfig fallbackScheduleDataResource) {
-        resolvedQueryParams.put(ElasticSearchScheduleRequestConfigurator.CARRIER_IDS_QUERY_PARAM, carrierIds);
+    private Set<ServiceDiscoveryConfig> configureStaticElasticSearchRequestProperties(Map<String, Object> resolvedQueryParams, ServiceDiscoveryConfig fallbackScheduleDataResource) {
+        if (fallbackScheduleDataResource != null && fallbackScheduleDataResource.getScacCodeMapping() != null) {
+            resolvedQueryParams.put(ElasticSearchScheduleRequestConfigurator.CARRIER_IDS_QUERY_PARAM, fallbackScheduleDataResource.getScacCodeMapping().keySet());
+        }
         resolvedQueryParams.put(ElasticSearchScheduleRequestConfigurator.MAX_RESULTS_SIZE_QUERY_PARAM, serviceLocator.getMaxInttraScheduleQueryResultSize());
         return configureDynamicRequestProperties(fallbackScheduleDataResource, resolvedQueryParams);
     }
