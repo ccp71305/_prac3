@@ -18,6 +18,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import javax.ws.rs.core.MultivaluedMap;
@@ -59,27 +60,24 @@ public class ScheduleService {
         addRequestedNearbyPorts(queryParams);
         final List<ServiceDiscoveryConfig> serviceDiscoveryApis = apiBuilderService.getApiServices(queryParams);
         if (null != serviceDiscoveryApis && !serviceDiscoveryApis.isEmpty()) {
-            final List<Schedule> scheduleCollection = aggregateCarrierSchedules(serviceDiscoveryApis, queryParams);
-            if (null != scheduleCollection) {
-                enrichmentService.enrichScheduleData(scheduleCollection);
-                return scheduleCollection;
-            }
+            return aggregateCarrierSchedules(serviceDiscoveryApis, queryParams);
         }
         return null;
     }
 
+    /**
+     * This method loops through the list of serviceDiscoveryApis, and collects
+     * all the valid schedule object responses
+     *
+     * @param serviceDiscoveryApis
+     * @param queryParams
+     * @return
+     */
     private List<Schedule> aggregateCarrierSchedules(final List<ServiceDiscoveryConfig> serviceDiscoveryApis, final Map<String, Object> queryParams) {
         if (null != serviceDiscoveryApis && serviceDiscoveryApis.size() > 0) {
-            ExecutorService executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
             return IntStream.range(0, serviceDiscoveryApis.size()).parallel()
                     .boxed()
-                    .map((Integer index) -> CompletableFuture.supplyAsync(() -> restExchangeService.exchange(serviceDiscoveryApis.get(index), Map.class), executorService)
-                    .exceptionally((Throwable t) -> {
-                        log.error("aggregateCarrierSchedules() -> asynchronous rest request exception -> ", t);
-                        return handleCarrierResourceCompletionException(index, serviceDiscoveryApis, queryParams, executorService);
-                    })
-                    .thenApply((List<Map> restResponses) -> mapResponse(serviceDiscoveryApis.get(index), restResponses))
-                    )
+                    .map(executeScheduleListFuture(serviceDiscoveryApis, queryParams))
                     .map(CompletableFuture::join)
                     .filter(Objects::nonNull)
                     .flatMap((List<Schedule> scheduleRTOs) -> scheduleRTOs.stream())
@@ -87,6 +85,32 @@ public class ScheduleService {
         } else {
             return null;
         }
+    }
+
+    /**
+     * This method is responsible for thread creation and execution flow for
+     * external schedule api calls. A Future is submitted to a thread pool. The
+     * thread makes a REST call, translates the schedule response, and handles
+     * enrichment of that response
+     *
+     * @param serviceDiscoveryApis are each submitted to individual threads for
+     * handling
+     * @param queryParams are the original resolved query parameters submitted
+     * by the schedule api consumer
+     * @return
+     */
+    private Function<Integer, CompletableFuture<List<Schedule>>> executeScheduleListFuture(List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, Object> queryParams) {
+        ExecutorService executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
+        return (Integer index) -> CompletableFuture.supplyAsync(() -> restExchangeService.exchange(serviceDiscoveryApis.get(index), Map.class), executorService)
+                .exceptionally((Throwable t) -> {
+                    log.error("aggregateCarrierSchedules() -> asynchronous rest request exception -> " + serviceDiscoveryApis.get(index).toString(), t);
+                    return handleCarrierResourceCompletionException(index, serviceDiscoveryApis, queryParams, executorService);
+                })
+                .thenApply((List<Map> restResponses) -> {
+                    List<Schedule> scheduleCollection = mapResponse(serviceDiscoveryApis.get(index), restResponses);
+                    enrichmentService.enrichScheduleData(scheduleCollection);
+                    return scheduleCollection;
+                });
     }
 
     private List<Map> handleCarrierResourceCompletionException(int index, List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, Object> queryParams, ExecutorService executorService) {
