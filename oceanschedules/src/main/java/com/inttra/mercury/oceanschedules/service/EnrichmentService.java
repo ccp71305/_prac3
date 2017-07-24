@@ -2,8 +2,16 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.enrichment.ElasticSearchScheduleEnrichmentFunction;
+import com.inttra.mercury.oceanschedules.enrichment.EnrichmentFunction;
+import com.inttra.mercury.oceanschedules.enrichment.HamburgSudScheduleEnrichmentFunction;
+import com.inttra.mercury.oceanschedules.enrichment.TestCarrierScheduleEnrichmentFunction;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
+import com.inttra.mercury.oceanschedules.util.ResourceOwner;
+import com.inttra.mercury.oceanschedules.util.SpecialCharacter;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -11,83 +19,40 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * handles enrichment of aggregated schedule data
  *
  */
+@Slf4j
 public class EnrichmentService {
 
-    private final GeographyClient geoLocationService;
+    private Map<String, EnrichmentFunction> enrichmentFunctionMap;
 
     @Inject
-    public EnrichmentService(GeographyClient geoLocationService) {
-        this.geoLocationService = geoLocationService;
+    public EnrichmentService(GeographyClient geographyClient) {
+        initializeEnrichmentFunctionMap(geographyClient);
     }
 
-    public void enrichScheduleData(List<Schedule> scheduleData) {
-        if (null != scheduleData) {
-            Set<String> unLocationCodes = extractUnLocationCodes(scheduleData);
-            Map<String, Geography> unLocationCodeMap = buildGeographyList(unLocationCodes);
-            applyGeographyEnrichment(scheduleData, unLocationCodeMap);
+    private void initializeEnrichmentFunctionMap(GeographyClient geographyClient) {
+        enrichmentFunctionMap = new HashMap<>();
+        enrichmentFunctionMap.put(ResourceOwner.INTTRA.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE, new ElasticSearchScheduleEnrichmentFunction(geographyClient));
+        enrichmentFunctionMap.put(ResourceOwner.HAMBURG_SUD.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE, new HamburgSudScheduleEnrichmentFunction(geographyClient));
+        enrichmentFunctionMap.put(ResourceOwner.ALIANCA.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE, new HamburgSudScheduleEnrichmentFunction(geographyClient));
+        enrichmentFunctionMap.put(ResourceOwner.CCNI.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE, new HamburgSudScheduleEnrichmentFunction(geographyClient));
+        enrichmentFunctionMap.put(ResourceOwner.TEST_CARRIER.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE, new TestCarrierScheduleEnrichmentFunction());
+    }
+
+    public void enrichScheduleData(String apiOwner, List<Schedule> scheduleData, Map<String, Object> requestQueryParams) {
+        if (null != scheduleData && !scheduleData.isEmpty()) {
+            String enrichmentFunctionMapKey = apiOwner + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE;
+            if (FunctionUtils.mapContainsKey(enrichmentFunctionMap, enrichmentFunctionMapKey)) {
+                EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(enrichmentFunctionMapKey);
+                enrichmentFunction.accept(scheduleData, requestQueryParams);
+            } else {
+                log.error("enrichScheduleData() -> no function available to enrich schedule data for " + apiOwner);
+            }
         }
-    }
-
-    private void applyGeographyEnrichment(List<Schedule> scheduleData, Map<String, Geography> unLocationCodeMap) {
-        if(null != scheduleData && null != unLocationCodeMap) {
-            scheduleData.stream()
-                .forEach((Schedule schedule) -> {
-                    if(FunctionUtils.mapContainsKey(unLocationCodeMap, schedule.getOriginUnloc())) {
-                        applyOriginEnrichment(schedule, unLocationCodeMap.get(schedule.getOriginUnloc()));
-                    }
-                    if(FunctionUtils.mapContainsKey(unLocationCodeMap, schedule.getDestinationUnloc())) {
-                        applyDestinationEnrichment(schedule, unLocationCodeMap.get(schedule.getDestinationUnloc()));
-                    }
-                });
-        }
-    }
-
-    private Map<String, Geography> buildGeographyList(Set<String> unLocationCodes) {
-        if(null != unLocationCodes) {
-            Map<String, Geography> unLocationCodeMap = new HashMap<>();
-            unLocationCodes.stream().parallel()
-                .forEach((String unLocCode) -> {
-                    if(FunctionUtils.mapContainsKey(GeographyClient.simpleCache, unLocCode)) {
-                        unLocationCodeMap.put(unLocCode, GeographyClient.simpleCache.get(unLocCode));
-                    } else {
-                        Optional<Geography> geography = geoLocationService.getGeoLocationDataByCode(unLocCode);
-                        if (geography.isPresent()) {
-                            unLocationCodeMap.put(unLocCode, geography.get());
-                        }
-                    }
-                });
-            return unLocationCodeMap;
-        }
-        return null;
-    }
-
-    private Set<String> extractUnLocationCodes(List<Schedule> scheduleData) {
-        if(null != scheduleData) {
-            Set<String> unLocationCodes = new HashSet<>();
-            scheduleData.stream()
-                    .forEach((Schedule schedule) -> {
-                        unLocationCodes.add(schedule.getOriginUnloc());
-                        unLocationCodes.add(schedule.getDestinationUnloc());
-                    });
-            return unLocationCodes;
-        }
-        return null;
-    }
-
-    private void applyDestinationEnrichment(Schedule schedule, Geography geography) {
-        schedule.setDestinationCountry(geography.getCountryName());
-        schedule.setDestinationCityName(geography.getLocationName());
-        schedule.setDestinationSubdivision(geography.getSubdivisionName());
-    }
-
-    private void applyOriginEnrichment(Schedule schedule, Geography geography) {
-        schedule.setOriginCountry(geography.getCountryName());
-        schedule.setOriginCityName(geography.getLocationName());
-        schedule.setOriginSubdivision(geography.getSubdivisionName());
     }
 }
