@@ -21,9 +21,17 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
         this.geographyClient = geographyClient;
     }
 
+    /**
+     * This method handles required enrichment of Hamburg Sud schedule data
+     * which includes adding geography data, filtering of transshipment data,
+     * and populating the parent schedule object with origin and departure data
+     *
+     * @param scheduleData
+     * @param requestQueryParams
+     */
     @Override
     public void accept(List<Schedule> scheduleData, Map<String, Object> requestQueryParams) {
-        if(scheduleData == null) {
+        if (scheduleData == null) {
             return;
         }
         enrichTransportLegsWithGeographyData(scheduleData);
@@ -49,8 +57,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
             });
         });
     }
-    
-    
+
     private void filterTransshipments(List<Schedule> scheduleData) {
         scheduleData.stream().forEach((Schedule schedule) -> {
             //TODO:: rebuild transport legs based on calculated transshipments and set transshipment/directOnly indicator

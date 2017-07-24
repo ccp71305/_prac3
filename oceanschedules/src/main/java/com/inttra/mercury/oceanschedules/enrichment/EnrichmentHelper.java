@@ -7,13 +7,20 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-
 /**
- * This class contains helper methods without side effects common to the enrichment functions. 
+ * This class contains helper methods without side effects common to the
+ * enrichment functions.
  *
  */
 public class EnrichmentHelper {
 
+    /**
+     * This method extracts origin and destination unLocCodes from the list of
+     * schedule objects and returns a unique Set of them
+     *
+     * @param scheduleData
+     * @return
+     */
     public static Set<String> extractScheduleUnLocCodes(List<Schedule> scheduleData) {
         if (null != scheduleData) {
             Set<String> unLocationCodes = new HashSet<>();
@@ -26,7 +33,7 @@ public class EnrichmentHelper {
         }
         return null;
     }
-    
+
     public static void applyDestinationEnrichment(Schedule schedule, Geography geography) {
         schedule.setDestinationCountry(geography.getCountryName());
         schedule.setDestinationCityName(geography.getLocationName());
@@ -38,10 +45,17 @@ public class EnrichmentHelper {
         schedule.setOriginCityName(geography.getLocationName());
         schedule.setOriginSubdivision(geography.getSubdivisionName());
     }
-    
+
+    /**
+     * This method extracts arrival and departure unLocCodes from each list of
+     * transport leg objects provided with a schedule and returns a unique Set of them
+     *
+     * @param scheduleData
+     * @return
+     */
     public static Set<String> extractTransportLegUnLocCodes(List<Schedule> scheduleData) {
         Set<String> unLocCodes = new HashSet<>();
-        if(scheduleData != null) {
+        if (scheduleData != null) {
             scheduleData.stream().forEach((Schedule schedule) -> {
                 schedule.getLegs().stream().forEach((TransportLeg leg) -> {
                     unLocCodes.add(leg.getArrivalUnloc());
@@ -51,7 +65,7 @@ public class EnrichmentHelper {
         }
         return unLocCodes;
     }
-    
+
     public static void applyDepartureEnrichment(TransportLeg transportLeg, Geography geography) {
         transportLeg.setDepartureCountry(geography.getCountryName());
         transportLeg.setDepartureCityName(geography.getLocationName());
