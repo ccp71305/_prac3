@@ -121,6 +121,7 @@ public class AuthResource {
                 Client client = clientDao.getClient(partner);
                 if (null != client && client.getStatus().equals("Active")) {
                     Token oneTimeToken = generateToken(client, SESSION_KEY, token.getUserDetails());
+                    oneTimeToken.setTokenType(TOKEN_TYPE_BEARER);
                     Response response = Response.seeOther(odexRedirectURL).status(Response.Status.FOUND).build();
                     response.getHeaders().add("Authorization", oneTimeToken.getTokenType() + " " + oneTimeToken.getAccessToken());
                     return response;
