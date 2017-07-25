@@ -330,6 +330,66 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
     }
 
     /**
+     * Test of findTransshipments method with handler methods, of class
+     * HamburgSudScheduleEnrichmentFunction. success multiple leg combined
+     * departureCityName valid
+     */
+    @Test
+    public void testFindTransshipmentsSuccessMultipleLegCombinedDepartureCityNameValid() {
+        System.out.println("testFindTransshipmentsSuccessMultipleLegCombinedDepartureCityNameValid");
+        Schedule schedule = new Schedule();
+        List<TransportLeg> transportLegs = new ArrayList<>();
+        TransportLeg transportLeg = new TransportLeg();
+        transportLeg.setTransportID("1");
+        transportLeg.setDepartureCityName("departureCityName");
+        transportLeg.setTransshipmentIndicator(Boolean.FALSE.toString());
+        transportLegs.add(transportLeg);
+
+        TransportLeg transportLeg2 = new TransportLeg();
+        transportLeg2.setTransportID("2");
+        transportLeg2.setArrivalCityName("arrivalCityName");
+        transportLeg2.setTransshipmentIndicator(Boolean.TRUE.toString());
+        transportLegs.add(transportLeg2);
+
+        schedule.setLegs(transportLegs);
+
+        List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "findTransshipments",
+                new Class<?>[]{Schedule.class}, schedule);
+        TransportLeg legResult = result.get(0);
+        Assert.assertTrue(legResult.getDepartureCityName().equals("departureCityName"));
+    }
+    
+    /**
+     * Test of findTransshipments method with handler methods, of class
+     * HamburgSudScheduleEnrichmentFunction. success multiple leg combined
+     * arrivalCityName valid
+     */
+    @Test
+    public void testFindTransshipmentsSuccessMultipleLegCombinedArrivalCityNameValid() {
+        System.out.println("testFindTransshipmentsSuccessMultipleLegCombinedArrivalCityNameValid");
+        Schedule schedule = new Schedule();
+        List<TransportLeg> transportLegs = new ArrayList<>();
+        TransportLeg transportLeg = new TransportLeg();
+        transportLeg.setTransportID("1");
+        transportLeg.setDepartureCityName("departureCityName");
+        transportLeg.setTransshipmentIndicator(Boolean.FALSE.toString());
+        transportLegs.add(transportLeg);
+
+        TransportLeg transportLeg2 = new TransportLeg();
+        transportLeg2.setTransportID("2");
+        transportLeg2.setArrivalCityName("arrivalCityName");
+        transportLeg2.setTransshipmentIndicator(Boolean.TRUE.toString());
+        transportLegs.add(transportLeg2);
+
+        schedule.setLegs(transportLegs);
+
+        List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "findTransshipments",
+                new Class<?>[]{Schedule.class}, schedule);
+        TransportLeg legResult = result.get(0);
+        Assert.assertTrue(legResult.getArrivalCityName().equals("arrivalCityName"));
+    }
+
+    /**
      * Test of setScheduleType method, of class
      * HamburgSudScheduleEnrichmentFunction. success direct
      */
