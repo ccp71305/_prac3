@@ -193,6 +193,9 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
             schedule.setOriginSubdivision(originTransportLeg.getDepartureSubdivision());
             schedule.setOriginTerminal(originTransportLeg.getDepartureTerminal());
             schedule.setOriginDepartureDate(originTransportLeg.getDepartureDate());
+            schedule.setVesselName(originTransportLeg.getTransportName());
+            schedule.setVoyageNumber(originTransportLeg.getConveyanceNumber());
+            schedule.setImoNumber(originTransportLeg.getTransportID());
         }
     }
 
