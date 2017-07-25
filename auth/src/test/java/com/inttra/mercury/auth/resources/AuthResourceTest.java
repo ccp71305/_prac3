@@ -102,7 +102,7 @@ public class AuthResourceTest {
         Token token2 = authenticationResource.authenticate(client.getClientId(), null, "session_key", "12345");
         assertTrue(token2 != null);
 
-        User user = authenticationResource.validateUser(token2.getTokenType() + " " + token2.getAccessToken());
+                User user = authenticationResource.validateUser(token2.getTokenType() + " " + token2.getAccessToken());
         assertTrue(user != null);
         assertEquals("Test", user.getCompanyName());
     }

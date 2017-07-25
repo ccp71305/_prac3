@@ -37,7 +37,7 @@ public class OAuthProvider {
     public boolean isTokenValid(Token token) {
         if (token.getTokenExpiryType().equals("InactivityTimeout")) {
             return new Date().before(addSeconds(token.getTokenLastAccessUtc(), token.getTokenTtl()));
-        } else if (token.getTokenExpiryType().equals("FixedTimeout")) {
+        } else if (token.getTokenExpiryType().equals("FixedTimeout") || token.getTokenExpiryType().equals("OneTimeUse")) {
             return new Date().before(addSeconds(token.getTokenGeneratedUtc(), token.getTokenTtl()));
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
