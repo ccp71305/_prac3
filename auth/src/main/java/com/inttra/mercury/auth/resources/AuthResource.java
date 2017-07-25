@@ -122,11 +122,12 @@ public class AuthResource {
                 if (null != client && client.getStatus().equals("Active")) {
                     Token oneTimeToken = generateToken(client, SESSION_KEY, token.getUserDetails());
                     oneTimeToken.setTokenType(TOKEN_TYPE_BEARER);
-                    Response response = Response.seeOther(odexRedirectURL).status(Response.Status.FOUND).build();
+                    Response response = Response.status(Response.Status.OK).build();
                     response.getHeaders().add("Authorization", oneTimeToken.getTokenType() + " " + oneTimeToken.getAccessToken());
+                    response.getHeaders().add("location", odexRedirectURL);
                     return response;
                 } else {
-                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }
             } else {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -145,7 +146,14 @@ public class AuthResource {
             if (!Strings.isNullOrEmpty(authorization)) {
                 String access_token = authorization.substring(7);
                 Token token = getToken(access_token);
-                return new ObjectMapper().readValue(token.getUserDetails(), User.class);
+
+                User user = new ObjectMapper().readValue(token.getUserDetails(), User.class);
+
+                if ("odex".equals(token.getClientId())) {
+                    return mapOdexUserResponse(user);
+                } else {
+                    return user;
+                }
             } else {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
@@ -153,6 +161,11 @@ public class AuthResource {
             log.error("User Info Parse Exception", ioe);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    private User mapOdexUserResponse(User user) {
+        return User.builder().companyId(user.getCompanyId()).firstName(user.getFirstName()).surName(user.getSurName())
+              .primaryPhone(user.getPrimaryPhone()).emailAddress(user.getEmailAddress()).build();
     }
 
     private Token getToken(@HeaderParam("access_token") String access_token) {

@@ -85,17 +85,21 @@ public class OAuthResourceTest {
         if (token != null) {
             assertTrue(!Strings.isNullOrEmpty(token.getAccessToken()));
             String authorizationToken = token.getTokenType() + " " + token.getAccessToken();
+
             try {
-                String ssoResponse = resources.client().target("/auth/sso")
+                Response ssoResponse = resources.client().target("/auth/sso")
                   .queryParam("partner", "odex")
+                      .request().header("Authorization", authorizationToken).get(Response.class);
+
+                String authKey = resources.client().target(ssoResponse.getHeaderString("location"))
                       .request().header("Authorization", authorizationToken).get(String.class);
 
-                assertTrue(authorizationToken.equals(ssoResponse));
+                assertTrue(authorizationToken.equals(authKey));
 
                 User validateUserResponse = resources.client().target("/auth/validate-user")
-                      .request().header("Authorization", ssoResponse).get(User.class);
+                      .request().header("Authorization", authKey).get(User.class);
 
-                assertTrue("Test".equals(validateUserResponse.getCompanyName()));
+                assertTrue("John".equals(validateUserResponse.getFirstName()));
             } catch (WebApplicationException wae) {
                 wae.printStackTrace();
             }
