@@ -1,0 +1,148 @@
+package com.inttra.mercury.oceanschedules.enrichment;
+
+import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.rto.Schedule;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.Before;
+import org.junit.Test;
+import mockit.Mocked;
+import org.junit.Assert;
+
+/**
+ * Test class for ElasticSearchScheduleEnrichmentFunction
+ *
+ */
+public class ElasticSearchScheduleEnrichmentFunctionTest {
+    
+    private ElasticSearchScheduleEnrichmentFunction elasticSearchScheduleEnrichmentFunction;
+    private ElasticSearchScheduleEnrichmentFunctionMockUp elasticSearchScheduleEnrichmentFunctionMockUp;
+    
+    @Mocked
+    private GeographyClient geographyClient;
+    
+    public ElasticSearchScheduleEnrichmentFunctionTest() {
+    }
+    
+    @Before
+    public void setUp() {
+        elasticSearchScheduleEnrichmentFunction = new ElasticSearchScheduleEnrichmentFunction(geographyClient);
+        elasticSearchScheduleEnrichmentFunctionMockUp = new ElasticSearchScheduleEnrichmentFunctionMockUp();
+    }
+    
+    /**
+     * Test method applyGeographyEnrichment, of class ElasticSearchScheduleEnrichmentFunction
+     * null
+     */
+    @Test
+    public void testApplyGeographyEnrichmentNull() {
+        System.out.println("testApplyGeographyEnrichmentNull");
+        List<Schedule> scheduleData = null;
+        Map<String, Object> requestQueryParams = null;
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+        Assert.assertNull(scheduleData);
+    }
+    
+    /**
+     * Test method applyGeographyEnrichment, of class ElasticSearchScheduleEnrichmentFunction
+     * success origin countryName mapped
+     */
+    @Test
+    public void testApplyGeographyEnrichmentSuccessCountryNameOrigin() {
+        System.out.println("testApplyGeographyEnrichmentSuccessCountryNameOrigin");
+        elasticSearchScheduleEnrichmentFunctionMockUp.initializeApplyGeographyEnrichmentSuccessMockUp();
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        schedule.setOriginUnloc("myUnLocCode");
+        scheduleData.add(schedule);
+        Map<String, Object> requestQueryParams = null;
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+        Assert.assertEquals("Expected \"myCountryName\" value to be mapped ", "myCountryName", schedule.getOriginCountry());
+    }
+    
+    /**
+     * Test method applyGeographyEnrichment, of class ElasticSearchScheduleEnrichmentFunction
+     * success origin cityName mapped
+     */
+    @Test
+    public void testApplyGeographyEnrichmentSuccessCityNameOrigin() {
+        System.out.println("testApplyGeographyEnrichmentSuccessCityNameOrigin");
+        elasticSearchScheduleEnrichmentFunctionMockUp.initializeApplyGeographyEnrichmentSuccessMockUp();
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        schedule.setOriginUnloc("myUnLocCode");
+        scheduleData.add(schedule);
+        Map<String, Object> requestQueryParams = null;
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+        Assert.assertEquals("Expected \"myCityName\" value to be mapped ", "myCityName", schedule.getOriginCityName());
+    }
+    
+    /**
+     * Test method applyGeographyEnrichment, of class ElasticSearchScheduleEnrichmentFunction
+     * success origin subdivision mapped
+     */
+    @Test
+    public void testApplyGeographyEnrichmentSuccessSubdivisionOrigin() {
+        System.out.println("testApplyGeographyEnrichmentSuccessSubdivisionOrigin");
+        elasticSearchScheduleEnrichmentFunctionMockUp.initializeApplyGeographyEnrichmentSuccessMockUp();
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        schedule.setOriginUnloc("myUnLocCode");
+        scheduleData.add(schedule);
+        Map<String, Object> requestQueryParams = null;
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+        Assert.assertEquals("Expected \"mySubdivisionName\" value to be mapped ", "mySubdivisionName", schedule.getOriginSubdivision());
+    }
+    
+    /**
+     * Test method applyGeographyEnrichment, of class ElasticSearchScheduleEnrichmentFunction
+     * success destination countryName mapped
+     */
+    @Test
+    public void testApplyGeographyEnrichmentSuccessCountryNameDestination() {
+        System.out.println("testApplyGeographyEnrichmentSuccessCountryNameDestination");
+        elasticSearchScheduleEnrichmentFunctionMockUp.initializeApplyGeographyEnrichmentSuccessMockUp();
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        schedule.setDestinationUnloc("myUnLocCode");
+        scheduleData.add(schedule);
+        Map<String, Object> requestQueryParams = null;
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+        Assert.assertEquals("Expected \"myCountryName\" value to be mapped ", "myCountryName", schedule.getDestinationCountry());
+    }
+    
+    /**
+     * Test method applyGeographyEnrichment, of class ElasticSearchScheduleEnrichmentFunction
+     * success destination cityName mapped
+     */
+    @Test
+    public void testApplyGeographyEnrichmentSuccessCityNameDestination() {
+        System.out.println("testApplyGeographyEnrichmentSuccessCityNameDestination");
+        elasticSearchScheduleEnrichmentFunctionMockUp.initializeApplyGeographyEnrichmentSuccessMockUp();
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        schedule.setDestinationUnloc("myUnLocCode");
+        scheduleData.add(schedule);
+        Map<String, Object> requestQueryParams = null;
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+        Assert.assertEquals("Expected \"myCityName\" value to be mapped ", "myCityName", schedule.getDestinationCityName());
+    }
+    
+    /**
+     * Test method applyGeographyEnrichment, of class ElasticSearchScheduleEnrichmentFunction
+     * success destination subdivision mapped
+     */
+    @Test
+    public void testApplyGeographyEnrichmentSuccessSubdivisionDestination() {
+        System.out.println("testApplyGeographyEnrichmentSuccessSubdivisionDestination");
+        elasticSearchScheduleEnrichmentFunctionMockUp.initializeApplyGeographyEnrichmentSuccessMockUp();
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        schedule.setDestinationUnloc("myUnLocCode");
+        scheduleData.add(schedule);
+        Map<String, Object> requestQueryParams = null;
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+        Assert.assertEquals("Expected \"mySubdivisionName\" value to be mapped ", "mySubdivisionName", schedule.getDestinationSubdivision());
+    }
+}

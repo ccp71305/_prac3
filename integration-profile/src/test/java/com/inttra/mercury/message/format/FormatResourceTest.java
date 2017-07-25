@@ -11,11 +11,7 @@ import org.junit.rules.ExpectedException;
 import org.mockito.Mock;
 
 import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
 
-import java.util.Random;
-
-import static org.mockito.Matchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 

@@ -2,33 +2,44 @@ package com.inttra.mercury.networkparticipant.persistence;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.connectors.db.ITransact;
-import com.inttra.mercury.connectors.db.aurora.transact.TransactXMLImpl;
+import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
+import lombok.extern.java.Log;
+import org.mybatis.guice.transactional.Transactional;
 
 import java.io.IOException;
+import java.util.Date;
+import java.util.List;
 
 /**
  * {@inheritDoc}
  */
 @Singleton
+@Log
 public class NetworkParticipantDao {
 
-    private ITransact<NetworkParticipant> transact = null;
-
     @Inject
-    public NetworkParticipantDao(@TransactXMLImpl ITransact<NetworkParticipant> transact) {
-        this.transact = transact;
-    }
+    private NetworkParticipantMapper mapper;
 
     /**
      * Getting Network Participant by ID
      * @param id
      * @return NetworkParticipant
      */
-    public NetworkParticipant getNetworkParticipantById(final String id) throws IOException {
-        final NetworkParticipant networkParticipant = new NetworkParticipant().setId(id);
-        return transact.select(networkParticipant);
+    public NetworkParticipant getNetworkParticipantById(final int id) {
+        return mapper.selectById(id);
+    }
+
+    public List<NetworkParticipant> getAllNetworkParticipants() {
+        return mapper.selectAll();
+    }
+
+    public List<NetworkParticipant> getNetworkParticipant(NetworkParticipant networkParticipant) {
+        return mapper.select(networkParticipant);
     }
 
     /**
@@ -36,21 +47,90 @@ public class NetworkParticipantDao {
      * @param networkParticipant
      * @return {@link NetworkParticipant}
      */
-    public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) throws IOException {
-        //TODO: Need to relook at handling parse exception
-        transact.insert(networkParticipant);
-        return transact.select(networkParticipant);
+    @Transactional
+    public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) {
+
+        mapper.insert(networkParticipant);
+
+        if (networkParticipant.getAddress() != null) {
+            for (Address address : networkParticipant.getAddress()) {
+                address.setNetworkParticipantId(networkParticipant.getId());
+                mapper.insertAddress(address);
+            }
+        }
+
+        if (networkParticipant.getIdentifier() != null) {
+            for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
+                identifier.setParentId(networkParticipant.getId());
+                mapper.insertIdentifiers(identifier);
+            }
+        }
+
+        if (networkParticipant.getNetworkFunction() != null) {
+            for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
+                networkFunction.setNetworkParticipantId(networkParticipant.getId());
+                mapper.insertNetworkFunction(networkFunction);
+            }
+        }
+
+        return getNetworkParticipantById(networkParticipant.getId());
     }
 
     /**
-     * Replacing network participant
+     * Updating network participant
      * @param networkParticipant
      * @return NetworkParticipant
      * @throws IOException
      */
-    public NetworkParticipant replaceNetworkParticipant(NetworkParticipant networkParticipant)
-            throws IOException {
-        transact.insert(networkParticipant);
-        return networkParticipant;
+    @Transactional
+    public NetworkParticipant upsertNetworkParticipant(NetworkParticipant networkParticipant) {
+        networkParticipant.setLastModifiedDateUtc(new Date());
+        mapper.update(networkParticipant);
+
+        if (networkParticipant.getAddress() != null) {
+            for (Address address : networkParticipant.getAddress()) {
+                address.setNetworkParticipantId(networkParticipant.getId());
+                if (address.getId() == 0) {
+                    mapper.insertAddress(address);
+                } else {
+                    address.setLastModifiedDateUtc(new Date());
+                    mapper.updateAddress(address);
+                }
+            }
+        }
+
+        if (networkParticipant.getIdentifier() != null) {
+            for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
+                identifier.setParentId(networkParticipant.getId());
+                if (identifier.getId() == 0) {
+                    mapper.insertIdentifiers(identifier);
+                } else {
+                    identifier.setLastModifiedDateUtc(new Date());
+                    mapper.updateIdentifiers(identifier);
+                }
+            }
+        }
+
+        if (networkParticipant.getNetworkFunction() != null) {
+            for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
+                networkFunction.setNetworkParticipantId(networkParticipant.getId());
+                if (networkFunction.getId() == 0) {
+                    mapper.insertNetworkFunction(networkFunction);
+                } else {
+                    networkFunction.setLastModifiedDateUtc(new Date());
+                    mapper.updateNetworkFunction(networkFunction);
+                }
+            }
+        }
+
+        return getNetworkParticipantById(networkParticipant.getId());
+    }
+
+    @Transactional
+    public int deleteNetworkParticipant(int id) {
+        mapper.deleteIdentifiers(id);
+        mapper.deleteAddress(id);
+        mapper.deleteNetworkFunction(id);
+        return mapper.delete(id);
     }
 }

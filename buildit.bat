@@ -1,1 +1,1 @@
-mvn dependency:tree clean compile package
+mvn clean compile package verify -pl server --also-make

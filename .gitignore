@@ -3,3 +3,12 @@ dependency-reduced-pom.xml
 *.iml
 out/
 target/
+local/
+local.yaml
+.DS_Store
+/oceanschedules/nbproject/
+/oceanschedules/nbactions.xml
+/oceanschedules/mvnw
+/oceanschedules/mvnw.cmd
+/oceanschedules/.mvn/
+/oceanschedules/nb-configuration.xml

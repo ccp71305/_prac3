@@ -4,18 +4,25 @@ package com.inttra.mercury.integrationprofileformat.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Date;
 import java.util.List;
 
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
+
 public class IntegrationProfileFormat {
 
     private int integrationProfileFormatId;
 
-    private int integrationProfileId;
+    private Integer integrationProfileId;
 
     private int formatId;
 
@@ -25,9 +32,12 @@ public class IntegrationProfileFormat {
     @JsonIgnore
     private String envelopeVersion;
 
+    @JsonIgnore
+    private String directionCode;
+
     private String transformer;
 
-    private boolean active;
+    private Boolean active;
 
     private List<IntegrationProfileFormatAttribute> integrationProfileFormatAttributes;
 

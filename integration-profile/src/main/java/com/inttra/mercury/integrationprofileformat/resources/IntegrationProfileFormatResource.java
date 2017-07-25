@@ -7,6 +7,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormats;
 import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
+import lombok.extern.java.Log;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
@@ -16,9 +17,10 @@ import javax.ws.rs.core.Response;
  * A web service resource for retrieving and manipulating IntegrationProfileFormat resources.
  */
 @Singleton
-@Path("/network/participant/integrationProfile/format")
+@Path("/participant/integrationProfile/format")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@Log
 public class IntegrationProfileFormatResource {
 
     private final IntegrationProfileFormatDao persistenceLayer;
@@ -34,13 +36,13 @@ public class IntegrationProfileFormatResource {
     @GET
     @Path("/{id}")
     @Timed
-        public IntegrationProfileFormat getIntegrationProfileFormatById(@PathParam("id") int id) {
+    public IntegrationProfileFormat getIntegrationProfileFormatById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getIntegrationProfileFormatById(id);
         } catch (RuntimeException e) {
             e.printStackTrace();
             // TODO: Handle this.
-            return null;
+            throw new WebApplicationException(e, Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -49,10 +51,11 @@ public class IntegrationProfileFormatResource {
      */
     @GET
     @Timed
-        public IntegrationProfileFormats getIntegrationProfileFormat(@QueryParam("integrationProfileId") int integrationProfileId,
+    public IntegrationProfileFormats getIntegrationProfileFormat(@QueryParam("integrationProfileId") int integrationProfileId,
                                                                  @QueryParam("formatId") int formatId,
                                                                  @QueryParam("format") String format,
                                                                  @QueryParam("envelopeVersion") String envelopeVersion,
+                                                                 @QueryParam("direction") String directionCode,
                                                                  @QueryParam("transformer") String transformer,
                                                                  @QueryParam("active") String active) {
 
@@ -60,30 +63,30 @@ public class IntegrationProfileFormatResource {
 
         if (integrationProfileId == 0 && formatId == 0 &&
               Strings.isNullOrEmpty(format) && Strings.isNullOrEmpty(transformer)
-              && Strings.isNullOrEmpty(active) && Strings.isNullOrEmpty(envelopeVersion)) {
+              && Strings.isNullOrEmpty(active) && Strings.isNullOrEmpty(envelopeVersion) && Strings.isNullOrEmpty(directionCode)) {
             return new IntegrationProfileFormats(persistenceLayer.getAllIntegrationProfileFormats());
         } else {
-            return new IntegrationProfileFormats(persistenceLayer.getIntegrationProfileFormat(buildIntegrationProfileFormat(integrationProfileId, formatId, format, envelopeVersion, transformer, active)));
+            return new IntegrationProfileFormats(persistenceLayer.getIntegrationProfileFormat(buildIntegrationProfileFormat(integrationProfileId, formatId, format, envelopeVersion, directionCode, transformer, active)));
         }
     }
 
     @POST
     @Timed
     @Path("/search")
-        public IntegrationProfileFormats searchIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+    public IntegrationProfileFormats searchIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
         return new IntegrationProfileFormats(persistenceLayer.getIntegrationProfileFormat(integrationProfileFormat));
     }
 
     @POST
     @Timed
-        public IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+    public IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
         return persistenceLayer.addIntegrationProfileFormat(integrationProfileFormat);
     }
 
     @PUT
     @Path("/{id}")
     @Timed
-        public IntegrationProfileFormat updateIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat, @PathParam("id") int id) {
+    public IntegrationProfileFormat updateIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat, @PathParam("id") int id) {
         if (id == integrationProfileFormat.getIntegrationProfileFormatId()) {
             return persistenceLayer.updateIntegrationProfileFormat(integrationProfileFormat);
         } else {
@@ -94,7 +97,7 @@ public class IntegrationProfileFormatResource {
     @DELETE
     @Path("/{id}")
     @Timed
-        public void deleteIntegrationProfileFormat(int id) {
+    public void deleteIntegrationProfileFormat(@PathParam("id") int id) {
         persistenceLayer.deleteIntegrationProfileFormat(id);
     }
 
@@ -102,16 +105,20 @@ public class IntegrationProfileFormatResource {
                                                                           int formatId,
                                                                           String format,
                                                                           String envelopeVersion,
+                                                                          String directionCode,
                                                                           String transformer,
                                                                           String active) {
 
-        IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
-        integrationProfileFormat.setIntegrationProfileId(integrationProfileId);
-        integrationProfileFormat.setFormatId(formatId);
-        integrationProfileFormat.setFormat(format);
-        integrationProfileFormat.setTransformer(transformer);
-        integrationProfileFormat.setActive(Boolean.getBoolean(active));
-        integrationProfileFormat.setEnvelopeVersion(envelopeVersion);
+        Boolean activeFlag = null;
+
+        if (!Strings.isNullOrEmpty(active)) {
+            activeFlag = Boolean.valueOf(active);
+        }
+
+        IntegrationProfileFormat integrationProfileFormat = IntegrationProfileFormat.builder().integrationProfileId(integrationProfileId)
+              .formatId(formatId).format(format).transformer(transformer).active(activeFlag).envelopeVersion(envelopeVersion).directionCode(directionCode).build();
+
+        System.out.println(integrationProfileFormat.getActive());
 
         return integrationProfileFormat;
     }

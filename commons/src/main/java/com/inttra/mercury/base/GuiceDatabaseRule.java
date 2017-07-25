@@ -6,7 +6,6 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
-import com.inttra.mercury.config.NetworkServicesConfiguration;
 import com.inttra.mercury.testing.TestConfiguration;
 import com.wix.mysql.EmbeddedMysql;
 import com.wix.mysql.config.MysqldConfig;
@@ -26,7 +25,7 @@ import java.util.Collection;
 import static com.wix.mysql.EmbeddedMysql.anEmbeddedMysql;
 import static com.wix.mysql.ScriptResolver.classPathScripts;
 import static com.wix.mysql.config.MysqldConfig.aMysqldConfig;
-import static com.wix.mysql.distribution.Version.v5_7_10;
+import static com.wix.mysql.distribution.Version.v5_7_latest;
 
 
 public class GuiceDatabaseRule extends ExternalResource {
@@ -37,7 +36,7 @@ public class GuiceDatabaseRule extends ExternalResource {
 
     static {
         try {
-            String resource = ResourceHelpers.resourceFilePath("sample.yaml");
+            String resource = ResourceHelpers.resourceFilePath("config.yaml");
             ObjectMapper mapper = Jackson.newObjectMapper(new YAMLFactory());
             testConfiguration = mapper.readValue(new File(resource), TestConfiguration.class);
             System.out.println(testConfiguration.toString());
@@ -49,13 +48,13 @@ public class GuiceDatabaseRule extends ExternalResource {
 
     private static void startEmbeddedServer() {
         if (testConfiguration == null || testConfiguration.isEmbedded()) {
-            MysqldConfig config = aMysqldConfig(v5_7_10)
+            MysqldConfig config = aMysqldConfig(v5_7_latest)
                     .withPort(3306)
                     .withUser("admin", "password")
                     .build();
 
             EmbeddedMysql mysqld = anEmbeddedMysql(config)
-                    .addSchema("Network", classPathScripts("com/inttra/mercury/connectors/db/aurora/config/scripts/*.sql"))
+                    .addSchema("Network", classPathScripts("com/inttra/mercury/db/scripts/*.sql"))
                     .start();
         }
 
@@ -64,7 +63,7 @@ public class GuiceDatabaseRule extends ExternalResource {
         testConfiguration.setEmbedded(true);
         DataSourceFactory factory = new DataSourceFactory();
         testConfiguration.setDataSourceFactory(factory);
-        factory.setDriverClass("com.mysql.cj.jdbc.Driver");
+        factory.setDriverClass("com.mysql.jdbc.Driver");
         factory.setUrl("jdbc:mysql://localhost:3306/Network");
         factory.setUser("admin");
         factory.setPassword("password");

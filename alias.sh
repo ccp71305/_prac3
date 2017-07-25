@@ -1,0 +1,8 @@
+#!/bin/bash
+
+alias osbuild='mvn package -pl oceanschedules --also-make'
+alias netbuild='mvn package -pl server --also-make'
+alias oscleanbuild='mvn clean package -pl oceanschedules --also-make'
+alias netcleanbuild='mvn clean package -pl server --also-make'
+alias netrun='java -jar server/target/network-services-1.0.jar server server/conf/local/local.yaml'
+alias osrun='java -jar oceanschedules/target/ocean-schedules-1.0.jar server oceanschedules/conf/int/config.yaml'

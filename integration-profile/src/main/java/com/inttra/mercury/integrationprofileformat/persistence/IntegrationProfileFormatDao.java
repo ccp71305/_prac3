@@ -2,16 +2,19 @@ package com.inttra.mercury.integrationprofileformat.persistence;
 
 
 import com.google.inject.Inject;
-import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
+import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
+import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
+import java.util.Date;
 import java.util.List;
 
 /**
  * {@inheritDoc}
  */
+@Log
 public class IntegrationProfileFormatDao {
 
     @Inject
@@ -47,6 +50,8 @@ public class IntegrationProfileFormatDao {
 
     @Transactional
     public IntegrationProfileFormat updateIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
+        integrationProfileFormat.setLastModifiedByDateUtc(new Date());
+
         mapper.update(integrationProfileFormat);
 
         if (integrationProfileFormat.getIntegrationProfileFormatAttributes() != null) {
@@ -55,6 +60,7 @@ public class IntegrationProfileFormatDao {
                 if (integrationProfileFormatAttribute.getIntegrationProfileFormatAttributeId() == 0) {
                     mapper.insertIntegrationProfileFormatAttribute(integrationProfileFormatAttribute);
                 }  else {
+                    integrationProfileFormatAttribute.setLastModifiedByDateUtc(new Date());
                     mapper.updateIntegrationProfileFormatAttribute(integrationProfileFormatAttribute);
                 }
 

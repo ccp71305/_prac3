@@ -1,0 +1,166 @@
+package com.inttra.mercury.oceanschedules.restclient;
+
+import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import javax.ws.rs.client.Invocation;
+import javax.ws.rs.client.WebTarget;
+
+import java.util.List;
+import javax.ws.rs.client.Client;
+import javax.ws.rs.client.ClientBuilder;
+import mockit.integration.junit4.JMockit;
+import org.junit.Assert;
+import org.junit.Test;
+
+import org.junit.runner.RunWith;
+
+/**
+ * Unit tests for the OSRestExchangeService class
+ * 
+ */
+@RunWith(JMockit.class)
+public class RestExchangeServiceTest {
+    
+    private final Client client = ClientBuilder.newClient();
+    
+    private final RestExchangeService osRestExchangeService;
+    
+    public RestExchangeServiceTest() {
+        osRestExchangeService = new OSRestExchangeServiceImpl();
+    }
+    
+    /**
+     * Test of applyDefaultGetHeaders method, of class OSRestExchangeService.
+     * null request
+     */
+    @Test
+    public void testApplyDefaultGetHeadersNullRequest() {
+        System.out.println("testApplyDefaultGetHeadersNullRequest");
+        Invocation.Builder request = null;
+        Invocation.Builder result = osRestExchangeService.applyDefaultGetHeaders(request);
+        Assert.assertEquals("Expected null result ", null, result);
+    }
+    
+    /**
+     * Test of applyDefaultPostHeaders method, of class OSRestExchangeService.
+     * null request
+     */
+    @Test
+    public void testApplyDefaultPostHeadersNullRequest() {
+        System.out.println("testApplyDefaultPostHeadersNullRequest");
+        Invocation.Builder request = null;
+        Invocation.Builder result = osRestExchangeService.applyDefaultPostHeaders(request);
+        Assert.assertEquals("Expected null result ", null, result);
+    }
+    
+    /**
+     * Test of applyDefaultPutHeaders method, of class OSRestExchangeService.
+     * null request
+     */
+    @Test
+    public void testApplyDefaultPutHeadersNullRequest() {
+        System.out.println("testApplyDefaultPutHeadersNullRequest");
+        Invocation.Builder request = null;
+        Invocation.Builder result = osRestExchangeService.applyDefaultPutHeaders(request);
+        Assert.assertEquals("Expected null result ", null, result);
+    }
+    
+    /**
+     * Test of applyDefaultPatchHeaders method, of class OSRestExchangeService.
+     * null request
+     */
+    @Test
+    public void testApplyDefaultPatchHeadersNullRequest() {
+        System.out.println("testApplyDefaultPatchHeadersNullRequest");
+        Invocation.Builder request = null;
+        Invocation.Builder result = osRestExchangeService.applyDefaultPatchHeaders(request);
+        Assert.assertEquals("Expected null result ", null, result);
+    }
+    
+    /**
+     * Test of applyDefaultDeleteHeaders method, of class OSRestExchangeService.
+     * null request
+     */
+    @Test
+    public void testApplyDefaultDeleteHeadersNullRequest() {
+        System.out.println("testApplyDefaultDeleteHeadersNullRequest");
+        Invocation.Builder request = null;
+        Invocation.Builder result = osRestExchangeService.applyDefaultDeleteHeaders(request);
+        Assert.assertEquals("Expected null result ", null, result);
+    }
+    
+    /**
+     * Test of applyDefaultGetHeaders method, of class OSRestExchangeService.
+     * success
+     */
+    @Test
+    public void testApplyDefaultGetHeadersSuccess() {
+        System.out.println("testApplyDefaultGetHeadersSuccess");
+        WebTarget webTarget = client.target("myUri");
+        Invocation.Builder request = webTarget.request();
+        Invocation.Builder result = osRestExchangeService.applyDefaultGetHeaders(request);
+        Assert.assertEquals("Expected Invocation.Builder object ", request, result);
+    }
+
+    /**
+     * Test of applyDefaultPostHeaders method, of class OSRestExchangeService.
+     * success
+     */
+    @Test
+    public void testApplyDefaultPostHeadersSuccess() {
+        System.out.println("testApplyDefaultPostHeadersSuccess");
+        WebTarget webTarget = client.target("myUri");
+        Invocation.Builder request = webTarget.request();
+        Invocation.Builder result = osRestExchangeService.applyDefaultPostHeaders(request);
+        Assert.assertEquals("Expected Invocation.Builder object ", request, result);
+    }
+
+    /**
+     * Test of applyDefaultPutHeaders method, of class OSRestExchangeService.
+     * success
+     */
+    @Test
+    public void testApplyDefaultPutHeadersSuccess() {
+        System.out.println("testApplyDefaultPutHeadersSuccess");
+        WebTarget webTarget = client.target("myUri");
+        Invocation.Builder request = webTarget.request();
+        Invocation.Builder result = osRestExchangeService.applyDefaultPutHeaders(request);
+        Assert.assertEquals("Expected Invocation.Builder object ", request, result);
+    }
+
+    /**
+     * Test of applyDefaultPatchHeaders method, of class OSRestExchangeService.
+     * success
+     */
+    @Test
+    public void testApplyDefaultPatchHeadersSuccess() {
+        System.out.println("testApplyDefaultPatchHeadersSuccess");
+        WebTarget webTarget = client.target("myUri");
+        Invocation.Builder request = webTarget.request();
+        Invocation.Builder result = osRestExchangeService.applyDefaultPatchHeaders(request);
+        Assert.assertEquals("Expected Invocation.Builder object ", request, result);
+    }
+
+    /**
+     * Test of applyDefaultDeleteHeaders method, of class OSRestExchangeService.
+     * success
+     */
+    @Test
+    public void testApplyDefaultDeleteHeadersSuccess() {
+        System.out.println("testApplyDefaultDeleteHeadersSuccess");
+        WebTarget webTarget = client.target("myUri");
+        Invocation.Builder request = webTarget.request();
+        Invocation.Builder result = osRestExchangeService.applyDefaultDeleteHeaders(request);
+        Assert.assertEquals("Expected Invocation.Builder object ", request, result);
+    }
+    
+    /**
+     *
+     */
+    public class OSRestExchangeServiceImpl implements RestExchangeService {
+        @Override
+        public <T> List<T> exchange(ServiceDiscoveryConfig serviceDiscoveryRTO, Class<T> responseClass) {
+            return null;
+        }
+    }
+    
+}

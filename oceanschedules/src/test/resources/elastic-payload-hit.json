@@ -1,0 +1,30 @@
+{
+    "_index": "oceanschedulesspike",
+    "_type": "oceanschedules",
+    "_id": "AVvzGcUXfoI7pILWhL0h",
+    "_score": 5.6441407,
+    "_source": {
+      "LLOYDS_NUMBER": "9406623",
+      "type": "oceanschedules",
+      "path": "/home/ec2-user/CARRIER_SCHEDULE_1.csv.202905",
+      "SCHEDULE_ID": "34527858948",
+      "@version": "1",
+      "host": "0.0.0.0",
+      "VESSEL_NAME": "CMA CGM NERVAL",
+      "CARRIER_ID": "12",
+      "LOAD_PORT_ID": "230866",
+      "SERVICE_NAME": "ANLCL VESSEL SCHEDULES for INDAMANL",
+      "DESTINATION_PORT_ID": "149846",
+      "message": "\"34527858948\";\"12\";\"222INEANL\";\"ANL CONTAINER LINE\";\"CMA CGM NERVAL\";\"222INE\";\"9406623\";\"230866\";\"NEW YORK, NEW YORK, UNITED STATES\";\"USNYC\";\"9\";\"\";\"0\";\"2017-07-05 18:00:00\";\"0\";\"149846\";\"NHAVA SHEVA (JAWAHARLAL NEHRU), INDIA\";\"INNSA\";\"11\";\"2017-08-06 04:30:00\";\"0\";\"\";\"0\";\"2017-05-05 12:05:00\";\"1\";\"ANLCL VESSEL SCHEDULES for INDAMANL\"",
+      "VOYAGE_NUMBER": "222INE",
+      "DESTINATION_PORT_DESCRIPTION": "NHAVA SHEVA (JAWAHARLAL NEHRU), INDIA",
+      "tags": [],
+      "COMPANY_NAME": "ANL CONTAINER LINE",
+      "DESTINATION_ARRIVAL_DATE": "2017-08-06 04:30:00",
+      "@timestamp": "2017-05-10T16:03:23.916Z",
+      "DESTINATION_PORT_UN_CODE": "INNSA",
+      "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
+      "LOAD_PORT_UN_CODE": "USNYC",
+      "LOAD_DEPARTURE_DATE": "2017-07-05 18:00:00"
+    }
+}

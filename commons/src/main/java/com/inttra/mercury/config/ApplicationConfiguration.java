@@ -1,19 +1,52 @@
 package com.inttra.mercury.config;
 
-import lombok.Data;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import io.dropwizard.Configuration;
+import io.dropwizard.client.JerseyClientConfiguration;
+import io.dropwizard.db.DataSourceFactory;
+
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+import java.util.List;
 
 /**
- * Server YAML
+ * ApplicationConfiguration for dropwizard yml
  */
-@Data
-public class ApplicationConfiguration {
+public class ApplicationConfiguration extends Configuration {
 
-    private String environment;
-    private String type;
-    private String applicationContextPath;
-    private String adminContextPath;
-    private String connector;
-    private String http;
-    private String port;
+    @Valid
+    private JerseyClientConfiguration jerseyClient = new JerseyClientConfiguration();
 
+    @Valid
+    @NotNull
+    @JsonProperty("securityResources")
+    private SecurityResources securityResources;
+
+    private PartnerDetails partnerDetails;
+
+    @JsonProperty("jerseyClient")
+    public JerseyClientConfiguration getJerseyClientConfiguration() {
+        return jerseyClient;
+    }
+
+    public void setJerseyClient(JerseyClientConfiguration jerseyClient) {
+        this.jerseyClient = jerseyClient;
+    }
+
+    @JsonProperty("securityResources")
+    public SecurityResources getSecurityResources() {
+        return securityResources;
+    }
+
+    public void setSecurityResources(SecurityResources securityResources) {
+        this.securityResources = securityResources;
+    }
+
+    public PartnerDetails getPartnerDetails() {
+        return partnerDetails;
+    }
+
+    public void setPartnerDetails(PartnerDetails partnerDetails) {
+        this.partnerDetails = partnerDetails;
+    }
 }

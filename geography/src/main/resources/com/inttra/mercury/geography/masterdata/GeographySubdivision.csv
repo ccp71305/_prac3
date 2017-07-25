@@ -1,0 +1,4706 @@
+,AO,HUI,Huíla,Province,EOR
+,AO,LNO,Lunda Norte,Province,EOR
+,AO,LSU,Lunda Sul,Province,EOR
+,AO,LUA,Luanda,Province,EOR
+,AO,MAL,Malange,Province,EOR
+,AO,MOX,Moxico,Province,EOR
+,AO,NAM,Namibe,Province,EOR
+,AO,UIG,Uíge,Province,EOR
+,AO,ZAI,Zaire,Province,EOR
+,AR,A,Salta,Province,EOR
+,AR,B,Buenos Aires,Province,EOR
+,AR,C,Ciudad Autónoma de Buenos Aires,City,EOR
+,AR,D,San Luis,Province,EOR
+,AR,E,Entre Ríos,Province,EOR
+,AR,F,La Rioja,Province,EOR
+,AR,G,Santiago del Estero,Province,EOR
+,AR,H,Chaco,Province,EOR
+,AR,J,San Juan,Province,EOR
+,AR,K,Catamarca,Province,EOR
+,AR,L,La Pampa,Province,EOR
+,AR,M,Mendoza,Province,EOR
+,AR,N,Misiones,Province,EOR
+,AR,P,Formosa,Province,EOR
+,AR,Q,Neuquén,Province,EOR
+,AR,R,Río Negro,Province,EOR
+,AR,S,Santa Fe,Province,EOR
+,AR,T,Tucumán,Province,EOR
+,AR,U,Chubut,Province,EOR
+,AR,V,Tierra del Fuego,Province,EOR
+,AR,W,Corrientes,Province,EOR
+,AR,X,Córdoba,Province,EOR
+,AR,Y,Jujuy,Province,EOR
+,AR,Z,Santa Cruz,Province,EOR
+,AT,1,Burgenland,state,EOR
+,AT,2,Kärnten,state,EOR
+,AT,3,Niederösterreich,state,EOR
+,AT,4,Oberösterreich,state,EOR
+,AT,5,Salzburg,state,EOR
+,AT,6,Steiermark,state,EOR
+,AT,7,Tirol,state,EOR
+,AT,8,Vorarlberg,state,EOR
+,AT,9,Wien,state,EOR
+,AU,ACT,Australian Capital Territory,Territory,EOR
+,AU,NSW,New South Wales,State,EOR
+,AU,NT,Northern Territory,Territory,EOR
+,AU,QLD,Queensland,State,EOR
+,AU,SA,South Australia,State,EOR
+,AU,TAS,Tasmania,State,EOR
+,AU,VIC,Victoria,State,EOR
+,AU,WA,Western Australia,State,EOR
+,AZ,ABS,Abseron,Rayon,EOR
+,AZ,AGA,Agstafa,Rayon,EOR
+,AZ,AGC,Agcab?di,Rayon,EOR
+,AZ,AGM,Agdam,Rayon,EOR
+,AZ,AGS,Agdas,Rayon,EOR
+,AZ,AGU,Agsu,Rayon,EOR
+,AZ,AST,Astara,Rayon,EOR
+,AZ,BA,Baki,Municipality,EOR
+,AZ,BAB,Bab?k,Rayon,EOR
+,AZ,BAL,Balak?n,Rayon,EOR
+,AZ,BAR,B?rd?,Rayon,EOR
+,AZ,BEY,Beyl?qan,Rayon,EOR
+,AZ,BIL,Bil?suvar,Rayon,EOR
+,AZ,CAB,C?brayil,Rayon,EOR
+,AZ,CAL,C?lilabad,Rayon,EOR
+,AZ,CUL,Culfa,Rayon,EOR
+,AZ,DAS,Dask?s?n,Rayon,EOR
+,AZ,FUZ,Füzuli,Rayon,EOR
+,AZ,GA,G?nc?,Municipality,EOR
+,AZ,GAD,G?d?b?y,Rayon,EOR
+,AZ,GOR,Goranboy,Rayon,EOR
+,AZ,GOY,Göyçay,Rayon,EOR
+,AZ,GYG,Göygöl,Rayon,EOR
+,AZ,HAC,Haciqabul,Rayon,EOR
+,AZ,IMI,Imisli,Rayon,EOR
+,AZ,ISM,Ismayilli,Rayon,EOR
+,AZ,KAL,K?lb?c?r,Rayon,EOR
+,AZ,KAN,K?ng?rli,Rayon,EOR
+,AZ,KUR,Kürd?mir,Rayon,EOR
+,AZ,LA,L?nk?ran,Municipality,EOR
+,AZ,LAC,Laçin,Rayon,EOR
+,AZ,LAN,L?nk?ran,Rayon,EOR
+,AZ,LER,Lerik,Rayon,EOR
+,AZ,MAS,Masalli,Rayon,EOR
+,AZ,MI,Ming?çevir,Municipality,EOR
+,AZ,NA,Naftalan,Municipality,EOR
+,AZ,NEF,Neftçala,Rayon,EOR
+,AZ,NV,Naxçivan,Municipality,EOR
+,AZ,NX,Naxçivan,Autonomous republic,EOR
+,AZ,OGU,Oguz,Rayon,EOR
+,AZ,ORD,Ordubad,Rayon,EOR
+,AZ,QAB,Q?b?l?,Rayon,EOR
+,AZ,QAX,Qax,Rayon,EOR
+,AZ,QAZ,Qazax,Rayon,EOR
+,AZ,QBA,Quba,Rayon,EOR
+,AZ,QBI,Qubadli,Rayon,EOR
+,AZ,QOB,Qobustan,Rayon,EOR
+,AZ,QUS,Qusar,Rayon,EOR
+,AZ,SA,S?ki,Municipality,EOR
+,AZ,SAB,Sabirabad,Rayon,EOR
+,AZ,SAD,S?d?r?k,Rayon,EOR
+,AZ,SAH,Sahbuz,Rayon,EOR
+,AZ,SAK,S?ki,Rayon,EOR
+,AZ,SAL,Salyan,Rayon,EOR
+,AZ,SAR,S?rur,Rayon,EOR
+,AZ,SAT,Saatli,Rayon,EOR
+,AZ,SBN,Sabran,Rayon,EOR
+,AZ,SIY,Siy?z?n,Rayon,EOR
+,AZ,SKR,S?mkir,Rayon,EOR
+,AZ,SM,Sumqayit,Municipality,EOR
+,AZ,SMI,Samaxi,Rayon,EOR
+,AZ,SMX,Samux,Rayon,EOR
+,AZ,SR,Sirvan,Municipality,EOR
+,AZ,SUS,Susa,Rayon,EOR
+,AZ,TAR,T?rt?r,Rayon,EOR
+,AZ,TOV,Tovuz,Rayon,EOR
+,AZ,UCA,Ucar,Rayon,EOR
+,AZ,XA,Xank?ndi,Municipality,EOR
+,AZ,XAC,Xaçmaz,Rayon,EOR
+,AZ,XCI,Xocali,Rayon,EOR
+,AZ,XIZ,Xizi,Rayon,EOR
+,AZ,XVD,Xocav?nd,Rayon,EOR
+,AZ,YAR,Yardimli,Rayon,EOR
+,AZ,YE,Yevlax,Municipality,EOR
+,AZ,YEV,Yevlax,Rayon,EOR
+,AZ,ZAN,Z?ngilan,Rayon,EOR
+,AZ,ZAQ,Zaqatala,Rayon,EOR
+,AZ,ZAR,Z?rdab,Rayon,EOR
+,BA,BIH,Federacija Bosne i Hercegovine,Entity,EOR
+,BA,BRC,Brcko distrikt,"District with special status",EOR
+,BA,SRP,Republika Srpska,Entity,EOR
+,BB,1,Christ Church,Parish,EOR
+,BB,2,Saint Andrew,Parish,EOR
+,BB,3,Saint George,Parish,EOR
+,BB,4,Saint James,Parish,EOR
+,BB,5,Saint John,Parish,EOR
+,BB,6,Saint Joseph,Parish,EOR
+,BB,7,Saint Lucy,Parish,EOR
+,BB,8,Saint Michael,Parish,EOR
+,BB,9,Saint Peter,Parish,EOR
+,BB,10,Saint Philip,Parish,EOR
+,BB,11,Saint Thomas,Parish,EOR
+,BD,1,Bandarban,District,EOR
+,BD,2,Barguna,District,EOR
+,BD,3,Bogra,District,EOR
+,BD,4,Brahmanbaria,District,EOR
+,BD,5,Bagerhat,District,EOR
+,BD,6,Barisal,District,EOR
+,BD,7,Bhola,District,EOR
+,BD,8,Comilla,District,EOR
+,BD,9,Chandpur,District,EOR
+,BD,10,Chittagong,District,EOR
+,BD,11,Cox's Bazar,District,EOR
+,BD,12,Chuadanga,District,EOR
+,BD,13,Dhaka,District,EOR
+,BD,14,Dinajpur,District,EOR
+,BD,15,Faridpur,District,EOR
+,BD,16,Feni,District,EOR
+,BD,17,Gopalganj,District,EOR
+,BD,18,Gazipur,District,EOR
+,BD,19,Gaibandha,District,EOR
+,BD,20,Habiganj,District,EOR
+,BD,21,Jamalpur,District,EOR
+,BD,22,Jessore,District,EOR
+,BD,23,Jhenaidah,District,EOR
+,BD,24,Jaipurhat,District,EOR
+,BD,25,Jhalakati,District,EOR
+,BD,26,Kishoreganj,District,EOR
+,BD,27,Khulna,District,EOR
+,BD,28,Kurigram,District,EOR
+,BD,29,Khagrachari,District,EOR
+,BD,30,Kushtia,District,EOR
+,BD,31,Lakshmipur,District,EOR
+,BD,32,Lalmonirhat,District,EOR
+,BD,33,Manikganj,District,EOR
+,BD,34,Mymensingh,District,EOR
+,BD,35,Munshiganj,District,EOR
+,BD,36,Madaripur,District,EOR
+,AD,2,Canillo,Parish,EOR
+,AD,3,Encamp,Parish,EOR
+,AD,4,La Massana,Parish,EOR
+,AD,5,Ordino,Parish,EOR
+,AD,6,Sant Julià de Lòria,Parish,EOR
+,AD,7,Andorra la Vella,Parish,EOR
+,AD,8,Escaldes-Engordany,Parish,EOR
+,AE,AJ,'Ajman,Emirate,EOR
+,AE,AZ,Abu Z¸aby [Abu Dhabi],Emirate,EOR
+,AE,DU,Dubayy [Dubai],Emirate,EOR
+,AE,FU,Al Fujayrah,Emirate,EOR
+,AE,RK,Ra’s al Khaymah,Emirate,EOR
+,AE,SH,Ash Shariqah [Sharjah],Emirate,EOR
+,AE,UQ,Umm al Qaywayn,Emirate,EOR
+,AF,BAL,Balkh,Province,EOR
+,AF,BAM,Bamyan,Province,EOR
+,AF,BDG,Badghis,Province,EOR
+,AF,BDS,Badakhshan,Province,EOR
+,AF,BGL,Baghlan,Province,EOR
+,AF,DAY,Daykundi,Province,EOR
+,AF,FRA,Farah,Province,EOR
+,AF,FYB,Faryab,Province,EOR
+,AF,GHA,Ghazni,Province,EOR
+,AF,GHO,Ghor,Province,EOR
+,AF,HEL,Helmand,Province,EOR
+,AF,HER,Herat,Province,EOR
+,AF,JOW,Jowzjan,Province,EOR
+,AF,KAB,Kabul,Province,EOR
+,AF,KAN,Kandahar,Province,EOR
+,AF,KAP,Kapisa,Province,EOR
+,AF,KDZ,Kunduz,Province,EOR
+,AF,KHO,Khost,Province,EOR
+,AF,KNR,Kuna?,Province,EOR
+,AF,LAG,Laghman,Province,EOR
+,AF,LOG,Logar,Province,EOR
+,AF,NAN,Nangarhar,Province,EOR
+,AF,NIM,Nimroz,Province,EOR
+,AF,NUR,Nuristan,Province,EOR
+,AF,PAN,Panjshayr,Province,EOR
+,AF,PAR,Parwan,Province,EOR
+,AF,PIA,Paktiya,Province,EOR
+,AF,PKA,Paktika,Province,EOR
+,AF,SAM,Samangan,Province,EOR
+,AF,SAR,Sar-e Pul,Province,EOR
+,AF,TAK,Takhar,Province,EOR
+,AF,URU,Uruzgan,Province,EOR
+,AF,WAR,Wardak,Province,EOR
+,AF,ZAB,Zabul,Province,EOR
+,AG,3,Saint George,Parish,EOR
+,AG,4,Saint John,Parish,EOR
+,AG,5,Saint Mary,Parish,EOR
+,AG,6,Saint Paul,Parish,EOR
+,AG,7,Saint Peter,Parish,EOR
+,AG,8,Saint Philip,Parish,EOR
+,AG,10,Barbuda,Dependency,EOR
+,AG,11,Redonda,,EOR
+,AL,1,Berat,County,EOR
+,AL,2,Durrës,County,EOR
+,AL,3,Elbasan,County,EOR
+,AL,4,Fier,County,EOR
+,AL,5,Gjirokastër,County,EOR
+,AL,6,Korçë,County,EOR
+,AL,7,Kukës,County,EOR
+,AL,8,Lezhë,County,EOR
+,AL,9,Dibër,County,EOR
+,AL,10,Shkodër,County,EOR
+,AL,11,Tiranë,County,EOR
+,AL,12,Vlorë,County,EOR
+,AM,AG,Aragac?otn,Region,EOR
+,AM,AR,Ararat,Region,EOR
+,AM,AV,Armavir,Region,EOR
+,AM,ER,Erevan,City,EOR
+,AM,GR,Gegark'unik',Region,EOR
+,AM,KT,Kotayk',Region,EOR
+,AM,LO,Lo?i,Region,EOR
+,AM,SH,Širak,Region,EOR
+,AM,SU,Syunik',Region,EOR
+,AM,TV,Tavuš,Region,EOR
+,AM,VD,Vayoc Jor,Region,EOR
+,AO,BGO,Bengo,Province,EOR
+,AO,BGU,Benguela,Province,EOR
+,AO,BIE,Bié,Province,EOR
+,AO,CAB,Cabinda,Province,EOR
+,AO,CCU,Kuando Kubango,Province,EOR
+,AO,CNN,Cunene,Province,EOR
+,AO,CNO,Kwanza Norte,Province,EOR
+,AO,CUS,Kwanza Sul,Province,EOR
+,AO,HUA,Huambo,Province,EOR
+,BD,37,Magura,District,EOR
+,BD,38,Moulvibazar,District,EOR
+,BD,39,Meherpur,District,EOR
+,BD,40,Narayanganj,District,EOR
+,BD,41,Netrakona,District,EOR
+,BD,42,Narsingdi,District,EOR
+,BD,43,Narail,District,EOR
+,BD,44,Natore,District,EOR
+,BD,45,Nawabganj,District,EOR
+,BD,46,Nilphamari,District,EOR
+,BD,47,Noakhali,District,EOR
+,BD,48,Naogaon,District,EOR
+,BD,49,Pabna,District,EOR
+,BD,50,Pirojpur,District,EOR
+,BD,51,Patuakhali,District,EOR
+,BD,52,Panchagarh,District,EOR
+,BD,53,Rajbari,District,EOR
+,BD,54,Rajshahi,District,EOR
+,BD,55,Rangpur,District,EOR
+,BD,56,Rangamati,District,EOR
+,BD,57,Sherpur,District,EOR
+,BD,58,Satkhira,District,EOR
+,BD,59,Sirajganj,District,EOR
+,BD,60,Sylhet,District,EOR
+,BD,61,Sunamganj,District,EOR
+,BD,62,Shariatpur,District,EOR
+,BD,63,Tangail,District,EOR
+,BD,64,Thakurgaon,District,EOR
+1,BE,BRU,"Bruxelles-Capitale, Région de",Region,EOR
+,BE,VAN,Antwerpen,Province,EOR
+,BE,VBR,Vlaams Brabant,Province,EOR
+,BE,VLI,Limburg,Province,EOR
+,BE,VOV,Oost-Vlaanderen,Province,EOR
+,BE,VWV,West-Vlaanderen,Province,EOR
+,BE,WBR,Brabant wallon,Province,EOR
+,BE,WHT,Hainaut,Province,EOR
+,BE,WLG,Liège,Province,EOR
+,BE,WLX,Luxembourg,Province,EOR
+,BE,WNA,Namur,Province,EOR
+,BF,BAL,Balé,Province,EOR
+,BF,BAM,Bam,Province,EOR
+,BF,BAN,Banwa,Province,EOR
+,BF,BAZ,"Bazèga ga",Province,EOR
+,BF,BGR,Bougouriba,Province,EOR
+,BF,BLG,Boulgou,Province,EOR
+,BF,BLK,Boulkiemdé,Province,EOR
+,BF,COM,Comoé,Province,EOR
+,BF,GAN,Ganzourgou,Province,EOR
+,BF,GNA,Gnagna,Province,EOR
+,BF,GOU,Gourma,Province,EOR
+,BF,HOU,Houet,Province,EOR
+,BF,IOB,Ioba,Province,EOR
+,BF,KAD,Kadiogo,Province,EOR
+,BF,KEN,Kénédougou,Province,EOR
+,BF,KMD,Komondjari,Province,EOR
+,BF,KMP,Kompienga,Province,EOR
+,BF,KOP,Koulpélogo,Province,EOR
+,BF,KOS,Kossi,Province,EOR
+,BF,KOT,Kouritenga,Province,EOR
+,BF,KOW,Kourwéogo,Province,EOR
+,BF,LER,Léraba,Province,EOR
+,BF,LOR,Loroum,Province,EOR
+,BF,MOU,Mouhoun,Province,EOR
+,BF,NAM,Namentenga,Province,EOR
+,BF,NAO,Nahouri,Province,EOR
+,BF,NAY,Nayala,Province,EOR
+,BF,NOU,Noumbiel,Province,EOR
+,BF,OUB,Oubritenga,Province,EOR
+,BF,OUD,Oudalan,Province,EOR
+,BF,PAS,Passoré,Province,EOR
+,BF,PON,Poni,Province,EOR
+,BF,SEN,Séno,Province,EOR
+,BF,SIS,Sissili,Province,EOR
+,BF,SMT,Sanmatenga,Province,EOR
+,BF,SNG,Sanguié,Province,EOR
+,BF,SOM,Soum,Province,EOR
+,BF,SOR,Sourou,Province,EOR
+,BF,TAP,Tapoa,Province,EOR
+,BF,TUI,Tui,Province,EOR
+,BF,YAG,Yagha,Province,EOR
+,BF,YAT,Yatenga,Province,EOR
+,BF,ZIR,Ziro,Province,EOR
+,BF,ZON,Zondoma,Province,EOR
+,BF,ZOU,Zoundwéogo,Province,EOR
+,BG,1,Blagoevgrad,Region,EOR
+,BG,2,Burgas,Region,EOR
+,BG,3,Varna,Region,EOR
+,BG,4,Veliko Tarnovo,Region,EOR
+,BG,5,Vidin,Region,EOR
+,BG,6,Vratsa,Region,EOR
+,BG,7,Gabrovo,Region,EOR
+,BG,8,Dobrich,Region,EOR
+,BG,9,Kardzhali,Region,EOR
+,BG,10,Kjustendil,Region,EOR
+,BG,11,Lovech,Region,EOR
+,BG,12,Montana,Region,EOR
+,BG,13,Pazardzik,Region,EOR
+,BG,14,Pernik,Region,EOR
+,BG,15,Pleven,Region,EOR
+,BG,16,Plovdiv,Region,EOR
+,BG,17,Razgrad,Region,EOR
+,BG,18,Ruse,Region,EOR
+,BG,19,Silistra,Region,EOR
+,BG,20,Sliven,Region,EOR
+,BG,21,Smolyan,Region,EOR
+,BG,22,Sofia (stolitsa),Region,EOR
+,BG,23,Sofia,Region,EOR
+,BG,24,Stara Zagora,Region,EOR
+,BG,25,Targovishte,Region,EOR
+,BG,26,Haskovo,Region,EOR
+,BG,27,Shumen,Region,EOR
+,BG,28,Yambol,Region,EOR
+,BH,13,Al ‘Asimah,Governorat,EOR
+,BH,14,Al Janubiyah,Governorat,EOR
+,BH,15,Al Mu?arraq,Governorat,EOR
+,BH,17,Ash Shamaliyah,Governorat,EOR
+,BI,BB,Bubanza,Province,EOR
+,BI,BL,Bujumbura Rural,Province,EOR
+,BI,BM,Bujumbura Mairie,Province,EOR
+,BI,BR,Bururi,Province,EOR
+,BI,CA,Cankuzo,Province,EOR
+,BI,CI,Cibitoke,Province,EOR
+,BI,GI,Gitega,Province,EOR
+,BI,KI,Kirundo,Province,EOR
+,BI,KR,Karuzi,Province,EOR
+,BI,KY,Kayanza,Province,EOR
+,BI,MA,Makamba,Province,EOR
+,BI,MU,Muramvya,Province,EOR
+,BI,MW,Mwaro,Province,EOR
+,BI,MY,Muyinga,Province,EOR
+,BI,NG,Ngozi,Province,EOR
+,BI,RM,Rumonge,province,EOR
+,BI,RT,Rutana,Province,EOR
+,BI,RY,Ruyigi,Province,EOR
+,BJ,AK,Atacora,Department,EOR
+,BJ,AL,Alibori,Department,EOR
+,BJ,AQ,Atlantique,Department,EOR
+,BJ,BO,Borgou,Department,EOR
+,BJ,CO,Collines,Department,EOR
+,BJ,DO,Donga,Department,EOR
+,BJ,KO,Couffo,Department,EOR
+,BJ,LI,Littoral,Department,EOR
+,BJ,MO,Mono,Department,EOR
+,BJ,OU,Ouémé,Department,EOR
+,BJ,PL,Plateau,Department,EOR
+,BJ,ZO,Zou,Department,EOR
+,BN,BE,Belait,District,EOR
+,BN,BM,Brunei-Muara,District,EOR
+,BN,TE,Temburong,District,EOR
+,BN,TU,Tutong,District,EOR
+,BO,B,El Beni,Department,EOR
+,BO,C,Cochabamba,Department,EOR
+,BO,H,Chuquisaca,Department,EOR
+,BO,L,La Paz,Department,EOR
+,BO,N,Pando,Department,EOR
+,BO,O,Oruro,Department,EOR
+,BO,P,Potosí,Department,EOR
+,BO,S,Santa Cruz,Department,EOR
+,BO,T,Tarija,Department,EOR
+,BQ,BO,Bonaire,Special Municipality,EOR
+,BQ,SA,Saba,Special Municipality,EOR
+,BQ,SE,Sint Eustatius,Special Municipality,EOR
+,BR,AC,Acre,State,EOR
+,BR,AL,Alagoas,State,EOR
+,BR,AM,Amazonas,State,EOR
+,BR,AP,Amapá,State,EOR
+,BR,BA,Bahia,State,EOR
+,BR,CE,Ceará,State,EOR
+,BR,DF,Distrito Federal,Federal district,EOR
+,BR,ES,Espírito Santo,State,EOR
+,BR,GO,Goiás,State,EOR
+,BR,MA,Maranhão,State,EOR
+,BR,MG,Minas Gerais,State,EOR
+,BR,MS,Mato Grosso do Sul,State,EOR
+,BR,MT,Mato Grosso,State,EOR
+,BR,PA,Pará,State,EOR
+,BR,PB,Paraíba,State,EOR
+,BR,PE,Pernambuco,State,EOR
+,BR,PI,Piauí,State,EOR
+,BR,PR,Paraná,State,EOR
+,BR,RJ,Rio de Janeiro,State,EOR
+,BR,RN,Rio Grande do Norte,State,EOR
+,BR,RO,Rondônia,State,EOR
+,BR,RR,Roraima,State,EOR
+,BR,RS,Rio Grande do Sul,State,EOR
+,BR,SC,Santa Catarina,State,EOR
+,BR,SE,Sergipe,State,EOR
+,BR,SP,São Paulo,State,EOR
+,BR,TO,Tocantins,State,EOR
+,BS,AK,Acklins,District,EOR
+,BS,BI,Bimini,District,EOR
+,BS,BP,Black Point,District,EOR
+,BS,BY,Berry Islands,District,EOR
+,BS,CE,Central Eleuthera,District,EOR
+,BS,CI,Cat Island,District,EOR
+,BS,CK,Crooked Island and Long Cay,District,EOR
+,BS,CO,Central Abaco,District,EOR
+,BS,CS,Central Andros,District,EOR
+,BS,EG,East Grand Bahama,District,EOR
+,BS,EX,Exuma,District,EOR
+,BS,FP,City of Freeport,District,EOR
+,BS,GC,Grand Cay,District,EOR
+,BS,HI,Harbour Island,District,EOR
+,BS,HT,Hope Town,District,EOR
+,BS,IN,Inagua,District,EOR
+,BS,LI,Long Island,District,EOR
+,BS,MC,Mangrove Cay,District,EOR
+,BS,MG,Mayaguana,District,EOR
+,BS,MI,Moore's Island,District,EOR
+,BS,NE,North Eleuthera,District,EOR
+,BS,NO,North Abaco,District,EOR
+,BS,NS,North Andros,District,EOR
+,BS,RC,Rum Cay,District,EOR
+,BS,RI,Ragged Island,District,EOR
+,BS,SA,South Andros,District,EOR
+,BS,SE,South Eleuthera,District,EOR
+,BS,SO,South Abaco,District,EOR
+,BS,SS,San Salvador,District,EOR
+,BS,SW,Spanish Wells,District,EOR
+,BS,WG,West Grand Bahama,District,EOR
+,BT,11,Paro,District,EOR
+,BT,12,Chhukha,District,EOR
+,BT,13,Ha,District,EOR
+,BT,14,Samtse,District,EOR
+,BT,15,Thimphu,District,EOR
+,BT,21,Tsirang,District,EOR
+,BT,22,Dagana,District,EOR
+,BT,23,Punakha,District,EOR
+,BT,24,Wangdue Phodrang,District,EOR
+,BT,31,Sarpang,District,EOR
+,BT,32,Trongsa,District,EOR
+,BT,33,Bumthang,District,EOR
+,BT,34,Zhemgang,District,EOR
+,BT,41,Trashigang,District,EOR
+,BT,42,Monggar,District,EOR
+,BT,43,Pemagatshel,District,EOR
+,BT,44,Lhuentse,District,EOR
+,BT,45,Samdrup Jongkha,District,EOR
+,BT,GA,Gasa,District,EOR
+,BT,TY,Trashi Yangtse,District,EOR
+,BW,CE,Central,District,EOR
+,BW,CH,Chobe,District,EOR
+,BW,FR,Francistown,City,EOR
+,BW,GA,Gaborone,City,EOR
+,BW,GH,Ghanzi,District,EOR
+,BW,JW,Jwaneng,Town,EOR
+,BW,KG,Kgalagadi,District,EOR
+,BW,KL,Kgatleng,District,EOR
+,BW,KW,Kweneng,District,EOR
+,BW,LO,Lobatse,Town,EOR
+,BW,NE,North East,District,EOR
+,BW,NW,North West,District,EOR
+,BW,SE,South East,District,EOR
+,BW,SO,Southern,District,EOR
+,BW,SP,Selibe Phikwe,Town,EOR
+,BW,ST,Sowa Town,Town,EOR
+,BY,BR,Bresckaja voblasc (be) - Brestskaja oblast' (ru),Oblast,EOR
+,BY,HM,Horad Minsk,City,EOR
+,BY,HO,Homyel'skaya voblasts' (be) - Gomel'skaya oblast' (ru),Oblast,EOR
+,BY,HR,Hrodzenskaya voblasts' (be) - Grodnenskaya oblast' (ru),Oblast,EOR
+,BY,MA,Mahilyowskaya voblasts' (be) - Mogilevskaya oblast' (ru),Oblast,EOR
+,BY,MI,Minskaya voblasts' (be) - Minskaya oblast' (ru),Oblast,EOR
+,BY,VI,Vitsyebskaya voblasts' (be) - Vitebskaya oblast' (ru),Oblast,EOR
+,BZ,BZ,Belize,District,EOR
+,BZ,CY,Cayo,District,EOR
+,BZ,CZL,Corozal,District,EOR
+,BZ,OW,Orange Walk,District,EOR
+,BZ,SC,Stann Creek,District,EOR
+,BZ,TOL,Toledo,District,EOR
+,CA,AB,Alberta,Province,EOR
+,CA,BC,British Columbia,Province,EOR
+,CA,MB,Manitoba,Province,EOR
+,CA,NB,New Brunswick,Province,EOR
+,CA,NL,Newfoundland and Labrador,Province,EOR
+,CA,NS,Nova Scotia,Province,EOR
+,CA,NT,Northwest Territories,Territory,EOR
+,CA,NU,Nunavut,Territory,EOR
+,CA,ON,Ontario,Province,EOR
+,CA,PE,Prince Edward Island,Province,EOR
+,CA,QC,Quebec,Province,EOR
+,CA,SK,Saskatchewan,Province,EOR
+,CA,YT,Yukon,Territory,EOR
+,CD,BC,Bas-Congo,Province,EOR
+,CD,BN,Bandundu,Province,EOR
+,CD,EQ,Équateur,Province,EOR
+,CD,KA,Katanga,Province,EOR
+,CD,KE,Kasai-Oriental,Province,EOR
+,CD,KN,Kinshasa,City,EOR
+,CD,KW,Kasai-Occidental,Province,EOR
+,CD,MA,Maniema,Province,EOR
+,CD,NK,Nord-Kivu,Province,EOR
+,CD,OR,Orientale,Province,EOR
+,CD,SK,Sud-Kivu,Province,EOR
+,CF,AC,Ouham,Prefecture,EOR
+,CF,BB,Bamingui-Bangoran,Prefecture,EOR
+,CF,BGF,Bangui,Commune,EOR
+,CF,BK,Basse-Kotto,Prefecture,EOR
+,CF,HK,Haute-Kotto,Prefecture,EOR
+,CF,HM,Haut-Mbomou,Prefecture,EOR
+,CF,HS,Mambéré-Kadéï,Prefecture,EOR
+,CF,KB,Gribingui,economic prefecture,EOR
+,CF,KG,Kémo-Gribingui,Prefecture,EOR
+,CF,LB,Lobaye,Prefecture,EOR
+,CF,MB,Mbomou,Prefecture,EOR
+,CF,MP,Ombella-Mpoko,Prefecture,EOR
+,CF,NM,Nana-Mambéré,Prefecture,EOR
+,CF,OP,Ouham-Pendé,Prefecture,EOR
+,CF,SE,Sangha,economic prefecture,EOR
+,CF,UK,Ouaka,Prefecture,EOR
+,CF,VK,Vakaga,Prefecture,EOR
+,CG,11,Bouenza,Department,EOR
+,CG,12,Pool,Department,EOR
+,CG,13,Sangha,Department,EOR
+,CG,14,Plateaux,Department,EOR
+,CG,15,Cuvette-Ouest,Department,EOR
+,CG,16,Pointe-Noire,Department,EOR
+,CG,2,Lékoumou,Department,EOR
+,CG,5,Kouilou,Department,EOR
+,CG,7,Likouala,Department,EOR
+,CG,8,Cuvette,Department,EOR
+,CG,9,Niari,Department,EOR
+,CG,BZV,Brazzaville,Department,EOR
+,CH,AG,Aargau (de),Canton,EOR
+,CH,AI,Appenzell Innerrhoden (de),Canton,EOR
+,CH,AR,Appenzell Ausserrhoden (de),Canton,EOR
+,CH,BE,Bern (de),Canton,EOR
+,CH,BL,Basel-Landschaft (de),Canton,EOR
+,CH,BS,Basel-Stadt (de),Canton,EOR
+,CH,FR,Fribourg (fr),Canton,EOR
+,CH,GE,Genève (fr),Canton,EOR
+,CH,GL,Glarus (de),Canton,EOR
+,CH,GR,Graubünden (de),Canton,EOR
+,CH,JU,Jura (fr),Canton,EOR
+,CH,LU,Luzern (de),Canton,EOR
+,CH,NE,Neuchâtel (fr),Canton,EOR
+,CH,NW,Nidwalden (de),Canton,EOR
+,CH,OW,Obwalden (de),Canton,EOR
+,CH,SG,Sankt Gallen (de),Canton,EOR
+,CH,SH,Schaffhausen (de),Canton,EOR
+,CH,SO,Solothurn (de),Canton,EOR
+,CH,SZ,Schwyz (de),Canton,EOR
+,CH,TG,Thurgau (de),Canton,EOR
+,CH,TI,Ticino (it),Canton,EOR
+,CH,UR,Uri (de),Canton,EOR
+,CH,VD,Vaud (fr),Canton,EOR
+,CH,VS,Valais (fr),Canton,EOR
+,CH,ZG,Zug (de),Canton,EOR
+,CH,ZH,Zürich (de),Canton,EOR
+,CI,AB,Abidjan,autonomous district,EOR
+,CI,BS,Bas-Sassandra,district,EOR
+,CI,CM,"	Comoé",district,EOR
+,CI,DN,Denguélé,district,EOR
+,CI,GD,Gôh-Djiboua,district,EOR
+,CI,LC,Lacs,district,EOR
+,CI,LG,Lagunes,district,EOR
+,CI,MG,Montagnes,district,EOR
+,CI,SM,Sassandra-Marahoué,district,EOR
+,CI,SV,Savanes,district,EOR
+,CI,VB,Vallée du Bandama,district,EOR
+,CI,WR,Woroba,district,EOR
+,CI,YM,Yamoussoukro,autonomous district,EOR
+,CI,ZZ,Zanzan,district,EOR
+,CL,AI,Aysén,Region,EOR
+,CL,AN,Antofagasta,Region,EOR
+,CL,AP,Arica y Parinacota,Region,EOR
+,CL,AR,Araucanía,Region,EOR
+,CL,AT,Atacama,Region,EOR
+,CL,BI,Biobío,Region,EOR
+,CL,CO,Coquimbo,Region,EOR
+,CL,LI,Libertador General Bernardo O'Higgins,Region,EOR
+,CL,LL,Los Lagos,Region,EOR
+,CL,LR,Los Ríos,Region,EOR
+,CL,MA,Magallanes,Region,EOR
+,CL,ML,Maule,Region,EOR
+,CL,RM,Región Metropolitana de Santiago,Region,EOR
+,CL,TA,Tarapacá,Region,EOR
+,CL,VS,Valparaíso,Region,EOR
+,CM,AD,Adamaoua,Region,EOR
+,CM,CE,Centre,Region,EOR
+,CM,EN,Far North,Region,EOR
+,CM,ES,East,Region,EOR
+,CM,LT,Littoral,Region,EOR
+,CM,NO,North,Region,EOR
+,CM,NW,North-West,Region,EOR
+,CM,OU,West,Region,EOR
+,CM,SU,South,Region,EOR
+,CM,SW,South-West,Region,EOR
+,CN,11,Beijing,Municipality,EOR
+,CN,12,Tianjin,Municipality,EOR
+,CN,13,Hebei,Province,EOR
+,CN,14,Shanxi,Province,EOR
+,CN,15,Nei Mongol (mn),Autonomous Region,EOR
+,CN,21,Liaoning,Province,EOR
+,CN,22,Jilin,Province,EOR
+,CN,23,Heilongjiang,Province,EOR
+,CN,31,Shanghai,Municipality,EOR
+,CN,32,Jiangsu,Province,EOR
+,CN,33,Zhejiang,Province,EOR
+,CN,34,Anhui,Province,EOR
+,CN,35,Fujian,Province,EOR
+,CN,36,Jiangxi,Province,EOR
+,CN,37,Shandong,Province,EOR
+,CN,41,Henan,Province,EOR
+,CN,42,Hubei,Province,EOR
+,CN,43,Hunan,Province,EOR
+,CN,44,Guangdong,Province,EOR
+,CN,45,Guangxi,Autonomous Region,EOR
+,CN,46,Hainan,Province,EOR
+,CN,50,Chongqing,Municipality,EOR
+,CN,51,Sichuan,Province,EOR
+,CN,52,Guizhou,Province,EOR
+,CN,53,Yunnan,Province,EOR
+,CN,54,Xizang,Autonomous Region,EOR
+,CN,61,Shaanxi,Province,EOR
+,CN,62,Gansu,Province,EOR
+,CN,63,Qinghai,Province,EOR
+,CN,64,Ningxia,Autonomous Region,EOR
+,CN,65,Xinjiang,Autonomous Region,EOR
+,CN,71,Taiwan,Province,EOR
+,CN,91,Xianggang,Special Administrative Region,EOR
+,CN,92,Aomen,Special Administrative Region,EOR
+,CO,AMA,Amazonas,Department,EOR
+,CO,ANT,Antioquia,Department,EOR
+,CO,ARA,Arauca,Department,EOR
+,CO,ATL,Atlántico,Department,EOR
+,CO,BOL,Bolívar,Department,EOR
+,CO,BOY,Boyacá,Department,EOR
+,CO,CAL,Caldas,Department,EOR
+,CO,CAQ,Caquetá,Department,EOR
+,CO,CAS,Casanare,Department,EOR
+,CO,CAU,Cauca,Department,EOR
+,CO,CES,Cesar,Department,EOR
+,CO,CHO,Chocó,Department,EOR
+,CO,COR,Córdoba,Department,EOR
+,CO,CUN,Cundinamarca,Department,EOR
+,CO,DC,Distrito Capital de Bogotá,Capital district,EOR
+,CO,GUA,Guainía,Department,EOR
+,CO,GUV,Guaviare,Department,EOR
+,CO,HUI,Huila,Department,EOR
+,CO,LAG,La Guajira,Department,EOR
+,CO,MAG,Magdalena,Department,EOR
+,CO,MET,Meta,Department,EOR
+,CO,NAR,Nariño,Department,EOR
+,CO,NSA,Norte de Santander,Department,EOR
+,CO,PUT,Putumayo,Department,EOR
+,CO,QUI,Quindío,Department,EOR
+,CO,RIS,Risaralda,Department,EOR
+,CO,SAN,Santander,Department,EOR
+1,CO,SAP,"San Andrés, Providencia y Santa Catalina",Department,EOR
+,CO,SUC,Sucre,Department,EOR
+,CO,TOL,Tolima,Department,EOR
+,CO,VAC,Valle del Cauca,Department,EOR
+,CO,VAU,Vaupés,Department,EOR
+,CO,VID,Vichada,Department,EOR
+,CR,A,Alajuela,Province,EOR
+,CR,C,Cartago,Province,EOR
+,CR,G,Guanacaste,Province,EOR
+,CR,H,Heredia,Province,EOR
+,CR,L,Limón,Province,EOR
+,CR,P,Puntarenas,Province,EOR
+,CR,SJ,San José,Province,EOR
+,CU,1,Pinar del Río,Province,EOR
+,CU,2,La Habana,Province,EOR
+,CU,3,Ciudad de La Habana,Province,EOR
+,CU,4,Matanzas,Province,EOR
+,CU,5,Villa Clara,Province,EOR
+,CU,6,Cienfuegos,Province,EOR
+,CU,7,Sancti Spíritus,Province,EOR
+,CU,8,Ciego de Ávila,Province,EOR
+,CU,9,Camagüey,Province,EOR
+,CU,10,Las Tunas,Province,EOR
+,CU,11,Holguín,Province,EOR
+,CU,12,Granma,Province,EOR
+,CU,13,Santiago de Cuba,Province,EOR
+,CU,14,Guantánamo,Province,EOR
+,CU,15,Artemisa,Province,EOR
+,CU,16,Mayabeque,Province,EOR
+,CU,99,Isla de la Juventud,Special municipality,EOR
+,CV,BR,Brava,Municipality,EOR
+,CV,BV,Boa Vista,Municipality,EOR
+,CV,CA,Santa Catarina,Municipality,EOR
+,CV,CF,Santa Catarina do Fogo,Municipality,EOR
+,CV,CR,Santa Cruz,Municipality,EOR
+,CV,MA,Maio,Municipality,EOR
+,CV,MO,Mosteiros,Municipality,EOR
+,CV,PA,Paul,Municipality,EOR
+,CV,PN,Porto Novo,Municipality,EOR
+,CV,PR,Praia,Municipality,EOR
+,CV,RB,Ribeira Brava,Municipality,EOR
+,CV,RG,Ribeira Grande,Municipality,EOR
+,CV,RS,Ribeira Grande de Santiago,Municipality,EOR
+,CV,SD,São Domingos,Municipality,EOR
+,CV,SF,São Filipe,Municipality,EOR
+,CV,SL,Sal,Municipality,EOR
+,CV,SM,São Miguel,Municipality,EOR
+,CV,SO,São Lourenço dos Órgãos,Municipality,EOR
+,CV,SS,São Salvador do Mundo,Municipality,EOR
+,CV,SV,São Vicente,Municipality,EOR
+,CV,TA,Tarrafal,Municipality,EOR
+,CV,TS,Tarrafal de São Nicolau,Municipality,EOR
+,CY,1,Lefkosia,District,EOR
+,CY,2,Lemesos,District,EOR
+,CY,3,Larnaka,District,EOR
+,CY,4,Ammochostos,District,EOR
+,CY,5,Pafos,District,EOR
+,CY,6,Keryneia,District,EOR
+,CZ,JC,Jihoceský kraj,Region,EOR
+,CZ,JM,Jihomoravský kraj,Region,EOR
+,CZ,KA,Karlovarský kraj,Region,EOR
+,CZ,KR,Královéhradecký kraj,Region,EOR
+,CZ,LI,Liberecký kraj,Region,EOR
+,CZ,MO,Moravskoslezský kraj,Region,EOR
+,CZ,OL,Olomoucký kraj,Region,EOR
+,CZ,PA,Pardubický kraj,Region,EOR
+,CZ,PL,Plzenský kraj,Region,EOR
+1,CZ,PR,"Praha, hlavní mesto",Region,EOR
+,CZ,ST,Stredoceský kraj,Region,EOR
+,CZ,US,Ústecký kraj,Region,EOR
+,CZ,VY,Vysocina,Region,EOR
+,CZ,ZL,Zlínský kraj,Region,EOR
+,DE,BB,Brandenburg,Länder,EOR
+,DE,BE,Berlin,Länder,EOR
+,DE,BW,Baden-Württemberg,Länder,EOR
+,DE,BY,Bayern,Länder,EOR
+,DE,HB,Bremen,Länder,EOR
+,DE,HE,Hessen,Länder,EOR
+,DE,HH,Hamburg,Länder,EOR
+,DE,MV,Mecklenburg-Vorpommern,Länder,EOR
+,DE,NI,Niedersachsen,Länder,EOR
+,DE,NW,Nordrhein-Westfalen,Länder,EOR
+,DE,RP,Rheinland-Pfalz,Länder,EOR
+,DE,SH,Schleswig-Holstein,Länder,EOR
+,DE,SL,Saarland,Länder,EOR
+,DE,SN,Sachsen,Länder,EOR
+,DE,ST,Sachsen-Anhalt,Länder,EOR
+,DE,TH,Thüringen,Länder,EOR
+,DJ,AR,Arta,Region,EOR
+,DJ,AS,Ali Sabieh,Region,EOR
+,DJ,DI,Dikhil,Region,EOR
+,DJ,DJ,Djibouti,City,EOR
+,DJ,OB,Obock,Region,EOR
+,DJ,TA,Tadjourah,Region,EOR
+,DK,81,Nordjylland,Region,EOR
+,DK,82,Midtjylland,Region,EOR
+,DK,83,Syddanmark,Region,EOR
+,DK,84,Hovedstaden,Region,EOR
+,DK,85,Sjælland,Region,EOR
+,DM,2,Saint Andrew,Parish,EOR
+,DM,3,Saint David,Parish,EOR
+,DM,4,Saint George,Parish,EOR
+,DM,5,Saint John,Parish,EOR
+,DM,6,Saint Joseph,Parish,EOR
+,DM,7,Saint Luke,Parish,EOR
+,DM,8,Saint Mark,Parish,EOR
+,DM,9,Saint Patrick,Parish,EOR
+,DM,10,Saint Paul,Parish,EOR
+,DM,11,Saint Peter,Parish,EOR
+,DO,1,Distrito Nacional (Santo Domingo),District,EOR
+,DO,2,Azua,Province,EOR
+,DO,3,Baoruco,Province,EOR
+,DO,4,Barahona,Province,EOR
+,DO,5,Dajabón,Province,EOR
+,DO,6,Duarte,Province,EOR
+,DO,7,La Estrelleta [Elías Piña],Province,EOR
+,DO,8,El Seibo,Province,EOR
+,DO,9,Espaillat,Province,EOR
+,DO,10,Independencia,Province,EOR
+,DO,11,La Altagracia,Province,EOR
+,DO,12,La Romana,Province,EOR
+,DO,13,La Vega,Province,EOR
+,DO,14,María Trinidad Sánchez,Province,EOR
+,DO,15,Monte Cristi,Province,EOR
+,DO,16,Pedernales,Province,EOR
+,DO,17,Peravia,Province,EOR
+,DO,18,Puerto Plata,Province,EOR
+,DO,19,Hermanas Mirabal,Province,EOR
+,DO,20,Samaná,Province,EOR
+,DO,21,San Cristóbal,Province,EOR
+,DO,22,San Juan,Province,EOR
+,DO,23,San Pedro de Macorís,Province,EOR
+,DO,24,Sánchez Ramírez,Province,EOR
+,DO,25,Santiago,Province,EOR
+,DO,26,Santiago Rodríguez,Province,EOR
+,DO,27,Valverde,Province,EOR
+,DO,28,Monseñor Nouel,Province,EOR
+,DO,29,Monte Plata,Province,EOR
+,DO,30,Hato Mayor,Province,EOR
+,DO,31,San José de Ocoa,Province,EOR
+,DO,32,Santo Domingo,Province,EOR
+,DO,33,Cibao Nordeste,Region,EOR
+,DO,34,Cibao Noroeste,Region,EOR
+,DO,35,Cibao Norte,Region,EOR
+,DO,36,Cibao Sur,Region,EOR
+,DO,37,El Valle,Region,EOR
+,DO,38,Enriquillo,Region,EOR
+,DO,39,Higuamo,Region,EOR
+,DO,40,Ozama,Region,EOR
+,DO,41,Valdesia,Region,EOR
+,DO,42,Yuma,Region,EOR
+,DZ,1,Adrar,Province,EOR
+,DZ,2,Chlef,Province,EOR
+,DZ,3,Laghouat,Province,EOR
+,DZ,4,Oum el Bouaghi,Province,EOR
+,DZ,5,Batna,Province,EOR
+,DZ,6,Béjaïa,Province,EOR
+,DZ,7,Biskra,Province,EOR
+,DZ,8,Béchar,Province,EOR
+,DZ,9,Blida,Province,EOR
+,DZ,10,Bouira,Province,EOR
+,DZ,11,Tamanrasset,Province,EOR
+,DZ,12,Tébessa,Province,EOR
+,DZ,13,Tlemcen,Province,EOR
+,DZ,14,Tiaret,Province,EOR
+,DZ,15,Tizi Ouzou,Province,EOR
+,DZ,16,Alger,Province,EOR
+,DZ,17,Djelfa,Province,EOR
+,DZ,18,Jijel,Province,EOR
+,DZ,19,Sétif,Province,EOR
+,DZ,20,Saïda,Province,EOR
+,DZ,21,Skikda,Province,EOR
+,DZ,22,Sidi Bel Abbès,Province,EOR
+,DZ,23,Annaba,Province,EOR
+,DZ,24,Guelma,Province,EOR
+,DZ,25,Constantine,Province,EOR
+,DZ,26,Médéa,Province,EOR
+,DZ,27,Mostaganem,Province,EOR
+,DZ,28,Msila,Province,EOR
+,DZ,29,Mascara,Province,EOR
+,DZ,30,Ouargla,Province,EOR
+,DZ,31,Oran,Province,EOR
+,DZ,32,El Bayadh,Province,EOR
+,DZ,33,Illizi,Province,EOR
+,DZ,34,Bordj Bou Arréridj,Province,EOR
+,DZ,35,Boumerdès,Province,EOR
+,DZ,36,El Tarf,Province,EOR
+,DZ,37,Tindouf,Province,EOR
+,DZ,38,Tissemsilt,Province,EOR
+,DZ,39,El Oued,Province,EOR
+,DZ,40,Khenchela,Province,EOR
+,DZ,41,Souk Ahras,Province,EOR
+,DZ,42,Tipaza,Province,EOR
+,DZ,43,Mila,Province,EOR
+,DZ,44,Aïn Defla,Province,EOR
+,DZ,45,Naama,Province,EOR
+,DZ,46,Aïn Témouchent,Province,EOR
+,DZ,47,Ghardaïa,Province,EOR
+,DZ,48,Relizane,Province,EOR
+,EC,A,Azuay,Province,EOR
+,EC,B,Bolívar,Province,EOR
+,EC,C,Carchi,Province,EOR
+,EC,D,Orellana,Province,EOR
+,EC,E,Esmeraldas,Province,EOR
+,EC,F,Cañar,Province,EOR
+,EC,G,Guayas,Province,EOR
+,EC,H,Chimborazo,Province,EOR
+,EC,I,Imbabura,Province,EOR
+,EC,L,Loja,Province,EOR
+,EC,M,Manabí,Province,EOR
+,EC,N,Napo,Province,EOR
+,EC,O,El Oro,Province,EOR
+,EC,P,Pichincha,Province,EOR
+,EC,R,Los Ríos,Province,EOR
+,EC,S,Morona-Santiago,Province,EOR
+,EC,SD,Santo Domingo de los Tsáchilas,Province,EOR
+,EC,SE,Santa Elena,Province,EOR
+,EC,T,Tungurahua,Province,EOR
+,EC,U,Sucumbíos,Province,EOR
+,EC,W,Galápagos,Province,EOR
+,EC,X,Cotopaxi,Province,EOR
+,EC,Y,Pastaza,Province,EOR
+,EC,Z,Zamora-Chinchipe,Province,EOR
+,EE,37,Harjumaa,County,EOR
+,EE,39,Hiiumaa,County,EOR
+,EE,44,Ida-Virumaa,County,EOR
+,EE,49,Jõgevamaa,County,EOR
+,EE,51,Järvamaa,County,EOR
+,EE,57,Läänemaa,County,EOR
+,EE,59,Lääne-Virumaa,County,EOR
+,EE,65,Põlvamaa,County,EOR
+,EE,67,Pärnumaa,County,EOR
+,EE,70,Raplamaa,County,EOR
+,EE,74,Saaremaa,County,EOR
+,EE,78,Tartumaa,County,EOR
+,EE,82,Valgamaa,County,EOR
+,EE,84,Viljandimaa,County,EOR
+,EE,86,Võrumaa,County,EOR
+,EG,ALX,AI Iskandariyah,Governorate,EOR
+,EG,ASN,Aswan,Governorate,EOR
+,EG,AST,Asyut,Governorate,EOR
+,EG,BA,Al Ba?r al A?mar,Governorate,EOR
+,EG,BH,Al Bu?ayrah,Governorate,EOR
+,EG,BNS,Bani Suwayf,Governorate,EOR
+,EG,C,AI Qahirah,Governorate,EOR
+,EG,DK,Ad Daqahliyah,Governorate,EOR
+,EG,DT,Dumyat,Governorate,EOR
+,EG,FYM,AI Fayyum,Governorate,EOR
+,EG,GH,AI Gharbiyah,Governorate,EOR
+,EG,GZ,AI Jizah,Governorate,EOR
+,EG,IS,AI Isma 'iliyah,Governorate,EOR
+,EG,JS,Janub Sina',Governorate,EOR
+,EG,KB,AI Qalyubiyah,Governorate,EOR
+,EG,KFS,Kafr ash Shaykh,Governorate,EOR
+,EG,KN,Qina,Governorate,EOR
+,EG,LX,Al Uqsur,Governorate,EOR
+,EG,MN,AI Minya,Governorate,EOR
+,EG,MNF,AI Minufiyah,Governorate,EOR
+,EG,MT,Matruh,Governorate,EOR
+,EG,PTS,Bur Sa'id,Governorate,EOR
+,EG,SHG,Suhaj,Governorate,EOR
+,EG,SHR,Ash Sharqiyah,Governorate,EOR
+,EG,SIN,Shamal Sina',Governorate,EOR
+,EG,SUZ,As Suways,Governorate,EOR
+,EG,WAD,AI Wadi al Jadid,Governorate,EOR
+,ER,AN,‘Anseba,Region,EOR
+,ER,DK,Debubawi K’eyyi? Ba?ri,Region,EOR
+,ER,DU,Debub,Region,EOR
+,ER,GB,Gash-Barka,Region,EOR
+,ER,MA,Ma’ikel,Region,EOR
+,ER,SK,Semienawi K’eyyi? Ba?ri,Region,EOR
+,ES,A,Alicante / Alacant,Province,EOR
+,ES,AB,Albacete,Province,EOR
+,ES,AL,Almería,Province,EOR
+,ES,AV,Ávila,Province,EOR
+,ES,B,Barcelona  [Barcelona],Province,EOR
+,ES,BA,Badajoz,Province,EOR
+,ES,BI,Biskaia,Province,EOR
+,ES,BU,Burgos,Province,EOR
+,ES,C,A Coruña  [La Coruña],Province,EOR
+,ES,CA,Cádiz,Province,EOR
+,ES,CC,Cáceres,Province,EOR
+,ES,CE,Ceuta,Autonomous city in North Africa,EOR
+,ES,CO,Córdoba,Province,EOR
+,ES,CR,Ciudad Real,Province,EOR
+,ES,CS,Castellón / Castelló,Province,EOR
+,ES,CU,Cuenca,Province,EOR
+,ES,GC,Las Palmas,Province,EOR
+,ES,GI,Girona  [Gerona],Province,EOR
+,ES,GR,Granada,Province,EOR
+,ES,GU,Guadalajara,Province,EOR
+,ES,H,Huelva,Province,EOR
+,ES,HU,Huesca,Province,EOR
+,ES,J,Jaén,Province,EOR
+,ES,L,Lleida  [Lérida],Province,EOR
+,ES,LE,León,Province,EOR
+,ES,LO,La Rioja,Province,EOR
+,ES,LU,Lugo  [Lugo],Province,EOR
+,ES,M,Madrid,Province,EOR
+,ES,MA,Málaga,Province,EOR
+,ES,ML,Melilla,Autonomous city in North Africa,EOR
+,ES,MU,Murcia,Province,EOR
+,ES,NA,Navarra / Nafarroa,Province,EOR
+,ES,O,Asturias,Province,EOR
+,ES,OR,Ourense  [Orense],Province,EOR
+,ES,P,Palencia,Province,EOR
+,ES,PM,Balears  [Baleares],Province,EOR
+,ES,PO,Pontevedra  [Pontevedra],Province,EOR
+,ES,S,Cantabria,Province,EOR
+,ES,SA,Salamanca,Province,EOR
+,ES,SE,Sevilla,Province,EOR
+,ES,SG,Segovia,Province,EOR
+,ES,SO,Soria,Province,EOR
+,ES,SS,Gipuzkoa,Province,EOR
+,ES,T,Tarragona  [Tarragona],Province,EOR
+,ES,TE,Teruel,Province,EOR
+,ES,TF,Santa Cruz de Tenerife,Province,EOR
+,ES,TO,Toledo,Province,EOR
+,ES,V,Valencia / València,Province,EOR
+,ES,VA,Valladolid,Province,EOR
+,ES,VI,Álava / Araba,Province,EOR
+,ES,Z,Zaragoza,Province,EOR
+,ES,ZA,Zamora,Province,EOR
+,ET,AA,Adis Abeba,Administration,EOR
+,ET,AF,Afar,State,EOR
+,ET,AM,Amara,State,EOR
+,ET,BE,Binshangul Gumuz,State,EOR
+,ET,DD,Dire Dawa,Administration,EOR
+,ET,GA,Gambela Hizboch,State,EOR
+,ET,HA,Hareri Hizb,State,EOR
+,ET,OR,Oromiya,State,EOR
+,ET,SN,YeDebub Biheroch Bihereseboch na Hizboch,State,EOR
+,ET,SO,Sumale,State,EOR
+,ET,TI,Tigray,State,EOR
+,FI,1,Ahvenanmaan maakunta,Region,EOR
+,FI,2,Etelä-Karjala,Region,EOR
+,FI,3,Etelä-Pohjanmaa,Region,EOR
+,FI,4,Etelä-Savo,Region,EOR
+,FI,5,Kainuu,Region,EOR
+,FI,6,Kanta-Häme,Region,EOR
+,FI,7,Keski-Pohjanmaa,Region,EOR
+,FI,8,Keski-Suomi,Region,EOR
+,FI,9,Kymenlaakso,Region,EOR
+,FI,10,Lappi,Region,EOR
+,FI,11,Pirkanmaa,Region,EOR
+,FI,12,Pohjanmaa,Region,EOR
+,FI,13,Pohjois-Karjala,Region,EOR
+,FI,14,Pohjois-Pohjanmaa,Region,EOR
+,FI,15,Pohjois-Savo,Region,EOR
+,FI,16,Päijät-Häme,Region,EOR
+,FI,17,Satakunta,Region,EOR
+,FI,18,Uusimaa,Region,EOR
+,FI,19,Varsinais-Suomi,Region,EOR
+,FJ,1,Ba,Province,EOR
+,FJ,2,Bua,Province,EOR
+,FJ,3,Cakaudrove,Province,EOR
+,FJ,4,Kadavu,Province,EOR
+,FJ,5,Lau,Province,EOR
+,FJ,6,Lomaiviti,Province,EOR
+,FJ,7,Macuata,Province,EOR
+,FJ,8,Nadroga and Navosa,Province,EOR
+,FJ,9,Naitasiri,Province,EOR
+,FJ,10,Namosi,Province,EOR
+,FJ,11,Ra,Province,EOR
+,FJ,12,Rewa,Province,EOR
+,FJ,13,Serua,Province,EOR
+,FJ,14,Tailevu,Province,EOR
+,FJ,C,Central,Division,EOR
+,FJ,E,Eastern,Division,EOR
+,FJ,N,Northern,Division,EOR
+,FJ,R,Rotuma,Dependency,EOR
+,FJ,W,Western,Division,EOR
+,FM,KSA,Kosrae,State,EOR
+,FM,PNI,Pohnpei,State,EOR
+,FM,TRK,Chuuk,State,EOR
+,FM,YAP,Yap,State,EOR
+,FR,1,Ain,Metropolitan department,EOR
+,FR,2,Aisne,Metropolitan department,EOR
+,FR,3,Allier,Metropolitan department,EOR
+,FR,4,Alpes-de-Haute-Provence,Metropolitan department,EOR
+,FR,5,Hautes-Alpes,Metropolitan department,EOR
+,FR,6,Alpes-Maritimes,Metropolitan department,EOR
+,FR,7,Ardèche,Metropolitan department,EOR
+,FR,8,Ardennes,Metropolitan department,EOR
+,FR,9,Ariège,Metropolitan department,EOR
+,FR,10,Aube,Metropolitan department,EOR
+,FR,11,Aude,Metropolitan department,EOR
+,FR,12,Aveyron,Metropolitan department,EOR
+,FR,13,Bouches-du-Rhône,Metropolitan department,EOR
+,FR,14,Calvados,Metropolitan department,EOR
+,FR,15,Cantal,Metropolitan department,EOR
+,FR,16,Charente,Metropolitan department,EOR
+,FR,17,Charente-Maritime,Metropolitan department,EOR
+,FR,18,Cher,Metropolitan department,EOR
+,FR,19,Corrèze,Metropolitan department,EOR
+,FR,21,Côte-d'Or,Metropolitan department,EOR
+,FR,22,Côtes-d'Armor,Metropolitan department,EOR
+,FR,23,Creuse,Metropolitan department,EOR
+,FR,24,Dordogne,Metropolitan department,EOR
+,FR,25,Doubs,Metropolitan department,EOR
+,FR,26,Drôme,Metropolitan department,EOR
+,FR,27,Eure,Metropolitan department,EOR
+,FR,28,Eure-et-Loir,Metropolitan department,EOR
+,FR,29,Finistère,Metropolitan department,EOR
+,FR,2A,Corse-du-Sud,Metropolitan department,EOR
+,FR,2B,Haute-Corse,Metropolitan department,EOR
+,FR,30,Gard,Metropolitan department,EOR
+,FR,31,Haute-Garonne,Metropolitan department,EOR
+,FR,32,Gers,Metropolitan department,EOR
+,FR,33,Gironde,Metropolitan department,EOR
+,FR,34,Hérault,Metropolitan department,EOR
+,FR,35,Ille-et-Vilaine,Metropolitan department,EOR
+,FR,36,Indre,Metropolitan department,EOR
+,FR,37,Indre-et-Loire,Metropolitan department,EOR
+,FR,38,Isère,Metropolitan department,EOR
+,FR,39,Jura,Metropolitan department,EOR
+,FR,40,Landes,Metropolitan department,EOR
+,FR,41,Loir-et-Cher,Metropolitan department,EOR
+,FR,42,Loire,Metropolitan department,EOR
+,FR,43,Haute-Loire,Metropolitan department,EOR
+,FR,44,Loire-Atlantique,Metropolitan department,EOR
+,FR,45,Loiret,Metropolitan department,EOR
+,FR,46,Lot,Metropolitan department,EOR
+,FR,47,Lot-et-Garonne,Metropolitan department,EOR
+,FR,48,Lozère,Metropolitan department,EOR
+,FR,49,Maine-et-Loire,Metropolitan department,EOR
+,FR,50,Manche,Metropolitan department,EOR
+,FR,51,Marne,Metropolitan department,EOR
+,FR,52,Haute-Marne,Metropolitan department,EOR
+,FR,53,Mayenne,Metropolitan department,EOR
+,FR,54,Meurthe-et-Moselle,Metropolitan department,EOR
+,FR,55,Meuse,Metropolitan department,EOR
+,FR,56,Morbihan,Metropolitan department,EOR
+,FR,57,Moselle,Metropolitan department,EOR
+,FR,58,Nièvre,Metropolitan department,EOR
+,FR,59,Nord,Metropolitan department,EOR
+,FR,60,Oise,Metropolitan department,EOR
+,FR,61,Orne,Metropolitan department,EOR
+,FR,62,Pas-de-Calais,Metropolitan department,EOR
+,FR,63,Puy-de-Dôme,Metropolitan department,EOR
+,FR,64,Pyrénées-Atlantiques,Metropolitan department,EOR
+,FR,65,Hautes-Pyrénées,Metropolitan department,EOR
+,FR,66,Pyrénées-Orientales,Metropolitan department,EOR
+,FR,67,Bas-Rhin,Metropolitan department,EOR
+,FR,68,Haut-Rhin,Metropolitan department,EOR
+,FR,69,Rhône,Metropolitan department,EOR
+,FR,70,Haute-Saône,Metropolitan department,EOR
+,FR,71,Saône-et-Loire,Metropolitan department,EOR
+,FR,72,Sarthe,Metropolitan department,EOR
+,FR,73,Savoie,Metropolitan department,EOR
+,FR,74,Haute-Savoie,Metropolitan department,EOR
+,FR,75,Paris,Metropolitan department,EOR
+,FR,76,Seine-Maritime,Metropolitan department,EOR
+,FR,77,Seine-et-Marne,Metropolitan department,EOR
+,FR,78,Yvelines,Metropolitan department,EOR
+,FR,79,Deux-Sèvres,Metropolitan department,EOR
+,FR,80,Somme,Metropolitan department,EOR
+,FR,81,Tarn,Metropolitan department,EOR
+,FR,82,Tarn-et-Garonne,Metropolitan department,EOR
+,FR,83,Var,Metropolitan department,EOR
+,FR,84,Vaucluse,Metropolitan department,EOR
+,FR,85,Vendée,Metropolitan department,EOR
+,FR,86,Vienne,Metropolitan department,EOR
+,FR,87,Haute-Vienne,Metropolitan department,EOR
+,FR,88,Vosges,Metropolitan department,EOR
+,FR,89,Yonne,Metropolitan department,EOR
+,FR,90,Territoire de Belfort,Metropolitan department,EOR
+,FR,91,Essonne,Metropolitan department,EOR
+,FR,92,Hauts-de-Seine,Metropolitan department,EOR
+,FR,93,Seine-Saint-Denis,Metropolitan department,EOR
+,FR,94,Val-de-Marne,Metropolitan department,EOR
+,FR,95,Val-d'Oise,Metropolitan department,EOR
+,GA,1,Estuaire,Province,EOR
+,GA,2,Haut-Ogooué,Province,EOR
+,GA,3,Moyen-Ogooué,Province,EOR
+,GA,4,Ngounié,Province,EOR
+,GA,5,Nyanga,Province,EOR
+,GA,6,Ogooué-Ivindo,Province,EOR
+,GA,7,Ogooué-Lolo,Province,EOR
+,GA,8,Ogooué-Maritime,Province,EOR
+,GA,9,Woleu-Ntem,Province,EOR
+1,GB,ABC,"Armagh, Banbridge and Craigavon",district,EOR
+,GB,ABD,Aberdeenshire,Council area,EOR
+,GB,ABE,Aberdeen City,Council area,EOR
+,GB,AGB,Argyll and Bute,Council area,EOR
+,GB,AGY,Isle of Anglesey [Sir Ynys Môn GB-YNM],Unitary authority,EOR
+,GB,AND,Ards and North Down,district,EOR
+,GB,ANN,Antrim and Newtownabbey,district,EOR
+,GB,ANS,Angus,Council area,EOR
+,GB,ARM,Armagh,District council area,EOR
+,GB,BAS,Bath and North East Somerset,Unitary authority,EOR
+,GB,BBD,Blackburn with Darwen,Unitary authority,EOR
+,GB,BDF,Bedford,Council area,EOR
+,GB,BDG,Barking and Dagenham,London borough,EOR
+,GB,BEN,Brent,Council area,EOR
+,GB,BEX,Bexley,Council area,EOR
+,GB,BFS,Belfast,District,EOR
+,GB,BGE,Bridgend [Pen-y-bont ar Ogwr GB-POG],Unitary authority,EOR
+,GB,BGW,Blaenau Gwent,Unitary authority,EOR
+,GB,BIR,Birmingham,Council area,EOR
+,GB,BKM,Buckinghamshire,County,EOR
+,GB,BMH,Bournemouth,Unitary authority,EOR
+,GB,BNE,Barnet,Council area,EOR
+,GB,BNH,Brighton and Hove,Unitary authority,EOR
+,GB,BNS,Barnsley,Council area,EOR
+,GB,BOL,Bolton,Council area,EOR
+,GB,BPL,Blackpool,Unitary authority,EOR
+,GB,BRC,Bracknell Forest,Unitary authority,EOR
+,GB,BRD,Bradford,Council area,EOR
+,GB,BRY,Bromley,Council area,EOR
+1,GB,BST,"Bristol, City of",Unitary authority,EOR
+,GB,BUR,Bury,Council area,EOR
+,GB,CAM,Cambridgeshire,County,EOR
+,GB,CAY,Caerphilly [Caerffili GB-CAF],Unitary authority,EOR
+,GB,CBF,Central Bedfordshire,Unitary authority,EOR
+,GB,CCG,Causeway Coast and Glens,district,EOR
+,GB,CGN,Ceredigion [Sir Ceredigion],Unitary authority,EOR
+,GB,CHE,Cheshire East,Unitary authority,EOR
+,GB,CHW,Cheshire West and Chester,Unitary authority,EOR
+,GB,CLD,Calderdale,Council area,EOR
+,GB,CLK,Clackmannanshire,Council area,EOR
+,GB,CMA,Cumbria,County,EOR
+,GB,CMD,Camden,Council area,EOR
+,GB,CMN,Carmarthenshire [Sir Gaerfyrddin GB-GFY],Unitary authority,EOR
+,GB,CON,Cornwall,Unitary authority,EOR
+,GB,COV,Coventry,Council area,EOR
+,GB,CRF,Cardiff [Caerdydd GB-CRD],Unitary authority,EOR
+,GB,CRY,Croydon,Council area,EOR
+,GB,CWY,Conwy,Unitary authority,EOR
+,GB,DAL,Darlington,Unitary authority,EOR
+,GB,DBY,Derbyshire,County,EOR
+,GB,DEN,Denbighshire [Sir Ddinbych GB-DDB],Unitary authority,EOR
+,GB,DER,Derby,Unitary authority,EOR
+,GB,DEV,Devon,County,EOR
+,GB,DGY,Dumfries and Galloway,Council area,EOR
+,GB,DNC,Doncaster,Council area,EOR
+,GB,DND,Dundee City,Council area,EOR
+,GB,DOR,Dorset,County,EOR
+,GB,DRS,"	Derry and Strabane",district,EOR
+,GB,DUD,Dudley,Council area,EOR
+,GB,DUR,Durham,Unitary authority,EOR
+,GB,EAL,Ealing,Council area,EOR
+,GB,EAY,East Ayrshire,Council area,EOR
+1,GB,EDH,"Edinburgh, City of",Council area,EOR
+,GB,EDU,East Dunbartonshire,Council area,EOR
+,GB,ELN,East Lothian,Council area,EOR
+,GB,ELS,Eilean Siar,Council area,EOR
+,GB,ENF,Enfield,Council area,EOR
+,GB,ERW,East Renfrewshire,Council area,EOR
+,GB,ERY,East Riding of Yorkshire,Unitary authority,EOR
+,GB,ESS,Essex,County,EOR
+,GB,ESX,East Sussex,County,EOR
+,GB,FAL,Falkirk,Council area,EOR
+,GB,FIF,Fife,Council area,EOR
+,GB,FLN,Flintshire [Sir y Fflint GB-FFL],Unitary authority,EOR
+,GB,FMO,"	Fermanagh and Omagh",district,EOR
+,GB,GAT,Gateshead,Council area,EOR
+,GB,GLG,Glasgow City,Council area,EOR
+,GB,GLS,Gloucestershire,County,EOR
+,GB,GRE,Greenwich,Council area,EOR
+,GB,GWN,Gwynedd,Unitary authority,EOR
+,GB,HAL,Halton,Unitary authority,EOR
+,GB,HAM,Hampshire,County,EOR
+,GB,HAV,Havering,Council area,EOR
+,GB,HCK,Hackney,Council area,EOR
+,GB,HEF,Herefordshire,Unitary authority,EOR
+,GB,HIL,Hillingdon,Council area,EOR
+,GB,HLD,Highland,Council area,EOR
+,GB,HMF,Hammersmith and Fulham,Council area,EOR
+,GB,HNS,Hounslow,Council area,EOR
+,GB,HPL,Hartlepool,Unitary authority,EOR
+,GB,HRT,Hertfordshire,County,EOR
+,GB,HRW,Harrow,Council area,EOR
+,GB,HRY,Haringey,Council area,EOR
+,GB,IOS,Isles of Scilly,Unitary authority,EOR
+,GB,IOW,Isle of Wight,Unitary authority,EOR
+,GB,ISL,Islington,Council area,EOR
+,GB,IVC,Inverclyde,Council area,EOR
+,GB,KEC,Kensington and Chelsea,Council area,EOR
+,GB,KEN,Kent,County,EOR
+,GB,KHL,Kingston upon Hull,Unitary authority,EOR
+,GB,KIR,Kirklees,Council area,EOR
+,GB,KTT,Kingston upon Thames,Council area,EOR
+,GB,KWL,Knowsley,Council area,EOR
+,GB,LAN,Lancashire,County,EOR
+,GB,LBC,Lisburn and Castlereagh,district,EOR
+,GB,LBH,Lambeth,Council area,EOR
+,GB,LCE,Leicester,Unitary authority,EOR
+,GB,LDS,Leeds,Council area,EOR
+,GB,LEC,Leicestershire,County,EOR
+,GB,LEW,Lewisham,Council area,EOR
+,GB,LIN,Lincolnshire,County,EOR
+,GB,LIV,Liverpool,Council area,EOR
+1,GB,LND,"London, City of",City Corporation,EOR
+,GB,LUT,Luton,Unitary authority,EOR
+,GB,MAN,Manchester,Council area,EOR
+,GB,MDB,Middlesbrough,Unitary authority,EOR
+,GB,MDW,Medway,Unitary authority,EOR
+,GB,MEA,Mid and East Antrim,district,EOR
+,GB,MIK,Milton Keynes,Unitary authority,EOR
+,GB,MLN,Midlothian,Council area,EOR
+,GB,MON,Monmouthshire [Sir Fynwy GB-FYN],Unitary authority,EOR
+,GB,MRT,Merton,Council area,EOR
+,GB,MRY,Moray,Council area,EOR
+,GB,MTY,Merthyr Tydfil [Merthyr Tudful GB-MTU],Unitary authority,EOR
+,GB,MUL,Mid Ulster,district,EOR
+,GB,NAY,North Ayrshire,Council area,EOR
+,GB,NBL,Northumberland,Unitary authority,EOR
+,GB,NEL,North East Lincolnshire,Unitary authority,EOR
+,GB,NET,Newcastle upon Tyne,Council area,EOR
+,GB,NFK,Norfolk,County,EOR
+,GB,NGM,Nottingham,Unitary authority,EOR
+,GB,NLK,North Lanarkshire,Council area,EOR
+,GB,NLN,North Lincolnshire,Unitary authority,EOR
+1,GB,NMD,"Newry, Mourne and Down",district,EOR
+,GB,NSM,North Somerset,Unitary authority,EOR
+,GB,NTH,Northamptonshire,County,EOR
+,GB,NTL,Neath Port Talbot [Castell-nedd Port Talbot GB-CTL],Unitary authority,EOR
+,GB,NTT,Nottinghamshire,County,EOR
+,GB,NTY,North Tyneside,Council area,EOR
+,GB,NWM,Newham,Council area,EOR
+,GB,NWP,Newport [Casnewydd GB-CNW],Unitary authority,EOR
+,GB,NYK,North Yorkshire,County,EOR
+,GB,OLD,Oldham,Council area,EOR
+,GB,ORK,Orkney Islands,Council area,EOR
+,GB,OXF,Oxfordshire,County,EOR
+,GB,PEM,Pembrokeshire [Sir Benfro GB-BNF],Unitary authority,EOR
+,GB,PKN,Perth and Kinross,Council area,EOR
+,GB,PLY,Plymouth,Unitary authority,EOR
+,GB,POL,Poole,Unitary authority,EOR
+,GB,POR,Portsmouth,Unitary authority,EOR
+,GB,POW,Powys,Unitary authority,EOR
+,GB,PTE,Peterborough,Unitary authority,EOR
+,GB,RCC,Redcar and Cleveland,Unitary authority,EOR
+,GB,RCH,Rochdale,Council area,EOR
+1,GB,RCT,"Rhondda, Cynon, Taff [Rhondda, Cynon,Taf]",Unitary authority,EOR
+,GB,RDB,Redbridge,Council area,EOR
+,GB,RDG,Reading,Unitary authority,EOR
+,GB,RFW,Renfrewshire,Council area,EOR
+,GB,RIC,Richmond upon Thames,Council area,EOR
+,GB,ROT,Rotherham,Council area,EOR
+,GB,RUT,Rutland,Unitary authority,EOR
+,GB,SAW,Sandwell,Council area,EOR
+,GB,SAY,South Ayrshire,Council area,EOR
+1,GB,SCB,"Scottish Borders, The",Council area,EOR
+,GB,SFK,Suffolk,County,EOR
+,GB,SFT,Sefton,Council area,EOR
+,GB,SGC,South Gloucestershire,Unitary authority,EOR
+,GB,SHF,Sheffield,Council area,EOR
+,GB,SHN,St. Helens,Council area,EOR
+,GB,SHR,Shropshire,Unitary authority,EOR
+,GB,SKP,Stockport,Council area,EOR
+,GB,SLF,Salford,Council area,EOR
+,GB,SLG,Slough,Unitary authority,EOR
+,GB,SLK,South Lanarkshire,Council area,EOR
+,GB,SND,Sunderland,Council area,EOR
+,GB,SOL,Solihull,Council area,EOR
+,GB,SOM,Somerset,County,EOR
+,GB,SOS,Southend-on-Sea,Unitary authority,EOR
+,GB,SRY,Surrey,County,EOR
+,GB,STE,Stoke-on-Trent,Unitary authority,EOR
+,GB,STG,Stirling,Council area,EOR
+,GB,STH,Southampton,Unitary authority,EOR
+,GB,STN,Sutton,Council area,EOR
+,GB,STS,Staffordshire,County,EOR
+,GB,STT,Stockton-on-Tees,Unitary authority,EOR
+,GB,STY,South Tyneside,Council area,EOR
+,GB,SWA,Swansea [Abertawe GB-ATA],Unitary authority,EOR
+,GB,SWD,Swindon,Unitary authority,EOR
+,GB,SWK,Southwark,Council area,EOR
+,GB,TAM,Tameside,Council area,EOR
+,GB,TFW,Telford and Wrekin,Unitary authority,EOR
+,GB,THR,Thurrock,Unitary authority,EOR
+,GB,TOB,Torbay,Unitary authority,EOR
+,GB,TOF,Torfaen [Tor-faen],Unitary authority,EOR
+,GB,TRF,Trafford,Council area,EOR
+,GB,TWH,Tower Hamlets,Council area,EOR
+1,GB,VGL,"Vale of Glamorgan, The [Bro Morgannwg GB-BMG]",Unitary authority,EOR
+,GB,WAR,Warwickshire,County,EOR
+,GB,WBK,West Berkshire,Unitary authority,EOR
+,GB,WDU,West Dunbartonshire,Council area,EOR
+,GB,WFT,Waltham Forest,Council area,EOR
+,GB,WGN,Wigan,Council area,EOR
+,GB,WIL,Wiltshire,Unitary authority,EOR
+,GB,WKF,Wakefield,Council area,EOR
+,GB,WLL,Walsall,Council area,EOR
+,GB,WLN,West Lothian,Council area,EOR
+,GB,WLV,Wolverhampton,Council area,EOR
+,GB,WND,Wandsworth,Council area,EOR
+,GB,WNM,Windsor and Maidenhead,Unitary authority,EOR
+,GB,WOK,Wokingham,Unitary authority,EOR
+,GB,WOR,Worcestershire,County,EOR
+,GB,WRL,Wirral,Council area,EOR
+,GB,WRT,Warrington,Unitary authority,EOR
+,GB,WRX,Wrexham [Wrecsam GB-WRC],Unitary authority,EOR
+,GB,WSM,Westminster,Council area,EOR
+,GB,WSX,West Sussex,County,EOR
+,GB,YOR,York,Unitary authority,EOR
+,GB,ZET,Shetland Islands,Council area,EOR
+,GD,1,Saint Andrew,Parish,EOR
+,GD,2,Saint David,Parish,EOR
+,GD,3,Saint George,Parish,EOR
+,GD,4,Saint John,Parish,EOR
+,GD,5,Saint Mark,Parish,EOR
+,GD,6,Saint Patrick,Parish,EOR
+,GD,10,Southern Grenadine Islands,Dependency,EOR
+,GE,AB,Abkhazia,Autonomous republic,EOR
+,GE,AJ,Ajaria,Autonomous republic,EOR
+,GE,GU,Guria,Region,EOR
+,GE,IM,Imeret'i,Region,EOR
+,GE,KA,Kakhet'i,Region,EOR
+,GE,KK,K'vemo K'art'li,Region,EOR
+,GE,MM,Mts'khet'a-Mt'ianet'i,Region,EOR
+,GE,RL,Racha-Lech’khumi-K’vemo Svanet’i,Region,EOR
+,GE,SJ,Samts'khe-Javakhet'i,Region,EOR
+,GE,SK,Shida K'art'li,Region,EOR
+,GE,SZ,Samegrelo-Zemo Svanet'i,Region,EOR
+,GE,TB,T'bilisi,City,EOR
+,GH,AA,Greater Accra,Region,EOR
+,GH,AH,Ashanti,Region,EOR
+,GH,BA,Brong-Ahafo,Region,EOR
+,GH,CP,Central,Region,EOR
+,GH,EP,Eastern,Region,EOR
+,GH,NP,Northern,Region,EOR
+,GH,TV,Volta,Region,EOR
+,GH,UE,Upper East,Region,EOR
+,GH,UW,Upper West,Region,EOR
+,GH,WP,Western,Region,EOR
+,GL,KU,Kommune Kujalleq,Municipality,EOR
+,GL,QA,Qaasuitsup Kommunia,Municipality,EOR
+,GL,QE,Qeqqata Kommunia,Municipality,EOR
+,GL,SM,Kommuneqarfik Sermersooq,Municipality,EOR
+,GM,B,Banjul,City,EOR
+,GM,L,Lower River,Division,EOR
+,GM,M,Central River,Division,EOR
+,GM,N,North Bank,Division,EOR
+,GM,U,Upper River,Division,EOR
+,GM,W,Western,Division,EOR
+,GN,BE,Beyla,Prefecture,EOR
+,GN,BF,Boffa,Prefecture,EOR
+,GN,BK,Boké,Prefecture,EOR
+,GN,CO,Coyah,Prefecture,EOR
+,GN,DB,Dabola,Prefecture,EOR
+,GN,DI,Dinguiraye,Prefecture,EOR
+,GN,DL,Dalaba,Prefecture,EOR
+,GN,DU,Dubréka,Prefecture,EOR
+,GN,FA,Faranah,Prefecture,EOR
+,GN,FO,Forécariah,Prefecture,EOR
+,GN,FR,Fria,Prefecture,EOR
+,GN,GA,Gaoual,Prefecture,EOR
+,GN,GU,Guékédou,Prefecture,EOR
+,GN,KA,Kankan,Prefecture,EOR
+,GN,KB,Koubia,Prefecture,EOR
+,GN,KD,Kindia,Prefecture,EOR
+,GN,KE,Kérouané,Prefecture,EOR
+,GN,KN,Koundara,Prefecture,EOR
+,GN,KO,Kouroussa,Prefecture,EOR
+,GN,KS,Kissidougou,Prefecture,EOR
+,GN,LA,Labé,Prefecture,EOR
+,GN,LE,Lélouma,Prefecture,EOR
+,GN,LO,Lola,Prefecture,EOR
+,GN,MC,Macenta,Prefecture,EOR
+,GN,MD,Mandiana,Prefecture,EOR
+,GN,ML,Mali,Prefecture,EOR
+,GN,MM,Mamou,Prefecture,EOR
+,GN,NZ,Nzérékoré,Prefecture,EOR
+,GN,PI,Pita,Prefecture,EOR
+,GN,SI,Siguiri,Prefecture,EOR
+,GN,TE,Télimélé,Prefecture,EOR
+,GN,TO,Tougué,Prefecture,EOR
+,GN,YO,Yomou,Prefecture,EOR
+,GQ,AN,Annobón,Province,EOR
+,GQ,BN,Bioko Norte,Province,EOR
+,GQ,BS,Bioko Sur,Province,EOR
+,GQ,CS,Centro Sur,Province,EOR
+,GQ,KN,Kié-Ntem,Province,EOR
+,GQ,LI,Litoral,Province,EOR
+,GQ,WN,Wele-Nzas,Province,EOR
+,GR,1,Aitoloakarnanía,Department,EOR
+,GR,3,Voiotia,Department,EOR
+,GR,4,Evvoia,Department,EOR
+,GR,5,Evrytania,Department,EOR
+,GR,6,Fthiotida,Department,EOR
+,GR,7,Fokida,Department,EOR
+,GR,11,Argolida,Department,EOR
+,GR,12,Arkadia,Department,EOR
+,GR,13,Achaïa,Department,EOR
+,GR,14,Ileia,Department,EOR
+,GR,15,Korinthia,Department,EOR
+,GR,16,Lakonia,Department,EOR
+,GR,17,Messinia,Department,EOR
+,GR,21,Zakynthos,Department,EOR
+,GR,22,Kerkyra,Department,EOR
+,GR,23,Kefallinía,Department,EOR
+,GR,24,Lefkada,Department,EOR
+,GR,31,Arta,Department,EOR
+,GR,32,Thesprotia,Department,EOR
+,GR,33,Ioannina,Department,EOR
+,GR,34,Preveza,Department,EOR
+,GR,41,Karditsa,Department,EOR
+,GR,42,Larisa,Department,EOR
+,GR,43,Magnisia,Department,EOR
+,GR,44,Trikala,Department,EOR
+,GR,51,Grevena,Department,EOR
+,GR,52,Drama,Department,EOR
+,GR,53,Imathia,Department,EOR
+,GR,54,Thessaloniki,Department,EOR
+,GR,55,Kavala,Department,EOR
+,GR,56,Kastoria,Department,EOR
+,GR,57,Kilkis,Department,EOR
+,GR,58,Kozani,Department,EOR
+,GR,59,Pella,Department,EOR
+,GR,61,Pieria,Department,EOR
+,GR,62,Serres,Department,EOR
+,GR,63,Florina,Department,EOR
+,GR,64,Chalkidiki,Department,EOR
+,GR,69,Ágion Óros,Self-Governed part,EOR
+,GR,71,Evros,Department,EOR
+,GR,72,Xanthi,Department,EOR
+,GR,73,Rodopi,Department,EOR
+,GR,81,Dodekánisa,Department,EOR
+,GR,82,Kyklades,Department,EOR
+,GR,83,Lesvos,Department,EOR
+,GR,84,Samos,Department,EOR
+,GR,85,Chios,Department,EOR
+,GR,91,Irakleio,Department,EOR
+,GR,92,Lasithi,Department,EOR
+,GR,93,Rethýmnis,Department,EOR
+,GR,94,Chania,Department,EOR
+,GR,A1,Attiki,Department,EOR
+,GT,AV,Alta Verapaz, Department,EOR
+,GT,BV,Baja Verapaz, Department,EOR
+,GT,CM,Chimaltenango, Department,EOR
+,GT,CQ,Chiquimula, Department,EOR
+,GT,ES,Escuintla, Department,EOR
+,GT,GU,Guatemala, Department,EOR
+,GT,HU,Huehuetenango, Department,EOR
+,GT,IZ,Izabal, Department,EOR
+,GT,JA,Jalapa, Department,EOR
+,GT,JU,Jutiapa, Department,EOR
+,GT,PE,Petén, Department,EOR
+,GT,PR,El Progreso, Department,EOR
+,GT,QC,Quiché, Department,EOR
+,GT,QZ,Quetzaltenango, Department,EOR
+,GT,RE,Retalhuleu, Department,EOR
+,GT,SA,Sacatepéquez, Department,EOR
+,GT,SM,San Marcos, Department,EOR
+,GT,SO,Sololá, Department,EOR
+,GT,SR,Santa Rosa, Department,EOR
+,GT,SU,Suchitepéquez, Department,EOR
+,GT,TO,Totonicapán, Department,EOR
+,GT,ZA,Zacapa, Department,EOR
+,GW,BA,Bafatá,Region,EOR
+,GW,BL,Bolama,Region,EOR
+,GW,BM,Biombo,Region,EOR
+,GW,BS,Bissau,Autonomous sector,EOR
+,GW,CA,Cacheu,Region,EOR
+,GW,GA,Gabú,Region,EOR
+,GW,OI,Oio,Region,EOR
+,GW,QU,Quinara,Region,EOR
+,GW,TO,Tombali ,Region,EOR
+,GY,BA,Barima-Waini,Region,EOR
+,GY,CU,Cuyuni-Mazaruni,Region,EOR
+,GY,DE,Demerara-Mahaica,Region,EOR
+,GY,EB,East Berbice-Corentyne,Region,EOR
+,GY,ES,Essequibo Islands-West Demerara,Region,EOR
+,GY,MA,Mahaica-Berbice,Region,EOR
+,GY,PM,Pomeroon-Supenaam,Region,EOR
+,GY,PT,Potaro-Siparuni,Region,EOR
+,GY,UD,Upper Demerara-Berbice,Region,EOR
+,GY,UT,Upper Takutu-Upper Essequibo,Region,EOR
+,HN,AT,Atlántida,Department,EOR
+,HN,CH,Choluteca,Department,EOR
+,HN,CL,Colón,Department,EOR
+,HN,CM,Comayagua,Department,EOR
+,HN,CP,Copán,Department,EOR
+,HN,CR,Cortés,Department,EOR
+,HN,EP,El Paraíso,Department,EOR
+,HN,FM,Francisco Morazán,Department,EOR
+,HN,GD,Gracias a Dios,Department,EOR
+,HN,IB,Islas de la Bahía,Department,EOR
+,HN,IN,Intibucá,Department,EOR
+,HN,LE,Lempira,Department,EOR
+,HN,LP,La Paz,Department,EOR
+,HN,OC,Ocotepeque,Department,EOR
+,HN,OL,Olancho,Department,EOR
+,HN,SB,Santa Bárbara,Department,EOR
+,HN,VA,Valle,Department,EOR
+,HN,YO,Yoro,Department,EOR
+,HR,1,Zagrebacka županija,County,EOR
+,HR,2,Krapinsko-zagorska županija,County,EOR
+,HR,3,Sisacko-moslavacka županija,County,EOR
+,HR,4,Karlovacka županija,County,EOR
+,HR,5,Varaždinska županija,County,EOR
+,HR,6,Koprivnicko-križevacka županija,County,EOR
+,HR,7,Bjelovarsko-bilogorska županija,County,EOR
+,HR,8,Primorsko-goranska županija,County,EOR
+,HR,9,Licko-senjska županija,County,EOR
+,HR,10,Viroviticko-podravska županija,County,EOR
+,HR,11,Požeško-slavonska županija,County,EOR
+,HR,12,Brodsko-posavska županija,County,EOR
+,HR,13,Zadarska županija,County,EOR
+,HR,14,Osjecko-baranjska županija,County,EOR
+,HR,15,Šibensko-kninska županija,County,EOR
+,HR,16,Vukovarsko-srijemska županija,County,EOR
+,HR,17,Splitsko-dalmatinska županija,County,EOR
+,HR,18,Istarska županija,County,EOR
+,HR,19,Dubrovacko-neretvanska županija,County,EOR
+,HR,20,Medimurska županija,County,EOR
+,HR,21,Grad Zagreb,City,EOR
+,HT,AR,Artibonite,Department,EOR
+,HT,CE,Centre,Department,EOR
+,HT,GA,Grande’Anse,Department,EOR
+,HT,ND,Nord,Department,EOR
+,HT,NE,Nord-Est,Department,EOR
+,HT,NI,Nippes,Department,EOR
+,HT,NO,Nord-Ouest,Department,EOR
+,HT,OU,Ouest,Department,EOR
+,HT,SD,Sud,Department,EOR
+,HT,SE,Sud-Est,Department,EOR
+,HU,BA,Baranya,County,EOR
+,HU,BC,Békéscsaba,City of county right,EOR
+,HU,BE,Békés,County,EOR
+,HU,BK,Bács-Kiskun,County,EOR
+,HU,BU,Budapest,Capital City,EOR
+,HU,BZ,Borsod-Abaúj-Zemplén,County,EOR
+,HU,CS,Csongrád,County,EOR
+,HU,DE,Debrecen,City of county right,EOR
+,HU,DU,Dunaújváros,City of county right,EOR
+,HU,EG,Eger,City of county right,EOR
+,HU,ER,Érd,City of county right,EOR
+,HU,FE,Fejér,County,EOR
+,HU,GS,Gyor-Moson-Sopron,County,EOR
+,HU,GY,Gyor,City of county right,EOR
+,HU,HB,Hajdú-Bihar,County,EOR
+,HU,HE,Heves,County,EOR
+,HU,HV,Hódmezovásárhely,City of county right,EOR
+,HU,JN,Jász-Nagykun-Szolnok,County,EOR
+,HU,KE,Komárom-Esztergom,County,EOR
+,HU,KM,Kecskemét,City of county right,EOR
+,HU,KV,Kaposvár,City of county right,EOR
+,HU,MI,Miskolc,City of county right,EOR
+,HU,NK,Nagykanizsa,City of county right,EOR
+,HU,NO,Nógrád,County,EOR
+,HU,NY,Nyíregyháza,City of county right,EOR
+,HU,PE,Pest,County,EOR
+,HU,PS,Pécs,City of county right,EOR
+,HU,SD,Szeged,City of county right,EOR
+,HU,SF,Székesfehérvár,City of county right,EOR
+,HU,SH,Szombathely,City of county right,EOR
+,HU,SK,Szolnok,City of county right,EOR
+,HU,SN,Sopron,City of county right,EOR
+,HU,SO,Somogy,County,EOR
+,HU,SS,Szekszárd,City of county right,EOR
+,HU,ST,Salgótarján,City of county right,EOR
+,HU,SZ,Szabolcs-Szatmár-Bereg,County,EOR
+,HU,TB,Tatabánya,City of county right,EOR
+,HU,TO,Tolna,County,EOR
+,HU,VA,Vas,County,EOR
+,HU,VE,Veszprém,County,EOR
+,HU,VM,Veszprém,City of county right,EOR
+,HU,ZA,Zala,County,EOR
+,HU,ZE,Zalaegerszeg,City of county right,EOR
+,ID,AC,Aceh,Autononous province,EOR
+,ID,BA,Bali,Province,EOR
+,ID,BB,Bangka Belitung,Province,EOR
+,ID,BE,Bengkulu,Province,EOR
+,ID,BT,Banten,Province,EOR
+,ID,GO,Gorontalo,Province,EOR
+,ID,JA,Jambi,Province,EOR
+,ID,JB,Jawa Barat,Province,EOR
+,ID,JI,Jawa Timur,Province,EOR
+,ID,JK,Jakarta Raya,Special district,EOR
+,ID,JT,Jawa Tengah,Province,EOR
+,ID,KB,Kalimantan Barat,Province,EOR
+,ID,KI,Kalimantan Timur,Province,EOR
+,ID,KR,Kepulauan Riau,Province,EOR
+,ID,KS,Kalimantan Selatan,Province,EOR
+,ID,KT,Kalimantan Tengah,Province,EOR
+,ID,KU,Kalimantan Utara,Province,EOR
+,ID,LA,Lampung,Province,EOR
+,ID,MA,Maluku,Province,EOR
+,ID,MU,Maluku Utara,Province,EOR
+,ID,NB,Nusa Tenggara Barat,Province,EOR
+,ID,NT,Nusa Tenggara Timur,Province,EOR
+,ID,PA,Papua,Province,EOR
+,ID,PB,Papua Barat,Province,EOR
+,ID,RI,Riau,Province,EOR
+,ID,SA,Sulawesi Utara,Province,EOR
+,ID,SB,Sumatera Barat,Province,EOR
+,ID,SG,Sulawesi Tenggara,Province,EOR
+,ID,SN,Sulawesi Selatan,Province,EOR
+,ID,SR,Sulawesi Barat,Province,EOR
+,ID,SS,Sumatera Selatan,Province,EOR
+,ID,ST,Sulawesi Tengah,Province,EOR
+,ID,SU,Sumatera Utara,Province,EOR
+,ID,YO,Yogyakarta,Special region,EOR
+,IE,CE,Clare,County,EOR
+,IE,CN,Cavan,County,EOR
+,IE,CO,Cork,County,EOR
+,IE,CW,Carlow,County,EOR
+,IE,D,Dublin,County,EOR
+,IE,DL,Donegal,County,EOR
+,IE,G,Galway,County,EOR
+,IE,KE,Kildare,County,EOR
+,IE,KK,Kilkenny,County,EOR
+,IE,KY,Kerry,County,EOR
+,IE,LD,Longford,County,EOR
+,IE,LH,Louth,County,EOR
+,IE,LK,Limerick,County,EOR
+,IE,LM,Leitrim,County,EOR
+,IE,LS,Laois,County,EOR
+,IE,MH,Meath,County,EOR
+,IE,MN,Monaghan,County,EOR
+,IE,MO,Mayo,County,EOR
+,IE,OY,Offaly,County,EOR
+,IE,RN,Roscommon,County,EOR
+,IE,SO,Sligo,County,EOR
+,IE,TA,Tipperary,County,EOR
+,IE,WD,Waterford,County,EOR
+,IE,WH,Westmeath,County,EOR
+,IE,WW,Wicklow,County,EOR
+,IE,WX,Wexford,County,EOR
+,IL,D,HaDarom,District,EOR
+,IL,HA, H_efa,District,EOR
+,IL,JM,Yerushalayim,District,EOR
+,IL,M,HaMerkaz,District,EOR
+,IL,TA,Tel-Aviv,District,EOR
+,IL,Z,HaTsafon,District,EOR
+,IN,AN,Andaman and Nicobar Islands,Union territory,EOR
+,IN,AP,Andhra Pradesh,State,EOR
+,IN,AR,Arunachal Pradesh,State,EOR
+,IN,AS,Assam,State,EOR
+,IN,BR,Bihar,State,EOR
+,IN,CH,Chandigarh,Union territory,EOR
+,IN,CT,Chhattisgarh,State,EOR
+,IN,DD,Daman and Diu,Union territory,EOR
+,IN,DL,Delhi,Union territory,EOR
+,IN,DN,Dadra and Nagar Haveli,Union territory,EOR
+,IN,GA,Goa,State,EOR
+,IN,GJ,Gujarat,State,EOR
+,IN,HP,Himachal Pradesh,State,EOR
+,IN,HR,Haryana,State,EOR
+,IN,JH,Jharkhand,State,EOR
+,IN,JK,Jammu and Kashmir,State,EOR
+,IN,KA,Karnataka,State,EOR
+,IN,KL,Kerala,State,EOR
+,IN,LD,Lakshadweep,Union territory,EOR
+,IN,MH,Maharashtra,State,EOR
+,IN,ML,Meghalaya,State,EOR
+,IN,MN,Manipur,State,EOR
+,IN,MP,Madhya Pradesh,State,EOR
+,IN,MZ,Mizoram,State,EOR
+,IN,NL,Nagaland,State,EOR
+,IN,OR,Odisha,State,EOR
+,IN,PB,Punjab,State,EOR
+,IN,PY,Puducherry,Union territory,EOR
+,IN,RJ,Rajasthan,State,EOR
+,IN,SK,Sikkim,State,EOR
+,IN,TG,Telangana,State,EOR
+,IN,TN,Tamil Nadu,State,EOR
+,IN,TR,Tripura,State,EOR
+,IN,UP,Uttar Pradesh,State,EOR
+,IN,UT,Uttarakhand,State,EOR
+,IN,WB,West Bengal,State,EOR
+,IQ,AN,AI Anbar,Governorate,EOR
+,IQ,AR,Arbil,Governorate,EOR
+,IQ,BA,Al Basrah,Governorate,EOR
+,IQ,BB,Babil,Governorate,EOR
+,IQ,BG,Baghdad,Governorate,EOR
+,IQ,DA,Dahuk,Governorate,EOR
+,IQ,DI,Diyalá,Governorate,EOR
+,IQ,DQ,Dhi Qar,Governorate,EOR
+,IQ,KA,Karbala',Governorate,EOR
+,IQ,KI,Kirkuk,Governorate,EOR
+,IQ,MA,Maysan,Governorate,EOR
+,IQ,MU,AI Muthanná,Governorate,EOR
+,IQ,NA,An Najaf,Governorate,EOR
+,IQ,NI,Ninawá,Governorate,EOR
+,IQ,QA,Al Qadisiyah,Governorate,EOR
+,IQ,SD,Salah ad Din,Governorate,EOR
+,IQ,SU,As Sulaymaniyah,Governorate,EOR
+,IQ,WA,Wasit,Governorate,EOR
+,IR,1,AZarbayjan-e Sharqi,Province,EOR
+,IR,2,AZarbayjan-e Gharbi,Province,EOR
+,IR,3,Ardabil,Province,EOR
+,IR,4,Esfahan,Province,EOR
+,IR,5,Ilam,Province,EOR
+,IR,6,Bushehr,Province,EOR
+,IR,7,Tehran,Province,EOR
+,IR,8,Chahar Ma?al va Bakhtiari,Province,EOR
+,IR,10,Khuzestan,Province,EOR
+,IR,11,Zanjan,Province,EOR
+,IR,12,Semnan,Province,EOR
+,IR,13,Sistan va Baluchestan,Province,EOR
+,IR,14,Fars,Province,EOR
+,IR,15,Kerman,Province,EOR
+,IR,16,Kordestan,Province,EOR
+,IR,17,Kermanshah,Province,EOR
+,IR,18,Kohgiluyeh va Bowyer A?mad,Province,EOR
+,IR,19,Gilan,Province,EOR
+,IR,20,Lorestan,Province,EOR
+,IR,21,Mazandaran,Province,EOR
+,IR,22,Markazi,Province,EOR
+,IR,23,Hormozgan,Province,EOR
+,IR,24,Hamadan,Province,EOR
+,IR,25,Yazd,Province,EOR
+,IR,26,Qom,Province,EOR
+,IR,27,Golestan,Province,EOR
+,IR,28,Qazvin,Province,EOR
+,IR,29,Khorasan-e Jonubi,Province,EOR
+,IR,30,"	Khorasan-e Ra?avi",Province,EOR
+,IR,31,Khorasan-e Shomali,Province,EOR
+,IR,32,Alborz,Province,EOR
+,IS,1,Höfuðborgarsvæði utan Reykjavíkur,Region,EOR
+,IS,2,Suðurnes,Region,EOR
+,IS,3,Vesturland,Region,EOR
+,IS,4,Vestfirðir,Region,EOR
+,IS,5,Norðurland vestra,Region,EOR
+,IS,6,Norðurland eystra,Region,EOR
+,IS,7,Austurland,Region,EOR
+,IS,8,Suðurland,Region,EOR
+,IT,AG,Agrigento,Province,EOR
+,IT,AL,Alessandria,Province,EOR
+,IT,AN,Ancona,Province,EOR
+,IT,AO,Aosta / Aoste (fr),Province,EOR
+,IT,AP,Ascoli Piceno,Province,EOR
+,IT,AQ,L'Aquila,Province,EOR
+,IT,AR,Arezzo,Province,EOR
+,IT,AT,Asti,Province,EOR
+,IT,AV,Avellino,Province,EOR
+,IT,BA,Bari,Province,EOR
+,IT,BG,Bergamo,Province,EOR
+,IT,BI,Biella,Province,EOR
+,IT,BL,Belluno,Province,EOR
+,IT,BN,Benevento,Province,EOR
+,IT,BO,Bologna,Province,EOR
+,IT,BR,Brindisi,Province,EOR
+,IT,BS,Brescia,Province,EOR
+,IT,BT,Barletta-Andria-Trani,Province,EOR
+,IT,BZ,Bolzano / Bozen (de),Province,EOR
+,IT,CA,Cagliari,Province,EOR
+,IT,CB,Campobasso,Province,EOR
+,IT,CE,Caserta,Province,EOR
+,IT,CH,Chieti,Province,EOR
+,IT,CI,Carbonia-Iglesias,Province,EOR
+,IT,CL,Caltanissetta,Province,EOR
+,IT,CN,Cuneo,Province,EOR
+,IT,CO,Como,Province,EOR
+,IT,CR,Cremona,Province,EOR
+,IT,CS,Cosenza,Province,EOR
+,IT,CT,Catania,Province,EOR
+,IT,CZ,Catanzaro,Province,EOR
+,IT,EN,Enna,Province,EOR
+,IT,FC,Forlì-Cesena,Province,EOR
+,IT,FE,Ferrara,Province,EOR
+,IT,FG,Foggia,Province,EOR
+,IT,FI,Firenze,Province,EOR
+,IT,FM,Fermo,Province,EOR
+,IT,FR,Frosinone,Province,EOR
+,IT,GE,Genova,Province,EOR
+,IT,GO,Gorizia,Province,EOR
+,IT,GR,Grosseto,Province,EOR
+,IT,IM,Imperia,Province,EOR
+,IT,IS,Isernia,Province,EOR
+,IT,KR,Crotone,Province,EOR
+,IT,LC,Lecco,Province,EOR
+,IT,LE,Lecce,Province,EOR
+,IT,LI,Livorno,Province,EOR
+,IT,LO,Lodi,Province,EOR
+,IT,LT,Latina,Province,EOR
+,IT,LU,Lucca,Province,EOR
+,IT,MB,Monza e Brianza,Province,EOR
+,IT,MC,Macerata,Province,EOR
+,IT,ME,Messina,Province,EOR
+,IT,MI,Milano,Province,EOR
+,IT,MN,Mantova,Province,EOR
+,IT,MO,Modena,Province,EOR
+,IT,MS,Massa-Carrara,Province,EOR
+,IT,MT,Matera,Province,EOR
+,IT,NA,Napoli,Province,EOR
+,IT,NO,Novara,Province,EOR
+,IT,NU,Nuoro,Province,EOR
+,IT,OG,Ogliastra,Province,EOR
+,IT,OR,Oristano,Province,EOR
+,IT,OT,Olbia-Tempio,Province,EOR
+,IT,PA,Palermo,Province,EOR
+,IT,PC,Piacenza,Province,EOR
+,IT,PD,Padova,Province,EOR
+,IT,PE,Pescara,Province,EOR
+,IT,PG,Perugia,Province,EOR
+,IT,PI,Pisa,Province,EOR
+,IT,PN,Pordenone,Province,EOR
+,IT,PO,Prato,Province,EOR
+,IT,PR,Parma,Province,EOR
+,IT,PT,Pistoia,Province,EOR
+,IT,PU,Pesaro e Urbino,Province,EOR
+,IT,PV,Pavia,Province,EOR
+,IT,PZ,Potenza,Province,EOR
+,IT,RA,Ravenna,Province,EOR
+,IT,RC,Reggio Calabria,Province,EOR
+,IT,RE,Reggio Emilia,Province,EOR
+,IT,RG,Ragusa,Province,EOR
+,IT,RI,Rieti,Province,EOR
+,IT,RM,Roma,Province,EOR
+,IT,RN,Rimini,Province,EOR
+,IT,RO,Rovigo,Province,EOR
+,IT,SA,Salerno,Province,EOR
+,IT,SI,Siena,Province,EOR
+,IT,SO,Sondrio,Province,EOR
+,IT,SP,La Spezia,Province,EOR
+,IT,SR,Siracusa,Province,EOR
+,IT,SS,Sassari,Province,EOR
+,IT,SV,Savona,Province,EOR
+,IT,TA,Taranto,Province,EOR
+,IT,TE,Teramo,Province,EOR
+,IT,TN,Trento,Province,EOR
+,IT,TO,Torino,Province,EOR
+,IT,TP,Trapani,Province,EOR
+,IT,TR,Terni,Province,EOR
+,IT,TS,Trieste,Province,EOR
+,IT,TV,Treviso,Province,EOR
+,IT,UD,Udine,Province,EOR
+,IT,VA,Varese,Province,EOR
+,IT,VB,Verbano-Cusio-Ossola,Province,EOR
+,IT,VC,Vercelli,Province,EOR
+,IT,VE,Venezia,Province,EOR
+,IT,VI,Vicenza,Province,EOR
+,IT,VR,Verona,Province,EOR
+,IT,VS,Medio Campidano,Province,EOR
+,IT,VT,Viterbo,Province,EOR
+,IT,VV,Vibo Valentia,Province,EOR
+,JM,1,Kingston,Partish,EOR
+,JM,2,Saint Andrew,Partish,EOR
+,JM,3,Saint Thomas,Partish,EOR
+,JM,4,Portland,Partish,EOR
+,JM,5,Saint Mary,Partish,EOR
+,JM,6,Saint Ann,Partish,EOR
+,JM,7,Trelawny,Partish,EOR
+,JM,8,Saint James,Partish,EOR
+,JM,9,Hanover,Partish,EOR
+,JM,10,Westmoreland,Partish,EOR
+,JM,11,Saint Elizabeth,Partish,EOR
+,JM,12,Manchester,Partish,EOR
+,JM,13,Clarendon,Partish,EOR
+,JM,14,Saint Catherine,Partish,EOR
+,JO,AJ,"	‘Ajlun",Governorate,EOR
+,JO,AM,Al ‘A¯simah,Governorate,EOR
+,JO,AQ,"	Al ‘Aqabah",Governorate,EOR
+,JO,AT,At Tafilah,Governorate,EOR
+,JO,AZ,Az Zarqa’,Governorate,EOR
+,JO,BA,Al Balqa’,Governorate,EOR
+,JO,IR,Irbid,Governorate,EOR
+,JO,JA,Jarash,Governorate,EOR
+,JO,KA,AI Karak,Governorate,EOR
+,JO,MA,AI Mafraq,Governorate,EOR
+,JO,MD,Madaba,Governorate,EOR
+,JO,MN,Ma‘an,Governorate,EOR
+,JP,1,Hokkaidô [Hokkaido],Prefecture,EOR
+,JP,2,Aomori,Prefecture,EOR
+,JP,3,Iwate,Prefecture,EOR
+,JP,4,Miyagi,Prefecture,EOR
+,JP,5,Akita,Prefecture,EOR
+,JP,6,Yamagata,Prefecture,EOR
+,JP,7,Hukusima [Fukushima],Prefecture,EOR
+,JP,8,Ibaraki,Prefecture,EOR
+,JP,9,Totigi [Tochigi],Prefecture,EOR
+,JP,10,Gunma,Prefecture,EOR
+,JP,11,Saitama,Prefecture,EOR
+,JP,12,Tiba [Chiba],Prefecture,EOR
+,JP,13,Tôkyô [Tokyo],Prefecture,EOR
+,JP,14,Kanagawa,Prefecture,EOR
+,JP,15,Niigata,Prefecture,EOR
+,JP,16,Toyama,Prefecture,EOR
+,JP,17,Isikawa [Ishikawa],Prefecture,EOR
+,JP,18,Hukui [Fukui],Prefecture,EOR
+,JP,19,Yamanasi [Yamanashi],Prefecture,EOR
+,JP,20,Nagano,Prefecture,EOR
+,JP,21,Gihu [Gifu],Prefecture,EOR
+,JP,22,Sizuoka [Shizuoka],Prefecture,EOR
+,JP,23,Aiti [Aichi],Prefecture,EOR
+,JP,24,Mie,Prefecture,EOR
+,JP,25,Siga [Shiga],Prefecture,EOR
+,JP,26,Hyôgo [Kyoto],Prefecture,EOR
+,JP,27,Ôsaka [Osaka],Prefecture,EOR
+,JP,28,Hyôgo[Hyogo],Prefecture,EOR
+,JP,29,Nara,Prefecture,EOR
+,JP,30,Wakayama,Prefecture,EOR
+,JP,31,Tottori,Prefecture,EOR
+,JP,32,Simane [Shimane],Prefecture,EOR
+,JP,33,Okayama,Prefecture,EOR
+,JP,34,Hirosima [Hiroshima],Prefecture,EOR
+,JP,35,Yamaguti [Yamaguchi],Prefecture,EOR
+,JP,36,Tokusima [Tokushima],Prefecture,EOR
+,JP,37,Kagawa,Prefecture,EOR
+,JP,38,Ehime,Prefecture,EOR
+,JP,39,Kôti [Kochi],Prefecture,EOR
+,JP,40,Hukuoka [Fukuoka],Prefecture,EOR
+,JP,41,Saga,Prefecture,EOR
+,JP,42,Nagasaki,Prefecture,EOR
+,JP,43,Kumamoto,Prefecture,EOR
+,JP,44,Ôita [Oita],Prefecture,EOR
+,JP,45,Miyazaki,Prefecture,EOR
+,JP,46,Kagosima [Kagoshima],Prefecture,EOR
+,JP,47,Okinawa,Prefecture,EOR
+,KE,1,Baringo,County,EOR
+,KE,2,Bomet,County,EOR
+,KE,3,Bungoma,County,EOR
+,KE,4,Busia,County,EOR
+,KE,5,Elgeyo/Marakwet,County,EOR
+,KE,6,Embu,County,EOR
+,KE,7,Garissa,County,EOR
+,KE,8,Homa Bay,County,EOR
+,KE,9,Isiolo,County,EOR
+,KE,10,Kajiado,County,EOR
+,KE,11,Kakamega,County,EOR
+,KE,12,Kericho,County,EOR
+,KE,13,Kiambu,County,EOR
+,KE,14,Kilifi,County,EOR
+,KE,15,Kirinyaga,County,EOR
+,KE,16,Kisii,County,EOR
+,KE,17,Kisumu,County,EOR
+,KE,18,Kitui,County,EOR
+,KE,19,Kwale,County,EOR
+,KE,20,Laikipia,County,EOR
+,KE,21,Lamu,County,EOR
+,KE,22,Machakos,County,EOR
+,KE,23,Makueni,County,EOR
+,KE,24,Mandera,County,EOR
+,KE,25,Marsabit,County,EOR
+,KE,26,Meru,County,EOR
+,KE,27,Migori,County,EOR
+,KE,28,Mombasa,County,EOR
+,KE,29,Murang'a,County,EOR
+,KE,30,Nairobi City,County,EOR
+,KE,31,Nakuru,County,EOR
+,KE,32,Nandi,County,EOR
+,KE,33,Narok,County,EOR
+,KE,34,Nyamira,County,EOR
+,KE,35,Nyandarua,County,EOR
+,KE,36,Nyeri,County,EOR
+,KE,37,Samburu,County,EOR
+,KE,38,Siaya,County,EOR
+,KE,39,Taita/Taveta,County,EOR
+,KE,40,Tana River,County,EOR
+,KE,41,Tharaka-Nithi,County,EOR
+,KE,42,Trans Nzoia,County,EOR
+,KE,43,Turkana,County,EOR
+,KE,44,Uasin Gishu,County,EOR
+,KE,45,Vihiga,County,EOR
+,KE,46,Wajir,County,EOR
+,KE,47,West Pokot,County,EOR
+,KG,B,Batken,Region,EOR
+,KG,C,Chü,Region,EOR
+,KG,GB,Bishkek,City,EOR
+,KG,GO,Osh,City,EOR
+,KG,J,Jalal-Abad,Region,EOR
+,KG,N,Naryn,Region,EOR
+,KG,O,Osh,Region,EOR
+,KG,T,Talas,Region,EOR
+,KG,Y,Ysyk-Köl,Region,EOR
+,KH,1,Banteay Mean Chey [Bântéay Méanchey],Province,EOR
+,KH,10,Kracheh [Krâchéh],Province,EOR
+,KH,11,Mondol Kiri [Môndól Kiri],Province,EOR
+,KH,12,Phnom Penh [Phnum Pénh],Autonomous municipality,EOR
+,KH,13,Preah Vihear [Preah Vihéar],Province,EOR
+,KH,14,Prey Veaeng [Prey Vêng],Province,EOR
+,KH,15,Pousaat [Pouthisat],Province,EOR
+,KH,16,Rotanak Kiri [Rôtânôkiri],Province,EOR
+,KH,17,Siem Reab [Siemréab],Province,EOR
+,KH,18,Krong Preah Sihanouk [Krong Preah Sihanouk],Province,EOR
+,KH,19,Stueng Traeng [Stoeng Trêng],Province,EOR
+,KH,2,Baat Dambang [Batdâmbâng],Province,EOR
+,KH,20,Svaay Rieng [Svay Rieng],Province,EOR
+,KH,21,Taakaev [Takêv],Province,EOR
+,KH,22,Otdar Mean Chey [Otdâr Méanchey],Province,EOR
+,KH,23,Krong Kaeb [Krong Kêb],Province,EOR
+,KH,24,Krong Pailin [Krong Pailin],Province,EOR
+,KH,25,Tbong Khmum,province,EOR
+,KH,3,Kampong Chaam [Kâmpóng Cham],Province,EOR
+,KH,4,Kampong Chhnang [Kâmpóng Chhnang],Province,EOR
+,KH,5,Kampong Spueu [Kâmpóng Spœ],Province,EOR
+,KH,6,Kampong Thum [Kâmpóng Thum],Province,EOR
+,KH,7,Kampot [Kâmpôt],Province,EOR
+,KH,8,Kandaal [Kândal],Province,EOR
+,KH,9,Kaoh Kong [Kaôh Kong],Province,EOR
+,KI,G,Gilbert Islands,Group of islands,EOR
+,KI,L,Line Islands,Group of islands,EOR
+,KI,P,Phoenix Islands,Group of islands,EOR
+,KM,A,Anjouan,Island,EOR
+,KM,G,Grande Comore,Island,EOR
+,KM,M,Mohéli,Island,EOR
+,KN,1,Christ Church Nichola Town,Parish,EOR
+,KN,2,Saint Anne Sandy Point,Parish,EOR
+,KN,3,Saint George Basseterre,Parish,EOR
+,KN,4,Saint George Gingerland,Parish,EOR
+,KN,5,Saint James Windward,Parish,EOR
+,KN,6,Saint John Capisterre,Parish,EOR
+,KN,7,Saint John Figtree,Parish,EOR
+,KN,8,Saint Mary Cayon,Parish,EOR
+,KN,9,Saint Paul Capisterre,Parish,EOR
+,KN,10,Saint Paul Charlestown,Parish,EOR
+,KN,11,Saint Peter Basseterre,Parish,EOR
+,KN,12,Saint Thomas Lowland,Parish,EOR
+,KN,13,Saint Thomas Middle Island,Parish,EOR
+,KN,15,Trinity Palmetto Point,Parish,EOR
+,KP,1,Phyeongyang,Capital City,EOR
+,KP,2,Phyeongannamto,Province,EOR
+,KP,3,Phyeonganpukto,Province,EOR
+,KP,4,Jakangto,Province,EOR
+,KP,5,Hwanghainamto,Province,EOR
+,KP,6,Hwanghaipukto,Province,EOR
+,KP,7,Kangweonto,Province,EOR
+,KP,8,Hamkyeongnamto,Province,EOR
+,KP,9,Hamkyeongpukto,Province,EOR
+,KP,10,Yanggang-do,Province,EOR
+,KP,13,Nason,Special City,EOR
+,KR,11,Seoul-teukbyeolsi [Seoul],Special city,EOR
+,KR,26,Busan Gwang'yeogsi [Pusan-Kwangyokshi],Metropolitan city,EOR
+,KR,27,Daegu Gwang'yeogsi [Taegu-Kwangyokshi],Metropolitan city,EOR
+,KR,28,Incheon Gwang'yeogsi [Incheon],Metropolitan city,EOR
+,KR,29,Gwangju Gwang'yeogsi [Kwangju-Kwangyokshi],Metropolitan city,EOR
+,KR,30,Daejeon Gwang'yeogsi [Taejon-Kwangyokshi],Metropolitan city,EOR
+,KR,31,Ulsan Gwang'yeogsi [Ulsan-Kwangyokshi],Metropolitan city,EOR
+,KR,41,Gyeonggido [Kyonggi-do],Province,EOR
+,KR,42,Gang'weondo [Kang-won-do],Province,EOR
+,KR,43,Chungcheongbugdo [Ch'ungch'ongbuk-do],Province,EOR
+,KR,44,Chungcheongnamdo [Ch'ungch'ongnam-do],Province,EOR
+,KR,45,Jeonrabugdo [Chollabuk-do],Province,EOR
+,KR,46,Jeonranamdo [Chollanam-do],Province,EOR
+,KR,47,Gyeongsangbugdo [Kyongsangbuk-do],Province,EOR
+,KR,48,Gyeongsangnamdo [Kyongsangnam-do],Province,EOR
+,KR,49,Jeju-teukbyeoljachido [Jeju],Special self-governing province,EOR
+,KR,50,Sejong,Special self-governing city,EOR
+,KW,AH,Al A?madi,Governorate,EOR
+,KW,FA,Al Farwaniyah,Governorate,EOR
+,KW,HA,?awalli,Governorate,EOR
+,KW,JA,Al Jahra’,Governorate,EOR
+,KW,KU,"	Al ‘Asimah",Governorate,EOR
+,KW,MU,Mubarak al Kabir,Governorate,EOR
+,KZ,AKM,Aqmola oblysy,Region,EOR
+,KZ,AKT,Aqtöbe oblysy,Region,EOR
+,KZ,ALA,Almaty,City,EOR
+,KZ,ALM,Almaty oblysy,Region,EOR
+,KZ,AST,Astana,City,EOR
+,KZ,ATY,Atyrau oblysy,Region,EOR
+,KZ,KAR,Qaraghandy oblysy,Region,EOR
+,KZ,KUS,Qostanay oblysy,Region,EOR
+,KZ,KZY,Qyzylorda oblysy,Region,EOR
+,KZ,MAN,Mangghystau oblysy,Region,EOR
+,KZ,PAV,Pavlodar oblysy,Region,EOR
+,KZ,SEV,Soltüstik Qazaqstan oblysy,Region,EOR
+,KZ,VOS,Shyghys Qazaqstan oblysy,Region,EOR
+,KZ,YUZ,Ongtüstik Qazaqstan oblysy,Region,EOR
+,KZ,ZAP,Batys Qazaqstan oblysy,Region,EOR
+,KZ,ZHA,Zhambyl oblysy,Region,EOR
+,LA,AT,Attapu [Attopeu],Province,EOR
+,LA,BK,Bokèo,Province,EOR
+,LA,BL,Bolikhamxai [Borikhane],Province,EOR
+,LA,CH,Champasak [Champassak],Province,EOR
+,LA,HO,Houaphan,Province,EOR
+,LA,KH,Khammouan,Province,EOR
+,LA,LM,Louang Namtha,Province,EOR
+,LA,LP,Louangphabang [Louang Prabang),Province,EOR
+,LA,OU,Oudômxai [Oudomsai],Province,EOR
+,LA,PH,Phôngsali [Phong Saly],Province,EOR
+,LA,SL,Salavan [Saravane],Province,EOR
+,LA,SV,Savannakhét,Province,EOR
+,LA,VI,Vientiane,Province,EOR
+,LA,VT,Vientiane,Prefecture,EOR
+,LA,XA,Xaignabouli [Sayaboury],Province,EOR
+,LA,XE,Xékong [Sékong],Province,EOR
+,LA,XI,Xiangkhouang [Xieng Khouang],Province,EOR
+,LA,XS,Xaisômboun,province,EOR
+,LB,AK,Aakkâr,Governorate,EOR
+,LB,AS,Liban-Nord,Governorate,EOR
+,LB,BA,Beyrouth,Governorate,EOR
+,LB,BH,Baalbek-Hermel,Governorate,EOR
+,LB,BI,El Béqaa,Governorate,EOR
+,LB,JA,Liban-Sud,Governorate,EOR
+,LB,JL,Mont-Liban,Governorate,EOR
+,LB,NA,Nabatîyé,Governorate,EOR
+,LC,1,Anse la Raye,District,EOR
+,LC,2,Castries,District,EOR
+,LC,3,Choiseul,District,EOR
+,LC,5,Dennery,District,EOR
+,LC,6,Gros Islet,District,EOR
+,LC,7,Laborie,District,EOR
+,LC,8,Micoud,District,EOR
+,LC,10,Soufrière,District,EOR
+,LC,11,Vieux Fort,District,EOR
+,LC,12,Canaries,District,EOR
+,LI,1,Balzers,Commune,EOR
+,LI,2,Eschen,Commune,EOR
+,LI,3,Gamprin,Commune,EOR
+,LI,4,Mauren,Commune,EOR
+,LI,5,Planken,Commune,EOR
+,LI,6,Ruggell,Commune,EOR
+,LI,7,Schaan,Commune,EOR
+,LI,8,Schellenberg,Commune,EOR
+,LI,9,Triesen,Commune,EOR
+,LI,10,Triesenberg,Commune,EOR
+,LI,11,Vaduz,Commune,EOR
+,LK,1,Basnahira pa?ata,Province,EOR
+,LK,11,Colombo,District,EOR
+,LK,12,Gampaha,District,EOR
+,LK,13,Kalutara,District,EOR
+,LK,2,Madhyama pa?ata,Province,EOR
+,LK,21,Kandy,District,EOR
+,LK,22,Matale,District,EOR
+,LK,23,Nuwara Eliya,District,EOR
+,LK,3,Daku?u pa?ata,Province,EOR
+,LK,31,Galle,District,EOR
+,LK,32,Matara,District,EOR
+,LK,33,Hambantota,District,EOR
+,LK,4,Uturu pa?ata,Province,EOR
+,LK,41,Jaffna,District,EOR
+,LK,42,Kilinochchi,District,EOR
+,LK,43,Mannar,District,EOR
+,LK,44,Vavuniya,District,EOR
+,LK,45,Mullaittivu,District,EOR
+,LK,5,Næ?genahira pa?ata,Province,EOR
+,LK,51,Batticaloa,District,EOR
+,LK,52,Ampara,District,EOR
+,LK,53,Trincomalee,District,EOR
+,LK,6,Vayamba pa?ata,Province,EOR
+,LK,61,Kurunegala,District,EOR
+,LK,62,Puttalam,District,EOR
+,LK,7,Uturumæ?da pa?ata,Province,EOR
+,LK,71,Anuradhapura,District,EOR
+,LK,72,Polonnaruwa,District,EOR
+,LK,8,Uva pa?ata,Province,EOR
+,LK,81,Badulla,District,EOR
+,LK,82,Monaragala,District,EOR
+,LK,9,Sabaragamuva pa?ata,Province,EOR
+,LK,91,Ratnapura,District,EOR
+,LK,92,Kegalla,District,EOR
+,LR,BG,Bong,County,EOR
+,LR,BM,Bomi,County,EOR
+,LR,CM,Grand Cape Mount,County,EOR
+,LR,GB,Grand Bassa,County,EOR
+,LR,GG,Grand Gedeh,County,EOR
+,LR,GK,Grand Kru,County,EOR
+,LR,GP,Gbarpolu,County,EOR
+,LR,LO,Lofa,County,EOR
+,LR,MG,Margibi,County,EOR
+,LR,MO,Montserrado,County,EOR
+,LR,MY,Maryland,County,EOR
+,LR,NI,Nimba,County,EOR
+,LR,RG,River Gee,County,EOR
+,LR,RI,"	River Cess",County,EOR
+,LR,SI,Sinoe,County,EOR
+,LS,A,Maseru,District,EOR
+,LS,B,Butha-Buthe,District,EOR
+,LS,C,Leribe,District,EOR
+,LS,D,Berea,District,EOR
+,LS,E,Mafeteng,District,EOR
+,LS,F,Mohale's Hoek,District,EOR
+,LS,G,Quthing,District,EOR
+,LS,H,Qacha's Nek,District,EOR
+,LS,J,Mokhotlong,District,EOR
+,LS,K,Thaba-Tseka,District,EOR
+,LT,1,Akmene,District municipality,EOR
+,LT,2,Alytaus miestas,City municipality,EOR
+,LT,3,Alytus,District municipality,EOR
+,LT,4,Anykšciai,District municipality,EOR
+,LT,5,Birštono,Municipality,EOR
+,LT,6,Biržai,District municipality,EOR
+,LT,7,Druskininkai,Municipality,EOR
+,LT,8,Elektrénai,Municipality,EOR
+,LT,9,Ignalina,District municipality,EOR
+,LT,10,Jonava,District municipality,EOR
+,LT,11,Joniškis,District municipality,EOR
+,LT,12,Jurbarkas,District municipality,EOR
+,LT,13,Kaišiadorys,District municipality,EOR
+,LT,14,Kalvarijos,Municipality,EOR
+,LT,15,Kauno miestas,City municipality,EOR
+,LT,16,Kaunas,District municipality,EOR
+,LT,17,Kazlu Rudos,Municipality,EOR
+,LT,18,Kedainiai,District municipality,EOR
+,LT,19,Kelme,District municipality,EOR
+,LT,20,Klaipedos miestas,City municipality,EOR
+,LT,21,Klaipeda,District municipality,EOR
+,LT,22,Kretinga,District municipality,EOR
+,LT,23,Kupiškis,District municipality,EOR
+,LT,24,Lazdijai,District municipality,EOR
+,LT,25,Marijampole,District municipality,EOR
+,LT,26,Mažeikiai,District municipality,EOR
+,LT,27,Moletai,District municipality,EOR
+,LT,28,Neringa,Municipality,EOR
+,LT,29,Pagégiai,Municipality,EOR
+,LT,30,Pakruojis,District municipality,EOR
+,LT,31,Palangos miestas,City municipality,EOR
+,LT,32,Panevežio miestas,City municipality,EOR
+,LT,33,Panevežys,District municipality,EOR
+,LT,34,Pasvalys,District municipality,EOR
+,LT,35,Plunge,District municipality,EOR
+,LT,36,Prienai,District municipality,EOR
+,LT,37,Radviliškis,District municipality,EOR
+,LT,38,Raseiniai,District municipality,EOR
+,LT,39,Rietavo,Municipality,EOR
+,LT,40,Rokiškis,District municipality,EOR
+,LT,41,Šakiai,District municipality,EOR
+,LT,42,Šalcininkai,District municipality,EOR
+,LT,43,Šiauliu miestas,City municipality,EOR
+,LT,44,Šiauliai,District municipality,EOR
+,LT,45,Šilale,District municipality,EOR
+,LT,46,Šilute,District municipality,EOR
+,LT,47,Širvintos,District municipality,EOR
+,LT,48,Skuodas,District municipality,EOR
+,LT,49,Švencionys,District municipality,EOR
+,LT,50,Taurage,District municipality,EOR
+,LT,51,Telšiai,District municipality,EOR
+,LT,52,Trakai,District municipality,EOR
+,LT,53,Ukmerge,District municipality,EOR
+,LT,54,Utena,District municipality,EOR
+,LT,55,Varena,District municipality,EOR
+,LT,56,Vilkaviškis,District municipality,EOR
+,LT,57,Vilniaus miestas,City municipality,EOR
+,LT,58,Vilnius,District municipality,EOR
+,LT,59,Visaginas,Municipality,EOR
+,LT,60,Zarasai,District municipality,EOR
+,LT,AL,Alytaus Apskritis,County,EOR
+,LT,KL,Klaipedos apskritis,County,EOR
+,LT,KU,Kauno Apskritis,County,EOR
+,LT,MR,Marijampoles apskritis,County,EOR
+,LT,PN,Panevežio apskritis,County,EOR
+,LT,SA,Šiauliu Apskritis,County,EOR
+,LT,TA,Taurages apskritis,County,EOR
+,LT,TE,Telšiu Apskritis,County,EOR
+,LT,UT,Utenos Apskritis,County,EOR
+,LT,VL,Vilniaus Apskritis,County,EOR
+,LU,CA,Capellen,canton,EOR
+,LU,CL,Clervaux,canton,EOR
+,LU,DI,Diekirch,canton,EOR
+,LU,EC,Echternach,canton,EOR
+,LU,ES,Esch-sur-Alzette,canton,EOR
+,LU,GR,Gréivemaacher,canton,EOR
+,LU,LU,Luxembourg,canton,EOR
+,LU,ME,Mersch,canton,EOR
+,LU,RD,Redange,canton,EOR
+,LU,RM,Remich,canton,EOR
+,LU,VD,Vianden,canton,EOR
+,LU,WI,Wiltz,canton,EOR
+,LV,1,Aglonas novads (Aglona),Municipality,EOR
+,LV,2,Aizkraukles novads (Aizkraukle),Municipality,EOR
+,LV,3,Aizputes novads (Aizpute),Municipality,EOR
+,LV,4,Aknistes novads (Akniste),Municipality,EOR
+,LV,5,Alojas novads (Aloja),Municipality,EOR
+,LV,6,Alsungas novads (Alsunga),Municipality,EOR
+,LV,7,Aluksnes novads (Aluksne),Municipality,EOR
+,LV,8,Amatas novads (Amata),Municipality,EOR
+,LV,9,Apes novads (Ape),Municipality,EOR
+,LV,10,Auces novads (Auce),Municipality,EOR
+,LV,11,Adažu novads (Adaži),Municipality,EOR
+,LV,12,Babites novads (Babite),Municipality,EOR
+,LV,13,Baldones novads (Baldone),Municipality,EOR
+,LV,14,Baltinavas novads (Baltinava),Municipality,EOR
+,LV,15,Balvu novads (Balvi),Municipality,EOR
+,LV,16,Bauskas novads (Bauska),Municipality,EOR
+,LV,17,Beverinas novads (Beverina),Municipality,EOR
+,LV,18,Brocenu novads (Broceni),Municipality,EOR
+,LV,19,Burtnieku novads (Burtnieki),Municipality,EOR
+,LV,20,Carnikavas novads (Carnikava),Municipality,EOR
+,LV,21,Cesvaines novads (Cesvaine),Municipality,EOR
+,LV,22,Cesu novads (Cesis),Municipality,EOR
+,LV,23,Ciblas novads (Cibla),Municipality,EOR
+,LV,24,Dagdas novads (Dagda),Municipality,EOR
+,LV,25,Daugavpils novads (Daugavpils),Municipality,EOR
+,LV,26,Dobeles novads (Dobele),Municipality,EOR
+,LV,27,Dundagas novads (Dundaga),Municipality,EOR
+,LV,28,Durbes novads (Durbe),Municipality,EOR
+,LV,29,Engures novads (Engure),Municipality,EOR
+,LV,30,Erglu novads (Ergli),Municipality,EOR
+,LV,31,Garkalnes novads (Garkalne),Municipality,EOR
+,LV,32,Grobinas novads (Grobina),Municipality,EOR
+,LV,33,Gulbenes novads (Gulbene),Municipality,EOR
+,LV,34,Iecavas novads (Iecava),Municipality,EOR
+,LV,35,Ikškiles novads (Ikškile),Municipality,EOR
+,LV,36,Ilukstes novads (Ilukste),Municipality,EOR
+,LV,37,Incukalna novads (Incukalns),Municipality,EOR
+,LV,38,"Jaunjelgavas novads (Jaunjelgava)",Municipality,EOR
+,LV,39,"Jaunpiebalgas novads (Jaunpiebalga)",Municipality,EOR
+,LV,40,Jaunpils novads (Jaunpils),Municipality,EOR
+,LV,41,Jelgavas novads (Jelgava),Municipality,EOR
+,LV,42,Jekabpils novads (Jekabpils),Municipality,EOR
+,LV,43,Kandavas novads (Kandava),Municipality,EOR
+,LV,44,Karsavas novads (Karsava),Municipality,EOR
+,LV,45,Kocenu novads (Koceni),Municipality,EOR
+,LV,46,Kokneses novads (Koknese),Municipality,EOR
+,LV,47,Kraslavas novads (Kraslava),Municipality,EOR
+,LV,48,Krimuldas novads (Krimulda),Municipality,EOR
+,LV,49,Krustpils novads (Krustpils),Municipality,EOR
+,LV,50,Kuldigas novads (Kuldiga),Municipality,EOR
+,LV,51,Keguma novads (Kegums),Municipality,EOR
+,LV,52,Kekavas novads (Kekava),Municipality,EOR
+,LV,53,Lielvardes novads (Lielvarde),Municipality,EOR
+,LV,54,Limbažu novads (Limbaži),Municipality,EOR
+,LV,55,Ligatnes novads (Ligatne),Municipality,EOR
+,LV,56,Livanu novads (Livani),Municipality,EOR
+,LV,57,Lubanas novads (Lubana),Municipality,EOR
+,LV,58,Ludzas novads (Ludza),Municipality,EOR
+,LV,59,Madonas novads (Madona),Municipality,EOR
+,LV,60,Mazsalacas novads (Mazsalaca),Municipality,EOR
+,LV,61,Malpils novads (Malpils),Municipality,EOR
+,LV,62,Marupes novads (Marupe),Municipality,EOR
+,LV,63,Mersraga novads (Mersrags),Municipality,EOR
+,LV,64,Naukšenu novads (Naukšeni),Municipality,EOR
+,LV,65,Neretas novads (Nereta),Municipality,EOR
+,LV,66,Nicas novads (Nica),Municipality,EOR
+,LV,67,Ogres novads (Ogre),Municipality,EOR
+,LV,68,Olaines novads (Olaine),Municipality,EOR
+,LV,69,Ozolnieku novads (Ozolnieki),Municipality,EOR
+,LV,70,Pargaujas novads (Pargauja),Municipality,EOR
+,LV,71,Pavilostas novads (Pavilosta),Municipality,EOR
+,LV,72,Plavinu novads (Plavinas),Municipality,EOR
+,LV,73,Preilu novads (Preili),Municipality,EOR
+,LV,74,Priekules novads (Priekule),Municipality,EOR
+,LV,75,Priekulu novads (Priekuli),Municipality,EOR
+,LV,76,Raunas novads (Rauna),Municipality,EOR
+,LV,77,Rezeknes novads (Rezekne),Municipality,EOR
+,LV,78,Riebinu novads (Riebini),Municipality,EOR
+,LV,79,Rojas novads (Roja),Municipality,EOR
+,LV,80,Ropažu novads (Ropaži),Municipality,EOR
+,LV,81,Rucavas novads (Rucava),Municipality,EOR
+,LV,82,Rugaju novads (Rugaji),Municipality,EOR
+,LV,83,Rundales novads (Rundale),Municipality,EOR
+,LV,84,Rujienas novads (Rujiena),Municipality,EOR
+,LV,85,Salas novads (Sala),Municipality,EOR
+,LV,86,Salacgrivas novads (Salacgriva),Municipality,EOR
+,LV,87,Salaspils novads (Salaspils),Municipality,EOR
+,LV,88,Saldus novads (Saldus),Municipality,EOR
+,LV,89,Saulkrastu novads (Saulkrasti),Municipality,EOR
+,LV,90,Sejas novads (Seja),Municipality,EOR
+,LV,91,Siguldas novads (Sigulda),Municipality,EOR
+,LV,92,Skriveru novads (Skriveri),Municipality,EOR
+,LV,93,Skrundas novads (Skrunda),Municipality,EOR
+,LV,94,Smiltenes novads (Smiltene),Municipality,EOR
+,LV,95,Stopinu novads (Stopini),Municipality,EOR
+,LV,96,Strencu novads (Strenci),Municipality,EOR
+,LV,97,Talsu novads (Talsi),Municipality,EOR
+,LV,98,Tervetes novads (Tervete),Municipality,EOR
+,LV,99,Tukuma novads (Tukums),Municipality,EOR
+,LV,100,Vainodes novads (Vainode),Municipality,EOR
+,LV,101,Valkas novads (Valka),Municipality,EOR
+,LV,102,Varaklanu novads (Varaklani),Municipality,EOR
+,LV,103,Varkavas novads (Varkava),Municipality,EOR
+,LV,104,"Vecpiebalgas novads (Vecpiebalga)",Municipality,EOR
+,LV,105,Vecumnieku novads (Vecumnieki),Municipality,EOR
+,LV,106,Ventspils novads (Ventspils),Municipality,EOR
+,LV,107,Viesites novads (Viesite),Municipality,EOR
+,LV,108,Vilakas novads (Vilaka),Municipality,EOR
+,LV,109,Vilanu novads (Vilani),Municipality,EOR
+,LV,110,Zilupes novads (Zilupe),Municipality,EOR
+,LV,DGV,Daugavpils,Republican city,EOR
+,LV,JEL,Jelgava,Republican city,EOR
+,LV,JKB,Jekabpils,Republican city,EOR
+,LV,JUR,Jurmala,Republican city,EOR
+,LV,LPX,Liepaja,Republican city,EOR
+,LV,REZ,Rezekne,Republican city,EOR
+,LV,RIX,Riga,Republican city,EOR
+,LV,VEN,Ventspils,Republican city,EOR
+,LV,VMR,Valmiera,Republican city,EOR
+,LY,BA,Banghazi,Popularate,EOR
+,LY,BU,Al Butnan,Popularate,EOR
+,LY,DR,Darnah,Popularate,EOR
+,LY,GT,Ghat,Popularate,EOR
+,LY,JA,Al Jabal al Akh?ar,Popularate,EOR
+,LY,JG,Al Jabal al Gharbi,Popularate,EOR
+,LY,JI,Al Jafarah,Popularate,EOR
+,LY,JU,Al Jufrah,Popularate,EOR
+,LY,KF,Al Kufrah,Popularate,EOR
+,LY,MB,Al Marqab,Popularate,EOR
+,LY,MI,Misratah,Popularate,EOR
+,LY,MJ,Al Marj,Popularate,EOR
+,LY,MQ,Murzuq,Popularate,EOR
+,LY,NL,Nalut,Popularate,EOR
+,LY,NQ,An Nuqat al Khams,Popularate,EOR
+,LY,SB,Sabha,Popularate,EOR
+,LY,SR,Surt,Popularate,EOR
+,LY,TB,Tarabulus,Popularate,EOR
+,LY,WA,Al Wa?at,Popularate,EOR
+,LY,WD,Wadi al Hayat,Popularate,EOR
+,LY,WS,Wadi ash Shati?,Popularate,EOR
+,LY,ZA,Az Zawiyah,Popularate,EOR
+,MA,1,Tanger-Tétouan,Economic Region,EOR
+,MA,2,Gharb-Chrarda-Beni Hssen,Economic Region,EOR
+,MA,3,Taza-Al Hoceima-Taounate,Economic Region,EOR
+,MA,4,L'Oriental,Economic Region,EOR
+,MA,5,Fès-Boulemane,Economic Region,EOR
+,MA,6,Meknès-Tafilalet,Economic Region,EOR
+,MA,7,Rabat-Salé-Zemmour-Zaer,Economic Region,EOR
+,MA,8,Grand Casablanca,Economic Region,EOR
+,MA,9,Chaouia-Ouardigha,Economic Region,EOR
+,MA,10,Doukhala-Abda,Economic Region,EOR
+,MA,11,Marrakech-Tensift-Al Haouz,Economic Region,EOR
+,MA,12,Tadla-Azilal,Economic Region,EOR
+,MA,13,Sous-Massa-Draa,Economic Region,EOR
+,MA,14,Guelmim-Es Semara,Economic Region,EOR
+,MA,15,Laâyoune-Boujdour-Sakia el Hamra,Economic Region,EOR
+,MA,16,Oued ed Dahab-Lagouira,Economic Region,EOR
+,MA,AGD,Agadir-Ida-Outanane,Prefecture,EOR
+,MA,AOU,Aousserd,Prefecture,EOR
+,MA,ASZ,Assa-Zag,Province,EOR
+,MA,AZI,Azilal,Province,EOR
+,MA,BEM,Beni Mellal,Province,EOR
+,MA,BER,Berkane,Province,EOR
+,MA,BES,Ben Slimane,Province,EOR
+,MA,BOD,Boujdour (EH),Province,EOR
+,MA,BOM,Boulemane,Province,EOR
+,MA,CAS,Casablanca [Dar el Beïda]*,Prefecture,EOR
+,MA,CHE,Chefchaouene,Province,EOR
+,MA,CHI,Chichaoua,Province,EOR
+,MA,CHT,Chtouka-Ait Baha,Province,EOR
+,MA,ERR,Errachidia,Province,EOR
+,MA,ESI,Essaouira,Province,EOR
+,MA,ESM,Es Smara (EH),Province,EOR
+,MA,FAH,Fahs-Beni Makada,Prefecture,EOR
+,MA,FES,Fès-Dar-Dbibegh,Prefecture,EOR
+,MA,FIG,Figuig,Province,EOR
+,MA,GUE,Guelmim,Province,EOR
+,MA,HAJ,El Hajeb,Province,EOR
+,MA,HAO,Al Haouz,Province,EOR
+,MA,HOC,Al Hoceïma,Province,EOR
+,MA,IFR,Ifrane,Province,EOR
+,MA,INE,Inezgane-Ait Melloul,Prefecture,EOR
+,MA,JDI,El Jadida,Province,EOR
+,MA,JRA,Jrada,Province,EOR
+,MA,KEN,Kénitra,Province,EOR
+,MA,KES,Kelaat Sraghna,Province,EOR
+,MA,KHE,Khemisset,Province,EOR
+,MA,KHN,Khenifra,Province,EOR
+,MA,KHO,Khouribga,Province,EOR
+,MA,LAA,Laâyoune,Province,EOR
+,MA,LAR,Larache,Province,EOR
+,MA,MED,Médiouna,Province,EOR
+,MA,MEK,Meknès*,Prefecture,EOR
+,MA,MMD,Marrakech-Medina,Prefecture,EOR
+,MA,MMN,Marrakech-Menara,Prefecture,EOR
+,MA,MOH,Mohammadia,Prefecture,EOR
+,MA,MOU,Moulay Yacoub,Province,EOR
+,MA,NAD,Nador,Province,EOR
+,MA,NOU,Nouaceur,Province,EOR
+,MA,OUA,Ouarzazate,Province,EOR
+,MA,OUD,Oued ed Dahab (EH),Province,EOR
+,MA,OUJ,Oujda-Angad,Prefecture,EOR
+,MA,RAB,Rabat,Prefecture,EOR
+,MA,SAF,Safi,Province,EOR
+,MA,SAL,Salé,Prefecture,EOR
+,MA,SEF,Sefrou,Province,EOR
+,MA,SET,Settat,Province,EOR
+,MA,SIK,Sidi Kacem,Province,EOR
+,MA,SKH,Skhirate-Témara,Prefecture,EOR
+,MA,SYB,Sidi Youssef Ben Ali,Prefecture,EOR
+,MA,TAI,Taourirt,Province,EOR
+,MA,TAO,Taounate,Province,EOR
+,MA,TAR,Taroudannt,Province,EOR
+,MA,TAT,Tata,Province,EOR
+,MA,TAZ,Taza,Province,EOR
+,MA,TET,Tétouan*,Prefecture,EOR
+,MA,TIZ,Tiznit,Province,EOR
+,MA,TNG,Tanger-Assilah,Prefecture,EOR
+,MA,TNT,Tan-Tan,Province,EOR
+,MA,ZAG,Zagora,Province,EOR
+,MC,CL,La Colle,Quarter,EOR
+,MC,CO,La Condamine,Quarter,EOR
+,MC,FO,Fontvieille,Quarter,EOR
+,MC,GA,La Gare,Quarter,EOR
+,MC,JE,Jardin Exotique,Quarter,EOR
+,MC,LA,Larvotto,Quarter,EOR
+,MC,MA,Malbousquet,Quarter,EOR
+,MC,MC,Monte-Carlo,Quarter,EOR
+,MC,MG,Moneghetti,Quarter,EOR
+,MC,MO,Monaco-Ville,Quarter,EOR
+,MC,MU,Moulins,Quarter,EOR
+,MC,PH,Port-Hercule,Quarter,EOR
+,MC,SD,Sainte-Dévote,Quarter,EOR
+,MC,SO,La Source,Quarter,EOR
+,MC,SP,Spélugues,Quarter,EOR
+,MC,SR,Saint-Roman,Quarter,EOR
+,MC,VR,Vallon de la Rousse,Quarter,EOR
+,MD,AN,Anenii Noi,District,EOR
+,MD,BA,Balti,City,EOR
+,MD,BD,Bender [Tighina],City,EOR
+,MD,BR,Briceni,District,EOR
+,MD,BS,Basarabeasca,District,EOR
+,MD,CA,Cahul,District,EOR
+,MD,CL,Calarasi,District,EOR
+,MD,CM,Cimislia,District,EOR
+,MD,CR,Criuleni,District,EOR
+,MD,CS,Causeni,District,EOR
+,MD,CT,Cantemir,District,EOR
+,MD,CU,Chisinau,City,EOR
+,MD,DO,Donduseni,District,EOR
+,MD,DR,Drochia,District,EOR
+,MD,DU,Dubasari,District,EOR
+,MD,ED,Edinet,District,EOR
+,MD,FA,Falesti,District,EOR
+,MD,FL,Floresti,District,EOR
+1,MD,GA,"Gagauzia, Unitatea teritoriala autonoma (UTAG)",Autonomous territory unit,EOR
+,MD,GL,Glodeni,District,EOR
+,MD,HI,Hîncesti,District,EOR
+,MD,IA,Ialoveni,District,EOR
+,MD,LE,Leova,District,EOR
+,MD,NI,Nisporeni,District,EOR
+,MD,OC,Ocniþa,District,EOR
+,MD,OR,Orhei,District,EOR
+,MD,RE,Rezina,District,EOR
+,MD,RI,Rîscani,District,EOR
+,MD,SD,Soldanesti,District,EOR
+,MD,SI,Sîngerei,District,EOR
+1,MD,SN,"Stînga Nistrului, unitatea teritoriala din",Territorial unit,EOR
+,MD,SO,Soroca,District,EOR
+,MD,ST,Straseni,District,EOR
+,MD,SV,Stefan Voda,District,EOR
+,MD,TA,Taraclia,District,EOR
+,MD,TE,Telenesti,District,EOR
+,MD,UN,Ungheni,District,EOR
+,ME,1,Andrijevica,Municipality,EOR
+,ME,2,Bar,Municipality,EOR
+,ME,3,Berane,Municipality,EOR
+,ME,4,Bijelo Polje,Municipality,EOR
+,ME,5,Budva,Municipality,EOR
+,ME,6,Cetinje,Municipality,EOR
+,ME,7,Danilovgrad,Municipality,EOR
+,ME,8,Herceg-Novi,Municipality,EOR
+,ME,9,Kolašin,Municipality,EOR
+,ME,10,Kotor,Municipality,EOR
+,ME,11,Mojkovac,Municipality,EOR
+,ME,12,Nikšic´,Municipality,EOR
+,ME,13,Plav,Municipality,EOR
+,ME,14,Pljevlja,Municipality,EOR
+,ME,15,Plužine,Municipality,EOR
+,ME,16,Podgorica,Municipality,EOR
+,ME,17,Rožaje,Municipality,EOR
+,ME,18,Šavnik,Municipality,EOR
+,ME,19,Tivat,Municipality,EOR
+,ME,20,Ulcinj,Municipality,EOR
+,ME,21,Žabljak,Municipality,EOR
+,ME,22,Gusinje,Municipality,EOR
+,ME,23,Petnjica,Municipality,EOR
+,MG,A,Toamasina,Province,EOR
+,MG,D,Antsiranana,Province,EOR
+,MG,F,Fianarantsoa,Province,EOR
+,MG,M,Mahajanga,Province,EOR
+,MG,T,Antananarivo,Province,EOR
+,MG,U,Toliara,Province,EOR
+,MH,ALK,Ailuk,Municipality,EOR
+,MH,ALL,Ailinglapalap,Municipality,EOR
+,MH,ARN,Arno,Municipality,EOR
+,MH,AUR,Aur,Municipality,EOR
+,MH,EBO,Ebon,Municipality,EOR
+,MH,ENI,Enewetak and Ujelang,Municipality,EOR
+,MH,JAB,Jabat,Municipality,EOR
+,MH,JAL,Jaluit,Municipality,EOR
+,MH,KIL,Bikini and Kili,Municipality,EOR
+,MH,KWA,Kwajalein,Municipality,EOR
+,MH,L,Ralik chain,Chains (of islands),EOR
+,MH,LAE,Lae,Municipality,EOR
+,MH,LIB,Lib,Municipality,EOR
+,MH,LIK,Likiep,Municipality,EOR
+,MH,MAJ,Majuro,Municipality,EOR
+,MH,MAL,Maloelap,Municipality,EOR
+,MH,MEJ,Mejit,Municipality,EOR
+,MH,MIL,Mili,Municipality,EOR
+,MH,NMK,Namdrik,Municipality,EOR
+,MH,NMU,Namu,Municipality,EOR
+,MH,RON,Rongelap,Municipality,EOR
+,MH,T,Ratak chain,Chains (of islands),EOR
+,MH,UJA,Ujae,Municipality,EOR
+,MH,UTI,Utrik,Municipality,EOR
+,MH,WTH,Wotho,Municipality,EOR
+,MH,WTJ,Wotje,Municipality,EOR
+,MK,2,Aracinovo,Municipality,EOR
+,MK,3,Berovo,Municipality,EOR
+,MK,4,Bitola,Municipality,EOR
+,MK,5,Bogdanci,Municipality,EOR
+,MK,6,Bogovinje,Municipality,EOR
+,MK,7,Bosilovo,Municipality,EOR
+,MK,8,Brvenica,Municipality,EOR
+,MK,10,Valandovo,Municipality,EOR
+,MK,11,Vasilevo,Municipality,EOR
+,MK,12,Vevcani,Municipality,EOR
+,MK,13,Veles,Municipality,EOR
+,MK,14,Vinica,Municipality,EOR
+,MK,16,Vrapcište,Municipality,EOR
+,MK,18,Gevgelija,Municipality,EOR
+,MK,19,Gostivar,Municipality,EOR
+,MK,20,Gradsko,Municipality,EOR
+,MK,21,Debar,Municipality,EOR
+,MK,22,Debarca,Municipality,EOR
+,MK,23,Delcevo,Municipality,EOR
+,MK,24,Demir Kapija,Municipality,EOR
+,MK,25,Demir Hisar,Municipality,EOR
+,MK,26,Dojran,Municipality,EOR
+,MK,27,Dolneni,Municipality,EOR
+,MK,30,Želino,Municipality,EOR
+,MK,32,Zelenikovo,Municipality,EOR
+,MK,33,Zrnovci,Municipality,EOR
+,MK,34,Ilinden,Municipality,EOR
+,MK,35,Jegunovce,Municipality,EOR
+,MK,36,Kavadarci,Municipality,EOR
+,MK,37,Karbinci,Municipality,EOR
+,MK,40,Kicevo,Municipality,EOR
+,MK,41,Konce,Municipality,EOR
+,MK,42,Kocani,Municipality,EOR
+,MK,43,Kratovo,Municipality,EOR
+,MK,44,Kriva Palanka,Municipality,EOR
+,MK,45,Krivogaštani,Municipality,EOR
+,MK,46,Kruševo,Municipality,EOR
+,MK,47,Kumanovo,Municipality,EOR
+,MK,48,Lipkovo,Municipality,EOR
+,MK,49,Lozovo,Municipality,EOR
+,MK,50,Mavrovo-i-Rostuša,Municipality,EOR
+,MK,51,Makedonska Kamenica,Municipality,EOR
+,MK,52,Makedonski Brod,Municipality,EOR
+,MK,53,Mogila,Municipality,EOR
+,MK,54,Negotino,Municipality,EOR
+,MK,55,Novaci,Municipality,EOR
+,MK,56,Novo Selo,Municipality,EOR
+,MK,58,Ohrid,Municipality,EOR
+,MK,59,Petrovec,Municipality,EOR
+,MK,60,Pehcevo,Municipality,EOR
+,MK,61,Plasnica,Municipality,EOR
+,MK,62,Prilep,Municipality,EOR
+,MK,63,Probištip,Municipality,EOR
+,MK,64,Radoviš,Municipality,EOR
+,MK,65,Rankovce,Municipality,EOR
+,MK,66,Resen,Municipality,EOR
+,MK,67,Rosoman,Municipality,EOR
+,MK,69,Sveti Nikole,Municipality,EOR
+,MK,70,Sopište,Municipality,EOR
+,MK,71,Staro Nagoricane,Municipality,EOR
+,MK,72,Struga,Municipality,EOR
+,MK,73,Strumica,Municipality,EOR
+,MK,74,Studenicani,Municipality,EOR
+,MK,75,Tearce,Municipality,EOR
+,MK,76,Tetovo,Municipality,EOR
+,MK,78,Centar Župa,Municipality,EOR
+,MK,80,Caška,Municipality,EOR
+,MK,81,Cešinovo-Obleševo,Municipality,EOR
+,MK,82,Cucer Sandevo,Municipality,EOR
+,MK,83,Štip,Municipality,EOR
+,MK,85,Skopje,municipality,EOR
+,ML,1,Kayes,Region,EOR
+,ML,2,Koulikoro,Region,EOR
+,ML,3,Sikasso,Region,EOR
+,ML,4,Ségou,Region,EOR
+,ML,5,Mopti,Region,EOR
+,ML,6,Tombouctou,Region,EOR
+,ML,7,Gao,Region,EOR
+,ML,8,Kidal,Region,EOR
+,ML,BKO,Bamako,District,EOR
+,MM,1,Sagaing,Region,EOR
+,MM,2,Bago,Region,EOR
+,MM,3,Magway,Region,EOR
+,MM,4,Mandalay,Region,EOR
+,MM,5,Taninthayi,Region,EOR
+,MM,6,Yangon,Region,EOR
+,MM,7,Ayeyawady,Region,EOR
+,MM,11,Kachin,State,EOR
+,MM,12,Kayah,State,EOR
+,MM,13,Kayin,State,EOR
+,MM,14,Chin,State,EOR
+,MM,15,Mon,State,EOR
+,MM,16,Rakhine,State,EOR
+,MM,17,Shan,State,EOR
+,MM,18,Nay Pyi Taw,Union territory,EOR
+,MN,35,Orhon,Province,EOR
+,MN,37,Darhan uul,Province,EOR
+,MN,39,Hentiy,Province,EOR
+,MN,41,Hövagöl,Province,EOR
+,MN,43,Hovd,Province,EOR
+,MN,46,Uvs,Province,EOR
+,MN,47,Töv,Province,EOR
+,MN,49,Selenge,Province,EOR
+,MN,51,Sühbaatar,Province,EOR
+,MN,53,Ömnögovi,Province,EOR
+,MN,55,Övörhangay,Province,EOR
+,MN,57,Dzavhan,Province,EOR
+,MN,59,Dundgovi,Province,EOR
+,MN,61,Dornod,Province,EOR
+,MN,63,Dornogovi,Province,EOR
+,MN,64,Govi-Sümber,Province,EOR
+,MN,65,Govi-Altay,Province,EOR
+,MN,67,Bulgan,Province,EOR
+,MN,69,Bayanhongor,Province,EOR
+,MN,71,Bayan-Ölgiy,Province,EOR
+,MN,73,Arhangay,Province,EOR
+,MN,1,Ulaanbaatar,Capital city,EOR
+,MR,1,Hodh ech Chargui,Region,EOR
+,MR,2,Hodh el Gharbi,Region,EOR
+,MR,3,Assaba,Region,EOR
+,MR,4,Gorgol,Region,EOR
+,MR,5,Brakna,Region,EOR
+,MR,6,Trarza,Region,EOR
+,MR,7,Adrar,Region,EOR
+,MR,8,Dakhlet Nouâdhibou,Region,EOR
+,MR,9,Tagant,Region,EOR
+,MR,10,Guidimaka,Region,EOR
+,MR,11,Tiris Zemmour,Region,EOR
+,MR,12,Inchiri,Region,EOR
+,MR,13,Nouakchott Ouest,region,EOR
+,MR,14,Nouakchott Nord,region,EOR
+,MR,15,Nouakchott Sud,region,EOR
+,MT,1,Attard,Local council,EOR
+,MT,2,Balzan,Local council,EOR
+,MT,3,Birgu,Local council,EOR
+,MT,4,Birkirkara,Local council,EOR
+,MT,5,Birzebbuga,Local council,EOR
+,MT,6,Bormla,Local council,EOR
+,MT,7,Dingli,Local council,EOR
+,MT,8,Fgura,Local council,EOR
+,MT,9,Floriana,Local council,EOR
+,MT,10,Fontana,Local council,EOR
+,MT,11,Gudja,Local council,EOR
+,MT,12,Gzira,Local council,EOR
+,MT,13,Ghajnsielem,Local council,EOR
+,MT,14,Gharb,Local council,EOR
+,MT,15,Gharghur,Local council,EOR
+,MT,16,Ghasri,Local council,EOR
+,MT,17,Ghaxaq,Local council,EOR
+,MT,18,Hamrun,Local council,EOR
+,MT,19,Iklin,Local council,EOR
+,MT,20,Isla,Local council,EOR
+,MT,21,Kalkara,Local council,EOR
+,MT,22,Kercem,Local council,EOR
+,MT,23,Kirkop,Local council,EOR
+,MT,24,Lija,Local council,EOR
+,MT,25,Luqa,Local council,EOR
+,MT,26,Marsa,Local council,EOR
+,MT,27,Marsaskala,Local council,EOR
+,MT,28,Marsaxlokk,Local council,EOR
+,MT,29,Mdina,Local council,EOR
+,MT,30,Mellieha,Local council,EOR
+,MT,31,Mgarr,Local council,EOR
+,MT,32,Mosta,Local council,EOR
+,MT,33,Mqabba,Local council,EOR
+,MT,34,Msida,Local council,EOR
+,MT,35,Mtarfa,Local council,EOR
+,MT,36,Munxar,Local council,EOR
+,MT,37,Nadur,Local council,EOR
+,MT,38,Naxxar,Local council,EOR
+,MT,39,Paola,Local council,EOR
+,MT,40,Pembroke,Local council,EOR
+,MT,41,Pietà,Local council,EOR
+,MT,42,Qala,Local council,EOR
+,MT,43,Qormi,Local council,EOR
+,MT,44,Qrendi,Local council,EOR
+,MT,45,Rabat Gozo,Local council,EOR
+,MT,46,Rabat Malta,Local council,EOR
+,MT,47,Safi,Local council,EOR
+,MT,48,Saint Julian's,Local council,EOR
+,MT,49,Saint John,Local council,EOR
+,MT,50,Saint Lawrence,Local council,EOR
+,MT,51,Saint Paul's Bay,Local council,EOR
+,MT,52,Sannat,Local council,EOR
+,MT,53,Saint Lucia's,Local council,EOR
+,MT,54,Santa Venera,Local council,EOR
+,MT,55,Siggiewi,Local council,EOR
+,MT,56,Sliema,Local council,EOR
+,MT,57,Swieqi,Local council,EOR
+,MT,58,Ta' Xbiex,Local council,EOR
+,MT,59,Tarxien,Local council,EOR
+,MT,60,Valletta,Local council,EOR
+,MT,61,Xaghra,Local council,EOR
+,MT,62,Xewkija,Local council,EOR
+,MT,63,Xghajra,Local council,EOR
+,MT,64,Zabbar,Local council,EOR
+,MT,65,Zebbug Gozo,Local council,EOR
+,MT,66,Zebbug Malta,Local council,EOR
+,MT,67,Zejtun,Local council,EOR
+,MT,68,Zurrieq,Local council,EOR
+,MU,AG,Agalega Islands,Dependency,EOR
+,MU,BL,Black River,District,EOR
+,MU,BR,Beau Bassin-Rose Hill,City,EOR
+,MU,CC,Cargados Carajos Shoals [Saint Brandon Islands],Dependency,EOR
+,MU,CU,Curepipe,City,EOR
+,MU,FL,Flacq,District,EOR
+,MU,GP,Grand Port,District,EOR
+,MU,MO,Moka,District,EOR
+,MU,PA,Pamplemousses,District,EOR
+,MU,PL,Port Louis,District,EOR
+,MU,PU,Port Louis,City,EOR
+,MU,PW,Plaines wilhems,District,EOR
+,MU,QB,Quatre Bornes,City,EOR
+,MU,RO,Rodrigues Island,Dependency,EOR
+,MU,RR,Rivière du Rempart,District,EOR
+,MU,SA,Savanne,District,EOR
+,MU,VP,Vacoas-Phoenix,City,EOR
+,MV,0,Alifu Dhaalu,Administrative atoll,EOR
+,MV,1,Seenu,Administrative atoll,EOR
+,MV,2,Alifu Alifu,Administrative atoll,EOR
+,MV,3,Lhaviyani,Administrative atoll,EOR
+,MV,4,Vaavu,Administrative atoll,EOR
+,MV,5,Laamu,Administrative atoll,EOR
+,MV,7,Haa Alif,Administrative atoll,EOR
+,MV,8,Thaa,Administrative atoll,EOR
+,MV,12,Meemu,Administrative atoll,EOR
+,MV,13,Raa,Administrative atoll,EOR
+,MV,14,Faafu,Administrative atoll,EOR
+,MV,17,Dhaalu,Administrative atoll,EOR
+,MV,20,Baa,Administrative atoll,EOR
+,MV,23,Haa Dhaalu,Administrative atoll,EOR
+,MV,24,Shaviyani,Administrative atoll,EOR
+,MV,25,Noonu,Administrative atoll,EOR
+,MV,26,Kaafu,Administrative atoll,EOR
+,MV,27,Gaafu Alifu,Administrative atoll,EOR
+,MV,28,Gaafu Dhaalu,Administrative atoll,EOR
+,MV,29,Gnaviyani,Administrative atoll,EOR
+,MV,CE,Medhu,Province,EOR
+,MV,MLE,Male,Capital,EOR
+,MV,NC,Medhu-Uthuru,Province,EOR
+,MV,NO,Uthuru,Province,EOR
+,MV,SC,Medhu-Dhekunu,Province,EOR
+,MV,SU,Dhekunu,Province,EOR
+,MV,UN,Mathi-Uthuru,Province,EOR
+,MV,US,Mathi-Dhekunu,Province,EOR
+,MW,BA,Balaka,District,EOR
+,MW,BL,Blantyre,District,EOR
+,MW,C,Central,Region,EOR
+,MW,CK,Chikwawa,District,EOR
+,MW,CR,Chiradzulu,District,EOR
+,MW,CT,Chitipa,District,EOR
+,MW,DE,Dedza,District,EOR
+,MW,DO,Dowa,District,EOR
+,MW,KR,Karonga,District,EOR
+,MW,KS,Kasungu,District,EOR
+,MW,LI,Lilongwe,District,EOR
+,MW,LK,Likoma,District,EOR
+,MW,MC,Mchinji,District,EOR
+,MW,MG,Mangochi,District,EOR
+,MW,MH,Machinga,District,EOR
+,MW,MU,Mulanje,District,EOR
+,MW,MW,Mwanza,District,EOR
+,MW,MZ,Mzimba,District,EOR
+,MW,N,Northern,Region,EOR
+,MW,NB,Nkhata Bay,District,EOR
+,MW,NE,Neno,District,EOR
+,MW,NI,Ntchisi,District,EOR
+,MW,NK,Nkhotakota,District,EOR
+,MW,NS,Nsanje,District,EOR
+,MW,NU,Ntcheu,District,EOR
+,MW,PH,Phalombe,District,EOR
+,MW,RU,Rumphi,District,EOR
+,MW,S,Southern,Region,EOR
+,MW,SA,Salima,District,EOR
+,MW,TH,Thyolo,District,EOR
+,MW,ZO,Zomba,District,EOR
+,MX,AGU,Aguascalientes,State,EOR
+,MX,BCN,Baja California,State,EOR
+,MX,BCS,Baja California Sur,State,EOR
+,MX,CAM,Campeche,State,EOR
+,MX,CHH,Chihuahua,State,EOR
+,MX,CHP,Chiapas,State,EOR
+,MX,COA,Coahuila,State,EOR
+,MX,COL,Colima,State,EOR
+,MX,DIF,Distrito Federal,Federal District,EOR
+,MX,DUR,Durango,State,EOR
+,MX,GRO,Guerrero,State,EOR
+,MX,GUA,Guanajuato,State,EOR
+,MX,HID,Hidalgo,State,EOR
+,MX,JAL,Jalisco,State,EOR
+,MX,MEX,México,State,EOR
+,MX,MIC,Michoacán,State,EOR
+,MX,MOR,Morelos,State,EOR
+,MX,NAY,Nayarit,State,EOR
+,MX,NLE,Nuevo León,State,EOR
+,MX,OAX,Oaxaca,State,EOR
+,MX,PUE,Puebla,State,EOR
+,MX,QUE,Querétaro,State,EOR
+,MX,ROO,Quintana Roo,State,EOR
+,MX,SIN,Sinaloa,State,EOR
+,MX,SLP,San Luis Potosí,State,EOR
+,MX,SON,Sonora,State,EOR
+,MX,TAB,Tabasco,State,EOR
+,MX,TAM,Tamaulipas,State,EOR
+,MX,TLA,Tlaxcala,State,EOR
+,MX,VER,Veracruz,State,EOR
+,MX,YUC,Yucatán,State,EOR
+,MX,ZAC,Zacatecas,State,EOR
+,MY,1,Johor,State,EOR
+,MY,2,Kedah,State,EOR
+,MY,3,Kelantan,State,EOR
+,MY,4,Melaka,State,EOR
+,MY,5,Negeri Sembilan,State,EOR
+,MY,6,Pahang,State,EOR
+,MY,7,Pulau Pinang,State,EOR
+,MY,8,Perak,State,EOR
+,MY,9,Perlis,State,EOR
+,MY,10,Selangor,State,EOR
+,MY,11,Terengganu,State,EOR
+,MY,12,Sabah,State,EOR
+,MY,13,Sarawak,State,EOR
+,MY,14,Wilayah Persekutuan Kuala Lumpur,Federal territory,EOR
+,MY,15,Wilayah Persekutuan Labuan,Federal territory,EOR
+,MY,16,Wilayah Persekutuan Putrajaya,Federal territory,EOR
+,MZ,A,Niaosa,Province,EOR
+,MZ,B,Manica,Province,EOR
+,MZ,G,Gaza,Province,EOR
+,MZ,I,Inhambane,Province,EOR
+,MZ,L,Maputo,Province,EOR
+,MZ,MPM,Maputo,City,EOR
+,MZ,N,Nampula,Province,EOR
+,MZ,P,Cabo Delgado,Province,EOR
+,MZ,Q,Zambézia,Province,EOR
+,MZ,S,Sofala,Province,EOR
+,MZ,T,Tete,Province,EOR
+,NA,CA,Zambezi,Region,EOR
+,NA,ER,Erongo,Region,EOR
+,NA,HA,Hardap,Region,EOR
+,NA,KA,Karas,Region,EOR
+,NA,KE,Kavango East,Region,EOR
+,NA,KH,Khomas,Region,EOR
+,NA,KU,Kunene,Region,EOR
+,NA,KW,Kavango West,,EOR
+,NA,OD,Otjozondjupa,Region,EOR
+,NA,OH,Omaheke,Region,EOR
+,NA,ON,Oshana,Region,EOR
+,NA,OS,Omusati,Region,EOR
+,NA,OT,Oshikoto,Region,EOR
+,NA,OW,Ohangwena,Region,EOR
+,NE,1,Agadez,Region,EOR
+,NE,2,Diffa,Region,EOR
+,NE,3,Dosso,Region,EOR
+,NE,4,Maradi,Region,EOR
+,NE,5,Tahoua,Region,EOR
+,NE,6,Tillabéri,Region,EOR
+,NE,7,Zinder,Region,EOR
+,NE,8,Niamey,Urban community,EOR
+,NG,AB,Abia,State,EOR
+,NG,AD,Adamawa,State,EOR
+,NG,AK,Akwa Ibom,State,EOR
+,NG,AN,Anambra,State,EOR
+,NG,BA,Bauchi,State,EOR
+,NG,BE,Benue,State,EOR
+,NG,BO,Borno,State,EOR
+,NG,BY,Bayelsa,State,EOR
+,NG,CR,Cross River,State,EOR
+,NG,DE,Delta,State,EOR
+,NG,EB,Ebonyi,State,EOR
+,NG,ED,Edo,State,EOR
+,NG,EK,Ekiti,State,EOR
+,NG,EN,Enugu,State,EOR
+,NG,FC,Abuja Capital Territory,Capital territory,EOR
+,NG,GO,Gombe,State,EOR
+,NG,IM,Imo,State,EOR
+,NG,JI,Jigawa,State,EOR
+,NG,KD,Kaduna,State,EOR
+,NG,KE,Kebbi,State,EOR
+,NG,KN,Kano,State,EOR
+,NG,KO,Kogi,State,EOR
+,NG,KT,Katsina,State,EOR
+,NG,KW,Kwara,State,EOR
+,NG,LA,Lagos,State,EOR
+,NG,NA,Nasarawa,State,EOR
+,NG,NI,Niger,State,EOR
+,NG,OG,Ogun,State,EOR
+,NG,ON,Ondo,State,EOR
+,NG,OS,Osun,State,EOR
+,NG,OY,Oyo,State,EOR
+,NG,PL,Plateau,State,EOR
+,NG,RI,Rivers,State,EOR
+,NG,SO,Sokoto,State,EOR
+,NG,TA,Taraba,State,EOR
+,NG,YO,Yobe,State,EOR
+,NG,ZA,Zamfara,State,EOR
+,NI,AN,Atlántico Norte,Autonomous region,EOR
+,NI,AS,Atlántico Sur,Autonomous region,EOR
+,NI,BO,Boaco,Department,EOR
+,NI,CA,Carazo,Department,EOR
+,NI,CI,Chinandega,Department,EOR
+,NI,CO,Chontales,Department,EOR
+,NI,ES,Estelí,Department,EOR
+,NI,GR,Granada,Department,EOR
+,NI,JI,Jinotega,Department,EOR
+,NI,LE,León,Department,EOR
+,NI,MD,Madriz,Department,EOR
+,NI,MN,Managua,Department,EOR
+,NI,MS,Masaya,Department,EOR
+,NI,MT,Matagalpa,Department,EOR
+,NI,NS,Nueva Segovia,Department,EOR
+,NI,RI,Rivas,Department,EOR
+,NI,SJ,Río San Juan,Department,EOR
+,NL,DR,Drenthe,Province,EOR
+,NL,FL,Flevoland,Province,EOR
+,NL,FR,Fryslân,Province,EOR
+,NL,GE,Gelderland,Province,EOR
+,NL,GR,Groningen,Province,EOR
+,NL,LI,Limburg,Province,EOR
+,NL,NB,Noord-Brabant,Province,EOR
+,NL,NH,Noord-Holland,Province,EOR
+,NL,OV,Overijssel,Province,EOR
+,NL,UT,Utrecht,Province,EOR
+,NL,ZE,Zeeland,Province,EOR
+,NL,ZH,Zuid-Holland,Province,EOR
+,NO,1,Østfold,County,EOR
+,NO,2,Akershus,County,EOR
+,NO,3,Oslo,County,EOR
+,NO,4,Hedmark,County,EOR
+,NO,5,Oppland,County,EOR
+,NO,6,Buskerud,County,EOR
+,NO,7,Vestfold,County,EOR
+,NO,8,Telemark,County,EOR
+,NO,9,Aust-Agder,County,EOR
+,NO,10,Vest-Agder,County,EOR
+,NO,11,Rogaland,County,EOR
+,NO,12,Hordaland,County,EOR
+,NO,14,Sogn og Fjordane,County,EOR
+,NO,15,Møre og Romsdal,County,EOR
+,NO,16,Sør-Trøndelag,County,EOR
+,NO,17,Nord-Trøndelag,County,EOR
+,NO,18,Nordland,County,EOR
+,NO,19,Troms,County,EOR
+,NO,20,Finnmark,County,EOR
+,NO,21,"Svalbard (Arctic Region)",Arctic region,EOR
+,NO,22,"Jan Mayen (Arctic Region)",Arctic region,EOR
+,NP,BA,Bagmati,Zone,EOR
+,NP,BH,Bheri,Zone,EOR
+,NP,DH,Dhawalagiri,Zone,EOR
+,NP,GA,Gandaki,Zone,EOR
+,NP,JA,Janakpur,Zone,EOR
+,NP,KA,Karnali,Zone,EOR
+,NP,KO,Kosi [Koshi],Zone,EOR
+,NP,LU,Lumbini,Zone,EOR
+,NP,MA,Mahakali,Zone,EOR
+,NP,ME,Mechi,Zone,EOR
+,NP,NA,Narayani,Zone,EOR
+,NP,RA,Rapti,Zone,EOR
+,NP,SA,Sagarmatha,Zone,EOR
+,NP,SE,Seti,Zone,EOR
+,NR,1,Aiwo,District,EOR
+,NR,2,Anabar,District,EOR
+,NR,3,Anetan,District,EOR
+,NR,4,Anibare,District,EOR
+,NR,5,Baiti,District,EOR
+,NR,6,Boe,District,EOR
+,NR,7,Buada,District,EOR
+,NR,8,Denigomodu,District,EOR
+,NR,9,Ewa,District,EOR
+,NR,10,Ijuw,District,EOR
+,NR,11,Meneng,District,EOR
+,NR,12,Nibok,District,EOR
+,NR,13,Uaboe,District,EOR
+,NR,14,Yaren,District,EOR
+,NZ,AUK,Auckland,region,EOR
+,NZ,BOP,Bay of Plenty,Region,EOR
+,NZ,CAN,Canterbury,Region,EOR
+,NZ,CIT,Chatham Islands Territory,Special Island Authorithy,EOR
+,NZ,GIS,Gisborne,region,EOR
+,NZ,HKB,Hawkes's Bay,Region,EOR
+,NZ,MBH,Marlborough,region,EOR
+,NZ,MWT,Manawatu-Wanganui,Region,EOR
+,NZ,NSN,"	Nelson",region,EOR
+,NZ,NTL,Northland,Region,EOR
+,NZ,OTA,Otago,Region,EOR
+,NZ,STL,Southland,Region,EOR
+,NZ,TAS,"	Tasman",Region,EOR
+,NZ,TKI,Taranaki,Region,EOR
+,NZ,WGN,Wellington,Region,EOR
+,NZ,WKO,Waikato,Region,EOR
+,NZ,WTC,West Coast,Region,EOR
+,OM,BJ,Janub al Batinah,governorate,EOR
+,OM,BS,Shamal al Batinah,governorate,EOR
+,OM,BU,Al Buraymi,governorate,EOR
+,OM,DA,Ad Dakhiliyah,governorate,EOR
+,OM,MA,Masqat,governorate,EOR
+,OM,MU,Musandam,governorate,EOR
+,OM,SJ,Janub ash Sharqiyah,governorate,EOR
+,OM,SS,Shamal ash Sharqiyah,governorate,EOR
+,OM,WU,AI Wusta,governorate,EOR
+,OM,ZA,Az Zahirah,Region,EOR
+,OM,ZU,Z¸ufar,governorate,EOR
+,PA,1,Bocas del Toro,Province,EOR
+,PA,10,Panamá Oeste,Province,EOR
+,PA,2,Coclé,Province,EOR
+,PA,3,Colón,Province,EOR
+,PA,4,Chiriquí,Province,EOR
+,PA,5,Darién,Province,EOR
+,PA,6,Herrera,Province,EOR
+,PA,7,Los Santos,Province,EOR
+,PA,8,Panamá,Province,EOR
+,PA,9,Veraguas,Province,EOR
+,PA,EM,Emberá,indigenous region,EOR
+,PA,KY,Kuna Yala,indigenous region,EOR
+,PA,NB,Ngöbe-Buglé,indigenous region,EOR
+,PE,AMA,Amazonas,Region,EOR
+,PE,ANC,Ancash,Region,EOR
+,PE,APU,Apurímac,Region,EOR
+,PE,ARE,Arequipa,Region,EOR
+,PE,AYA,Ayacucho,Region,EOR
+,PE,CAJ,Cajamarca,Region,EOR
+,PE,CAL,El Callao,Region,EOR
+,PE,CUS,Cuzco [Cusco],Region,EOR
+,PE,HUC,Huánuco,Region,EOR
+,PE,HUV,Huancavelica,Region,EOR
+,PE,ICA,Ica,Region,EOR
+,PE,JUN,Junín,Region,EOR
+,PE,LAL,La Libertad,Region,EOR
+,PE,LAM,Lambayeque,Region,EOR
+,PE,LIM,Lima,Region,EOR
+,PE,LMA,Lima hatun llaqta,Municipality,EOR
+,PE,LOR,Loreto,Region,EOR
+,PE,MDD,Madre de Dios,Region,EOR
+,PE,MOQ,Moquegua,Region,EOR
+,PE,PAS,Pasco,Region,EOR
+,PE,PIU,Piura,Region,EOR
+,PE,PUN,Puno,Region,EOR
+,PE,SAM,San Martín,Region,EOR
+,PE,TAC,Tacna,Region,EOR
+,PE,TUM,Tumbes,Region,EOR
+,PE,UCA,Ucayali,Region,EOR
+,PG,CPK,Chimbu,Province,EOR
+,PG,CPM,Central,Province,EOR
+,PG,EBR,East New Britain,Province,EOR
+,PG,EHG,Eastern Highlands,Province,EOR
+,PG,EPW,Enga,Province,EOR
+,PG,ESW,East Sepik,Province,EOR
+,PG,GPK,Gulf,Province,EOR
+,PG,HLA,Hela,Province,EOR
+,PG,JWK,Jiwaka,Province,EOR
+,PG,MBA,Milne Bay,Province,EOR
+,PG,MPL,Morobe,Province,EOR
+,PG,MPM,Madang,Province,EOR
+,PG,MRL,Manus,Province,EOR
+,PG,NCD,National Capital District (Port Moresby),District,EOR
+,PG,NIK,New Ireland,Province,EOR
+,PG,NPP,Northern,Province,EOR
+,PG,NSB,Bougainville,autonomous region,EOR
+,PG,SAN,West Sepik,Province,EOR
+,PG,SHM,Southern Highlands,Province,EOR
+,PG,WBK,West New Britain,Province,EOR
+,PG,WHM,Western Highlands,Province,EOR
+,PG,WPD,Western,Province,EOR
+,PH,0,National Capital Région (Manila),Region,EOR
+,PH,ABR,Abra,Province,EOR
+,PH,AGN,Agusan del Norte,Province,EOR
+,PH,AGS,Agusan del Sur,Province,EOR
+,PH,AKL,Aklan,Province,EOR
+,PH,ALB,Albay,Province,EOR
+,PH,ANT,Antique,Province,EOR
+,PH,APA,Apayao,Province,EOR
+,PH,AUR,Aurora,Province,EOR
+,PH,BAN,Bataan,Province,EOR
+,PH,BAS,Basilan,Province,EOR
+,PH,BEN,Benguet,Province,EOR
+,PH,BIL,Biliran,Province,EOR
+,PH,BOH,Bohol,Province,EOR
+,PH,BTG,Batangas,Province,EOR
+,PH,BTN,Batanes,Province,EOR
+,PH,BUK,Bukidnon,Province,EOR
+,PH,BUL,Bulacan,Province,EOR
+,PH,CAG,Cagayan,Province,EOR
+,PH,CAM,Camiguin,Province,EOR
+,PH,CAN,Camarines Norte,Province,EOR
+,PH,CAP,Capiz,Province,EOR
+,PH,CAS,Camarines Sur,Province,EOR
+,PH,CAT,Catanduanes,Province,EOR
+,PH,CAV,Cavite,Province,EOR
+,PH,CEB,Cebu,Province,EOR
+,PH,COM,Compostela Valley,Province,EOR
+,PH,DAO,Davao Oriental,Province,EOR
+,PH,DAS,Davao del Sur,Province,EOR
+,PH,DAV,Davao del Norte,Province,EOR
+,PH,DIN,Dinagat Islands,Province,EOR
+,PH,DVO,Kanlurang Dabaw,province,EOR
+,PH,EAS,Eastern Samar,Province,EOR
+,PH,GUI,Guimaras,Province,EOR
+,PH,IFU,Ifugao,Province,EOR
+,PH,ILI,Iloilo,Province,EOR
+,PH,ILN,Ilocos Norte,Province,EOR
+,PH,ILS,Ilocos Sur,Province,EOR
+,PH,ISA,Isabela,Province,EOR
+,PH,KAL,Kalinga-Apayao,Province,EOR
+,PH,LAG,Laguna,Province,EOR
+,PH,LAN,Lanao del Norte,Province,EOR
+,PH,LAS,Lanao del Sur,Province,EOR
+,PH,LEY,Leyte,Province,EOR
+,PH,LUN,La Union,Province,EOR
+,PH,MAD,Marinduque,Province,EOR
+,PH,MAG,Maguindanao,Province,EOR
+,PH,MAS,Masbate,Province,EOR
+,PH,MDC,Mindoro Occidental,Province,EOR
+,PH,MDR,Mindoro Oriental,Province,EOR
+,PH,MOU,Mountain Province,Province,EOR
+,PH,MSC,Misamis Occidental,Province,EOR
+,PH,MSR,Misamis Oriental,Province,EOR
+,PH,NCO,Kotabato,Province,EOR
+,PH,NEC,Negros occidental,Province,EOR
+,PH,NER,Negros oriental,Province,EOR
+,PH,NSA,Northern Samar,Province,EOR
+,PH,NUE,Nueva Ecija,Province,EOR
+,PH,NUV,Nueva Vizcaya,Province,EOR
+,PH,PAM,Pampanga,Province,EOR
+,PH,PAN,Pangasinan,Province,EOR
+,PH,PLW,Palawan,Province,EOR
+,PH,QUE,Quezon,Province,EOR
+,PH,QUI,Quirino,Province,EOR
+,PH,RIZ,Rizal,Province,EOR
+,PH,ROM,Romblon,Province,EOR
+,PH,SAR,Sarangani,Province,EOR
+,PH,SCO,South Cotabato,Province,EOR
+,PH,SIG,Siquijor,Province,EOR
+,PH,SLE,Southern Leyte,Province,EOR
+,PH,SLU,Sulu,Province,EOR
+,PH,SOR,Sorsogon,Province,EOR
+,PH,SUK,Sultan Kudarat,Province,EOR
+,PH,SUN,Surigao del Norte,Province,EOR
+,PH,SUR,Surigao del Sur,Province,EOR
+,PH,TAR,Tarlac,Province,EOR
+,PH,TAW,Tawi-Tawi,Province,EOR
+,PH,WSA,Western Samar,Province,EOR
+,PH,ZAN,Zamboanga del Norte,Province,EOR
+,PH,ZAS,Zamboanga del Sur,Province,EOR
+,PH,ZMB,Zambales,Province,EOR
+,PH,ZSI,Zamboanga Sibuguey [Zamboanga Sibugay],Province,EOR
+,PK,BA,Balochistan,Province,EOR
+,PK,GB,Gilgit-Baltistan,Pakistan administrered area,EOR
+,PK,IS,Islamabad,Federal capital territory,EOR
+,PK,JK,Azad Kashmir,Pakistan administrered area,EOR
+,PK,KP,Khyber Pakhtunkhwa,Province,EOR
+,PK,PB,Punjab,Province,EOR
+,PK,SD,Sindh,Province,EOR
+,PK,TA,Federally Administered Tribal Areas,Territory,EOR
+,PL,DS,Dolnoslaskie,Province,EOR
+,PL,KP,Kujawsko-pomorskie,Province,EOR
+,PL,LB,Lubuskie,Province,EOR
+,PL,LD,Lódzkie,Province,EOR
+,PL,LU,Lubelskie,Province,EOR
+,PL,MA,Malopolskie,Province,EOR
+,PL,MZ,Mazowieckie,Province,EOR
+,PL,OP,Opolskie,Province,EOR
+,PL,PD,Podlaskie,Province,EOR
+,PL,PK,Podkarpackie,Province,EOR
+,PL,PM,Pomorskie,Province,EOR
+,PL,SK,Swietokrzyskie,Province,EOR
+,PL,SL,Slaskie,Province,EOR
+,PL,WN,Warminsko-mazurskie,Province,EOR
+,PL,WP,Wielkopolskie,Province,EOR
+,PL,ZP,Zachodniopomorskie,Province,EOR
+,PS,BTH,Bethlehem,Governorate,EOR
+,PS,DEB,Deir El Balah,Governorate,EOR
+,PS,GZA,Gaza,Governorate,EOR
+,PS,HBN,Hebron,Governorate,EOR
+,PS,JEM,Jerusalem,Governorate,EOR
+,PS,JRH,"	Jericho and Al Aghwar",Governorate,EOR
+,PS,KYS,Khan Yunis,Governorate,EOR
+,PS,NBS,Nablus,Governorate,EOR
+,PS,NGZ,North Gaza,Governorate,EOR
+,PS,QQA,Qalqilya,Governorate,EOR
+,PS,RBH,Ramallah,Governorate,EOR
+,PS,RFH,Rafah,Governorate,EOR
+,PS,SLT,Salfit,Governorate,EOR
+,PS,TBS,Tubas,Governorate,EOR
+,PS,TKM,Tulkarm,Governorate,EOR
+,PT,1,Aveiro,District,EOR
+,PT,2,Beja,District,EOR
+,PT,3,Braga,District,EOR
+,PT,4,Bragança,District,EOR
+,PT,5,Castelo Branco,District,EOR
+,PT,6,Coimbra,District,EOR
+,PT,7,Évora,District,EOR
+,PT,8,Faro,District,EOR
+,PT,9,Guarda,District,EOR
+,PT,10,Leiria,District,EOR
+,PT,11,Lisboa,District,EOR
+,PT,12,Portalegre,District,EOR
+,PT,13,Porto,District,EOR
+,PT,14,Santarém,District,EOR
+,PT,15,Setúbal,District,EOR
+,PT,16,Viana do Castelo,District,EOR
+,PT,17,Vila Real,District,EOR
+,PT,18,Viseu,District,EOR
+,PT,20,Região Autónoma dos Açores,Autonomous region,EOR
+,PT,30,Região Autónoma da Madeira,Autonomous region,EOR
+,PW,2,Aimeliik    ,State,EOR
+,PW,4,Airai       ,State,EOR
+,PW,10,Angaur      ,State,EOR
+,PW,50,Hatobohei   ,State,EOR
+,PW,100,Kayangel    ,State,EOR
+,PW,150,Koror       ,State,EOR
+,PW,212,Melekeok    ,State,EOR
+,PW,214,Ngaraard    ,State,EOR
+,PW,218,Ngarchelong ,State,EOR
+,PW,222,Ngardmau    ,State,EOR
+,PW,224,Ngatpang    ,State,EOR
+,PW,226,Ngchesar    ,State,EOR
+,PW,227,Ngeremlengui,State,EOR
+,PW,228,Ngiwal      ,State,EOR
+,PW,350,Peleliu     ,State,EOR
+,PW,370,Sonsorol    ,State,EOR
+,PY,1,Concepción,Department,EOR
+,PY,10,Alto Paraná,Department,EOR
+,PY,11,Central,Department,EOR
+,PY,12,Ñeembucú,Department,EOR
+,PY,13,Amambay,Department,EOR
+,PY,14,Canindeyú,Department,EOR
+,PY,15,Presidente Hayes,Department,EOR
+,PY,16,Alto Paraguay,Department,EOR
+,PY,19,Boquerón,Department,EOR
+,PY,2,San Pedro,Department,EOR
+,PY,3,Cordillera,Department,EOR
+,PY,4,Guairá,Department,EOR
+,PY,5,Caaguazú,Department,EOR
+,PY,6,Caazapá,Department,EOR
+,PY,7,Itapúa,Department,EOR
+,PY,8,Misiones,Department,EOR
+,PY,9,Paraguarí,Department,EOR
+,PY,ASU,Asunción,Capital,EOR
+,QA,DA,Ad Dawhah,Municipality,EOR
+,QA,KH,Al Khawr wa adh Dhakhirah,Municipality,EOR
+,QA,MS,Ash Shamal,Municipality,EOR
+,QA,RA,Ar Rayyan,Municipality,EOR
+,QA,US,Umm Salal,Municipality,EOR
+,QA,WA,Al Wakrah,Municipality,EOR
+,QA,ZA,Az¸ Z¸a‘ayin,Municipality,EOR
+,RO,AB,Alba,Departments,EOR
+,RO,AG,Arges,Departments,EOR
+,RO,AR,Arad,Departments,EOR
+,RO,B,Bucuresti,Municipality,EOR
+,RO,BC,Bacau,Departments,EOR
+,RO,BH,Bihor,Departments,EOR
+,RO,BN,Bistrita-Nasaud,Departments,EOR
+,RO,BR,Braila,Departments,EOR
+,RO,BT,Botosani,Departments,EOR
+,RO,BV,Brasov,Departments,EOR
+,RO,BZ,Buzau,Departments,EOR
+,RO,CJ,Cluj,Departments,EOR
+,RO,CL,Calarasi,Departments,EOR
+,RO,CS,Caras-Severin,Departments,EOR
+,RO,CT,Constarta,Departments,EOR
+,RO,CV,Covasna,Departments,EOR
+,RO,DB,Dâmbovita,Departments,EOR
+,RO,DJ,Dolj,Departments,EOR
+,RO,GJ,Gorj,Departments,EOR
+,RO,GL,Galati,Departments,EOR
+,RO,GR,Giurgiu,Departments,EOR
+,RO,HD,Hunedoara,Departments,EOR
+,RO,HR,Harghita,Departments,EOR
+,RO,IF,Ilfov,Departments,EOR
+,RO,IL,Ialomita,Departments,EOR
+,RO,IS,Iasi,Departments,EOR
+,RO,MH,Mehedinti,Departments,EOR
+,RO,MM,Maramures,Departments,EOR
+,RO,MS,Mures,Departments,EOR
+,RO,NT,Neamt,Departments,EOR
+,RO,OT,Olt,Departments,EOR
+,RO,PH,Prahova,Departments,EOR
+,RO,SB,Sibiu,Departments,EOR
+,RO,SJ,Salaj,Departments,EOR
+,RO,SM,Satu Mare,Departments,EOR
+,RO,SV,Suceava,Departments,EOR
+,RO,TL,Tulcea,Departments,EOR
+,RO,TM,Timis,Departments,EOR
+,RO,TR,Teleorman,Departments,EOR
+,RO,VL,Vâlcea,Departments,EOR
+,RO,VN,Vrancea,Departments,EOR
+,RO,VS,Vaslui,Departments,EOR
+,RS,0,Beograd,City,EOR
+,RS,1,Severnobacki okrug,District,EOR
+,RS,2,Srednjebanatski okrug,District,EOR
+,RS,3,Severnobanatski okrug,District,EOR
+,RS,4,Južnobanatski okrug,District,EOR
+,RS,5,Zapadnobacki okrug,District,EOR
+,RS,6,Južnobacki okrug,District,EOR
+,RS,7,Sremski okrug,District,EOR
+,RS,8,Macvanski okrug,District,EOR
+,RS,9,Kolubarski okrug,District,EOR
+,RS,10,Podunavski okrug,District,EOR
+,RS,11,Branicevski okrug,District,EOR
+,RS,12,Šumadijski okrug,District,EOR
+,RS,13,Pomoravski okrug,District,EOR
+,RS,14,Borski okrug,District,EOR
+,RS,15,Zajecarski okrug,District,EOR
+,RS,16,Zlatiborski okrug,District,EOR
+,RS,17,Moravicki okrug,District,EOR
+,RS,18,Raški okrug,District,EOR
+,RS,19,Rasinski okrug,District,EOR
+,RS,20,Nišavski okrug,District,EOR
+,RS,21,Toplicki okrug,District,EOR
+,RS,22,Pirotski okrug,District,EOR
+,RS,23,Jablanicki okrug,District,EOR
+,RS,24,Pcinjski okrug,District,EOR
+,RS,25,Kosovski okrug,District,EOR
+,RS,26,Pecki okrug,District,EOR
+,RS,27,Prizrenski okrug,District,EOR
+,RS,28,Kosovsko-Mitrovacki okrug,District,EOR
+,RS,29,Kosovsko-Pomoravski okrug,District,EOR
+,RS,KM,Kosovo-Metohija,Autonomous province,EOR
+,RS,VO,Vojvodina,Autonomous province,EOR
+1,RU,AD,"Adygeya, Respublika",Republic,EOR
+1,RU,AL,"Altay, Respublika",Republic,EOR
+,RU,ALT,Altayskiy kray,Administrative territory,EOR
+,RU,AMU,Amurskaya oblast',Administrative region,EOR
+1,RU,ARK,"Arkhangel'skaya oblast,",Administrative region,EOR
+,RU,AST,Astrakhanskaya oblast',Administrative region,EOR
+1,RU,BA,"Bashkortostan, Respublika",Republic,EOR
+,RU,BEL,Belgorodskaya oblast',Administrative region,EOR
+,RU,BRY,Bryanskaya oblast',Administrative region,EOR
+1,RU,BU,"Buryatiya, Respublika",Republic,EOR
+,RU,CE,Chechenskaya Respublika,Republic,EOR
+,RU,CHE,Chelyabinskaya oblast',Administrative region,EOR
+,RU,CHU,Chukotskiy avtonomnyy okrug,Autonomous district,EOR
+,RU,CU,Chuvashskaya Respublika,Republic,EOR
+1,RU,DA,"Dagestan, Respublika",Republic,EOR
+,RU,IN,Ingushskaya Respublika [Respublika Ingushetiya],Republic,EOR
+,RU,IRK,Irkutskaya oblast',Administrative region,EOR
+,RU,IVA,Ivanovskaya oblast',Administrative region,EOR
+,RU,KAM,Kamchatskaya oblast',Administrative region,EOR
+,RU,KB,Kabardino-Balkarskaya Respublika,Republic,EOR
+,RU,KC,Karachayevo-Cherkesskaya Respublika,Republic,EOR
+,RU,KDA,Krasnodarskiy kray,Administrative territory,EOR
+,RU,KEM,Kemerovskaya oblast',Administrative region,EOR
+1,RU,KGD,"Kaliningradskaya oblast,",Administrative region,EOR
+,RU,KGN,Kurganskaya oblast',Administrative region,EOR
+,RU,KHA,Khabarovskiy kray,Administrative territory,EOR
+,RU,KHM,Khanty-Mansiyskiy avtonomnyy okrug,Autonomous district,EOR
+,RU,KIR,Kirovskaya oblast',Administrative region,EOR
+1,RU,KK,"Khakasiya, Respublika",Republic,EOR
+1,RU,KL,"Kalmykiya, Respublika",Republic,EOR
+,RU,KLU,Kaluzhskaya oblast',Administrative region,EOR
+1,RU,KO,"Komi, Respublika",Republic,EOR
+,RU,KOS,Kostromskaya oblast',Administrative region,EOR
+1,RU,KR,"Kareliya, Respublika",Republic,EOR
+,RU,KRS,Kurskaya oblast',Administrative region,EOR
+,RU,KYA,Krasnoyarskiy kray,Administrative territory,EOR
+,RU,LEN,Leningradskaya oblast',Administrative region,EOR
+,RU,LIP,Lipetskaya oblast',Administrative region,EOR
+,RU,MAG,Magadanskaya oblast',Administrative region,EOR
+1,RU,ME,"Mariy El, Respublika",Republic,EOR
+1,RU,MO,"Mordoviya, Respublika",Republic,EOR
+,RU,MOS,Moskovskaya oblast',Administrative region,EOR
+,RU,MOW,Moskva,Autonomous city,EOR
+,RU,MUR,Murmanskaya oblast',Administrative region,EOR
+,RU,NEN,Nenetskiy avtonomnyy okrug,Autonomous district,EOR
+,RU,NGR,Novgorodskaya oblast',Administrative region,EOR
+,RU,NIZ,Nizhegorodskaya oblast',Administrative region,EOR
+,RU,NVS,Novosibirskaya oblast',Administrative region,EOR
+,RU,OMS,Omskaya oblast',Administrative region,EOR
+,RU,ORE,Orenburgskaya oblast',Administrative region,EOR
+,RU,ORL,Orlovskaya oblast',Administrative region,EOR
+,RU,PER,Perm,Administrative territory,EOR
+,RU,PNZ,Penzenskaya oblast',Administrative region,EOR
+,RU,PRI,Primorskiy kray,Administrative territory,EOR
+,RU,PSK,Pskovskaya oblast',Administrative region,EOR
+,RU,ROS,Rostovskaya oblast',Administrative region,EOR
+,RU,RYA,Ryazanskaya oblast',Administrative region,EOR
+1,RU,SA,"Sakha, Respublika [Yakutiya]",Republic,EOR
+,RU,SAK,Sakhalinskaya oblast',Administrative region,EOR
+,RU,SAM,Samarskaya oblast',Administrative region,EOR
+,RU,SAR,Saratovskaya oblast',Administrative region,EOR
+1,RU,SE,"Severnaya Osetiya, Respublika Alaniya]",Republic,EOR
+,RU,SMO,Smolenskaya oblast',Administrative region,EOR
+,RU,SPE,Sankt-Peterburg,Autonomous city,EOR
+,RU,STA,Stavropol'skiy kray,Administrative territory,EOR
+,RU,SVE,Sverdlovskaya oblast',Administrative region,EOR
+1,RU,TA,"Tatarstan, Respublika",Republic,EOR
+,RU,TAM,Tambovskaya oblast',Administrative region,EOR
+,RU,TOM,Tomskaya oblast',Administrative region,EOR
+,RU,TUL,Tul'skaya oblast',Administrative region,EOR
+,RU,TVE,Tverskaya oblast',Administrative region,EOR
+1,RU,TY,"Tyva, Respublika [Tuva]",Republic,EOR
+,RU,TYU,Tyumenskaya oblast',Administrative region,EOR
+,RU,UD,Udmurtskaya Respublika,Republic,EOR
+,RU,ULY,Ul'yanovskaya oblast',Administrative region,EOR
+,RU,VGG,Volgogradskaya oblast',Administrative region,EOR
+,RU,VLA,Vladimirskaya oblast',Administrative region,EOR
+,RU,VLG,Vologodskaya oblast',Administrative region,EOR
+,RU,VOR,Voronezhskaya oblast',Administrative region,EOR
+,RU,YAN,Yamalo-Nenetskiy avtonomnyy okrug,Autonomous district,EOR
+,RU,YAR,Yaroslavskaya oblast',Administrative region,EOR
+,RU,YEV,Yevreyskaya avtonomnaya oblast',Autonomous region,EOR
+,RU,ZAB,Zabaykal'skiy kray,Administrative territory,EOR
+,RW,1,Ville de Kigali,Town council,EOR
+,RW,2,Est,Province,EOR
+,RW,3,Nord,Province,EOR
+,RW,4,Ouest,Province,EOR
+,RW,5,Sud,Province,EOR
+,SA,1,Ar Riyad,Province,EOR
+,SA,2,Makkah al Mukarramah,Province,EOR
+,SA,3,Al Madinah al Munawwarah,Province,EOR
+,SA,4,Ash Sharqiyah,Province,EOR
+,SA,5,AI Qasim,Province,EOR
+,SA,6,Ha'il,Province,EOR
+,SA,7,Tabuk,Province,EOR
+,SA,8,AI Hudud ash Shamaliyah,Province,EOR
+,SA,9,Jazan,Province,EOR
+,SA,10,Najran,Province,EOR
+,SA,11,AI Bahah,Province,EOR
+,SA,12,AI Jawf,Province,EOR
+,SA,14,'Asir,Province,EOR
+,SB,CE,Central,Province,EOR
+,SB,CH,Choiseul,Province,EOR
+,SB,CT,Capital Territory (Honiara),Capital territory,EOR
+,SB,GU,Guadalcanal,Province,EOR
+,SB,IS,Isabel,Province,EOR
+,SB,MK,Makira-Ulawa,Province,EOR
+,SB,ML,Malaita,Province,EOR
+,SB,RB,Rennell and Bellona,Province,EOR
+,SB,TE,Temotu,Province,EOR
+,SB,WE,Western,Province,EOR
+,SC,1,Anse aux Pins,District,EOR
+,SC,2,Anse Boileau         ,District,EOR
+,SC,3,Anse Étoile          ,District,EOR
+,SC,4,Au Cap,District,EOR
+,SC,5,Anse Royale          ,District,EOR
+,SC,6,Baie Lazare          ,District,EOR
+,SC,7,Baie Sainte Anne     ,District,EOR
+,SC,8,Beau Vallon          ,District,EOR
+,SC,9,Bel Air              ,District,EOR
+,SC,10,Bel Ombre            ,District,EOR
+,SC,11,Cascade              ,District,EOR
+,SC,12,Glacis               ,District,EOR
+,SC,13,Grand'Anse Mahé,District,EOR
+,SC,14,Grand'Anse Praslin,District,EOR
+,SC,15,La Digue             ,District,EOR
+,SC,16,La Rivière Anglaise  ,District,EOR
+,SC,17,Mont Buxton          ,District,EOR
+,SC,18,Mont Fleuri          ,District,EOR
+,SC,19,Plaisance            ,District,EOR
+,SC,20,Pointe La Rue        ,District,EOR
+,SC,21,Port Glaud           ,District,EOR
+,SC,22,Saint Louis          ,District,EOR
+,SC,23,Takamaka             ,District,EOR
+,SC,24,Lemamel,District,EOR
+,SC,25,Ros Kaiman,District,EOR
+,SD,DC,Wasat Darfur Zalinjay,State,EOR
+,SD,DE,Sharq Darfur,State,EOR
+,SD,DN,Shamal Darfur,State,EOR
+,SD,DS,Janub Darfur,State,EOR
+,SD,DW,Gharb Darfur,State,EOR
+,SD,GD,Al Qadarif,State,EOR
+,SD,GK,Gharb Kurdufan,state,EOR
+,SD,GZ,Al Jazirah,State,EOR
+,SD,KA,Kassala,State,EOR
+,SD,KH,Al Khartum,State,EOR
+,SD,KN,Shiamal Kurdufan,State,EOR
+,SD,KS,Janub Kurdufan,State,EOR
+,SD,NB,An Nil al Azraq,State,EOR
+,SD,NO,Ash Shamaliyah,State,EOR
+,SD,NR,Nahr an Nil,State,EOR
+,SD,NW,An Nil al Abya?,State,EOR
+,SD,RS,Al Ba?r al A?mar,State,EOR
+,SD,SI,Sinnar,State,EOR
+,SE,AB,Stockholms län,County,EOR
+,SE,AC,Västerbottens län,County,EOR
+,SE,BD,Norrbottens län,County,EOR
+,SE,C,Uppsala län,County,EOR
+,SE,D,Södermanlands län,County,EOR
+,SE,E,Östergötlands län,County,EOR
+,SE,F,Jönköpings län,County,EOR
+,SE,G,Kronoborgs län,County,EOR
+,SE,H,Kalmar län,County,EOR
+,SE,I,Gotlands län,County,EOR
+,SE,K,Blekinge län,County,EOR
+,SE,M,Skåne län,County,EOR
+,SE,N,Hallands län,County,EOR
+,SE,O,Västra Götalands län,County,EOR
+,SE,S,Värmlands län,County,EOR
+,SE,T,Örebro län,County,EOR
+,SE,U,Västmanlands län,County,EOR
+,SE,W,Dalarnes län,County,EOR
+,SE,X,Gävleborgs län,County,EOR
+,SE,Y,Västernorrlands län,County,EOR
+,SE,Z,Jämtlands län,County,EOR
+,SG,1,Central Singapore,District,EOR
+,SG,2,North East,District,EOR
+,SG,3,North West,District,EOR
+,SG,4,South East,District,EOR
+,SG,5,South West,District,EOR
+,SH,AC,Ascension,Geographical entity,EOR
+,SH,HL,Saint Helena,Geographical entity,EOR
+,SH,TA,Tristan da Cunha,Geographical entity,EOR
+,SI,1,Ajdovšcina,Commune,EOR
+,SI,2,Beltinci,Commune,EOR
+,SI,3,Bled,Commune,EOR
+,SI,4,Bohinj,Commune,EOR
+,SI,5,Borovnica,Commune,EOR
+,SI,6,Bovec,Commune,EOR
+,SI,7,Brda,Commune,EOR
+,SI,8,Brezovica,Commune,EOR
+,SI,9,Brežice,Commune,EOR
+,SI,10,Tišina,Commune,EOR
+,SI,11,Celje,Commune,EOR
+,SI,12,Cerklje na Gorenjskem,Commune,EOR
+,SI,13,Cerknica,Commune,EOR
+,SI,14,Cerkno,Commune,EOR
+,SI,15,Crenšovci,Commune,EOR
+,SI,16,Crna na Koroškem,Commune,EOR
+,SI,17,Crnomelj,Commune,EOR
+,SI,18,Destrnik,Commune,EOR
+,SI,19,Divaca,Commune,EOR
+,SI,20,Dobrepolje,Commune,EOR
+,SI,21,Dobrova-Polhov Gradec,Commune,EOR
+,SI,22,Dol pri Ljubljani,Commune,EOR
+,SI,23,Domžale,Commune,EOR
+,SI,24,Dornava,Commune,EOR
+,SI,25,Dravograd,Commune,EOR
+,SI,26,Duplek,Commune,EOR
+,SI,27,Gorenja vas-Poljane,Commune,EOR
+,SI,28,Gorišnica,Commune,EOR
+,SI,29,Gornja Radgona,Commune,EOR
+,SI,30,Gornji Grad,Commune,EOR
+,SI,31,Gornji Petrovci,Commune,EOR
+,SI,32,Grosuplje,Commune,EOR
+,SI,33,Šalovci,Commune,EOR
+,SI,34,Hrastnik,Commune,EOR
+,SI,35,Hrpelje-Kozina,Commune,EOR
+,SI,36,Idrija,Commune,EOR
+,SI,37,Ig,Commune,EOR
+,SI,38,Ilirska Bistrica,Commune,EOR
+,SI,39,Ivancna Gorica,Commune,EOR
+,SI,40,Izola,Commune,EOR
+,SI,41,Jesenice,Commune,EOR
+,SI,42,Juršinci,Commune,EOR
+,SI,43,Kamnik,Commune,EOR
+,SI,44,Kanal,Commune,EOR
+,SI,45,Kidricevo,Commune,EOR
+,SI,46,Kobarid,Commune,EOR
+,SI,47,Kobilje,Commune,EOR
+,SI,48,Kocevje,Commune,EOR
+,SI,49,Komen,Commune,EOR
+,SI,50,Koper,Commune,EOR
+,SI,51,Kozje,Commune,EOR
+,SI,52,Kranj,Commune,EOR
+,SI,53,Kranjska Gora,Commune,EOR
+,SI,54,Krško,Commune,EOR
+,SI,55,Kungota,Commune,EOR
+,SI,56,Kuzma,Commune,EOR
+,SI,57,Laško,Commune,EOR
+,SI,58,Lenart,Commune,EOR
+,SI,59,Lendava,Commune,EOR
+,SI,60,Litija,Commune,EOR
+,SI,61,Ljubljana,Commune,EOR
+,SI,62,Ljubno,Commune,EOR
+,SI,63,Ljutomer,Commune,EOR
+,SI,64,Logatec,Commune,EOR
+,SI,65,Loška dolina,Commune,EOR
+,SI,66,Loški Potok,Commune,EOR
+,SI,67,Luce,Commune,EOR
+,SI,68,Lukovica,Commune,EOR
+,SI,69,Majšperk,Commune,EOR
+,SI,70,Maribor,Commune,EOR
+,SI,71,Medvode,Commune,EOR
+,SI,72,Mengeš,Commune,EOR
+,SI,73,Metlika,Commune,EOR
+,SI,74,Mežica,Commune,EOR
+,SI,75,Miren-Kostanjevica,Commune,EOR
+,SI,76,Mislinja,Commune,EOR
+,SI,77,Moravce,Commune,EOR
+,SI,78,Moravske Toplice,Commune,EOR
+,SI,79,Mozirje,Commune,EOR
+,SI,80,Murska Sobota,Commune,EOR
+,SI,81,Muta,Commune,EOR
+,SI,82,Naklo,Commune,EOR
+,SI,83,Nazarje,Commune,EOR
+,SI,84,Nova Gorica,Commune,EOR
+,SI,85,Novo mesto,Commune,EOR
+,SI,86,Odranci,Commune,EOR
+,SI,87,Ormož,Commune,EOR
+,SI,88,Osilnica,Commune,EOR
+,SI,89,Pesnica,Commune,EOR
+,SI,90,Piran,Commune,EOR
+,SI,91,Pivka,Commune,EOR
+,SI,92,Podcetrtek,Commune,EOR
+,SI,93,Podvelka,Commune,EOR
+,SI,94,Postojna,Commune,EOR
+,SI,95,Preddvor,Commune,EOR
+,SI,96,Ptuj,Commune,EOR
+,SI,97,Puconci,Commune,EOR
+,SI,98,Race-Fram,Commune,EOR
+,SI,99,Radece,Commune,EOR
+,SI,100,Radenci,Commune,EOR
+,SI,101,Radlje ob Dravi,Commune,EOR
+,SI,102,Radovljica,Commune,EOR
+,SI,103,Ravne na Koroškem,Commune,EOR
+,SI,104,Ribnica,Commune,EOR
+,SI,105,Rogašovci,Commune,EOR
+,SI,106,Rogaška Slatina,Commune,EOR
+,SI,107,Rogatec,Commune,EOR
+,SI,108,Ruše,Commune,EOR
+,SI,109,Semic,Commune,EOR
+,SI,110,Sevnica,Commune,EOR
+,SI,111,Sežana,Commune,EOR
+,SI,112,Slovenj Gradec,Commune,EOR
+,SI,113,Slovenska Bistrica,Commune,EOR
+,SI,114,Slovenske Konjice,Commune,EOR
+,SI,115,Starše,Commune,EOR
+,SI,116,Sveti Jurij,Commune,EOR
+,SI,117,Šencur,Commune,EOR
+,SI,118,Šentilj,Commune,EOR
+,SI,119,Šentjernej,Commune,EOR
+,SI,120,Šentjur,Commune,EOR
+,SI,121,Škocjan,Commune,EOR
+,SI,122,Škofja Loka,Commune,EOR
+,SI,123,Škofljica,Commune,EOR
+,SI,124,Šmarje pri Jelšah,Commune,EOR
+,SI,125,Šmartno ob Paki,Commune,EOR
+,SI,126,Šoštanj,Commune,EOR
+,SI,127,Štore,Commune,EOR
+,SI,128,Tolmin,Commune,EOR
+,SI,129,Trbovlje,Commune,EOR
+,SI,130,Trebnje,Commune,EOR
+,SI,131,Tržic,Commune,EOR
+,SI,132,Turnišce,Commune,EOR
+,SI,133,Velenje,Commune,EOR
+,SI,134,Velike Lašce,Commune,EOR
+,SI,135,Videm,Commune,EOR
+,SI,136,Vipava,Commune,EOR
+,SI,137,Vitanje,Commune,EOR
+,SI,138,Vodice,Commune,EOR
+,SI,139,Vojnik,Commune,EOR
+,SI,140,Vrhnika,Commune,EOR
+,SI,141,Vuzenica,Commune,EOR
+,SI,142,Zagorje ob Savi,Commune,EOR
+,SI,143,Zavrc,Commune,EOR
+,SI,144,Zrece,Commune,EOR
+,SI,146,Železniki,Commune,EOR
+,SI,147,Žiri,Commune,EOR
+,SI,148,Benedikt,Commune,EOR
+,SI,149,Bistrica ob Sotli,Commune,EOR
+,SI,150,Bloke,Commune,EOR
+,SI,151,Braslovce,Commune,EOR
+,SI,152,Cankova,Commune,EOR
+,SI,153,Cerkvenjak,Commune,EOR
+,SI,154,Dobje,Commune,EOR
+,SI,155,Dobrna,Commune,EOR
+,SI,156,Dobrovnik,Commune,EOR
+,SI,157,Dolenjske Toplice,Commune,EOR
+,SI,158,Grad,Commune,EOR
+,SI,159,Hajdina,Commune,EOR
+,SI,160,Hoce-Slivnica,Commune,EOR
+,SI,161,Hodoš,Commune,EOR
+,SI,162,Horjul,Commune,EOR
+,SI,163,Jezersko,Commune,EOR
+,SI,164,Komenda,Commune,EOR
+,SI,165,Kostel,Commune,EOR
+,SI,166,Križevci,Commune,EOR
+,SI,167,Lovrenc na Pohorju,Commune,EOR
+,SI,168,Markovci,Commune,EOR
+,SI,169,Miklavž na Dravskem polju,Commune,EOR
+,SI,170,Mirna Pec,Commune,EOR
+,SI,171,Oplotnica,Commune,EOR
+,SI,172,Podlehnik,Commune,EOR
+,SI,173,Polzela,Commune,EOR
+,SI,174,Prebold,Commune,EOR
+,SI,175,Prevalje,Commune,EOR
+,SI,176,Razkrižje,Commune,EOR
+,SI,177,Ribnica na Pohorju,Commune,EOR
+,SI,178,Selnica ob Dravi,Commune,EOR
+,SI,179,Sodražica,Commune,EOR
+,SI,180,Solcava,Commune,EOR
+,SI,181,Sveta Ana,Commune,EOR
+,SI,182,Sveti Andraž v Slovenskih goricah,Commune,EOR
+,SI,183,Šempeter-Vrtojba,Commune,EOR
+,SI,184,Tabor,Commune,EOR
+,SI,185,Trnovska vas,Commune,EOR
+,SI,186,Trzin,Commune,EOR
+,SI,187,Velika Polana,Commune,EOR
+,SI,188,Veržej,Commune,EOR
+,SI,189,Vransko,Commune,EOR
+,SI,190,Žalec,Commune,EOR
+,SI,191,Žetale,Commune,EOR
+,SI,192,Žirovnica,Commune,EOR
+,SI,193,Žužemberk,Commune,EOR
+,SI,194,Šmartno pri Litiji,Commune,EOR
+,SI,195,Apace,Commune,EOR
+,SI,196,Cirkulane,Commune,EOR
+,SI,197,Kosanjevica na Krki,Commune,EOR
+,SI,198,Makole,Commune,EOR
+,SI,199,Mokronog-Trebelno,Commune,EOR
+,SI,200,Poljcane,Commune,EOR
+,SI,201,Renèe-Vogrsko,Commune,EOR
+,SI,202,Središce ob Dravi,Commune,EOR
+,SI,203,Straža,Commune,EOR
+,SI,204,"Sveta Trojica v Slovenskih Goricah",Commune,EOR
+,SI,205,Sveti Tomaž,Commune,EOR
+,SI,206,Šmarješke Toplice,Commune,EOR
+,SI,207,Gorje,Commune,EOR
+,SI,208,Log-Dragomer,Commune,EOR
+,SI,209,Recica ob Savinji,Commune,EOR
+,SI,210,Sveti Jurij v Slovenskih Goricah,Commune,EOR
+,SI,211,Šentrupert,Commune,EOR
+,SI,212,Mirna,Commune,EOR
+,SK,BC,Banskobystrický kraj,Region,EOR
+,SK,BL,Bratislavský kraj,Region,EOR
+,SK,KI,Košický kraj,Region,EOR
+,SK,NI,Nitriansky kraj,Region,EOR
+,SK,PV,Prešovský kraj,Region,EOR
+,SK,TA,Trnavský kraj,Region,EOR
+,SK,TC,Trenciansky kraj,Region,EOR
+,SK,ZI,Žilinský kraj,Region,EOR
+,SL,E,Eastern,Province,EOR
+,SL,N,Northern,Province,EOR
+,SL,S,Southern,Province,EOR
+,SL,W,Western Area (Freetown),Area,EOR
+,SM,1,Acquaviva      ,Municipality,EOR
+,SM,2,Chiesanuova    ,Municipality,EOR
+,SM,3,Domagnano      ,Municipality,EOR
+,SM,4,Faetano        ,Municipality,EOR
+,SM,5,Fiorentino     ,Municipality,EOR
+,SM,6,Borgo Maggiore ,Municipality,EOR
+,SM,7,San Marino     ,Municipality,EOR
+,SM,8,Montegiardino  ,Municipality,EOR
+,SM,9,Serravalle     ,Municipality,EOR
+,SN,DB ,Diourbel,Region,EOR
+,SN,DK,Dakar,Region,EOR
+,SN,FK,Fatick,Region,EOR
+,SN,KA,Kaffrine,Region,EOR
+,SN,KD,Kolda,Region,EOR
+,SN,KE,Kédougou,Region,EOR
+,SN,KL,Kaolack,Region,EOR
+,SN,LG,Louga,Region,EOR
+,SN,MT,Matam,Region,EOR
+,SN,SE,Sédhiou,Region,EOR
+,SN,SL,Saint-Louis,Region,EOR
+,SN,TC,Tambacounda,Region,EOR
+,SN,TH,Thiès,Region,EOR
+,SN,ZG,Ziguinchor,Region,EOR
+,SO,AW,Awdal,Region,EOR
+,SO,BK,Bakool,Region,EOR
+,SO,BN,Banaadir,Region,EOR
+,SO,BR,Bari,Region,EOR
+,SO,BY,Bay,Region,EOR
+,SO,GA,Galguduud,Region,EOR
+,SO,GE ,Gedo,Region,EOR
+,SO,HI,Hiiraan,Region,EOR
+,SO,JD,Jubbada Dhexe,Region,EOR
+,SO,JH,Jubbada Hoose,Region,EOR
+,SO,MU,Mudug,Region,EOR
+,SO,NU,Nugaal,Region,EOR
+,SO,SA,Sanaag,Region,EOR
+,SO,SD,Shabeellaha Dhexe,Region,EOR
+,SO,SH,Shabeellaha Hoose,Region,EOR
+,SO,SO,Sool,Region,EOR
+,SO,TO,Togdheer,Region,EOR
+,SO,WO,Woqooyi Galbeed,Region,EOR
+,SR,BR,Brokopondo,District,EOR
+,SR,CM,Commewijne,District,EOR
+,SR,CR,Coronie,District,EOR
+,SR,MA,Marowijne,District,EOR
+,SR,NI,Nickerie,District,EOR
+,SR,PM,Paramaribo,,EOR
+,SR,PR,Para,District,EOR
+,SR,SA,Saramacca,District,EOR
+,SR,SI,Sipaliwini,District,EOR
+,SR,WA,Wanica,District,EOR
+,SS,BN,Northern Bahr el Ghazal,State,EOR
+,SS,BW,Western Bahr el Ghazal,State,EOR
+,SS,EC,Central Equatoria,State,EOR
+,SS,EE,Eastern Equatoria,State,EOR
+,SS,EW,Western Equatoria,State,EOR
+,SS,JG,Jonglei,State,EOR
+,SS,LK,Lakes,State,EOR
+,SS,NU,Upper Nile,State,EOR
+,SS,UY,Unity,State,EOR
+,SS,WR,Warrap,State,EOR
+,ST,P,Príncipe,Province,EOR
+,ST,S,São Tomé,Province,EOR
+,SV,AH,Ahuachapán,Department,EOR
+,SV,CA,Cabañas,Department,EOR
+,SV,CH,Chalatenango,Department,EOR
+,SV,CU,Cuscatlán,Department,EOR
+,SV,LI,La Libertad,Department,EOR
+,SV,MO,Morazán,Department,EOR
+,SV,PA,La Paz,Department,EOR
+,SV,SA,Santa Ana,Department,EOR
+,SV,SM,San Miguel,Department,EOR
+,SV,SO,Sonsonate,Department,EOR
+,SV,SS,San Salvador,Department,EOR
+,SV,SV,San Vicente,Department,EOR
+,SV,UN,La Unión,Department,EOR
+,SV,US,Usulután,Department,EOR
+,SY,DI,Dimashq,Province,EOR
+,SY,DR,Dar'a,Province,EOR
+,SY,DY,Dayr az Zawr,Province,EOR
+,SY,HA,AI Hasakah,Province,EOR
+,SY,HI,Hims,Province,EOR
+,SY,HL,Halab,Province,EOR
+,SY,HM,Hamah,Province,EOR
+,SY,ID,Idlib,Province,EOR
+,SY,LA,AI Ladhiqiyah,Province,EOR
+,SY,QU,AI Qunaytirah,Province,EOR
+,SY,RA,Ar Raqqah,Province,EOR
+,SY,RD,Rif Dimashq,Province,EOR
+,SY,SU,As Suwayda',Province,EOR
+,SY,TA,Tartus,Province,EOR
+,TD,BA,Batha,Region,EOR
+,TD,BG,Ba?r al Ghazal,Region,EOR
+,TD,BO,Burku,Region,EOR
+,TD,CB,Chari-Baguirmi,Region,EOR
+,TD,EE,Ennedi-Est,Region,EOR
+,TD,EO,Ennedi-Ouest,Region,EOR
+,TD,GR,Guéra,Region,EOR
+,TD,HL,Hadjer Lamis,Region,EOR
+,TD,KA,Kanem,Region,EOR
+,TD,LC,Lac,Region,EOR
+,TD,LO,Logone-Occidental,Region,EOR
+,TD,LR,Logone-Oriental,Region,EOR
+,TD,MA,Mandoul,Region,EOR
+,TD,MC,Moyen-Chari,Region,EOR
+,TD,ME,Mayo-Kebbi-Est,Region,EOR
+,TD,MO,Mayo-Kebbi-Ouest,Region,EOR
+,TD,ND,Ville de Ndjamena,Region,EOR
+,TD,OD,Ouaddaï,Region,EOR
+,TD,SA,Salamat,Region,EOR
+,TD,SI,Sila,Region,EOR
+,TD,TA,Tandjilé,Region,EOR
+,TD,TI,Tibasti,Region,EOR
+,TD,WF,Wadi Fira,Region,EOR
+,TG,C,Centre,Region,EOR
+,TG,K,Kara,Region,EOR
+,TG,M,Maritime (Région),Region,EOR
+,TG,P,Plateaux,Region,EOR
+,TG,S,Savannes,Region,EOR
+,TH,10,Krung Thep Maha Nakhon [Bangkok],Metropolitan administration,EOR
+,TH,11,Samut Prakan,Province,EOR
+,TH,12,Nonthaburi,Province,EOR
+,TH,13,Pathum Thani,Province,EOR
+,TH,14,Phra Nakhon Si Ayutthaya,Province,EOR
+,TH,15,Ang Thong,Province,EOR
+,TH,16,Lop Buri,Province,EOR
+,TH,17,Sing Buri,Province,EOR
+,TH,18,Chai Nat,Province,EOR
+,TH,19,Saraburi,Province,EOR
+,TH,20,Chon Buri,Province,EOR
+,TH,21,Rayong,Province,EOR
+,TH,22,Chanthaburi,Province,EOR
+,TH,23,Trat,Province,EOR
+,TH,24,Chachoengsao,Province,EOR
+,TH,25,Prachin Buri,Province,EOR
+,TH,26,Nakhon Nayok,Province,EOR
+,TH,27,Sa Kaeo,Province,EOR
+,TH,30,Nakhon Ratchasima,Province,EOR
+,TH,31,Buri Ram,Province,EOR
+,TH,32,Surin,Province,EOR
+,TH,33,Si Sa Ket,Province,EOR
+,TH,34,Ubon Ratchathani,Province,EOR
+,TH,35,Yasothon,Province,EOR
+,TH,36,Chaiyaphum,Province,EOR
+,TH,37,Amnat Charoen,Province,EOR
+,TH,38,Bueng Kan,Province,EOR
+,TH,39,Nong Bua Lam Phu,Province,EOR
+,TH,40,Khon Kaen,Province,EOR
+,TH,41,Udon Thani,Province,EOR
+,TH,42,Loei,Province,EOR
+,TH,43,Nong Khai,Province,EOR
+,TH,44,Maha Sarakham,Province,EOR
+,TH,45,Roi Et,Province,EOR
+,TH,46,Kalasin,Province,EOR
+,TH,47,Sakon Nakhon,Province,EOR
+,TH,48,Nakhon Phanom,Province,EOR
+,TH,49,Mukdahan,Province,EOR
+,TH,50,Chiang Mai,Province,EOR
+,TH,51,Lamphun,Province,EOR
+,TH,52,Lampang,Province,EOR
+,TH,53,Uttaradit,Province,EOR
+,TH,54,Phrae,Province,EOR
+,TH,55,Nan,Province,EOR
+,TH,56,Phayao,Province,EOR
+,TH,57,Chiang Rai,Province,EOR
+,TH,58,Mae Hong Son,Province,EOR
+,TH,60,Nakhon Sawan,Province,EOR
+,TH,61,Uthai Thani,Province,EOR
+,TH,62,Kamphaeng Phet,Province,EOR
+,TH,63,Tak,Province,EOR
+,TH,64,Sukhothai,Province,EOR
+,TH,65,Phitsanulok,Province,EOR
+,TH,66,Phichit,Province,EOR
+,TH,67,Phetchabun,Province,EOR
+,TH,70,Ratchaburi,Province,EOR
+,TH,71,Kanchanaburi,Province,EOR
+,TH,72,Suphan Buri,Province,EOR
+,TH,73,Nakhon Pathom,Province,EOR
+,TH,74,Samut Sakhon,Province,EOR
+,TH,75,Samut Songkhram,Province,EOR
+,TH,76,Phetchaburi,Province,EOR
+,TH,77,Prachuap Khiri Khan,Province,EOR
+,TH,80,Nakhon Si Thammarat,Province,EOR
+,TH,81,Krabi,Province,EOR
+,TH,82,Phangnga,Province,EOR
+,TH,83,Phuket,Province,EOR
+,TH,84,Surat Thani,Province,EOR
+,TH,85,Ranong,Province,EOR
+,TH,86,Chumphon,Province,EOR
+,TH,90,Songkhla,Province,EOR
+,TH,91,Satun,Province,EOR
+,TH,92,Trang,Province,EOR
+,TH,93,Phatthalung,Province,EOR
+,TH,94,Pattani,Province,EOR
+,TH,95,Yala,Province,EOR
+,TH,96,Narathiwat,Province,EOR
+,TH,S ,Phatthaya,Special administrative city,EOR
+,TJ,DU,Dushanbe,Capital territory,EOR
+,TJ,GB,Kuhistoni Badakhshon,Autonomous region,EOR
+,TJ,KT,Khatlon,Region,EOR
+,TJ,SU,Sughd,Region,EOR
+,TL,AL,Aileu,District,EOR
+,TL,AN,Ainaro,District,EOR
+,TL,BA,Baucau,District,EOR
+,TL,BO,Bobonaro,District,EOR
+,TL,CO,Cova Lima,District,EOR
+,TL,DI,Díli,District,EOR
+,TL,ER,Ermera,District,EOR
+,TL,LA,Lautem,District,EOR
+,TL,LI,Liquiça,District,EOR
+,TL,MF,Manufahi,District,EOR
+,TL,MT,Manatuto,District,EOR
+,TL,OE,Oecussi,District,EOR
+,TL,VI,Viqueque,District,EOR
+,TM,A,Ahal,Region,EOR
+,TM,B,Balkan,Region,EOR
+,TM,D,Dasoguz,Region,EOR
+,TM,L,Lebap,Region,EOR
+,TM,M,Mary,Region,EOR
+,TM,S,Asgabat,City,EOR
+,TN,11,Tunis,Governorate,EOR
+,TN,12,L'Ariana,Governorate,EOR
+,TN,13,Ben Arous,Governorate,EOR
+,TN,14,La Manouba,Governorate,EOR
+,TN,21,Nabeul,Governorate,EOR
+,TN,22,Zaghouan,Governorate,EOR
+,TN,23,Bizerte,Governorate,EOR
+,TN,31,Béja,Governorate,EOR
+,TN,32,Jendouba,Governorate,EOR
+,TN,33,Le Kef,Governorate,EOR
+,TN,34,Siliana,Governorate,EOR
+,TN,41,Kairouan,Governorate,EOR
+,TN,42,Kasserine,Governorate,EOR
+,TN,43,Sidi Bouzid,Governorate,EOR
+,TN,51,Sousse,Governorate,EOR
+,TN,52,Monastir,Governorate,EOR
+,TN,53,Mahdia,Governorate,EOR
+,TN,61,Sfax,Governorate,EOR
+,TN,71,Gafsa,Governorate,EOR
+,TN,72,Tozeur,Governorate,EOR
+,TN,73,"	Kébili",Governorate,EOR
+,TN,81,Gabès,Governorate,EOR
+,TN,82,Médenine,Governorate,EOR
+,TN,83,Tataouine,Governorate,EOR
+,TO,1,'Eua,Division,EOR
+,TO,2,Ha'apai,Division,EOR
+,TO,3,Niuas,Division,EOR
+,TO,4,Tongatapu,Division,EOR
+,TO,5,Vava'u,Division,EOR
+,TR,1,Adana,Province,EOR
+,TR,2,Adiyaman,Province,EOR
+,TR,3,Afyonkarahisar,Province,EOR
+,TR,4,Agri,Province,EOR
+,TR,5,Amasya,Province,EOR
+,TR,6,Ankara,Province,EOR
+,TR,7,Antalya,Province,EOR
+,TR,8,Artvin,Province,EOR
+,TR,9,Aydin,Province,EOR
+,TR,10,Balikesir,Province,EOR
+,TR,11,Bilecik,Province,EOR
+,TR,12,Bingöl,Province,EOR
+,TR,13,Bitlis,Province,EOR
+,TR,14,Bolu,Province,EOR
+,TR,15,Burdur,Province,EOR
+,TR,16,Bursa,Province,EOR
+,TR,17,Canakkale,Province,EOR
+,TR,18,Çankiri,Province,EOR
+,TR,19,Corum,Province,EOR
+,TR,20,Denizli,Province,EOR
+,TR,21,Diyarbakir,Province,EOR
+,TR,22,Edirne,Province,EOR
+,TR,23,Elazig,Province,EOR
+,TR,24,Erzincan,Province,EOR
+,TR,25,Erzurum,Province,EOR
+,TR,26,Eskisehir,Province,EOR
+,TR,27,Gaziantep,Province,EOR
+,TR,28,Giresun,Province,EOR
+,TR,29,Gümüshane,Province,EOR
+,TR,30,Hakkari,Province,EOR
+,TR,31,Hatay,Province,EOR
+,TR,32,Isparta,Province,EOR
+,TR,33,Mersin,Province,EOR
+,TR,34,Istanbul,Province,EOR
+,TR,35,Izmir,Province,EOR
+,TR,36,Kars,Province,EOR
+,TR,37,Kastamonu,Province,EOR
+,TR,38,Kayseri,Province,EOR
+,TR,39,Kirklareli,Province,EOR
+,TR,40,Kirsehir,Province,EOR
+,TR,41,Kocaeli,Province,EOR
+,TR,42,Konya,Province,EOR
+,TR,43,Kütahya,Province,EOR
+,TR,44,Malatya,Province,EOR
+,TR,45,Manisa,Province,EOR
+,TR,46,Kahramanmaras,Province,EOR
+,TR,47,Mardin,Province,EOR
+,TR,48,Mugla,Province,EOR
+,TR,49,Mus,Province,EOR
+,TR,50,Nevsehir,Province,EOR
+,TR,51,Nigde,Province,EOR
+,TR,52,Ordu,Province,EOR
+,TR,53,Rize,Province,EOR
+,TR,54,Sakarya,Province,EOR
+,TR,55,Samsun,Province,EOR
+,TR,56,Siirt,Province,EOR
+,TR,57,Sinop,Province,EOR
+,TR,58,Sivas,Province,EOR
+,TR,59,Tekirdag,Province,EOR
+,TR,60,Tokat,Province,EOR
+,TR,61,Trabzon,Province,EOR
+,TR,62,Tunceli,Province,EOR
+,TR,63,Sanliurfa,Province,EOR
+,TR,64,Usak,Province,EOR
+,TR,65,Van,Province,EOR
+,TR,66,Yozgat,Province,EOR
+,TR,67,Zonguldak,Province,EOR
+,TR,68,Aksaray,Province,EOR
+,TR,69,Bayburt,Province,EOR
+,TR,70,Karaman,Province,EOR
+,TR,71,Kirikkale,Province,EOR
+,TR,72,Batman,Province,EOR
+,TR,73,Sirnak,Province,EOR
+,TR,74,Bartin,Province,EOR
+,TR,75,Ardahan,Province,EOR
+,TR,76,Igdir,Province,EOR
+,TR,77,Yalova,Province,EOR
+,TR,78,Karabuk,Province,EOR
+,TR,79,Kilis,Province,EOR
+,TR,80,Osmaniye,Province,EOR
+,TR,81,Düzce,Province,EOR
+,TT,ARI,Arima,Municipality,EOR
+,TT,CHA,Chaguanas,Municipality,EOR
+,TT,CTT,Couva-Tabaquite-Talparo,Region,EOR
+,TT,DMN,Diego Martin,Region,EOR
+,TT,MRC,Mayaro-Rio Claro,region,EOR
+,TT,PED,Penal-Debe,Region,EOR
+,TT,POS,Port of Spain,Municipality,EOR
+,TT,PRT,Princes Town,Region,EOR
+,TT,PTF,Point Fortin,Municipality,EOR
+,TT,SFO,San Fernando,Municipality,EOR
+,TT,SGE,Sangre Grande,Region,EOR
+,TT,SIP,Siparia,Region,EOR
+,TT,SJL,San Juan-Laventille,Region,EOR
+,TT,TOB,Tobago,ward,EOR
+,TT,TUP,Tunapuna-Piarco,Region,EOR
+,TV,FUN,Funafuti,Town council,EOR
+,TV,NIT,Niutao,Island council,EOR
+,TV,NIU,Nui,Island council,EOR
+,TV,NKF,Nukufetau,Island council,EOR
+,TV,NKL,Nukulaelae,Island council,EOR
+,TV,NMA,Nanumea,Island council,EOR
+,TV,NMG,Nanumanga,Island council,EOR
+,TV,VAI,Vaitupu,Island council,EOR
+,TW,CHA,Changhua,district,EOR
+,TW,CYI,Chiayi,Municipality,EOR
+,TW,CYQ,Chiayi,district,EOR
+,TW,HSQ,Hsinchu,district,EOR
+,TW,HSZ,Hsinchu,Municipality,EOR
+,TW,HUA,Hualien,district,EOR
+,TW,ILA,Yilan,district,EOR
+,TW,KEE,Keelung,Municipality,EOR
+,TW,KHH,Kaohsiung,special municipality,EOR
+,TW,KIN,Kinmen,district,EOR
+,TW,LIE,Lienchiang,district,EOR
+,TW,MIA,Miaoli,district,EOR
+,TW,NAN,Nantou,district,EOR
+,TW,NWT,New Taipei,special municipality,EOR
+,TW,PEN,Penghu,district,EOR
+,TW,PIF,Pingtung,district,EOR
+,TW,TAO,Taoyuan,special municipality,EOR
+,TW,TNN,Tainan,special municipality,EOR
+,TW,TPE,Taipei,special municipality,EOR
+,TW,TTT,Taitung,district,EOR
+,TW,TXG,Taichung,special municipality,EOR
+,TW,YUN,Yunlin,district,EOR
+,TZ,1,Arusha,Region,EOR
+,TZ,2,Dar es Salaam,Region,EOR
+,TZ,3,Dodoma,Region,EOR
+,TZ,4,Iringa,Region,EOR
+,TZ,5,Kagera,Region,EOR
+,TZ,6,Kaskazini Pemba,Region,EOR
+,TZ,7,Kaskazini Unguja,Region,EOR
+,TZ,8,Kigoma,Region,EOR
+,TZ,9,Kilimanjaro,Region,EOR
+,TZ,10,Kusini Pemba,Region,EOR
+,TZ,11,Kusini Unguja,Region,EOR
+,TZ,12,Lindi,Region,EOR
+,TZ,13,Mara,Region,EOR
+,TZ,14,Mbeya,Region,EOR
+,TZ,15,Mjini Magharibi,Region,EOR
+,TZ,16,Morogoro,Region,EOR
+,TZ,17,Mtwara,Region,EOR
+,TZ,18,Mwanza,Region,EOR
+,TZ,19,Pwani,Region,EOR
+,TZ,20,Rukwa,Region,EOR
+,TZ,21,Ruvuma,Region,EOR
+,TZ,22,Shinyanga,Region,EOR
+,TZ,23,Singida,Region,EOR
+,TZ,24,Tabora,Region,EOR
+,TZ,25,Tanga,Region,EOR
+,TZ,26,Manyara,Region,EOR
+,TZ,27,Geita,Region,EOR
+,TZ,28,Katavi,Region,EOR
+,TZ,29,Njombe,Region,EOR
+,TZ,30,Simiyu,Region,EOR
+,UA,5,Vinnytska oblast,Region,EOR
+,UA,7,Volynska oblast,Region,EOR
+,UA,9,Luhanska oblast,Region,EOR
+,UA,12,Dnipropetrovska oblast,Region,EOR
+,UA,14,Donetska oblast,Region,EOR
+,UA,18,Zhytomyrska oblast,Region,EOR
+,UA,21,Zakarpatska oblast,Region,EOR
+,UA,23,Zaporizka oblast,Region,EOR
+,UA,26,Ivano-Frankivska oblast,Region,EOR
+,UA,30,Kyiv,City,EOR
+,UA,32,Kyivska oblast,Region,EOR
+,UA,35,Kirovohradska oblast,Region,EOR
+,UA,40,Sevastopol,City,EOR
+,UA,43,Avtonomna Respublika Krym,Republic,EOR
+,UA,46,Lvivska oblast,Region,EOR
+,UA,48,Mykolaivska oblast,Region,EOR
+,UA,51,Odeska oblast,Region,EOR
+,UA,53,Poltavska oblast,Region,EOR
+,UA,56,Rivnenska oblast,Region,EOR
+,UA,59,Sumska oblast,Region,EOR
+,UA,61,Ternopilska oblast,Region,EOR
+,UA,63,Kharkivska oblast,Region,EOR
+,UA,65,Khersonska oblast,Region,EOR
+,UA,68,Khmelnytska oblast,Region,EOR
+,UA,71,Cherkaska oblast,Region,EOR
+,UA,74,Chernihivska oblast,Region,EOR
+,UA,77,Chernivetska oblast,Region,EOR
+,UG,101,Kalangala,District,EOR
+,UG,102,Kampala,City,EOR
+,UG,103,Kiboga,District,EOR
+,UG,104,Luwero,District,EOR
+,UG,105,Masaka,District,EOR
+,UG,106,Mpigi,District,EOR
+,UG,107,Mubende,District,EOR
+,UG,108,Mukono,District,EOR
+,UG,109,Nakasongola,District,EOR
+,UG,110,Rakai,District,EOR
+,UG,111,Sembabule,District,EOR
+,UG,112,Kayunga,District,EOR
+,UG,113,Wakiso,District,EOR
+,UG,114,Mityana,District,EOR
+,UG,115,Nakaseke,District,EOR
+,UG,116,Lyantonde,District,EOR
+,UG,117,Buikwe,District,EOR
+,UG,118,Bukomansibi,District,EOR
+,UG,119,Butambala,District,EOR
+,UG,120,Buvuma,District,EOR
+,UG,121,Gomba,District,EOR
+,UG,122,Kalungu,District,EOR
+,UG,123,Kyankwanzi,District,EOR
+,UG,124,Lwengo,District,EOR
+,UG,201,Bugiri,District,EOR
+,UG,202,Busia,District,EOR
+,UG,203,Iganga,District,EOR
+,UG,204,Jinja,District,EOR
+,UG,205,Kamuli,District,EOR
+,UG,206,Kapchorwa,District,EOR
+,UG,207,Katakwi,District,EOR
+,UG,208,Kumi,District,EOR
+,UG,209,Mbale,District,EOR
+,UG,210,Pallisa,District,EOR
+,UG,211,Soroti,District,EOR
+,UG,212,Tororo,District,EOR
+,UG,213,Kaberamaido,District,EOR
+,UG,215,Sironko,District,EOR
+,UG,216,Amuria,District,EOR
+,UG,217,Budaka,District,EOR
+,UG,218,Bukwa,District,EOR
+,UG,219,Butaleja,District,EOR
+,UG,220,Kaliro,District,EOR
+,UG,221,Manafwa,District,EOR
+,UG,222,Namutumba,District,EOR
+,UG,223,Bududa,District,EOR
+,UG,224,Bukedea,District,EOR
+,UG,225,Bulambuli,District,EOR
+,UG,226,Buyende,District,EOR
+,UG,227,Kibuku,District,EOR
+,UG,228,Kween,District,EOR
+,UG,229,Luuka,District,EOR
+,UG,230,Namayingo,District,EOR
+,UG,231,Ngora,District,EOR
+,UG,232,Serere,District,EOR
+,UG,244,Mayuge,District,EOR
+,UG,301,Adjumani,District,EOR
+,UG,302,Apac,District,EOR
+,UG,303,Arua,District,EOR
+,UG,304,Gulu,District,EOR
+,UG,305,Kitgum,District,EOR
+,UG,306,Kotido,District,EOR
+,UG,307,Lira,District,EOR
+,UG,308,Moroto,District,EOR
+,UG,309,Moyo,District,EOR
+,UG,310,Nebbi,District,EOR
+,UG,311,Nakapiripirit,District,EOR
+,UG,312,Pader,District,EOR
+,UG,313,Yumbe,District,EOR
+,UG,314,Amolatar,District,EOR
+,UG,315,Kaabong,District,EOR
+,UG,316,Koboko,District,EOR
+,UG,317,Abim,District,EOR
+,UG,318,Dokolo,District,EOR
+,UG,319,Amuru,District,EOR
+,UG,320,Maracha,District,EOR
+,UG,321,Oyam,District,EOR
+,UG,401,Bundibugyo,District,EOR
+,UG,402,Bushenyi,District,EOR
+,UG,403,Hoima,District,EOR
+,UG,404,Kabale,District,EOR
+,UG,405,Kabarole,District,EOR
+,UG,406,Kasese,District,EOR
+,UG,407,Kibaale,District,EOR
+,UG,408,Kisoro,District,EOR
+,UG,409,Masindi,District,EOR
+,UG,410,Mbarara,District,EOR
+,UG,411,Ntungamo,District,EOR
+,UG,412,Rukungiri,District,EOR
+,UG,413,Kamwenge,District,EOR
+,UG,414,Kanungu,District,EOR
+,UG,415,Kyenjojo,District,EOR
+,UG,416,Ibanda,District,EOR
+,UG,417,Isingiro,District,EOR
+,UG,418,Kiruhura,District,EOR
+,UG,419,Buliisa,District,EOR
+,UG,420,Kiryandongo,District,EOR
+,UG,421,Kyegegwa,District,EOR
+,UG,422,Mitooma,District,EOR
+,UG,423,Ntoroko,District,EOR
+,UG,424,Rubirizi,District,EOR
+,UG,425,Sheema,District,EOR
+,UM,67,Johnston Atoll (ISO reserved code = JT),Islands/Groups of Islands,EOR
+,UM,71,Midway Islands (ISO reserved code = I),Islands/Groups of Islands,EOR
+,UM,76,Navassa Island (ISO reserved code = NV),Islands/Groups of Islands,EOR
+,UM,79,Wake Island (ISO reserved code = WK),Islands/Groups of Islands,EOR
+,UM,81,Baker Island,Islands/Groups of Islands,EOR
+,UM,84,Howland Island,Islands/Groups of Islands,EOR
+,UM,86,Jarvis Island,Islands/Groups of Islands,EOR
+,UM,89,Kingman Reef,Islands/Groups of Islands,EOR
+,UM,95,Palmyra Atoll,Islands/Groups of Islands,EOR
+,US,AK,Alaska,State,EOR
+,US,AL,Alabama,State,EOR
+,US,AR,Arkansas,State,EOR
+,US,AS,American Samoa (see also separate entry under AS),Outlying area,EOR
+,US,AZ,Arizona,State,EOR
+,US,CA,California,State,EOR
+,US,CO,Colorado,State,EOR
+,US,CT,Connecticut,State,EOR
+,US,DC,District of Columbia,District,EOR
+,US,DE,Delaware,State,EOR
+,US,FL,Florida,State,EOR
+,US,GA,Georgia,State,EOR
+,US,GU,Guam (see also separate entry under GU),Outlying area,EOR
+,US,HI,Hawaii,State,EOR
+,US,IA,Iowa,State,EOR
+,US,ID,Idaho,State,EOR
+,US,IL,Illinois,State,EOR
+,US,IN,Indiana,State,EOR
+,US,KS,Kansas,State,EOR
+,US,KY,Kentucky,State,EOR
+,US,LA,Louisiana,State,EOR
+,US,MA,Massachusetts,State,EOR
+,US,MD,Maryland,State,EOR
+,US,ME,Maine,State,EOR
+,US,MI,Michigan,State,EOR
+,US,MN,Minnesota,State,EOR
+,US,MO,Missouri,State,EOR
+,US,MP,Northern Mariana Islands (see also separate entry MP),Outlying area,EOR
+,US,MS,Mississippi,State,EOR
+,US,MT,Montana,State,EOR
+,US,NC,North Carolina,State,EOR
+,US,ND,North Dakota,State,EOR
+,US,NE,Nebraska,State,EOR
+,US,NH,New Hampshire,State,EOR
+,US,NJ,New Jersey,State,EOR
+,US,NM,New Mexico,State,EOR
+,US,NV,Nevada,State,EOR
+,US,NY,New York,State,EOR
+,US,OH,Ohio,State,EOR
+,US,OK,Oklahoma,State,EOR
+,US,OR,Oregon,State,EOR
+,US,PA,Pennsylvania,State,EOR
+,US,PR,Puerto Rico (see also separate entry under PR),Outlying area,EOR
+,US,RI,Rhode Island,State,EOR
+,US,SC,South Carolina,State,EOR
+,US,SD,South Dakota,State,EOR
+,US,TN,Tennessee,State,EOR
+,US,TX,Texas,State,EOR
+,US,UM,U.S. Minor Outlying Islands (cf. separate entry UM),Outlying area,EOR
+,US,UT,Utah,State,EOR
+,US,VA,Virginia,State,EOR
+,US,VI,Virgin Islands of the U.S. (see also separate entry VI),Outlying area,EOR
+,US,VT,Vermont,State,EOR
+,US,WA,Washington,State,EOR
+,US,WI,Wisconsin,State,EOR
+,US,WV,West Virginia,State,EOR
+,US,WY,Wyoming,State,EOR
+,UY,AR,Artigas,Department,EOR
+,UY,CA,Canelones,Department,EOR
+,UY,CL,Cerro Largo,Department,EOR
+,UY,CO,Colonia,Department,EOR
+,UY,DU,Durazno,Department,EOR
+,UY,FD,Florida,Department,EOR
+,UY,FS,Flores,Department,EOR
+,UY,LA,Lavalleja,Department,EOR
+,UY,MA,Maldonado,Department,EOR
+,UY,MO,Montevideo,Department,EOR
+,UY,PA,Paysandú,Department,EOR
+,UY,RN,Río Negro,Department,EOR
+,UY,RO,Rocha,Department,EOR
+,UY,RV,Rivera,Department,EOR
+,UY,SA,Salto,Department,EOR
+,UY,SJ,San José,Department,EOR
+,UY,SO,Soriano,Department,EOR
+,UY,TA,Tacuarembó,Department,EOR
+,UY,TT,Treinta y Tres,Department,EOR
+,UZ,AN,Andijon,Region,EOR
+,UZ,BU,Bukhoro,Region,EOR
+,UZ,FA,Farg‘ona,Region,EOR
+,UZ,JI,Jizzax,Region,EOR
+,UZ,KH,Khorazm,Region,EOR
+,UZ,NG,Namangan,Region,EOR
+,UZ,NW,Nawoiy,Region,EOR
+,UZ,QA,Qashqadaryo,Region,EOR
+,UZ,QR,Qoraqalpog‘iston Respublikasi,Republic,EOR
+,UZ,SA,Samarqand,Region,EOR
+,UZ,SI,Sirdaryo,Region,EOR
+,UZ,SU,Surkhondaryo,Region,EOR
+,UZ,TK,Toshkent,City,EOR
+,UZ,TO,Toshkent,Region,EOR
+,UZ,XO,Xorazm,Region,EOR
+,VC,1,Charlotte     ,Parish,EOR
+,VC,2,Saint Andrew  ,Parish,EOR
+,VC,3,Saint David   ,Parish,EOR
+,VC,4,Saint George  ,Parish,EOR
+,VC,5,Saint Patrick ,Parish,EOR
+,VC,6,Grenadines    ,Parish,EOR
+,VE,A,Distrito Capital,Capital district,EOR
+,VE,B,Anzoátegui,State,EOR
+,VE,C,Apure,State,EOR
+,VE,D,Aragua,State,EOR
+,VE,E,Barinas,State,EOR
+,VE,F,Bolívar,State,EOR
+,VE,G,Carabobo,State,EOR
+,VE,H,Cojedes,State,EOR
+,VE,I,Falcón,State,EOR
+,VE,J,Guárico,State,EOR
+,VE,K,Lara,State,EOR
+,VE,L,Mérida,State,EOR
+,VE,M,Miranda,State,EOR
+,VE,N,Monagas,State,EOR
+,VE,O,Nueva Esparta,State,EOR
+,VE,P,Portuguesa,State,EOR
+,VE,R,Sucre,State,EOR
+,VE,S,Táchira,State,EOR
+,VE,T,Trujillo,State,EOR
+,VE,U,Yaracuy,State,EOR
+,VE,V,Zulia,State,EOR
+,VE,W,Dependencias Federales,Federal dependencies,EOR
+,VE,X,vargas,State,EOR
+,VE,Y,Delta Amacuro,State,EOR
+,VE,Z,Amazonas,State,EOR
+,VN,1,Lai Châu,Province,EOR
+,VN,2,Lào Cai,Province,EOR
+,VN,3,Hà Giang,Province,EOR
+,VN,4,Cao B?ng,Province,EOR
+,VN,5,Son La,Province,EOR
+,VN,6,Yên Bái,Province,EOR
+,VN,7,Tuyên Quang,Province,EOR
+,VN,9,L?ng Son,Province,EOR
+,VN,13,Qu?ng Ninh,Province,EOR
+,VN,14,Hòa Bình,Province,EOR
+,VN,18,Ninh Bình,Province,EOR
+,VN,20,Thái Bình,Province,EOR
+,VN,21,Thanh Hóa,Province,EOR
+,VN,22,Ngh? An,Province,EOR
+,VN,23,Hà Tinh,Province,EOR
+,VN,24,Qu?ng Bình,Province,EOR
+,VN,25,Qu?ng Tr?,Province,EOR
+,VN,26,Th?a Thiên-Hu?,Province,EOR
+,VN,27,Qu?ng Nam,Province,EOR
+,VN,28,Kon Tum,Province,EOR
+,VN,29,Qu?ng Ngãi,Province,EOR
+,VN,30,Gia Lai,Province,EOR
+,VN,31,Bình Ð?nh,Province,EOR
+,VN,32,Phú Yên,Province,EOR
+,VN,33,Ð?k L?k,Province,EOR
+,VN,34,Khánh Hòa,Province,EOR
+,VN,35,Lâm Ð?ng,Province,EOR
+,VN,36,Ninh Thu?n,Province,EOR
+,VN,37,Tây Ninh,Province,EOR
+,VN,39,Ð?ng Nai,Province,EOR
+,VN,40,Bình Thu?n,Province,EOR
+,VN,41,Long An,Province,EOR
+,VN,43,Bà R?a - Vung Tàu,Province,EOR
+,VN,44,An Giang,Province,EOR
+,VN,45,Ð?ng Tháp,Province,EOR
+,VN,46,Ti?n Giang,Province,EOR
+,VN,47,Ki?n Giang,Province,EOR
+,VN,49,Vinh Long,Province,EOR
+,VN,50,B?n Tre,Province,EOR
+,VN,51,Trà Vinh,Province,EOR
+,VN,52,Sóc Trang,Province,EOR
+,VN,53,B?c K?n,Province,EOR
+,VN,54,B?c Giang,Province,EOR
+,VN,55,B?c Liêu,Province,EOR
+,VN,56,B?c Ninh,Province,EOR
+,VN,57,Bình Duong,Province,EOR
+,VN,58,Bình Phu?c,Province,EOR
+,VN,59,Cà Mau,Province,EOR
+,VN,61,H?i Duong,Province,EOR
+,VN,63,Hà Nam,Province,EOR
+,VN,66,Hung Yên,Province,EOR
+,VN,67,Nam Ð?nh,Province,EOR
+,VN,68,Phú Th?,Province,EOR
+,VN,69,Thái Nguyên,Province,EOR
+,VN,70,Vinh Phúc,Province,EOR
+,VN,71,Ði?n Biên,Province,EOR
+,VN,72,Ð?k Nông,Province,EOR
+,VN,73,H?u Giang,Province,EOR
+,VN,CT,Can Tho,Municipality,EOR
+1,VN,DN,"Da Nang, thanh pho",Municipality,EOR
+,VN,HN,Ha Noi,Municipality,EOR
+,VN,HP,Hai Phong,Municipality,EOR
+,VN,SG,Ho Chi Minh,Municipality,EOR
+,VU,MAP,Malampa,,EOR
+,VU,PAM,Pénama,,EOR
+,VU,SAM,Sanma,,EOR
+,VU,SEE,Shéfa,,EOR
+,VU,TAE,Taféa,,EOR
+,VU,TOB,Torba,,EOR
+,WS,AA,A'ana,District,EOR
+,WS,AL,Aiga-i-le-Tai,District,EOR
+,WS,AT,Atua,District,EOR
+,WS,FA,Fa'asaleleaga,District,EOR
+,WS,GE,Gaga'emauga,District,EOR
+,WS,GI,Gagaifomauga,District,EOR
+,WS,PA,Palauli,District,EOR
+,WS,SA,Satupa 'itea,District,EOR
+,WS,TU,Tuamasaga,District,EOR
+,WS,VF,Va'a-o-Fonoti,District,EOR
+,WS,VS,Vaisigano,District,EOR
+,YE,AB,Abyan,Governorate,EOR
+,YE,AD,‘Adan,Governorate,EOR
+,YE,AM,‘Amran,Governorate,EOR
+,YE,BA,Al Bay?a’,Governorate,EOR
+,YE,DA,"	A? ?ali‘",Governorate,EOR
+,YE,DH,Dhamar,Governorate,EOR
+,YE,HD,?a?ramawt,Governorate,EOR
+,YE,HJ,?ajjah,Governorate,EOR
+,YE,HU,Al ?udaydah,Governorate,EOR
+,YE,IB,Ibb,Governorate,EOR
+,YE,JA,Al Jawf,Governorate,EOR
+,YE,LA,Lahij,Governorate,EOR
+,YE,MA,Ma’rib,Governorate,EOR
+,YE,MR,Al Mahrah,Governorate,EOR
+,YE,MW,Al Ma?wit,Governorate,EOR
+,YE,RA,Raymah,Governorate,EOR
+,YE,SA,Amanat al ‘Asimah [city],Municipality,EOR
+,YE,SD,Sa'dah,Governorate,EOR
+,YE,SH,Shabwah,Governorate,EOR
+,YE,SN,San?a',Governorate,EOR
+,YE,SU,Arkhabil Suqutrá,governorate,EOR
+,YE,TA,Ta'izz,Governorate,EOR
+,ZA,EC,Eastern Cape,Province,EOR
+,ZA,FS,Free State,Province,EOR
+,ZA,GT,Gauteng,Province,EOR
+,ZA,LP,Limpopo,Province,EOR
+,ZA,MP,Mpumalanga,Province,EOR
+,ZA,NC,Northern Cape,Province,EOR
+,ZA,NL,Kwazulu-Natal,Province,EOR
+,ZA,NW,North-West,Province,EOR
+,ZA,WC,Western Cape,Province,EOR
+,ZM,1,Western,Province,EOR
+,ZM,2,Central,Province,EOR
+,ZM,3,Eastern,Province,EOR
+,ZM,4,Luapula,Province,EOR
+,ZM,5,Northern,Province,EOR
+,ZM,6,North-Western,Province,EOR
+,ZM,7,Southern,Province,EOR
+,ZM,8,Copperbelt,Province,EOR
+,ZM,9,Lusaka,Province,EOR
+,ZM,10,Muchinga,Province,EOR
+,ZW,BU,Bulawayo,Province,EOR
+,ZW,HA,Harare,Province,EOR
+,ZW,MA,Manicaland,Province,EOR
+,ZW,MC,Mashonaland Central,Province,EOR
+,ZW,ME,Mashonaland East,Province,EOR
+,ZW,MI,Midlands,Province,EOR
+,ZW,MN,Matabeleland North,Province,EOR
+,ZW,MS,Matabeleland South,Province,EOR
+,ZW,MV,Masvingo,Province,EOR
+,ZW,MW,Mashonaland West,Province,EOR

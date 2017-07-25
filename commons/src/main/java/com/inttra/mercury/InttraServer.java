@@ -1,0 +1,226 @@
+package com.inttra.mercury;
+
+import com.amazonaws.auth.AWSCredentialsProvider;
+import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
+import com.codahale.metrics.health.HealthCheck;
+import com.google.common.base.Supplier;
+import com.google.inject.AbstractModule;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+import com.google.inject.Module;
+import com.inttra.mercury.auth.AuthenticationFilter;
+import com.inttra.mercury.config.*;
+import com.inttra.mercury.database.AuroraDataSourceProvider;
+import com.inttra.mercury.database.MyBatisConfigModule;
+import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
+import com.inttra.mercury.elasticsearch.JestClientBuilder;
+import com.inttra.mercury.filters.CORSCustomFilter;
+import com.inttra.mercury.health.AppHealthCheck;
+import com.inttra.mercury.health.DatabaseHealthCheck;
+import com.inttra.mercury.resources.InttraServerResource;
+import io.dropwizard.Application;
+import io.dropwizard.client.JerseyClientBuilder;
+import io.dropwizard.servlets.tasks.Task;
+import io.dropwizard.setup.Bootstrap;
+import io.dropwizard.setup.Environment;
+import io.searchbox.client.JestClient;
+import lombok.Builder;
+import org.eclipse.jetty.servlets.DoSFilter;
+import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
+import vc.inreach.aws.request.AWSSigner;
+import vc.inreach.aws.request.AWSSigningRequestInterceptor;
+
+import javax.ws.rs.client.Client;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.*;
+import javax.ws.rs.ext.ExceptionMapper;
+
+
+/**
+ * Inttra Server
+ */
+public class InttraServer<T extends ApplicationConfiguration> extends Application<T> {
+
+    public static final String HEALTH_CHECK_BASIC_FUNCTIONALITY = "Basic functionality";
+    public static final String DATABASE_HEALTH_CHECK = "Database Health Check";
+
+    private Injector injector = null;
+    private Environment environment = null;
+
+    protected List<Module> guiceModules = null;
+    protected List<Class> resourceList = null;
+    protected List<Task> taskList = null;
+    protected HashMap<String, Class<? extends HealthCheck>> healthCheckMap = null;
+    protected List<Class<?>> myBatisMapperClasses = null;
+    private Class<T> configurationClass = null;
+    private ExceptionMapper exceptionMapper;
+
+    /**
+     * Hack for Testing, Dropwizard Apprule requires a default constructor boo!
+     */
+    public InttraServer() {
+        super();
+    }
+
+    @Builder
+    public InttraServer(List<Module> guiceModules, List<Class> resourceList, List<Task> taskList, HashMap<String,
+          Class<? extends HealthCheck>> healthCheckMap, List<Class<?>> myBatisMapperClasses, Class configurationClass, ExceptionMapper exceptionMapper) {
+        this.guiceModules = guiceModules;
+        this.resourceList = resourceList;
+        this.taskList = taskList;
+        this.healthCheckMap = healthCheckMap;
+        this.myBatisMapperClasses = myBatisMapperClasses;
+        this.configurationClass = configurationClass;
+        this.exceptionMapper = exceptionMapper;
+    }
+
+    @Override
+    public void initialize(Bootstrap<T> bootstrap) {
+        bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory(configurationClass));
+        super.initialize(bootstrap);
+    }
+
+    /**
+     * Starts the instance of the service.
+     *
+     * @param configuration Unused.
+     * @param environment   Operating environment in which the jersey web service is registered.
+     * @throws Exception if something goes wrong.
+     */
+    @Override
+    public void run(T configuration, Environment environment) throws Exception {
+        InttraServer.this.environment = environment;
+
+        // These calls have to be first, for any method following that depends on Guice
+        // TODO make this less brittle.
+        configureDependencyInjection(configuration, environment);
+        registerGuiceModules(guiceModules);
+
+        configureSecurity(environment);
+        registerJerseyClient();
+        registerFilters();
+        registerExceptions();
+        registerResources(resourceList);
+        registerHealthChecks(healthCheckMap);
+        registerTasks(taskList);
+    }
+
+    private void configureDependencyInjection(T configuration, Environment environment) {
+        if (guiceModules == null) {
+            guiceModules = new ArrayList<>();
+        }
+
+        if (configuration instanceof DatabaseAppConfig) {
+            if (myBatisMapperClasses != null) {
+                myBatisMapperClasses.add(DatabaseHealthCheckMapper.class);
+                if (null == healthCheckMap) {
+                    healthCheckMap = new HashMap<>();
+                }
+
+                healthCheckMap.put(DATABASE_HEALTH_CHECK, DatabaseHealthCheck.class);
+
+                MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(myBatisMapperClasses,
+                        AuroraDataSourceProvider.getAuroraDataSourceProvider(environment, ((DatabaseAppConfig)configuration).getDataSourceFactory()));
+                guiceModules.add(myBatisConfigModule);
+            }
+        }
+
+        guiceModules.add(new ApplicationConfigurationInjector(configuration, configurationClass));
+    }
+
+    private void registerGuiceModules(List<Module> guiceModules) {
+        injector = Guice.createInjector(guiceModules);
+    }
+
+    private void configureSecurity(Environment environment) {
+        // Jetty defaults to 200KB Post Size w/ 1000 Keys max:
+        // http://www.eclipse.org/jetty/documentation/9.4.x/configuring-form-size.html
+
+        // DoS filter
+        // http://www.eclipse.org/jetty/documentation/9.4.x/dos-filter.html
+        environment.servlets().addFilter("DoSFilter", DoSFilter.class);
+
+        // Auth filter
+        environment.jersey().register(injector.getInstance(AuthenticationFilter.class));
+        environment.jersey().register(RolesAllowedDynamicFeature.class);
+    }
+
+    private void registerJerseyClient() {
+        environment.jersey().register(injector.getInstance(Client.class));
+    }
+
+    private void registerFilters() {
+        environment.jersey().register(CORSCustomFilter.class);
+    }
+
+    private void registerExceptions() {
+        if (exceptionMapper != null) {
+            environment.jersey().register(exceptionMapper);
+        }
+    }
+
+    private void registerResources(List<Class> resourceList) {
+        environment.jersey().register(injector.getInstance(InttraServerResource.class));
+        if (resourceList != null) {
+            for (Class resource : resourceList) {
+                environment.jersey().register(injector.getInstance(resource));
+            }
+        }
+    }
+
+    private void registerHealthChecks(HashMap<String, Class<? extends HealthCheck>> healthCheckMap) {
+        if (null == healthCheckMap) {
+            healthCheckMap = new HashMap<>();
+        }
+
+        healthCheckMap.put(HEALTH_CHECK_BASIC_FUNCTIONALITY, AppHealthCheck.class);
+
+        for (Map.Entry<String, Class<? extends HealthCheck>> healthCheck : healthCheckMap.entrySet()) {
+            environment.healthChecks().register(healthCheck.getKey(), injector.getInstance(healthCheck.getValue()));
+        }
+    }
+
+    private void registerTasks(List<Task> taskList) {
+        if (taskList != null) {
+            for (Task task : taskList) {
+                Task task1 = injector.getInstance(task.getClass());
+                environment.admin().addTask(task1);
+            }
+        }
+    }
+
+    private class ApplicationConfigurationInjector<T extends ApplicationConfiguration> extends AbstractModule {
+        T applicationConfiguration = null;
+        Class<T> clazz = null;
+
+        public ApplicationConfigurationInjector(T configuration, Class<T> clazz) {
+            this.applicationConfiguration = configuration;
+            this.clazz = clazz;
+        }
+
+        @Override
+        protected void configure() {
+            //Needed for Server (commons) components that need to work at the base class level.
+            bind(ApplicationConfiguration.class).toInstance(applicationConfiguration);
+            bind(clazz).toInstance(applicationConfiguration);
+
+            // Jersey client setup.
+            Client client = new JerseyClientBuilder(environment).using(applicationConfiguration.getJerseyClientConfiguration()).build(getName());
+            bind(Client.class).toInstance(client);
+
+            if (applicationConfiguration instanceof ElasticSearchServiceConfig) {
+                configureJestClient((ElasticSearchServiceConfig)applicationConfiguration);
+            }
+        }
+
+        protected void configureJestClient(ElasticSearchServiceConfig config){
+            final Supplier<LocalDateTime> clock = () -> LocalDateTime.now(ZoneOffset.UTC);
+            AWSCredentialsProvider awsCredentialsProvider = new DefaultAWSCredentialsProviderChain();
+            final AWSSigner awsSigner = new AWSSigner(awsCredentialsProvider, config.getRegion(), config.getService()  , clock);
+            final AWSSigningRequestInterceptor requestInterceptor = new AWSSigningRequestInterceptor(awsSigner);
+            bind(JestClient.class).toInstance(new JestClientBuilder(requestInterceptor, config.getEndpointUrl()).getJestClient());
+        }
+    }
+
+}

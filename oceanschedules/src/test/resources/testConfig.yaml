@@ -1,0 +1,184 @@
+#  softNofileLimit: 1000
+#  hardNofileLimit: 1000
+server:
+  type: simple
+  applicationContextPath: /
+  adminContextPath: /admin
+  connector:
+    type: http
+    port: 8080
+
+# Database settings.
+database:
+  # the name of the JDBC driver, mysql in our case
+  driverClass: com.mysql.jdbc.Driver
+  # the username
+  user: network_svc
+  # the password
+  password: network99
+  # the JDBC URL; the database is called Network
+  url: jdbc:mysql://int-network-db-cluster.cluster-cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/Network
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+
+apiParameters:
+    servletContext: /inttra/mercury/api/oceanschedules
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: true
+  chunkedEncodingEnabled: true
+  timeout: 2s
+
+serviceDiscovery:
+  inttraResources:
+    - type: edi_schedule_data
+      owner: inttra
+      method: POST
+      protocol: http
+      domain: search-elasticspike-wk5vxztfobd5pn73wgeku6ptom.us-east-1.es.amazonaws.com
+      port: 80
+      baseUri: /oceanschedulesspike
+      path: /_search
+      queryParams:
+        startDate:
+        endDate:
+      payload:
+    - type: geography
+      owner: inttra
+      method: GET
+      protocol: http
+      domain: localhost
+      port: 80
+      baseUri: /network/reference/geography
+      path: /all
+      queryParams:
+      payload:
+  carrierResources:
+    - type: schedule
+      owner: SCAC1001
+      method: GET
+      protocol: http
+      domain: carrier1.com
+      port: 8901
+      baseUri: /carrier1/api
+      path: /schedule
+      queryParams:
+        startDate:
+        endDate:
+      payload:
+    - type: schedule
+      owner: SCAC1002
+      method: GET
+      protocol: http
+      domain: carrier2.com
+      port: 8902
+      baseUri: /carrier2/api
+      path: /schedule
+      queryParams:
+        startDate:
+        endDate:
+      payload:
+    - type: schedule
+      owner: SCAC1003
+      method: GET
+      protocol: http
+      domain: carrier3.com
+      port: 8903
+      baseUri: /carrier3/api
+      path: /schedule
+      queryParams:
+        startDate:
+        endDate:
+      payload:
+    - type: schedule
+      owner: SCAC1004
+      method: GET
+      protocol: http
+      domain: carrier4.com
+      port: 8904
+      baseUri: /carrier4/api
+      path: /schedule
+      queryParams:
+        startDate:
+        endDate:
+      payload:
+    - type: schedule
+      owner: SCAC1005
+      method: GET
+      protocol: http
+      domain: carrier5.com
+      port: 8905
+      baseUri: /carrier5/api
+      path: /schedule
+      queryParams:
+        startDate:
+        endDate:
+      payload:
+    - type: schedule
+      owner: SCAC1006
+      method: GET
+      protocol: http
+      domain: carrier6.com
+      port: 8906
+      baseUri: /carrier6/api
+      path: /schedule
+      queryParams:
+        startDate:
+        endDate:
+      payload:
+    - type: schedule
+      owner: SCAC1007
+      method: GET
+      protocol: http
+      domain: carrier7.com
+      port: 8907
+      baseUri: /carrier7/api
+      path: /schedule
+      queryParams:
+        startDate:
+        endDate:
+      payload:
+    - type: schedule
+      owner: SCAC1008
+      method: GET
+      protocol: http
+      domain: carrier8.com
+      port: 8908
+      baseUri: /carrier8/api
+      path: /schedule
+      queryParams:
+        startDate:
+        endDate:
+      payload:
+    - type: schedule
+      owner: SCAC1009
+      method: GET
+      protocol: http
+      domain: carrier9.com
+      port: 8909
+      baseUri: /carrier9/api
+      path: /schedule
+      queryParams:
+        startDate:
+        endDate:
+      payload:
+    - type: schedule
+      owner: SCAC1010
+      method: GET
+      protocol: http
+      domain: carrier10.com
+      port: 8910
+      baseUri: /carrier10/api
+      path: /schedule
+      queryParams:
+        startDate:
+        endDate:
+      payload:

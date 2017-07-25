@@ -1,0 +1,153 @@
+package com.inttra.mercury.networkparticipant.persistence;
+
+import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.networkparticipant.model.*;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.ClassRule;
+import org.junit.Test;
+import org.junit.experimental.categories.Category;
+
+import java.io.IOException;
+import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+
+/**
+ * NetworkParticipantDaoTest - Test class for Network Participant Persistence via NetworkParticipantDao
+ */
+@Category(IntegrationTest.class)
+public class NetworkParticipantDaoTest {
+
+    private static List<Integer> npIds = null;
+
+    @Test
+    public void upsertNetworkParticipant() throws Exception {
+    }
+
+    private static NetworkParticipantDao persistenceLayer;
+
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+          Collections.singleton(NetworkParticipantMapper.class),
+          Collections.emptyList()
+    );
+
+    @AfterClass
+    public static void after() {
+        for (Integer npId : npIds) {
+            persistenceLayer.deleteNetworkParticipant(npId);
+        }
+    }
+
+    @BeforeClass
+    public static void before() {
+        persistenceLayer = databaseRule.getInstance(NetworkParticipantDao.class);
+        npIds = new ArrayList<>();
+    }
+
+    @Test
+    public void getNetworkParticipantbyId() throws Exception {
+        NetworkParticipant networkParticipant1 = addNetworkParticipant("Sample Corporation");
+
+        final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipantById(networkParticipant1.getId());
+        final int networkParticipantId = networkParticipant.getId();
+        assertEquals(networkParticipant1.getId(), networkParticipantId);
+    }
+
+    @Test
+    public void getNetworkParticipant() throws Exception {
+        NetworkParticipant networkParticipant1 = addNetworkParticipant("test");
+
+        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build();
+        List<NetworkFunction> networkFunctions = new ArrayList<>();
+        networkFunctions.add(networkFunction);
+
+        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(NetworkParticipant.builder().name("test").networkFunction(networkFunctions).build());
+        final int networkParticipantId = networkParticipants.get(0).getId();
+        assertEquals(networkParticipant1.getId(), networkParticipantId);
+    }
+
+    @Test
+    public void getAllNetworkParticipants() throws Exception {
+        final List<NetworkParticipant> networkParticipants = persistenceLayer.getAllNetworkParticipants();
+
+        NetworkParticipant networkParticipant1 = addNetworkParticipant("Sample Corporation");
+
+        final List<NetworkParticipant> networkParticipants1 = persistenceLayer.getAllNetworkParticipants();
+        assertEquals(networkParticipants.size()+1, networkParticipants1.size());
+    }
+
+    @Test
+    public void addNetworkParticipantTest() throws Exception {
+        addNetworkParticipant("Sample Corporation");
+    }
+
+    private NetworkParticipant addNetworkParticipant(String name) throws IOException, ParseException {
+        NetworkParticipant participant = buildNetworkParticipant(name);
+        final NetworkParticipant networkParticipant = persistenceLayer.addNetworkParticipant(participant);
+        npIds.add(networkParticipant.getId());
+
+        assertTrue(networkParticipant.getId() != 0);
+/*        System.out.println(participant.getIdentifier().get(0).getType());
+        System.out.println(participant.getIdentifier().get(1).getType());
+        System.out.println(participant.getIdentifier().get(2).getType());*/
+        return participant;
+    }
+
+    @Test
+    public void deleteNetworkParticipant() throws Exception {
+        NetworkParticipant networkParticipant = addNetworkParticipant("Sample Corporation");
+        assertTrue(persistenceLayer.deleteNetworkParticipant(networkParticipant.getId()) != 0);
+    }
+
+    @Test
+    public void updateNetworkParticipant() throws Exception {
+        NetworkParticipant networkParticipant = addNetworkParticipant("Sample Corporation");
+
+        networkParticipant.setName("Sample Update");
+        NetworkParticipant networkParticipant1 = persistenceLayer.upsertNetworkParticipant(networkParticipant);
+        assertEquals("Sample Update" , networkParticipant1.getName());
+    }
+
+    private NetworkParticipant buildNetworkParticipant(String name) {
+        Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States").build();
+
+        List<Address> addresses = new ArrayList<>();
+        addresses.add(address);
+
+        Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier1 = new Identifier<NetworkParticipantIdentifierType>();
+        networkParticipantIdentifierTypeIdentifier1.setType(NetworkParticipantIdentifierType.inttraCompanyId);
+        networkParticipantIdentifierTypeIdentifier1.setCreatedBy("Admin");
+        networkParticipantIdentifierTypeIdentifier1.setValue("Fred");
+        Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier2 = new Identifier<NetworkParticipantIdentifierType>();
+        networkParticipantIdentifierTypeIdentifier2.setType(NetworkParticipantIdentifierType.scacCode);
+        networkParticipantIdentifierTypeIdentifier2.setCreatedBy("Admin");
+        networkParticipantIdentifierTypeIdentifier2.setValue("Fred");
+        Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier3 = new Identifier<NetworkParticipantIdentifierType>();
+        networkParticipantIdentifierTypeIdentifier3.setType(NetworkParticipantIdentifierType.carrierId);
+        networkParticipantIdentifierTypeIdentifier3.setCreatedBy("Admin");
+        networkParticipantIdentifierTypeIdentifier3.setValue("Fred");
+
+        List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
+        identifiers.add(networkParticipantIdentifierTypeIdentifier1);
+        identifiers.add(networkParticipantIdentifierTypeIdentifier2);
+        identifiers.add(networkParticipantIdentifierTypeIdentifier3);
+
+        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build();
+        List<NetworkFunction> networkFunctions = new ArrayList<>();
+        networkFunctions.add(networkFunction);
+
+        NetworkParticipant participant = NetworkParticipant.builder().name(name).identifier(identifiers).address(addresses).networkFunction(networkFunctions).build();
+        return participant;
+    }
+
+}

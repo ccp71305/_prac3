@@ -1,14 +1,17 @@
 #  softNofileLimit: 1000
 #  hardNofileLimit: 1000
 server:
-  type: simple
+  type: default
+  rootPath: /network
   applicationContextPath: /
   adminContextPath: /admin
-  connector:
-    type: http
-    port: 9080
-applicationConfiguration:
-  environment: development
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
 # Database settings.
 database:
   # the name of the JDBC driver, mysql in our case
@@ -19,3 +22,28 @@ database:
   password: password
   # the JDBC URL; the database is called Network
   url: jdbc:mysql://network.cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/Network
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: true
+  chunkedEncodingEnabled: true
+  timeout: 2s
+
+securityResources:
+  securityContextMocked: true
+  ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session

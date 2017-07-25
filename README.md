@@ -58,15 +58,16 @@ server --> integrationprofile  --> commons
 
 #### IDE
 
-Pull the repo from git into you local directory. Open folder in Intellij and choose import as maven project. 
+Pull the repo from git into you local directory. 
 
+In Intellij File -> New Project -> Import project from external model -> Maven Project
+
+Check off `Search for projects recursively`
 
 #### Gitflow
 
 We're following a modified gitflow with `develop` as the forward development branch
 and `master` as the most recent release. See the confluence page for more details:
-
-
 
 ## Build
 
@@ -107,4 +108,3 @@ TODO: Ocean Schedules, Configuration
 
 #### Docker
 TODO
-

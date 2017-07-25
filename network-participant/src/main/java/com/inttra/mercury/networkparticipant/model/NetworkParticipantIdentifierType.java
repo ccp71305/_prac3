@@ -1,5 +1,7 @@
 package com.inttra.mercury.networkparticipant.model;
 
 public enum NetworkParticipantIdentifierType {
-    Empty
+    inttraCompanyId,
+    carrierId,
+    scacCode
 }

@@ -2,16 +2,20 @@ package com.inttra.mercury.integrationprofile.persistence;
 
 
 import com.google.inject.Inject;
-import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
+import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
+import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
+import javax.inject.Singleton;
+import java.util.Date;
 import java.util.List;
 
 /**
  * {@inheritDoc}
  */
+@Log
 public class IntegrationProfileDao {
 
     @Inject
@@ -40,14 +44,15 @@ public class IntegrationProfileDao {
             }
         }
 
-        return integrationProfile;
+        return getIntegrationProfileById(integrationProfile.getIntegrationProfileId());
     }
 
     @Transactional
     public IntegrationProfile updateIntegrationProfile(IntegrationProfile integrationProfile) {
+        integrationProfile.setLastModifiedByDateUtc(new Date());
         mapper.update(integrationProfile);
         upsertIntegrationAttributes(integrationProfile.getIntegrationProfileId(), integrationProfile.getIntegrationProfileAttributes());
-        return integrationProfile;
+        return getIntegrationProfileById(integrationProfile.getIntegrationProfileId());
     }
 
     private void upsertIntegrationAttributes(int id, List<IntegrationProfileAttribute> attributes) {
@@ -57,9 +62,9 @@ public class IntegrationProfileDao {
                 if (attribute.getIntegrationProfileAttributeId() == 0) {
                     mapper.insertIntegrationProfileAttribute(attribute);
                 } else {
+                    attribute.setLastModifiedByDateUtc(new Date());
                     mapper.updateIntegrationProfileAttribute(attribute);
                 }
-
             }
         }
     }
