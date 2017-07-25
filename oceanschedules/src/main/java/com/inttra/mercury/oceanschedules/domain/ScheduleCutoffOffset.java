@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 /**
- * rest contract object supporting cutoff offsets
+ * persistence layer object supporting cutoff offsets
  *
  */
 @Data
