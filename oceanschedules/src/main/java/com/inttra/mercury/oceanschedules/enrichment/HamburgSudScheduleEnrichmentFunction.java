@@ -7,7 +7,6 @@ import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -64,9 +63,11 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
     }
 
     private void convertLegsToTransshipments(List<Schedule> scheduleData) {
-        scheduleData.stream().filter(Objects::nonNull).forEach((Schedule schedule) -> {
-            schedule.setLegs(findTransshipments(schedule));
-        });
+        if(scheduleData != null) {
+            scheduleData.stream().filter(Objects::nonNull).forEach((Schedule schedule) -> {
+                schedule.setLegs(findTransshipments(schedule));
+            });
+        }
     }
 
     /**
@@ -78,19 +79,21 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
      */
     private List<TransportLeg> findTransshipments(Schedule schedule) {
         List<TransportLeg> transshipmentOnlyLegs = new ArrayList<>();
-        List<TransportLeg> transportLegs = schedule.getLegs();
-        TransportLeg departureLeg = null;
-        TransportLeg currentLeg = null;
-        for (TransportLeg transportLeg : transportLegs) {
-            currentLeg = transportLeg;
-            if (departureLeg == null) {
-                departureLeg = handleNewDepartureLeg(currentLeg, transshipmentOnlyLegs, departureLeg);
-            } else {
-                departureLeg = handlePriorDepartureLeg(currentLeg, transshipmentOnlyLegs, departureLeg);
+        if(schedule != null) {
+            List<TransportLeg> transportLegs = schedule.getLegs();
+            TransportLeg departureLeg = null;
+            TransportLeg currentLeg = null;
+            for (TransportLeg transportLeg : transportLegs) {
+                currentLeg = transportLeg;
+                if (departureLeg == null) {
+                    departureLeg = handleNewDepartureLeg(currentLeg, transshipmentOnlyLegs, departureLeg);
+                } else {
+                    departureLeg = handlePriorDepartureLeg(currentLeg, transshipmentOnlyLegs, departureLeg);
+                }
             }
-        }
-        if (departureLeg != null) {
-            transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, currentLeg));
+            if (departureLeg != null) {
+                transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, currentLeg));
+            }
         }
         return transshipmentOnlyLegs;
     }
@@ -148,10 +151,11 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
     private void setScheduleType(List<Schedule> scheduleData) {
         if (scheduleData != null) {
             scheduleData.stream().forEach((Schedule schedule) -> {
-                if (schedule.getLegs() == null) {
+                List<TransportLeg> transportLegs = schedule.getLegs();
+                if (transportLegs == null || transportLegs.isEmpty()) {
                     schedule.setScheduleType(ScheduleType.UNSPECIFIED.getType());
                 } else {
-                    if (schedule.getLegs().size() > 1) {
+                    if (transportLegs.size() > 1) {
                         schedule.setScheduleType(ScheduleType.TRANSSHIPMENT.getType());
                     } else {
                         schedule.setScheduleType(ScheduleType.DIRECT.getType());
