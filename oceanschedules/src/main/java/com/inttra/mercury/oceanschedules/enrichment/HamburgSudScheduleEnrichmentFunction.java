@@ -153,7 +153,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
             scheduleData.stream().forEach((Schedule schedule) -> {
                 List<TransportLeg> transportLegs = schedule.getLegs();
                 if (transportLegs == null || transportLegs.isEmpty()) {
-                    schedule.setScheduleType(ScheduleType.UNSPECIFIED.getType());
+                    schedule.setScheduleType(ScheduleType.DIRECT.getType());
                 } else {
                     if (transportLegs.size() > 1) {
                         schedule.setScheduleType(ScheduleType.TRANSSHIPMENT.getType());
