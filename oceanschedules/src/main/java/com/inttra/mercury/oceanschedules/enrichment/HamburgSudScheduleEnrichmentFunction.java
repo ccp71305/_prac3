@@ -38,9 +38,9 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
             return;
         }
         enrichTransportLegsWithGeographyData(scheduleData);
+        updateScheduleOriginsAndDepartures(scheduleData);
         convertLegsToTransshipments(scheduleData);
         setScheduleType(scheduleData);
-        updateScheduleOriginsAndDepartures(scheduleData);
     }
 
     private void enrichTransportLegsWithGeographyData(List<Schedule> scheduleData) {
