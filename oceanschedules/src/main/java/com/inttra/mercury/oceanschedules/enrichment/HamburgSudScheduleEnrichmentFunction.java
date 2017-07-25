@@ -63,7 +63,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
     }
 
     private void convertLegsToTransshipments(List<Schedule> scheduleData) {
-        if(scheduleData != null) {
+        if (scheduleData != null) {
             scheduleData.stream().filter(Objects::nonNull).forEach((Schedule schedule) -> {
                 schedule.setLegs(findTransshipments(schedule));
             });
@@ -79,7 +79,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
      */
     private List<TransportLeg> findTransshipments(Schedule schedule) {
         List<TransportLeg> transshipmentOnlyLegs = new ArrayList<>();
-        if(schedule != null) {
+        if (schedule != null) {
             List<TransportLeg> transportLegs = schedule.getLegs();
             TransportLeg departureLeg = null;
             TransportLeg currentLeg = null;
