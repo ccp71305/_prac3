@@ -1,1 +1,1 @@
-mvn clean compile package verify -pl server --also-make
+mvn clean compile package verify -pl network/server --also-make
