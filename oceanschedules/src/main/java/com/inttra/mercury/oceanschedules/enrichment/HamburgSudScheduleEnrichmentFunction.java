@@ -7,6 +7,7 @@ import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -148,6 +149,13 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
         return departureLeg;
     }
 
+    /**
+     * This method determines the ScheduleType based on the number of
+     * transshipment legs found. If DIRECT, then updates the parent schedule as
+     * DIRECT scheduleType and remove the leg content
+     *
+     * @param scheduleData
+     */
     private void setScheduleType(List<Schedule> scheduleData) {
         if (scheduleData != null) {
             scheduleData.stream().forEach((Schedule schedule) -> {
@@ -159,6 +167,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
                         schedule.setScheduleType(ScheduleType.TRANSSHIPMENT.getType());
                     } else {
                         schedule.setScheduleType(ScheduleType.DIRECT.getType());
+                        schedule.setLegs(Collections.emptyList());
                     }
                 }
             });
