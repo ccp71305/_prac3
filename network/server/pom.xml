@@ -3,13 +3,16 @@
          xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <parent>
-        <artifactId>network-services</artifactId>
+        <artifactId>mercury-services</artifactId>
         <groupId>com.inttra.mercury</groupId>
         <version>1.0</version>
+        <relativePath>../../pom.xml</relativePath>
     </parent>
     <modelVersion>4.0.0</modelVersion>
+    <groupId>com.inttra.mercury</groupId>
     <artifactId>server</artifactId>
-
+    <version>1.0</version>
+    <packaging>jar</packaging>
     <dependencies>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
@@ -148,12 +151,6 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
-    <repositories>
-        <repository>
-            <id>projectlombok.org</id>
-            <url>http://projectlombok.org/mavenrepo</url>
-        </repository>
-    </repositories>
     <build>
         <finalName>network-services-${project.version}</finalName>
         <plugins>

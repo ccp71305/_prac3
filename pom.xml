@@ -5,20 +5,20 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.inttra.mercury</groupId>
-    <artifactId>network-services</artifactId>
+    <artifactId>mercury-services</artifactId>
     <version>1.0</version>
     <packaging>pom</packaging>
 
     <modules>
         <module>commons</module>
-        <module>auth</module>
-        <module>network-participant</module>
-        <module>geography</module>
-        <module>integration-profile</module>
-        <module>server</module>
+        <module>network/auth</module>
+        <module>network/network-participant</module>
+        <module>network/geography</module>
+        <module>network/integration-profile</module>
+        <module>network/server</module>
         <module>oceanschedules</module>
         <module>oceanschedules-loader</module>
-        <module>subscriptions</module>
-        <module>transaction-tracking</module>
+        <module>network/subscriptions</module>
+        <module>network/transaction-tracking</module>
     </modules>
 </project>
