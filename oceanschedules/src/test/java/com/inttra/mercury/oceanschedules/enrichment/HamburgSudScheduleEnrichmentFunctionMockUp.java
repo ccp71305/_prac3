@@ -23,7 +23,7 @@ public class HamburgSudScheduleEnrichmentFunctionMockUp extends MockUpBase {
             }
         };
     }
-    
+
     public List<TransportLeg> getTransportLegs() {
         List<TransportLeg> transportLegs = new ArrayList<>();
         TransportLeg transportLeg = new TransportLeg();
