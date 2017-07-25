@@ -4,12 +4,14 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.time.ZonedDateTime;
+import lombok.EqualsAndHashCode;
 
 /**
  * rest contract object supporting legs of a carrier schedule
  *
  */
 @Data
+@EqualsAndHashCode
 public class TransportLeg {
 
     private int sequence;

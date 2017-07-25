@@ -4,9 +4,13 @@ import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -35,7 +39,8 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
             return;
         }
         enrichTransportLegsWithGeographyData(scheduleData);
-        filterTransshipments(scheduleData);
+        convertLegsToTransshipments(scheduleData);
+        setScheduleType(scheduleData);
         updateScheduleOriginsAndDepartures(scheduleData);
     }
 
@@ -58,10 +63,102 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
         });
     }
 
-    private void filterTransshipments(List<Schedule> scheduleData) {
-        scheduleData.stream().forEach((Schedule schedule) -> {
-            //TODO:: rebuild transport legs based on calculated transshipments and set transshipment/directOnly indicator
+    private void convertLegsToTransshipments(List<Schedule> scheduleData) {
+        scheduleData.stream().filter(Objects::nonNull).forEach((Schedule schedule) -> {
+            schedule.setLegs(findTransshipments(schedule));
         });
+    }
+
+    /**
+     * This method searches a schedule's transport legs to find transshipments
+     * and returns new transport legs containing only transshipment data
+     *
+     * @param schedule
+     * @return
+     */
+    private List<TransportLeg> findTransshipments(Schedule schedule) {
+        List<TransportLeg> transshipmentOnlyLegs = new ArrayList<>();
+        List<TransportLeg> transportLegs = schedule.getLegs();
+        TransportLeg departureLeg = null;
+        TransportLeg currentLeg = null;
+        for (TransportLeg transportLeg : transportLegs) {
+            currentLeg = transportLeg;
+            if (departureLeg == null) {
+                departureLeg = handleNewDepartureLeg(currentLeg, transshipmentOnlyLegs, departureLeg);
+            } else {
+                departureLeg = handlePriorDepartureLeg(currentLeg, transshipmentOnlyLegs, departureLeg);
+            }
+        }
+        if (departureLeg != null) {
+            transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, currentLeg));
+        }
+        return transshipmentOnlyLegs;
+    }
+
+    /**
+     * If there is no prior departureLeg being held and a transshipment leg is
+     * found, that leg is itself already a valid transshipment leg
+     *
+     * @param currentLeg
+     * @param transshipmentOnlyLegs
+     * @param departureLeg
+     * @return departureLeg set to the currentLeg if the currentLeg is not a
+     * transshipment
+     */
+    private TransportLeg handleNewDepartureLeg(TransportLeg currentLeg, List<TransportLeg> transshipmentOnlyLegs, TransportLeg departureLeg) {
+        if (Boolean.parseBoolean(currentLeg.getTransshipmentIndicator())) {
+            transshipmentOnlyLegs.add(departureLeg);
+        } else {
+            departureLeg = currentLeg;
+        }
+        return departureLeg;
+    }
+
+    /**
+     * If a prior departure transport leg is known and a transshipment leg is
+     * found, add a new transshipment leg to the list of transshipmentOnlyLegs
+     *
+     * @param currentLeg
+     * @param transshipmentOnlyLegs
+     * @param departureLeg
+     * @return departureLeg set to null if the leg has been used to create a new
+     * transshipment leg
+     */
+    private TransportLeg handlePriorDepartureLeg(TransportLeg currentLeg, List<TransportLeg> transshipmentOnlyLegs, TransportLeg departureLeg) {
+        if (Boolean.parseBoolean(currentLeg.getTransshipmentIndicator())) {
+            transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, currentLeg));
+            departureLeg = null;
+        }
+        return departureLeg;
+    }
+
+    private TransportLeg buildTransshipmentLeg(TransportLeg departureLeg, TransportLeg arrivalLeg) {
+        if (!Objects.deepEquals(departureLeg, arrivalLeg)) {
+            departureLeg.setArrivalCountry(arrivalLeg.getArrivalCountry());
+            departureLeg.setArrivalCityName(arrivalLeg.getArrivalCityName());
+            departureLeg.setArrivalSubdivision(arrivalLeg.getArrivalSubdivision());
+            departureLeg.setArrivalDate(arrivalLeg.getArrivalDate());
+            departureLeg.setArrivalTerminal(arrivalLeg.getArrivalTerminal());
+            departureLeg.setArrivalUnloc(arrivalLeg.getArrivalUnloc());
+        }
+        departureLeg.setTransshipmentIndicator(Boolean.TRUE.toString());
+        return departureLeg;
+    }
+
+    private void setScheduleType(List<Schedule> scheduleData) {
+        if (scheduleData != null) {
+            scheduleData.stream().forEach((Schedule schedule) -> {
+                if (schedule.getLegs() == null) {
+                    schedule.setScheduleType(ScheduleType.UNSPECIFIED.getType());
+                } else {
+                    if (schedule.getLegs().size() > 1) {
+                        schedule.setScheduleType(ScheduleType.TRANSSHIPMENT.getType());
+                    } else {
+                        schedule.setScheduleType(ScheduleType.DIRECT.getType());
+                    }
+                }
+            });
+        }
     }
 
     /**
