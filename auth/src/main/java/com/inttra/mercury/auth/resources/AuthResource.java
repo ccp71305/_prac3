@@ -14,6 +14,8 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.extern.slf4j.Slf4j;
+import org.joda.time.DateTimeComparator;
+import org.joda.time.DateTimeFieldType;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
@@ -22,6 +24,7 @@ import javax.ws.rs.core.UriBuilder;
 import java.io.IOException;
 import java.net.URI;
 import java.security.SecureRandom;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 
@@ -40,6 +43,7 @@ public class AuthResource {
     public static final String TOKEN_TYPE_BEARER = "Bearer";
     public static final String INACTIVITY_TIMEOUT = "InactivityTimeout";
     public static final String FIXED_TIMEOUT = "FixedTimeout";
+    public static final String ONE_TIME_USE = "OneTimeUse";
 
     private final URI odexRedirectURL;
     private final ClientDao clientDao;
@@ -145,9 +149,15 @@ public class AuthResource {
         try {
             if (!Strings.isNullOrEmpty(authorization)) {
                 String access_token = authorization.substring(7);
-                Token token = getToken(access_token);
+                Token token = tokenDao.getToken(access_token);
+                System.out.println("Token User:" + token.getUserDetails());
 
                 User user = new ObjectMapper().readValue(token.getUserDetails(), User.class);
+
+                if (token.getTokenExpiryType().equals(ONE_TIME_USE)) {
+                    token.setTokenTtl(0);
+                    tokenDao.updateToken(token);
+                }
 
                 if ("odex".equals(token.getClientId())) {
                     return mapOdexUserResponse(user);
@@ -217,7 +227,7 @@ public class AuthResource {
     private boolean checkTTLExpiry(Token token) {
         if (token.getTokenExpiryType().equals(INACTIVITY_TIMEOUT)) {
             return new Date().after(addSeconds(token.getTokenLastAccessUtc(), token.getTokenTtl()));
-        } else if (token.getTokenExpiryType().equals(FIXED_TIMEOUT)) {
+        } else if (token.getTokenExpiryType().equals(FIXED_TIMEOUT) || token.getTokenExpiryType().equals(ONE_TIME_USE)) {
             return new Date().after(addSeconds(token.getTokenGeneratedUtc(), token.getTokenTtl()));
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
