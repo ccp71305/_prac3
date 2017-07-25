@@ -424,7 +424,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setScheduleType",
                 new Class<?>[]{List.class}, scheduleData);
-        Assert.assertEquals("Expected schedule type unspecified", scheduleData.get(0).getScheduleType(), ScheduleType.UNSPECIFIED.getType());
+        Assert.assertEquals("Expected schedule type unspecified", scheduleData.get(0).getScheduleType(), ScheduleType.DIRECT.getType());
     }
 
     /**
@@ -442,7 +442,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setScheduleType",
                 new Class<?>[]{List.class}, scheduleData);
-        Assert.assertEquals("Expected schedule type unspecified", scheduleData.get(0).getScheduleType(), ScheduleType.UNSPECIFIED.getType());
+        Assert.assertEquals("Expected schedule type unspecified", scheduleData.get(0).getScheduleType(), ScheduleType.DIRECT.getType());
     }
 
     /**
