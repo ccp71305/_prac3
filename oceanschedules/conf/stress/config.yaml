@@ -150,7 +150,31 @@ serviceDiscovery:
       owner: 3
       method: GET
       protocol: http
-      domain: carrier1.com
+      domain: hamburgSud.com
+      port: 8901
+      baseUri: /carrier1/api
+      path: /schedule
+      queryParams:
+      headers:
+      payload:
+      authorizationRequired: false
+    - type: schedule
+      owner: 276
+      method: GET
+      protocol: http
+      domain: ccni.com
+      port: 8901
+      baseUri: /carrier1/api
+      path: /schedule
+      queryParams:
+      headers:
+      payload:
+      authorizationRequired: false
+    - type: schedule
+      owner: 8
+      method: GET
+      protocol: http
+      domain: alianca.com
       port: 8901
       baseUri: /carrier1/api
       path: /schedule
