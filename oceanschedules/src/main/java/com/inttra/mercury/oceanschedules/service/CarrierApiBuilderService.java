@@ -27,14 +27,14 @@ import java.util.stream.Collectors;
  * various sources
  *
  */
-public class ScheduleApiBuilderService {
+public class CarrierApiBuilderService {
 
     private final Map<String, ApiRequestConfiguratorFunction> configuratorFunctionMap;
     private final NetworkParticipantClient networkParticipantClient;
     private final ServiceLocator serviceLocator;
 
     @Inject
-    public ScheduleApiBuilderService(NetworkParticipantClient networkParticipantClient, ServiceLocator servicelocator, ApiAggregationStrategy apiAggregationStrategy) {
+    public CarrierApiBuilderService(NetworkParticipantClient networkParticipantClient, ServiceLocator servicelocator, ApiAggregationStrategy apiAggregationStrategy) {
         this.networkParticipantClient = networkParticipantClient;
         this.serviceLocator = servicelocator;
         configuratorFunctionMap = apiAggregationStrategy.getApiConfigurationFunctionMap();

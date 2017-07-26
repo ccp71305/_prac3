@@ -37,7 +37,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return buildScheduleRTOs();
             }
         };
-        new MockUp<ScheduleApiBuilderService>() {
+        new MockUp<CarrierApiBuilderService>() {
             @Mock
             List<ServiceDiscoveryConfig> getApiServices(final Map<String, Object> queryParams) {
                 return getConfig().getServiceDiscovery().getCarrierResources();
@@ -64,7 +64,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return buildScheduleRTOs();
             }
         };
-        new MockUp<ScheduleApiBuilderService>() {
+        new MockUp<CarrierApiBuilderService>() {
             @Mock
             List<ServiceDiscoveryConfig> getApiServices(final Map<String, Object> queryParams) {
                 throw new MercuryUuidException();
@@ -94,7 +94,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 throw new MercuryUuidException();
             }
         };
-        new MockUp<ScheduleApiBuilderService>() {
+        new MockUp<CarrierApiBuilderService>() {
             @Mock
             List<ServiceDiscoveryConfig> getApiServices(final Map<String, Object> queryParams) {
                 return getConfig().getServiceDiscovery().getCarrierResources();

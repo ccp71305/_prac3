@@ -45,7 +45,7 @@ public class ScheduleServiceTest {
     private final NetworkParticipantClient networkParticipantService;
     
     @Mocked
-    private final ScheduleApiBuilderService apiConfigurationService;
+    private final CarrierApiBuilderService apiConfigurationService;
     
     @Mocked
     private final AuthorizationService authorizationService;
@@ -73,7 +73,7 @@ public class ScheduleServiceTest {
         apiAggregationStrategy = new ApiAggregationStrategy(geoLocationService);
         translatorService = new TranslatorService(apiAggregationStrategy);
         enrichmentService = new EnrichmentService(apiAggregationStrategy);
-        apiConfigurationService = new ScheduleApiBuilderService(networkParticipantService, serviceLocator, apiAggregationStrategy);
+        apiConfigurationService = new CarrierApiBuilderService(networkParticipantService, serviceLocator, apiAggregationStrategy);
     }
     
     @Before
