@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.exception.MercuryUuidException;
+import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
@@ -31,12 +32,15 @@ public class ScheduleApiBuilderServiceTest {
     @Mocked
     private ServiceLocator serviceLocator;
     
+    @Mocked
+    private ApiAggregationStrategy apiAggregationStrategy;
+    
     private ScheduleApiBuilderService apiBuilderService;
     
     @Before
     public void setUp() {
         apiBuilderServiceMockUp = new ScheduleApiBuilderServiceMockUp();
-        apiBuilderService = new ScheduleApiBuilderService(networkParticipantClient, serviceLocator);
+        apiBuilderService = new ScheduleApiBuilderService(networkParticipantClient, serviceLocator, apiAggregationStrategy);
     }
     
     /**

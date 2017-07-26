@@ -2,18 +2,17 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.request.ApiRequestConfiguratorFunction;
 import com.inttra.mercury.oceanschedules.request.ElasticSearchScheduleRequestConfigurator;
-import com.inttra.mercury.oceanschedules.request.HamburgSudScheduleRequestConfigurator;
-import com.inttra.mercury.oceanschedules.request.TestCarrierScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
-import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
+import com.inttra.mercury.oceanschedules.util.SpecialCharacter;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -30,25 +29,15 @@ import java.util.stream.Collectors;
  */
 public class ScheduleApiBuilderService {
 
-    private static final String UNDERSCORE = "_";
-    private Map<String, ApiRequestConfiguratorFunction> configuratorFunctionMap;
+    private final Map<String, ApiRequestConfiguratorFunction> configuratorFunctionMap;
     private final NetworkParticipantClient networkParticipantClient;
     private final ServiceLocator serviceLocator;
 
     @Inject
-    public ScheduleApiBuilderService(NetworkParticipantClient networkParticipantClient, ServiceLocator servicelocator) {
+    public ScheduleApiBuilderService(NetworkParticipantClient networkParticipantClient, ServiceLocator servicelocator, ApiAggregationStrategy apiAggregationStrategy) {
         this.networkParticipantClient = networkParticipantClient;
         this.serviceLocator = servicelocator;
-        initializeRequestBuilderMap();
-    }
-
-    private void initializeRequestBuilderMap() {
-        configuratorFunctionMap = new HashMap<>();
-        configuratorFunctionMap.put(ResourceOwner.INTTRA.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new ElasticSearchScheduleRequestConfigurator());
-        configuratorFunctionMap.put(ResourceOwner.HAMBURG_SUD.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new HamburgSudScheduleRequestConfigurator());
-        configuratorFunctionMap.put(ResourceOwner.ALIANCA.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new HamburgSudScheduleRequestConfigurator());
-        configuratorFunctionMap.put(ResourceOwner.CCNI.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new HamburgSudScheduleRequestConfigurator());
-        configuratorFunctionMap.put(ResourceOwner.TEST_CARRIER.getOwner() + UNDERSCORE + ServiceLocator.SCHEDULE, new TestCarrierScheduleRequestConfigurator());
+        configuratorFunctionMap = apiAggregationStrategy.getApiConfigurationFunctionMap();
     }
 
     /*
@@ -132,7 +121,7 @@ public class ScheduleApiBuilderService {
     }
 
     private ApiRequestConfiguratorFunction extractApiConfiguratorFunction(ServiceDiscoveryConfig inttraCarrierResource) throws MercuryOSServiceException {
-        String configuratorFunctionMapKey = inttraCarrierResource.getOwner() + UNDERSCORE + inttraCarrierResource.getType();
+        String configuratorFunctionMapKey = inttraCarrierResource.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + inttraCarrierResource.getType();
         if (!FunctionUtils.mapContainsKey(configuratorFunctionMap, configuratorFunctionMapKey)) {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.API_REQUEST_CONFIGURATOR_NOT_AVAILABLE);
         }

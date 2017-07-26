@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
@@ -23,17 +24,10 @@ import lombok.extern.slf4j.Slf4j;
 @Singleton
 public class TranslatorService {
 
-    private Map<String, ScheduleTranslatorFunction> translatorFunctionMap;
+    private final Map<String, ScheduleTranslatorFunction> translatorFunctionMap;
 
-    public TranslatorService() {
-        initializeScheduleTranslatorMap();
-    }
-
-    private void initializeScheduleTranslatorMap() {
-        translatorFunctionMap = new HashMap<>();
-        translatorFunctionMap.put(ResourceOwner.INTTRA.getOwner(), new ScheduleTranslatorFunction(new DefaultScheduleTranslator()));
-        translatorFunctionMap.put(ResourceOwner.HAMBURG_SUD.getOwner(), new ScheduleTranslatorFunction(new HamburgSudScheduleTranslator()));
-        translatorFunctionMap.put(ResourceOwner.TEST_CARRIER.getOwner(), new ScheduleTranslatorFunction(new TestCarrierTranslator()));
+    public TranslatorService(ApiAggregationStrategy apiAggregationStrategy) {
+        translatorFunctionMap = apiAggregationStrategy.getTranslatorFunctionMap();
     }
 
     /**
