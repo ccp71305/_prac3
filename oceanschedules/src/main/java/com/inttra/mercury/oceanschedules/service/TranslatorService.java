@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
@@ -26,6 +27,7 @@ public class TranslatorService {
 
     private final Map<String, ScheduleTranslatorFunction> translatorFunctionMap;
 
+    @Inject
     public TranslatorService(ApiAggregationStrategy apiAggregationStrategy) {
         translatorFunctionMap = apiAggregationStrategy.getTranslatorFunctionMap();
     }

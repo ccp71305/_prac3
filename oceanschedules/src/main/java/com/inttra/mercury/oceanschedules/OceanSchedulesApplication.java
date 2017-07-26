@@ -14,9 +14,9 @@ import java.util.List;
 
 /**
  * Represents a DropWizard web service that operates on
- * {@link OceanSchedulesServices} resources.
+ * {@link OceanSchedulesApplication} resources.
  */
-public class OceanSchedulesServices {
+public class OceanSchedulesApplication {
 
     /**
      * Main entry point to the service application.
