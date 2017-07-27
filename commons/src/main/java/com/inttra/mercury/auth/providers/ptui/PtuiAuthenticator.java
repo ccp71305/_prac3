@@ -33,7 +33,6 @@ public class PtuiAuthenticator {
 
     public User authenticate(String sessionKey) {
         ResponseContent authServiceResponse = this.sendRequest(sessionKey);
-        log.debug("cookie session authServiceResponse: {}", authServiceResponse);
 
         if (!"Success".equals(authServiceResponse.getStatus())) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
@@ -42,7 +41,6 @@ public class PtuiAuthenticator {
         User user = mapUserInfo(authServiceResponse);
         log.debug("User {} {} passed authentication", user.getLoginName(), user.getUserId());
 
-        // populate user principal
         return user;
     }
 

@@ -6,6 +6,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
+import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.Priority;
@@ -14,6 +15,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerRequestFilter;
 import javax.ws.rs.container.PreMatching;
+import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
@@ -28,11 +30,13 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
     private OAuthProvider oAuthProvider;
     private MercuryAuthorizer mercuryAuthorizer;
+    private PtuiAuthenticator ptuiAuthenticator;
 
     @Inject
-    public AuthenticationFilter(MercuryAuthorizer mercuryAuthorizer, OAuthProvider oAuthProvider) {
+    public AuthenticationFilter(MercuryAuthorizer mercuryAuthorizer, OAuthProvider oAuthProvider, PtuiAuthenticator ptuiAuthenticator) {
         this.mercuryAuthorizer = mercuryAuthorizer;
         this.oAuthProvider = oAuthProvider;
+        this.ptuiAuthenticator = ptuiAuthenticator;
     }
 
     @Override
@@ -43,8 +47,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         // TODO: make ui-configuration webservice auth protected
         if ("/oceanschedules/services/ping".equals(path) || "/network/services/ping".equals(path)
               || "/network/auth".equals(path) || "/network/auth/validate".equals(path)
-              || "OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod())
-              || "/network/ui-configuration".equals(path)) {
+              || "OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod())) {
             return;
         }
 
@@ -64,6 +67,16 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
+        if ("/network/ui-configuration".equals(path)) {
+            Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
+
+            if (sessionKeyCookie == null) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+
+            User user = ptuiAuthenticator.authenticate(sessionKeyCookie.getValue());
+            containerRequestContext.setSecurityContext(createSecurityContext(user));
+        }
     }
 
     private void loadUserInfo(ContainerRequestContext containerRequestContext, String authToken, Token token, String path) {
