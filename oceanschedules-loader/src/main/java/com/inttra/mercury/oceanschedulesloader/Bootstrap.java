@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.Properties;
 
 /**
  *
@@ -17,6 +18,10 @@ import java.io.IOException;
 @Slf4j
 public class Bootstrap {
     public static void main(String[] args) {
+/*        Properties props = System.getProperties();
+        props.setProperty("aws.accessKeyId", "AKIAIAJKGWHZSRGFKZ7A");
+        props.setProperty("aws.secretKey", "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");*/
+
         try {
             Injector injector = Guice.createInjector(new GuiceModule(loadConfig(args[0])));
             loadOceanSchedulesData(injector);

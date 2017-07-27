@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedulesloader.tasks;
 
+import com.amazonaws.regions.Regions;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
@@ -21,6 +22,8 @@ public class OceanSchedulesS3FileGrabberTask {
         final String fileStashLocation = oceanSchedulesLoaderConfig.getS3Config().getFileStashLocation();
         final String s3ObjectName = oceanSchedulesLoaderConfig.getS3Config().getS3ObjectName();
         final AmazonS3 s3Client = AmazonS3ClientBuilder.defaultClient();
+
+//        final AmazonS3 s3Client = AmazonS3ClientBuilder.standard().withRegion(Regions.US_EAST_1).build();
 
         File file = new File(fileStashLocation + "/" + s3ObjectName);
         Files.deleteIfExists(file.toPath());
