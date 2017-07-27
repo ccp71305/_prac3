@@ -43,9 +43,9 @@ public class TranslatorService {
      * @return a list of translated schedule objects
      */
     public List<Schedule> translateCarrierSchedules(ServiceDiscoveryConfig serviceDiscoveryConfig, List<Map> scheduleData) {
-        if (serviceDiscoveryConfig != null && FunctionUtils.mapContainsKey(translatorFunctionMap, serviceDiscoveryConfig.getOwner())) {
+        if (serviceDiscoveryConfig != null && FunctionUtils.mapContainsKey(translatorFunctionMap, ApiAggregationStrategy.buildScheduleFunctionMapKey(serviceDiscoveryConfig.getOwner()))) {
             String apiOwner = serviceDiscoveryConfig.getOwner();
-            ScheduleTranslatorFunction translatorFunction = translatorFunctionMap.get(apiOwner);
+            ScheduleTranslatorFunction translatorFunction = translatorFunctionMap.get(ApiAggregationStrategy.buildScheduleFunctionMapKey(apiOwner));
             List<Schedule> translatedSchedules;
             if (ResourceOwner.INTTRA.getOwner().equals(apiOwner)) {
                 translatedSchedules = translatorFunction.apply(extractDefaultCarrierScheduleResultHits(scheduleData));

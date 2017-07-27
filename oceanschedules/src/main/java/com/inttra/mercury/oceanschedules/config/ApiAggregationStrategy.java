@@ -40,27 +40,31 @@ public final class ApiAggregationStrategy {
     @Inject
     public ApiAggregationStrategy(GeographyClient geographyClient) {
         apiConfigurationFunctionMap = ImmutableMap.of(
-            ResourceOwner.INTTRA.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE, new ElasticSearchScheduleRequestConfigurator(),
-            ResourceOwner.HAMBURG_SUD.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE, new HamburgSudScheduleRequestConfigurator(),
-            ResourceOwner.ALIANCA.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE, new HamburgSudScheduleRequestConfigurator(),
-            ResourceOwner.CCNI.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE, new HamburgSudScheduleRequestConfigurator(),
-            ResourceOwner.TEST_CARRIER.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE, new TestCarrierScheduleRequestConfigurator()
+            buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner()), new ElasticSearchScheduleRequestConfigurator(),
+            buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner()), new HamburgSudScheduleRequestConfigurator(),
+            buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner()), new HamburgSudScheduleRequestConfigurator(),
+            buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()), new HamburgSudScheduleRequestConfigurator(),
+            buildScheduleFunctionMapKey(ResourceOwner.TEST_CARRIER.getOwner()), new TestCarrierScheduleRequestConfigurator()
         );
         
         translatorFunctionMap = ImmutableMap.of(
-            ResourceOwner.INTTRA.getOwner(), new ScheduleTranslatorFunction(new DefaultScheduleTranslator()),
-            ResourceOwner.HAMBURG_SUD.getOwner(), new ScheduleTranslatorFunction(new HamburgSudScheduleTranslator()),
-            ResourceOwner.ALIANCA.getOwner(), new ScheduleTranslatorFunction(new HamburgSudScheduleTranslator()),
-            ResourceOwner.CCNI.getOwner(), new ScheduleTranslatorFunction(new HamburgSudScheduleTranslator()),
-            ResourceOwner.TEST_CARRIER.getOwner(), new ScheduleTranslatorFunction(new TestCarrierTranslator())
+            buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner()), new ScheduleTranslatorFunction(new DefaultScheduleTranslator()),
+            buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner()), new ScheduleTranslatorFunction(new HamburgSudScheduleTranslator()),
+            buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner()), new ScheduleTranslatorFunction(new HamburgSudScheduleTranslator()),
+            buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()), new ScheduleTranslatorFunction(new HamburgSudScheduleTranslator()),
+            buildScheduleFunctionMapKey(ResourceOwner.TEST_CARRIER.getOwner()), new ScheduleTranslatorFunction(new TestCarrierTranslator())
         );
         
         enrichmentFunctionMap = ImmutableMap.of(
-            ResourceOwner.INTTRA.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE, new ElasticSearchScheduleEnrichmentFunction(geographyClient),
-            ResourceOwner.HAMBURG_SUD.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE, new HamburgSudScheduleEnrichmentFunction(geographyClient),
-            ResourceOwner.ALIANCA.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE, new HamburgSudScheduleEnrichmentFunction(geographyClient),
-            ResourceOwner.CCNI.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE, new HamburgSudScheduleEnrichmentFunction(geographyClient),
-            ResourceOwner.TEST_CARRIER.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE, new TestCarrierScheduleEnrichmentFunction()
+            buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner()), new ElasticSearchScheduleEnrichmentFunction(geographyClient),
+            buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
+            buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
+            buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
+            buildScheduleFunctionMapKey(ResourceOwner.TEST_CARRIER.getOwner()), new TestCarrierScheduleEnrichmentFunction()
         );
+    }
+    
+    public static String buildScheduleFunctionMapKey(String resourceOwner) {
+        return resourceOwner + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE;
     }
 }

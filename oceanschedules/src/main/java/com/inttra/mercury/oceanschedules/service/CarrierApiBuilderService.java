@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.request.ApiRequestConfiguratorFunction;
 import com.inttra.mercury.oceanschedules.request.ElasticSearchScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
+import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import com.inttra.mercury.oceanschedules.util.SpecialCharacter;
@@ -116,12 +117,12 @@ public class CarrierApiBuilderService {
     }
 
     private Set<ServiceDiscoveryConfig> configureDynamicRequestProperties(ServiceDiscoveryConfig subscribedCarrierResource, Map<String, Object> resolvedQueryParams) {
-        ApiRequestConfiguratorFunction apiRequestConfiguratorFunction = extractApiConfiguratorFunction(subscribedCarrierResource);
+        ApiRequestConfiguratorFunction apiRequestConfiguratorFunction = extractApiConfiguratorFunction();
         return apiRequestConfiguratorFunction.apply(subscribedCarrierResource, resolvedQueryParams);
     }
 
-    private ApiRequestConfiguratorFunction extractApiConfiguratorFunction(ServiceDiscoveryConfig inttraCarrierResource) throws MercuryOSServiceException {
-        String configuratorFunctionMapKey = inttraCarrierResource.getOwner() + SpecialCharacter.UNDERSCORE.getCharacter() + inttraCarrierResource.getType();
+    private ApiRequestConfiguratorFunction extractApiConfiguratorFunction() throws MercuryOSServiceException {
+        String configuratorFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner());
         if (!FunctionUtils.mapContainsKey(configuratorFunctionMap, configuratorFunctionMapKey)) {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.API_REQUEST_CONFIGURATOR_NOT_AVAILABLE);
         }
