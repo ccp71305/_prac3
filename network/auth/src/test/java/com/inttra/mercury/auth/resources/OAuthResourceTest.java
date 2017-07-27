@@ -89,11 +89,8 @@ public class OAuthResourceTest {
             String authorizationToken = token.getTokenType() + " " + token.getAccessToken();
 
             try {
-                Response ssoResponse = resources.client().target("/auth/sso")
+                String authKey = resources.client().target("/auth/sso")
                   .queryParam("partner", "odex")
-                      .request().header("Authorization", authorizationToken).get(Response.class);
-
-                String authKey = resources.client().target(ssoResponse.getHeaderString("location"))
                       .request().header("Authorization", authorizationToken).get(String.class);
 
                 assertTrue(authorizationToken.equals(authKey));
