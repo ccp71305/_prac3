@@ -11,6 +11,7 @@ import com.inttra.mercury.oceanschedules.request.ApiRequestConfiguratorFunction;
 import com.inttra.mercury.oceanschedules.request.ElasticSearchScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.request.HamburgSudScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.request.TestCarrierScheduleRequestConfigurator;
+import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.translator.DefaultScheduleTranslator;
 import com.inttra.mercury.oceanschedules.translator.HamburgSudScheduleTranslator;
@@ -37,7 +38,7 @@ public final class ApiAggregationStrategy {
     public final ImmutableMap<String, EnrichmentFunction> enrichmentFunctionMap;
 
     @Inject
-    public ApiAggregationStrategy(GeographyClient geographyClient) {
+    public ApiAggregationStrategy(GeographyClient geographyClient, CutoffOffsetService cutoffOffsetService) {
         apiConfigurationFunctionMap = ImmutableMap.of(
                 buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner()), new ElasticSearchScheduleRequestConfigurator(),
                 buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner()), new HamburgSudScheduleRequestConfigurator(),
@@ -55,11 +56,11 @@ public final class ApiAggregationStrategy {
         );
 
         enrichmentFunctionMap = ImmutableMap.of(
-                buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner()), new ElasticSearchScheduleEnrichmentFunction(geographyClient),
-                buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
-                buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
-                buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
-                buildScheduleFunctionMapKey(ResourceOwner.TEST_CARRIER.getOwner()), new TestCarrierScheduleEnrichmentFunction()
+            buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner()), new ElasticSearchScheduleEnrichmentFunction(geographyClient, cutoffOffsetService),
+            buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
+            buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
+            buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
+            buildScheduleFunctionMapKey(ResourceOwner.TEST_CARRIER.getOwner()), new TestCarrierScheduleEnrichmentFunction()
         );
     }
 
