@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.resources;
 
+import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
@@ -40,6 +41,7 @@ public class SubscribedCarrierResource {
      * {@inheritDoc}
      */
     @GET
+    @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response get() {
         // Ensure expected objects are not null

@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.resources;
 
+import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
@@ -38,6 +39,7 @@ public class ScheduleResource {
      * @throws MercuryUuidException
      */
     @GET
+    @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response getSchedules(@Context UriInfo uriInfo, @Context SecurityContext securityContext) {
         MultivaluedMap<String, String> queryParameters = null;
