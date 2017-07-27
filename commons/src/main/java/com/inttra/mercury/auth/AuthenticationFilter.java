@@ -43,7 +43,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         if ("/oceanschedules/services/ping".equals(path) || "/network/services/ping".equals(path)
               || "/network/auth".equals(path) || "/network/auth/validate".equals(path)
               || containerRequestContext.getMethod().equalsIgnoreCase("OPTIONS")
-              || "/oceanschedules/ui-configuration".equals(path)) {
+              || "/network/ui-configuration".equals(path)) {
             return;
         }
 
