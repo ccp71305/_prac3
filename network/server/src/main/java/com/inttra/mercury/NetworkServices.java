@@ -28,6 +28,8 @@ import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResourc
 import com.inttra.mercury.subscriptions.persistence.mapper.SubscriptionsMapper;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
+import com.inttra.mercury.uiconfiguration.persistence.aurora.UIConfigurationMapper;
+import com.inttra.mercury.uiconfiguration.resources.UIConfigurationResource;
 import io.dropwizard.servlets.tasks.Task;
 
 import java.util.ArrayList;
@@ -58,7 +60,8 @@ public class NetworkServices {
               FormatMapper.class,
               SubscriptionsMapper.class,
               ClientMapper.class,
-              TokenMapper.class));
+              TokenMapper.class,
+              UIConfigurationMapper.class));
 
         List<Class> resourceList = new ArrayList<>(Arrays.asList(
               NetworkParticipantResource.class,
@@ -72,7 +75,8 @@ public class NetworkServices {
               SubscriptionsResource.class,
               ClientResource.class,
               AuthResource.class,
-              TxTrackingResource.class));
+              TxTrackingResource.class,
+              UIConfigurationResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
               new CountryMasterDataUpload(),

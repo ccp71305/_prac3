@@ -1,4 +1,4 @@
-package com.inttra.mercury.persistence;
+package com.inttra.mercury.uiconfiguration.persistence.aurora;
 
 import com.inttra.mercury.uiconfiguration.domain.UIConfigurationEntry;
 import org.apache.ibatis.annotations.Result;
@@ -14,5 +14,5 @@ public interface UIConfigurationMapper {
         @Result(property = "name", column = "name"),
         @Result(property = "value", column = "value")
     })
-    List<UIConfigurationEntry> select();
+    List<UIConfigurationEntry> selectAll();
 }

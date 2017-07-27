@@ -1,7 +1,7 @@
-package com.inttra.mercury.resources;
+package com.inttra.mercury.uiconfiguration.resources;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.persistence.UIConfigurationMapper;
+import com.inttra.mercury.uiconfiguration.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.uiconfiguration.domain.UIConfigurationEntry;
 import lombok.extern.slf4j.Slf4j;
 
@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class UIConfigurationResource {
 
-    private com.inttra.mercury.persistence.UIConfigurationMapper UIConfigurationMapper;
+    private com.inttra.mercury.uiconfiguration.persistence.aurora.UIConfigurationMapper UIConfigurationMapper;
 
     @Inject
     public UIConfigurationResource(UIConfigurationMapper UIConfigurationMapper) {
@@ -27,7 +27,7 @@ public class UIConfigurationResource {
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public Response get() {
-        Map<String, String> applicationConfigurations = UIConfigurationMapper.select().stream()
+        Map<String, String> applicationConfigurations = UIConfigurationMapper.selectAll().stream()
             .collect(Collectors.toMap(UIConfigurationEntry::getName, UIConfigurationEntry::getValue));
         return Response.status(Response.Status.OK).entity(applicationConfigurations).build();
     }

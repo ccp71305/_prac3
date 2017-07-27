@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.controller.OceanSchedulesExceptionMapper;
-import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UIConfigurationMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleVesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.resources.*;
@@ -34,12 +33,10 @@ public class OceanSchedulesServices {
         resourceList.add(TestCarrierResource.class);
         resourceList.add(SubscribedCarrierResource.class);
         resourceList.add(ProgressiveRenderTestResource.class);
-        resourceList.add(UIConfigurationResource.class);
 
         List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
                 UserDataMapper.class,
-                ScheduleVesselDetailsMapper.class,
-                UIConfigurationMapper.class
+                ScheduleVesselDetailsMapper.class
         ));
 
         InttraServer<OceanSchedulesConfig> server = InttraServer.<OceanSchedulesConfig>builder()
