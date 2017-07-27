@@ -1,6 +1,6 @@
-package com.inttra.mercury.oceanschedules.persistence.mapper.aurora;
+package com.inttra.mercury.persistence;
 
-import com.inttra.mercury.oceanschedules.domain.UIConfigurationEntry;
+import com.inttra.mercury.uiconfiguration.domain.UIConfigurationEntry;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;

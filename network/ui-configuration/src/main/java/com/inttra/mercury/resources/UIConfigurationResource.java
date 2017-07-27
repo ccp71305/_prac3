@@ -1,8 +1,8 @@
-package com.inttra.mercury.oceanschedules.resources;
+package com.inttra.mercury.resources;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.oceanschedules.domain.UIConfigurationEntry;
-import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UIConfigurationMapper;
+import com.inttra.mercury.persistence.UIConfigurationMapper;
+import com.inttra.mercury.uiconfiguration.domain.UIConfigurationEntry;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.GET;
@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class UIConfigurationResource {
 
-    private UIConfigurationMapper UIConfigurationMapper;
+    private com.inttra.mercury.persistence.UIConfigurationMapper UIConfigurationMapper;
 
     @Inject
     public UIConfigurationResource(UIConfigurationMapper UIConfigurationMapper) {

@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.domain;
+package com.inttra.mercury.uiconfiguration.domain;
 
 import lombok.Data;
 
