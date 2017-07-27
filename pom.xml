@@ -12,7 +12,6 @@
     <modules>
         <module>commons</module>
         <module>network/auth</module>
-        <module>network/configuration-service</module>
         <module>network/network-participant</module>
         <module>network/geography</module>
         <module>network/integration-profile</module>
