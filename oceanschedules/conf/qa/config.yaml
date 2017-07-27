@@ -145,37 +145,40 @@ serviceDiscovery:
     - type: schedule
       owner: 3
       method: GET
-      protocol: http
-      domain: hamburgSud.com
-      port: 8901
-      baseUri: /carrier1/api
-      path: /schedule
+      protocol: https
+      domain: kzm4j78xz8.execute-api.eu-central-1.amazonaws.com
+      port:
+      baseUri: /api/v1
+      path: /schedules/pointtopoint
       queryParams:
       headers:
+        x-api-key: SCyBiPwTVj6Nb7JiknQMBktqJfkobit4T0AGFOad
       payload:
       authorizationRequired: false
     - type: schedule
       owner: 276
       method: GET
-      protocol: http
-      domain: ccni.com
-      port: 8901
-      baseUri: /carrier1/api
-      path: /schedule
+      protocol: https
+      domain: kzm4j78xz8.execute-api.eu-central-1.amazonaws.com
+      port:
+      baseUri: /api/v1
+      path: /schedules/pointtopoint
       queryParams:
       headers:
+        x-api-key: SCyBiPwTVj6Nb7JiknQMBktqJfkobit4T0AGFOad
       payload:
       authorizationRequired: false
     - type: schedule
       owner: 8
       method: GET
-      protocol: http
-      domain: alianca.com
-      port: 8901
-      baseUri: /carrier1/api
-      path: /schedule
+      protocol: https
+      domain: kzm4j78xz8.execute-api.eu-central-1.amazonaws.com
+      port:
+      baseUri: /api/v1
+      path: /schedules/pointtopoint
       queryParams:
       headers:
+        x-api-key: SCyBiPwTVj6Nb7JiknQMBktqJfkobit4T0AGFOad
       payload:
       authorizationRequired: false
     - type: schedule
