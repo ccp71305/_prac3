@@ -1,12 +1,13 @@
 package com.inttra.mercury.oceanschedules.enrichment;
 
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+
+import java.util.*;
 
 /**
  * This class handles enrichment of elastic search schedule data
@@ -15,9 +16,11 @@ import java.util.Set;
 public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFunction {
 
     private final GeographyClient geographyClient;
+    private final CutoffOffsetService cutoffOffsetService;
 
-    public ElasticSearchScheduleEnrichmentFunction(GeographyClient geographyClient) {
+    public ElasticSearchScheduleEnrichmentFunction(GeographyClient geographyClient, CutoffOffsetService cutoffOffsetService) {
         this.geographyClient = geographyClient;
+        this.cutoffOffsetService = cutoffOffsetService;
     }
 
     @Override
@@ -25,6 +28,7 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
         Set<String> unLocationCodes = EnrichmentHelper.extractScheduleUnLocCodes(scheduleData);
         Map<String, Geography> unLocationCodeMap = geographyClient.buildGeographyMap(unLocationCodes);
         applyGeographyEnrichment(scheduleData, unLocationCodeMap);
+        applyCutOffOffsetTerminal(scheduleData);
     }
 
     private void applyGeographyEnrichment(List<Schedule> scheduleData, Map<String, Geography> unLocationCodeMap) {
@@ -39,5 +43,21 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
                         }
                     });
         }
+    }
+
+    private void applyCutOffOffsetTerminal(List<Schedule> scheduleData) {
+        if (scheduleData != null) {
+            scheduleData.stream().filter(Objects::nonNull).parallel()
+                    .forEach((Schedule schedule) -> {
+                        Optional<CutoffOffset> cutoffOffset = cutoffOffsetService.getByScacAndLocation(schedule.getScac(), schedule.getOriginUnloc());
+                      if (cutoffOffset.isPresent()) {
+                          setTerminalCutOffOffset(schedule, cutoffOffset.get());
+                      }
+                    });
+        }
+    }
+
+    private void setTerminalCutOffOffset(Schedule scheduleData, CutoffOffset cutOffOffset) {
+            scheduleData.setTerminalCutoff() = scheduleData.getOriginDepartureDate() - cutOffOffset.getTerminalCutoff();
     }
 }
