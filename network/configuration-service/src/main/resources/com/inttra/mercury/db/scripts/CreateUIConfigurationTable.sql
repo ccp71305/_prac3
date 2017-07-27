@@ -10,9 +10,9 @@ CREATE TABLE UIConfiguration (
 );
 
 insert into UIConfiguration(name, value, lastModifiedTimestamp) values
-('oceanScheduleEnabled', 'true', CURRENT_TIMESTAMP),
-('blueHeaderBarEnabled', 'true', CURRENT_TIMESTAMP),
-('vesselAPIEnabled', 'true', CURRENT_TIMESTAMP),
+('oceanScheduleEnabled', 'false', CURRENT_TIMESTAMP),
+('blueHeaderBarEnabled', 'false', CURRENT_TIMESTAMP),
+('vesselAPIEnabled', 'false', CURRENT_TIMESTAMP),
 ('integrationProfileEnabled', 'false', CURRENT_TIMESTAMP),
 ('geographyEnabled', 'false', CURRENT_TIMESTAMP),
 ('progressiveRenderingEnabled', 'false', CURRENT_TIMESTAMP),

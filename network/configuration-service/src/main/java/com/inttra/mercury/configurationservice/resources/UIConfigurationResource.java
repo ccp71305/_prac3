@@ -1,8 +1,8 @@
-package com.inttra.mercury.uiconfiguration.resources;
+package com.inttra.mercury.configurationservice.resources;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.uiconfiguration.persistence.aurora.UIConfigurationMapper;
-import com.inttra.mercury.uiconfiguration.domain.UIConfigurationEntry;
+import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
+import com.inttra.mercury.configurationservice.domain.UIConfigurationEntry;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.GET;
@@ -17,17 +17,18 @@ import java.util.stream.Collectors;
 @Slf4j
 public class UIConfigurationResource {
 
-    private com.inttra.mercury.uiconfiguration.persistence.aurora.UIConfigurationMapper UIConfigurationMapper;
+    private UIConfigurationMapper uiConfigurationMapper;
 
     @Inject
-    public UIConfigurationResource(UIConfigurationMapper UIConfigurationMapper) {
-        this.UIConfigurationMapper = UIConfigurationMapper;
+    public UIConfigurationResource(UIConfigurationMapper uiConfigurationMapper) {
+        this.uiConfigurationMapper = uiConfigurationMapper;
     }
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public Response get() {
-        Map<String, String> applicationConfigurations = UIConfigurationMapper.selectAll().stream()
+        // convert list of entry to map
+        Map<String, String> applicationConfigurations = uiConfigurationMapper.selectAll().stream()
             .collect(Collectors.toMap(UIConfigurationEntry::getName, UIConfigurationEntry::getValue));
         return Response.status(Response.Status.OK).entity(applicationConfigurations).build();
     }

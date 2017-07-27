@@ -46,7 +46,7 @@
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
-            <artifactId>ui-configuration</artifactId>
+            <artifactId>configuration-service</artifactId>
             <version>1.0</version>
         </dependency>
         <dependency>
