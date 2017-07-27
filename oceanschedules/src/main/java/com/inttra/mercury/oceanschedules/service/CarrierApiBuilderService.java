@@ -117,12 +117,12 @@ public class CarrierApiBuilderService {
     }
 
     private Set<ServiceDiscoveryConfig> configureDynamicRequestProperties(ServiceDiscoveryConfig subscribedCarrierResource, Map<String, Object> resolvedQueryParams) {
-        ApiRequestConfiguratorFunction apiRequestConfiguratorFunction = extractApiConfiguratorFunction();
+        ApiRequestConfiguratorFunction apiRequestConfiguratorFunction = extractApiConfiguratorFunction(subscribedCarrierResource);
         return apiRequestConfiguratorFunction.apply(subscribedCarrierResource, resolvedQueryParams);
     }
 
-    private ApiRequestConfiguratorFunction extractApiConfiguratorFunction() throws MercuryOSServiceException {
-        String configuratorFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner());
+    private ApiRequestConfiguratorFunction extractApiConfiguratorFunction(ServiceDiscoveryConfig subscribedCarrierResource) {
+        String configuratorFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(subscribedCarrierResource.getOwner());
         if (!FunctionUtils.mapContainsKey(configuratorFunctionMap, configuratorFunctionMapKey)) {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.API_REQUEST_CONFIGURATOR_NOT_AVAILABLE);
         }
