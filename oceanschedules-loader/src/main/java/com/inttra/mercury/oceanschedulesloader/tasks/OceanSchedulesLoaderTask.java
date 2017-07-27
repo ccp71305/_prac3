@@ -45,11 +45,16 @@ public class OceanSchedulesLoaderTask {
             JavaSparkContext jsc = new JavaSparkContext(sparkConf);
             Function mapFunction = (Function<String, OSRecord>) line -> {
                 List<String> parsedLine = CSVReader.parseLine(line, ";".charAt(0));
-                OSRecord sd = new OSRecord(parsedLine.get(0), parsedLine.get(1), parsedLine.get(3), parsedLine.get(4),
-                      parsedLine.get(5), parsedLine.get(6), parsedLine.get(7), parsedLine.get(8), parsedLine.get(9),
-                      parsedLine.get(13), parsedLine.get(15), parsedLine.get(16),
-                      parsedLine.get(17), parsedLine.get(19), parsedLine.get(25));
-                return sd;
+                if (parsedLine.size() > 1) {
+                    OSRecord sd = new OSRecord(parsedLine.get(0), parsedLine.get(1), parsedLine.get(3), parsedLine.get(4),
+                          parsedLine.get(5), parsedLine.get(6), parsedLine.get(7), parsedLine.get(8), parsedLine.get(9),
+                          parsedLine.get(13), parsedLine.get(15), parsedLine.get(16),
+                          parsedLine.get(17), parsedLine.get(19), parsedLine.get(25));
+                    return sd;
+                } else {
+                    log.error("Line Format Error: " + line);
+                    return new OSRecord();
+                }
             };
             JavaRDD<OSRecord> rdd_records = (JavaRDD<OSRecord>) jsc.textFile(file).map(mapFunction);
             JavaEsSpark.saveToEs(rdd_records, sparkConf.get("es.resource"));
