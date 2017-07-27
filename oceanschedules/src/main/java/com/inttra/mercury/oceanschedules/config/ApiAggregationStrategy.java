@@ -25,7 +25,7 @@ import lombok.Data;
  * Initializes strategies for handling aggregation api requests such as
  * schedules: An api aggregation request is a request received by OceanSchedules
  * which requires making multiple external requests to satisfy the original request
- * apiConfigurationFunctionMap -> how to map inntra request to external request
+ * apiConfigurationFunctionMap -> how to map inttra request to external request
  * translatorFunctionMap -> how to map response data to inttra canonical object
  * enrichmentFunctionMap -> how to apply enrichment of data to a mapped response
  */
