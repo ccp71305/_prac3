@@ -49,6 +49,17 @@ public class AuthenticationFilter implements ContainerRequestFilter {
               || "/network/auth".equals(path) || "/network/auth/validate".equals(path)
               || "OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod())) {
             return;
+        } else if ("/network/ui-configuration".equals(path)) {
+            Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
+
+            if (sessionKeyCookie == null) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+
+            User user = ptuiAuthenticator.authenticate(sessionKeyCookie.getValue());
+            containerRequestContext.setSecurityContext(createSecurityContext(user));
+
+            return;
         }
 
         try {
@@ -67,16 +78,6 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        if ("/network/ui-configuration".equals(path)) {
-            Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
-
-            if (sessionKeyCookie == null) {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-            }
-
-            User user = ptuiAuthenticator.authenticate(sessionKeyCookie.getValue());
-            containerRequestContext.setSecurityContext(createSecurityContext(user));
-        }
     }
 
     private void loadUserInfo(ContainerRequestContext containerRequestContext, String authToken, Token token, String path) {
