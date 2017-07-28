@@ -15,42 +15,37 @@ import com.inttra.mercury.oceanschedules.translator.ScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.SpecialCharacter;
 import java.lang.reflect.Field;
-import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import jersey.repackaged.com.google.common.collect.ImmutableMap;
 import mockit.Mocked;
-import org.junit.After;
-import org.junit.AfterClass;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.BeforeClass;
 import org.junit.Test;
-import static org.junit.Assert.*;
 
 /**
  * Test class for ApiAggregationStrategy
  *
  */
 public class ApiAggregationStrategyTest {
-    
+
     private final String functionMapKeySchedulePart = SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE;
-    private  ApiAggregationStrategy apiAggregationStrategy;
-    
+    private ApiAggregationStrategy apiAggregationStrategy;
+
     @Mocked
     private GeographyClient geographyClient;
-    
+
     public ApiAggregationStrategyTest() {
     }
-    
+
     @Before
     public void setUp() {
         apiAggregationStrategy = new ApiAggregationStrategy(geographyClient);
     }
-    
+
     /**
-     * Test of buildScheduleFunctionMapKey method, of class ApiAggregationStrategy.
-     * success inttra owner
+     * Test of buildScheduleFunctionMapKey method, of class
+     * ApiAggregationStrategy. success inttra owner
      */
     @Test
     public void testBuildScheduleFunctionMapKeyInttraOwner() {
@@ -60,10 +55,10 @@ public class ApiAggregationStrategyTest {
         String result = ApiAggregationStrategy.buildScheduleFunctionMapKey(owner);
         Assert.assertEquals(expected, result);
     }
-    
+
     /**
-     * Test of buildScheduleFunctionMapKey method, of class ApiAggregationStrategy.
-     * success hamburgSud owner
+     * Test of buildScheduleFunctionMapKey method, of class
+     * ApiAggregationStrategy. success hamburgSud owner
      */
     @Test
     public void testBuildScheduleFunctionMapKeyHamburgSudOwner() {
@@ -73,10 +68,10 @@ public class ApiAggregationStrategyTest {
         String result = ApiAggregationStrategy.buildScheduleFunctionMapKey(owner);
         Assert.assertEquals(expected, result);
     }
-    
+
     /**
-     * Test of buildScheduleFunctionMapKey method, of class ApiAggregationStrategy.
-     * success alianca owner
+     * Test of buildScheduleFunctionMapKey method, of class
+     * ApiAggregationStrategy. success alianca owner
      */
     @Test
     public void testBuildScheduleFunctionMapKeyAliancaOwner() {
@@ -86,10 +81,10 @@ public class ApiAggregationStrategyTest {
         String result = ApiAggregationStrategy.buildScheduleFunctionMapKey(owner);
         Assert.assertEquals(expected, result);
     }
-    
+
     /**
-     * Test of buildScheduleFunctionMapKey method, of class ApiAggregationStrategy.
-     * success CCNI owner
+     * Test of buildScheduleFunctionMapKey method, of class
+     * ApiAggregationStrategy. success CCNI owner
      */
     @Test
     public void testBuildScheduleFunctionMapKeyCCNIOwner() {
@@ -101,8 +96,8 @@ public class ApiAggregationStrategyTest {
     }
 
     /**
-     * Test of getApiConfigurationFunctionMap method, of class ApiAggregationStrategy.
-     * success size
+     * Test of getApiConfigurationFunctionMap method, of class
+     * ApiAggregationStrategy. success size
      */
     @Test
     public void testGetApiConfigurationFunctionMapSize() {
@@ -112,8 +107,8 @@ public class ApiAggregationStrategyTest {
     }
 
     /**
-     * Test of getApiConfigurationFunctionMap method, of class ApiAggregationStrategy.
-     * success get inttra by key
+     * Test of getApiConfigurationFunctionMap method, of class
+     * ApiAggregationStrategy. success get inttra by key
      */
     @Test
     public void testGetApiConfigurationFunctionMapGetInttraByKey() {
@@ -123,10 +118,10 @@ public class ApiAggregationStrategyTest {
         ApiRequestConfiguratorFunction apiRequestConfigurator = apiConfigurationFunctionMap.get(buildInttraFunctionMapKey);
         Assert.assertTrue("ApiRequestConfigurator implementation is of type ", apiRequestConfigurator instanceof ElasticSearchScheduleRequestConfigurator);
     }
-    
+
     /**
-     * Test of getApiConfigurationFunctionMap method, of class ApiAggregationStrategy.
-     * success get hamburg sud by key
+     * Test of getApiConfigurationFunctionMap method, of class
+     * ApiAggregationStrategy. success get hamburg sud by key
      */
     @Test
     public void testGetApiConfigurationFunctionMapGetHamburgSudByKey() {
@@ -136,10 +131,10 @@ public class ApiAggregationStrategyTest {
         ApiRequestConfiguratorFunction apiRequestConfigurator = apiConfigurationFunctionMap.get(buildInttraFunctionMapKey);
         Assert.assertTrue("ApiRequestConfigurator implementation is of type ", apiRequestConfigurator instanceof HamburgSudScheduleRequestConfigurator);
     }
-    
+
     /**
-     * Test of getApiConfigurationFunctionMap method, of class ApiAggregationStrategy.
-     * success get alianca by key
+     * Test of getApiConfigurationFunctionMap method, of class
+     * ApiAggregationStrategy. success get alianca by key
      */
     @Test
     public void testGetApiConfigurationFunctionMapGetAliancaByKey() {
@@ -149,10 +144,10 @@ public class ApiAggregationStrategyTest {
         ApiRequestConfiguratorFunction apiRequestConfigurator = apiConfigurationFunctionMap.get(buildInttraFunctionMapKey);
         Assert.assertTrue("ApiRequestConfigurator implementation is of type ", apiRequestConfigurator instanceof HamburgSudScheduleRequestConfigurator);
     }
-    
+
     /**
-     * Test of getApiConfigurationFunctionMap method, of class ApiAggregationStrategy.
-     * success get CCNI by key
+     * Test of getApiConfigurationFunctionMap method, of class
+     * ApiAggregationStrategy. success get CCNI by key
      */
     @Test
     public void testGetApiConfigurationFunctionMapGetCCNIByKey() {
@@ -162,7 +157,7 @@ public class ApiAggregationStrategyTest {
         ApiRequestConfiguratorFunction apiRequestConfigurator = apiConfigurationFunctionMap.get(buildInttraFunctionMapKey);
         Assert.assertTrue("ApiRequestConfigurator implementation is of type ", apiRequestConfigurator instanceof HamburgSudScheduleRequestConfigurator);
     }
-    
+
     /**
      * Test of getTranslatorFunctionMap method, of class ApiAggregationStrategy.
      * success get inttra by key
@@ -175,7 +170,7 @@ public class ApiAggregationStrategyTest {
         ScheduleTranslatorFunction scheduleTranslatorFunction = apiConfigurationFunctionMap.get(buildInttraFunctionMapKey);
         Assert.assertTrue("TranslatorFunction implementation must be same ", assertScheduleTranslatorFunctionClass(scheduleTranslatorFunction, new DefaultScheduleTranslator()));
     }
-    
+
     /**
      * Test of getTranslatorFunctionMap method, of class ApiAggregationStrategy.
      * success get hamburg sud by key
@@ -188,7 +183,7 @@ public class ApiAggregationStrategyTest {
         ScheduleTranslatorFunction scheduleTranslatorFunction = apiConfigurationFunctionMap.get(buildInttraFunctionMapKey);
         Assert.assertTrue("TranslatorFunction implementation must be same ", assertScheduleTranslatorFunctionClass(scheduleTranslatorFunction, new HamburgSudScheduleTranslator()));
     }
-    
+
     /**
      * Test of getTranslatorFunctionMap method, of class ApiAggregationStrategy.
      * success get alianca by key
@@ -201,7 +196,7 @@ public class ApiAggregationStrategyTest {
         ScheduleTranslatorFunction scheduleTranslatorFunction = apiConfigurationFunctionMap.get(buildInttraFunctionMapKey);
         Assert.assertTrue("TranslatorFunction implementation must be same ", assertScheduleTranslatorFunctionClass(scheduleTranslatorFunction, new HamburgSudScheduleTranslator()));
     }
-    
+
     /**
      * Test of getTranslatorFunctionMap method, of class ApiAggregationStrategy.
      * success get CCNI by key
@@ -214,7 +209,7 @@ public class ApiAggregationStrategyTest {
         ScheduleTranslatorFunction scheduleTranslatorFunction = apiConfigurationFunctionMap.get(buildInttraFunctionMapKey);
         Assert.assertTrue("TranslatorFunction implementation must be same ", assertScheduleTranslatorFunctionClass(scheduleTranslatorFunction, new HamburgSudScheduleTranslator()));
     }
-    
+
     /**
      * Test of getEnrichmentFunctionMap method, of class ApiAggregationStrategy.
      * success get inttra by key
@@ -227,7 +222,7 @@ public class ApiAggregationStrategyTest {
         EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(buildInttraFunctionMapKey);
         Assert.assertTrue("EnrichmentFunction implementation is of type ", enrichmentFunction instanceof ElasticSearchScheduleEnrichmentFunction);
     }
-    
+
     /**
      * Test of getEnrichmentFunctionMap method, of class ApiAggregationStrategy.
      * success get hamburg Sud by key
@@ -240,7 +235,7 @@ public class ApiAggregationStrategyTest {
         EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(buildInttraFunctionMapKey);
         Assert.assertTrue("EnrichmentFunction implementation is of type ", enrichmentFunction instanceof HamburgSudScheduleEnrichmentFunction);
     }
-    
+
     /**
      * Test of getEnrichmentFunctionMap method, of class ApiAggregationStrategy.
      * success get alianca by key
@@ -253,7 +248,7 @@ public class ApiAggregationStrategyTest {
         EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(buildInttraFunctionMapKey);
         Assert.assertTrue("EnrichmentFunction implementation is of type ", enrichmentFunction instanceof HamburgSudScheduleEnrichmentFunction);
     }
-    
+
     /**
      * Test of getEnrichmentFunctionMap method, of class ApiAggregationStrategy.
      * success get CCNI by key
@@ -266,21 +261,21 @@ public class ApiAggregationStrategyTest {
         EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(buildInttraFunctionMapKey);
         Assert.assertTrue("EnrichmentFunction implementation is of type ", enrichmentFunction instanceof HamburgSudScheduleEnrichmentFunction);
     }
-    
+
     private boolean assertScheduleTranslatorFunctionClass(ScheduleTranslatorFunction scheduleTranslatorFunction, ScheduleTranslator scheduleTranslatorImpl) {
         Field fields[] = scheduleTranslatorFunction.getClass().getDeclaredFields();
         for (Field field : fields) {
-           if(field.getName().equals("scheduleTranslator")) {
-               field.setAccessible(true);
-               try {
-                   return field.get(scheduleTranslatorFunction).getClass().equals(scheduleTranslatorImpl.getClass());
-               } catch (IllegalArgumentException | IllegalAccessException ex) {
-                   Logger.getLogger(ApiAggregationStrategyTest.class.getName()).log(Level.SEVERE, null, ex);
-                   Assert.fail("Exception in assertion -> " + ex);
-               }
-           }
+            if (field.getName().equals("scheduleTranslator")) {
+                field.setAccessible(true);
+                try {
+                    return field.get(scheduleTranslatorFunction).getClass().equals(scheduleTranslatorImpl.getClass());
+                } catch (IllegalArgumentException | IllegalAccessException ex) {
+                    Logger.getLogger(ApiAggregationStrategyTest.class.getName()).log(Level.SEVERE, null, ex);
+                    Assert.fail("Exception in assertion -> " + ex);
+                }
+            }
         }
         return false;
     }
-    
+
 }

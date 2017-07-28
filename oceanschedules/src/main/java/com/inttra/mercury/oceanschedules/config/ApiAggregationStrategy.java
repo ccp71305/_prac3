@@ -25,10 +25,11 @@ import lombok.Data;
 /**
  * Initializes strategies for handling aggregation api requests such as
  * schedules: An api aggregation request is a request received by OceanSchedules
- * which requires making multiple external requests to satisfy the original request
- * apiConfigurationFunctionMap -> how to map inttra request to external request
- * translatorFunctionMap -> how to map response data to inttra canonical object
- * enrichmentFunctionMap -> how to apply enrichment of data to a mapped response
+ * which requires making multiple external requests to satisfy the original
+ * request apiConfigurationFunctionMap -> how to map inttra request to external
+ * request translatorFunctionMap -> how to map response data to inttra canonical
+ * object enrichmentFunctionMap -> how to apply enrichment of data to a mapped
+ * response
  */
 @Data
 public final class ApiAggregationStrategy {
@@ -40,30 +41,30 @@ public final class ApiAggregationStrategy {
     @Inject
     public ApiAggregationStrategy(GeographyClient geographyClient) {
         apiConfigurationFunctionMap = ImmutableMap.of(
-            buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner()), new ElasticSearchScheduleRequestConfigurator(),
-            buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner()), new HamburgSudScheduleRequestConfigurator(),
-            buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner()), new HamburgSudScheduleRequestConfigurator(),
-            buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()), new HamburgSudScheduleRequestConfigurator(),
-            buildScheduleFunctionMapKey(ResourceOwner.TEST_CARRIER.getOwner()), new TestCarrierScheduleRequestConfigurator()
+                buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner()), new ElasticSearchScheduleRequestConfigurator(),
+                buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner()), new HamburgSudScheduleRequestConfigurator(),
+                buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner()), new HamburgSudScheduleRequestConfigurator(),
+                buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()), new HamburgSudScheduleRequestConfigurator(),
+                buildScheduleFunctionMapKey(ResourceOwner.TEST_CARRIER.getOwner()), new TestCarrierScheduleRequestConfigurator()
         );
-        
+
         translatorFunctionMap = ImmutableMap.of(
-            buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner()), new ScheduleTranslatorFunction(new DefaultScheduleTranslator()),
-            buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner()), new ScheduleTranslatorFunction(new HamburgSudScheduleTranslator()),
-            buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner()), new ScheduleTranslatorFunction(new HamburgSudScheduleTranslator()),
-            buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()), new ScheduleTranslatorFunction(new HamburgSudScheduleTranslator()),
-            buildScheduleFunctionMapKey(ResourceOwner.TEST_CARRIER.getOwner()), new ScheduleTranslatorFunction(new TestCarrierTranslator())
+                buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner()), new ScheduleTranslatorFunction(new DefaultScheduleTranslator()),
+                buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner()), new ScheduleTranslatorFunction(new HamburgSudScheduleTranslator()),
+                buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner()), new ScheduleTranslatorFunction(new HamburgSudScheduleTranslator()),
+                buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()), new ScheduleTranslatorFunction(new HamburgSudScheduleTranslator()),
+                buildScheduleFunctionMapKey(ResourceOwner.TEST_CARRIER.getOwner()), new ScheduleTranslatorFunction(new TestCarrierTranslator())
         );
-        
+
         enrichmentFunctionMap = ImmutableMap.of(
-            buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner()), new ElasticSearchScheduleEnrichmentFunction(geographyClient),
-            buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
-            buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
-            buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
-            buildScheduleFunctionMapKey(ResourceOwner.TEST_CARRIER.getOwner()), new TestCarrierScheduleEnrichmentFunction()
+                buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner()), new ElasticSearchScheduleEnrichmentFunction(geographyClient),
+                buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
+                buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
+                buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
+                buildScheduleFunctionMapKey(ResourceOwner.TEST_CARRIER.getOwner()), new TestCarrierScheduleEnrichmentFunction()
         );
     }
-    
+
     public static String buildScheduleFunctionMapKey(String resourceOwner) {
         return resourceOwner + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE;
     }
