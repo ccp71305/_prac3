@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.config;
 
+import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.enrichment.ElasticSearchScheduleEnrichmentFunction;
 import com.inttra.mercury.oceanschedules.enrichment.EnrichmentFunction;
@@ -17,7 +18,6 @@ import com.inttra.mercury.oceanschedules.util.SpecialCharacter;
 import java.lang.reflect.Field;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import jersey.repackaged.com.google.common.collect.ImmutableMap;
 import mockit.Mocked;
 import org.junit.Assert;
 import org.junit.Before;
