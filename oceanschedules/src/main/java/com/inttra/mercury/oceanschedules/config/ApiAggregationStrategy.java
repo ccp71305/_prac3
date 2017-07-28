@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.config;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.enrichment.ElasticSearchScheduleEnrichmentFunction;
@@ -17,9 +18,6 @@ import com.inttra.mercury.oceanschedules.translator.ScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.translator.TestCarrierTranslator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.SpecialCharacter;
-import java.util.HashMap;
-import java.util.Map;
-import jersey.repackaged.com.google.common.collect.ImmutableMap;
 import lombok.Data;
 
 /**
