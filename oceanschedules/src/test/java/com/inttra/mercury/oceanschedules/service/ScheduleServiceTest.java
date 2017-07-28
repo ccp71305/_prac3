@@ -5,6 +5,7 @@ import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.exception.MercuryUuidException;
+import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
@@ -44,7 +45,7 @@ public class ScheduleServiceTest {
     private final NetworkParticipantClient networkParticipantService;
     
     @Mocked
-    private final ScheduleApiBuilderService apiConfigurationService;
+    private final CarrierApiBuilderService apiConfigurationService;
     
     @Mocked
     private final AuthorizationService authorizationService;
@@ -56,6 +57,9 @@ public class ScheduleServiceTest {
     private final GeographyClient geoLocationService;
     
     @Mocked
+    private final ApiAggregationStrategy apiAggregationStrategy;
+    
+    @Mocked
     private final EnrichmentService enrichmentService;
     
     public ScheduleServiceTest() {
@@ -65,10 +69,11 @@ public class ScheduleServiceTest {
         client = ClientBuilder.newClient();
         restExchangeService = new OceanSchedulesRestExchangeService(client, authorizationService);
         networkParticipantService = new NetworkParticipantClient(restExchangeService, serviceLocator);
-        apiConfigurationService = new ScheduleApiBuilderService(networkParticipantService, serviceLocator);
-        translatorService = new TranslatorService();
         geoLocationService = new GeographyClient(restExchangeService, serviceLocator);
-        enrichmentService = new EnrichmentService(geoLocationService);
+        apiAggregationStrategy = new ApiAggregationStrategy(geoLocationService);
+        translatorService = new TranslatorService(apiAggregationStrategy);
+        enrichmentService = new EnrichmentService(apiAggregationStrategy);
+        apiConfigurationService = new CarrierApiBuilderService(networkParticipantService, serviceLocator, apiAggregationStrategy);
     }
     
     @Before

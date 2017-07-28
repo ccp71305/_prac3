@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules;
 
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.controller.OceanSchedulesExceptionMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
@@ -13,9 +14,9 @@ import java.util.List;
 
 /**
  * Represents a DropWizard web service that operates on
- * {@link OceanSchedulesServices} resources.
+ * {@link OceanSchedulesApplication} resources.
  */
-public class OceanSchedulesServices {
+public class OceanSchedulesApplication {
 
     /**
      * Main entry point to the service application.

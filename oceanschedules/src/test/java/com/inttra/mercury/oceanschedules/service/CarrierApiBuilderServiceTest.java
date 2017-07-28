@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.exception.MercuryUuidException;
+import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
@@ -17,13 +18,13 @@ import org.junit.runner.RunWith;
 
 
 /**
- * Test class for the ScheduleApiBuilderService
+ * Test class for the CarrierApiBuilderService
  *
  */
 @RunWith(JMockit.class)
-public class ScheduleApiBuilderServiceTest {
+public class CarrierApiBuilderServiceTest {
     
-    private ScheduleApiBuilderServiceMockUp apiBuilderServiceMockUp;
+    private CarrierApiBuilderServiceMockUp apiBuilderServiceMockUp;
     
     @Mocked
     private NetworkParticipantClient networkParticipantClient;
@@ -31,16 +32,19 @@ public class ScheduleApiBuilderServiceTest {
     @Mocked
     private ServiceLocator serviceLocator;
     
-    private ScheduleApiBuilderService apiBuilderService;
+    @Mocked
+    private ApiAggregationStrategy apiAggregationStrategy;
+    
+    private CarrierApiBuilderService apiBuilderService;
     
     @Before
     public void setUp() {
-        apiBuilderServiceMockUp = new ScheduleApiBuilderServiceMockUp();
-        apiBuilderService = new ScheduleApiBuilderService(networkParticipantClient, serviceLocator);
+        apiBuilderServiceMockUp = new CarrierApiBuilderServiceMockUp();
+        apiBuilderService = new CarrierApiBuilderService(networkParticipantClient, serviceLocator, apiAggregationStrategy);
     }
     
     /**
-     * Test of test getApiServices method, of class ScheduleApiBuilderService.
+     * Test of test getApiServices method, of class CarrierApiBuilderService.
      * test getApiServices null filterMap
      */
     @Test
@@ -59,7 +63,7 @@ public class ScheduleApiBuilderServiceTest {
     }
     
     /**
-     * Test of test getApiServices method, of class ScheduleApiBuilderService.
+     * Test of test getApiServices method, of class CarrierApiBuilderService.
      * test getApiServices success
      */
     @Test
@@ -73,7 +77,7 @@ public class ScheduleApiBuilderServiceTest {
     }
     
     /**
-     * Test of test getApiServices method, of class ScheduleApiBuilderService.
+     * Test of test getApiServices method, of class CarrierApiBuilderService.
      * test getApiServices null all requestedScacCodes null
      */
     @Test
@@ -92,7 +96,7 @@ public class ScheduleApiBuilderServiceTest {
     }
     
     /**
-     * Test of test getApiServices method, of class ScheduleApiBuilderService.
+     * Test of test getApiServices method, of class CarrierApiBuilderService.
      * test getApiServices null carrierResources
      */
     @Test
@@ -106,7 +110,7 @@ public class ScheduleApiBuilderServiceTest {
     }
     
     /**
-     * Test of test getApiServices method, of class ScheduleApiBuilderService.
+     * Test of test getApiServices method, of class CarrierApiBuilderService.
      * test getApiServices success and requestedScacCodes exception
      */
     @Test
@@ -126,7 +130,7 @@ public class ScheduleApiBuilderServiceTest {
     }
     
     /**
-     * Test of test getApiServices method, of class ScheduleApiBuilderService.
+     * Test of test getApiServices method, of class CarrierApiBuilderService.
      * test getApiServices null all and requestedScacCodes exception
      */
     @Test

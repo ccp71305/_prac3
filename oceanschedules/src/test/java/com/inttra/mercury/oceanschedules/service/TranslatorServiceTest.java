@@ -2,6 +2,8 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
@@ -12,6 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import mockit.Deencapsulation;
+import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
@@ -27,13 +30,18 @@ public class TranslatorServiceTest {
 
     private TranslatorService translatorService;
     private TranslatorServiceMockUp translatorServiceMockUp;
+    private ApiAggregationStrategy apiAggregationStrategy;
+    
+    @Mocked
+    private GeographyClient geographyClient;
 
     public TranslatorServiceTest() {
     }
 
     @Before
     public void setUp() {
-        translatorService = new TranslatorService();
+        apiAggregationStrategy = new ApiAggregationStrategy(geographyClient);
+        translatorService = new TranslatorService(apiAggregationStrategy);
         translatorServiceMockUp = new TranslatorServiceMockUp();
     }
 

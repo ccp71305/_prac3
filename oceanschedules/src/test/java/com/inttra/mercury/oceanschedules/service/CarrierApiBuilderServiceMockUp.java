@@ -16,7 +16,7 @@ import mockit.MockUp;
  * handles initialization of mock ups for CarrierApiConfigurationServiceTest class
  *
  */
-public class ScheduleApiBuilderServiceMockUp extends MockUpBase {
+public class CarrierApiBuilderServiceMockUp extends MockUpBase {
 
     public void initializeGetApiServicesSuccessMockUp() {
         new MockUp<ScheduleSearchHelper>() {
@@ -27,7 +27,7 @@ public class ScheduleApiBuilderServiceMockUp extends MockUpBase {
                 return list;
             }
         };
-        new MockUp<ScheduleApiBuilderService>() {
+        new MockUp<CarrierApiBuilderService>() {
             @Mock
             void addSubscribedCarrierApis(List<CarrierData> carrierData, Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
                 ServiceDiscoveryConfig api = new ServiceDiscoveryConfig();
@@ -55,7 +55,7 @@ public class ScheduleApiBuilderServiceMockUp extends MockUpBase {
                 return null;
             }
         };
-        new MockUp<ScheduleApiBuilderService>() {
+        new MockUp<CarrierApiBuilderService>() {
             @Mock
             void addSubscribedCarrierApis(List<CarrierData> carrierData, Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
                 ServiceDiscoveryConfig api = new ServiceDiscoveryConfig();
@@ -83,7 +83,7 @@ public class ScheduleApiBuilderServiceMockUp extends MockUpBase {
                 throw new MercuryUuidException();
             }
         };
-        new MockUp<ScheduleApiBuilderService>() {
+        new MockUp<CarrierApiBuilderService>() {
             @Mock
             void addSubscribedCarrierApis(List<CarrierData> carrierData, Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
                 ServiceDiscoveryConfig api = new ServiceDiscoveryConfig();
