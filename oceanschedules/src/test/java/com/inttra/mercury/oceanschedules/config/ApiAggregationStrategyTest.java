@@ -1,14 +1,28 @@
 package com.inttra.mercury.oceanschedules.config;
 
+import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.enrichment.ElasticSearchScheduleEnrichmentFunction;
 import com.inttra.mercury.oceanschedules.enrichment.EnrichmentFunction;
+import com.inttra.mercury.oceanschedules.enrichment.HamburgSudScheduleEnrichmentFunction;
 import com.inttra.mercury.oceanschedules.request.ApiRequestConfiguratorFunction;
+import com.inttra.mercury.oceanschedules.request.ElasticSearchScheduleRequestConfigurator;
+import com.inttra.mercury.oceanschedules.request.HamburgSudScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
+import com.inttra.mercury.oceanschedules.translator.DefaultScheduleTranslator;
+import com.inttra.mercury.oceanschedules.translator.HamburgSudScheduleTranslator;
+import com.inttra.mercury.oceanschedules.translator.ScheduleTranslator;
 import com.inttra.mercury.oceanschedules.translator.ScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.SpecialCharacter;
+import java.lang.reflect.Field;
+import java.util.Objects;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import jersey.repackaged.com.google.common.collect.ImmutableMap;
+import mockit.Mocked;
 import org.junit.After;
 import org.junit.AfterClass;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -20,122 +34,253 @@ import static org.junit.Assert.*;
  */
 public class ApiAggregationStrategyTest {
     
+    private final String functionMapKeySchedulePart = SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE;
+    private  ApiAggregationStrategy apiAggregationStrategy;
+    
+    @Mocked
+    private GeographyClient geographyClient;
+    
     public ApiAggregationStrategyTest() {
-    }
-    
-    @BeforeClass
-    public static void setUpClass() {
-    }
-    
-    @AfterClass
-    public static void tearDownClass() {
     }
     
     @Before
     public void setUp() {
+        apiAggregationStrategy = new ApiAggregationStrategy(geographyClient);
     }
     
-    @After
-    public void tearDown() {
-    }
-
     /**
      * Test of buildScheduleFunctionMapKey method, of class ApiAggregationStrategy.
+     * success inttra owner
      */
     @Test
     public void testBuildScheduleFunctionMapKeyInttraOwner() {
-        System.out.println("buildScheduleFunctionMapKey");
+        System.out.println("testBuildScheduleFunctionMapKeyInttraOwner");
         String owner = ResourceOwner.INTTRA.getOwner();
-        String expected = owner + SpecialCharacter.UNDERSCORE.getCharacter() + ServiceLocator.SCHEDULE;
+        String expected = owner + functionMapKeySchedulePart;
         String result = ApiAggregationStrategy.buildScheduleFunctionMapKey(owner);
-        assertEquals(expected, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        Assert.assertEquals(expected, result);
+    }
+    
+    /**
+     * Test of buildScheduleFunctionMapKey method, of class ApiAggregationStrategy.
+     * success hamburgSud owner
+     */
+    @Test
+    public void testBuildScheduleFunctionMapKeyHamburgSudOwner() {
+        System.out.println("testBuildScheduleFunctionMapKeyHamburgSudOwner");
+        String owner = ResourceOwner.HAMBURG_SUD.getOwner();
+        String expected = owner + functionMapKeySchedulePart;
+        String result = ApiAggregationStrategy.buildScheduleFunctionMapKey(owner);
+        Assert.assertEquals(expected, result);
+    }
+    
+    /**
+     * Test of buildScheduleFunctionMapKey method, of class ApiAggregationStrategy.
+     * success alianca owner
+     */
+    @Test
+    public void testBuildScheduleFunctionMapKeyAliancaOwner() {
+        System.out.println("testBuildScheduleFunctionMapKeyAliancaOwner");
+        String owner = ResourceOwner.ALIANCA.getOwner();
+        String expected = owner + functionMapKeySchedulePart;
+        String result = ApiAggregationStrategy.buildScheduleFunctionMapKey(owner);
+        Assert.assertEquals(expected, result);
+    }
+    
+    /**
+     * Test of buildScheduleFunctionMapKey method, of class ApiAggregationStrategy.
+     * success CCNI owner
+     */
+    @Test
+    public void testBuildScheduleFunctionMapKeyCCNIOwner() {
+        System.out.println("testBuildScheduleFunctionMapKeyCCNIOwner");
+        String owner = ResourceOwner.CCNI.getOwner();
+        String expected = owner + functionMapKeySchedulePart;
+        String result = ApiAggregationStrategy.buildScheduleFunctionMapKey(owner);
+        Assert.assertEquals(expected, result);
     }
 
     /**
      * Test of getApiConfigurationFunctionMap method, of class ApiAggregationStrategy.
+     * success size
      */
     @Test
-    public void testGetApiConfigurationFunctionMap() {
-        System.out.println("getApiConfigurationFunctionMap");
-        ApiAggregationStrategy instance = null;
-        ImmutableMap<String, ApiRequestConfiguratorFunction> expResult = null;
-        ImmutableMap<String, ApiRequestConfiguratorFunction> result = instance.getApiConfigurationFunctionMap();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void testGetApiConfigurationFunctionMapSize() {
+        System.out.println("getApiConfigurationFunctionMapSize");
+        ImmutableMap<String, ApiRequestConfiguratorFunction> result = apiAggregationStrategy.getApiConfigurationFunctionMap();
+        Assert.assertEquals("Size = 5 ", 5, result.size());
     }
 
+    /**
+     * Test of getApiConfigurationFunctionMap method, of class ApiAggregationStrategy.
+     * success get inttra by key
+     */
+    @Test
+    public void testGetApiConfigurationFunctionMapGetInttraByKey() {
+        System.out.println("testGetApiConfigurationFunctionMapGetInttraByKey");
+        ImmutableMap<String, ApiRequestConfiguratorFunction> apiConfigurationFunctionMap = apiAggregationStrategy.getApiConfigurationFunctionMap();
+        String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner());
+        ApiRequestConfiguratorFunction apiRequestConfigurator = apiConfigurationFunctionMap.get(buildInttraFunctionMapKey);
+        Assert.assertTrue("ApiRequestConfigurator implementation is of type ", apiRequestConfigurator instanceof ElasticSearchScheduleRequestConfigurator);
+    }
+    
+    /**
+     * Test of getApiConfigurationFunctionMap method, of class ApiAggregationStrategy.
+     * success get hamburg sud by key
+     */
+    @Test
+    public void testGetApiConfigurationFunctionMapGetHamburgSudByKey() {
+        System.out.println("testGetApiConfigurationFunctionMapGetHamburgSudByKey");
+        ImmutableMap<String, ApiRequestConfiguratorFunction> apiConfigurationFunctionMap = apiAggregationStrategy.getApiConfigurationFunctionMap();
+        String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner());
+        ApiRequestConfiguratorFunction apiRequestConfigurator = apiConfigurationFunctionMap.get(buildInttraFunctionMapKey);
+        Assert.assertTrue("ApiRequestConfigurator implementation is of type ", apiRequestConfigurator instanceof HamburgSudScheduleRequestConfigurator);
+    }
+    
+    /**
+     * Test of getApiConfigurationFunctionMap method, of class ApiAggregationStrategy.
+     * success get alianca by key
+     */
+    @Test
+    public void testGetApiConfigurationFunctionMapGetAliancaByKey() {
+        System.out.println("testGetApiConfigurationFunctionMapGetAliancaByKey");
+        ImmutableMap<String, ApiRequestConfiguratorFunction> apiConfigurationFunctionMap = apiAggregationStrategy.getApiConfigurationFunctionMap();
+        String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner());
+        ApiRequestConfiguratorFunction apiRequestConfigurator = apiConfigurationFunctionMap.get(buildInttraFunctionMapKey);
+        Assert.assertTrue("ApiRequestConfigurator implementation is of type ", apiRequestConfigurator instanceof HamburgSudScheduleRequestConfigurator);
+    }
+    
+    /**
+     * Test of getApiConfigurationFunctionMap method, of class ApiAggregationStrategy.
+     * success get CCNI by key
+     */
+    @Test
+    public void testGetApiConfigurationFunctionMapGetCCNIByKey() {
+        System.out.println("testGetApiConfigurationFunctionMapGetCCNIByKey");
+        ImmutableMap<String, ApiRequestConfiguratorFunction> apiConfigurationFunctionMap = apiAggregationStrategy.getApiConfigurationFunctionMap();
+        String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner());
+        ApiRequestConfiguratorFunction apiRequestConfigurator = apiConfigurationFunctionMap.get(buildInttraFunctionMapKey);
+        Assert.assertTrue("ApiRequestConfigurator implementation is of type ", apiRequestConfigurator instanceof HamburgSudScheduleRequestConfigurator);
+    }
+    
     /**
      * Test of getTranslatorFunctionMap method, of class ApiAggregationStrategy.
+     * success get inttra by key
      */
     @Test
-    public void testGetTranslatorFunctionMap() {
-        System.out.println("getTranslatorFunctionMap");
-        ApiAggregationStrategy instance = null;
-        ImmutableMap<String, ScheduleTranslatorFunction> expResult = null;
-        ImmutableMap<String, ScheduleTranslatorFunction> result = instance.getTranslatorFunctionMap();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void testGetTranslatorFunctionMapGetInttraByKey() {
+        System.out.println("testGetTranslatorFunctionMapGetInttraByKey");
+        ImmutableMap<String, ScheduleTranslatorFunction> apiConfigurationFunctionMap = apiAggregationStrategy.getTranslatorFunctionMap();
+        String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner());
+        ScheduleTranslatorFunction scheduleTranslatorFunction = apiConfigurationFunctionMap.get(buildInttraFunctionMapKey);
+        Assert.assertTrue("TranslatorFunction implementation must be same ", assertScheduleTranslatorFunctionClass(scheduleTranslatorFunction, new DefaultScheduleTranslator()));
     }
-
+    
+    /**
+     * Test of getTranslatorFunctionMap method, of class ApiAggregationStrategy.
+     * success get hamburg sud by key
+     */
+    @Test
+    public void testGetTranslatorFunctionMapGetHamburgSudByKey() {
+        System.out.println("testGetTranslatorFunctionMapGetHamburgSudByKey");
+        ImmutableMap<String, ScheduleTranslatorFunction> apiConfigurationFunctionMap = apiAggregationStrategy.getTranslatorFunctionMap();
+        String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner());
+        ScheduleTranslatorFunction scheduleTranslatorFunction = apiConfigurationFunctionMap.get(buildInttraFunctionMapKey);
+        Assert.assertTrue("TranslatorFunction implementation must be same ", assertScheduleTranslatorFunctionClass(scheduleTranslatorFunction, new HamburgSudScheduleTranslator()));
+    }
+    
+    /**
+     * Test of getTranslatorFunctionMap method, of class ApiAggregationStrategy.
+     * success get alianca by key
+     */
+    @Test
+    public void testGetTranslatorFunctionMapGetAliancaByKey() {
+        System.out.println("testGetTranslatorFunctionMapGetAliancaByKey");
+        ImmutableMap<String, ScheduleTranslatorFunction> apiConfigurationFunctionMap = apiAggregationStrategy.getTranslatorFunctionMap();
+        String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner());
+        ScheduleTranslatorFunction scheduleTranslatorFunction = apiConfigurationFunctionMap.get(buildInttraFunctionMapKey);
+        Assert.assertTrue("TranslatorFunction implementation must be same ", assertScheduleTranslatorFunctionClass(scheduleTranslatorFunction, new HamburgSudScheduleTranslator()));
+    }
+    
+    /**
+     * Test of getTranslatorFunctionMap method, of class ApiAggregationStrategy.
+     * success get CCNI by key
+     */
+    @Test
+    public void testGetTranslatorFunctionMapGetCCNIByKey() {
+        System.out.println("testGetTranslatorFunctionMapGetCCNIByKey");
+        ImmutableMap<String, ScheduleTranslatorFunction> apiConfigurationFunctionMap = apiAggregationStrategy.getTranslatorFunctionMap();
+        String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner());
+        ScheduleTranslatorFunction scheduleTranslatorFunction = apiConfigurationFunctionMap.get(buildInttraFunctionMapKey);
+        Assert.assertTrue("TranslatorFunction implementation must be same ", assertScheduleTranslatorFunctionClass(scheduleTranslatorFunction, new HamburgSudScheduleTranslator()));
+    }
+    
     /**
      * Test of getEnrichmentFunctionMap method, of class ApiAggregationStrategy.
+     * success get inttra by key
      */
     @Test
-    public void testGetEnrichmentFunctionMap() {
-        System.out.println("getEnrichmentFunctionMap");
-        ApiAggregationStrategy instance = null;
-        ImmutableMap<String, EnrichmentFunction> expResult = null;
-        ImmutableMap<String, EnrichmentFunction> result = instance.getEnrichmentFunctionMap();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void testGetEnrichmentFunctionMapGetInttraByKey() {
+        System.out.println("testGetEnrichmentFunctionMapGetInttraByKey");
+        ImmutableMap<String, EnrichmentFunction> enrichmentFunctionMap = apiAggregationStrategy.getEnrichmentFunctionMap();
+        String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner());
+        EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(buildInttraFunctionMapKey);
+        Assert.assertTrue("EnrichmentFunction implementation is of type ", enrichmentFunction instanceof ElasticSearchScheduleEnrichmentFunction);
     }
-
+    
     /**
-     * Test of equals method, of class ApiAggregationStrategy.
+     * Test of getEnrichmentFunctionMap method, of class ApiAggregationStrategy.
+     * success get hamburg Sud by key
      */
     @Test
-    public void testEquals() {
-        System.out.println("equals");
-        Object o = null;
-        ApiAggregationStrategy instance = null;
-        boolean expResult = false;
-        boolean result = instance.equals(o);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void testGetEnrichmentFunctionMapGetHamburgSudByKey() {
+        System.out.println("testGetEnrichmentFunctionMapGetHamburgSudByKey");
+        ImmutableMap<String, EnrichmentFunction> enrichmentFunctionMap = apiAggregationStrategy.getEnrichmentFunctionMap();
+        String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner());
+        EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(buildInttraFunctionMapKey);
+        Assert.assertTrue("EnrichmentFunction implementation is of type ", enrichmentFunction instanceof HamburgSudScheduleEnrichmentFunction);
     }
-
+    
     /**
-     * Test of hashCode method, of class ApiAggregationStrategy.
+     * Test of getEnrichmentFunctionMap method, of class ApiAggregationStrategy.
+     * success get alianca by key
      */
     @Test
-    public void testHashCode() {
-        System.out.println("hashCode");
-        ApiAggregationStrategy instance = null;
-        int expResult = 0;
-        int result = instance.hashCode();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void testGetEnrichmentFunctionMapGetAliancaByKey() {
+        System.out.println("testGetEnrichmentFunctionMapGetAliancaByKey");
+        ImmutableMap<String, EnrichmentFunction> enrichmentFunctionMap = apiAggregationStrategy.getEnrichmentFunctionMap();
+        String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner());
+        EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(buildInttraFunctionMapKey);
+        Assert.assertTrue("EnrichmentFunction implementation is of type ", enrichmentFunction instanceof HamburgSudScheduleEnrichmentFunction);
     }
-
+    
     /**
-     * Test of toString method, of class ApiAggregationStrategy.
+     * Test of getEnrichmentFunctionMap method, of class ApiAggregationStrategy.
+     * success get CCNI by key
      */
     @Test
-    public void testToString() {
-        System.out.println("toString");
-        ApiAggregationStrategy instance = null;
-        String expResult = "";
-        String result = instance.toString();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void testGetEnrichmentFunctionMapGetCCNIByKey() {
+        System.out.println("testGetEnrichmentFunctionMapGetCCNIByKey");
+        ImmutableMap<String, EnrichmentFunction> enrichmentFunctionMap = apiAggregationStrategy.getEnrichmentFunctionMap();
+        String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner());
+        EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(buildInttraFunctionMapKey);
+        Assert.assertTrue("EnrichmentFunction implementation is of type ", enrichmentFunction instanceof HamburgSudScheduleEnrichmentFunction);
+    }
+    
+    private boolean assertScheduleTranslatorFunctionClass(ScheduleTranslatorFunction scheduleTranslatorFunction, ScheduleTranslator scheduleTranslatorImpl) {
+        Field fields[] = scheduleTranslatorFunction.getClass().getDeclaredFields();
+        for (Field field : fields) {
+           if(field.getName().equals("scheduleTranslator")) {
+               field.setAccessible(true);
+               try {
+                   return field.get(scheduleTranslatorFunction).getClass().equals(scheduleTranslatorImpl.getClass());
+               } catch (IllegalArgumentException | IllegalAccessException ex) {
+                   Logger.getLogger(ApiAggregationStrategyTest.class.getName()).log(Level.SEVERE, null, ex);
+                   Assert.fail("Exception in assertion -> " + ex);
+               }
+           }
+        }
+        return false;
     }
     
 }
