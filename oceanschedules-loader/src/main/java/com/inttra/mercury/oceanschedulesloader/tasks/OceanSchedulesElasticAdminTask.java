@@ -86,7 +86,7 @@ public class OceanSchedulesElasticAdminTask {
         RestClient client = getElasticRestClient();
         HttpEntity entity = new NStringEntity("", ContentType.APPLICATION_JSON);
 
-        String aliasURL = "/" + indexName + "/_alias/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_alias();
+        String aliasURL = indexName + "/_alias/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_alias();
         String oldIndexAliasURL = "/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_base_name()
               + new SimpleDateFormat(DATE_PATTERN).format(DateUtils.addDays(new Date(), -1))
               + "/_alias/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_alias();

@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.resources;
 
+import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
@@ -31,6 +32,7 @@ public class VesselDetailsResource {
      * {@inheritDoc}
      */
     @GET
+    @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response get(@QueryParam("imoNumber") String imoNumber) {
         try {

@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.resources;
 
+import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
@@ -29,6 +30,7 @@ public class RecentSearchResource {
     }
 
     @GET
+    @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response get(@Context SecurityContext securityContext) {
         try {
@@ -42,6 +44,7 @@ public class RecentSearchResource {
     }
 
     @PUT
+    @Timed
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response save(@Context SecurityContext securityContext, @NotNull LocationSearch locationSearch) {

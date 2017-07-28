@@ -114,7 +114,7 @@ public class AuthResource {
     @GET
     @Timed
     @Path("/sso")
-    public Response sso(@HeaderParam("Authorization") String authorization, @QueryParam("partner") String partner) {
+    public void sso(@HeaderParam("Authorization") String authorization, @QueryParam("partner") String partner) {
         if (Strings.isNullOrEmpty(partner)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
@@ -126,10 +126,9 @@ public class AuthResource {
                 if (null != client && client.getStatus().equals("Active")) {
                     Token oneTimeToken = generateToken(client, SESSION_KEY, token.getUserDetails());
                     oneTimeToken.setTokenType(TOKEN_TYPE_BEARER);
-                    Response response = Response.status(Response.Status.OK).build();
+                    Response response = Response.seeOther(UriBuilder.fromUri(odexRedirectURL).build()).build();
                     response.getHeaders().add("Authorization", oneTimeToken.getTokenType() + " " + oneTimeToken.getAccessToken());
-                    response.getHeaders().add("location", odexRedirectURL);
-                    return response;
+                    throw new WebApplicationException(response);
                 } else {
                     throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }

@@ -1,1 +1,1 @@
-java -jar network\server\target\network-services-1.0.jar server server\conf\local\config.yaml
+java -jar network\server\target\network-services-1.0.jar server network\server\conf\local\config.yaml
