@@ -41,7 +41,7 @@ public class AuthenticationFilterTest {
         this.oAuthProvider = mock(OAuthProvider.class);
         this.applicationConfiguration = mock(ApplicationConfiguration.class);
         this.ptuiAuthenticator = mock(PtuiAuthenticator.class);
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
         this.authenticationFilter = new AuthenticationFilter(mercuryAuthorizer, oAuthProvider, ptuiAuthenticator);
 
         this.mockedRequest = mock(ContainerRequest.class);
@@ -56,7 +56,7 @@ public class AuthenticationFilterTest {
 
     @Test
     public void testFilterNoToken() throws Exception {
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
         when(mockedRequest.getHeaderString("Authorization")).thenReturn("Bearer ");
         when(mockedRequest.getMethod()).thenReturn("GET");
 
@@ -74,7 +74,7 @@ public class AuthenticationFilterTest {
         Token token = Token.builder().accessToken("ksadhjfvbladsflsdbf").clientId("2").grantType("client_credentials").tokenExpiryType("InactivityTimeout").tokenTtl( 3600)
               .tokenGeneratedUtc(new Date()).tokenLastAccessUtc(new Date()).build();
 
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(true, "uri", "uri", "uri"));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(true, "uri", "uri", "uri", oktaConfig));
         when(oAuthProvider.getToken("TestToken")).thenReturn(token);
         when(oAuthProvider.getUserInfo("TestToken")).thenReturn(User.builder().companyId(1).companyName("Test")
               .emailAddress("a@b.com").firstName("John").surName("Doe").lastAccess("last access").checkLegalAgreement(true).loginName("Tester")

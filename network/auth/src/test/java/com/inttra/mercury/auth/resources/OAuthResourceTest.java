@@ -11,16 +11,15 @@ import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.OKTAConfig;
 import com.inttra.mercury.config.PartnerDetails;
 import com.inttra.mercury.config.SecurityResources;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import org.assertj.core.util.Strings;
-import org.glassfish.jersey.client.ClientResponse;
 import org.junit.*;
 import org.junit.experimental.categories.Category;
 
 import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
@@ -46,6 +45,9 @@ public class OAuthResourceTest {
 
     private static ApplicationConfiguration applicationConfiguration;
 
+    private static OKTAConfig oktaConfig;
+
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
           Arrays.asList(ClientMapper.class, TokenMapper.class),
@@ -60,7 +62,9 @@ public class OAuthResourceTest {
 
         ptuiAuthenticator = mock(PtuiAuthenticator.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
+        oktaConfig = mock(OKTAConfig.class);
+        when(applicationConfiguration.getSecurityResources().getOktaConfig()).thenReturn(new OKTAConfig(true, "uri", "uri"));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
         when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails("odex", "/redirect/validate"));
         when(ptuiAuthenticator.authenticate("12345")).thenReturn(User.builder().companyId(1).companyName("Test")
               .emailAddress("a@b.com").firstName("John").surName("Doe").lastAccess("last access").checkLegalAgreement(true).loginName("Tester")

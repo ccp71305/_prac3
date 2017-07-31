@@ -15,14 +15,14 @@ public class SecurityResources {
 
     private String userInfoUri;
 
-    public SecurityResources() {
-    }
+    private OKTAConfig oktaConfig;
 
-    public SecurityResources(boolean securityContextMocked, String ptuiAuthenticationUri, String oauthTokenValidationUri, String userInfoUri) {
+    public SecurityResources(boolean securityContextMocked, String ptuiAuthenticationUri, String oauthTokenValidationUri, String userInfoUri, OKTAConfig oktaConfig) {
         this.securityContextMocked = securityContextMocked;
         this.ptuiAuthenticationUri = ptuiAuthenticationUri;
         this.oauthTokenValidationUri = oauthTokenValidationUri;
         this.userInfoUri = userInfoUri;
+        this.oktaConfig = oktaConfig;
     }
 
     @JsonProperty
@@ -37,7 +37,7 @@ public class SecurityResources {
 
     @JsonProperty
     public String getPtuiAuthenticationUri() {
-        return ptuiAuthenticationUri;
+         return ptuiAuthenticationUri;
     }
 
     @JsonProperty
@@ -63,5 +63,15 @@ public class SecurityResources {
     @JsonProperty
     public void setUserInfoUri(String getUserInfoUri) {
         this.userInfoUri = getUserInfoUri;
+    }
+
+    @JsonProperty
+    public OKTAConfig getOktaConfig() {
+        return oktaConfig;
+    }
+
+    @JsonProperty
+    public void setOktaConfig(OKTAConfig oktaConfig) {
+        this.oktaConfig = oktaConfig;
     }
 }

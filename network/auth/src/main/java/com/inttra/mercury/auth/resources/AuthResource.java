@@ -60,6 +60,11 @@ public class AuthResource {
         this.odexRedirectURL = UriBuilder.fromUri(applicationConfiguration.getPartnerDetails().getPartnerURL()).build();
     }
 
+    public User login(@HeaderParam("username") String userId,
+                      @HeaderParam("password") String password){
+        return null;
+    }
+
     /**
      * {@inheritDoc}
      */
