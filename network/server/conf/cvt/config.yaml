@@ -19,9 +19,9 @@ database:
   # the username
   user: network_svc
   # the password
-  password: network99
+  password: 967a35D4JL
   # the JDBC URL; the database is called Network
-  url: jdbc:mysql://st-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/Network
+  url: jdbc:mysql://cv-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/Network
   # Connection pool Settings
   initialSize: 5
   minSize: 5
@@ -56,7 +56,7 @@ securityResources:
   userInfoUri: https://mercury-api.test.inttra.com/network/auth/validate-user
 
 txTrackingElasticSearch:
-   endpointUrl: https://search-inttra2-st-es-tx-tracker-t55ii4zhnxsink2chd7gz6bjya.us-east-1.es.amazonaws.com/
+   endpointUrl: https://search-inttra2-cv-es-tx-tracker-ajsxfyrhwcufgnixvxllrnf3fu.us-east-1.es.amazonaws.com
    region: us-east-1
    service: es
 
