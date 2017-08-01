@@ -7,6 +7,7 @@ import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
+import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -35,12 +36,15 @@ public class TranslatorServiceTest {
     @Mocked
     private GeographyClient geographyClient;
 
+    @Mocked
+    private CutoffOffsetService cutoffOffsetService;
+
     public TranslatorServiceTest() {
     }
 
     @Before
     public void setUp() {
-        apiAggregationStrategy = new ApiAggregationStrategy(geographyClient);
+        apiAggregationStrategy = new ApiAggregationStrategy(geographyClient, cutoffOffsetService);
         translatorService = new TranslatorService(apiAggregationStrategy);
         translatorServiceMockUp = new TranslatorServiceMockUp();
     }

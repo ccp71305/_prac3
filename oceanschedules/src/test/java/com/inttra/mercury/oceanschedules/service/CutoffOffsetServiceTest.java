@@ -40,7 +40,7 @@ public class CutoffOffsetServiceTest {
         testCutoffOffset =ScheduleCutoffOffset.builder()
                 .Id(1)
                 .scac("ANNU")
-                .unLocode("USNYC")
+                .unloc("USNYC")
                 .terminalCutoff(2)
                 .build();
         testList.add( testCutoffOffset );
@@ -48,21 +48,21 @@ public class CutoffOffsetServiceTest {
         testList.add( ScheduleCutoffOffset.builder()
                 .Id(1)
                 .scac("ANNU")
-                .unLocode("SGSIN")
+                .unloc("SGSIN")
                 .terminalCutoff(3)
                 .build() );
 
         testList.add( ScheduleCutoffOffset.builder()
                 .Id(1)
                 .scac("ANNU")
-                .unLocode("CHSHA")
+                .unloc("CHSHA")
                 .terminalCutoff(1)
                 .build() );
 
         testList.add( ScheduleCutoffOffset.builder()
                 .Id(1)
                 .scac("ANNU")
-                .unLocode("USLAX")
+                .unloc("USLAX")
                 .terminalCutoff(4)
                 .build() );
     }

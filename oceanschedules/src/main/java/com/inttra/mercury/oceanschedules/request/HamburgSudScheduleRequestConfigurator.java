@@ -5,13 +5,15 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
+import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.temporal.ChronoField;
+import java.util.*;
 import java.util.regex.Pattern;
 import org.apache.commons.lang3.SerializationUtils;
 
@@ -93,7 +95,6 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
             if (hamburgSudQueryParameters == null) {
                 hamburgSudQueryParameters = new HashMap<>();
             }
-            mapSearchDateParameter(requestQueryParameters, hamburgSudQueryParameters);
             mapDateQualifierParameter(requestQueryParameters, hamburgSudQueryParameters);
             mapEquipmentSize(requestQueryParameters, hamburgSudQueryParameters);
             mapEquipmentType(hamburgSudQueryParameters);
@@ -107,20 +108,30 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
         return serviceDiscoveryConfigs;
     }
 
-    private void mapSearchDateParameter(Map<String, Object> requestQueryParameters, Map<String, Object> hamburgSudQueryParameters) {
+    private void mapSearchDateParameter(Map<String, Object> requestQueryParameters, long value, Map<String, Object> hamburgSudQueryParameters) {
         if (FunctionUtils.mapContainsKey(requestQueryParameters, ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute())) {
             String searchDate = requestQueryParameters.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute()).toString();
-            hamburgSudQueryParameters.put(HamburgSudQueryParameters.SEARCH_DATE.getParam(), searchDate);
+            ZonedDateTime searchDateTimeAppend = ZonedDateTime.parse(searchDate, new DateTimeFormatterBuilder().appendPattern(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute())
+                    .parseDefaulting(ChronoField.NANO_OF_DAY, value)
+                    .toFormatter()
+                    .withZone(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())));
+            String searchDateTimeString = searchDateTimeAppend.format(DateTimeFormatter.ofPattern(TimeAttribute.HAMBURG_SUD_DATE_PATTERN.getAttribute()));
+            hamburgSudQueryParameters.put(HamburgSudQueryParameters.SEARCH_DATE.getParam(), searchDateTimeString);
         }
     }
 
     private void mapDateQualifierParameter(Map<String, Object> requestQueryParameters, Map<String, Object> hamburgSudQueryParameters) {
+        long value;
         if (FunctionUtils.mapContainsKey(requestQueryParameters, ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute())) {
             String searchDateType = requestQueryParameters.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute()).toString();
             if (SearchDateType.ByArrivalDate.name().equalsIgnoreCase(searchDateType)) {
                 hamburgSudQueryParameters.put(HamburgSudQueryParameters.DATE_QUALIFIER.getParam(), DateQualifier.latestArrival);
+                value = 0L;
+                mapSearchDateParameter(requestQueryParameters, value, hamburgSudQueryParameters);
             } else if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase(searchDateType)) {
                 hamburgSudQueryParameters.put(HamburgSudQueryParameters.DATE_QUALIFIER.getParam(), DateQualifier.earliestDeparture);
+                value = 86399999999999L;
+                mapSearchDateParameter(requestQueryParameters, value, hamburgSudQueryParameters);
             }
         }
     }

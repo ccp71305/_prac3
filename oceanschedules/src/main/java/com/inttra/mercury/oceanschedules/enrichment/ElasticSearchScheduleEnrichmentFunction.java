@@ -1,17 +1,18 @@
 package com.inttra.mercury.oceanschedules.enrichment;
 
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 
+import java.io.IOException;
 import java.util.*;
 
 /**
  * This class handles enrichment of elastic search schedule data
- *
  */
 public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFunction {
 
@@ -49,15 +50,19 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
         if (scheduleData != null) {
             scheduleData.stream().filter(Objects::nonNull).parallel()
                     .forEach((Schedule schedule) -> {
-                        Optional<CutoffOffset> cutoffOffset = cutoffOffsetService.getByScacAndLocation(schedule.getScac(), schedule.getOriginUnloc());
-                      if (cutoffOffset.isPresent()) {
-                          setTerminalCutOffOffset(schedule, cutoffOffset.get());
-                      }
-                    });
+                        try {
+                            Optional<CutoffOffset> cutoffOffset = cutoffOffsetService.getByScacAndLocation(schedule.getScac(), schedule.getOriginUnloc());
+                            if (cutoffOffset.isPresent()) {
+                                setTerminalCutOffOffset(schedule, cutoffOffset.get());
+                            }
+                        } catch (IOException ie) {
+                            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.TERMINAL_CUT_OFF_RETRIEVAL_FAILURE);
+                        }
+        });
         }
     }
 
     private void setTerminalCutOffOffset(Schedule scheduleData, CutoffOffset cutOffOffset) {
-            scheduleData.setTerminalCutoff() = scheduleData.getOriginDepartureDate() - cutOffOffset.getTerminalCutoff();
+        scheduleData.setTerminalCutoff(scheduleData.getOriginDepartureDate().minusDays(cutOffOffset.getTerminalCutoff()));
     }
 }

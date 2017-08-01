@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.enrichment.HamburgSudScheduleEnrichment
 import com.inttra.mercury.oceanschedules.request.ApiRequestConfiguratorFunction;
 import com.inttra.mercury.oceanschedules.request.ElasticSearchScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.request.HamburgSudScheduleRequestConfigurator;
+import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.translator.DefaultScheduleTranslator;
 import com.inttra.mercury.oceanschedules.translator.HamburgSudScheduleTranslator;
@@ -35,12 +36,15 @@ public class ApiAggregationStrategyTest {
     @Mocked
     private GeographyClient geographyClient;
 
+    @Mocked
+    private CutoffOffsetService cutoffOffsetService;
+
     public ApiAggregationStrategyTest() {
     }
 
     @Before
     public void setUp() {
-        apiAggregationStrategy = new ApiAggregationStrategy(geographyClient);
+        apiAggregationStrategy = new ApiAggregationStrategy(geographyClient, cutoffOffsetService);
     }
 
     /**

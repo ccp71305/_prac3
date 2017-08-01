@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.enrichment;
 
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -21,13 +22,16 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
     
     @Mocked
     private GeographyClient geographyClient;
+
+    @Mocked
+    private CutoffOffsetService cutoffOffsetService;
     
     public ElasticSearchScheduleEnrichmentFunctionTest() {
     }
     
     @Before
     public void setUp() {
-        elasticSearchScheduleEnrichmentFunction = new ElasticSearchScheduleEnrichmentFunction(geographyClient);
+        elasticSearchScheduleEnrichmentFunction = new ElasticSearchScheduleEnrichmentFunction(geographyClient, cutoffOffsetService);
         elasticSearchScheduleEnrichmentFunctionMockUp = new ElasticSearchScheduleEnrichmentFunctionMockUp();
     }
     

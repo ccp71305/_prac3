@@ -52,7 +52,7 @@ public class CutoffOffsetService {
         }
         CutoffOffset cutoffOffset = new CutoffOffset();
         cutoffOffset.setScac(scheduleCutoffOffset.getScac());
-        cutoffOffset.setUnLocode(scheduleCutoffOffset.getUnLocode());
+        cutoffOffset.setUnloc(scheduleCutoffOffset.getUnloc());
         cutoffOffset.setTerminalCutoff(scheduleCutoffOffset.getTerminalCutoff());
         return cutoffOffset;
     }

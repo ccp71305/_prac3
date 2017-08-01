@@ -66,6 +66,9 @@ public class MercuryOSServiceException extends MercuryUuidException {
         INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED(3602, "INTTRA carrier data resource not defined."),
         INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE(3603, "Cannot communicate with INTTRA data resource."),
         DATE_CONVERSION_EXCEPTION(3604, "Date conversion exception."),
+
+        //cut off service
+        TERMINAL_CUT_OFF_RETRIEVAL_FAILURE(3651, "Failed to retrieve terminal cut off details."),
         
         //carrier data service exceptions
         NO_CARRIER_DATA_FOUND(3701, "No carrier data found."),
@@ -75,6 +78,7 @@ public class MercuryOSServiceException extends MercuryUuidException {
         
         //translator exceptions
         SCHEDULE_TRANSLATOR_NOT_AVAILABLE(3801, "No translator is available to interpret schedule data.");
+
         
         private final int errorCode;
         private final String errorMessage;
