@@ -52,8 +52,8 @@ jerseyClient:
 
 securityResources:
   ptuiAuthenticationUri: https://www.ship.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://mercury-api.inttra.com/network/auth/validate
-  userInfoUri: https://mercury-api.inttra.com/network/auth/validate-user
+  oauthTokenValidationUri: https://mercury-api.ship.inttra.com/network/auth/validate
+  userInfoUri: https://mercury-api.ship.inttra.com/network/auth/validate-user
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-pr-es-tx-tracker-hljpocd7add6bbosl4rxl7yy54.us-east-1.es.amazonaws.com
