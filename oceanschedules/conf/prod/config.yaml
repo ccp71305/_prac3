@@ -74,8 +74,8 @@ jerseyClient:
 securityResources:
   securityContextMocked: true
   ptuiAuthenticationUri: https://www.ship.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://mercury-api.inttra.com/network/auth/validate
-  userInfoUri: https://mercury-api.inttra.com/network/auth/validate-user
+  oauthTokenValidationUri: https://mercury-api.ship.inttra.com/network/auth/validate
+  userInfoUri: https://mercury-api.ship.inttra.com/network/auth/validate-user
 
 serviceDiscovery:
   inttraResources:
@@ -83,7 +83,7 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: https
-      domain: mercury-api.inttra.com
+      domain: mercury-api.ship.inttra.com
       port:
       baseUri: /network
       path: /auth
@@ -98,7 +98,7 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: https
-      domain: mercury-api.inttra.com
+      domain: mercury-api.ship.inttra.com
       port:
       baseUri: /network
       path: /reference/participants
@@ -125,7 +125,7 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: http
-      domain: mercury-api.inttra.com
+      domain: mercury-api.ship.inttra.com
       port: 8080
       baseUri: /network/reference/geography
       path: /all
@@ -137,7 +137,7 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: https
-      domain: mercury-api.inttra.com
+      domain: mercury-api.ship.inttra.com
       port:
       baseUri: /network/reference/geography
       path:

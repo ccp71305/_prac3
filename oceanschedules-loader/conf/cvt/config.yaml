@@ -6,7 +6,7 @@ elasticSearchConfig:
   es_index_base_name: oceanschedulesdata
 
 s3Config:
-  s3BucketPath: oceanschedules-data
+  s3BucketPath: inttra2-cv-osifc
   s3ObjectName: carrierschedule.tar.gz
   fileStashLocation: /app/oceanschedules-loader/carrierschedules
 
