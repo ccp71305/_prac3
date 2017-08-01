@@ -14,17 +14,17 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.extern.slf4j.Slf4j;
-import org.joda.time.DateTimeComparator;
-import org.joda.time.DateTimeFieldType;
 
 import javax.ws.rs.*;
+import javax.ws.rs.client.Entity;
+import javax.ws.rs.client.Invocation;
+import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriBuilder;
 import java.io.IOException;
 import java.net.URI;
 import java.security.SecureRandom;
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 
@@ -50,19 +50,36 @@ public class AuthResource {
     private final TokenDao tokenDao;
     private final PtuiAuthenticator ptuiAuthenticator;
 
+    private javax.ws.rs.client.Client jerseyClient;
+    private String octaUrl;
+
     protected static SecureRandom random = new SecureRandom();
 
     @Inject
-    public AuthResource(ApplicationConfiguration applicationConfiguration, ClientDao clientDao, TokenDao tokenDao, PtuiAuthenticator ptuiAuthenticator) {
+    public AuthResource(ApplicationConfiguration applicationConfiguration, ClientDao clientDao, TokenDao tokenDao, PtuiAuthenticator ptuiAuthenticator, javax.ws.rs.client.Client jerseyClient) {
         this.clientDao = clientDao;
         this.tokenDao = tokenDao;
         this.ptuiAuthenticator = ptuiAuthenticator;
         this.odexRedirectURL = UriBuilder.fromUri(applicationConfiguration.getPartnerDetails().getPartnerURL()).build();
+        this.jerseyClient = jerseyClient;
+        this.octaUrl = applicationConfiguration.getSecurityResources().getOktaConfig().getOktaUrl();
     }
 
     public User login(@HeaderParam("username") String userId,
                       @HeaderParam("password") String password){
-        return null;
+
+        String request = "{\"username\": " + userId + ", \"password\": " + password + "}";
+        WebTarget webResource = jerseyClient.target(octaUrl + "/api/v1/authn");
+
+        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE);
+        Response response = invocationBuilder.post(Entity.json(request));
+
+        if (response.getStatus() == 200) {
+            System.out.println(response.readEntity(String.class));
+            return null;
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
     }
 
     /**
