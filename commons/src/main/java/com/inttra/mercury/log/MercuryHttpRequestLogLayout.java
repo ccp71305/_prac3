@@ -17,6 +17,7 @@ public class MercuryHttpRequestLogLayout extends PatternLayoutBase<ILoggingEvent
     public MercuryHttpRequestLogLayout(LoggerContext context) {
         super();
         setContext(context);
+        setPattern(buildPatternLayout());
     }
 
     @Override
@@ -29,4 +30,7 @@ public class MercuryHttpRequestLogLayout extends PatternLayoutBase<ILoggingEvent
         return event.getFormattedMessage() + CoreConstants.LINE_SEPARATOR;
     }
 
+    private String buildPatternLayout() {
+        return "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} HELLO - %msg%n";
+    }
 }
