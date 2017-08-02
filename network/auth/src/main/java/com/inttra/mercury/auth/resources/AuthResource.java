@@ -7,12 +7,14 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.OktaSession;
 import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.auth.persistence.TokenDao;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.OKTAConfig;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;
@@ -68,15 +70,18 @@ public class AuthResource {
     public User login(@HeaderParam("username") String userId,
                       @HeaderParam("password") String password){
 
-        String request = "{\"username\": " + userId + ", \"password\": " + password + "}";
+        String request = "{\"username\": \"" + userId + "\", \"password\": \"" + password + "\"}";
         WebTarget webResource = jerseyClient.target(octaUrl + "/api/v1/authn");
 
         Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE);
         Response response = invocationBuilder.post(Entity.json(request));
 
         if (response.getStatus() == 200) {
-            System.out.println(response.readEntity(String.class));
-            return null;
+            OktaSession oktaSession = response.readEntity(OktaSession.class);
+            User user = User.builder().firstName(oktaSession.get_embedded().getUser().getProfile().getFirstName())
+                  .surName(oktaSession.get_embedded().getUser().getProfile().getLastName())
+                  .sessionId(oktaSession.getSessionToken()).build();
+            return user;
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
