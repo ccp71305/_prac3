@@ -8,13 +8,16 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.OktaSession;
-import com.inttra.mercury.auth.persistence.ClientDao;
-import com.inttra.mercury.auth.persistence.TokenDao;
-import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.persistence.ClientDao;
+import com.inttra.mercury.auth.persistence.TokenDao;
+import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
+import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.config.OKTAConfig;
+import com.okta.sdk.authc.credentials.ClientCredentials;
+import com.okta.sdk.authc.credentials.TokenClientCredentials;
+import com.okta.sdk.client.Clients;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;
@@ -51,40 +54,31 @@ public class AuthResource {
     private final ClientDao clientDao;
     private final TokenDao tokenDao;
     private final PtuiAuthenticator ptuiAuthenticator;
+    private final OktaAuthenticator oktaAuthenticator;
 
     private javax.ws.rs.client.Client jerseyClient;
     private String octaUrl;
+    private String octaAccessToken;
+    private boolean isOktaEnabled;
 
     protected static SecureRandom random = new SecureRandom();
 
     @Inject
-    public AuthResource(ApplicationConfiguration applicationConfiguration, ClientDao clientDao, TokenDao tokenDao, PtuiAuthenticator ptuiAuthenticator, javax.ws.rs.client.Client jerseyClient) {
+    public AuthResource(ApplicationConfiguration applicationConfiguration, ClientDao clientDao, TokenDao tokenDao, PtuiAuthenticator ptuiAuthenticator, OktaAuthenticator oktaAuthenticator, javax.ws.rs.client.Client jerseyClient) {
         this.clientDao = clientDao;
         this.tokenDao = tokenDao;
         this.ptuiAuthenticator = ptuiAuthenticator;
         this.odexRedirectURL = UriBuilder.fromUri(applicationConfiguration.getPartnerDetails().getPartnerURL()).build();
         this.jerseyClient = jerseyClient;
         this.octaUrl = applicationConfiguration.getSecurityResources().getOktaConfig().getOktaUrl();
+        this.isOktaEnabled = applicationConfiguration.getSecurityResources().getOktaConfig().isOktaEnabled();
+        this.octaAccessToken = applicationConfiguration.getSecurityResources().getOktaConfig().getOktaAccessToken();
+        this.oktaAuthenticator = oktaAuthenticator;
     }
 
     public User login(@HeaderParam("username") String userId,
                       @HeaderParam("password") String password){
-
-        String request = "{\"username\": \"" + userId + "\", \"password\": \"" + password + "\"}";
-        WebTarget webResource = jerseyClient.target(octaUrl + "/api/v1/authn");
-
-        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE);
-        Response response = invocationBuilder.post(Entity.json(request));
-
-        if (response.getStatus() == 200) {
-            OktaSession oktaSession = response.readEntity(OktaSession.class);
-            User user = User.builder().firstName(oktaSession.get_embedded().getUser().getProfile().getFirstName())
-                  .surName(oktaSession.get_embedded().getUser().getProfile().getLastName())
-                  .sessionId(oktaSession.getSessionToken()).build();
-            return user;
-        } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        }
+        return oktaAuthenticator.loginUser(userId, password);
     }
 
     /**
@@ -110,7 +104,14 @@ public class AuthResource {
              * Note: Creating a new Extension Grant Type Session_Key -> to be retired for password grant when implementing SSO
              */
 
-            User user = ptuiAuthenticator.authenticate(code);
+            User user = null;
+
+            if (isOktaEnabled) {
+                user = oktaAuthenticator.getOktaUser(code);
+            } else {
+                user = ptuiAuthenticator.authenticate(code);
+            }
+
             Client client = validateCredentials(client_id, null, SESSION_KEY);
             final ObjectMapper mapper = new ObjectMapper();
             String userJson;

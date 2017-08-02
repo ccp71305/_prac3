@@ -85,7 +85,8 @@ public class AuthResourceTest {
 
     @Test
     public void authenticate() throws Exception {
-        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials", "");
+        User user = authenticationResource.login("nraghul@gmail.com", "Password-1");
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "session_key", user.getSessionId());
         assertTrue(token != null);
 
         if (token != null) {
