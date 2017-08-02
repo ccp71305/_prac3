@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.rto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 
@@ -13,6 +14,7 @@ import lombok.Builder;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonIgnoreProperties(ignoreUnknown = true)
 @EqualsAndHashCode(exclude = {"updateTimestamp", "origin", "destination"})
 public class LocationSearch {
     
@@ -54,9 +56,15 @@ public class LocationSearch {
      **/
     @JsonProperty(value = "origin")
     private String origin;
-    
+
     @JsonProperty(value = "destination")
     private String destination;
+
+    @JsonProperty(value = "originWithoutSubdivision")
+    private String originWithoutSubdivision;
+
+    @JsonProperty(value = "destinationWithoutSubdivision")
+    private String destinationWithoutSubdivision;
     
     @JsonProperty(value = "updateTimestamp")
     private Date updateTimestamp;

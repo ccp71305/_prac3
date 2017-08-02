@@ -62,21 +62,24 @@ public class RecentSearchService {
         locationSearches.parallelStream().forEach(locationSearch -> {
             // populate origin
             geoLocationService.getGeoLocationDataByCode(locationSearch.getOriginPort()).ifPresent(geo -> {
-                String location = getGeographyLocation(geo);
-                locationSearch.setOrigin(location);
+                locationSearch.setOriginWithoutSubdivision(getGeographyLocation(geo, false));
+                locationSearch.setOrigin(getGeographyLocation(geo, true));
             });
 
             // populate destination
             geoLocationService.getGeoLocationDataByCode(locationSearch.getDestinationPort()).ifPresent(geo -> {
-                String location = getGeographyLocation(geo);
-                locationSearch.setDestination(location);
+                locationSearch.setDestinationWithoutSubdivision(getGeographyLocation(geo, false));
+                locationSearch.setDestination(getGeographyLocation(geo, true));
             });
         });
     }
 
-    private String getGeographyLocation(Geography geography) {
+    private String getGeographyLocation(Geography geography, boolean withSubdivision) {
         List<String> locations = new ArrayList<>();
         locations.add(geography.getLocationName());
+        if (withSubdivision) {
+            locations.add(geography.getSubdivisionName());
+        }
         locations.add(geography.getCountryName());
         String joinedLocation = locations.stream()
                 .filter(Objects::nonNull)
