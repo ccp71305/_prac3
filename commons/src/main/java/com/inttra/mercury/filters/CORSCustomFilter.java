@@ -27,8 +27,9 @@ public class CORSCustomFilter implements ContainerResponseFilter {
 
         MultivaluedMap<String, Object> headers = responseContext.getHeaders();
 
-        log.error("URL: " + requestContext.getUriInfo().getRequestUri().toString());
-        log.error("Header Parameters: " + headers);
+        log.info("URL: " + requestContext.getUriInfo().getRequestUri().toString());
+        log.info("Method: " + requestContext.getMethod() + requestContext);
+        log.info("Header Parameters: " + headers);
 
         if ((!Strings.isNullOrEmpty(originHeader)) && originHeader.toLowerCase().matches("(.*).inttra.com")) {
             headers.add(ACCESS_CONTROL_ALLOW_ORIGIN, originHeader);
