@@ -130,7 +130,7 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
                 mapSearchDateParameter(requestQueryParameters, value, hamburgSudQueryParameters);
             } else if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase(searchDateType)) {
                 hamburgSudQueryParameters.put(HamburgSudQueryParameters.DATE_QUALIFIER.getParam(), DateQualifier.earliestDeparture);
-                value = 86399999999999L;
+                value = Long.parseLong(TimeAttribute.NANO_SECOND_END_OF_DAY.getAttribute());
                 mapSearchDateParameter(requestQueryParameters, value, hamburgSudQueryParameters);
             }
         }

@@ -9,14 +9,18 @@ import java.util.Map;
 import java.util.Set;
 import mockit.Deencapsulation;
 import static org.hamcrest.CoreMatchers.is;
+
+import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 /**
  * Test class for HamburgSudScheduleRequestConfigurator
  *
  */
+@RunWith(JMockit.class)
 public class HamburgSudScheduleRequestConfiguratorTest {
     
     private HamburgSudScheduleRequestConfiguratorMockUp hamburgSudScheduleRequestConfiguratorMockUp;
@@ -206,10 +210,11 @@ public class HamburgSudScheduleRequestConfiguratorTest {
         System.out.println("testMapSearchDateParameterSuccess");
         Map<String, Object> requestedQueryParams = hamburgSudScheduleRequestConfiguratorMockUp.getAllRequiredRequestParameters();
         Map<String, Object> hamburgSudRequestParameters = new HashMap<>();
+        Long value = 0L;
         
         Deencapsulation.invoke(hamburgSudScheduleRequestConfigurator, "mapSearchDateParameter",
-                new Class<?>[] {Map.class, Map.class}, requestedQueryParams, hamburgSudRequestParameters);
-        Assert.assertEquals("Expected mapped date for hamburg sud searchDate query param of 2017-07-07 ", "2017-07-07", hamburgSudRequestParameters.get("searchDate"));
+                new Class<?>[] {Map.class, Long.class, Map.class}, requestedQueryParams, value, hamburgSudRequestParameters);
+        Assert.assertEquals("Expected mapped date for hamburg sud searchDate query param of 2017-07-07T00:00:00Z ", "2017-07-07T00:00:00Z", hamburgSudRequestParameters.get("searchDate"));
     }
     
     /**
@@ -221,9 +226,10 @@ public class HamburgSudScheduleRequestConfiguratorTest {
         System.out.println("testMapSearchDateParameterNullRequestParam");
         Map<String, Object> requestedQueryParams = null;
         Map<String, Object> hamburgSudRequestParameters = new HashMap<>();
+        Long value = 0L;
         
         Deencapsulation.invoke(hamburgSudScheduleRequestConfigurator, "mapSearchDateParameter",
-                new Class<?>[] {Map.class, Map.class}, requestedQueryParams, hamburgSudRequestParameters);
+                new Class<?>[] {Map.class, Long.class, Map.class}, requestedQueryParams, value, hamburgSudRequestParameters);
         Object searchDate = hamburgSudRequestParameters.get("searchDate");
         Assert.assertEquals("Expected searchDate not mapped ", null, searchDate);
     }
@@ -238,9 +244,10 @@ public class HamburgSudScheduleRequestConfiguratorTest {
         Map<String, Object> requestedQueryParams = hamburgSudScheduleRequestConfiguratorMockUp.getAllRequiredRequestParameters();
         requestedQueryParams.remove(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute());
         Map<String, Object> hamburgSudRequestParameters = new HashMap<>();
+        Long value = 0L;
         
         Deencapsulation.invoke(hamburgSudScheduleRequestConfigurator, "mapSearchDateParameter",
-                new Class<?>[] {Map.class, Map.class}, requestedQueryParams, hamburgSudRequestParameters);
+                new Class<?>[] {Map.class, Long.class, Map.class}, requestedQueryParams, value, hamburgSudRequestParameters);
         Object searchDate = hamburgSudRequestParameters.get("searchDate");
         Assert.assertEquals("Expected searchDate not mapped ", null, searchDate);
     }
