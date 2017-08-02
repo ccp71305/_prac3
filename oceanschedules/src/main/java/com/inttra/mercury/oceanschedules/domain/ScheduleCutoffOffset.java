@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 public class ScheduleCutoffOffset {
     private int Id;
     private String scac;                // Carrier's scac code
-    private String unloc;            // UNECE Location code
+    private String unloc;               // UNECE Location code
     private int terminalCutoff;         // offset for terminal cutoff
 }
 

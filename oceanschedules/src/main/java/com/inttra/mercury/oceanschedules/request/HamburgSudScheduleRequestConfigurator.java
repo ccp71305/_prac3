@@ -95,6 +95,7 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
             if (hamburgSudQueryParameters == null) {
                 hamburgSudQueryParameters = new HashMap<>();
             }
+            mapSearchDateParameter(requestQueryParameters, hamburgSudQueryParameters);
             mapDateQualifierParameter(requestQueryParameters, hamburgSudQueryParameters);
             mapEquipmentSize(requestQueryParameters, hamburgSudQueryParameters);
             mapEquipmentType(hamburgSudQueryParameters);
@@ -108,11 +109,11 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
         return serviceDiscoveryConfigs;
     }
 
-    private void mapSearchDateParameter(Map<String, Object> requestQueryParameters, long value, Map<String, Object> hamburgSudQueryParameters) {
+    private void mapSearchDateParameter(Map<String, Object> requestQueryParameters, Map<String, Object> hamburgSudQueryParameters) {
         if (FunctionUtils.mapContainsKey(requestQueryParameters, ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute())) {
             String searchDate = requestQueryParameters.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute()).toString();
             ZonedDateTime searchDateTimeAppend = ZonedDateTime.parse(searchDate, new DateTimeFormatterBuilder().appendPattern(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute())
-                    .parseDefaulting(ChronoField.NANO_OF_DAY, value)
+                    .parseDefaulting(ChronoField.NANO_OF_DAY, 0L)
                     .toFormatter()
                     .withZone(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())));
             String searchDateTimeString = searchDateTimeAppend.format(DateTimeFormatter.ofPattern(TimeAttribute.HAMBURG_SUD_DATE_PATTERN.getAttribute()));
@@ -121,17 +122,12 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
     }
 
     private void mapDateQualifierParameter(Map<String, Object> requestQueryParameters, Map<String, Object> hamburgSudQueryParameters) {
-        long value;
         if (FunctionUtils.mapContainsKey(requestQueryParameters, ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute())) {
             String searchDateType = requestQueryParameters.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute()).toString();
             if (SearchDateType.ByArrivalDate.name().equalsIgnoreCase(searchDateType)) {
                 hamburgSudQueryParameters.put(HamburgSudQueryParameters.DATE_QUALIFIER.getParam(), DateQualifier.latestArrival);
-                value = 0L;
-                mapSearchDateParameter(requestQueryParameters, value, hamburgSudQueryParameters);
             } else if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase(searchDateType)) {
                 hamburgSudQueryParameters.put(HamburgSudQueryParameters.DATE_QUALIFIER.getParam(), DateQualifier.earliestDeparture);
-                value = Long.parseLong(TimeAttribute.NANO_SECOND_END_OF_DAY.getAttribute());
-                mapSearchDateParameter(requestQueryParameters, value, hamburgSudQueryParameters);
             }
         }
     }
