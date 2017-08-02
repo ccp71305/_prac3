@@ -3,9 +3,11 @@ package com.inttra.mercury.oceanschedules.enrichment;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
 import org.junit.Before;
 import org.junit.Test;
 import mockit.Mocked;
@@ -13,28 +15,27 @@ import org.junit.Assert;
 
 /**
  * Test class for ElasticSearchScheduleEnrichmentFunction
- *
  */
 public class ElasticSearchScheduleEnrichmentFunctionTest {
-    
+
     private ElasticSearchScheduleEnrichmentFunction elasticSearchScheduleEnrichmentFunction;
     private ElasticSearchScheduleEnrichmentFunctionMockUp elasticSearchScheduleEnrichmentFunctionMockUp;
-    
+
     @Mocked
     private GeographyClient geographyClient;
 
     @Mocked
     private CutoffOffsetService cutoffOffsetService;
-    
+
     public ElasticSearchScheduleEnrichmentFunctionTest() {
     }
-    
+
     @Before
     public void setUp() {
         elasticSearchScheduleEnrichmentFunction = new ElasticSearchScheduleEnrichmentFunction(geographyClient, cutoffOffsetService);
         elasticSearchScheduleEnrichmentFunctionMockUp = new ElasticSearchScheduleEnrichmentFunctionMockUp();
     }
-    
+
     /**
      * Test method applyGeographyEnrichment, of class ElasticSearchScheduleEnrichmentFunction
      * null
@@ -47,7 +48,7 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
         elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
         Assert.assertNull(scheduleData);
     }
-    
+
     /**
      * Test method applyGeographyEnrichment, of class ElasticSearchScheduleEnrichmentFunction
      * success origin countryName mapped
@@ -64,7 +65,7 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
         elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
         Assert.assertEquals("Expected \"myCountryName\" value to be mapped ", "myCountryName", schedule.getOriginCountry());
     }
-    
+
     /**
      * Test method applyGeographyEnrichment, of class ElasticSearchScheduleEnrichmentFunction
      * success origin cityName mapped
@@ -81,7 +82,7 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
         elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
         Assert.assertEquals("Expected \"myCityName\" value to be mapped ", "myCityName", schedule.getOriginCityName());
     }
-    
+
     /**
      * Test method applyGeographyEnrichment, of class ElasticSearchScheduleEnrichmentFunction
      * success origin subdivision mapped
@@ -98,7 +99,7 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
         elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
         Assert.assertEquals("Expected \"mySubdivisionName\" value to be mapped ", "mySubdivisionName", schedule.getOriginSubdivision());
     }
-    
+
     /**
      * Test method applyGeographyEnrichment, of class ElasticSearchScheduleEnrichmentFunction
      * success destination countryName mapped
@@ -115,7 +116,7 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
         elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
         Assert.assertEquals("Expected \"myCountryName\" value to be mapped ", "myCountryName", schedule.getDestinationCountry());
     }
-    
+
     /**
      * Test method applyGeographyEnrichment, of class ElasticSearchScheduleEnrichmentFunction
      * success destination cityName mapped
@@ -132,7 +133,7 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
         elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
         Assert.assertEquals("Expected \"myCityName\" value to be mapped ", "myCityName", schedule.getDestinationCityName());
     }
-    
+
     /**
      * Test method applyGeographyEnrichment, of class ElasticSearchScheduleEnrichmentFunction
      * success destination subdivision mapped

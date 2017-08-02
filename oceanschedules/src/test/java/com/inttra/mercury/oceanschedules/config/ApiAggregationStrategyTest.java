@@ -16,9 +16,11 @@ import com.inttra.mercury.oceanschedules.translator.ScheduleTranslator;
 import com.inttra.mercury.oceanschedules.translator.ScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.SpecialCharacter;
+
 import java.lang.reflect.Field;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
 import mockit.Mocked;
 import org.junit.Assert;
 import org.junit.Before;
@@ -26,7 +28,6 @@ import org.junit.Test;
 
 /**
  * Test class for ApiAggregationStrategy
- *
  */
 public class ApiAggregationStrategyTest {
 
