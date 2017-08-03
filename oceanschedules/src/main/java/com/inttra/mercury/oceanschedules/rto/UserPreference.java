@@ -1,11 +1,13 @@
 package com.inttra.mercury.oceanschedules.rto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.util.List;
 
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class UserPreference {
 
     @JsonProperty(value = "carrierPreferences")
@@ -33,6 +35,7 @@ public class UserPreference {
     private ViewType defaultViewForSearchResults;
 
     @Data
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class CarrierPreferences {
 
         @JsonProperty(value = "scacs")
@@ -40,6 +43,7 @@ public class UserPreference {
     }
 
     @Data
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class DaysOfWeekPreferences {
 
         @JsonProperty(value = "departureDays")
@@ -53,6 +57,7 @@ public class UserPreference {
     }
 
     @Data
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class PreferenceDays {
         private boolean mondays;
         private boolean tuesdays;
