@@ -38,10 +38,10 @@ public class RecentSearchServiceTest {
         mockedGeoLocationService = mock(GeographyClient.class);
         recentSearchService = new RecentSearchService(new UserDataDao(mockedUserDataMapper), mockedGeoLocationService);
 
-        List<LocationSearch> arr = new ArrayList<>();
-        arr.add(getFakeLocationSearch1());
+        List<LocationSearch> locationSearches = new ArrayList<>();
+        locationSearches.add(getFakeLocationSearch1());
         ObjectMapper jsonMapper = new ObjectMapper();
-        testJson = jsonMapper.writeValueAsString(arr);
+        testJson = jsonMapper.writeValueAsString(locationSearches);
     }
 
     /**
@@ -75,11 +75,11 @@ public class RecentSearchServiceTest {
     @Test
     public void saveRecentLocationSearchWithDifferentRecord() throws Exception {
         // CASE : save additional record
-        List<LocationSearch> arr = new ArrayList<>();
-        arr.add(getFakeLocationSearch1());
-        arr.add(getFakeLocationSearch2());
+        List<LocationSearch> locationSearches = new ArrayList<>();
+        locationSearches.add(getFakeLocationSearch1());
+        locationSearches.add(getFakeLocationSearch2());
         ObjectMapper jsonMapper = new ObjectMapper();
-        String expectedJson = jsonMapper.writeValueAsString(arr);
+        String expectedJson = jsonMapper.writeValueAsString(locationSearches);
 
 
         when(mockedUserDataMapper.select(1, UserDataType.RECENT_SEARCH))
