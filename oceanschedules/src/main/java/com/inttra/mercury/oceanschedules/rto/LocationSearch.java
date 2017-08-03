@@ -15,7 +15,7 @@ import lombok.Builder;
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-@EqualsAndHashCode(exclude = {"updateTimestamp", "origin", "destination"})
+@EqualsAndHashCode(exclude = {"updateTimestamp", "origin", "destination", "originWithoutSubdivision", "destinationWithoutSubdivision"})
 public class LocationSearch {
     
     /**
