@@ -9,8 +9,6 @@ import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 
-import java.util.List;
-
 public interface AliasesMapper {
     @Results(id="AliasResult", value = {
             @Result(column = "id", property = "id", id = true),
@@ -26,14 +24,17 @@ public interface AliasesMapper {
             @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
     })
     @Select({"SELECT `id`, `ownerType`, `ownerId`, `alias`, `refType`, `refId`, `primary`,",
-            "`active`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` FROM `aliases`",
-            "WHERE `ownerType` = #{ownerType} AND `ownerId` = #{ownerId} AND `alias` = #{alias}"})
-    Alias getAlias(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("alias") String alias);
+                "`active`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` FROM `aliases`",
+            "WHERE `ownerType` = #{ownerType} AND `ownerId` = #{ownerId}",
+                "AND `alias` = #{alias} AND `refType` = #{refType}"})
+    Alias getAlias(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId,
+                   @Param("alias") String alias, @Param("refType") ReferencedEntityType refType);
 
     @ResultMap("AliasResult")
     @Select({"SELECT `id`, `ownerType`, `ownerId`, `alias`, `refType`, `refId`, `primary`,",
-            "`active`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` FROM `aliases`",
-            "WHERE `ownerType` = #{ownerType} AND `refType` = #{refType} AND `ownerId` = #{ownerId} AND `refId` = #{refId}"})
-    List<Alias> queryAliases(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId,
-                             @Param("refType") ReferencedEntityType refType, @Param("refId") int refId);
+                "`active`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` FROM `aliases`",
+            "WHERE `ownerType` = #{ownerType} AND `ownerId`  = #{ownerId} AND `refType` = #{refType} AND `refId` = #{refId}",
+            "ORDER BY `primary` DESC LIMIT 1"})
+    Alias queryPrimaryAliasBetween(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId,
+                                   @Param("refType") ReferencedEntityType refType, @Param("refId") int refId);
 }

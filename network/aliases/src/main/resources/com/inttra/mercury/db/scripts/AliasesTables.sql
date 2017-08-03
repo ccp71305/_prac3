@@ -42,12 +42,13 @@ CREATE TABLE `aliases` (
 	`lastModifiedDate` DATETIME NULL DEFAULT NULL,
 	`lastModifiedBy` VARCHAR(35) NULL DEFAULT NULL,
 	PRIMARY KEY (`id`),
-	UNIQUE INDEX (`ownerType`, `ownerId`, `alias`),
+	UNIQUE INDEX (`ownerType`, `ownerId`, `alias`, `refType`),
 	INDEX `ownerId` (`ownerId`),
 	FOREIGN KEY (`ownerType`) REFERENCES `alias_owner_types` (`ownerType`),
 	FOREIGN KEY (`refType`) REFERENCES `alias_referenced_types` (`refType`)
 );
 
 INSERT INTO `alias_owner_types` (`ownerType`) VALUES ('PARTICIPANT');
+INSERT INTO `alias_owner_types` (`ownerType`) VALUES ('PARTNERSHIP');
 INSERT INTO `alias_referenced_types` (`refType`) VALUES ('PARTICIPANT');
 INSERT INTO `alias_referenced_types` (`refType`) VALUES ('LOCATION');

@@ -9,10 +9,8 @@ import io.dropwizard.testing.junit.ResourceTestRule;
 import org.junit.Rule;
 import org.junit.Test;
 
+import javax.ws.rs.BadRequestException;
 import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.GenericType;
-import java.util.Arrays;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -29,11 +27,13 @@ public class AliasesResourceEndpointTest {
 
     @Test
     public void shouldGetAliasIfExists() {
-        given(dao.getAlias(OwnerEntityType.PARTICIPANT, 1, "my secret alias"))
+        given(dao.getAlias(OwnerEntityType.PARTICIPANT, 1, "my secret alias", ReferencedEntityType.LOCATION))
                 .willReturn(new Alias());
 
         // when
-        Alias resp = resources.client().target("/aliases/participant/1/my secret alias")
+        Alias resp = resources.client().target("/alias/key/location/my secret alias")
+                .queryParam("owner", "participant")
+                .queryParam("id", "1")
                 .request().get(Alias.class);
 
         // then
@@ -41,26 +41,67 @@ public class AliasesResourceEndpointTest {
     }
 
     @Test
-    public void should404IfDoesNotExist() {
+    public void should404IfAliasDoesNotExist() {
         assertThatThrownBy(() -> resources.client()
-                .target("/aliases/participant/1/non existing alias")
+                .target("/alias/key/location/non existing alias")
+                .queryParam("owner", "participant")
+                .queryParam("id", "1")
                 .request().get(Alias.class))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("HTTP 404 Not Found");
     }
 
     @Test
+    public void shouldReturnBadRequestIfInvalidParameters() {
+        assertThatThrownBy(() -> resources.client()
+                .target("/alias/key/UnknownEntityTypeHere/non existing alias") // is not value of ref enum
+                .queryParam("owner", "participant")
+                .queryParam("id", "1")
+                .request().get(Alias.class))
+                .isExactlyInstanceOf(BadRequestException.class)
+                .hasMessage("HTTP 400 Bad Request");
+
+        assertThatThrownBy(() -> resources.client()
+                .target("/alias/key/location/non existing alias")
+                .queryParam("owner", "UnknownEntityTypeHere") // is not value of owner enum
+                .queryParam("id", "1")
+                .request().get(Alias.class))
+                .isExactlyInstanceOf(BadRequestException.class)
+                .hasMessage("HTTP 400 Bad Request");
+
+
+        assertThatThrownBy(() -> resources.client()
+                .target("/alias/key/location/non existing alias")
+                .queryParam("owner", "participant")
+                .queryParam("id", "0") // incorrect id
+                .request().get(Alias.class))
+                .isExactlyInstanceOf(BadRequestException.class)
+                .hasMessage("HTTP 400 Bad Request");
+    }
+
+    @Test
     public void shouldQueryAliases() {
-        given(dao.queryAliases(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3))
-                .willReturn(Arrays.asList(new Alias(), new Alias()));
+        given(dao.getPrimaryAlias(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3))
+                .willReturn(new Alias());
 
         // when
-        List<Alias> resp = resources.client().target("/aliases/search?ownerType=participant&ownerId=1&refType=location&refId=3")
-                .request().get(new GenericType<List<Alias>>() {
-                });
+        Alias resp = resources.client().target("/alias/value/location/3")
+                .queryParam("owner", "participant")
+                .queryParam("id", "1")
+                .request().get(Alias.class);
 
         // then
         assertThat(resp).isNotNull();
-        assertThat(resp).hasSize(2);
+    }
+
+    @Test
+    public void should404IfNoAliasesBetweenExist() {
+        assertThatThrownBy(() -> resources.client()
+                .target("/alias/value/location/3")
+                .queryParam("owner", "participant")
+                .queryParam("id", "1")
+                .request().get(Alias.class))
+                .isExactlyInstanceOf(NotFoundException.class)
+                .hasMessage("HTTP 404 Not Found");
     }
 }

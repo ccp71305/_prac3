@@ -17,7 +17,6 @@ import org.junit.experimental.categories.Category;
 
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -46,10 +45,12 @@ public class AliasesDaoTest {
 
     @Test
     public void shouldFindAlias() {
-        testDataMapper.insert(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3, "test alias");
+        testDataMapper.insert(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3, "test alias", 1);
+        testDataMapper.insert(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.PARTICIPANT, 3, "test alias", 1);
 
-        Alias alias = persistenceLayer.getAlias(OwnerEntityType.PARTICIPANT, 1, "test alias");
+        Alias alias = persistenceLayer.getAlias(OwnerEntityType.PARTICIPANT, 1, "test alias", ReferencedEntityType.LOCATION);
         assertThat(alias).isNotNull();
+        assertThat(alias.getId()).isGreaterThan(0);
         assertThat(alias.getOwnerType()).isEqualTo(OwnerEntityType.PARTICIPANT);
         assertThat(alias.getOwnerId()).isEqualTo(1);
         assertThat(alias.getRefType()).isEqualTo(ReferencedEntityType.LOCATION);
@@ -59,37 +60,37 @@ public class AliasesDaoTest {
     }
 
     @Test
-    public void shouldReturnNullIfNotFound() {
-        Alias alias = persistenceLayer.getAlias(OwnerEntityType.PARTICIPANT, 1, "unknown alias");
+    public void shouldReturnNullIfAliasNotFound() {
+        Alias alias = persistenceLayer.getAlias(OwnerEntityType.PARTICIPANT, 1, "unknown alias", ReferencedEntityType.LOCATION);
         assertThat(alias).isNull();
     }
 
     @Test
-    public void shouldSearchAliases() {
-        testDataMapper.insert(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3, "test alias");
-        testDataMapper.insert(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3, "another alias");
+    public void shouldSearchAliasesBetweenEntities() {
+        testDataMapper.insert(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3, "test alias", 0);
+        testDataMapper.insert(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3, "another alias", 1);
 
-        List<Alias> aliases = persistenceLayer.queryAliases(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3);
-        assertThat(aliases).isNotNull();
-        assertThat(aliases).hasSize(2);
+        Alias alias = persistenceLayer.queryPrimaryAliasBetween(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3);
+        assertThat(alias).isNotNull();
+        assertThat(alias.isPrimary()).isTrue();
     }
 
     @Test
-    public void shouldReturnEmptyListWhenNotFound() {
-        List<Alias> aliases = persistenceLayer.queryAliases(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3);
-        assertThat(aliases).isNotNull();
-        assertThat(aliases).isEmpty();
+    public void shouldReturnNullIfNoAliasesBetweenFound() {
+        Alias aliases = persistenceLayer.queryPrimaryAliasBetween(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3);
+        assertThat(aliases).isNull();
     }
 
 
     interface TestDataMapper {
         @Insert({"INSERT INTO aliases (alias, ownerId, ownerType, refId, refType, `primary`, createdDate, createdBy, lastModifiedDate, lastModifiedBy)",
-                "VALUES (#{alias}, #{ownerId}, #{ownerType}, #{refId}, #{refType}, 1, '2017-08-01 14:15:14', 'Admin', '2017-08-01 14:15:19', 'Admin')"})
+                "VALUES (#{alias}, #{ownerId}, #{ownerType}, #{refId}, #{refType}, #{primary}, '2017-08-01 14:15:14', 'Admin', '2017-08-01 14:15:19', 'Admin')"})
         void insert(@Param("ownerType") OwnerEntityType ownerType,
                     @Param("ownerId") int ownerId,
                     @Param("refType") ReferencedEntityType refType,
                     @Param("refId") int refId,
-                    @Param("alias") String alias);
+                    @Param("alias") String alias,
+                    @Param("primary") int primary);
 
         @Delete("DELETE FROM aliases")
         void purge();
