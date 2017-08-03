@@ -23,15 +23,15 @@ public class CutoffOffsetService {
         this.cutoffOffsetDao = cutoffOffsetDao;
     }
 
-    public Optional<List<CutoffOffset>> getAll() throws IOException {
+    public Optional<List<CutoffOffset>> getAll() {
         return convertToCutoffOffsetList(cutoffOffsetDao.getAll());
     }
 
-    public Optional<List<CutoffOffset>> getByScac(String scac) throws IOException {
+    public Optional<List<CutoffOffset>> getByScac(String scac) {
         return convertToCutoffOffsetList(cutoffOffsetDao.getByScac(scac));
     }
 
-    public Optional<CutoffOffset> getByScacAndLocation(String scac, String unloc) throws IOException {
+    public Optional<CutoffOffset> getByScacAndLocation(String scac, String unloc) {
         return Optional.ofNullable(mapToCutoffOffset(cutoffOffsetDao.getByScacAndLocation(scac, unloc)));
     }
 

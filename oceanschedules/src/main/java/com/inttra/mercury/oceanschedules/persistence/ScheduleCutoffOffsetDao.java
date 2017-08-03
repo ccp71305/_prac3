@@ -25,18 +25,18 @@ public class ScheduleCutoffOffsetDao {
     }
 
 
-    public List<ScheduleCutoffOffset> getAll() throws IOException {
+    public List<ScheduleCutoffOffset> getAll() {
         return cutoffOffsetMapper.selectAll();
     }
 
-    public List<ScheduleCutoffOffset> getByScac(String scac) throws IOException {
+    public List<ScheduleCutoffOffset> getByScac(String scac)  {
         if (scac == null || scac.isEmpty()) {
             return null;
         }
         return cutoffOffsetMapper.selectByScac(scac);
     }
 
-    public ScheduleCutoffOffset getByScacAndLocation(String scac, String unloc) throws IOException {
+    public ScheduleCutoffOffset getByScacAndLocation(String scac, String unloc)  {
         if (scac == null || scac.isEmpty() || unloc == null || unloc.isEmpty()) {
             return null;
         }

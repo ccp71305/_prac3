@@ -14,7 +14,7 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode
 public class TransportLeg {
 
-    private int sequence;
+    private Integer sequence;
     private String transportID;
     private String serviceName;
     private String transportType;

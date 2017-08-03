@@ -1,19 +1,20 @@
 package com.inttra.mercury.oceanschedules.enrichment;
 
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
-import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.exceptions.PersistenceException;
 
-import java.io.IOException;
 import java.util.*;
 
 /**
  * This class handles enrichment of elastic search schedule data
  */
+@Slf4j
 public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFunction {
 
     private final GeographyClient geographyClient;
@@ -48,17 +49,17 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
 
     private void applyCutOffOffsetTerminal(List<Schedule> scheduleData) {
         if (scheduleData != null) {
-            scheduleData.stream().filter(Objects::nonNull).parallel()
-                    .forEach((Schedule schedule) -> {
-                        try {
-                            Optional<CutoffOffset> cutoffOffset = cutoffOffsetService.getByScacAndLocation(schedule.getScac(), schedule.getOriginUnloc());
-                            if (cutoffOffset.isPresent()) {
-                                setTerminalCutOffOffset(schedule, cutoffOffset.get());
-                            }
-                        } catch (IOException ie) {
-                            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.TERMINAL_CUT_OFF_RETRIEVAL_FAILURE);
-                        }
-        });
+            for (Schedule schedule : scheduleData) {
+                if (schedule != null) {
+                    try {
+                        Optional<CutoffOffset> cutoffOffsetOptional = cutoffOffsetService.getByScacAndLocation(schedule.getScac(), schedule.getOriginUnloc());
+                        cutoffOffsetOptional.ifPresent((CutoffOffset cutoffOffset) -> setTerminalCutOffOffset(schedule, cutoffOffset));
+                    } catch (PersistenceException pe) {
+                        log.error("Database connectivity error", pe);
+                        return;
+                    }
+                }
+            }
         }
     }
 
