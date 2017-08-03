@@ -57,9 +57,9 @@ public final class ApiAggregationStrategy {
 
         enrichmentFunctionMap = ImmutableMap.of(
                 buildScheduleFunctionMapKey(ResourceOwner.INTTRA.getOwner()), new ElasticSearchScheduleEnrichmentFunction(geographyClient, cutoffOffsetService),
-                buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
-                buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
-                buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient),
+                buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient, cutoffOffsetService),
+                buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient, cutoffOffsetService),
+                buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()), new HamburgSudScheduleEnrichmentFunction(geographyClient, cutoffOffsetService),
                 buildScheduleFunctionMapKey(ResourceOwner.TEST_CARRIER.getOwner()), new TestCarrierScheduleEnrichmentFunction()
         );
     }

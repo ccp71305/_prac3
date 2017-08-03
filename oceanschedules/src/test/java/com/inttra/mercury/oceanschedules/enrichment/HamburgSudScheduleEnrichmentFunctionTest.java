@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.enrichment;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
+import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
@@ -25,12 +26,15 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
     @Mocked
     private GeographyClient geographyClient;
 
+    @Mocked
+    private CutoffOffsetService cutoffOffsetService;
+
     public HamburgSudScheduleEnrichmentFunctionTest() {
     }
 
     @Before
     public void setUp() {
-        hamburgSudScheduleEnrichmentFunction = new HamburgSudScheduleEnrichmentFunction(geographyClient);
+        hamburgSudScheduleEnrichmentFunction = new HamburgSudScheduleEnrichmentFunction(geographyClient, cutoffOffsetService);
         hamburgSudScheduleEnrichmentFunctionMockUp = new HamburgSudScheduleEnrichmentFunctionMockUp();
     }
 
