@@ -55,7 +55,7 @@ public class AliasesDaoTest {
         assertThat(alias.getOwnerId()).isEqualTo(1);
         assertThat(alias.getRefType()).isEqualTo(ReferencedEntityType.LOCATION);
         assertThat(alias.getRefId()).isEqualTo(3);
-        assertThat(alias.isPrimary()).isTrue();
+        assertThat(alias.isPrime()).isTrue();
         assertThat(alias.isActive()).isTrue();
     }
 
@@ -72,7 +72,7 @@ public class AliasesDaoTest {
 
         Alias alias = persistenceLayer.queryPrimaryAliasBetween(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3);
         assertThat(alias).isNotNull();
-        assertThat(alias.isPrimary()).isTrue();
+        assertThat(alias.isPrime()).isTrue();
     }
 
     @Test
@@ -83,14 +83,14 @@ public class AliasesDaoTest {
 
 
     interface TestDataMapper {
-        @Insert({"INSERT INTO aliases (alias, ownerId, ownerType, refId, refType, `primary`, createdDate, createdBy, lastModifiedDate, lastModifiedBy)",
-                "VALUES (#{alias}, #{ownerId}, #{ownerType}, #{refId}, #{refType}, #{primary}, '2017-08-01 14:15:14', 'Admin', '2017-08-01 14:15:19', 'Admin')"})
+        @Insert({"INSERT INTO aliases (alias, ownerId, ownerType, refId, refType, prime, createdDate, createdBy, lastModifiedDate, lastModifiedBy)",
+                "VALUES (#{alias}, #{ownerId}, #{ownerType}, #{refId}, #{refType}, #{prime}, '2017-08-01 14:15:14', 'Admin', '2017-08-01 14:15:19', 'Admin')"})
         void insert(@Param("ownerType") OwnerEntityType ownerType,
                     @Param("ownerId") int ownerId,
                     @Param("refType") ReferencedEntityType refType,
                     @Param("refId") int refId,
                     @Param("alias") String alias,
-                    @Param("primary") int primary);
+                    @Param("prime") int prime);
 
         @Delete("DELETE FROM aliases")
         void purge();

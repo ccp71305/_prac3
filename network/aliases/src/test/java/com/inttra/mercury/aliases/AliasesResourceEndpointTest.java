@@ -31,9 +31,8 @@ public class AliasesResourceEndpointTest {
                 .willReturn(new Alias());
 
         // when
-        Alias resp = resources.client().target("/alias/key/location/my secret alias")
-                .queryParam("owner", "participant")
-                .queryParam("id", "1")
+        Alias resp = resources.client().target("/alias/participant/1/location")
+                .queryParam("alias", "my secret alias")
                 .request().get(Alias.class);
 
         // then
@@ -43,9 +42,8 @@ public class AliasesResourceEndpointTest {
     @Test
     public void should404IfAliasDoesNotExist() {
         assertThatThrownBy(() -> resources.client()
-                .target("/alias/key/location/non existing alias")
-                .queryParam("owner", "participant")
-                .queryParam("id", "1")
+                .target("/alias/participant/1/location")
+                .queryParam("alias", "non existing alias")
                 .request().get(Alias.class))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("HTTP 404 Not Found");
@@ -54,40 +52,36 @@ public class AliasesResourceEndpointTest {
     @Test
     public void shouldReturnBadRequestIfInvalidParameters() {
         assertThatThrownBy(() -> resources.client()
-                .target("/alias/key/UnknownEntityTypeHere/non existing alias") // is not value of ref enum
-                .queryParam("owner", "participant")
-                .queryParam("id", "1")
+                .target("/alias/participant/1/UnknownEntityTypeHere") // is not value of ref enum
+                .queryParam("alias", "participant")
                 .request().get(Alias.class))
                 .isExactlyInstanceOf(BadRequestException.class)
                 .hasMessage("HTTP 400 Bad Request");
 
         assertThatThrownBy(() -> resources.client()
-                .target("/alias/key/location/non existing alias")
-                .queryParam("owner", "UnknownEntityTypeHere") // is not value of owner enum
-                .queryParam("id", "1")
+                .target("/alias/UnknownEntityTypeHere/1/location") // is not value of owner enum
+                .queryParam("alias", "participant")
                 .request().get(Alias.class))
                 .isExactlyInstanceOf(BadRequestException.class)
                 .hasMessage("HTTP 400 Bad Request");
 
 
         assertThatThrownBy(() -> resources.client()
-                .target("/alias/key/location/non existing alias")
-                .queryParam("owner", "participant")
-                .queryParam("id", "0") // incorrect id
+                .target("/alias/participant/1/location")
+                .queryParam("refId", "0") // incorrect id
                 .request().get(Alias.class))
                 .isExactlyInstanceOf(BadRequestException.class)
                 .hasMessage("HTTP 400 Bad Request");
     }
 
     @Test
-    public void shouldQueryAliases() {
+    public void shouldQueryPrimaryAlias() {
         given(dao.getPrimaryAlias(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3))
                 .willReturn(new Alias());
 
         // when
-        Alias resp = resources.client().target("/alias/value/location/3")
-                .queryParam("owner", "participant")
-                .queryParam("id", "1")
+        Alias resp = resources.client().target("/alias/participant/1/location")
+                .queryParam("refId", "3")
                 .request().get(Alias.class);
 
         // then
@@ -97,9 +91,8 @@ public class AliasesResourceEndpointTest {
     @Test
     public void should404IfNoAliasesBetweenExist() {
         assertThatThrownBy(() -> resources.client()
-                .target("/alias/value/location/3")
-                .queryParam("owner", "participant")
-                .queryParam("id", "1")
+                .target("/alias/participant/1/location")
+                .queryParam("refId", "100000")
                 .request().get(Alias.class))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("HTTP 404 Not Found");

@@ -50,7 +50,7 @@ public class Alias {
     /**
      * Flag for primary alias among other aliases to referenced entity
      */
-    private boolean primary;
+    private boolean prime;
 
     /**
      * Flag for active alias

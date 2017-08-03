@@ -6,11 +6,12 @@ import com.inttra.mercury.aliases.model.OwnerEntityType;
 import com.inttra.mercury.aliases.model.ReferencedEntityType;
 import com.inttra.mercury.aliases.persistence.AliasesDao;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.validation.constraints.Min;
-import javax.validation.constraints.NotNull;
+import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -35,11 +36,16 @@ public class AliasesResource {
     }
 
     /**
-     * Read it as:
+     * If "alias" query parameter not blank then read it as:
      * Which exactly {refType} is called {alias} by {owner} with {id}?
      * E.g. Which exactly Location is called "Jurong" by Participant #1?
+     * <p>
+     * If "refId" parameter is greater then zero then read it as:
+     * What is primary alias between owner entity and referenced entity?
+     * E.g. How does Participant #1 primarily call Location #3?
      *
      * @param refType   - type of referenced entity (Location, Participant, etc.)
+     * @param refId     - id of referenced entity
      * @param alias     - owner-specific name for exact referenced entity
      * @param ownerType - type of owner entity (Participant, Partnership, etc.)
      * @param ownerId   - id of owner entity
@@ -47,46 +53,25 @@ public class AliasesResource {
      * @throws 404 if no result found, 400 if params are invalid
      */
     @GET
-    @Path("/key/{refType}/{alias}")
+    @Path("/{owner}/{ownerId}/{refType}")
     @Timed
-    public Alias findReferencedEntity(@PathParam("refType") ReferencedEntityType refType,
-                                      @PathParam("alias") String alias,
-                                      @NotNull
-                                      @QueryParam("owner") OwnerEntityType ownerType,
+    public Alias findReferencedEntity(@PathParam("owner") OwnerEntityType ownerType,
                                       @Min(1)
-                                      @QueryParam("id") int ownerId) {
-        final Alias aliasByOwner = aliasesDao.getAlias(ownerType, ownerId, alias, refType);
-        if (aliasByOwner == null) {
+                                      @PathParam("ownerId") int ownerId,
+                                      @PathParam("refType") ReferencedEntityType refType,
+                                      @QueryParam("alias") String alias,
+                                      @QueryParam("refId") int refId) {
+        Alias resolvedAlias;
+        if (StringUtils.isNotBlank(alias)) {
+            resolvedAlias = aliasesDao.getAlias(ownerType, ownerId, alias, refType);
+        } else if (refId > 0) {
+            resolvedAlias = aliasesDao.getPrimaryAlias(ownerType, ownerId, refType, refId);
+        } else {
+            throw new BadRequestException("Whether alias or refId query param is required");
+        }
+        if (resolvedAlias == null) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
-        return aliasByOwner;
-    }
-
-    /**
-     * Read it as:
-     * What is primary alias between owner entity and referenced entity?
-     * E.g. How does Participant #1 primarily call Location #3?
-     *
-     * @param refType - type of referenced entity (Location, Participant, etc.)
-     * @param refId - id of referenced entity
-     * @param ownerType - type of owner entity (Participant, Partnership, etc.)
-     * @param ownerId - id of owner entity
-     * @return primary alias info (if there is no primary returns first found)
-     * @throws 404 if no result found, 400 if params are invalid
-     */
-    @GET
-    @Path("/value/{refType}/{refId}")
-    @Timed
-    public Alias findAliasesBetweenEntities(@PathParam("refType") ReferencedEntityType refType,
-                                            @PathParam("refId") int refId,
-                                            @NotNull
-                                            @QueryParam("owner") OwnerEntityType ownerType,
-                                            @Min(1)
-                                            @QueryParam("id") int ownerId) {
-        final Alias primaryAlias = aliasesDao.getPrimaryAlias(ownerType, ownerId, refType, refId);
-        if (primaryAlias == null) {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
-        }
-        return primaryAlias;
+        return resolvedAlias;
     }
 }
