@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.translator;
 
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
+import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.time.ZonedDateTime;
 import java.util.HashMap;
@@ -102,13 +103,13 @@ public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
     @Override
     public ZonedDateTime getOriginDepartureDate(Map scheduleDataHit) {
         String originDepartureDate = extractAttributeFromSourceAttribute(scheduleDataHit, InttraScheduleDataResponse.ORIGIN_DEPARTURE_DATE.getAttribute());
-        return FunctionUtils.convertToCanonicalScheduleDateFormat().apply(originDepartureDate);
+        return FunctionUtils.convertToZonedDateTimeByPattern().apply(originDepartureDate, TimeAttribute.SCHEDULE_DATE_PATTERN);
     }
 
     @Override
     public ZonedDateTime getDestinationArrivalDate(Map scheduleDataHit) {
         String destinationArrivalDate = extractAttributeFromSourceAttribute(scheduleDataHit, InttraScheduleDataResponse.DESTINATION_ARRIVAL_DATE.getAttribute());
-        return FunctionUtils.convertToCanonicalScheduleDateFormat().apply(destinationArrivalDate);
+        return FunctionUtils.convertToZonedDateTimeByPattern().apply(destinationArrivalDate, TimeAttribute.SCHEDULE_DATE_PATTERN);
     }
 
     @Override

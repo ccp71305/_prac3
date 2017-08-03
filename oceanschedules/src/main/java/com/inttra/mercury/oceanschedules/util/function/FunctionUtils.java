@@ -31,10 +31,10 @@ public class FunctionUtils {
      *
      * @return
      */
-    public static Function<String, ZonedDateTime> convertToCanonicalScheduleDateFormat() {
-        return (String dateString) -> {
+    public static BiFunction<String, TimeAttribute, ZonedDateTime> convertToZonedDateTimeByPattern() {
+        return (String dateString, TimeAttribute timeAttribute) -> {
             if (null != dateString) {
-                return ZonedDateTime.parse(dateString, DateTimeFormatter.ofPattern(TimeAttribute.SCHEDULE_DATE_PATTERN.getAttribute())
+                return ZonedDateTime.parse(dateString, DateTimeFormatter.ofPattern(timeAttribute.getAttribute())
                         .withZone(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())));
             } else {
                 return null;

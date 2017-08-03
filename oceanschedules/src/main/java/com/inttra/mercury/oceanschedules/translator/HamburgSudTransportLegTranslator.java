@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.translator;
 
 import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleDataResponse;
+import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.time.ZonedDateTime;
 import java.util.Map;
@@ -74,7 +75,7 @@ public class HamburgSudTransportLegTranslator implements TransportLegTranslator<
     @Override
     public ZonedDateTime getDepartureDate(Map<String, Object> leg) {
         String expectedDeparture = FunctionUtils.extractSingleMapAttribute().apply(leg, HamburgSudScheduleDataResponse.EXPECTED_DEPARTURE_IN_UTC.getAttribute());
-        return FunctionUtils.convertToCanonicalScheduleDateFormat().apply(expectedDeparture);
+        return FunctionUtils.convertToZonedDateTimeByPattern().apply(expectedDeparture, TimeAttribute.HAMBURG_SUD_DATE_PATTERN);
     }
 
     @Override
@@ -107,7 +108,7 @@ public class HamburgSudTransportLegTranslator implements TransportLegTranslator<
     @Override
     public ZonedDateTime getArrivalDate(Map<String, Object> leg) {
         String expectedArrival = FunctionUtils.extractSingleMapAttribute().apply(leg, HamburgSudScheduleDataResponse.EXPECTED_ARRIVAL_IN_UTC.getAttribute());
-        return FunctionUtils.convertToCanonicalScheduleDateFormat().apply(expectedArrival);
+        return FunctionUtils.convertToZonedDateTimeByPattern().apply(expectedArrival, TimeAttribute.HAMBURG_SUD_DATE_PATTERN);
     }
 
     @Override
