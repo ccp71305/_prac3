@@ -142,11 +142,7 @@ public class FunctionUtils {
     public static BiFunction<Map<String, Object>, String, Set<String>> extractSetOfSingleAttributes() {
         return (Map<String, Object> attributeMap, String attribute) -> {
             if (mapContainsKey(attributeMap, attribute)) {
-                //Set<String> attributeList = new HashSet<>((List<String>) attributeMap.get(attribute));
                 return Sets.newHashSet((List<String>) attributeMap.get(attribute));
-                //if (attributeList != null) {
-                //    return attributeList;
-                //}
             }
             return Collections.emptySet();
         };
