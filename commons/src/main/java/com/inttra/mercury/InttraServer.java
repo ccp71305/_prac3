@@ -18,13 +18,13 @@ import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.elasticsearch.JestClientBuilder;
 import com.inttra.mercury.filters.CORSCustomFilter;
+import com.inttra.mercury.filters.JerseyClientRequestLoggingFilter;
+import com.inttra.mercury.filters.MercuryRequestLoggingFilter;
 import com.inttra.mercury.health.AppHealthCheck;
 import com.inttra.mercury.health.DatabaseHealthCheck;
-import com.inttra.mercury.log.MercuryRequestLoggerFactory;
 import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.Application;
 import io.dropwizard.client.JerseyClientBuilder;
-import io.dropwizard.server.DefaultServerFactory;
 import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
@@ -110,7 +110,6 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         registerResources(resourceList);
         registerHealthChecks(healthCheckMap);
         registerTasks(taskList);
-        registerLoggers(configuration);
     }
 
     private void configureDependencyInjection(T configuration, Environment environment) {
@@ -159,6 +158,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
     private void registerFilters() {
         environment.jersey().register(CORSCustomFilter.class);
+        environment.jersey().register(MercuryRequestLoggingFilter.class);
     }
 
     private void registerExceptions() {
@@ -197,11 +197,6 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         }
     }
 
-    private void registerLoggers(T configuration) {
-        ((DefaultServerFactory) configuration.getServerFactory())
-                .setRequestLogFactory(new MercuryRequestLoggerFactory());
-    }
-
     private class ApplicationConfigurationInjector<T extends ApplicationConfiguration> extends AbstractModule {
 
         T applicationConfiguration = null;
@@ -220,6 +215,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
             // Jersey client setup.
             Client client = new JerseyClientBuilder(environment).using(applicationConfiguration.getJerseyClientConfiguration()).build(getName());
+            client.register(JerseyClientRequestLoggingFilter.class);
             bind(Client.class).toInstance(client);
 
             if (applicationConfiguration instanceof ElasticSearchServiceConfig) {
