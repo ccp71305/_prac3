@@ -3,15 +3,11 @@ package com.inttra.mercury.oceanschedules.persistence;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.domain.ScheduleCutoffOffset;
-import com.inttra.mercury.oceanschedules.domain.ScheduleVesselDetails;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleCutoffOffsetMapper;
-import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleVesselDetailsMapper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 
 /**
@@ -29,18 +25,18 @@ public class ScheduleCutoffOffsetDao {
     }
 
 
-    public List<ScheduleCutoffOffset> getAll() throws IOException {
+    public List<ScheduleCutoffOffset> getAll() {
         return cutoffOffsetMapper.selectAll();
     }
 
-    public List<ScheduleCutoffOffset> getByScac(String scac) throws IOException {
+    public List<ScheduleCutoffOffset> getByScac(String scac)  {
         if (scac == null || scac.isEmpty()) {
             return null;
         }
         return cutoffOffsetMapper.selectByScac(scac);
     }
 
-    public ScheduleCutoffOffset getByScacAndLocation(String scac, String unloc) throws IOException {
+    public ScheduleCutoffOffset getByScacAndLocation(String scac, String unloc)  {
         if (scac == null || scac.isEmpty() || unloc == null || unloc.isEmpty()) {
             return null;
         }

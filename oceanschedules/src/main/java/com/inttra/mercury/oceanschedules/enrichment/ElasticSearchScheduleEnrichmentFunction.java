@@ -1,23 +1,28 @@
 package com.inttra.mercury.oceanschedules.enrichment;
 
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.exceptions.PersistenceException;
+
+import java.util.*;
 
 /**
  * This class handles enrichment of elastic search schedule data
- *
  */
+@Slf4j
 public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFunction {
 
     private final GeographyClient geographyClient;
+    private final CutoffOffsetService cutoffOffsetService;
 
-    public ElasticSearchScheduleEnrichmentFunction(GeographyClient geographyClient) {
+    public ElasticSearchScheduleEnrichmentFunction(GeographyClient geographyClient, CutoffOffsetService cutoffOffsetService) {
         this.geographyClient = geographyClient;
+        this.cutoffOffsetService = cutoffOffsetService;
     }
 
     @Override
@@ -25,6 +30,7 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
         Set<String> unLocationCodes = EnrichmentHelper.extractScheduleUnLocCodes(scheduleData);
         Map<String, Geography> unLocationCodeMap = geographyClient.buildGeographyMap(unLocationCodes);
         applyGeographyEnrichment(scheduleData, unLocationCodeMap);
+        applyCutOffOffsetTerminal(scheduleData);
     }
 
     private void applyGeographyEnrichment(List<Schedule> scheduleData, Map<String, Geography> unLocationCodeMap) {
@@ -39,5 +45,25 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
                         }
                     });
         }
+    }
+
+    private void applyCutOffOffsetTerminal(List<Schedule> scheduleData) {
+        if (scheduleData != null) {
+            for (Schedule schedule : scheduleData) {
+                if (schedule != null) {
+                    try {
+                        Optional<CutoffOffset> cutoffOffsetOptional = cutoffOffsetService.getByScacAndLocation(schedule.getScac(), schedule.getOriginUnloc());
+                        cutoffOffsetOptional.ifPresent((CutoffOffset cutoffOffset) -> setTerminalCutOffOffset(schedule, cutoffOffset));
+                    } catch (PersistenceException pe) {
+                        log.error("Database connectivity error", pe);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    private void setTerminalCutOffOffset(Schedule scheduleData, CutoffOffset cutOffOffset) {
+        scheduleData.setTerminalCutoff(scheduleData.getOriginDepartureDate().minusDays(cutOffOffset.getTerminalCutoff()));
     }
 }

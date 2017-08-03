@@ -2,16 +2,13 @@ package com.inttra.mercury.oceanschedules.util.function;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
-import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleDataResponse;
+import com.google.common.collect.Sets;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
@@ -145,10 +142,7 @@ public class FunctionUtils {
     public static BiFunction<Map<String, Object>, String, Set<String>> extractSetOfSingleAttributes() {
         return (Map<String, Object> attributeMap, String attribute) -> {
             if (mapContainsKey(attributeMap, attribute)) {
-                Set<String> attributeList = (Set<String>) attributeMap.get(attribute);
-                if (attributeList != null) {
-                    return attributeList;
-                }
+                return Sets.newHashSet((List<String>) attributeMap.get(attribute));
             }
             return Collections.emptySet();
         };

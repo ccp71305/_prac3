@@ -24,7 +24,6 @@ import java.util.stream.Collectors;
 /**
  * hands building api objects required to aggregate carrier schedule data from
  * various sources
- *
  */
 public class CarrierApiBuilderService {
 
