@@ -32,13 +32,18 @@ public class PtuiAuthenticator {
     }
 
     public User authenticate(String sessionKey) {
-        ResponseContent authServiceResponse = this.sendRequest(sessionKey);
+        //ResponseContent authServiceResponse = this.sendRequest(sessionKey);
 
-        if (!"Success".equals(authServiceResponse.getStatus())) {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        }
-
-        User user = mapUserInfo(authServiceResponse);
+        // TODO : remove ptui auth
+//        if (!"Success".equals(authServiceResponse.getStatus())) {
+//            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+//        }
+//        User user = mapUserInfo(authServiceResponse);
+        User user = User.builder().userId(802287)
+                .firstName("FirstNameMocked")
+                .surName("LastNameMocked")
+                .loginName("CU2000")
+                .build();
         log.debug("User {} {} passed authentication", user.getLoginName(), user.getUserId());
 
         return user;
