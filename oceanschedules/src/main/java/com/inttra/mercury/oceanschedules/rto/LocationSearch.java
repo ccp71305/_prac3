@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.rto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 
@@ -9,11 +10,27 @@ import java.util.Set;
 
 import lombok.Builder;
 
+/**
+ * {@link LocationSearch#origin} {String} origin in the format of "location, subdivision, country"<br/>
+ * {@link LocationSearch#destination} {String} destination in the format of "location, subdivision, country"<br/>
+ * {@link LocationSearch#originWithoutSubdivision} {String} origin without subdivision ex. "location, country<br/>
+ * {@link LocationSearch#destinationWithoutSubdivision} {String} destination without subdivision ex. "location, country"<br/>
+ *
+ * <p>JsonIgnoreProperties annotation will ignore any non declared property in JSON.
+ * Very useful when you are adding new property and want it to be compatible with old JSON.
+ * More info at Jackson's website. https://github.com/FasterXML/jackson-annotations</p>
+ *
+ * <p>EqualsAndHashCode annotation will compile your code with hashcode and equals method using Lambok plugin. More info
+ * can be found in Lambok website. https://projectlombok.org/features/EqualsAndHashCode
+ * LocationSearch should exclude all the properties just for display and using the properties that are part of search
+ * criteria as the key of hashcode and equals method.</p>
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@EqualsAndHashCode(exclude = {"updateTimestamp", "origin", "destination"})
+@JsonIgnoreProperties(ignoreUnknown = true)
+@EqualsAndHashCode(exclude = {"updateTimestamp", "origin", "destination", "originWithoutSubdivision", "destinationWithoutSubdivision"})
 public class LocationSearch {
     
     /**
@@ -54,9 +71,15 @@ public class LocationSearch {
      **/
     @JsonProperty(value = "origin")
     private String origin;
-    
+
     @JsonProperty(value = "destination")
     private String destination;
+
+    @JsonProperty(value = "originWithoutSubdivision")
+    private String originWithoutSubdivision;
+
+    @JsonProperty(value = "destinationWithoutSubdivision")
+    private String destinationWithoutSubdivision;
     
     @JsonProperty(value = "updateTimestamp")
     private Date updateTimestamp;
