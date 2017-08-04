@@ -21,5 +21,6 @@
         <module>network/subscriptions</module>
         <module>network/transaction-tracking</module>
         <module>network/configuration-service</module>
+        <module>network/aliases</module>
     </modules>
 </project>
