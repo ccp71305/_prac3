@@ -6,6 +6,12 @@ import lombok.Data;
 
 import java.util.List;
 
+/**
+ * <p>JsonIgnoreProperties annotation will ignore any non declared property in JSON.
+ * Very useful when you are adding new property and want it to be compatible with old JSON.
+ * More info at Jackson's website. https://github.com/FasterXML/jackson-annotations</p>
+ *
+ */
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class UserPreference {
