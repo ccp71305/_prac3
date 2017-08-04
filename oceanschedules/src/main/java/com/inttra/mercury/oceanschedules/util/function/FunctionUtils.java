@@ -33,7 +33,7 @@ public class FunctionUtils {
      */
     public static BiFunction<String, TimeAttribute, ZonedDateTime> convertToZonedDateTimeByPattern() {
         return (String dateString, TimeAttribute timeAttribute) -> {
-            if (null != dateString) {
+            if (dateString != null) {
                 return ZonedDateTime.parse(dateString, DateTimeFormatter.ofPattern(timeAttribute.getAttribute())
                         .withZone(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())));
             } else {

@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.domain.ScheduleUserData;
 import com.inttra.mercury.oceanschedules.domain.UserDataType;
@@ -8,11 +9,9 @@ import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMappe
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
-import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.ws.rs.client.Client;
 import java.io.IOException;
 import java.util.*;
 
@@ -24,50 +23,25 @@ public class RecentSearchServiceTest {
 
     private UserDataMapper mockedUserDataMapper;
 
-    private ServiceLocator mockedServiceLocator;
-    
     private GeographyClient mockedGeoLocationService;
 
-    private Client mockedClient;
+    private LocationSearch testLocationSearch = getFakeLocationSearch2();
 
-    private LocationSearch testLocationSearch = LocationSearch.builder()
-            .origin("origin")
-            .destination("destination")
-            .weeksOut(1)
-            .searchDateType(SearchDateType.ByArrivalDate)
-            .originPort("origin port")
-            .destinationPort("destination port")
-            .scacs(new HashSet<>())
-            .services(null)
-            .updateTimestamp(new Date(1494524834907L))
-            .directOnly(true)
-            .build();
+    private LocationSearch testSaveSameLocationSearch = getFakeLocationSearch1();
 
-    private LocationSearch testSaveSameLocationSearch = LocationSearch.builder()
-            .origin("Washington, United States")
-            .destination("Yantian, China")
-            .weeksOut(7)
-            .searchDateType(SearchDateType.ByDepartureDate)
-            .originPort("USSEA")
-            .destinationPort("CNYTN")
-            .scacs(new HashSet<>(Arrays.asList("caac", "maer")))
-            .updateTimestamp(new Date(1494522179989L))
-            .directOnly(true)
-            .build();
-
-   private static String testJson = "[{\"weeksOut\":7,\"searchDate\":null,\"searchDateType\":\"ByDepartureDate\"," +
-           "\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"maer\",\"caac\"]," +
-           "\"services\":null,\"directOnly\":true,\"includeNearbyOriginPorts\":false,\"includeNearbyDestinationPorts\":false," +
-           "\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"updateTimestamp\":1494522179989}]";
+    private String testJson;
 
 
     @Before
     public void setUp() throws Exception {
         mockedUserDataMapper = mock(UserDataMapper.class);
-        mockedServiceLocator = mock(ServiceLocator.class);
-        mockedClient = mock(Client.class);
         mockedGeoLocationService = mock(GeographyClient.class);
         recentSearchService = new RecentSearchService(new UserDataDao(mockedUserDataMapper), mockedGeoLocationService);
+
+        List<LocationSearch> locationSearches = new ArrayList<>();
+        locationSearches.add(getFakeLocationSearch1());
+        ObjectMapper jsonMapper = new ObjectMapper();
+        testJson = jsonMapper.writeValueAsString(locationSearches);
     }
 
     /**
@@ -101,14 +75,13 @@ public class RecentSearchServiceTest {
     @Test
     public void saveRecentLocationSearchWithDifferentRecord() throws Exception {
         // CASE : save additional record
-        String expectedJson = "[{\"weeksOut\":7,\"searchDate\":null,\"searchDateType\":\"ByDepartureDate\"," +
-                "\"originPort\":\"USSEA\",\"destinationPort\":\"CNYTN\",\"scacs\":[\"maer\",\"caac\"]," +
-                "\"services\":null,\"directOnly\":true,\"includeNearbyOriginPorts\":false,\"includeNearbyDestinationPorts\":false," +
-                "\"origin\":\"Washington, United States\",\"destination\":\"Yantian, China\",\"updateTimestamp\":1494522179989}," +
-                "{\"weeksOut\":1,\"searchDate\":null,\"searchDateType\":\"ByArrivalDate\",\"originPort\":\"origin port\"," +
-                "\"destinationPort\":\"destination port\",\"scacs\":[],\"services\":null,\"directOnly\":true," +
-                "\"includeNearbyOriginPorts\":false,\"includeNearbyDestinationPorts\":false,\"origin\":\"origin\"," +
-                "\"destination\":\"destination\",\"updateTimestamp\":1494524834907}]";
+        List<LocationSearch> locationSearches = new ArrayList<>();
+        locationSearches.add(getFakeLocationSearch1());
+        locationSearches.add(getFakeLocationSearch2());
+        ObjectMapper jsonMapper = new ObjectMapper();
+        String expectedJson = jsonMapper.writeValueAsString(locationSearches);
+
+
         when(mockedUserDataMapper.select(1, UserDataType.RECENT_SEARCH))
                 .thenReturn(ScheduleUserData.builder()
                         .userId(1)
@@ -191,13 +164,48 @@ public class RecentSearchServiceTest {
         Geography geo = new Geography();
         geo.setCountryName("country");
         geo.setLocationName("location");
-        geo.setSubdivisionName("sub");
+        geo.setSubdivisionName("subdivision");
         doReturn(Optional.of(geo)).when(mockedGeoLocationService).getGeoLocationDataByCode(anyString());
 
         List<LocationSearch> result = recentSearchService.getRecentSearch(1);
         assert (result.size() == 1);
-        assert (result.get(0).getOrigin().equals("location, country"));
-        assert (result.get(0).getDestination().equals("location, country"));
+        assert (result.get(0).getOrigin().equals("location, subdivision, country"));
+        assert (result.get(0).getDestination().equals("location, subdivision, country"));
+        assert (result.get(0).getOriginWithoutSubdivision().equals("location, country"));
+        assert (result.get(0).getDestinationWithoutSubdivision().equals("location, country"));
         assert (result.get(0).getScacs().size() == 2);
     }
+
+    private LocationSearch getFakeLocationSearch1() {
+        LocationSearch locationSearch = new LocationSearch();
+        locationSearch.setWeeksOut(7);
+        locationSearch.setSearchDateType(SearchDateType.ByDepartureDate);
+        locationSearch.setOriginPort("USSEA");
+        locationSearch.setDestinationPort("CNYTN");
+        locationSearch.setScacs(new HashSet<>(Arrays.asList("maer", "caac")));
+        locationSearch.setDirectOnly(true);
+        locationSearch.setIncludeNearbyOriginPorts(false);
+        locationSearch.setIncludeNearbyDestinationPorts(false);
+        locationSearch.setOrigin("Washington, United States");
+        locationSearch.setDestination("Yantian, China");
+        locationSearch.setUpdateTimestamp(new Date(1494522179989L));
+        return locationSearch;
+    }
+
+    private LocationSearch getFakeLocationSearch2() {
+        LocationSearch locationSearch = new LocationSearch();
+        locationSearch.setWeeksOut(1);
+        locationSearch.setSearchDateType(SearchDateType.ByArrivalDate);
+        locationSearch.setOriginPort("origin port");
+        locationSearch.setDestinationPort("destination port");
+        locationSearch.setScacs(new HashSet<>());
+        locationSearch.setDirectOnly(true);
+        locationSearch.setIncludeNearbyOriginPorts(false);
+        locationSearch.setIncludeNearbyDestinationPorts(false);
+        locationSearch.setOrigin("origin");
+        locationSearch.setDestination("destination");
+        locationSearch.setUpdateTimestamp(new Date(1494524834907L));
+        return locationSearch;
+    }
+
 }

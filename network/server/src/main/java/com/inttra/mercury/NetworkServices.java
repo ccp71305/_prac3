@@ -1,5 +1,7 @@
 package com.inttra.mercury;
 
+import com.inttra.mercury.aliases.persistence.mapper.AliasesMapper;
+import com.inttra.mercury.aliases.resource.AliasesResource;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.resources.AuthResource;
@@ -60,7 +62,8 @@ public class NetworkServices {
               SubscriptionsMapper.class,
               ClientMapper.class,
               TokenMapper.class,
-              UIConfigurationMapper.class));
+              UIConfigurationMapper.class,
+              AliasesMapper.class));
 
         List<Class> resourceList = new ArrayList<>(Arrays.asList(
               NetworkParticipantResource.class,
@@ -75,7 +78,8 @@ public class NetworkServices {
               ClientResource.class,
               AuthResource.class,
               TxTrackingResource.class,
-              UIConfigurationResource.class));
+              UIConfigurationResource.class,
+              AliasesResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
               new CountryMasterDataUpload(),

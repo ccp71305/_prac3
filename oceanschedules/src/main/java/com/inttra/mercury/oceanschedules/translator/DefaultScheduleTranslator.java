@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.translator;
 
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
@@ -12,7 +13,6 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * handles data extraction from elastic-search schedule data
- *
  */
 @Slf4j
 public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
@@ -103,13 +103,19 @@ public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
     @Override
     public ZonedDateTime getOriginDepartureDate(Map scheduleDataHit) {
         String originDepartureDate = extractAttributeFromSourceAttribute(scheduleDataHit, InttraScheduleDataResponse.ORIGIN_DEPARTURE_DATE.getAttribute());
-        return FunctionUtils.convertToZonedDateTimeByPattern().apply(originDepartureDate, TimeAttribute.SCHEDULE_DATE_PATTERN);
+        if (ScheduleSearchHelper.enforceDatePattern(originDepartureDate, TimeAttribute.SCHEDULE_DATE_PATTERN)) {
+            return FunctionUtils.convertToZonedDateTimeByPattern().apply(originDepartureDate, TimeAttribute.SCHEDULE_DATE_PATTERN);
+        }
+        return null;
     }
 
     @Override
     public ZonedDateTime getDestinationArrivalDate(Map scheduleDataHit) {
         String destinationArrivalDate = extractAttributeFromSourceAttribute(scheduleDataHit, InttraScheduleDataResponse.DESTINATION_ARRIVAL_DATE.getAttribute());
-        return FunctionUtils.convertToZonedDateTimeByPattern().apply(destinationArrivalDate, TimeAttribute.SCHEDULE_DATE_PATTERN);
+        if (ScheduleSearchHelper.enforceDatePattern(destinationArrivalDate, TimeAttribute.SCHEDULE_DATE_PATTERN)) {
+            return FunctionUtils.convertToZonedDateTimeByPattern().apply(destinationArrivalDate, TimeAttribute.SCHEDULE_DATE_PATTERN);
+        }
+        return null;
     }
 
     @Override
@@ -146,7 +152,7 @@ public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
     public Integer getTotalDuration(Map scheduleDataHit) {
         return FunctionUtils.calculateScheduleTransitDuration().apply(getOriginDepartureDate(scheduleDataHit), getDestinationArrivalDate(scheduleDataHit));
     }
-    
+
     @Override
     public String getScheduleType(Map scheduleDataHit) {
         return ScheduleType.UNSPECIFIED.getType();

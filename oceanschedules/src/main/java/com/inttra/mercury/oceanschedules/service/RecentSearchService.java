@@ -24,6 +24,10 @@ public class RecentSearchService {
 
     private final GeographyClient geoLocationService;
 
+    private enum GeographyFormat {
+        WITH_SUBDIVISION, WITHOUT_SUBDIVISION
+    }
+
     @Inject
     public RecentSearchService(UserDataDao userDataDao, GeographyClient geoLocationService) {
         this.userDataDao = userDataDao;
@@ -62,25 +66,27 @@ public class RecentSearchService {
         locationSearches.parallelStream().forEach(locationSearch -> {
             // populate origin
             geoLocationService.getGeoLocationDataByCode(locationSearch.getOriginPort()).ifPresent(geo -> {
-                String location = getGeographyLocation(geo);
-                locationSearch.setOrigin(location);
+                locationSearch.setOriginWithoutSubdivision(getGeographyLocation(geo, GeographyFormat.WITHOUT_SUBDIVISION));
+                locationSearch.setOrigin(getGeographyLocation(geo, GeographyFormat.WITH_SUBDIVISION));
             });
 
             // populate destination
             geoLocationService.getGeoLocationDataByCode(locationSearch.getDestinationPort()).ifPresent(geo -> {
-                String location = getGeographyLocation(geo);
-                locationSearch.setDestination(location);
+                locationSearch.setDestinationWithoutSubdivision(getGeographyLocation(geo, GeographyFormat.WITHOUT_SUBDIVISION));
+                locationSearch.setDestination(getGeographyLocation(geo, GeographyFormat.WITH_SUBDIVISION));
             });
         });
     }
 
-    private String getGeographyLocation(Geography geography) {
+    private String getGeographyLocation(Geography geography, GeographyFormat withSubdivision) {
         List<String> locations = new ArrayList<>();
         locations.add(geography.getLocationName());
+        if (withSubdivision == GeographyFormat.WITH_SUBDIVISION) {
+            locations.add(geography.getSubdivisionName());
+        }
         locations.add(geography.getCountryName());
-        String joinedLocation = locations.stream()
+        return locations.stream()
                 .filter(Objects::nonNull)
                 .collect(Collectors.joining(", "));
-        return joinedLocation;
     }
 }

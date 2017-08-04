@@ -4,6 +4,8 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+
+import java.sql.Time;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
@@ -15,12 +17,12 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.ws.rs.core.MultivaluedMap;
+
 import lombok.extern.slf4j.Slf4j;
 
 /**
  * Helper class for resolving valid values from query params used in searching
  * for schedule data
- *
  */
 @Slf4j
 public class ScheduleSearchHelper {
@@ -30,8 +32,9 @@ public class ScheduleSearchHelper {
 
     /**
      * This helper method splits a comma separated list of scac codes, and uppercases them, into a list of String objects
+     *
      * @param scacQueryParam comma separated string of scac codes
-     * @return 
+     * @return
      */
     public static List<String> splitScacCodeStringToUppercase(String scacQueryParam) {
         List<String> requestedScacCodes = null;
@@ -60,6 +63,20 @@ public class ScheduleSearchHelper {
         return null;
     }
 
+    public static boolean enforceDatePattern(String date, TimeAttribute timeAttribute) {
+        try {
+            SimpleDateFormat scheduleQueryParamDateFormat = new SimpleDateFormat(timeAttribute.getAttribute());
+            scheduleQueryParamDateFormat.setLenient(false);
+            Date checkDate = scheduleQueryParamDateFormat.parse(date);
+            if (date.equals(scheduleQueryParamDateFormat.format(checkDate))) {
+                return true;
+            }
+        } catch (ParseException pe) {
+            log.error("Encountered ParseException parsing string " + date, pe);
+        }
+        return false;
+    }
+
     private static void resolveOptionalQueryParams(MultivaluedMap<String, String> filterMap, Map<String, Object> queryParams) {
         for (ScheduleSearchOptionalCriteria scheduleSearchOptionalCriteria : ScheduleSearchOptionalCriteria.values()) {
             if (FunctionUtils.mapContainsKey(filterMap, scheduleSearchOptionalCriteria.getAttribute())) {
@@ -83,7 +100,7 @@ public class ScheduleSearchHelper {
             }
         }
         enforceSearchByTypeParamValue(queryParams);
-        enforceSearchDateFormat(queryParams);
+        enforceRequestDateFormat(queryParams);
     }
 
     public static boolean isIncludingNearbyOriginPorts(Map<String, Object> queryParams) {
@@ -114,22 +131,13 @@ public class ScheduleSearchHelper {
         }
     }
 
-    private static void enforceSearchDateFormat(Map<String, Object> queryParams) {
+    private static void enforceRequestDateFormat(Map<String, Object> queryParams) {
         if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute())
                 && null != queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute())) {
             String searchDate = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute()).toString();
-            try {
-                SimpleDateFormat scheduleQueryParamDateFormat = new SimpleDateFormat(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute());
-                scheduleQueryParamDateFormat.setLenient(false);
-                Date date = scheduleQueryParamDateFormat.parse(searchDate);
-                if (searchDate.equals(scheduleQueryParamDateFormat.format(date))) {
-                    return;
-                }
-            } catch (ParseException pe) {
-                log.error("Encountered ParseException parsing string " + searchDate, pe);
+            if (!enforceDatePattern(searchDate, TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN)) {
+                throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_FORMAT);
             }
-            throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_FORMAT);
-
         }
     }
 
