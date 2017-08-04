@@ -2,14 +2,13 @@ package com.inttra.mercury.oceanschedules.enrichment;
 
 import com.inttra.mercury.MockUpBase;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
+import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import mockit.Mock;
 import mockit.MockUp;
 
@@ -28,6 +27,15 @@ public class ElasticSearchScheduleEnrichmentFunctionMockUp extends MockUpBase {
         };
     }
 
+    public void initializeApplyCutOffOffsetTerminalSuccessMockUp() {
+        new MockUp<CutoffOffsetService>() {
+            @Mock
+            Optional<CutoffOffset> getByScacAndLocation(String scac, String originUnLoc) {
+                return getTerminalCutOffOffset();
+            }
+        };
+    }
+
     private Map<String, Geography> getGeographyMap() {
         Map<String, Geography> geographyMap = new HashMap<>();
         Geography geography = new Geography();
@@ -37,5 +45,14 @@ public class ElasticSearchScheduleEnrichmentFunctionMockUp extends MockUpBase {
         geography.setSubdivisionName("mySubdivisionName");
         geographyMap.put("myUnLocCode", geography);
         return geographyMap;
+    }
+
+    private Optional<CutoffOffset> getTerminalCutOffOffset() {
+        CutoffOffset cutoffOffset = new CutoffOffset();
+        cutoffOffset.setScac("scac1");
+        cutoffOffset.setUnloc("myUnLocCode");
+        cutoffOffset.setTerminalCutoff(2);
+        return Optional.of(cutoffOffset);
+
     }
 }

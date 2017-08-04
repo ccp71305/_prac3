@@ -5,10 +5,13 @@ import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
+
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
 import mockit.Deencapsulation;
 import mockit.Mocked;
 import org.junit.Assert;
@@ -362,7 +365,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         TransportLeg legResult = result.get(0);
         Assert.assertTrue(legResult.getDepartureCityName().equals("departureCityName"));
     }
-    
+
     /**
      * Test of findTransshipments method with handler methods, of class
      * HamburgSudScheduleEnrichmentFunction. success multiple leg combined
@@ -490,5 +493,33 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         transportLeg.setArrivalCityName("arrivalCityName");
         transportLeg.setArrivalTerminal("arrivalTerminal");
         return transportLeg;
+    }
+
+    @Test
+    public void testApplyCutOffOffsetTerminalNull() {
+        System.out.println("testApplyCutOffOffsetTerminalNull");
+        List<Schedule> scheduleData = null;
+        Map<String, Object> requestQueryParams = null;
+        hamburgSudScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+        Assert.assertNull(scheduleData);
+    }
+
+    @Test
+    public void testApplyCutOffOffsetTerminalSuccessTerminalCutOff() {
+        System.out.println("testApplyCutOffOffsetTerminalSuccessTerminalCutOff");
+        hamburgSudScheduleEnrichmentFunctionMockUp.initializeApplyCutOffOffsetTerminalSuccessMockUp();
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        List<TransportLeg> transportLegs = new ArrayList<>();
+        TransportLeg transportLeg = new TransportLeg();
+        transportLegs.add(transportLeg);
+        schedule.setLegs(transportLegs);
+        schedule.setScac("scac1");
+        schedule.setOriginUnloc("myUnLocCode");
+        schedule.setOriginDepartureDate(ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        scheduleData.add(schedule);
+        Map<String, Object> requestQueryParams = null;
+        hamburgSudScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+        Assert.assertEquals("Expected terminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getTerminalCutoff());
     }
 }

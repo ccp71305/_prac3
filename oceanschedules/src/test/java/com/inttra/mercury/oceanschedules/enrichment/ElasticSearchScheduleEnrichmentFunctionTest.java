@@ -4,10 +4,13 @@ import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import org.junit.Before;
 import org.junit.Test;
 import mockit.Mocked;
@@ -149,5 +152,29 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
         Map<String, Object> requestQueryParams = null;
         elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
         Assert.assertEquals("Expected \"mySubdivisionName\" value to be mapped ", "mySubdivisionName", schedule.getDestinationSubdivision());
+    }
+
+    @Test
+    public void testApplyCutOffOffsetTerminalNull() {
+        System.out.println("testApplyCutOffOffsetTerminalNull");
+        List<Schedule> scheduleData = null;
+        Map<String, Object> requestQueryParams = null;
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+        Assert.assertNull(scheduleData);
+    }
+
+    @Test
+    public void testApplyCutOffOffsetTerminalSuccessTerminalCutOff() {
+        System.out.println("testApplyCutOffOffsetTerminalSuccessTerminalCutOff");
+        elasticSearchScheduleEnrichmentFunctionMockUp.initializeApplyCutOffOffsetTerminalSuccessMockUp();
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        schedule.setScac("scac1");
+        schedule.setOriginUnloc("myUnLocCode");
+        schedule.setOriginDepartureDate(ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        scheduleData.add(schedule);
+        Map<String, Object> requestQueryParams = null;
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+        Assert.assertEquals("Expected terminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getTerminalCutoff());
     }
 }

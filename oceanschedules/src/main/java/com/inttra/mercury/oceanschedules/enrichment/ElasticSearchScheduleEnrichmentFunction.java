@@ -63,7 +63,7 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
         }
     }
 
-    private void setTerminalCutOffOffset(Schedule scheduleData, CutoffOffset cutOffOffset) {
-        scheduleData.setTerminalCutoff(scheduleData.getOriginDepartureDate().minusDays(cutOffOffset.getTerminalCutoff()));
+    private void setTerminalCutOffOffset(Schedule schedule, CutoffOffset cutOffOffset) {
+        schedule.setTerminalCutoff(schedule.getOriginDepartureDate().minusDays(cutOffOffset.getTerminalCutoff()));
     }
 }

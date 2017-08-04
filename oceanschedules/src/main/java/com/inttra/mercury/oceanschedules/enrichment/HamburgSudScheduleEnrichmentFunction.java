@@ -15,7 +15,6 @@ import java.util.*;
 
 /**
  * This class handles enrichment of hamburg sud schedule data
- *
  */
 @Slf4j
 public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction {
@@ -228,6 +227,9 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
         if (scheduleData != null) {
             for (Schedule schedule : scheduleData) {
                 if (schedule != null) {
+                    if (schedule.getTerminalCutoff() != null) {
+                        continue;
+                    }
                     try {
                         Optional<CutoffOffset> cutoffOffsetOptional = cutoffOffsetService.getByScacAndLocation(schedule.getScac(), schedule.getOriginUnloc());
                         cutoffOffsetOptional.ifPresent((CutoffOffset cutoffOffset) -> setTerminalCutOffOffset(schedule, cutoffOffset));
@@ -237,10 +239,11 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
                     }
                 }
             }
+
         }
     }
 
-    private void setTerminalCutOffOffset(Schedule scheduleData, CutoffOffset cutOffOffset) {
-        scheduleData.setTerminalCutoff(scheduleData.getOriginDepartureDate().minusDays(cutOffOffset.getTerminalCutoff()));
+    private void setTerminalCutOffOffset(Schedule schedule, CutoffOffset cutOffOffset) {
+        schedule.setTerminalCutoff(schedule.getOriginDepartureDate().minusDays(cutOffOffset.getTerminalCutoff()));
     }
 }
