@@ -522,4 +522,24 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         hamburgSudScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
         Assert.assertEquals("Expected terminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getTerminalCutoff());
     }
+
+    @Test
+    public void testApplyCutOffOffsetTerminalConsistsTerminalCutOff() {
+        System.out.println("testApplyCutOffOffsetTerminalConsistsTerminalCutOff");
+        hamburgSudScheduleEnrichmentFunctionMockUp.initializeApplyCutOffOffsetTerminalSuccessMockUp();
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        List<TransportLeg> transportLegs = new ArrayList<>();
+        TransportLeg transportLeg = new TransportLeg();
+        transportLegs.add(transportLeg);
+        schedule.setLegs(transportLegs);
+        schedule.setScac("scac1");
+        schedule.setOriginUnloc("myUnLocCode");
+        schedule.setOriginDepartureDate(ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        schedule.setTerminalCutoff(ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        scheduleData.add(schedule);
+        Map<String, Object> requestQueryParams = null;
+        hamburgSudScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+        Assert.assertEquals("Expected terminalCutoff value to be 2016-01-03T00:00:00Z", ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getTerminalCutoff());
+    }
 }
