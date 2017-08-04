@@ -5,6 +5,8 @@ import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -41,6 +43,12 @@ public class HamburgSudScheduleEnrichmentFunctionMockUp extends MockUpBase {
             void updateScheduleOriginsAndDepartures(List<Schedule> scheduleData) {
             }
         };
+        new MockUp<HamburgSudScheduleEnrichmentFunction>() {
+            @Mock
+            void setTerminalCutOffOffset(Schedule schedule, CutoffOffset cutoffOffset) {
+                schedule.setTerminalCutoff(ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+            }
+        };
     }
 
     public List<TransportLeg> getTransportLegs() {
@@ -57,6 +65,5 @@ public class HamburgSudScheduleEnrichmentFunctionMockUp extends MockUpBase {
         cutoffOffset.setUnloc("myUnLocCode");
         cutoffOffset.setTerminalCutoff(2);
         return Optional.of(cutoffOffset);
-
     }
 }

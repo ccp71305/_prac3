@@ -6,6 +6,8 @@ import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
@@ -34,6 +36,12 @@ public class ElasticSearchScheduleEnrichmentFunctionMockUp extends MockUpBase {
                 return getTerminalCutOffOffset();
             }
         };
+        new MockUp<ElasticSearchScheduleEnrichmentFunction>() {
+            @Mock
+            void setTerminalCutOffOffset(Schedule schedule, CutoffOffset cutoffOffset) {
+                schedule.setTerminalCutoff(ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+            }
+        };
     }
 
     private Map<String, Geography> getGeographyMap() {
@@ -53,6 +61,5 @@ public class ElasticSearchScheduleEnrichmentFunctionMockUp extends MockUpBase {
         cutoffOffset.setUnloc("myUnLocCode");
         cutoffOffset.setTerminalCutoff(2);
         return Optional.of(cutoffOffset);
-
     }
 }

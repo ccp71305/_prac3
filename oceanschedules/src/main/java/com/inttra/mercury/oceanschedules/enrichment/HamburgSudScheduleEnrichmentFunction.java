@@ -227,15 +227,14 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
         if (scheduleData != null) {
             for (Schedule schedule : scheduleData) {
                 if (schedule != null) {
-                    if (schedule.getTerminalCutoff() != null) {
-                        continue;
-                    }
-                    try {
-                        Optional<CutoffOffset> cutoffOffsetOptional = cutoffOffsetService.getByScacAndLocation(schedule.getScac(), schedule.getOriginUnloc());
-                        cutoffOffsetOptional.ifPresent((CutoffOffset cutoffOffset) -> setTerminalCutOffOffset(schedule, cutoffOffset));
-                    } catch (PersistenceException pe) {
-                        log.error("Database connectivity error", pe);
-                        return;
+                    if (schedule.getTerminalCutoff() == null) {
+                        try {
+                            Optional<CutoffOffset> cutoffOffsetOptional = cutoffOffsetService.getByScacAndLocation(schedule.getScac(), schedule.getOriginUnloc());
+                            cutoffOffsetOptional.ifPresent((CutoffOffset cutoffOffset) -> setTerminalCutOffOffset(schedule, cutoffOffset));
+                        } catch (PersistenceException pe) {
+                            log.error("Database connectivity error", pe);
+                            return;
+                        }
                     }
                 }
             }

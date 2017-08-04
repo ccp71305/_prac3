@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.enrichment;
 
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
@@ -500,7 +501,9 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         System.out.println("testApplyCutOffOffsetTerminalNull");
         List<Schedule> scheduleData = null;
         Map<String, Object> requestQueryParams = null;
+
         hamburgSudScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+
         Assert.assertNull(scheduleData);
     }
 
@@ -510,16 +513,12 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         hamburgSudScheduleEnrichmentFunctionMockUp.initializeApplyCutOffOffsetTerminalSuccessMockUp();
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
-        List<TransportLeg> transportLegs = new ArrayList<>();
-        TransportLeg transportLeg = new TransportLeg();
-        transportLegs.add(transportLeg);
-        schedule.setLegs(transportLegs);
         schedule.setScac("scac1");
         schedule.setOriginUnloc("myUnLocCode");
-        schedule.setOriginDepartureDate(ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
         scheduleData.add(schedule);
-        Map<String, Object> requestQueryParams = null;
-        hamburgSudScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "applyCutOffOffsetTerminal", new Class<?> [] {List.class}, scheduleData);
+
         Assert.assertEquals("Expected terminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getTerminalCutoff());
     }
 
@@ -529,17 +528,26 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         hamburgSudScheduleEnrichmentFunctionMockUp.initializeApplyCutOffOffsetTerminalSuccessMockUp();
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
-        List<TransportLeg> transportLegs = new ArrayList<>();
-        TransportLeg transportLeg = new TransportLeg();
-        transportLegs.add(transportLeg);
-        schedule.setLegs(transportLegs);
         schedule.setScac("scac1");
         schedule.setOriginUnloc("myUnLocCode");
-        schedule.setOriginDepartureDate(ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
         schedule.setTerminalCutoff(ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
         scheduleData.add(schedule);
-        Map<String, Object> requestQueryParams = null;
-        hamburgSudScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "applyCutOffOffsetTerminal", new Class<?> [] {List.class}, scheduleData);
+
         Assert.assertEquals("Expected terminalCutoff value to be 2016-01-03T00:00:00Z", ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getTerminalCutoff());
+    }
+
+    @Test
+    public void testSetTerminalCutOffOffsetSuccess() {
+        System.out.println("testSetTerminalCutOffOffsetSuccess");
+        Schedule schedule = new Schedule();
+        CutoffOffset cutoffOffset = new CutoffOffset();
+        schedule.setOriginDepartureDate(ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        cutoffOffset.setTerminalCutoff(2);
+
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setTerminalCutOffOffset", new Class<?>[]{Schedule.class, CutoffOffset.class}, schedule, cutoffOffset);
+
+        Assert.assertEquals("Expected terminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getTerminalCutoff());
     }
 }
