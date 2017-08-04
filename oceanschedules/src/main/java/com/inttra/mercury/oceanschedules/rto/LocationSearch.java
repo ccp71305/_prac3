@@ -10,6 +10,12 @@ import java.util.Set;
 
 import lombok.Builder;
 
+/**
+ * @origin {String} origin in the format of "location, subdivision, country"
+ * @destination {String} destination in the format of "location, subdivision, country"
+ * @originWithoutSubdivision {String} origin without subdivision ex. "location, country"
+ * @destinationWithoutSubdivision {String} destination without subdivision ex. "location, country"
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
