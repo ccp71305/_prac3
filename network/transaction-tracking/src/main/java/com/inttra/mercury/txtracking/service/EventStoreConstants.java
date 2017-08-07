@@ -2,18 +2,18 @@ package com.inttra.mercury.txtracking.service;
 
 public class EventStoreConstants {
 
-    public static final String META_DATA = "metaData";
-    public static final String META_DATA_PICKUP_FILENAME = "metaData.projections.pickupFileName";
-    public static final String META_DATA_EXIT_STATUS = "metaData.exitStatus";
-    public static final String META_DATA_BUCKET = "metaData.bucket";
-    public static final String META_DATA_FILENAME = "metaData.fileName";
-    public static final String META_DATA_EDIID = "metaData.projections.ediId";
-    public static final String META_DATA_INTERCHANGECONTRLNUMBER = "metaData.projections.interchangeControlReferenceNumber";
-    public static final String META_INTEGRATION_PROFILE_ID = "metaData.projections.integrationProfileId";
+    public static final String META_DATA = "eventContent";
+    public static final String META_DATA_PICKUP_FILENAME = "eventContent.projections.pickupFileName";
+    public static final String META_DATA_EXIT_STATUS = "eventContent.exitStatus";
+    public static final String META_DATA_BUCKET = "eventContent.bucket";
+    public static final String META_DATA_FILENAME = "eventContent.fileName";
+    public static final String META_DATA_EDIID = "eventContent.projections.ediId";
+    public static final String META_DATA_INTERCHANGECONTRLNUMBER = "eventContent.projections.interchangeControlReferenceNumber";
+    public static final String META_INTEGRATION_PROFILE_ID = "eventContent.projections.integrationProfileId";
 
-    public static final String META_DATA_CONTEXT_CODE = "metaData.projections.contextCode";
+    public static final String META_DATA_CONTEXT_CODE = "eventContent.projections.contextCode";
     public static final String META_DATA_INTEGRATION_PROFILE_NAME = "integrationProfile.name";
-    public static final String META_DATA_MESSAGE_TYPE = "metaData.projections.MessageType";
+    public static final String META_DATA_MESSAGE_TYPE = "eventContent.projections.MessageType";
 
     public static final String TOKENS = "tokens";
     public static final String TOKENS_DELIVERY_FILE_NAME = "tokens.deliveryFileName";
