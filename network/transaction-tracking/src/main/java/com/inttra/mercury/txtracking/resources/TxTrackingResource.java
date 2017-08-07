@@ -27,17 +27,16 @@ public class TxTrackingResource {
     }
 
     @GET
-    @Path("/rootworkflow")
+    @Path("/rootworkflow/batch")
     @Timed
-    public GetRootWorkflowsResult getRootWorkflowsByCriterion(
+    public GetRootWorkflowsResult getRootWorkflowsByBatchCriterion(
             @QueryParam("inboundFileName") String inboundFilename,
             @QueryParam("integrationProfileName") String integrationProfileName,
             @QueryParam("ediId") String ediId,
             @QueryParam("interchangeControlNumber") String interchangeControlNumber,
-            @QueryParam("format") String format,
-            @QueryParam("context") String context,
             @QueryParam("fromDateTime") String fromDateTime,
-            @QueryParam("toDateTime") String toDateTime) {
+            @QueryParam("toDateTime") String toDateTime,
+            @QueryParam("status") String status) {
 
         GetRootWorkflowsResult response;
         try {
@@ -48,10 +47,42 @@ public class TxTrackingResource {
                     .fromDateTime(fromDateTime)
                     .toDateTime(toDateTime)
                     .integrationProfileName(integrationProfileName)
+                    .status(status)
+                    .build();
+            response = service.getRootWorkflows(request, "batch");
+        } catch (Exception e) {
+            throw new TxTrackingException(e);
+        }
+        return response;
+    }
+
+    @GET
+    @Path("/rootworkflow/transaction")
+    @Timed
+    public GetRootWorkflowsResult getRootWorkflowsByTransactionCriterion(
+            @QueryParam("format") String format,
+            @QueryParam("context") String context,
+            @QueryParam("carrierScac") String carrierScac,
+            @QueryParam("bookingNumber") String bookingNumber,
+            @QueryParam("blNumber") String blNumber,
+            @QueryParam("fromDateTime") String fromDateTime,
+            @QueryParam("toDateTime") String toDateTime,
+            @QueryParam("status") String status
+    ) {
+
+        GetRootWorkflowsResult response;
+        try {
+            GetRootWorkflowsRequest request = GetRootWorkflowsRequest.builder()
                     .format(format)
                     .context(context)
+                    .carrierScac(carrierScac)
+                    .bookingNumber(bookingNumber)
+                    .blNumber(blNumber)
+                    .fromDateTime(fromDateTime)
+                    .toDateTime(toDateTime)
+                    .status(status)
                     .build();
-            response = service.getRootWorkflows(request);
+            response = service.getRootWorkflows(request, "inboundSplit");
         } catch (Exception e) {
             throw new TxTrackingException(e);
         }

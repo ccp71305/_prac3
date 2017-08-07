@@ -19,7 +19,7 @@ public class GetRootWorkflowsResolverTest {
         GetRootWorkflowsRequest request = GetRootWorkflowsRequest.builder().inboundFilename("TestFileName")
                 .build();
         GetRootWorkflowsResolver resolver = new GetRootWorkflowsResolver();
-        SearchSourceBuilder searchSourceBuilder = resolver.buildESRequestToGetRootWorkflowList(request);
+        SearchSourceBuilder searchSourceBuilder = resolver.buildESRequestToGetRootWorkflowList(request, "");
         JSONAssert.assertEquals(getFileContents("GetRootWorkRequest.json"), searchSourceBuilder.toString(), true);
     }
 

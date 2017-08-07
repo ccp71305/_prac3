@@ -23,97 +23,97 @@ import java.util.stream.Collectors;
 
 public class GetRootWorkflowsResolver {
 
-    public SearchSourceBuilder buildESRequestToGetRootWorkflowList(GetRootWorkflowsRequest request) {
+    public SearchSourceBuilder buildESRequestToGetRootWorkflowList(GetRootWorkflowsRequest request, String type) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.size(0);
         BoolQueryBuilder queryBuilder = QueryBuilders
                 .boolQuery();
-
+        int searchParameterCount = 0;
         if (request.getInboundFilename() != null) {
-            MatchQueryBuilder queryPickupFileName = QueryBuilders
-                    .matchQuery(EventStoreConstants.META_DATA_PICKUP_FILENAME,
-                            request.getInboundFilename());
-            queryBuilder = queryBuilder.must(queryPickupFileName);
+            queryBuilder = searchAttrBuilder(queryBuilder, "pickupFileName", request.getInboundFilename(), type);
+            searchParameterCount++;
         }
-
         if (request.getEdiId() != null) {
-            MatchQueryBuilder queryEdiId = QueryBuilders
-                    .matchQuery(EventStoreConstants.META_DATA_EDIID,
-                            request.getEdiId());
-            queryBuilder = queryBuilder.must(queryEdiId);
+            queryBuilder = searchAttrBuilder(queryBuilder, "ediId", request.getEdiId(), type);
+            searchParameterCount++;
         }
-
         if (request.getInterchangeControlNumber() != null) {
-            MatchQueryBuilder queryInterchangeControlReferenceNumber = QueryBuilders
-                    .matchQuery(EventStoreConstants.META_DATA_INTERCHANGECONTRLNUMBER,
-                            request.getInterchangeControlNumber());
-            queryBuilder = queryBuilder.must(queryInterchangeControlReferenceNumber);
+            queryBuilder = searchAttrBuilder(queryBuilder, "interchangeControlReferenceNumber",
+                    request.getInterchangeControlNumber(), type);
+            searchParameterCount++;
         }
-
-        if (request.getContext() != null) {
-            MatchQueryBuilder queryContextCode = QueryBuilders
-                    .matchQuery(EventStoreConstants.META_DATA_CONTEXT_CODE,
-                            request.getContext());
-            queryBuilder = queryBuilder.must(queryContextCode);
-        }
-
         if (request.getFormat() != null) {
-            MatchQueryBuilder queryMessageType = QueryBuilders
-                    .matchQuery(EventStoreConstants.META_DATA_MESSAGE_TYPE,
-                            request.getFormat());
-            queryBuilder = queryBuilder.must(queryMessageType);
+            queryBuilder = searchAttrBuilder(queryBuilder, "format", request.getFormat(), type);
+            searchParameterCount++;
         }
-
-        if (request.getIntegrationProfileId() != null) {
-            MatchQueryBuilder queryIP = QueryBuilders
-                    .matchQuery(EventStoreConstants.META_INTEGRATION_PROFILE_ID,
-                            request.getIntegrationProfileId());
-            queryBuilder = queryBuilder.must(queryIP);
+        if (request.getContext() != null) {
+            queryBuilder = searchAttrBuilder(queryBuilder, "context", request.getContext(), type);
+            searchParameterCount++;
         }
-
-        if (request.getFromDateTime() != null && request.getToDateTime() != null) {
-            RangeQueryBuilder queryDateRange = QueryBuilders
-                    .rangeQuery(EventStoreConstants.TIMESTAMP)
-                    .gte(request.getFromDateTime())
-                    .lte(request.getToDateTime());
-            queryBuilder = queryBuilder.must(queryDateRange);
-        } else if (request.getFromDateTime() != null) {
-            RangeQueryBuilder queryDateRange = QueryBuilders
-                    .rangeQuery(EventStoreConstants.TIMESTAMP)
-                    .gte(request.getFromDateTime());
-            queryBuilder = queryBuilder.must(queryDateRange);
-        } else if (request.getToDateTime() != null) {
-            RangeQueryBuilder queryDateRange = QueryBuilders
-                    .rangeQuery(EventStoreConstants.TIMESTAMP)
-                    .lte(request.getToDateTime());
-            queryBuilder = queryBuilder.must(queryDateRange);
+        if (request.getCarrierScac() != null) {
+            queryBuilder = searchAttrBuilder(queryBuilder, "carrierScac", request.getCarrierScac(),
+                    type);
+            searchParameterCount++;
         }
+        if (request.getBookingNumber() != null) {
+            queryBuilder = searchAttrBuilder(queryBuilder, "bookingNumber", request.getBookingNumber(),
+                    type);
+            searchParameterCount++;
+        }
+        if (request.getBlNumber() != null) {
+            queryBuilder = searchAttrBuilder(queryBuilder, "blNumber", request.getBlNumber(),
+                    type);
+            searchParameterCount++;
+        }
+        if (request.getStatus() != null) {
+            queryBuilder = searchAttrBuilder(queryBuilder, "status", request.getStatus(),
+                    type);
+            searchParameterCount++;
+        }
+        queryBuilder = dateQueryBuilder(request, queryBuilder, searchParameterCount, type);
         searchSourceBuilder.query(queryBuilder);
         MaxAggregationBuilder maxTimestampAggr = AggregationBuilders
                 .max("max_timestamp")
                 .field("timestamp");
-
         TermsAggregationBuilder agg = AggregationBuilders
                 .terms(EventStoreConstants.AGGREGATION_TERMS)
                 .field(EventStoreConstants.ROOT_WORKFLOW_ID).size(10)
+                .minDocCount(searchParameterCount)
                 .order(Terms.Order.aggregation("max_timestamp", false))
                 .subAggregation(maxTimestampAggr);
-
         searchSourceBuilder.aggregation(agg);
         return searchSourceBuilder;
     }
 
-    public SearchSourceBuilder buildESRequestToGetIntegrationProfileId(String integrationProfileName) {
-        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        searchSourceBuilder.size(1);
-        BoolQueryBuilder queryBuilder = QueryBuilders
-                .boolQuery();
-        MatchQueryBuilder queryIPName = QueryBuilders
-                .matchQuery("integrationProfile.name",
-                        integrationProfileName);
-        queryBuilder = queryBuilder.must(queryIPName);
-        searchSourceBuilder.query(queryBuilder);
-        return searchSourceBuilder;
+    private BoolQueryBuilder dateQueryBuilder(GetRootWorkflowsRequest request, BoolQueryBuilder queryBuilder,
+                                              int searchParameterCount, String type) {
+        RangeQueryBuilder queryDateRange = null;
+        if (request.getFromDateTime() != null && request.getToDateTime() != null) {
+            queryDateRange = QueryBuilders
+                    .rangeQuery("value")
+                    .gte(request.getFromDateTime())
+                    .lte(request.getToDateTime());
+        } else if (request.getFromDateTime() != null) {
+            queryDateRange = QueryBuilders
+                    .rangeQuery("value")
+                    .gte(request.getFromDateTime());
+        } else if (request.getToDateTime() != null) {
+            queryDateRange = QueryBuilders
+                    .rangeQuery("value")
+                    .lte(request.getFromDateTime());
+        }
+        if(queryDateRange != null){
+            MatchQueryBuilder queryDateKey = QueryBuilders
+                    .matchQuery("name", "timestamp");
+            MatchQueryBuilder queryType = QueryBuilders
+                    .matchQuery("type", type);
+            queryBuilder = queryBuilder.should(QueryBuilders.boolQuery()
+                    .must(queryType)
+                    .must(queryDateRange)
+                    .must(queryDateKey));
+            searchParameterCount++;
+        }
+        return queryBuilder;
     }
 
     public SearchSourceBuilder buildESRequestToGetRootWorkflowTimeStamp(List<String> rootWorkflowIds) {
@@ -131,20 +131,22 @@ public class GetRootWorkflowsResolver {
         return searchSourceBuilder;
     }
 
+
     public SearchSourceBuilder buildESRequestToGetIntegrationProfileName(List<String> rootWorkflowIds) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.fetchSource(new String[]{EventStoreConstants.ROOT_WORKFLOW_ID,
-                        EventStoreConstants.META_DATA_INTEGRATION_PROFILE_NAME},
+                        "value"},
                 new String[]{});
         BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
         String[] rIds = rootWorkflowIds.toArray(new String[rootWorkflowIds.size()]);
         boolQuery.filter(QueryBuilders.termsQuery(EventStoreConstants.ROOT_WORKFLOW_ID, rIds));
+        boolQuery.must(QueryBuilders.matchQuery("name", "integrationProfileName"));
         searchSourceBuilder.query(boolQuery);
+        searchSourceBuilder.size(100);
         return searchSourceBuilder;
     }
 
     public List<String> buildRootWorkflowIdList(SearchResult result) {
-
         if (result.getAggregations().
                 getTermsAggregation(EventStoreConstants.AGGREGATION_TERMS) != null) {
             List<TermsAggregation.Entry> list = result.getAggregations().
@@ -170,17 +172,24 @@ public class GetRootWorkflowsResolver {
         List<SearchResult.Hit<Map, Void>> hits = result.getHits(Map.class);
         List<RootWorkflowSummary> list = hits.stream().map(x -> new RootWorkflowSummary(
                 (String) x.source.get(EventStoreConstants.ROOT_WORKFLOW_ID),
-                (String) ((Map) x.source.get("integrationProfile")).get("name"),
+                (String) (x.source.get("value")),
                 null))
                 .collect(Collectors.toList());
         return new GetRootWorkflowsResult(list);
     }
 
-    public int getIntegrationProfileId(SearchResult result) {
-        List<SearchResult.Hit<Map, Void>> hits = result.getHits(Map.class);
-        SearchResult.Hit<Map, Void> hit = hits.get(0);
-        Map map = (Map) hit.source.get("integrationProfile");
-        return ((Double) map.get("integrationProfileId")).intValue();
+    private BoolQueryBuilder searchAttrBuilder(BoolQueryBuilder queryBuilder, String searchKey, String searchValue,
+                                               String type) {
+        MatchQueryBuilder queryPickupFileNameKey = QueryBuilders
+                .matchQuery("name", searchKey);
+        MatchQueryBuilder queryPickupFileNameValue = QueryBuilders
+                .matchQuery("value", searchValue);
+        MatchQueryBuilder queryType = QueryBuilders
+                .matchQuery("type", type);
+        return queryBuilder.should(
+                QueryBuilders.boolQuery()
+                        .must(queryPickupFileNameKey)
+                        .must(queryPickupFileNameValue)
+                        .must(queryType));
     }
-
 }

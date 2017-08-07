@@ -72,9 +72,11 @@ public class GetChildWorkflowsResolver {
         BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
         String[] rIds = workflowIds.toArray(new String[workflowIds.size()]);
         boolQuery.filter(QueryBuilders.termsQuery("workflowId", rIds));
+        boolQuery.must(QueryBuilders.matchQuery("name", "formatWSResult"));
         searchSourceBuilder.query(boolQuery);
         return searchSourceBuilder;
     }
+
 
     public SearchSourceBuilder buildRequestToGetOutboundFileName(List<String> workflowIds) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
@@ -104,12 +106,11 @@ public class GetChildWorkflowsResolver {
     public SearchSourceBuilder buildRequestToGetInboundFileName(String rootWorkflowId) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.fetchSource(new String[]{"workflowId",
-                        "metaData.projections.pickupFileName"},
+                        "value"},
                 new String[]{});
         BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
         boolQuery.filter(QueryBuilders.termsQuery("workflowId", rootWorkflowId));
-        boolQuery.must(QueryBuilders.matchQuery("component", "dispatcher"));
-        boolQuery.must(QueryBuilders.matchQuery("type", "closeRun"));
+        boolQuery.must(QueryBuilders.matchQuery("name", "pickupFileName"));
         searchSourceBuilder.query(boolQuery);
         return searchSourceBuilder;
     }
@@ -118,9 +119,7 @@ public class GetChildWorkflowsResolver {
         List<SearchResult.Hit<Map, Void>> hits = results.getHits(Map.class);
         if (hits != null && !hits.isEmpty()) {
             SearchResult.Hit<Map, Void> hit = (SearchResult.Hit<Map, Void>) hits.get(0);
-            Map metaData = (Map) hit.source.get("metaData");
-            Map projections = (Map) metaData.get("projections");
-            return (String) projections.get("pickupFileName");
+            return (String) hit.source.get("value");
         }
         return null;
     }

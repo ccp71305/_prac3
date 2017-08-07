@@ -19,6 +19,7 @@ public class TxTrackingService {
     private static final String TX_TRACKING_INDEX = "txtracking";
     private static final String INTEGRATION_PROFILE_TYPE = "integrationprofile";
     private static final String EVENT_STORE_TYPE = "eventstore";
+    private static final String SEARCH_ATTRIBUTE_TYPE = "searchattribute";
     private final JestClient client;
     private final GetRootWorkflowsResolver rootWorkflowResolver;
     private final GetChildWorkflowsResolver childWorkflowResolver;
@@ -32,26 +33,11 @@ public class TxTrackingService {
         this.workflowDetailsResolver = new GetWorkflowDetailsResolver();
     }
 
-    public GetRootWorkflowsResult getRootWorkflows(GetRootWorkflowsRequest request) {
-        if (request.getIntegrationProfileName() != null) {
-            setIntegrationProfileId(request);
-        }
-        SearchSourceBuilder searchSourceBuilder = rootWorkflowResolver.buildESRequestToGetRootWorkflowList(request);
-        SearchResult results = invoke(searchSourceBuilder, EVENT_STORE_TYPE);
+    public GetRootWorkflowsResult getRootWorkflows(GetRootWorkflowsRequest request, String type) {
+        SearchSourceBuilder searchSourceBuilder = rootWorkflowResolver.buildESRequestToGetRootWorkflowList(request, type);
+        SearchResult results = invoke(searchSourceBuilder, "searchattribute");
         List<String> rootWorkflowIds = rootWorkflowResolver.buildRootWorkflowIdList(results);
         return populateRootWorkflowsDetails(rootWorkflowIds);
-    }
-
-    private void setIntegrationProfileId(GetRootWorkflowsRequest request) {
-        SearchSourceBuilder searchSourceBuilder = rootWorkflowResolver
-                .buildESRequestToGetIntegrationProfileId(request.getIntegrationProfileName());
-        try {
-            SearchResult result = invoke(searchSourceBuilder, INTEGRATION_PROFILE_TYPE);
-            request.setIntegrationProfileId(String.valueOf(rootWorkflowResolver.getIntegrationProfileId(result)));
-        } catch (Exception e) {
-            log.error("Error in getting Integration Profile", e);
-            request.setIntegrationProfileId("0");
-        }
     }
 
     private GetRootWorkflowsResult populateRootWorkflowsDetails(List<String> list) {
@@ -86,7 +72,7 @@ public class TxTrackingService {
     public GetRootWorkflowsResult getRootWorkflowIntegrationProfileName(List<String> rootWorkflowIds) {
         SearchSourceBuilder searchSourceBuilder = rootWorkflowResolver
                 .buildESRequestToGetIntegrationProfileName(rootWorkflowIds);
-        SearchResult results = invoke(searchSourceBuilder, INTEGRATION_PROFILE_TYPE);
+        SearchResult results = invoke(searchSourceBuilder, SEARCH_ATTRIBUTE_TYPE);
         return rootWorkflowResolver.buildGetRootWorkflowsResultWithIntegrationProfileName(results);
     }
 
@@ -99,7 +85,7 @@ public class TxTrackingService {
     private String getInboundFileName(String rootWorkflowId) {
         SearchSourceBuilder searchSourceBuilder2 = childWorkflowResolver
                 .buildRequestToGetInboundFileName(rootWorkflowId);
-        SearchResult results = invoke(searchSourceBuilder2, EVENT_STORE_TYPE);
+        SearchResult results = invoke(searchSourceBuilder2, SEARCH_ATTRIBUTE_TYPE);
         return childWorkflowResolver.buildResultInboundFileName(results);
     }
 
@@ -121,7 +107,7 @@ public class TxTrackingService {
                 .map(WorkflowSummary::getWorkflowId).collect(Collectors.toList());
         SearchSourceBuilder searchSourceBuilderFormat = childWorkflowResolver
                 .buildSourceBuilderToFormatDetails(workflowIds);
-        SearchResult results = invoke(searchSourceBuilderFormat, "format");
+        SearchResult results = invoke(searchSourceBuilderFormat, "searchattribute");
         GetChildWorkflowsResult childWorkflowsWithFormat = childWorkflowResolver
                 .buildGetChildWorkflowsResultWithFormat(results);
         return mergeGetChildWorkflowsResult(childWorkflowsResult, childWorkflowsWithFormat);

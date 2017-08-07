@@ -26,7 +26,7 @@ public class TxTrackingServiceTest {
         GetRootWorkflowsRequest request = GetRootWorkflowsRequest.builder().build();
         when(client.execute(any())).thenReturn(result);
         request.setInboundFilename("fileName");
-        GetRootWorkflowsResult result1 = service.getRootWorkflows(request);
+        GetRootWorkflowsResult result1 = service.getRootWorkflows(request, "");
         assertThat(result1.getRootWorkflows()).isEmpty();
     }
 
