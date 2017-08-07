@@ -507,6 +507,10 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         Assert.assertNull(scheduleData);
     }
 
+    /**
+     * Tests if the setTerminalCutOffOffset function is called when schedule data is present.
+     * The functionality of setTerminalCutOffOffset is mocked.
+     */
     @Test
     public void testApplyCutOffOffsetTerminalSuccessTerminalCutOff() {
         System.out.println("testApplyCutOffOffsetTerminalSuccessTerminalCutOff");
@@ -522,6 +526,9 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         Assert.assertEquals("Expected terminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getTerminalCutoff());
     }
 
+    /**
+     * Tests to make sure no change occurs when Hamburg Sud API already returns Terminal Cut Off Date
+     */
     @Test
     public void testApplyCutOffOffsetTerminalConsistsTerminalCutOff() {
         System.out.println("testApplyCutOffOffsetTerminalConsistsTerminalCutOff");
@@ -538,6 +545,9 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         Assert.assertEquals("Expected terminalCutoff value to be 2016-01-03T00:00:00Z", ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getTerminalCutoff());
     }
 
+    /**
+     * Tests the functionality of setTerminalCutOffOffset function.
+     */
     @Test
     public void testSetTerminalCutOffOffsetSuccess() {
         System.out.println("testSetTerminalCutOffOffsetSuccess");
