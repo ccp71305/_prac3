@@ -103,7 +103,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         configureDependencyInjection(configuration, environment);
         registerGuiceModules(guiceModules);
 
-       // configureSecurity(environment);
+        configureSecurity(environment);
         registerJerseyClient();
         registerFilters();
         registerExceptions();
