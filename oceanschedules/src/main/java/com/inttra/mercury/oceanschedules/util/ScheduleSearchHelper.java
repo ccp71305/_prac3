@@ -64,15 +64,17 @@ public class ScheduleSearchHelper {
     }
 
     public static boolean enforceDatePattern(String date, TimeAttribute timeAttribute) {
-        try {
-            SimpleDateFormat scheduleQueryParamDateFormat = new SimpleDateFormat(timeAttribute.getAttribute());
-            scheduleQueryParamDateFormat.setLenient(false);
-            Date checkDate = scheduleQueryParamDateFormat.parse(date);
-            if (date.equals(scheduleQueryParamDateFormat.format(checkDate))) {
-                return true;
+        if (date != null) {
+            try {
+                SimpleDateFormat scheduleQueryParamDateFormat = new SimpleDateFormat(timeAttribute.getAttribute());
+                scheduleQueryParamDateFormat.setLenient(false);
+                Date checkDate = scheduleQueryParamDateFormat.parse(date);
+                if (date.equals(scheduleQueryParamDateFormat.format(checkDate))) {
+                    return true;
+                }
+            } catch (ParseException pe) {
+                log.error("Encountered ParseException parsing string " + date, pe);
             }
-        } catch (ParseException pe) {
-            log.error("Encountered ParseException parsing string " + date, pe);
         }
         return false;
     }

@@ -73,7 +73,7 @@ public class ScheduleSearchHelperTest {
 
     @Test
     public void testEnforceDatePatternFail() {
-        System.out.println("testEnforceDatePatternSuccess");
+        System.out.println("testEnforceDatePatternFail");
         boolean checkDate = Deencapsulation.invoke(scheduleSearchHelper, "enforceDatePattern", new Class<?>[]{String.class, TimeAttribute.class}, "2017-02-02 00:00", TimeAttribute.HAMBURG_SUD_DATE_PATTERN);
         Assert.assertEquals("Expects flag to be false", false, checkDate);
     }

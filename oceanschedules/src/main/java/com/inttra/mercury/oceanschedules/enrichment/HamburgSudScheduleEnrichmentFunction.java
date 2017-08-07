@@ -11,7 +11,12 @@ import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.ArrayList;
+
 
 /**
  * This class handles enrichment of hamburg sud schedule data
@@ -226,15 +231,13 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
     private void applyCutOffOffsetTerminal(List<Schedule> scheduleData) {
         if (scheduleData != null) {
             for (Schedule schedule : scheduleData) {
-                if (schedule != null) {
-                    if (schedule.getTerminalCutoff() == null) {
-                        try {
-                            Optional<CutoffOffset> cutoffOffsetOptional = cutoffOffsetService.getByScacAndLocation(schedule.getScac(), schedule.getOriginUnloc());
-                            cutoffOffsetOptional.ifPresent((CutoffOffset cutoffOffset) -> setTerminalCutOffOffset(schedule, cutoffOffset));
-                        } catch (PersistenceException pe) {
-                            log.error("Database connectivity error", pe);
-                            return;
-                        }
+                if ((schedule != null) && (schedule.getTerminalCutoff() == null)) {
+                    try {
+                        Optional<CutoffOffset> cutoffOffsetOptional = cutoffOffsetService.getByScacAndLocation(schedule.getScac(), schedule.getOriginUnloc());
+                        cutoffOffsetOptional.ifPresent((CutoffOffset cutoffOffset) -> setTerminalCutOffOffset(schedule, cutoffOffset));
+                    } catch (PersistenceException pe) {
+                        log.error("Database connectivity error", pe);
+                        return;
                     }
                 }
             }
