@@ -22,5 +22,6 @@
         <module>network/transaction-tracking</module>
         <module>network/configuration-service</module>
         <module>network/aliases</module>
+        <module>cam</module>
     </modules>
 </project>
