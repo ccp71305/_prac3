@@ -1,28 +1,38 @@
 package com.inttra.mercury.oceanschedules.enrichment;
 
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-import java.util.ArrayList;
-import java.util.Collections;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.exceptions.PersistenceException;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Optional;
+
 
 /**
  * This class handles enrichment of hamburg sud schedule data
- *
  */
+@Slf4j
 public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction {
 
     private final GeographyClient geographyClient;
 
-    public HamburgSudScheduleEnrichmentFunction(GeographyClient geographyClient) {
+    private final CutoffOffsetService cutoffOffsetService;
+
+    public HamburgSudScheduleEnrichmentFunction(GeographyClient geographyClient, CutoffOffsetService cutoffOffsetService) {
         this.geographyClient = geographyClient;
+        this.cutoffOffsetService = cutoffOffsetService;
     }
 
     /**
@@ -42,6 +52,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
         updateScheduleOriginsAndDepartures(scheduleData);
         convertLegsToTransshipments(scheduleData);
         setScheduleType(scheduleData);
+        applyCutOffOffsetTerminal(scheduleData);
     }
 
     private void enrichTransportLegsWithGeographyData(List<Schedule> scheduleData) {
@@ -217,5 +228,26 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
             schedule.setDestinationTerminal(destinationTransportLeg.getArrivalTerminal());
             schedule.setDestinationArrivalDate(destinationTransportLeg.getArrivalDate());
         }
+    }
+
+    private void applyCutOffOffsetTerminal(List<Schedule> scheduleData) {
+        if (scheduleData != null) {
+            for (Schedule schedule : scheduleData) {
+                if ((schedule != null) && (schedule.getTerminalCutoff() == null)) {
+                    try {
+                        Optional<CutoffOffset> cutoffOffsetOptional = cutoffOffsetService.getByScacAndLocation(schedule.getScac(), schedule.getOriginUnloc());
+                        cutoffOffsetOptional.ifPresent((CutoffOffset cutoffOffset) -> setTerminalCutOffOffset(schedule, cutoffOffset));
+                    } catch (PersistenceException pe) {
+                        log.error("Database connectivity error", pe);
+                        return;
+                    }
+                }
+            }
+
+        }
+    }
+
+    private void setTerminalCutOffOffset(Schedule schedule, CutoffOffset cutOffOffset) {
+        schedule.setTerminalCutoff(schedule.getOriginDepartureDate().minusDays(cutOffOffset.getTerminalCutoff()));
     }
 }
