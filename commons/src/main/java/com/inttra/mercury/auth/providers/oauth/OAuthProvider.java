@@ -53,6 +53,7 @@ public class OAuthProvider {
             Token token = response.readEntity(Token.class);
             return token;
         } else {
+            response.close();
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
@@ -66,6 +67,7 @@ public class OAuthProvider {
             User user = response.readEntity(User.class);
             return user;
         } else {
+            response.close();
             log.error("Load User Exception: " + response.getStatus());
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
