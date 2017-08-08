@@ -28,6 +28,27 @@ PUT _template/event_store_template
               }
            }
         },
+
+               "searchattribute": {
+                                        "properties": {
+                                        "workflow": {
+                                                        "type":     "keyword"
+                                        },
+                                        "rootWorkflow": {
+                                                        "type":     "keyword"
+                                        },
+                                        "name": {
+                                                        "type":     "keyword"
+                                        },
+                                        "value": {
+                                                        "type":     "keyword"
+                                        },
+                                        "workflowType": {
+                                                        "type":     "keyword"
+                                        }
+                                          }
+                           },
+
       "eventstore":{
          "properties":{
             "rootWorkflowId":{
@@ -36,16 +57,16 @@ PUT _template/event_store_template
             "workflowId":{
                "type":"keyword"
             },
-            "metaData.Records.s3.object.key":{
+            "eventContent.Records.s3.object.key":{
                "type":"keyword"
             },
-            "metaData.projections.mftId":{
+            "eventContent.projections.mftId":{
                "type":"keyword"
             },
-            "metaData.projections.pickupFileName":{
+            "eventContent.projections.pickupFileName":{
                "type":"keyword"
             },
-            "metaData.projections.integrationProfileId":{
+            "eventContent.projections.integrationProfileId":{
                "type":"keyword"
             },
             "timestamp":{

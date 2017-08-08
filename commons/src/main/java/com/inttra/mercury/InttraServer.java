@@ -9,7 +9,10 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.inttra.mercury.auth.AuthenticationFilter;
-import com.inttra.mercury.config.*;
+import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.CustomConfigurationFactoryFactory;
+import com.inttra.mercury.config.DatabaseAppConfig;
+import com.inttra.mercury.config.ElasticSearchServiceConfig;
 import com.inttra.mercury.database.AuroraDataSourceProvider;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
@@ -31,10 +34,13 @@ import vc.inreach.aws.request.AWSSigner;
 import vc.inreach.aws.request.AWSSigningRequestInterceptor;
 
 import javax.ws.rs.client.Client;
+import javax.ws.rs.ext.ExceptionMapper;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.util.*;
-import javax.ws.rs.ext.ExceptionMapper;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 
 /**

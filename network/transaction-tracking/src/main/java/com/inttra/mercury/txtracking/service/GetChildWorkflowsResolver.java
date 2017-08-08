@@ -1,7 +1,7 @@
 package com.inttra.mercury.txtracking.service;
 
 import com.inttra.mercury.txtracking.model.GetChildWorkflowsRequest;
-import com.inttra.mercury.txtracking.model.GetChildWorkflowsResult;
+import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.model.WorkflowSummary;
 import io.searchbox.core.SearchResult;
 import org.elasticsearch.index.query.BoolQueryBuilder;
@@ -30,13 +30,13 @@ public class GetChildWorkflowsResolver {
         return searchSourceBuilder;
     }
 
-    public GetChildWorkflowsResult buildGetChildWorkflowsResult(SearchResult result) {
+    public GetWorkflowsResult buildGetChildWorkflowsResult(SearchResult result) {
         List<SearchResult.Hit<Map, Void>> hits = result.getHits(Map.class);
         List<WorkflowSummary> list = hits.stream()
                 .map(this::createWorkflowSummary)
                 .collect(Collectors.toList());
         list.sort(new WorkflowSummaryComparator());
-        return new GetChildWorkflowsResult(list);
+        return new GetWorkflowsResult(list);
     }
 
     private WorkflowSummary createWorkflowSummary(SearchResult.Hit<Map, Void> hit) {
@@ -57,11 +57,11 @@ public class GetChildWorkflowsResolver {
         return ws;
     }
 
-    public GetChildWorkflowsResult buildGetChildWorkflowsResultWithFormat(SearchResult result) {
+    public GetWorkflowsResult buildGetChildWorkflowsResultWithFormat(SearchResult result) {
         List<SearchResult.Hit<Map, Void>> hits = result.getHits(Map.class);
         List<WorkflowSummary> list = hits.stream().map(this::createWorkflowSummaryWithFormat)
                 .collect(Collectors.toList());
-        return new GetChildWorkflowsResult(list);
+        return new GetWorkflowsResult(list);
     }
 
     public SearchSourceBuilder buildSourceBuilderToFormatDetails(List<String> workflowIds) {
@@ -72,9 +72,11 @@ public class GetChildWorkflowsResolver {
         BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
         String[] rIds = workflowIds.toArray(new String[workflowIds.size()]);
         boolQuery.filter(QueryBuilders.termsQuery("workflowId", rIds));
+        boolQuery.must(QueryBuilders.matchQuery("name", "formatWSResult"));
         searchSourceBuilder.query(boolQuery);
         return searchSourceBuilder;
     }
+
 
     public SearchSourceBuilder buildRequestToGetOutboundFileName(List<String> workflowIds) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
@@ -104,12 +106,11 @@ public class GetChildWorkflowsResolver {
     public SearchSourceBuilder buildRequestToGetInboundFileName(String rootWorkflowId) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.fetchSource(new String[]{"workflowId",
-                        "metaData.projections.pickupFileName"},
+                        "value"},
                 new String[]{});
         BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
         boolQuery.filter(QueryBuilders.termsQuery("workflowId", rootWorkflowId));
-        boolQuery.must(QueryBuilders.matchQuery("component", "dispatcher"));
-        boolQuery.must(QueryBuilders.matchQuery("type", "closeRun"));
+        boolQuery.must(QueryBuilders.matchQuery("name", "pickupFileName"));
         searchSourceBuilder.query(boolQuery);
         return searchSourceBuilder;
     }
@@ -118,9 +119,7 @@ public class GetChildWorkflowsResolver {
         List<SearchResult.Hit<Map, Void>> hits = results.getHits(Map.class);
         if (hits != null && !hits.isEmpty()) {
             SearchResult.Hit<Map, Void> hit = (SearchResult.Hit<Map, Void>) hits.get(0);
-            Map metaData = (Map) hit.source.get("metaData");
-            Map projections = (Map) metaData.get("projections");
-            return (String) projections.get("pickupFileName");
+            return (String) hit.source.get("value");
         }
         return null;
     }
