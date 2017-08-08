@@ -23,9 +23,10 @@ import java.util.stream.Collectors;
 
 public class GetRootWorkflowsResolver {
 
-    public SearchSourceBuilder buildESRequestToGetRootWorkflowList(GetRootWorkflowsRequest request, String type) {
+    public SearchSourceBuilder buildESRequestToGetRootWorkflowList(GetRootWorkflowsRequest request) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.size(0);
+        String type = "batch";
         BoolQueryBuilder queryBuilder = QueryBuilders
                 .boolQuery();
         int searchParameterCount = 0;
@@ -42,27 +43,9 @@ public class GetRootWorkflowsResolver {
                     request.getInterchangeControlNumber(), type);
             searchParameterCount++;
         }
-        if (request.getFormat() != null) {
-            queryBuilder = searchAttrBuilder(queryBuilder, "format", request.getFormat(), type);
-            searchParameterCount++;
-        }
-        if (request.getContext() != null) {
-            queryBuilder = searchAttrBuilder(queryBuilder, "context", request.getContext(), type);
-            searchParameterCount++;
-        }
-        if (request.getCarrierScac() != null) {
-            queryBuilder = searchAttrBuilder(queryBuilder, "carrierScac", request.getCarrierScac(),
-                    type);
-            searchParameterCount++;
-        }
-        if (request.getBookingNumber() != null) {
-            queryBuilder = searchAttrBuilder(queryBuilder, "bookingNumber", request.getBookingNumber(),
-                    type);
-            searchParameterCount++;
-        }
-        if (request.getBlNumber() != null) {
-            queryBuilder = searchAttrBuilder(queryBuilder, "blNumber", request.getBlNumber(),
-                    type);
+        if (request.getIntegrationProfileName() != null) {
+            queryBuilder = searchAttrBuilder(queryBuilder, "integrationProfileName",
+                    request.getIntegrationProfileName(), type);
             searchParameterCount++;
         }
         if (request.getStatus() != null) {
@@ -70,7 +53,10 @@ public class GetRootWorkflowsResolver {
                     type);
             searchParameterCount++;
         }
-        queryBuilder = dateQueryBuilder(request, queryBuilder, searchParameterCount, type);
+        queryBuilder = dateQueryBuilder(request, queryBuilder, type);
+        if (request.getFromDateTime() != null || request.getToDateTime() != null) {
+            searchParameterCount++;
+        }
         searchSourceBuilder.query(queryBuilder);
         MaxAggregationBuilder maxTimestampAggr = AggregationBuilders
                 .max("max_timestamp")
@@ -86,7 +72,7 @@ public class GetRootWorkflowsResolver {
     }
 
     private BoolQueryBuilder dateQueryBuilder(GetRootWorkflowsRequest request, BoolQueryBuilder queryBuilder,
-                                              int searchParameterCount, String type) {
+                                              String type) {
         RangeQueryBuilder queryDateRange = null;
         if (request.getFromDateTime() != null && request.getToDateTime() != null) {
             queryDateRange = QueryBuilders
@@ -100,9 +86,9 @@ public class GetRootWorkflowsResolver {
         } else if (request.getToDateTime() != null) {
             queryDateRange = QueryBuilders
                     .rangeQuery("value")
-                    .lte(request.getFromDateTime());
+                    .lte(request.getToDateTime());
         }
-        if(queryDateRange != null){
+        if (queryDateRange != null) {
             MatchQueryBuilder queryDateKey = QueryBuilders
                     .matchQuery("name", "timestamp");
             MatchQueryBuilder queryType = QueryBuilders
@@ -111,7 +97,6 @@ public class GetRootWorkflowsResolver {
                     .must(queryType)
                     .must(queryDateRange)
                     .must(queryDateKey));
-            searchParameterCount++;
         }
         return queryBuilder;
     }
@@ -130,7 +115,6 @@ public class GetRootWorkflowsResolver {
         searchSourceBuilder.sort(EventStoreConstants.START_TIMESTAMP, SortOrder.DESC);
         return searchSourceBuilder;
     }
-
 
     public SearchSourceBuilder buildESRequestToGetIntegrationProfileName(List<String> rootWorkflowIds) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();

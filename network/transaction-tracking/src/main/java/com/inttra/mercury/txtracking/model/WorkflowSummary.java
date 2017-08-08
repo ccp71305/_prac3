@@ -8,6 +8,7 @@ import lombok.Data;
 public class WorkflowSummary {
     private String workflowId;
     private String parentWorkflowId;
+    private String rootWorkflowId;
     private String direction;
     private String startTimestamp;
     private String format;

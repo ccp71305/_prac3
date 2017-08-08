@@ -1,7 +1,14 @@
 package com.inttra.mercury.txtracking.service;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.txtracking.model.*;
+import com.inttra.mercury.txtracking.model.GetChildWorkflowsRequest;
+import com.inttra.mercury.txtracking.model.GetRootWorkflowsRequest;
+import com.inttra.mercury.txtracking.model.GetRootWorkflowsResult;
+import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
+import com.inttra.mercury.txtracking.model.GetWorkflowDetailsResult;
+import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
+import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
+import com.inttra.mercury.txtracking.model.WorkflowSummary;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
@@ -17,11 +24,11 @@ import java.util.stream.Collectors;
 @Slf4j
 public class TxTrackingService {
     private static final String TX_TRACKING_INDEX = "txtracking";
-    private static final String INTEGRATION_PROFILE_TYPE = "integrationprofile";
     private static final String EVENT_STORE_TYPE = "eventstore";
     private static final String SEARCH_ATTRIBUTE_TYPE = "searchattribute";
     private final JestClient client;
     private final GetRootWorkflowsResolver rootWorkflowResolver;
+    private final GetWorkflowsResolver workflowResolver;
     private final GetChildWorkflowsResolver childWorkflowResolver;
     private final GetWorkflowDetailsResolver workflowDetailsResolver;
 
@@ -29,15 +36,51 @@ public class TxTrackingService {
     public TxTrackingService(JestClient client) {
         this.client = client;
         this.rootWorkflowResolver = new GetRootWorkflowsResolver();
+        this.workflowResolver = new GetWorkflowsResolver();
         this.childWorkflowResolver = new GetChildWorkflowsResolver();
         this.workflowDetailsResolver = new GetWorkflowDetailsResolver();
     }
 
-    public GetRootWorkflowsResult getRootWorkflows(GetRootWorkflowsRequest request, String type) {
-        SearchSourceBuilder searchSourceBuilder = rootWorkflowResolver.buildESRequestToGetRootWorkflowList(request, type);
-        SearchResult results = invoke(searchSourceBuilder, "searchattribute");
+    public GetRootWorkflowsResult getRootWorkflows(GetRootWorkflowsRequest request) {
+        SearchSourceBuilder searchSourceBuilder = rootWorkflowResolver.buildESRequestToGetRootWorkflowList(request);
+        SearchResult results = invoke(searchSourceBuilder, SEARCH_ATTRIBUTE_TYPE);
         List<String> rootWorkflowIds = rootWorkflowResolver.buildRootWorkflowIdList(results);
         return populateRootWorkflowsDetails(rootWorkflowIds);
+    }
+
+    public GetWorkflowsResult getWorkflows(GetWorkflowsRequest request) {
+        SearchSourceBuilder searchSourceBuilder = workflowResolver.buildESRequestToGetWorkflowList(request);
+        SearchResult results = invoke(searchSourceBuilder, SEARCH_ATTRIBUTE_TYPE);
+        List<String> workflowIds = workflowResolver.buildWorkflowIdList(results);
+        GetWorkflowsResult workflowsResult = populateWorkflowsDetails(workflowIds);
+        populateWorkflowFormat(workflowsResult);
+        return workflowsResult;
+
+    }
+
+
+    public GetWorkflowsResult getChildWorkflows(GetChildWorkflowsRequest request) {
+        SearchSourceBuilder searchSourceBuilder = childWorkflowResolver.buildESRequestGetChildWorkflows(request);
+        SearchResult results = invoke(searchSourceBuilder, EVENT_STORE_TYPE);
+        GetWorkflowsResult childWorkflowsResult = childWorkflowResolver.buildGetChildWorkflowsResult(results);
+        if (childWorkflowsResult.getWorkflows().isEmpty()) {
+            return new GetWorkflowsResult(Collections.emptyList());
+        }
+        populateWorkflowFormat(childWorkflowsResult);
+        populateWorkflowOutboundFileName(childWorkflowsResult);
+        populateWorkflowInboundFileName(childWorkflowsResult, request.getRootWorkflowId());
+        return childWorkflowsResult;
+    }
+
+
+    private GetWorkflowsResult populateWorkflowsDetails(List<String> list) {
+        if (list.isEmpty()) {
+            return new GetWorkflowsResult(Collections.emptyList());
+        }
+        SearchSourceBuilder searchSourceBuilder = workflowResolver
+                .buildESRequestToGetRootWorkflows(list);
+        SearchResult results = invoke(searchSourceBuilder, EVENT_STORE_TYPE);
+        return workflowResolver.buildGetWorkflowsResultWithRoot(results);
     }
 
     private GetRootWorkflowsResult populateRootWorkflowsDetails(List<String> list) {
@@ -89,45 +132,32 @@ public class TxTrackingService {
         return childWorkflowResolver.buildResultInboundFileName(results);
     }
 
-    public GetChildWorkflowsResult getChildWorkflows(GetChildWorkflowsRequest request) {
-        SearchSourceBuilder searchSourceBuilder = childWorkflowResolver.buildESRequestGetChildWorkflows(request);
-        SearchResult results = invoke(searchSourceBuilder, EVENT_STORE_TYPE);
-        GetChildWorkflowsResult childWorkflowsResult = childWorkflowResolver.buildGetChildWorkflowsResult(results);
-        if (childWorkflowsResult.getWorkflowIds().isEmpty()) {
-            return new GetChildWorkflowsResult(Collections.emptyList());
-        }
-        populateWorkflowFormat(childWorkflowsResult);
-        populateWorkflowOutboundFileName(childWorkflowsResult);
-        populateWorkflowInboundFileName(childWorkflowsResult, request.getRootWorkflowId());
-        return childWorkflowsResult;
-    }
-
-    private GetChildWorkflowsResult populateWorkflowFormat(GetChildWorkflowsResult childWorkflowsResult) {
-        List<String> workflowIds = childWorkflowsResult.getWorkflowIds().stream()
+    private GetWorkflowsResult populateWorkflowFormat(GetWorkflowsResult childWorkflowsResult) {
+        List<String> workflowIds = childWorkflowsResult.getWorkflows().stream()
                 .map(WorkflowSummary::getWorkflowId).collect(Collectors.toList());
         SearchSourceBuilder searchSourceBuilderFormat = childWorkflowResolver
                 .buildSourceBuilderToFormatDetails(workflowIds);
-        SearchResult results = invoke(searchSourceBuilderFormat, "searchattribute");
-        GetChildWorkflowsResult childWorkflowsWithFormat = childWorkflowResolver
+        SearchResult results = invoke(searchSourceBuilderFormat, SEARCH_ATTRIBUTE_TYPE);
+        GetWorkflowsResult childWorkflowsWithFormat = childWorkflowResolver
                 .buildGetChildWorkflowsResultWithFormat(results);
         return mergeGetChildWorkflowsResult(childWorkflowsResult, childWorkflowsWithFormat);
     }
 
-    private GetChildWorkflowsResult populateWorkflowOutboundFileName(GetChildWorkflowsResult childWorkflowsResult) {
-        List<String> workflowIds = childWorkflowsResult.getWorkflowIds().stream()
+    private GetWorkflowsResult populateWorkflowOutboundFileName(GetWorkflowsResult childWorkflowsResult) {
+        List<String> workflowIds = childWorkflowsResult.getWorkflows().stream()
                 .filter(workflow -> "outbound".equals(workflow.getDirection()))
                 .map(WorkflowSummary::getWorkflowId).collect(Collectors.toList());
         Map<String, String> outboundfileNames = getOutboundFileName(workflowIds);
-        for (WorkflowSummary workflow : childWorkflowsResult.getWorkflowIds()) {
+        for (WorkflowSummary workflow : childWorkflowsResult.getWorkflows()) {
             workflow.setOutboundFileName(outboundfileNames.get(workflow.getWorkflowId()));
         }
         return childWorkflowsResult;
     }
 
-    private GetChildWorkflowsResult populateWorkflowInboundFileName(GetChildWorkflowsResult childWorkflowsResult,
-                                                                    String rootWorkflow) {
+    private GetWorkflowsResult populateWorkflowInboundFileName(GetWorkflowsResult childWorkflowsResult,
+                                                               String rootWorkflow) {
         String pickupFileName = getInboundFileName(rootWorkflow);
-        childWorkflowsResult.getWorkflowIds().stream()
+        childWorkflowsResult.getWorkflows().stream()
                 .filter(workflow -> workflow.getWorkflowId().equals(rootWorkflow))
                 .forEach(workflow -> {
                     workflow.setPickupFileName(pickupFileName);
@@ -136,11 +166,11 @@ public class TxTrackingService {
         return childWorkflowsResult;
     }
 
-    private GetChildWorkflowsResult mergeGetChildWorkflowsResult(GetChildWorkflowsResult childWorkflowsResult,
-                                                                 GetChildWorkflowsResult childWorkflowsWithFormat) {
-        childWorkflowsResult.getWorkflowIds().stream().forEach(
+    private GetWorkflowsResult mergeGetChildWorkflowsResult(GetWorkflowsResult childWorkflowsResult,
+                                                            GetWorkflowsResult childWorkflowsWithFormat) {
+        childWorkflowsResult.getWorkflows().stream().forEach(
                 workflow ->
-                        childWorkflowsWithFormat.getWorkflowIds().forEach(
+                        childWorkflowsWithFormat.getWorkflows().forEach(
                                 workflowWithFormat -> copy(workflow, workflowWithFormat)
                         )
         );

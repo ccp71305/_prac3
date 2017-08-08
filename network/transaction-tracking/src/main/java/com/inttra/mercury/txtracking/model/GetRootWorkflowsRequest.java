@@ -16,10 +16,4 @@ public class GetRootWorkflowsRequest {
     private String ediId;
     private String integrationProfileName;
     private String status;
-    private String format;
-    private String context;
-    private String carrierScac;
-    private String bookingNumber;
-    private String blNumber;
-    private String type;
 }

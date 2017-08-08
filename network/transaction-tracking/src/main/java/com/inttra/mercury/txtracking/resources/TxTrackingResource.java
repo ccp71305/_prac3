@@ -5,11 +5,22 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.txtracking.exception.TxTrackingException;
-import com.inttra.mercury.txtracking.model.*;
+import com.inttra.mercury.txtracking.model.GetChildWorkflowsRequest;
+import com.inttra.mercury.txtracking.model.GetRootWorkflowsRequest;
+import com.inttra.mercury.txtracking.model.GetRootWorkflowsResult;
+import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
+import com.inttra.mercury.txtracking.model.GetWorkflowDetailsResult;
+import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
+import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.service.TxTrackingService;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 
 
@@ -27,7 +38,7 @@ public class TxTrackingResource {
     }
 
     @GET
-    @Path("/rootworkflow/batch")
+    @Path("/rootworkflow")
     @Timed
     public GetRootWorkflowsResult getRootWorkflowsByBatchCriterion(
             @QueryParam("inboundFileName") String inboundFilename,
@@ -49,17 +60,18 @@ public class TxTrackingResource {
                     .integrationProfileName(integrationProfileName)
                     .status(status)
                     .build();
-            response = service.getRootWorkflows(request, "batch");
+            response = service.getRootWorkflows(request);
         } catch (Exception e) {
             throw new TxTrackingException(e);
         }
         return response;
     }
 
+
     @GET
-    @Path("/rootworkflow/transaction")
+    @Path("/workflow")
     @Timed
-    public GetRootWorkflowsResult getRootWorkflowsByTransactionCriterion(
+    public GetWorkflowsResult getWorkflowsByTransactionCriterion(
             @QueryParam("format") String format,
             @QueryParam("context") String context,
             @QueryParam("carrierScac") String carrierScac,
@@ -67,12 +79,17 @@ public class TxTrackingResource {
             @QueryParam("blNumber") String blNumber,
             @QueryParam("fromDateTime") String fromDateTime,
             @QueryParam("toDateTime") String toDateTime,
-            @QueryParam("status") String status
+            @QueryParam("status") String status,
+            @QueryParam("rootWorkflowId") String rootWorkflowId
     ) {
 
-        GetRootWorkflowsResult response;
+        GetWorkflowsResult response;
         try {
-            GetRootWorkflowsRequest request = GetRootWorkflowsRequest.builder()
+
+            if (rootWorkflowId != null) {
+                return getChildWorkflows(rootWorkflowId);
+            }
+            GetWorkflowsRequest request = GetWorkflowsRequest.builder()
                     .format(format)
                     .context(context)
                     .carrierScac(carrierScac)
@@ -82,18 +99,15 @@ public class TxTrackingResource {
                     .toDateTime(toDateTime)
                     .status(status)
                     .build();
-            response = service.getRootWorkflows(request, "inboundSplit");
+            response = service.getWorkflows(request);
         } catch (Exception e) {
             throw new TxTrackingException(e);
         }
         return response;
     }
 
-    @GET
-    @Path("/workflow")
-    @Timed
-    public GetChildWorkflowsResult getChildWorkflows(@QueryParam("rootWorkflowId") String rootWorkflowid) {
-        GetChildWorkflowsResult response = null;
+    public GetWorkflowsResult getChildWorkflows(String rootWorkflowid) {
+        GetWorkflowsResult response = null;
         try {
             if (Strings.isNullOrEmpty(rootWorkflowid)) {
                 return response;

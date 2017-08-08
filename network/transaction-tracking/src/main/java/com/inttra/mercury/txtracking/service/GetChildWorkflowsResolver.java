@@ -1,7 +1,7 @@
 package com.inttra.mercury.txtracking.service;
 
 import com.inttra.mercury.txtracking.model.GetChildWorkflowsRequest;
-import com.inttra.mercury.txtracking.model.GetChildWorkflowsResult;
+import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.model.WorkflowSummary;
 import io.searchbox.core.SearchResult;
 import org.elasticsearch.index.query.BoolQueryBuilder;
@@ -30,13 +30,13 @@ public class GetChildWorkflowsResolver {
         return searchSourceBuilder;
     }
 
-    public GetChildWorkflowsResult buildGetChildWorkflowsResult(SearchResult result) {
+    public GetWorkflowsResult buildGetChildWorkflowsResult(SearchResult result) {
         List<SearchResult.Hit<Map, Void>> hits = result.getHits(Map.class);
         List<WorkflowSummary> list = hits.stream()
                 .map(this::createWorkflowSummary)
                 .collect(Collectors.toList());
         list.sort(new WorkflowSummaryComparator());
-        return new GetChildWorkflowsResult(list);
+        return new GetWorkflowsResult(list);
     }
 
     private WorkflowSummary createWorkflowSummary(SearchResult.Hit<Map, Void> hit) {
@@ -57,11 +57,11 @@ public class GetChildWorkflowsResolver {
         return ws;
     }
 
-    public GetChildWorkflowsResult buildGetChildWorkflowsResultWithFormat(SearchResult result) {
+    public GetWorkflowsResult buildGetChildWorkflowsResultWithFormat(SearchResult result) {
         List<SearchResult.Hit<Map, Void>> hits = result.getHits(Map.class);
         List<WorkflowSummary> list = hits.stream().map(this::createWorkflowSummaryWithFormat)
                 .collect(Collectors.toList());
-        return new GetChildWorkflowsResult(list);
+        return new GetWorkflowsResult(list);
     }
 
     public SearchSourceBuilder buildSourceBuilderToFormatDetails(List<String> workflowIds) {
