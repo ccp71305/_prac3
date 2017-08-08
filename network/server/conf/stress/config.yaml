@@ -39,7 +39,7 @@ logging:
 
 partnerDetails:
   partnerName: odex
-  partnerURL: https://odex.co/sso/inttra.do
+  partnerURL: http://123.252.196.140:8090/ODeX/inttra.do
 
 jerseyClient:
   minThreads: 32
