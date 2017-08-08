@@ -23,39 +23,47 @@ public class MercuryServiceRequestLogger {
     }
 
     public void logRequest(ContainerRequestContext containerRequestContext) {
-        mercuryRequestConsoleLogAppender.initializeBuffer();
-        extractRequestAttributesToBuffer(containerRequestContext);
-        extractRequestHeadersToBuffer(containerRequestContext.getHeaders());
-        try {
-            extractRequestPayloadToBuffer(containerRequestContext);
-        } catch (IOException ex) {
-            mercuryRequestConsoleLogAppender.appendToBuffer("Exception", ex.getMessage());
+        if (containerRequestContext != null) {
+            mercuryRequestConsoleLogAppender.initializeBuffer(MercuryServiceRequestLogger.class.getSimpleName());
+            extractRequestAttributesToBuffer(containerRequestContext);
+            extractRequestHeadersToBuffer(containerRequestContext.getHeaders());
+            try {
+                extractRequestPayloadToBuffer(containerRequestContext);
+            } catch (IOException ex) {
+                mercuryRequestConsoleLogAppender.appendToBuffer("Exception", ex.getMessage());
+            }
+            mercuryRequestConsoleLogAppender.appendToLog();
         }
-        mercuryRequestConsoleLogAppender.appendToLog();
     }
 
     public void logResponse(ContainerResponseContext containerResponseContext) {
-        mercuryRequestConsoleLogAppender.initializeBuffer();
-        extractResponseAttributesToBuffer(containerResponseContext);
-        extractResponseHeadersToBuffer(containerResponseContext.getHeaders());
-        extractResponsePayloadToBuffer(containerResponseContext.getEntity());
-        mercuryRequestConsoleLogAppender.appendToLog();
+        if (containerResponseContext != null) {
+            mercuryRequestConsoleLogAppender.initializeBuffer(MercuryServiceRequestLogger.class.getSimpleName());
+            extractResponseAttributesToBuffer(containerResponseContext);
+            extractResponseHeadersToBuffer(containerResponseContext.getHeaders());
+            extractResponsePayloadToBuffer(containerResponseContext.getEntity());
+            mercuryRequestConsoleLogAppender.appendToLog();
+        }
     }
 
     private void extractRequestAttributesToBuffer(ContainerRequestContext request) {
-        mercuryRequestConsoleLogAppender.appendToBuffer("Method", request.getMethod() != null ? request.getMethod() : null);
-        mercuryRequestConsoleLogAppender.appendToBuffer("Language", request.getLanguage() != null ? request.getLanguage().toString() : null);
-        mercuryRequestConsoleLogAppender.appendToBuffer("URI info", request.getUriInfo() != null ? request.getUriInfo().toString() : null);
-        mercuryRequestConsoleLogAppender.appendToBuffer("Media type", request.getMediaType() != null ? request.getMediaType().toString() : null);
+        if (request != null) {
+            mercuryRequestConsoleLogAppender.appendToBuffer("Method", request.getMethod() != null ? request.getMethod() : null);
+            mercuryRequestConsoleLogAppender.appendToBuffer("Language", request.getLanguage() != null ? request.getLanguage().toString() : null);
+            mercuryRequestConsoleLogAppender.appendToBuffer("URI info", request.getUriInfo() != null ? request.getUriInfo().toString() : null);
+            mercuryRequestConsoleLogAppender.appendToBuffer("Media type", request.getMediaType() != null ? request.getMediaType().toString() : null);
+        }
     }
 
     private void extractResponseAttributesToBuffer(ContainerResponseContext response) {
-        mercuryRequestConsoleLogAppender.appendToBuffer("Language", response.getLanguage() != null ? response.getLanguage().toString() : null);
-        mercuryRequestConsoleLogAppender.appendToBuffer("Allowed methods", response.getAllowedMethods() != null ? response.getAllowedMethods().toString() : null);
-        mercuryRequestConsoleLogAppender.appendToBuffer("Media type", response.getMediaType() != null ? response.getMediaType().toString() : null);
-        mercuryRequestConsoleLogAppender.appendToBuffer("Location", response.getLocation() != null ? response.getLocation().toString() : null);
-        mercuryRequestConsoleLogAppender.appendToBuffer("Status info", response.getStatusInfo() != null ? response.getStatusInfo().toString() : null);
-        mercuryRequestConsoleLogAppender.appendToBuffer("Links", response.getLinks() != null ? response.getLinks().toString() : null);
+        if (response != null) {
+            mercuryRequestConsoleLogAppender.appendToBuffer("Language", response.getLanguage() != null ? response.getLanguage().toString() : null);
+            mercuryRequestConsoleLogAppender.appendToBuffer("Allowed methods", response.getAllowedMethods() != null ? response.getAllowedMethods().toString() : null);
+            mercuryRequestConsoleLogAppender.appendToBuffer("Media type", response.getMediaType() != null ? response.getMediaType().toString() : null);
+            mercuryRequestConsoleLogAppender.appendToBuffer("Location", response.getLocation() != null ? response.getLocation().toString() : null);
+            mercuryRequestConsoleLogAppender.appendToBuffer("Status info", response.getStatusInfo() != null ? response.getStatusInfo().toString() : null);
+            mercuryRequestConsoleLogAppender.appendToBuffer("Links", response.getLinks() != null ? response.getLinks().toString() : null);
+        }
     }
 
     private void extractRequestHeadersToBuffer(MultivaluedMap<String, String> headers) {
@@ -75,8 +83,10 @@ public class MercuryServiceRequestLogger {
     }
 
     public void handleInputStreamPayload(ContainerRequestContext containerRequestContext) throws IOException {
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-        byte[] requestEntity = mercuryRequestConsoleLogAppender.appendRequestEntity("Payload", containerRequestContext.getEntityStream(), byteArrayOutputStream);
-        containerRequestContext.setEntityStream(new ByteArrayInputStream(requestEntity));
+        if (containerRequestContext != null) {
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            byte[] requestEntity = mercuryRequestConsoleLogAppender.appendRequestEntity("Payload", containerRequestContext.getEntityStream(), byteArrayOutputStream);
+            containerRequestContext.setEntityStream(new ByteArrayInputStream(requestEntity));
+        }
     }
 }

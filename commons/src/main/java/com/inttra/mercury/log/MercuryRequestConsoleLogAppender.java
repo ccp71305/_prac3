@@ -29,9 +29,11 @@ public class MercuryRequestConsoleLogAppender implements MercuryLogAppender {
         log.debug(getFormattedMessage(buffer.toString()));
     }
 
-    public void initializeBuffer() {
+    public void initializeBuffer(String loggerName) {
         buffer = new StringBuilder(256);
         buffer.setLength(0);
+        buffer.append("\n");
+        buffer.append(loggerName);
         buffer.append("\n");
     }
 
@@ -54,7 +56,7 @@ public class MercuryRequestConsoleLogAppender implements MercuryLogAppender {
     public void appendObjectPayload(String elementName, Object entity) {
         final StringBuilder stringBuilder = new StringBuilder();
         if (entity == null) {
-            stringBuilder.append("Emtpy Payload");
+            stringBuilder.append("Emtpy");
         } else {
             stringBuilder.append(entity.toString());
         }
