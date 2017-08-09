@@ -61,7 +61,6 @@ public class MercuryServiceRequestLoggerTest {
                 mercuryRequestConsoleLogAppender.appendToLog();
                 minTimes = 1;
                 maxTimes = 1;
-
             }
         };
     }
@@ -90,7 +89,6 @@ public class MercuryServiceRequestLoggerTest {
                 mercuryRequestConsoleLogAppender.appendToLog();
                 minTimes = 1;
                 maxTimes = 1;
-
             }
         };
     }
@@ -115,7 +113,6 @@ public class MercuryServiceRequestLoggerTest {
                 mercuryRequestConsoleLogAppender.appendToLog();
                 minTimes = 1;
                 maxTimes = 1;
-
             }
         };
     }
