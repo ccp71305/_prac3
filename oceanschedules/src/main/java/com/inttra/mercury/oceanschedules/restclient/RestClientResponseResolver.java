@@ -24,6 +24,8 @@ public class RestClientResponseResolver {
                 int status = response.getStatus();
                 if (Response.Status.OK.getStatusCode() == status) {
                     return mapResponseEntity(objectMapper, response, responseClass);
+                } else {
+                    response.close();
                 }
             }
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_GET_FAILURE);
@@ -41,7 +43,10 @@ public class RestClientResponseResolver {
                 if (Response.Status.CREATED.getStatusCode() == status || Response.Status.OK.getStatusCode() == status) {
                     return mapResponseEntity(objectMapper, response, responseClass);
                 } else if (Response.Status.NO_CONTENT.getStatusCode() == status) {
+                    response.close();
                     return null;
+                } else {
+                    response.close();
                 }
             }
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
@@ -58,7 +63,10 @@ public class RestClientResponseResolver {
                 if (Response.Status.OK.getStatusCode() == status) {
                     return mapResponseEntity(objectMapper, response, responseClass);
                 } else if (Response.Status.NO_CONTENT.getStatusCode() == status) {
+                    response.close();
                     return null;
+                } else {
+                    response.close();
                 }
             }
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_PUT_FAILURE);
@@ -75,6 +83,8 @@ public class RestClientResponseResolver {
                 if (Response.Status.OK.getStatusCode() == status
                         || Response.Status.ACCEPTED.getStatusCode() == status) {
                     return mapResponseEntity(objectMapper, response, responseClass);
+                } else {
+                    response.close();
                 }
             }
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_DELETE_FAILURE);
