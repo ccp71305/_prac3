@@ -7,7 +7,6 @@ import java.time.ZonedDateTime;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -27,14 +26,7 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<Stri
     @Override
     public String getScac(Map<String, Object> pointToPoint) {
         Map<String, Object> products = FunctionUtils.extractMapAttributes().apply(pointToPoint, HamburgSudScheduleDataResponse.PRODUCTS.getAttribute());
-        Set<String> scacs = FunctionUtils.extractSetOfSingleAttributes().apply(products, HamburgSudScheduleDataResponse.SCAC.getAttribute());
-        if (scacs != null && !scacs.isEmpty()) {
-            if (scacs.size() > 1) {
-                log.debug("Hamburg Sud scacs array contains more than a single value");
-            }
-            return scacs.iterator().next();
-        }
-        return null;
+        return FunctionUtils.extractSingleMapAttribute().apply(products, HamburgSudScheduleDataResponse.SCAC.getAttribute());
     }
 
     @Override
