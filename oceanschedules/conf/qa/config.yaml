@@ -181,18 +181,7 @@ serviceDiscovery:
         x-api-key: SCyBiPwTVj6Nb7JiknQMBktqJfkobit4T0AGFOad
       payload:
       authorizationRequired: false
-    - type: schedule
-      owner: 11
-      method: GET
-      protocol: http
-      domain: localhost
-      port: 8080
-      baseUri: /oceanschedules
-      path: /testCarrier
-      queryParams:
-      headers:
-      payload:
-      authorizationRequired: false
+
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
   USPEB: 'NEW_YORK_NY_UNITED_STATES'
