@@ -3,6 +3,7 @@ package com.inttra.mercury.log;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.net.URI;
 import javax.ws.rs.client.ClientRequestContext;
 import javax.ws.rs.client.ClientResponseContext;
 import javax.ws.rs.core.MultivaluedMap;
@@ -49,7 +50,12 @@ public class JerseyClientRequestLogger {
     private void extractRequestAttributesToBuffer(ClientRequestContext request) {
         if (request != null) {
             mercuryRequestConsoleLogAppender.appendToBuffer("Method", request.getMethod() != null ? request.getMethod() : null);
-            mercuryRequestConsoleLogAppender.appendToBuffer("URI", request.getUri() != null ? request.getUri().toString() : null);
+            URI uri = request.getUri();
+            if (uri != null) {
+                mercuryRequestConsoleLogAppender.appendToBuffer("URI path", uri.getPath() != null ? uri.getPath() : null);
+                mercuryRequestConsoleLogAppender.appendToBuffer("URI query parameters", uri.getQuery() != null ? uri.getQuery() : null);
+                mercuryRequestConsoleLogAppender.appendToBuffer("URI user info", uri.getUserInfo() != null ? uri.getUserInfo() : null);
+            }
             mercuryRequestConsoleLogAppender.appendToBuffer("Media type", request.getMediaType() != null ? request.getMediaType().toString() : null);
         }
     }

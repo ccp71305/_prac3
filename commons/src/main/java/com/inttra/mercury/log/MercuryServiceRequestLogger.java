@@ -6,6 +6,7 @@ import java.io.IOException;
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerResponseContext;
 import javax.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.UriInfo;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -50,7 +51,11 @@ public class MercuryServiceRequestLogger {
         if (request != null) {
             mercuryRequestConsoleLogAppender.appendToBuffer("Method", request.getMethod() != null ? request.getMethod() : null);
             mercuryRequestConsoleLogAppender.appendToBuffer("Language", request.getLanguage() != null ? request.getLanguage().toString() : null);
-            mercuryRequestConsoleLogAppender.appendToBuffer("URI info", request.getUriInfo() != null ? request.getUriInfo().toString() : null);
+            UriInfo uriInfo = request.getUriInfo();
+            if (uriInfo != null) {
+                mercuryRequestConsoleLogAppender.appendToBuffer("URI path", uriInfo.getPath() != null ? uriInfo.getPath() : null);
+                mercuryRequestConsoleLogAppender.appendToBuffer("URI query parameters", uriInfo.getQueryParameters() != null ? uriInfo.getQueryParameters().toString() : null);
+            }
             mercuryRequestConsoleLogAppender.appendToBuffer("Media type", request.getMediaType() != null ? request.getMediaType().toString() : null);
         }
     }
