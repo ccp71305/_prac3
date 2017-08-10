@@ -70,7 +70,10 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     }
 
     @Builder
-    public InttraServer(List<Module> guiceModules, List<Class> resourceList, List<Task> taskList, HashMap<String, Class<? extends HealthCheck>> healthCheckMap, List<Class<?>> myBatisMapperClasses, Class configurationClass, ExceptionMapper exceptionMapper) {
+    public InttraServer(List<Module> guiceModules, List<Class> resourceList, List<Task> taskList,
+            HashMap<String, Class<? extends HealthCheck>> healthCheckMap,
+            List<Class<?>> myBatisMapperClasses, Class configurationClass,
+            ExceptionMapper exceptionMapper) {
         this.guiceModules = guiceModules;
         this.resourceList = resourceList;
         this.taskList = taskList;
@@ -127,7 +130,8 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
                 healthCheckMap.put(DATABASE_HEALTH_CHECK, DatabaseHealthCheck.class);
 
                 MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(myBatisMapperClasses,
-                        AuroraDataSourceProvider.getAuroraDataSourceProvider(environment, ((DatabaseAppConfig) configuration).getDataSourceFactory()));
+                        AuroraDataSourceProvider.getAuroraDataSourceProvider(environment,
+                                ((DatabaseAppConfig) configuration).getDataSourceFactory()));
                 guiceModules.add(myBatisConfigModule);
             }
         }

@@ -54,23 +54,26 @@ public class MercuryRequestConsoleLogAppender implements MercuryLogAppender {
     }
 
     public void appendObjectPayload(String elementName, Object entity) {
-        final StringBuilder stringBuilder = new StringBuilder();
         if (entity == null) {
-            stringBuilder.append("Emtpy");
+            appendToBuffer(elementName, "Empty");
         } else {
-            stringBuilder.append(entity.toString());
+            appendToBuffer(elementName, entity.toString());
         }
-        appendToBuffer(elementName, stringBuilder.toString());
     }
 
-    public byte[] appendRequestEntity(String elementName, InputStream entityStream, ByteArrayOutputStream byteArrayOutputStream) throws IOException {
-        BufferedInputStream bufferedInputStream = new BufferedInputStream(entityStream);
-        ReaderWriter.writeTo(bufferedInputStream, byteArrayOutputStream);
-        byte[] requestEntity = buildRequestEntityString(elementName, byteArrayOutputStream);
+    public byte[] appendRequestEntity(String elementName, InputStream entityStream,
+            ByteArrayOutputStream byteArrayOutputStream)
+            throws IOException {
+        byte[] requestEntity;
+        try (BufferedInputStream bufferedInputStream = new BufferedInputStream(entityStream)) {
+            ReaderWriter.writeTo(bufferedInputStream, byteArrayOutputStream);
+            requestEntity = buildRequestEntityString(elementName, byteArrayOutputStream);
+        }
         return requestEntity;
     }
 
-    private byte[] buildRequestEntityString(String elementName, ByteArrayOutputStream byteArrayOutputStream) {
+    private byte[] buildRequestEntityString(String elementName,
+            ByteArrayOutputStream byteArrayOutputStream) {
         final StringBuilder stringBuilder = new StringBuilder();
         byte[] requestEntity = byteArrayOutputStream.toByteArray();
         if (requestEntity.length == 0) {

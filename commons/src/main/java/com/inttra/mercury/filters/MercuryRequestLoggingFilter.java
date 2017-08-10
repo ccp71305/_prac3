@@ -13,6 +13,7 @@ import javax.ws.rs.container.ContainerResponseContext;
 import javax.ws.rs.container.ContainerResponseFilter;
 import javax.ws.rs.container.PreMatching;
 import javax.ws.rs.core.Context;
+import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.ext.Provider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,7 +27,9 @@ import org.slf4j.LoggerFactory;
 @Priority(1)
 public class MercuryRequestLoggingFilter implements ContainerRequestFilter, ContainerResponseFilter {
 
-    private static final MercuryServiceRequestLogger REQUEST_LOGGER = new MercuryServiceRequestLogger(new MercuryRequestConsoleLogAppender());
+    private final String xRequestIdHeaderAttribute = HttpHeaderEnum.X_REQUEST_ID.getAttribute();
+    private static final MercuryServiceRequestLogger REQUEST_LOGGER =
+            new MercuryServiceRequestLogger(new MercuryRequestConsoleLogAppender());
     private final Logger rootLogger = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
 
     @Context
@@ -34,11 +37,14 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext) throws IOException {
-        String xRequestIdHeader = httpServletRequest.getHeader(HttpHeaderEnum.X_REQUEST_ID.getAttribute());
+        String xRequestIdHeader = httpServletRequest.getHeader(xRequestIdHeaderAttribute);
+        MultivaluedMap<String, String> headers = containerRequestContext.getHeaders();
         if (xRequestIdHeader != null) {
-            containerRequestContext.getHeaders().add(HttpHeaderEnum.X_REQUEST_ID.getAttribute(), xRequestIdHeader);
+            headers.add(xRequestIdHeaderAttribute,
+                    xRequestIdHeader);
         } else {
-            containerRequestContext.getHeaders().add(HttpHeaderEnum.X_REQUEST_ID.getAttribute(), UUID.randomUUID().toString());
+            headers.add(xRequestIdHeaderAttribute,
+                    UUID.randomUUID().toString());
         }
         if (rootLogger.isDebugEnabled()) {
             REQUEST_LOGGER.logRequest(containerRequestContext);
@@ -46,7 +52,8 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
     }
 
     @Override
-    public void filter(ContainerRequestContext containerRequestContext, ContainerResponseContext containerResponseContext) throws IOException {
+    public void filter(ContainerRequestContext containerRequestContext,
+            ContainerResponseContext containerResponseContext) throws IOException {
         if (rootLogger.isDebugEnabled()) {
             REQUEST_LOGGER.logResponse(containerResponseContext);
         }
