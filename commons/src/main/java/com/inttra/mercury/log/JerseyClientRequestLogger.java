@@ -15,86 +15,79 @@ import lombok.extern.slf4j.Slf4j;
  *
  */
 @Slf4j
-public class JerseyClientRequestLogger {
-
-    private final MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender;
-
-    public JerseyClientRequestLogger(
-            MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
-        this.mercuryRequestConsoleLogAppender = mercuryRequestConsoleLogAppender;
-    }
+public class JerseyClientRequestLogger extends MercuryRequestConsoleLogAppender {
 
     public void logRequest(ClientRequestContext clientRequestContext) {
         if (clientRequestContext != null) {
-            mercuryRequestConsoleLogAppender.initializeBuffer(JerseyClientRequestLogger.class.
+            initializeBuffer(JerseyClientRequestLogger.class.
                     getSimpleName());
             extractRequestAttributesToBuffer(clientRequestContext);
             extractRequestHeadersToBuffer(clientRequestContext.getHeaders());
             extractRequestPayloadToBuffer(clientRequestContext.getEntity());
-            mercuryRequestConsoleLogAppender.appendToLog();
+            appendToLog();
         }
     }
 
     public void logResponse(ClientResponseContext clientResponseContext) {
         if (clientResponseContext != null) {
-            mercuryRequestConsoleLogAppender.initializeBuffer(JerseyClientRequestLogger.class.
+            initializeBuffer(JerseyClientRequestLogger.class.
                     getSimpleName());
             extractResponseAttributesToBuffer(clientResponseContext);
             extractResponseHeadersToBuffer(clientResponseContext.getHeaders());
             try {
                 extractResponsePayloadToBuffer(clientResponseContext);
             } catch (IOException ex) {
-                mercuryRequestConsoleLogAppender.appendToBuffer("Exception", ex.getMessage());
+                appendToBuffer("Exception", ex.getMessage());
             }
-            mercuryRequestConsoleLogAppender.appendToLog();
+            appendToLog();
         }
     }
 
     private void extractRequestAttributesToBuffer(ClientRequestContext request) {
         if (request != null) {
-            mercuryRequestConsoleLogAppender.appendToBuffer("Method", request.getMethod() != null ?
+            appendToBuffer("Method", request.getMethod() != null ?
                     request.getMethod() : null);
             URI uri = request.getUri();
             if (uri != null) {
-                mercuryRequestConsoleLogAppender.appendToBuffer("URI path", uri.getPath() != null ?
+                appendToBuffer("URI path", uri.getPath() != null ?
                         uri.getPath() : null);
-                mercuryRequestConsoleLogAppender.appendToBuffer("URI query parameters", uri.
+                appendToBuffer("URI query parameters", uri.
                         getQuery() != null ? uri.getQuery() : null);
-                mercuryRequestConsoleLogAppender.appendToBuffer("URI user info",
+                appendToBuffer("URI user info",
                         uri.getUserInfo() != null ? uri.getUserInfo() : null);
             }
-            mercuryRequestConsoleLogAppender.appendToBuffer("Media type", request.getMediaType() !=
+            appendToBuffer("Media type", request.getMediaType() !=
                     null ? request.getMediaType().toString() : null);
         }
     }
 
     private void extractResponseAttributesToBuffer(ClientResponseContext response) {
         if (response != null) {
-            mercuryRequestConsoleLogAppender.appendToBuffer("Language", response.getLanguage() !=
+            appendToBuffer("Language", response.getLanguage() !=
                     null ? response.getLanguage().toString() : null);
-            mercuryRequestConsoleLogAppender.appendToBuffer("Allowed methods", response.
+            appendToBuffer("Allowed methods", response.
                     getAllowedMethods() != null ? response.getAllowedMethods().toString() : null);
-            mercuryRequestConsoleLogAppender.appendToBuffer("Media type", response.getMediaType() !=
+            appendToBuffer("Media type", response.getMediaType() !=
                     null ? response.getMediaType().toString() : null);
-            mercuryRequestConsoleLogAppender.appendToBuffer("Location", response.getLocation() !=
+            appendToBuffer("Location", response.getLocation() !=
                     null ? response.getLocation().toString() : null);
-            mercuryRequestConsoleLogAppender.appendToBuffer("Status info",
+            appendToBuffer("Status info",
                     response.getStatusInfo() != null ? response.getStatusInfo().toString() : null);
-            mercuryRequestConsoleLogAppender.appendToBuffer("Links", response.getLinks() != null ?
+            appendToBuffer("Links", response.getLinks() != null ?
                     response.getLinks().toString() : null);
         }
     }
 
     private void extractRequestHeadersToBuffer(MultivaluedMap<String, Object> headers) {
-        mercuryRequestConsoleLogAppender.appendObjectHeaders("Header", headers);
+        appendObjectHeaders("Header", headers);
     }
 
     private void extractResponseHeadersToBuffer(MultivaluedMap<String, String> headers) {
-        mercuryRequestConsoleLogAppender.appendHeaders("Header", headers);
+        appendHeaders("Header", headers);
     }
 
     private void extractRequestPayloadToBuffer(Object entity) {
-        mercuryRequestConsoleLogAppender.appendObjectPayload("Payload", entity);
+        appendObjectPayload("Payload", entity);
     }
 
     private void extractResponsePayloadToBuffer(ClientResponseContext clientResponseContext) throws
@@ -106,7 +99,7 @@ public class JerseyClientRequestLogger {
             IOException {
         if (clientResponseContext != null) {
             try (ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
-                byte[] requestEntity = mercuryRequestConsoleLogAppender.appendRequestEntity(
+                byte[] requestEntity = appendRequestEntity(
                         "Payload", clientResponseContext.getEntityStream(), byteArrayOutputStream);
                 clientResponseContext.setEntityStream(new ByteArrayInputStream(requestEntity));
             }

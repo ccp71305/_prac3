@@ -9,14 +9,17 @@ import javax.ws.rs.container.ContainerResponseContext;
 import junit.framework.Assert;
 import mockit.Mocked;
 import mockit.Verifications;
+import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.slf4j.LoggerFactory;
 
 /**
  * Test class for the MercuryRequestLoggingFilter class
  *
  */
+@RunWith(JMockit.class)
 public class MercuryRequestLoggingFilterTest {
 
     private MercuryRequestLoggingFilter mercuryRequestLoggingFilter;
@@ -36,8 +39,7 @@ public class MercuryRequestLoggingFilterTest {
     }
 
     /**
-     * Test of request filter method, of class MercuryRequestLoggingFilter.
-     * success level DEBUG
+     * Test of request filter method, of class MercuryRequestLoggingFilter. success level DEBUG
      *
      * @param mockInstance
      */
@@ -62,8 +64,7 @@ public class MercuryRequestLoggingFilterTest {
     }
 
     /**
-     * Test of request filter method, of class MercuryRequestLoggingFilter. log
-     * level INFO
+     * Test of request filter method, of class MercuryRequestLoggingFilter. log level INFO
      *
      * @param mockInstance
      */
@@ -88,8 +89,7 @@ public class MercuryRequestLoggingFilterTest {
     }
 
     /**
-     * Test of request filter method, of class MercuryRequestLoggingFilter. log
-     * level ERROR
+     * Test of request filter method, of class MercuryRequestLoggingFilter. log level ERROR
      *
      * @param mockInstance
      */
@@ -114,8 +114,7 @@ public class MercuryRequestLoggingFilterTest {
     }
 
     /**
-     * Test of request filter method, of class MercuryRequestLoggingFilter.
-     * success log level ALL
+     * Test of request filter method, of class MercuryRequestLoggingFilter. success log level ALL
      *
      * @param mockInstance
      */
@@ -140,8 +139,7 @@ public class MercuryRequestLoggingFilterTest {
     }
 
     /**
-     * Test of response filter method, of class MercuryRequestLoggingFilter.
-     * success level DEBUG
+     * Test of response filter method, of class MercuryRequestLoggingFilter. success level DEBUG
      *
      * @param mockInstance
      */
@@ -152,7 +150,8 @@ public class MercuryRequestLoggingFilterTest {
         root.setLevel(Level.DEBUG);
 
         try {
-            mercuryRequestLoggingFilter.filter(containerRequestContextMock, containerResponseContextMock);
+            mercuryRequestLoggingFilter.filter(containerRequestContextMock,
+                    containerResponseContextMock);
             new Verifications() {
                 {
                     mockInstance.logResponse(containerResponseContextMock);
@@ -166,8 +165,7 @@ public class MercuryRequestLoggingFilterTest {
     }
 
     /**
-     * Test of response filter method, of class MercuryRequestLoggingFilter. log
-     * level INFO
+     * Test of response filter method, of class MercuryRequestLoggingFilter. log level INFO
      *
      * @param mockInstance
      */
@@ -178,7 +176,8 @@ public class MercuryRequestLoggingFilterTest {
         root.setLevel(Level.INFO);
 
         try {
-            mercuryRequestLoggingFilter.filter(containerRequestContextMock, containerResponseContextMock);
+            mercuryRequestLoggingFilter.filter(containerRequestContextMock,
+                    containerResponseContextMock);
             new Verifications() {
                 {
                     mockInstance.logResponse(containerResponseContextMock);
@@ -192,8 +191,7 @@ public class MercuryRequestLoggingFilterTest {
     }
 
     /**
-     * Test of response filter method, of class MercuryRequestLoggingFilter. log
-     * level ERROR
+     * Test of response filter method, of class MercuryRequestLoggingFilter. log level ERROR
      *
      * @param mockInstance
      */
@@ -204,7 +202,8 @@ public class MercuryRequestLoggingFilterTest {
         root.setLevel(Level.ERROR);
 
         try {
-            mercuryRequestLoggingFilter.filter(containerRequestContextMock, containerResponseContextMock);
+            mercuryRequestLoggingFilter.filter(containerRequestContextMock,
+                    containerResponseContextMock);
             new Verifications() {
                 {
                     mockInstance.logResponse(containerResponseContextMock);
@@ -218,19 +217,20 @@ public class MercuryRequestLoggingFilterTest {
     }
 
     /**
-     * Test of response filter method, of class MercuryRequestLoggingFilter.
-     * success log level ALL
+     * Test of response filter method, of class MercuryRequestLoggingFilter. success log level ALL
      *
      * @param mockInstance
      */
     @Test
-    public void testResponseFilterSuccessLogLevelALL(@Mocked MercuryServiceRequestLogger mockInstance) {
+    public void testResponseFilterSuccessLogLevelALL(
+            @Mocked MercuryServiceRequestLogger mockInstance) {
         System.out.println("testResponseFilterSuccessLogLevelALL");
         Logger root = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
         root.setLevel(Level.ALL);
 
         try {
-            mercuryRequestLoggingFilter.filter(containerRequestContextMock, containerResponseContextMock);
+            mercuryRequestLoggingFilter.filter(containerRequestContextMock,
+                    containerResponseContextMock);
             new Verifications() {
                 {
                     mockInstance.logResponse(containerResponseContextMock);

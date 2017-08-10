@@ -1,7 +1,6 @@
 package com.inttra.mercury.filters;
 
 import com.inttra.mercury.log.JerseyClientRequestLogger;
-import com.inttra.mercury.log.MercuryRequestConsoleLogAppender;
 import java.io.IOException;
 import javax.annotation.Priority;
 import javax.ws.rs.client.ClientRequestContext;
@@ -20,7 +19,8 @@ import org.slf4j.LoggerFactory;
 @Priority(10000)
 public class JerseyClientRequestLoggingFilter implements ClientRequestFilter, ClientResponseFilter {
 
-    private static final JerseyClientRequestLogger JERSEY_CLIENT_LOGGER = new JerseyClientRequestLogger(new MercuryRequestConsoleLogAppender());
+    private static final JerseyClientRequestLogger JERSEY_CLIENT_LOGGER =
+            new JerseyClientRequestLogger();
     private final Logger rootLogger = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
 
     @Override
@@ -31,7 +31,8 @@ public class JerseyClientRequestLoggingFilter implements ClientRequestFilter, Cl
     }
 
     @Override
-    public void filter(ClientRequestContext clientRequestContext, ClientResponseContext clientResponseContext) throws IOException {
+    public void filter(ClientRequestContext clientRequestContext,
+            ClientResponseContext clientResponseContext) throws IOException {
         if (rootLogger.isDebugEnabled()) {
             JERSEY_CLIENT_LOGGER.logResponse(clientResponseContext);
         }

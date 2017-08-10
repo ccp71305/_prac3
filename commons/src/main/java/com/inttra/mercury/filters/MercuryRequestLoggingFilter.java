@@ -1,6 +1,5 @@
 package com.inttra.mercury.filters;
 
-import com.inttra.mercury.log.MercuryRequestConsoleLogAppender;
 import com.inttra.mercury.log.MercuryServiceRequestLogger;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import java.io.IOException;
@@ -29,7 +28,7 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
 
     private final String xRequestIdHeaderAttribute = HttpHeaderEnum.X_REQUEST_ID.getAttribute();
     private static final MercuryServiceRequestLogger REQUEST_LOGGER =
-            new MercuryServiceRequestLogger(new MercuryRequestConsoleLogAppender());
+            new MercuryServiceRequestLogger();
     private final Logger rootLogger = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
 
     @Context
@@ -37,7 +36,10 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext) throws IOException {
-        String xRequestIdHeader = httpServletRequest.getHeader(xRequestIdHeaderAttribute);
+        String xRequestIdHeader = null;
+        if (httpServletRequest != null) {
+            xRequestIdHeader = httpServletRequest.getHeader(xRequestIdHeaderAttribute);
+        }
         MultivaluedMap<String, String> headers = containerRequestContext.getHeaders();
         if (xRequestIdHeader != null) {
             headers.add(xRequestIdHeaderAttribute,

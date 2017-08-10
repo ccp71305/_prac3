@@ -15,18 +15,20 @@ import org.glassfish.jersey.message.internal.ReaderWriter;
  *
  */
 @Slf4j
-public class MercuryRequestConsoleLogAppender implements MercuryLogAppender {
+public class MercuryRequestConsoleLogAppender {
 
     private StringBuilder buffer;
 
-    @Override
     public void appendToBuffer(String elementName, String elementLine) {
         buffer.append(elementName).append(" -> ").append(elementLine).append("\n");
     }
 
-    @Override
     public void appendToLog() {
         log.debug(getFormattedMessage(buffer.toString()));
+    }
+
+    public String getFormattedMessage(String logMessage) {
+        return "[" + logMessage + "]\n";
     }
 
     public void initializeBuffer(String loggerName) {

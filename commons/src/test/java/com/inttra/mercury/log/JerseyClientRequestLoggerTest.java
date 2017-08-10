@@ -4,13 +4,16 @@ import javax.ws.rs.client.ClientRequestContext;
 import javax.ws.rs.client.ClientResponseContext;
 import mockit.Mocked;
 import mockit.Verifications;
+import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 /**
  * Test class for the JerseyClientRequestLogger class
  *
  */
+@RunWith(JMockit.class)
 public class JerseyClientRequestLoggerTest {
 
     private JerseyClientRequestLogger jerseyClientRequestLogger;
@@ -37,10 +40,11 @@ public class JerseyClientRequestLoggerTest {
      * @param mercuryRequestConsoleLogAppender
      */
     @Test
-    public void testLogRequestSuccess(@Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
+    public void testLogRequestSuccess(
+            @Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
         System.out.println("testLogRequestSuccess");
         jerseyClientRequestLoggerMockUp.initializeLogRequestSuccessMockUp();
-        jerseyClientRequestLogger = new JerseyClientRequestLogger(mercuryRequestConsoleLogAppender);
+        jerseyClientRequestLogger = new JerseyClientRequestLogger();
 
         jerseyClientRequestLogger.logRequest(clientRequestContextMock);
         new Verifications() {
@@ -61,10 +65,11 @@ public class JerseyClientRequestLoggerTest {
      * @param mercuryRequestConsoleLogAppender
      */
     @Test
-    public void testLogResponseSuccess(@Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
+    public void testLogResponseSuccess(
+            @Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
         System.out.println("testLogResponseSuccess");
         jerseyClientRequestLoggerMockUp.initializeLogResponseSuccessMockUp();
-        jerseyClientRequestLogger = new JerseyClientRequestLogger(mercuryRequestConsoleLogAppender);
+        jerseyClientRequestLogger = new JerseyClientRequestLogger();
 
         jerseyClientRequestLogger.logResponse(clientResponseContextMock);
         new Verifications() {

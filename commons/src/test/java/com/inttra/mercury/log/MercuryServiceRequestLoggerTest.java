@@ -44,10 +44,11 @@ public class MercuryServiceRequestLoggerTest {
      * @param mercuryRequestConsoleLogAppender
      */
     @Test
-    public void testLogRequestSuccess(@Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
+    public void testLogRequestSuccess(
+            @Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
         System.out.println("testLogRequestSuccess");
         mercuryServiceRequestLoggerMockUp.initializeLogRequestSuccessMockUp();
-        mercuryServiceRequestLogger = new MercuryServiceRequestLogger(mercuryRequestConsoleLogAppender);
+        mercuryServiceRequestLogger = new MercuryServiceRequestLogger();
 
         mercuryServiceRequestLogger.logRequest(containerRequestContextMock);
         new Verifications() {
@@ -66,16 +67,16 @@ public class MercuryServiceRequestLoggerTest {
     }
 
     /**
-     * Test of logRequest method, of class MercuryServiceRequestLogger.
-     * exception extract payload
+     * Test of logRequest method, of class MercuryServiceRequestLogger. exception extract payload
      *
      * @param mercuryRequestConsoleLogAppender
      */
     @Test
-    public void testLogRequestExceptionExtractPayload(@Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
+    public void testLogRequestExceptionExtractPayload(
+            @Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
         System.out.println("logRequestSuccess");
         mercuryServiceRequestLoggerMockUp.initializeLogRequestExceptionExtractPayloadMockUp();
-        mercuryServiceRequestLogger = new MercuryServiceRequestLogger(mercuryRequestConsoleLogAppender);
+        mercuryServiceRequestLogger = new MercuryServiceRequestLogger();
 
         mercuryServiceRequestLogger.logRequest(containerRequestContextMock);
         new Verifications() {
@@ -99,10 +100,11 @@ public class MercuryServiceRequestLoggerTest {
      * @param mercuryRequestConsoleLogAppender
      */
     @Test
-    public void testLogResponseSuccess(@Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
+    public void testLogResponseSuccess(
+            @Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
         System.out.println("testLogResponseSuccess");
         mercuryServiceRequestLoggerMockUp.initializeLogResponseSuccessMockUp();
-        mercuryServiceRequestLogger = new MercuryServiceRequestLogger(mercuryRequestConsoleLogAppender);
+        mercuryServiceRequestLogger = new MercuryServiceRequestLogger();
 
         mercuryServiceRequestLogger.logRequest(containerRequestContextMock);
         new Verifications() {
@@ -118,36 +120,40 @@ public class MercuryServiceRequestLoggerTest {
     }
 
     /**
-     * Test of extractRequestAttributesToBuffer method, of class
-     * MercuryServiceRequestLogger. success
+     * Test of extractRequestAttributesToBuffer method, of class MercuryServiceRequestLogger.
+     * success
      *
      * @param mercuryRequestConsoleLogAppender
      */
     @Test
-    public void testExtractRequestAttributesToBufferSuccess(@Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
+    public void testExtractRequestAttributesToBufferSuccess(
+            @Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
         System.out.println("testExtractRequestAttributesToBufferSuccess");
-        mercuryServiceRequestLogger = new MercuryServiceRequestLogger(mercuryRequestConsoleLogAppender);
-        Deencapsulation.invoke(mercuryServiceRequestLogger, "extractRequestAttributesToBuffer", new Class<?>[]{ContainerRequestContext.class}, containerRequestContextMock);
+        mercuryServiceRequestLogger = new MercuryServiceRequestLogger();
+        Deencapsulation.invoke(mercuryServiceRequestLogger, "extractRequestAttributesToBuffer",
+                new Class<?>[]{ContainerRequestContext.class}, containerRequestContextMock);
         new Verifications() {
             {
                 mercuryRequestConsoleLogAppender.appendToBuffer(anyString, anyString);
-                minTimes = 4;
-                maxTimes = 4;
+                minTimes = 5;
+                maxTimes = 5;
             }
         };
     }
 
     /**
-     * Test of extractResponseAttributesToBuffer method, of class
-     * MercuryServiceRequestLogger. success
+     * Test of extractResponseAttributesToBuffer method, of class MercuryServiceRequestLogger.
+     * success
      *
      * @param mercuryRequestConsoleLogAppender
      */
     @Test
-    public void testExtractResponseAttributesToBufferSuccess(@Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
+    public void testExtractResponseAttributesToBufferSuccess(
+            @Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
         System.out.println("testExtractResponseAttributesToBufferSuccess");
-        mercuryServiceRequestLogger = new MercuryServiceRequestLogger(mercuryRequestConsoleLogAppender);
-        Deencapsulation.invoke(mercuryServiceRequestLogger, "extractResponseAttributesToBuffer", new Class<?>[]{ContainerResponseContext.class}, containerResponseContextMock);
+        mercuryServiceRequestLogger = new MercuryServiceRequestLogger();
+        Deencapsulation.invoke(mercuryServiceRequestLogger, "extractResponseAttributesToBuffer",
+                new Class<?>[]{ContainerResponseContext.class}, containerResponseContextMock);
         new Verifications() {
             {
                 mercuryRequestConsoleLogAppender.appendToBuffer(anyString, anyString);
@@ -158,18 +164,19 @@ public class MercuryServiceRequestLoggerTest {
     }
 
     /**
-     * Test of extractRequestHeadersToBuffer method, of class
-     * MercuryServiceRequestLogger. success
+     * Test of extractRequestHeadersToBuffer method, of class MercuryServiceRequestLogger. success
      *
      * @param mercuryRequestConsoleLogAppender
      */
     @Test
-    public void testExtractRequestHeadersToBufferSuccess(@Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
+    public void testExtractRequestHeadersToBufferSuccess(
+            @Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
         System.out.println("testExtractRequestHeadersToBufferSuccess");
         MultivaluedMap map = new MultivaluedHashMap();
         map.put("header1", Lists.newArrayList("value1"));
-        mercuryServiceRequestLogger = new MercuryServiceRequestLogger(mercuryRequestConsoleLogAppender);
-        Deencapsulation.invoke(mercuryServiceRequestLogger, "extractRequestHeadersToBuffer", new Class<?>[]{MultivaluedMap.class}, map);
+        mercuryServiceRequestLogger = new MercuryServiceRequestLogger();
+        Deencapsulation.invoke(mercuryServiceRequestLogger, "extractRequestHeadersToBuffer",
+                new Class<?>[]{MultivaluedMap.class}, map);
         new Verifications() {
             {
                 mercuryRequestConsoleLogAppender.appendHeaders(anyString, withNotNull());
@@ -180,18 +187,19 @@ public class MercuryServiceRequestLoggerTest {
     }
 
     /**
-     * Test of extractResponseHeadersToBuffer method, of class
-     * MercuryServiceRequestLogger. success
+     * Test of extractResponseHeadersToBuffer method, of class MercuryServiceRequestLogger. success
      *
      * @param mercuryRequestConsoleLogAppender
      */
     @Test
-    public void testExtractResponseHeadersToBufferSuccess(@Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
+    public void testExtractResponseHeadersToBufferSuccess(
+            @Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
         System.out.println("testExtractResponseHeadersToBufferSuccess");
         MultivaluedMap map = new MultivaluedHashMap();
         map.put("header", Lists.newArrayList("value1"));
-        mercuryServiceRequestLogger = new MercuryServiceRequestLogger(mercuryRequestConsoleLogAppender);
-        Deencapsulation.invoke(mercuryServiceRequestLogger, "extractResponseHeadersToBuffer", new Class<?>[]{MultivaluedMap.class}, map);
+        mercuryServiceRequestLogger = new MercuryServiceRequestLogger();
+        Deencapsulation.invoke(mercuryServiceRequestLogger, "extractResponseHeadersToBuffer",
+                new Class<?>[]{MultivaluedMap.class}, map);
         new Verifications() {
             {
                 mercuryRequestConsoleLogAppender.appendObjectHeaders(anyString, withNotNull());
@@ -202,16 +210,17 @@ public class MercuryServiceRequestLoggerTest {
     }
 
     /**
-     * Test of extractResponsePayloadToBuffer method, of class
-     * MercuryServiceRequestLogger. success
+     * Test of extractResponsePayloadToBuffer method, of class MercuryServiceRequestLogger. success
      *
      * @param mercuryRequestConsoleLogAppender
      */
     @Test
-    public void testExtractResponsePayloadToBufferSuccess(@Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
+    public void testExtractResponsePayloadToBufferSuccess(
+            @Mocked MercuryRequestConsoleLogAppender mercuryRequestConsoleLogAppender) {
         System.out.println("testExtractResponsePayloadToBufferSuccess");
-        mercuryServiceRequestLogger = new MercuryServiceRequestLogger(mercuryRequestConsoleLogAppender);
-        Deencapsulation.invoke(mercuryServiceRequestLogger, "extractResponsePayloadToBuffer", new Class<?>[]{Object.class}, new Object());
+        mercuryServiceRequestLogger = new MercuryServiceRequestLogger();
+        Deencapsulation.invoke(mercuryServiceRequestLogger, "extractResponsePayloadToBuffer",
+                new Class<?>[]{Object.class}, new Object());
         new Verifications() {
             {
                 mercuryRequestConsoleLogAppender.appendObjectPayload(anyString, withNotNull());
