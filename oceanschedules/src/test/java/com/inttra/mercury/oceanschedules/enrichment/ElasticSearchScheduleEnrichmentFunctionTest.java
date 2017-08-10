@@ -193,7 +193,7 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
 
         Deencapsulation.invoke(elasticSearchScheduleEnrichmentFunction, "applyCutOffOffsetTerminal", new Class<?>[]{List.class}, scheduleData);
 
-        Assert.assertEquals("Expected estiamtedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
+        Assert.assertEquals("Expected estimatedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
     }
 
     @Test
@@ -206,6 +206,6 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
 
         Deencapsulation.invoke(elasticSearchScheduleEnrichmentFunction, "setEstimatedTerminalCutoffOffset", new Class<?>[]{Schedule.class, CutoffOffset.class}, schedule, cutoffOffset);
 
-        Assert.assertEquals("Expected estiamtedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
+        Assert.assertEquals("Expected estimatedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
     }
 }
