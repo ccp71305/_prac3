@@ -46,6 +46,8 @@ public interface ScheduleTranslator<T> {
 
     public ZonedDateTime getDestinationArrivalDate(T object);
 
+    public ZonedDateTime getEstimatedTerminalCutoff(T object);
+
     public ZonedDateTime getTerminalCutoff(T object);
 
     public ZonedDateTime getBkCutoff(T object);

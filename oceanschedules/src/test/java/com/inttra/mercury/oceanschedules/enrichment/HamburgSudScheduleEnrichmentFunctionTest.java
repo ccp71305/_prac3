@@ -523,7 +523,8 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "applyCutOffOffsetTerminal", new Class<?> [] {List.class}, scheduleData);
 
-        Assert.assertEquals("Expected terminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getTerminalCutoff());
+        Assert.assertEquals("Expected estimatedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
+        //Assert.assertEquals("Expected estimatedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
     }
 
     /**
@@ -556,8 +557,8 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         schedule.setOriginDepartureDate(ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
         cutoffOffset.setTerminalCutoff(2);
 
-        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setTerminalCutOffOffset", new Class<?>[]{Schedule.class, CutoffOffset.class}, schedule, cutoffOffset);
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setEstimatedTerminalCutoffOffset", new Class<?>[]{Schedule.class, CutoffOffset.class}, schedule, cutoffOffset);
 
-        Assert.assertEquals("Expected terminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getTerminalCutoff());
+        Assert.assertEquals("Expected getEstimatedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
     }
 }

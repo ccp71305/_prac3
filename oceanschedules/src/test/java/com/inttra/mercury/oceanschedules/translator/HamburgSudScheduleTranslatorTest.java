@@ -222,6 +222,16 @@ public class HamburgSudScheduleTranslatorTest {
     }
 
     /**
+     * Test of getEstimatedTerminalCutoff method, of class HamburgSudScheduleTranslator.
+     */
+    @Test
+    public void testGetEstimatedTerminalCutoff() {
+        System.out.println("getEstiamtedTerminalCutoff");
+        ZonedDateTime estimatedTerminalCutoff = hamburgSudScheduleTranslator.getEstimatedTerminalCutoff(null);
+        Assert.assertNull("Expected null result ", estimatedTerminalCutoff);
+    }
+
+    /**
      * Test of getBkCutoff method, of class HamburgSudScheduleTranslator.
      */
     @Test

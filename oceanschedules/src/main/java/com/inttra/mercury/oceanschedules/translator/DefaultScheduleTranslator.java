@@ -124,6 +124,11 @@ public class DefaultScheduleTranslator implements ScheduleTranslator<Map> {
     }
 
     @Override
+    public ZonedDateTime getEstimatedTerminalCutoff(Map scheduleDataHit) {
+        return null;
+    }
+
+    @Override
     public ZonedDateTime getBkCutoff(Map scheduleDataHit) {
         return null;
     }
