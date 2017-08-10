@@ -115,6 +115,11 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<Stri
     }
 
     @Override
+    public ZonedDateTime getEstimatedTerminalCutoff(Map<String, Object> pointToPoint) {
+        return null;
+    }
+
+    @Override
     public ZonedDateTime getTerminalCutoff(Map<String, Object> pointToPoint) {
         return null;
     }

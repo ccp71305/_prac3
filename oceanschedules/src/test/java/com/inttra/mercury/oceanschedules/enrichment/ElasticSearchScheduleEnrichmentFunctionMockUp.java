@@ -38,8 +38,8 @@ public class ElasticSearchScheduleEnrichmentFunctionMockUp extends MockUpBase {
         };
         new MockUp<ElasticSearchScheduleEnrichmentFunction>() {
             @Mock
-            void setTerminalCutOffOffset(Schedule schedule, CutoffOffset cutoffOffset) {
-                schedule.setTerminalCutoff(ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+            void setEstimatedTerminalCutoffOffset(Schedule schedule, CutoffOffset cutoffOffset) {
+                schedule.setEstimatedTerminalCutoff(ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
             }
         };
     }

@@ -340,6 +340,22 @@ public class DefaultScheduleTranslatorTest {
     }
 
     /**
+     * Test of getEstimatedTerminalCutoff method, of class DefaultScheduleTranslator.
+     * success
+     */
+    @Test
+    public void testGetEstimatedTerminalCutoff() {
+        System.out.println("getTerminalCutoff");
+        try {
+            Map elasticScheduleHit = objectMapper.readValue(new File(scheduleTranslatorMockUp.getElasticPayloadHitJsonFilePath()), Map.class);
+            ZonedDateTime estimatedTerminalCutoff = defaultScheduleTranslator.getEstimatedTerminalCutoff(elasticScheduleHit);
+            Assert.assertEquals("Expected null ", null, estimatedTerminalCutoff);
+        } catch (IOException ex) {
+            Assert.fail("IOException occurred reading json file -> " + ex.getMessage());
+        }
+    }
+
+    /**
      * Test of getBkCutoff method, of class DefaultScheduleTranslator. success
      */
     @Test

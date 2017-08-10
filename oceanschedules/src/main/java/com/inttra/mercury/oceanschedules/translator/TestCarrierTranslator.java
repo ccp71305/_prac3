@@ -109,6 +109,11 @@ public class TestCarrierTranslator implements ScheduleTranslator<Map<String,Obje
     }
 
     @Override
+    public ZonedDateTime getEstimatedTerminalCutoff(Map<String,Object> scheduleDataHit) {
+        return getDate(scheduleDataHit,"estimatedTerminalCutoff");
+    }
+
+    @Override
     public ZonedDateTime getTerminalCutoff(Map<String,Object> scheduleDataHit) {
         return getDate(scheduleDataHit,"terminalCutoff");
     }

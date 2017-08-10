@@ -53,7 +53,7 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
                 if (schedule != null) {
                     try {
                         Optional<CutoffOffset> cutoffOffsetOptional = cutoffOffsetService.getByScacAndLocation(schedule.getScac(), schedule.getOriginUnloc());
-                        cutoffOffsetOptional.ifPresent((CutoffOffset cutoffOffset) -> setTerminalCutOffOffset(schedule, cutoffOffset));
+                        cutoffOffsetOptional.ifPresent((CutoffOffset cutoffOffset) -> setEstimatedTerminalCutoffOffset(schedule, cutoffOffset));
                     } catch (PersistenceException pe) {
                         log.error("Database connectivity error", pe);
                         return;
@@ -63,7 +63,7 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
         }
     }
 
-    private void setTerminalCutOffOffset(Schedule schedule, CutoffOffset cutOffOffset) {
-        schedule.setTerminalCutoff(schedule.getOriginDepartureDate().minusDays(cutOffOffset.getTerminalCutoff()));
+    private void setEstimatedTerminalCutoffOffset(Schedule schedule, CutoffOffset cutOffOffset) {
+        schedule.setEstimatedTerminalCutoff(schedule.getOriginDepartureDate().minusDays(cutOffOffset.getTerminalCutoff()));
     }
 }
