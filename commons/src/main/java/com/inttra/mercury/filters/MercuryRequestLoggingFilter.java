@@ -14,8 +14,6 @@ import javax.ws.rs.container.PreMatching;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.ext.Provider;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Logging filter for mercury service request and response data
@@ -29,7 +27,6 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
     private final String xRequestIdHeaderAttribute = HttpHeaderEnum.X_REQUEST_ID.getAttribute();
     private static final MercuryServiceRequestLogger REQUEST_LOGGER =
             new MercuryServiceRequestLogger();
-    private final Logger rootLogger = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
 
     @Context
     private HttpServletRequest httpServletRequest;
@@ -48,16 +45,12 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
             headers.add(xRequestIdHeaderAttribute,
                     UUID.randomUUID().toString());
         }
-        if (rootLogger.isDebugEnabled()) {
-            REQUEST_LOGGER.logRequest(containerRequestContext);
-        }
+        REQUEST_LOGGER.logRequest(containerRequestContext);
     }
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext,
             ContainerResponseContext containerResponseContext) throws IOException {
-        if (rootLogger.isDebugEnabled()) {
-            REQUEST_LOGGER.logResponse(containerResponseContext);
-        }
+        REQUEST_LOGGER.logResponse(containerResponseContext);
     }
 }

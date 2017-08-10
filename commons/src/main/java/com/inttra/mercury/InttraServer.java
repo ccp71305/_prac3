@@ -38,6 +38,7 @@ import java.util.Map;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.ext.ExceptionMapper;
 import lombok.Builder;
+import lombok.extern.slf4j.Slf4j;
 import org.eclipse.jetty.servlets.DoSFilter;
 import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
 import vc.inreach.aws.request.AWSSigner;
@@ -46,6 +47,7 @@ import vc.inreach.aws.request.AWSSigningRequestInterceptor;
 /**
  * Inttra Server
  */
+@Slf4j
 public class InttraServer<T extends ApplicationConfiguration> extends Application<T> {
 
     public static final String HEALTH_CHECK_BASIC_FUNCTIONALITY = "Basic functionality";
@@ -85,7 +87,8 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
     @Override
     public void initialize(Bootstrap<T> bootstrap) {
-        bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory(configurationClass));
+        bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory(
+                configurationClass));
         super.initialize(bootstrap);
     }
 
@@ -93,8 +96,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
      * Starts the instance of the service.
      *
      * @param configuration Unused.
-     * @param environment Operating environment in which the jersey web service
-     * is registered.
+     * @param environment Operating environment in which the jersey web service is registered.
      * @throws Exception if something goes wrong.
      */
     @Override
@@ -129,7 +131,8 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
                 healthCheckMap.put(DATABASE_HEALTH_CHECK, DatabaseHealthCheck.class);
 
-                MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(myBatisMapperClasses,
+                MyBatisConfigModule myBatisConfigModule = new MyBatisConfigModule(
+                        myBatisMapperClasses,
                         AuroraDataSourceProvider.getAuroraDataSourceProvider(environment,
                                 ((DatabaseAppConfig) configuration).getDataSourceFactory()));
                 guiceModules.add(myBatisConfigModule);
@@ -162,7 +165,9 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
     private void registerFilters() {
         environment.jersey().register(CORSCustomFilter.class);
-        environment.jersey().register(MercuryRequestLoggingFilter.class);
+        if (log.isDebugEnabled()) {
+            environment.jersey().register(MercuryRequestLoggingFilter.class);
+        }
     }
 
     private void registerExceptions() {
@@ -188,7 +193,8 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         healthCheckMap.put(HEALTH_CHECK_BASIC_FUNCTIONALITY, AppHealthCheck.class);
 
         for (Map.Entry<String, Class<? extends HealthCheck>> healthCheck : healthCheckMap.entrySet()) {
-            environment.healthChecks().register(healthCheck.getKey(), injector.getInstance(healthCheck.getValue()));
+            environment.healthChecks().register(healthCheck.getKey(), injector.getInstance(
+                    healthCheck.getValue()));
         }
     }
 
@@ -218,7 +224,8 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
             bind(clazz).toInstance(applicationConfiguration);
 
             // Jersey client setup.
-            Client client = new JerseyClientBuilder(environment).using(applicationConfiguration.getJerseyClientConfiguration()).build(getName());
+            Client client = new JerseyClientBuilder(environment).using(applicationConfiguration.
+                    getJerseyClientConfiguration()).build(getName());
             client.register(JerseyClientRequestLoggingFilter.class);
             bind(Client.class).toInstance(client);
 
@@ -230,9 +237,12 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         protected void configureJestClient(ElasticSearchServiceConfig config) {
             final Supplier<LocalDateTime> clock = () -> LocalDateTime.now(ZoneOffset.UTC);
             AWSCredentialsProvider awsCredentialsProvider = new DefaultAWSCredentialsProviderChain();
-            final AWSSigner awsSigner = new AWSSigner(awsCredentialsProvider, config.getRegion(), config.getService(), clock);
-            final AWSSigningRequestInterceptor requestInterceptor = new AWSSigningRequestInterceptor(awsSigner);
-            bind(JestClient.class).toInstance(new JestClientBuilder(requestInterceptor, config.getEndpointUrl()).getJestClient());
+            final AWSSigner awsSigner = new AWSSigner(awsCredentialsProvider, config.getRegion(),
+                    config.getService(), clock);
+            final AWSSigningRequestInterceptor requestInterceptor =
+                    new AWSSigningRequestInterceptor(awsSigner);
+            bind(JestClient.class).toInstance(new JestClientBuilder(requestInterceptor, config.
+                    getEndpointUrl()).getJestClient());
         }
     }
 
