@@ -55,20 +55,11 @@ public class MercuryServiceRequestLogger extends MercuryRequestConsoleLogAppende
         }
     }
 
-    /**
-     * This method will append the entire buffer contents to the log
-     */
-    public void appendToLog() {
+    private void appendToLog() {
         log.debug(getFormattedMessage(buffer.toString()));
     }
 
-    /**
-     * This method is used to format log messages. Should be overridden for custom formats
-     *
-     * @param logMessage
-     * @return
-     */
-    public String getFormattedMessage(String logMessage) {
+    private String getFormattedMessage(String logMessage) {
         return "[" + logMessage + "]\n";
     }
 
