@@ -6,7 +6,7 @@ import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import java.io.IOException;
 import java.util.List;
 import javax.ws.rs.core.Response;
-import jersey.repackaged.com.google.common.collect.Lists;
+import jersey.repackaged.com.google.common.collect.ImmutableList;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.Header;
 
@@ -89,7 +89,7 @@ public class RestClientResponseResolver {
             if (response != null) {
                 int status = response.getStatus();
                 if (Response.Status.OK.getStatusCode() == status ||
-                         Response.Status.ACCEPTED.getStatusCode() == status) {
+                        Response.Status.ACCEPTED.getStatusCode() == status) {
                     return mapResponseEntity(objectMapper, response, responseClass);
                 } else {
                     response.close();
@@ -111,7 +111,7 @@ public class RestClientResponseResolver {
         JavaType type = objectMapper.getTypeFactory().constructCollectionType(List.class,
                 responseClass);
         if (responseClass.equals(Response.class)) {
-            return (List<T>) Lists.newArrayList(response);
+            return (List<T>) ImmutableList.of(response);
         } else if (responseClass.equals(Header.class)) {
             response.close();
             return (List<T>) objectMapper.convertValue(response.getHeaders(), type);
