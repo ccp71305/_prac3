@@ -2,18 +2,17 @@ package com.inttra.mercury.oceanschedules.controller;
 
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.inttra.mercury.exception.MercuryUuidException;
+import com.inttra.mercury.exception.model.ExceptionResponseRTO;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.resources.util.HttpHeaderEnum;
+import com.inttra.mercury.resources.util.LanguageMapper;
 import java.util.Locale;
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 import javax.ws.rs.ext.Provider;
-
-import com.inttra.mercury.exception.model.ExceptionResponseRTO;
-import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
-import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.resources.util.HttpHeaderEnum;
-import com.inttra.mercury.resources.util.LanguageMapper;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -40,8 +39,7 @@ public class OceanSchedulesExceptionMapper implements ExceptionMapper<Exception>
         } else if (exception instanceof MercuryOSRequestException) {
             MercuryOSRequestException mre = (MercuryOSRequestException) exception;
             return Response.status(Response.Status.BAD_REQUEST).entity(buildExceptionRTO(mre)).build();
-        }
-        else {
+        } else {
             if (exception instanceof UnrecognizedPropertyException) {
                 return Response.status(Response.Status.BAD_REQUEST).entity(buildExceptionRTO(new MercuryUuidException(0, "Invalid request payload"))).build();
             }
@@ -58,7 +56,8 @@ public class OceanSchedulesExceptionMapper implements ExceptionMapper<Exception>
                 locale = headerLocale;
             }
         }
-        return new ExceptionResponseRTO(mercuryException.getInterruptionId().toString(), String.valueOf(mercuryException.getErrorCode()), mercuryException.getLocalizedMessage(locale));
+        String xRequestIdHeader = httpServletRequest.getHeader(HttpHeaderEnum.X_REQUEST_ID.getAttribute());
+        return new ExceptionResponseRTO(xRequestIdHeader, String.valueOf(mercuryException.getErrorCode()), mercuryException.getLocalizedMessage(locale));
     }
 
 }

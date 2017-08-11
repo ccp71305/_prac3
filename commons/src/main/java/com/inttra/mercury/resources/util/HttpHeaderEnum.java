@@ -17,7 +17,8 @@ public enum HttpHeaderEnum {
     DATE("Date"),
     DATA_TYPE_VALUE_JSON("application/json"),
     OAUTH_TYPE_ID("oauth"),
-    BEARER_TYPE_ID("bearer");
+    BEARER_TYPE_ID("bearer"),
+    X_REQUEST_ID("x-request-id");
 
     private final String attribute;
 
