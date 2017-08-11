@@ -17,9 +17,9 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  *
- * This class provides mapping of all mercury exceptions to proper http response
- * types, enforcing contract consistency across all mercury services. This class
- * acts as a catch all to any exceptions thrown in mercury applications
+ * This class provides mapping of all mercury exceptions to proper http response types, enforcing
+ * contract consistency across all mercury services. This class acts as a catch all to any
+ * exceptions thrown in mercury applications
  */
 @Provider
 @Slf4j
@@ -35,20 +35,33 @@ public class OceanSchedulesExceptionMapper implements ExceptionMapper<Exception>
 
         if (exception instanceof MercuryOSServiceException) {
             MercuryOSServiceException mse = (MercuryOSServiceException) exception;
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(buildExceptionRTO(mse)).build();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(buildExceptionRTO(
+                    mse)).build();
+        } else if (exception.getCause() instanceof MercuryOSServiceException) {
+            MercuryOSServiceException mse = (MercuryOSServiceException) exception.getCause();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(buildExceptionRTO(
+                    mse)).build();
         } else if (exception instanceof MercuryOSRequestException) {
             MercuryOSRequestException mre = (MercuryOSRequestException) exception;
-            return Response.status(Response.Status.BAD_REQUEST).entity(buildExceptionRTO(mre)).build();
+            return Response.status(Response.Status.BAD_REQUEST).entity(buildExceptionRTO(mre)).
+                    build();
+        } else if (exception.getCause() instanceof MercuryOSRequestException) {
+            MercuryOSRequestException mre = (MercuryOSRequestException) exception.getCause();
+            return Response.status(Response.Status.BAD_REQUEST).entity(buildExceptionRTO(mre)).
+                    build();
         } else {
             if (exception instanceof UnrecognizedPropertyException) {
-                return Response.status(Response.Status.BAD_REQUEST).entity(buildExceptionRTO(new MercuryUuidException(0, "Invalid request payload"))).build();
+                return Response.status(Response.Status.BAD_REQUEST).entity(buildExceptionRTO(
+                        new MercuryUuidException(0, "Invalid request payload"))).build();
             }
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(buildExceptionRTO(new MercuryUuidException(0, exception.getClass().getSimpleName()))).build();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(buildExceptionRTO(
+                    new MercuryUuidException(0, exception.getClass().getSimpleName()))).build();
         }
     }
 
     private ExceptionResponseRTO buildExceptionRTO(MercuryUuidException mercuryException) {
-        String languageHeader = httpServletRequest.getHeader(HttpHeaderEnum.ACCEPT_LANGUAGE.getAttribute());
+        String languageHeader = httpServletRequest.getHeader(HttpHeaderEnum.ACCEPT_LANGUAGE.
+                getAttribute());
         Locale locale = Locale.ENGLISH;
         if (null != languageHeader) {
             Locale headerLocale = LanguageMapper.getLocale(languageHeader);
@@ -56,8 +69,10 @@ public class OceanSchedulesExceptionMapper implements ExceptionMapper<Exception>
                 locale = headerLocale;
             }
         }
-        String xRequestIdHeader = httpServletRequest.getHeader(HttpHeaderEnum.X_REQUEST_ID.getAttribute());
-        return new ExceptionResponseRTO(xRequestIdHeader, String.valueOf(mercuryException.getErrorCode()), mercuryException.getLocalizedMessage(locale));
+        String xRequestIdHeader = httpServletRequest.getHeader(HttpHeaderEnum.X_REQUEST_ID.
+                getAttribute());
+        return new ExceptionResponseRTO(xRequestIdHeader, String.valueOf(mercuryException.
+                getErrorCode()), mercuryException.getLocalizedMessage(locale));
     }
 
 }
