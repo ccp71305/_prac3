@@ -17,6 +17,12 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class JerseyClientRequestLogger extends MercuryRequestConsoleLogAppender {
 
+    /**
+     * This method takes a client request context object and logs detailed attributes from it,
+     * including properties, headers, payload, request and service information
+     *
+     * @param clientRequestContext
+     */
     public void logRequest(ClientRequestContext clientRequestContext) {
         if (clientRequestContext != null) {
             initializeBuffer(JerseyClientRequestLogger.class.
@@ -28,6 +34,12 @@ public class JerseyClientRequestLogger extends MercuryRequestConsoleLogAppender 
         }
     }
 
+    /**
+     * This method takes a client request context object and logs detailed attributes from it,
+     * including properties, headers, payload, request and service information
+     *
+     * @param clientResponseContext
+     */
     public void logResponse(ClientResponseContext clientResponseContext) {
         if (clientResponseContext != null) {
             initializeBuffer(JerseyClientRequestLogger.class.
@@ -79,11 +91,11 @@ public class JerseyClientRequestLogger extends MercuryRequestConsoleLogAppender 
     }
 
     private void extractRequestHeadersToBuffer(MultivaluedMap<String, Object> headers) {
-        appendObjectHeaders("Header", headers);
+        appendMapOfObjects("Header", headers);
     }
 
     private void extractResponseHeadersToBuffer(MultivaluedMap<String, String> headers) {
-        appendHeaders("Header", headers);
+        appendMapOfStrings("Header", headers);
     }
 
     private void extractRequestPayloadToBuffer(Object entity) {
@@ -95,7 +107,7 @@ public class JerseyClientRequestLogger extends MercuryRequestConsoleLogAppender 
         handleInputStreamPayload(clientResponseContext);
     }
 
-    public void handleInputStreamPayload(ClientResponseContext clientResponseContext) throws
+    private void handleInputStreamPayload(ClientResponseContext clientResponseContext) throws
             IOException {
         if (clientResponseContext != null) {
             try (ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {

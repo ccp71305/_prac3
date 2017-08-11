@@ -17,6 +17,12 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class MercuryServiceRequestLogger extends MercuryRequestConsoleLogAppender {
 
+    /**
+     * This method takes a container request context object and logs detailed attributes from it,
+     * including properties, headers, payload, request and service information
+     *
+     * @param containerRequestContext
+     */
     public void logRequest(ContainerRequestContext containerRequestContext) {
         if (containerRequestContext != null) {
             initializeBuffer(MercuryServiceRequestLogger.class.
@@ -32,6 +38,12 @@ public class MercuryServiceRequestLogger extends MercuryRequestConsoleLogAppende
         }
     }
 
+    /**
+     * This method takes a container response context object and logs detailed attributes from it,
+     * including properties, headers, payload, request and service information
+     *
+     * @param containerResponseContext
+     */
     public void logResponse(ContainerResponseContext containerResponseContext) {
         if (containerResponseContext != null) {
             initializeBuffer(MercuryServiceRequestLogger.class.
@@ -81,11 +93,11 @@ public class MercuryServiceRequestLogger extends MercuryRequestConsoleLogAppende
     }
 
     private void extractRequestHeadersToBuffer(MultivaluedMap<String, String> headers) {
-        appendHeaders("Header", headers);
+        appendMapOfStrings("Header", headers);
     }
 
     private void extractResponseHeadersToBuffer(MultivaluedMap<String, Object> headers) {
-        appendObjectHeaders("Header", headers);
+        appendMapOfObjects("Header", headers);
     }
 
     private void extractRequestPayloadToBuffer(ContainerRequestContext containerRequestContext)
@@ -97,7 +109,7 @@ public class MercuryServiceRequestLogger extends MercuryRequestConsoleLogAppende
         appendObjectPayload("Payload", entity);
     }
 
-    public void handleInputStreamPayload(ContainerRequestContext containerRequestContext) throws
+    private void handleInputStreamPayload(ContainerRequestContext containerRequestContext) throws
             IOException {
         if (containerRequestContext != null) {
             try (ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
