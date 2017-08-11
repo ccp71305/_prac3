@@ -30,7 +30,7 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
     private static final int ELASTIC_URL_PARTS_LENGTH = 5;
     private static final String ELASTIC_SEARCH_SERVICE_NAME = "es";
     private ServiceDiscoveryConfig inttraScheduleResource;
-    private String inttraScheduleResourceDomain = inttraScheduleResource.getDomain();
+    private String inttraScheduleResourceDomain;
 
     @Override
     public void filter(ClientRequestContext crc) throws IOException {
@@ -139,7 +139,9 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
     }
 
     public void setInttraScheduleResource(ServiceDiscoveryConfig inttraScheduleResource) {
-        this.inttraScheduleResource = inttraScheduleResource;
-        this.inttraScheduleResourceDomain = inttraScheduleResource.getDomain();
+        if (inttraScheduleResource != null) {
+            this.inttraScheduleResource = inttraScheduleResource;
+            this.inttraScheduleResourceDomain = inttraScheduleResource.getDomain();
+        }
     }
 }

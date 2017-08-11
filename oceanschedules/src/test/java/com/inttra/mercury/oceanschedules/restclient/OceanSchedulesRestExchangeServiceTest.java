@@ -13,7 +13,6 @@ import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import mockit.Deencapsulation;
-import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Test;
@@ -30,7 +29,6 @@ public class OceanSchedulesRestExchangeServiceTest {
 
     private final OceanSchedulesRestExchangeService restExchangeService;
 
-    @Mocked
     private final AuthorizationService authorizationService;
 
     private final ServiceLocator serviceLocator;
