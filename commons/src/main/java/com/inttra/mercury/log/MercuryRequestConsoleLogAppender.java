@@ -18,34 +18,7 @@ import org.glassfish.jersey.message.internal.ReaderWriter;
 @Slf4j
 public class MercuryRequestConsoleLogAppender {
 
-    private StringBuilder buffer;
-
-    /**
-     * This method will add a single element entry to the buffer
-     *
-     * @param elementName
-     * @param elementLine
-     */
-    public void appendToBuffer(String elementName, String elementLine) {
-        buffer.append(elementName).append(" -> ").append(elementLine).append("\n");
-    }
-
-    /**
-     * This method will append the entire buffer contents to the log
-     */
-    public void appendToLog() {
-        log.debug(getFormattedMessage(buffer.toString()));
-    }
-
-    /**
-     * This method is used to format log messages. Should be overridden for custom formats
-     *
-     * @param logMessage
-     * @return
-     */
-    public String getFormattedMessage(String logMessage) {
-        return "[" + logMessage + "]\n";
-    }
+    protected StringBuilder buffer;
 
     /**
      * Initialized a default buffer size of 256 characters to hold the elements of the log message
@@ -58,6 +31,16 @@ public class MercuryRequestConsoleLogAppender {
         buffer.append("\n");
         buffer.append(loggerName);
         buffer.append("\n");
+    }
+
+    /**
+     * This method will add a single element entry to the buffer
+     *
+     * @param elementName
+     * @param elementLine
+     */
+    public void appendToBuffer(String elementName, String elementLine) {
+        buffer.append(elementName).append(" -> ").append(elementLine).append("\n");
     }
 
     /**
