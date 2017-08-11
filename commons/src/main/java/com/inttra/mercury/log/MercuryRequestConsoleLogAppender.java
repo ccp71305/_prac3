@@ -18,41 +18,45 @@ import org.glassfish.jersey.message.internal.ReaderWriter;
 @Slf4j
 public class MercuryRequestConsoleLogAppender {
 
-    protected StringBuilder buffer;
-
     /**
      * Initialized a default buffer size of 256 characters to hold the elements of the log message
      *
      * @param loggerName
+     * @return
      */
-    public void initializeBuffer(String loggerName) {
-        buffer = new StringBuilder(256);
+    public StringBuilder initializeBuffer(String loggerName) {
+        StringBuilder buffer = new StringBuilder(256);
         buffer.setLength(0);
         buffer.append("\n");
         buffer.append(loggerName);
         buffer.append("\n");
+        return buffer;
     }
 
     /**
      * This method will add a single element entry to the buffer
      *
+     * @param buffer
      * @param elementName
      * @param elementLine
      */
-    public void appendToBuffer(String elementName, String elementLine) {
+    public void appendToBuffer(StringBuilder buffer, String elementName, String elementLine) {
         buffer.append(elementName).append(" -> ").append(elementLine).append("\n");
     }
 
     /**
      * Helper method to append a map of string elements to the buffer
      *
+     * @param buffer
      * @param elementName
      * @param headers
      */
-    public void appendMapOfStrings(String elementName, MultivaluedMap<String, String> headers) {
+    public void appendMapOfStrings(StringBuilder buffer, String elementName,
+            MultivaluedMap<String, String> headers) {
         if (headers != null && !headers.isEmpty()) {
             headers.entrySet().stream().forEach((Map.Entry<String, List<String>> headerEntry) -> {
-                appendToBuffer(elementName, headerEntry.getKey() + "=" + headerEntry.getValue());
+                appendToBuffer(buffer, elementName, headerEntry.getKey() + "=" + headerEntry.
+                        getValue());
             });
         }
     }
@@ -60,13 +64,16 @@ public class MercuryRequestConsoleLogAppender {
     /**
      * Helper method to append map of object elements to the buffer
      *
+     * @param buffer
      * @param elementName
      * @param headers
      */
-    public void appendMapOfObjects(String elementName, MultivaluedMap<String, Object> headers) {
+    public void appendMapOfObjects(StringBuilder buffer, String elementName,
+            MultivaluedMap<String, Object> headers) {
         if (headers != null && !headers.isEmpty()) {
             headers.entrySet().stream().forEach((Map.Entry<String, List<Object>> headerEntry) -> {
-                appendToBuffer(elementName, headerEntry.getKey() + "=" + headerEntry.getValue());
+                appendToBuffer(buffer, elementName, headerEntry.getKey() + "=" + headerEntry.
+                        getValue());
             });
         }
     }
@@ -74,38 +81,41 @@ public class MercuryRequestConsoleLogAppender {
     /**
      * Helper method to append a payload entity object to the buffer
      *
+     * @param buffer
      * @param elementName
      * @param entity
      */
-    public void appendObjectPayload(String elementName, Object entity) {
+    public void appendObjectPayload(StringBuilder buffer, String elementName, Object entity) {
         if (entity == null) {
-            appendToBuffer(elementName, "Empty");
+            appendToBuffer(buffer, elementName, "Empty");
         } else {
-            appendToBuffer(elementName, entity.toString());
+            appendToBuffer(buffer, elementName, entity.toString());
         }
     }
 
     /**
      * Helper method to append a request InputStream to the buffer
      *
+     * @param buffer
      * @param elementName
      * @param entityStream
      * @param byteArrayOutputStream
      * @return
      * @throws IOException
      */
-    public byte[] appendRequestEntity(String elementName, InputStream entityStream,
+    public byte[] appendRequestEntity(StringBuilder buffer, String elementName,
+            InputStream entityStream,
             ByteArrayOutputStream byteArrayOutputStream)
             throws IOException {
         byte[] requestEntity;
         try (BufferedInputStream bufferedInputStream = new BufferedInputStream(entityStream)) {
             ReaderWriter.writeTo(bufferedInputStream, byteArrayOutputStream);
-            requestEntity = buildRequestEntityString(elementName, byteArrayOutputStream);
+            requestEntity = buildRequestEntityString(buffer, elementName, byteArrayOutputStream);
         }
         return requestEntity;
     }
 
-    private byte[] buildRequestEntityString(String elementName,
+    private byte[] buildRequestEntityString(StringBuilder buffer, String elementName,
             ByteArrayOutputStream byteArrayOutputStream) {
         final StringBuilder stringBuilder = new StringBuilder();
         byte[] requestEntity = byteArrayOutputStream.toByteArray();
@@ -114,7 +124,7 @@ public class MercuryRequestConsoleLogAppender {
         } else {
             stringBuilder.append(new String(requestEntity));
         }
-        appendToBuffer(elementName, stringBuilder.toString());
+        appendToBuffer(buffer, elementName, stringBuilder.toString());
         return requestEntity;
     }
 }

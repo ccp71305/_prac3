@@ -25,16 +25,16 @@ public class MercuryServiceRequestLogger extends MercuryRequestConsoleLogAppende
      */
     public void logRequest(ContainerRequestContext containerRequestContext) {
         if (containerRequestContext != null) {
-            initializeBuffer(MercuryServiceRequestLogger.class.
+            StringBuilder buffer = initializeBuffer(MercuryServiceRequestLogger.class.
                     getSimpleName());
-            extractRequestAttributesToBuffer(containerRequestContext);
-            extractRequestHeadersToBuffer(containerRequestContext.getHeaders());
+            extractRequestAttributesToBuffer(buffer, containerRequestContext);
+            extractRequestHeadersToBuffer(buffer, containerRequestContext.getHeaders());
             try {
-                extractRequestPayloadToBuffer(containerRequestContext);
+                extractRequestPayloadToBuffer(buffer, containerRequestContext);
             } catch (IOException ex) {
-                appendToBuffer("Exception", ex.getMessage());
+                appendToBuffer(buffer, "Exception", ex.getMessage());
             }
-            appendToLog();
+            appendToLog(buffer);
         }
     }
 
@@ -42,20 +42,21 @@ public class MercuryServiceRequestLogger extends MercuryRequestConsoleLogAppende
      * This method takes a container response context object and logs detailed attributes from it,
      * including properties, headers, payload, request and service information
      *
+     * @param buffer
      * @param containerResponseContext
      */
-    public void logResponse(ContainerResponseContext containerResponseContext) {
+    public void logResponse(StringBuilder buffer, ContainerResponseContext containerResponseContext) {
         if (containerResponseContext != null) {
             initializeBuffer(MercuryServiceRequestLogger.class.
                     getSimpleName());
-            extractResponseAttributesToBuffer(containerResponseContext);
-            extractResponseHeadersToBuffer(containerResponseContext.getHeaders());
-            extractResponsePayloadToBuffer(containerResponseContext.getEntity());
-            appendToLog();
+            extractResponseAttributesToBuffer(buffer, containerResponseContext);
+            extractResponseHeadersToBuffer(buffer, containerResponseContext.getHeaders());
+            extractResponsePayloadToBuffer(buffer, containerResponseContext.getEntity());
+            appendToLog(buffer);
         }
     }
 
-    private void appendToLog() {
+    private void appendToLog(StringBuilder buffer) {
         log.debug(getFormattedMessage(buffer.toString()));
     }
 
@@ -63,65 +64,71 @@ public class MercuryServiceRequestLogger extends MercuryRequestConsoleLogAppende
         return "[" + logMessage + "]\n";
     }
 
-    private void extractRequestAttributesToBuffer(ContainerRequestContext request) {
+    private void extractRequestAttributesToBuffer(StringBuilder buffer,
+            ContainerRequestContext request) {
         if (request != null) {
-            appendToBuffer("Method", request.getMethod() != null ?
+            appendToBuffer(buffer, "Method", request.getMethod() != null ?
                     request.getMethod() : null);
-            appendToBuffer("Language", request.getLanguage() !=
+            appendToBuffer(buffer, "Language", request.getLanguage() !=
                     null ? request.getLanguage().toString() : null);
             UriInfo uriInfo = request.getUriInfo();
             if (uriInfo != null) {
-                appendToBuffer("URI path", uriInfo.getPath() !=
+                appendToBuffer(buffer, "URI path", uriInfo.getPath() !=
                         null ? uriInfo.getPath() : null);
-                appendToBuffer("URI query parameters", uriInfo.
+                appendToBuffer(buffer, "URI query parameters", uriInfo.
                         getQueryParameters() != null ? uriInfo.getQueryParameters().toString() :
                                 null);
             }
-            appendToBuffer("Media type", request.getMediaType() !=
+            appendToBuffer(buffer, "Media type", request.getMediaType() !=
                     null ? request.getMediaType().toString() : null);
         }
     }
 
-    private void extractResponseAttributesToBuffer(ContainerResponseContext response) {
+    private void extractResponseAttributesToBuffer(StringBuilder buffer,
+            ContainerResponseContext response) {
         if (response != null) {
-            appendToBuffer("Language",
+            appendToBuffer(buffer, "Language",
                     response.getLanguage() != null ? response.getLanguage().toString() : null);
-            appendToBuffer("Allowed methods",
+            appendToBuffer(buffer, "Allowed methods",
                     response.getAllowedMethods() != null ? response.getAllowedMethods().toString() :
                     null);
-            appendToBuffer("Media type",
+            appendToBuffer(buffer, "Media type",
                     response.getMediaType() != null ? response.getMediaType().toString() : null);
-            appendToBuffer("Location",
+            appendToBuffer(buffer, "Location",
                     response.getLocation() != null ? response.getLocation().toString() : null);
-            appendToBuffer("Status info",
+            appendToBuffer(buffer, "Status info",
                     response.getStatusInfo() != null ? response.getStatusInfo().toString() : null);
-            appendToBuffer("Links",
+            appendToBuffer(buffer, "Links",
                     response.getLinks() != null ? response.getLinks().toString() : null);
         }
     }
 
-    private void extractRequestHeadersToBuffer(MultivaluedMap<String, String> headers) {
-        appendMapOfStrings("Header", headers);
+    private void extractRequestHeadersToBuffer(StringBuilder buffer,
+            MultivaluedMap<String, String> headers) {
+        appendMapOfStrings(buffer, "Header", headers);
     }
 
-    private void extractResponseHeadersToBuffer(MultivaluedMap<String, Object> headers) {
-        appendMapOfObjects("Header", headers);
+    private void extractResponseHeadersToBuffer(StringBuilder buffer,
+            MultivaluedMap<String, Object> headers) {
+        appendMapOfObjects(buffer, "Header", headers);
     }
 
-    private void extractRequestPayloadToBuffer(ContainerRequestContext containerRequestContext)
+    private void extractRequestPayloadToBuffer(StringBuilder buffer,
+            ContainerRequestContext containerRequestContext)
             throws IOException {
-        handleInputStreamPayload(containerRequestContext);
+        handleInputStreamPayload(buffer, containerRequestContext);
     }
 
-    private void extractResponsePayloadToBuffer(Object entity) {
-        appendObjectPayload("Payload", entity);
+    private void extractResponsePayloadToBuffer(StringBuilder buffer, Object entity) {
+        appendObjectPayload(buffer, "Payload", entity);
     }
 
-    private void handleInputStreamPayload(ContainerRequestContext containerRequestContext) throws
+    private void handleInputStreamPayload(StringBuilder buffer,
+            ContainerRequestContext containerRequestContext) throws
             IOException {
         if (containerRequestContext != null) {
             try (ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
-                byte[] requestEntity = appendRequestEntity(
+                byte[] requestEntity = appendRequestEntity(buffer,
                         "Payload", containerRequestContext.getEntityStream(), byteArrayOutputStream);
                 containerRequestContext.setEntityStream(new ByteArrayInputStream(requestEntity));
             }
