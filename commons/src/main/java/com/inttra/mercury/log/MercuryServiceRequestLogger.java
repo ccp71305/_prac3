@@ -42,12 +42,11 @@ public class MercuryServiceRequestLogger extends MercuryRequestConsoleLogAppende
      * This method takes a container response context object and logs detailed attributes from it,
      * including properties, headers, payload, request and service information
      *
-     * @param buffer
      * @param containerResponseContext
      */
-    public void logResponse(StringBuilder buffer, ContainerResponseContext containerResponseContext) {
+    public void logResponse(ContainerResponseContext containerResponseContext) {
         if (containerResponseContext != null) {
-            initializeBuffer(MercuryServiceRequestLogger.class.
+            StringBuilder buffer = initializeBuffer(MercuryServiceRequestLogger.class.
                     getSimpleName());
             extractResponseAttributesToBuffer(buffer, containerResponseContext);
             extractResponseHeadersToBuffer(buffer, containerResponseContext.getHeaders());

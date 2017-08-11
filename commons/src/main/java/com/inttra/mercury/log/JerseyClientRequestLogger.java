@@ -38,12 +38,11 @@ public class JerseyClientRequestLogger extends MercuryRequestConsoleLogAppender 
      * This method takes a client request context object and logs detailed attributes from it,
      * including properties, headers, payload, request and service information
      *
-     * @param buffer
      * @param clientResponseContext
      */
-    public void logResponse(StringBuilder buffer, ClientResponseContext clientResponseContext) {
+    public void logResponse(ClientResponseContext clientResponseContext) {
         if (clientResponseContext != null) {
-            initializeBuffer(JerseyClientRequestLogger.class.
+            StringBuilder buffer = initializeBuffer(JerseyClientRequestLogger.class.
                     getSimpleName());
             extractResponseAttributesToBuffer(buffer, clientResponseContext);
             extractResponseHeadersToBuffer(buffer, clientResponseContext.getHeaders());
