@@ -43,8 +43,8 @@ public class RestClientResponseResolver {
             if (response != null) {
                 int status = response.getStatus();
                 //TODO remove non-restful OK status after migrating elastic-search calls to amazon api
-                if (Response.Status.CREATED.getStatusCode() == status || Response.Status.OK.
-                        getStatusCode() == status) {
+                if (Response.Status.CREATED.getStatusCode() == status ||
+                        Response.Status.OK.getStatusCode() == status) {
                     return mapResponseEntity(objectMapper, response, responseClass);
                 } else if (Response.Status.NO_CONTENT.getStatusCode() == status) {
                     response.close();
@@ -89,7 +89,7 @@ public class RestClientResponseResolver {
             if (response != null) {
                 int status = response.getStatus();
                 if (Response.Status.OK.getStatusCode() == status ||
-                        Response.Status.ACCEPTED.getStatusCode() == status) {
+                         Response.Status.ACCEPTED.getStatusCode() == status) {
                     return mapResponseEntity(objectMapper, response, responseClass);
                 } else {
                     response.close();
