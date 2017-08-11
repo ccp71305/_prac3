@@ -47,8 +47,10 @@ public class ElasticSearchAuthorizationFilterTest {
     @Before
     public void setUp() {
         client = ClientBuilder.newClient();
-        esAuthFilter = new ElasticSearchAuthorizationFilter();
         elasticSearchAuthFilterMockUp = new ElasticSearchAuthorizationFilterMockUp();
+        esAuthFilter = new ElasticSearchAuthorizationFilter();
+        esAuthFilter.setInttraScheduleResource(elasticSearchAuthFilterMockUp.
+                getInttraFallBackResource());
     }
 
     @After
@@ -63,24 +65,24 @@ public class ElasticSearchAuthorizationFilterTest {
     public void testElasticSearchAuthorizationFilterClientRegistration() {
         System.out.println("testElasticSearchAuthorizationFilterClientRegistration");
         client.register(esAuthFilter);
-        Assert.assertTrue(client.getConfiguration().isRegistered(ElasticSearchAuthorizationFilter.class));
+        Assert.assertTrue(client.getConfiguration().isRegistered(
+                ElasticSearchAuthorizationFilter.class));
     }
 
     /**
-     * Test registration of provider class ElasticSearchAuthorizationFilter
-     * success
+     * Test registration of provider class ElasticSearchAuthorizationFilter success
      */
     @Test
     public void testElasticSearchAuthorizationFilterWebTargetRegistration() {
         System.out.println("testElasticSearchAuthorizationFilterWebTargetRegistration");
         WebTarget target = client.target(ElasticSearchAuthorizationFilterMockUp.GOOGLE_SEARCH_URL);
         target.register(esAuthFilter);
-        Assert.assertTrue(target.getConfiguration().isRegistered(ElasticSearchAuthorizationFilter.class));
+        Assert.assertTrue(target.getConfiguration().isRegistered(
+                ElasticSearchAuthorizationFilter.class));
     }
 
     /**
-     * Test addSignedHeadersToRequest method of class
-     * ElasticSearchAuthorizationFilter success
+     * Test addSignedHeadersToRequest method of class ElasticSearchAuthorizationFilter success
      */
     @Test
     public void testAddSignedHeadersToRequestSuccess() {
@@ -89,7 +91,8 @@ public class ElasticSearchAuthorizationFilterTest {
             elasticSearchAuthFilterMockUp.initializeFilterSuccessMockUp();
             new Expectations() {
                 {
-                    elasticSearchRequestSigner.buildSignedHeaders(anyString, anyString, anyString, withNotNull(), withNotNull(), withNotNull());
+                    elasticSearchRequestSigner.buildSignedHeaders(anyString, anyString, anyString,
+                            withNotNull(), withNotNull(), withNotNull());
                     times = 1;
                     result = buildSignedHeadersMap();
                 }
@@ -112,8 +115,8 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test addSignedHeadersToRequest method of class
-     * ElasticSearchAuthorizationFilter null service name
+     * Test addSignedHeadersToRequest method of class ElasticSearchAuthorizationFilter null service
+     * name
      */
     @Test
     public void testAddSignedHeadersToRequestNullServiceName() {
@@ -137,12 +140,13 @@ public class ElasticSearchAuthorizationFilterTest {
         } catch (MercuryOSServiceException ex) {
             errorCode = ex.getErrorCode();
         }
-        Assert.assertEquals("Expected exception type ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_INVALID_ELASTIC_SEARCH_URL.getErrorCode(), errorCode);
+        Assert.assertEquals("Expected exception type ",
+                MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_INVALID_ELASTIC_SEARCH_URL.
+                        getErrorCode(), errorCode);
     }
 
     /**
-     * Test addSignedHeadersToRequest method of class
-     * ElasticSearchAuthorizationFilter null region
+     * Test addSignedHeadersToRequest method of class ElasticSearchAuthorizationFilter null region
      */
     @Test
     public void testAddSignedHeadersToRequestNullRegion() {
@@ -166,12 +170,14 @@ public class ElasticSearchAuthorizationFilterTest {
         } catch (MercuryOSServiceException ex) {
             errorCode = ex.getErrorCode();
         }
-        Assert.assertEquals("Expected exception type ", MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_INVALID_ELASTIC_SEARCH_URL.getErrorCode(), errorCode);
+        Assert.assertEquals("Expected exception type ",
+                MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_INVALID_ELASTIC_SEARCH_URL.
+                        getErrorCode(), errorCode);
     }
 
     /**
-     * Test addSignedHeadersToRequest method of class
-     * ElasticSearchAuthorizationFilter null clientRequestContext
+     * Test addSignedHeadersToRequest method of class ElasticSearchAuthorizationFilter null
+     * clientRequestContext
      */
     @Test
     public void testAddSignedHeadersToRequestNullClientRequestContext() {
@@ -186,13 +192,13 @@ public class ElasticSearchAuthorizationFilterTest {
                     new Class<?>[]{ClientRequestContext.class}, (Object) null);
             Assert.fail("Expected NullPointerException to occur");
         } catch (NullPointerException ex) {
-            Assert.assertSame("IOException occurred during execution", NullPointerException.class, ex.getClass());
+            Assert.assertSame("IOException occurred during execution", NullPointerException.class,
+                    ex.getClass());
         }
     }
 
     /**
-     * Test extractRegion method of class ElasticSearchAuthorizationFilter null
-     * region
+     * Test extractRegion method of class ElasticSearchAuthorizationFilter null region
      */
     @Test
     public void testExtractRegionNullRegion() {
@@ -203,8 +209,7 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test extractRegion method of class ElasticSearchAuthorizationFilter
-     * malformed url 1 parts
+     * Test extractRegion method of class ElasticSearchAuthorizationFilter malformed url 1 parts
      */
     @Test
     public void testExtractRegionMalformedUrl1Parts() {
@@ -215,8 +220,7 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test extractRegion method of class ElasticSearchAuthorizationFilter
-     * malformed url 2 parts
+     * Test extractRegion method of class ElasticSearchAuthorizationFilter malformed url 2 parts
      */
     @Test
     public void testExtractRegionMalformedUrl2Parts() {
@@ -227,8 +231,7 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test extractRegion method of class ElasticSearchAuthorizationFilter
-     * malformed url 3 parts
+     * Test extractRegion method of class ElasticSearchAuthorizationFilter malformed url 3 parts
      */
     @Test
     public void testExtractRegionMalformedUrl3Parts() {
@@ -239,8 +242,7 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test extractRegion method of class ElasticSearchAuthorizationFilter
-     * malformed url 4 parts
+     * Test extractRegion method of class ElasticSearchAuthorizationFilter malformed url 4 parts
      */
     @Test
     public void testExtractRegionMalformedUrl4Parts() {
@@ -251,20 +253,19 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test extractRegion method of class ElasticSearchAuthorizationFilter
-     * success 5 parts
+     * Test extractRegion method of class ElasticSearchAuthorizationFilter success 5 parts
      */
     @Test
     public void testExtractRegionSuccess() {
         System.out.println("testExtractRegionSuccess");
         String result = Deencapsulation.invoke(esAuthFilter, "extractRegion",
-                new Class<?>[]{String.class}, ElasticSearchAuthorizationFilterMockUp.ELASTIC_SEARCH_URL);
+                new Class<?>[]{String.class},
+                ElasticSearchAuthorizationFilterMockUp.ELASTIC_SEARCH_URL);
         Assert.assertEquals("Expected result us-east-1 ", "us-east-1", result);
     }
 
     /**
-     * Test extractRegion method of class ElasticSearchAuthorizationFilter
-     * malformed url 6 parts
+     * Test extractRegion method of class ElasticSearchAuthorizationFilter malformed url 6 parts
      */
     @Test
     public void testExtractRegionMalformedUrl6Parts() {
@@ -275,8 +276,7 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test extractServiceName method of class ElasticSearchAuthorizationFilter
-     * null serviceName
+     * Test extractServiceName method of class ElasticSearchAuthorizationFilter null serviceName
      */
     @Test
     public void testExtractServiceNameNullServiceName() {
@@ -287,8 +287,8 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test extractServiceName method of class ElasticSearchAuthorizationFilter
-     * malformed url 1 parts
+     * Test extractServiceName method of class ElasticSearchAuthorizationFilter malformed url 1
+     * parts
      */
     @Test
     public void testExtractServiceNameMalformedUrl1Parts() {
@@ -299,8 +299,8 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test extractServiceName method of class ElasticSearchAuthorizationFilter
-     * malformed url 2 parts
+     * Test extractServiceName method of class ElasticSearchAuthorizationFilter malformed url 2
+     * parts
      */
     @Test
     public void testExtractServiceNameMalformedUrl2Parts() {
@@ -311,8 +311,8 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test extractServiceName method of class ElasticSearchAuthorizationFilter
-     * malformed url 3 parts
+     * Test extractServiceName method of class ElasticSearchAuthorizationFilter malformed url 3
+     * parts
      */
     @Test
     public void testExtractServiceNameMalformedUrl3Parts() {
@@ -323,8 +323,8 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test extractServiceName method of class ElasticSearchAuthorizationFilter
-     * malformed url 4 parts
+     * Test extractServiceName method of class ElasticSearchAuthorizationFilter malformed url 4
+     * parts
      */
     @Test
     public void testExtractServiceNameMalformedUrl4Parts() {
@@ -335,20 +335,20 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test extractServiceName method of class ElasticSearchAuthorizationFilter
-     * success 5 parts
+     * Test extractServiceName method of class ElasticSearchAuthorizationFilter success 5 parts
      */
     @Test
     public void testExtractServiceNameSuccess() {
         System.out.println("testExtractServiceNameSuccess");
         String result = Deencapsulation.invoke(esAuthFilter, "extractServiceName",
-                new Class<?>[]{String.class}, ElasticSearchAuthorizationFilterMockUp.ELASTIC_SEARCH_URL);
+                new Class<?>[]{String.class},
+                ElasticSearchAuthorizationFilterMockUp.ELASTIC_SEARCH_URL);
         Assert.assertEquals("Expected result us-east-1 ", "es", result);
     }
 
     /**
-     * Test extractServiceName method of class ElasticSearchAuthorizationFilter
-     * malformed url 6 parts
+     * Test extractServiceName method of class ElasticSearchAuthorizationFilter malformed url 6
+     * parts
      */
     @Test
     public void testExtractServiceNameMalformedUrl6Parts() {
@@ -359,8 +359,7 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test getQueryParamMap method of class ElasticSearchAuthorizationFilter
-     * null
+     * Test getQueryParamMap method of class ElasticSearchAuthorizationFilter null
      */
     @Test
     public void testGetQueryParamMapNull() {
@@ -371,8 +370,8 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test getQueryParamMap method of class ElasticSearchAuthorizationFilter
-     * success correct map size
+     * Test getQueryParamMap method of class ElasticSearchAuthorizationFilter success correct map
+     * size
      */
     @Test
     public void testGetQueryParamMapSuccessCorrectMapSize() {
@@ -384,8 +383,8 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test getQueryParamMap method of class ElasticSearchAuthorizationFilter
-     * success correct map value 1st param
+     * Test getQueryParamMap method of class ElasticSearchAuthorizationFilter success correct map
+     * value 1st param
      */
     @Test
     public void testGetQueryParamMapSuccessCorrectMapValue1stParam() {
@@ -397,8 +396,8 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test getQueryParamMap method of class ElasticSearchAuthorizationFilter
-     * success correct map value 2nd param
+     * Test getQueryParamMap method of class ElasticSearchAuthorizationFilter success correct map
+     * value 2nd param
      */
     @Test
     public void testGetQueryParamMapSuccessCorrectMapValue2ndParam() {
@@ -421,8 +420,7 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test getHeaderMap method of class ElasticSearchAuthorizationFilter
-     * success
+     * Test getHeaderMap method of class ElasticSearchAuthorizationFilter success
      */
     @Test
     public void testGetHeaderMapSuccess() {
@@ -437,8 +435,7 @@ public class ElasticSearchAuthorizationFilterTest {
     }
 
     /**
-     * Test getEntityByteArray method of class ElasticSearchAuthorizationFilter
-     * success
+     * Test getEntityByteArray method of class ElasticSearchAuthorizationFilter success
      */
     @Test
     public void testGetEntityByteArraySuccess() {
@@ -447,12 +444,12 @@ public class ElasticSearchAuthorizationFilterTest {
         byte[] expectedByteArray = input.toString().getBytes();
         byte[] result = Deencapsulation.invoke(esAuthFilter, "getEntityByteArray",
                 new Class<?>[]{Object.class}, input);
-        Assert.assertEquals("Expected empty byte[] ", Arrays.toString(expectedByteArray), Arrays.toString(result));
+        Assert.assertEquals("Expected empty byte[] ", Arrays.toString(expectedByteArray), Arrays.
+                toString(result));
     }
 
     /**
-     * Test getEntityByteArray method of class ElasticSearchAuthorizationFilter
-     * null
+     * Test getEntityByteArray method of class ElasticSearchAuthorizationFilter null
      */
     @Test
     public void testGetEntityByteArrayNull() {
@@ -461,12 +458,12 @@ public class ElasticSearchAuthorizationFilterTest {
         byte[] expectedByteArray = "".getBytes();
         byte[] result = Deencapsulation.invoke(esAuthFilter, "getEntityByteArray",
                 new Class<?>[]{Object.class}, input);
-        Assert.assertEquals("Expected empty byte[] ", Arrays.toString(expectedByteArray), Arrays.toString(result));
+        Assert.assertEquals("Expected empty byte[] ", Arrays.toString(expectedByteArray), Arrays.
+                toString(result));
     }
 
     /**
-     * Test getEntityByteArray method of class ElasticSearchAuthorizationFilter
-     * success
+     * Test getEntityByteArray method of class ElasticSearchAuthorizationFilter success
      */
     @Test
     public void testGetEntityByteArrayEmpty() {
@@ -475,7 +472,8 @@ public class ElasticSearchAuthorizationFilterTest {
         byte[] expectedByteArray = input.toString().getBytes();
         byte[] result = Deencapsulation.invoke(esAuthFilter, "getEntityByteArray",
                 new Class<?>[]{Object.class}, input);
-        Assert.assertEquals("Expected empty byte[] ", Arrays.toString(expectedByteArray), Arrays.toString(result));
+        Assert.assertEquals("Expected empty byte[] ", Arrays.toString(expectedByteArray), Arrays.
+                toString(result));
     }
 
     private Map<String, Object> buildSignedHeadersMap() {
