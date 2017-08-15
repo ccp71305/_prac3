@@ -156,7 +156,7 @@ public class LocationMasterDataUpload extends Task {
 
         final Date date = new Date();
 
-        List<Identifier<LocationIdentifierType>> identifierList = new ArrayList<Identifier<LocationIdentifierType>>();
+        List<GeographyIdentifier<LocationIdentifierType>> identifierList = new ArrayList<GeographyIdentifier<LocationIdentifierType>>();
         identifierList.add(createLocationIdentifier(LocationIdentifierType.UNLOCODE, UNLOCODE));
 
         instance.addNewLocation(Location.builder()
@@ -175,10 +175,10 @@ public class LocationMasterDataUpload extends Task {
         );
     }
 
-    private Identifier<LocationIdentifierType> createLocationIdentifier(LocationIdentifierType code, String value) {
+    private GeographyIdentifier<LocationIdentifierType> createLocationIdentifier(LocationIdentifierType code, String value) {
         final Date date = new Date();
 
-        final Identifier<LocationIdentifierType> locationIdentifierTypeIdentifier = new Identifier<LocationIdentifierType>();
+        final GeographyIdentifier<LocationIdentifierType> locationIdentifierTypeIdentifier = new GeographyIdentifier<LocationIdentifierType>();
 
         locationIdentifierTypeIdentifier.setType(code);
         locationIdentifierTypeIdentifier.setValue(value);

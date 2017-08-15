@@ -64,12 +64,6 @@ public class Address {
     private String url;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date createdDateUtc;
-
-    @Size(max = 35)
-    private String createdBy;
-
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedDateUtc;
 
     @Size(max = 35)

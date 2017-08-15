@@ -115,8 +115,15 @@ public class NetworkParticipantResource {
             }
         }
 
-        NetworkParticipant networkParticipant = NetworkParticipant.builder().type(type).globalId(globalId).name(name)
-              .name1(name1).name2(name2).status(status).identifier(identifiers).networkFunction(networkFunctions).build();
+
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setGlobalId(globalId);
+        networkParticipant.setName(name);
+        networkParticipant.setName1(name1);
+        networkParticipant.setName2(name2);
+        networkParticipant.setStatus(status);
+        networkParticipant.setIdentifier(identifiers);
+        networkParticipant.setNetworkFunction(networkFunctions);
 
         return networkParticipant;
     }

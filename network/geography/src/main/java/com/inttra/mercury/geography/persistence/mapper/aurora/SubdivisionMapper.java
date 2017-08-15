@@ -1,5 +1,6 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
@@ -75,7 +76,7 @@ public interface SubdivisionMapper {
           "VALUES (null, #{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
           "#{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
-    int insertIdentifiers(Identifier<SubdivisionIdentifierType> identifier);
+    int insertIdentifiers(GeographyIdentifier<SubdivisionIdentifierType> identifier);
 
     @Insert("INSERT INTO `Network`.`SubdivisionAKA` (`Id`, `subdivisionReferenceId`, `alternativeName`, `active`, " +
           "`createdBy`, `lastModifiedBy`) " +
@@ -92,7 +93,7 @@ public interface SubdivisionMapper {
           "`effectiveFrom` = #{effectiveFromUtc}, `effectiveUntil` = #{effectiveUntilUtc}, `value` = #{value}, " +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
-    int updateIdentifiers(Identifier<SubdivisionIdentifierType> identifier);
+    int updateIdentifiers(GeographyIdentifier<SubdivisionIdentifierType> identifier);
 
     @Update("UPDATE `Network`.`SubdivisionAKA` SET `alternativeName` = #{value}, `active` = #{active}," +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +

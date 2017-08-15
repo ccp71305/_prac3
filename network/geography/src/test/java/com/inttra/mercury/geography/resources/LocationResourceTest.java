@@ -2,6 +2,7 @@ package com.inttra.mercury.geography.resources;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationFunction;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
@@ -51,12 +52,12 @@ public class LocationResourceTest {
 
         instance = new LocationResource(mockLocationDao);
 
-        Identifier<LocationIdentifierType> locationIdentifierTypeIdentifier = new Identifier<LocationIdentifierType>();
+        GeographyIdentifier<LocationIdentifierType> locationIdentifierTypeIdentifier = new GeographyIdentifier<LocationIdentifierType>();
 //        locationIdentifierTypeIdentifier.setId(identifier_id);
         locationIdentifierTypeIdentifier.setValue("lizport");
         locationIdentifierTypeIdentifier.setType(LocationIdentifierType.UNLOCODE);
 
-        List<Identifier<LocationIdentifierType>> identifierList = new ArrayList<Identifier<LocationIdentifierType>>();
+        List<GeographyIdentifier<LocationIdentifierType>> identifierList = new ArrayList<>();
         identifierList.add(locationIdentifierTypeIdentifier);
 
         Aka aka = new Aka();

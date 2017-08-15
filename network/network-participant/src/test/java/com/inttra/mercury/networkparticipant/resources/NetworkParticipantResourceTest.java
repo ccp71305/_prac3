@@ -98,13 +98,17 @@ public class NetworkParticipantResourceTest {
 
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier = new Identifier<NetworkParticipantIdentifierType>();
         networkParticipantIdentifierTypeIdentifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
-        networkParticipantIdentifierTypeIdentifier.setCreatedBy("Jeffrey Getzin");
+        networkParticipantIdentifierTypeIdentifier.setLastModifiedBy("Jeffrey Getzin");
         networkParticipantIdentifierTypeIdentifier.setValue("Fred");
 
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
         identifiers.add(networkParticipantIdentifierTypeIdentifier);
 
-        return NetworkParticipant.builder().name(name).identifier(identifiers).address(addresses).build();
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setAddress(addresses);
+        networkParticipant.setIdentifier(identifiers);
+
+        return networkParticipant;
     }
 
 }

@@ -1,6 +1,7 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.model.Aka;
@@ -39,7 +40,7 @@ public class SubdivisionSQLBuilder {
                 WHERE("s.statusCode = #{status}");
             }
             if (subdivision.getIdentifiers() != null && subdivision.getIdentifiers().size() > 0) {
-                for (Identifier<SubdivisionIdentifierType> identifier : subdivision.getIdentifiers()) {
+                for (GeographyIdentifier<SubdivisionIdentifierType> identifier : subdivision.getIdentifiers()) {
                     WHERE("exists (select 1 from SubdivisionIdentifier si where type='"
                           + identifier.getType() + "' and value='" + identifier.getValue()
                           + "' and si.subdivisionReferenceId = s.id)");

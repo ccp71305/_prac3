@@ -114,12 +114,7 @@ public class NetworkParticipantDao {
         if (networkParticipant.getNetworkFunction() != null) {
             for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
                 networkFunction.setNetworkParticipantId(networkParticipant.getId());
-                if (networkFunction.getId() == 0) {
-                    mapper.insertNetworkFunction(networkFunction);
-                } else {
-                    networkFunction.setLastModifiedDateUtc(new Date());
-                    mapper.updateNetworkFunction(networkFunction);
-                }
+                mapper.upsert(networkFunction);
             }
         }
 

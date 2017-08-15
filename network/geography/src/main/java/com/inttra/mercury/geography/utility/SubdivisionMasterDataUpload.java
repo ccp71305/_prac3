@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMultimap;
 import com.google.inject.Inject;
 import com.google.inject.Injector;
 import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
@@ -95,7 +96,7 @@ public class SubdivisionMasterDataUpload extends Task {
     public void addNewSubdivision(String subdivisionName, String ISO3166Code, int CountryId) throws IOException, ParseException {
         final Date date = new Date();
 
-        List<Identifier<SubdivisionIdentifierType>> identifierList = new ArrayList<Identifier<SubdivisionIdentifierType>>();
+        List<GeographyIdentifier<SubdivisionIdentifierType>> identifierList = new ArrayList<GeographyIdentifier<SubdivisionIdentifierType>>();
         identifierList.add(createSubdivisionIdentifier(SubdivisionIdentifierType.ISO3166_2, ISO3166Code));
 
         instance.addNewSubdivision(Subdivision.builder()
@@ -112,10 +113,10 @@ public class SubdivisionMasterDataUpload extends Task {
         );
     }
 
-    private Identifier<SubdivisionIdentifierType> createSubdivisionIdentifier(SubdivisionIdentifierType code, String value) {
+    private GeographyIdentifier<SubdivisionIdentifierType> createSubdivisionIdentifier(SubdivisionIdentifierType code, String value) {
         final Date date = new Date();
 
-        final Identifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new Identifier<SubdivisionIdentifierType>();
+        final GeographyIdentifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new GeographyIdentifier<SubdivisionIdentifierType>();
 
         subdivisionIdentifierTypeIdentifier.setType(code);
         subdivisionIdentifierTypeIdentifier.setValue(value);

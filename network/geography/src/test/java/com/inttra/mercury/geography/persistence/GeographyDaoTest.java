@@ -83,7 +83,7 @@ public class GeographyDaoTest {
                     .countryReference(testCountry.getId())
                     .subdivisionReference(testSubDiv.getId())
                     .identifiers(Arrays.asList(
-                            Identifier.<LocationIdentifierType>builder()
+                            GeographyIdentifier.<LocationIdentifierType>builder()
                                     .type(LocationIdentifierType.UNLOCODE)
                                     .value(name.substring(0, 2).toUpperCase())
                                     .effectiveFromUtc(new Date())
@@ -95,7 +95,7 @@ public class GeographyDaoTest {
 
         for (Location loc : locs) {
             locMapper.insert(loc);
-            for (Identifier<LocationIdentifierType> identifier : loc.getIdentifiers()) {
+            for (GeographyIdentifier<LocationIdentifierType> identifier : loc.getIdentifiers()) {
                 identifier.setParentId(loc.getId());
                 locMapper.insertIdentifiers(identifier);
             }
@@ -152,7 +152,7 @@ public class GeographyDaoTest {
         Date end =  Date.from(LocalDate.of( 2014, 4, 14)
                         .atStartOfDay(ZoneId.systemDefault()).toInstant());
 
-        Identifier<LocationIdentifierType> identifier = Identifier.<LocationIdentifierType>builder()
+        GeographyIdentifier<LocationIdentifierType> identifier = GeographyIdentifier.<LocationIdentifierType>builder()
                 .parentId(geography.getLocationId())
                 .type(LocationIdentifierType.UNLOCODE)
                 .value(locationCode2)

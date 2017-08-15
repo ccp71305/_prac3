@@ -71,7 +71,11 @@ public class NetworkParticipantDaoTest {
         List<NetworkFunction> networkFunctions = new ArrayList<>();
         networkFunctions.add(networkFunction);
 
-        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(NetworkParticipant.builder().name("test").networkFunction(networkFunctions).build());
+        NetworkParticipant np = new NetworkParticipant();
+        np.setName("test");
+        np.setNetworkFunction(networkFunctions);
+
+        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(np);
         final int networkParticipantId = networkParticipants.get(0).getId();
         assertEquals(networkParticipant1.getId(), networkParticipantId);
     }
@@ -126,15 +130,15 @@ public class NetworkParticipantDaoTest {
 
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier1 = new Identifier<NetworkParticipantIdentifierType>();
         networkParticipantIdentifierTypeIdentifier1.setType(NetworkParticipantIdentifierType.inttraCompanyId);
-        networkParticipantIdentifierTypeIdentifier1.setCreatedBy("Admin");
+        networkParticipantIdentifierTypeIdentifier1.setLastModifiedBy("Admin");
         networkParticipantIdentifierTypeIdentifier1.setValue("Fred");
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier2 = new Identifier<NetworkParticipantIdentifierType>();
         networkParticipantIdentifierTypeIdentifier2.setType(NetworkParticipantIdentifierType.scacCode);
-        networkParticipantIdentifierTypeIdentifier2.setCreatedBy("Admin");
+        networkParticipantIdentifierTypeIdentifier2.setLastModifiedBy("Admin");
         networkParticipantIdentifierTypeIdentifier2.setValue("Fred");
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier3 = new Identifier<NetworkParticipantIdentifierType>();
         networkParticipantIdentifierTypeIdentifier3.setType(NetworkParticipantIdentifierType.carrierId);
-        networkParticipantIdentifierTypeIdentifier3.setCreatedBy("Admin");
+        networkParticipantIdentifierTypeIdentifier3.setLastModifiedBy("Admin");
         networkParticipantIdentifierTypeIdentifier3.setValue("Fred");
 
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
@@ -146,8 +150,14 @@ public class NetworkParticipantDaoTest {
         List<NetworkFunction> networkFunctions = new ArrayList<>();
         networkFunctions.add(networkFunction);
 
-        NetworkParticipant participant = NetworkParticipant.builder().name(name).identifier(identifiers).address(addresses).networkFunction(networkFunctions).build();
-        return participant;
+
+        NetworkParticipant np = new NetworkParticipant();
+        np.setName(name);
+        np.setAddress(addresses);
+        np.setIdentifier(identifiers);
+        np.setNetworkFunction(networkFunctions);
+
+        return np;
     }
 
 }

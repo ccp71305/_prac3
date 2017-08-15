@@ -2,6 +2,7 @@ package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 
@@ -74,7 +75,7 @@ public interface CountryMapper {
           "VALUES (null, #{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
           "#{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
-    int insertIdentifiers(Identifier<CountryIdentifierType> identifier);
+    int insertIdentifiers(GeographyIdentifier<CountryIdentifierType> identifier);
 
     @Insert("INSERT INTO `Network`.`CountryAKA` (`Id`, `countryReferenceId`, `alternativeName`, `active`, " +
           "`createdBy`, `lastModifiedBy`) " +
@@ -91,7 +92,7 @@ public interface CountryMapper {
           "`effectiveFrom` = #{effectiveFromUtc}, `effectiveUntil` = #{effectiveUntilUtc}, `value` = #{value}, " +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
-    int updateIdentifiers(Identifier<CountryIdentifierType> identifier);
+    int updateIdentifiers(GeographyIdentifier<CountryIdentifierType> identifier);
 
     @Update("UPDATE `Network`.`CountryAKA` SET `alternativeName` = #{value}, `active` = #{active}," +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +

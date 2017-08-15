@@ -17,21 +17,15 @@ import java.util.List;
  * NetworkParticipant
  */
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class NetworkParticipant {
 
     private int id;
 
     @Size(max = 35)
-    private String type;
-
-    @Size(max = 35)
     private String globalId;
 
-    @Size(max = 70)
+    @Size(max = 80)
     private String name;
 
     @Size(max = 35)
@@ -39,6 +33,8 @@ public class NetworkParticipant {
 
     @Size(max = 35)
     private String name2;
+
+    private boolean registered;
 
     private List<Address> address;
 
