@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -104,19 +105,38 @@ public class ScheduleService {
         return (Integer index) -> CompletableFuture.supplyAsync(() -> restExchangeService.
                 exchange(serviceDiscoveryApis.get(index), Map.class), executorService)
                 .exceptionally((Throwable throwable) -> {
-                    log.error(
-                            "aggregateCarrierSchedules() -> asynchronous rest request exception -> " +
-                            serviceDiscoveryApis.get(index).toString(), throwable);
+                    logScheduleListFutureException(
+                            "executeScheduleListFuture() -> asynchronous rest request exception -> ",
+                            throwable, serviceDiscoveryApis.get(index));
                     return handleCarrierResourceCompletionException(index, serviceDiscoveryApis,
                             queryParams, executorService);
                 })
                 .thenApply((List<Map> restResponses) -> {
                     return translatorService.translateCarrierSchedules(serviceDiscoveryApis.get(
                             index), restResponses);
-                }).thenApply((List<Schedule> translatedScheduleData) -> {
-            return enrichmentService.enrichScheduleData(serviceDiscoveryApis.get(index),
-                    translatedScheduleData, queryParams);
-        });
+                })
+                .exceptionally((Throwable throwable) -> {
+                    logScheduleListFutureException(
+                            "executeScheduleListFuture() -> translator exception -> ", throwable,
+                            serviceDiscoveryApis.get(index));
+                    return Collections.emptyList();
+                })
+                .thenApply((List<Schedule> translatedScheduleData) -> {
+                    return enrichmentService.enrichScheduleData(serviceDiscoveryApis.get(index),
+                            translatedScheduleData, queryParams);
+                })
+                .exceptionally((Throwable throwable) -> {
+                    logScheduleListFutureException(
+                            "executeScheduleListFuture() -> enrichment exception -> ",
+                            throwable, serviceDiscoveryApis.get(index));
+                    return Collections.emptyList();
+                });
+    }
+
+    private void logScheduleListFutureException(String message, Throwable throwable,
+            ServiceDiscoveryConfig serviceDiscoveryConfig) {
+        log.error(
+                message + serviceDiscoveryConfig.toString(), throwable);
     }
 
     private List<Map> handleCarrierResourceCompletionException(int index,
