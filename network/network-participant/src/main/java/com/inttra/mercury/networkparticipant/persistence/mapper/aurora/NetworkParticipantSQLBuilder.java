@@ -6,19 +6,15 @@ import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import lombok.extern.java.Log;
-import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.jdbc.SQL;
 
-/**
- *
- */
 @Log
 public class NetworkParticipantSQLBuilder {
 
     public String buildNetworkParticipantSearchQuery(NetworkParticipant networkParticipant) {
 
         return new SQL() {{
-            SELECT("Id, globalId, name, name1, name2, status, " +
+            SELECT("Id, globalId, name, name1, name2, registered, status, " +
                     "createdDate, createdBy, lastModifiedDate, lastModifiedBy ").FROM("Network.NetworkParticipant n");
 
             if (!Strings.isNullOrEmpty(networkParticipant.getGlobalId())) {
@@ -51,16 +47,4 @@ public class NetworkParticipantSQLBuilder {
             }
         }}.toString();
     }
-
-    public String buildNetworkFunctionUpsertQuery(NetworkFunction networkFunction) {
-        return "insert into Network.NetworkFunction f values " +
-                "(f.networkParticipantId = '" + networkFunction.getNetworkParticipantId() + "'," +
-                "f.functionCode = '" + networkFunction.getFunctionCode().name() + "'," +
-                "f.active = 1, " +
-                "f.lastModifiedDate = NOW(), f.lastModifiedBy = '" + networkFunction.getLastModifiedBy() + "')" +
-                "ON DUPLICATE KEY UPDATE" +
-                "f.active = 1, " +
-                "f.lastModifiedDate = NOW(), f.lastModifiedBy = '" + networkFunction.getLastModifiedBy() + "')";
-    }
-
 }

@@ -22,6 +22,20 @@ CREATE TABLE NetworkParticipant (
   PRIMARY KEY (Id)
 );
 
+
+ALTER TABLE NetworkParticipant
+DROP COLUMN statusBy,
+DROP COLUMN statusDate,
+DROP COLUMN type,
+CHANGE COLUMN globalId globalId VARCHAR(35) NULL DEFAULT NULL COMMENT 'Customer Service / Sales ID - may be from Salesforce\n' ,
+CHANGE COLUMN name name VARCHAR(80) NULL DEFAULT NULL COMMENT 'Default Name of Participant.' ,
+CHANGE COLUMN name1 name1 VARCHAR(35) NULL DEFAULT NULL COMMENT 'Alt Name Segment used for EDI Purposes. ' ,
+CHANGE COLUMN name2 name2 VARCHAR(35) NULL DEFAULT NULL COMMENT 'Alt Name Segment used for EDI Purposes.' ,
+ADD COLUMN registered TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Registered Parties have gone through a vetting process. Typically done during Company Registration. \n\n0. - Unregistered\n1 - Registered' AFTER name2,
+ADD COLUMN globalParentId INT(11) NULL DEFAULT NULL COMMENT 'NetworkParticipant ID of Corporate Head Company. It’s a logical grouping of all companies related. \n\n' AFTER registered,
+ADD INDEX id_idx (globalParentId ASC);
+
+
 CREATE TABLE Address (
   Id                   INT NOT NULL AUTO_INCREMENT,
   NetworkParticipantId INT,
@@ -62,6 +76,14 @@ CREATE TABLE Identifier (
   REFERENCES NetworkParticipant (Id)
 );
 
+ALTER TABLE Identifier
+DROP COLUMN createdBy,
+DROP COLUMN createdDate,
+DROP COLUMN Id,
+CHANGE COLUMN type type VARCHAR(35) NOT NULL ,
+CHANGE COLUMN effectiveFrom effectiveFrom DATETIME NOT NULL,
+DROP PRIMARY KEY;
+
 CREATE TABLE NetworkFunction (-- Location Function
   networkParticipantId INT,
   Id                  INT NOT NULL AUTO_INCREMENT,
@@ -87,6 +109,17 @@ CREATE TABLE NetworkFunction (-- Location Function
   FOREIGN KEY (networkParticipantId)
   REFERENCES NetworkParticipant (Id)
 );
+
+ALTER TABLE NetworkFunction
+DROP COLUMN createdBy,
+DROP COLUMN createdDate,
+DROP COLUMN Id,
+CHANGE COLUMN functionCode functionCode VARCHAR(35) NOT NULL ,
+ADD COLUMN active TINYINT(1) NULL DEFAULT NULL AFTER functionCode,
+DROP PRIMARY KEY;
+
+ALTER TABLE NetworkFunction
+ADD PRIMARY KEY(NetworkParticipantId, functionCode);
 
 
 

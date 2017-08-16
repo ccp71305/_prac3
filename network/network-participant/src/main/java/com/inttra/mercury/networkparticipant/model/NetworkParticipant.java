@@ -3,10 +3,7 @@ package com.inttra.mercury.networkparticipant.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.model.Identifier;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.Size;
 import java.util.Date;
@@ -44,12 +41,6 @@ public class NetworkParticipant {
 
     @Size(max = 35)
     private String status;
-
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date statusDateUtc;
-
-    @Size(max = 35)
-    private String statusBy;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDateUtc;
