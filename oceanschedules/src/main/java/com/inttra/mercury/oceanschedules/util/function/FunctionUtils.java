@@ -3,7 +3,12 @@ package com.inttra.mercury.oceanschedules.util.function;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+import com.google.gson.reflect.TypeToken;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
+import java.lang.reflect.Type;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -11,30 +16,38 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
-import java.util.function.Function;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * contains helper utility functions used throughout this application
  *
  */
+@Slf4j
 public class FunctionUtils {
 
-    private static final BiPredicate<Map, String> mapContainsKey = (map, key) -> null != map && null != map.get(key);
+    private static final Gson GSON = new Gson();
+    private static final JsonParser JSON_PARSER = new JsonParser();
+    private static final Type STRING_SET_TYPE = new TypeToken<Set<String>>() {
+    }.getType();
+
+    private static final BiPredicate<Map, String> mapContainsKey = (map, key) -> null != map &&
+            null != map.get(key);
 
     public static boolean mapContainsKey(Map map, String key) {
         return mapContainsKey.test(map, key);
     }
 
     /**
-     * This Function is used to convert dates to the canonical format required
-     * by the Schedule objects
+     * This Function is used to convert dates to the canonical format required by the Schedule
+     * objects
      *
      * @return
      */
     public static BiFunction<String, TimeAttribute, ZonedDateTime> convertToZonedDateTimeByPattern() {
         return (String dateString, TimeAttribute timeAttribute) -> {
             if (dateString != null) {
-                return ZonedDateTime.parse(dateString, DateTimeFormatter.ofPattern(timeAttribute.getAttribute())
+                return ZonedDateTime.parse(dateString, DateTimeFormatter.ofPattern(timeAttribute.
+                        getAttribute())
                         .withZone(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())));
             } else {
                 return null;
@@ -43,8 +56,8 @@ public class FunctionUtils {
     }
 
     /**
-     * This Function calculates the Inttra defined duration of schedule transit,
-     * which is actual transit time +1 day
+     * This Function calculates the Inttra defined duration of schedule transit, which is actual
+     * transit time +1 day
      *
      * @return
      */
@@ -62,8 +75,8 @@ public class FunctionUtils {
     }
 
     /**
-     * This method takes in 2 Set collections and returns a map containing all
-     * permutations from SetA to SetB
+     * This method takes in 2 Set collections and returns a map containing all permutations from
+     * SetA to SetB
      *
      * @return
      */
@@ -82,8 +95,7 @@ public class FunctionUtils {
     }
 
     /**
-     * This method extracts a single map attribute returned as a String from any
-     * Map<String, Object>
+     * This method extracts a single map attribute returned as a String from any Map<String, Object>
      *
      * @return
      */
@@ -117,8 +129,7 @@ public class FunctionUtils {
     }
 
     /**
-     * This method extracts an object as a List from a Map object. May contain
-     * duplicates
+     * This method extracts an object as a List from a Map object. May contain duplicates
      *
      * @return
      */
@@ -142,7 +153,17 @@ public class FunctionUtils {
     public static BiFunction<Map<String, Object>, String, Set<String>> extractSetOfSingleAttributes() {
         return (Map<String, Object> attributeMap, String attribute) -> {
             if (mapContainsKey(attributeMap, attribute)) {
-                return Sets.newHashSet((List<String>) attributeMap.get(attribute));
+                Object attributeObject = attributeMap.get(attribute);
+                JsonElement jsonElement = JSON_PARSER.parse(attributeObject.toString());
+                if (jsonElement.isJsonPrimitive()) {
+                    String jsonElementAsString = jsonElement.getAsString();
+                    log.warn(
+                            "extractSetOfSingleAttributes() expected set of single attributes of type string but found primitive" +
+                            jsonElementAsString);
+                    return Sets.newHashSet(jsonElementAsString);
+                } else {
+                    return GSON.fromJson(jsonElement, STRING_SET_TYPE);
+                }
             }
             return Collections.emptySet();
         };
@@ -156,7 +177,8 @@ public class FunctionUtils {
     public static BiFunction<Map<String, Object>, String, List<Map<String, Object>>> extractListOfMapAttributes() {
         return (Map<String, Object> attributeMap, String attribute) -> {
             if (mapContainsKey(attributeMap, attribute)) {
-                List<Map<String, Object>> attributeList = (List<Map<String, Object>>) attributeMap.get(attribute);
+                List<Map<String, Object>> attributeList = (List<Map<String, Object>>) attributeMap.
+                        get(attribute);
                 if (attributeList != null) {
                     return attributeList;
                 }

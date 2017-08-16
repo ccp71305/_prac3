@@ -30,7 +30,7 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<Stri
                 HamburgSudScheduleDataResponse.PRODUCTS.getAttribute());
         Set<String> scacSet = FunctionUtils.extractSetOfSingleAttributes().apply(products,
                 HamburgSudScheduleDataResponse.SCAC.getAttribute());
-        if (scacSet != null && !scacSet.isEmpty()) {
+        if (scacSet != null && scacSet.size() > 0) {
             return scacSet.iterator().next();
         } else {
             return null;

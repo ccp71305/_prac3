@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import com.inttra.mercury.resources.util.LanguageMapper;
 import java.util.Locale;
+import java.util.UUID;
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.Response;
@@ -71,6 +72,9 @@ public class OceanSchedulesExceptionMapper implements ExceptionMapper<Exception>
         }
         String xRequestIdHeader = httpServletRequest.getHeader(HttpHeaderEnum.X_REQUEST_ID.
                 getAttribute());
+        if (xRequestIdHeader == null) {
+            xRequestIdHeader = UUID.randomUUID().toString();
+        }
         return new ExceptionResponseRTO(xRequestIdHeader, String.valueOf(mercuryException.
                 getErrorCode()), mercuryException.getLocalizedMessage(locale));
     }

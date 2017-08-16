@@ -146,7 +146,7 @@ serviceDiscovery:
       owner: 3
       method: GET
       protocol: https
-      domain: XYZABCkzm4j78xz8.execute-api.eu-central-1.amazonaws.com
+      domain: kzm4j78xz8.execute-api.eu-central-1.amazonaws.com
       port:
       baseUri: /api/v1
       path: /schedules/pointtopoint
