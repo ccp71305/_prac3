@@ -53,7 +53,7 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
     @Override
     public Set<ServiceDiscoveryConfig> apply(ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> requestQueryParameters) {
         serviceDiscoveryConfig.setPayload(buildInternalScheduleSearchPayload(requestQueryParameters));
-        serviceDiscoveryConfig.setScacCodeMapping(serviceDiscoveryConfig.getScacCodeMapping());
+        serviceDiscoveryConfig.setCarrierDataMapping(serviceDiscoveryConfig.getCarrierDataMapping());
         return Sets.newHashSet(serviceDiscoveryConfig);
     }
 

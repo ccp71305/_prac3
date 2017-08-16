@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.translator.*;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
@@ -49,10 +50,10 @@ public class TranslatorService {
             List<Schedule> translatedSchedules;
             if (ResourceOwner.INTTRA.getOwner().equals(apiOwner)) {
                 translatedSchedules = translatorFunction.apply(extractDefaultCarrierScheduleResultHits(scheduleData));
+                replaceCarrierIdWithScacCodes(translatedSchedules, serviceDiscoveryConfig.getCarrierDataMapping());
             } else {
                 translatedSchedules = translatorFunction.apply(scheduleData);
             }
-            replaceCarrierIdWithScacCodes(translatedSchedules, serviceDiscoveryConfig.getScacCodeMapping());
             return translatedSchedules;
         } else {
             log.error("translateCarrierSchedules() -> no translator available to interpret schedule data");
@@ -66,14 +67,14 @@ public class TranslatorService {
      * of scac codes
      *
      * @param scheduleData
-     * @param carrierToScacMapping
+     * @param carrierToCarrierDataMapping
      */
-    private void replaceCarrierIdWithScacCodes(List<Schedule> scheduleData, Map<String, String> carrierToScacMapping) {
-        if (null != scheduleData && null != carrierToScacMapping) {
+    private void replaceCarrierIdWithScacCodes(List<Schedule> scheduleData, Map<String, CarrierData> carrierToCarrierDataMapping) {
+        if (null != scheduleData && null != carrierToCarrierDataMapping) {
             scheduleData.stream().forEach((Schedule schedule) -> {
-                String scacCode = schedule.getScac();
-                if (FunctionUtils.mapContainsKey(carrierToScacMapping, scacCode)) {
-                    schedule.setScac(carrierToScacMapping.get(scacCode));
+                String carrierId = schedule.getScac();
+                if (FunctionUtils.mapContainsKey(carrierToCarrierDataMapping, carrierId)) {
+                    schedule.setScac(carrierToCarrierDataMapping.get(carrierId).getScacCode());
                 }
             });
         }

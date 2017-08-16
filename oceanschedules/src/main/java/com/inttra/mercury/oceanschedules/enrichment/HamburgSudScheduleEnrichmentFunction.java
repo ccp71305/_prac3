@@ -1,6 +1,8 @@
 package com.inttra.mercury.oceanschedules.enrichment;
 
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
@@ -11,13 +13,8 @@ import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 
 /**
@@ -41,12 +38,16 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
      * and populating the parent schedule object with origin and departure data
      *
      * @param scheduleData
-     * @param requestQueryParams
+     * @param enrichmentParameters
      */
     @Override
-    public void accept(List<Schedule> scheduleData, Map<String, Object> requestQueryParams) {
+    public void accept(List<Schedule> scheduleData, EnrichmentParameters enrichmentParameters) {
         if (scheduleData == null) {
             return;
+        }
+        ServiceDiscoveryConfig serviceDiscoveryConfig = enrichmentParameters.getServiceDiscoveryConfig();
+        if (serviceDiscoveryConfig != null) {
+            setCarrierName(scheduleData, serviceDiscoveryConfig.getCarrierDataMapping());
         }
         enrichTransportLegsWithGeographyData(scheduleData);
         updateScheduleOriginsAndDepartures(scheduleData);
@@ -249,5 +250,17 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
 
     private void setEstimatedTerminalCutoffOffset(Schedule schedule, CutoffOffset cutOffOffset) {
         schedule.setEstimatedTerminalCutoff(schedule.getOriginDepartureDate().minusDays(cutOffOffset.getTerminalCutoff()));
+    }
+
+    private void setCarrierName(List<Schedule> scheduleData, Map<String, CarrierData> carrierDataMap) {
+        if (carrierDataMap != null) {
+            Map<String, String> scacToCarrierNameMapping = carrierDataMap.keySet().stream().filter(Objects::nonNull).collect(Collectors.toMap((String key) -> carrierDataMap.get(key).getScacCode(), (String key) -> carrierDataMap.get(key).getCarrierName()));
+            scheduleData.stream().filter(Objects::nonNull).forEach((Schedule schedule) -> {
+                String scac = schedule.getScac();
+                if (FunctionUtils.mapContainsKey(scacToCarrierNameMapping, scac)) {
+                    schedule.setCarrierName(scacToCarrierNameMapping.get(scac));
+                }
+            });
+        }
     }
 }

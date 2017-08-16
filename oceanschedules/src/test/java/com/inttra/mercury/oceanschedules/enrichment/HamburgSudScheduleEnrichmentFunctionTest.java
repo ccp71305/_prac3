@@ -50,8 +50,8 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
     public void testAcceptNull() {
         System.out.println("testAcceptNull");
         List<Schedule> scheduleData = null;
-        Map<String, Object> requestQueryParams = null;
-        hamburgSudScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+        EnrichmentParameters enrichmentParameters = null;
+        hamburgSudScheduleEnrichmentFunction.accept(scheduleData, enrichmentParameters);
         Assert.assertNull(scheduleData);
     }
 
@@ -500,9 +500,9 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
     public void testApplyCutOffOffsetTerminalNull() {
         System.out.println("testApplyCutOffOffsetTerminalNull");
         List<Schedule> scheduleData = null;
-        Map<String, Object> requestQueryParams = null;
+        EnrichmentParameters enrichmentParameters = null;
 
-        hamburgSudScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+        hamburgSudScheduleEnrichmentFunction.accept(scheduleData, enrichmentParameters);
 
         Assert.assertNull(scheduleData);
     }

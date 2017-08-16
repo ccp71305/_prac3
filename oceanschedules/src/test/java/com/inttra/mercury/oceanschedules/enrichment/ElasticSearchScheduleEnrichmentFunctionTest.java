@@ -50,8 +50,10 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
         System.out.println("testApplyGeographyEnrichmentNull");
         List<Schedule> scheduleData = null;
         Map<String, Object> requestQueryParams = null;
+        EnrichmentParameters enrichmentParameters = new EnrichmentParameters();
+        enrichmentParameters.setRequestQueryParams(requestQueryParams);
 
-        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, requestQueryParams);
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, enrichmentParameters);
 
         Assert.assertNull(scheduleData);
     }
