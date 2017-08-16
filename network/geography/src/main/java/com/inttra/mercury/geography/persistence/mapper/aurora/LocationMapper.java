@@ -62,7 +62,7 @@ public interface LocationMapper {
           @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
           @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
     })
-    Identifier<LocationIdentifierType> getIdentifier(int id);
+    GeographyIdentifier<LocationIdentifierType> getIdentifier(int id);
 
     @Select("select a.id, a.alternativeName as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
           "a.lastModifiedBy from LocationAKA a where a.locationReferenceId = #{id}")

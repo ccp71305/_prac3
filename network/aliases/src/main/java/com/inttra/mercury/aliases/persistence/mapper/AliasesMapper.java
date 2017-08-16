@@ -18,8 +18,6 @@ public interface AliasesMapper {
             @Result(column = "refId", property = "refId"),
             @Result(column = "prime", property = "prime", javaType = Boolean.class),
             @Result(column = "active", property = "active", javaType = Boolean.class),
-            @Result(column = "createdDate", property = "createdDateUtc"),
-            @Result(column = "createdBy", property = "createdBy"),
             @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
             @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
     })

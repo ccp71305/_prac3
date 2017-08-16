@@ -52,3 +52,18 @@ INSERT INTO `alias_owner_types` (`ownerType`) VALUES ('PARTICIPANT');
 INSERT INTO `alias_owner_types` (`ownerType`) VALUES ('PARTNERSHIP');
 INSERT INTO `alias_referenced_types` (`refType`) VALUES ('PARTICIPANT');
 INSERT INTO `alias_referenced_types` (`refType`) VALUES ('LOCATION');
+
+ALTER TABLE `aliases`
+DROP FOREIGN KEY `aliases_ibfk_2`,
+DROP FOREIGN KEY `aliases_ibfk_1`;
+
+ALTER TABLE `aliases`
+DROP COLUMN `createdBy`,
+DROP COLUMN `createdDate`,
+DROP INDEX `refType` ,
+DROP INDEX `ownerType` , RENAME TO  `Alias` ;
+
+
+DROP TABLE IF EXISTS `alias_referenced_types` ;
+
+DROP TABLE IF EXISTS `alias_owner_types` ;

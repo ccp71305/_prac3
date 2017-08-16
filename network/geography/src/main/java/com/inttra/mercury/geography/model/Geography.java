@@ -1,13 +1,15 @@
 package com.inttra.mercury.geography.model;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
-import lombok.*;
-import org.hibernate.validator.constraints.NotEmpty;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.regex.Pattern;
 
 @Data
@@ -31,7 +33,7 @@ public class Geography {
 
     private String unLocode;
 
-    private List<Identifier<LocationIdentifierType>> identifiers;
+    private List<GeographyIdentifier<LocationIdentifierType>> identifiers;
 
     public String searchString() {
         String result = "|" + this.unLocode + "|" + this.locationName + "|" + this.countryName + "|" + this.subdivisionName;

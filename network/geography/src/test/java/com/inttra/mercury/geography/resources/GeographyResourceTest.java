@@ -2,12 +2,10 @@ package com.inttra.mercury.geography.resources;
 
 
 import com.inttra.mercury.geography.model.Geography;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.GeographyDao;
-import com.inttra.mercury.model.Identifier;
 import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
 import org.mockito.invocation.InvocationOnMock;
 
 import java.util.Arrays;
@@ -15,9 +13,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static org.junit.Assert.*;
 
 public class GeographyResourceTest {
     private static final GeographyDao geographyDao = mock(GeographyDao.class);
@@ -31,7 +29,7 @@ public class GeographyResourceTest {
                 .locationName(s[2])
                       .unLocode(s[3])
                 .identifiers(
-                        Collections.singletonList(Identifier.<LocationIdentifierType>builder()
+                        Collections.singletonList(GeographyIdentifier.<LocationIdentifierType>builder()
                                 .value(s[3]).type(LocationIdentifierType.UNLOCODE).build())
                 ).build())
                 .collect(Collectors.toList());
