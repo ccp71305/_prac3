@@ -25,8 +25,6 @@ public class Identifier<T extends Enum<T>> {
     @JsonIgnore
     private int parentId;
 
-    private int id;
-
     @JsonInclude
     @NotBlank
     @NotEmpty

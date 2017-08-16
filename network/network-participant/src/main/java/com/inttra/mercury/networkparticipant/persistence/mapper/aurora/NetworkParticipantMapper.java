@@ -12,9 +12,9 @@ import java.util.List;
 public interface NetworkParticipantMapper {
 
     @Select("select n.Id, n.globalId, n.name, n.name1, n.name2, n.status, " +
-            "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.id = #{id}")
+            "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.Id = #{id}")
     @Results(id = "NetworkParticipantResult", value = {
-            @Result(column = "id", property = "id", id = true),
+            @Result(column = "Id", property = "id", id = true),
             @Result(column = "globalId", property = "globalId"),
             @Result(column = "name", property = "name"),
             @Result(column = "name1", property = "name1"),
@@ -50,10 +50,9 @@ public interface NetworkParticipantMapper {
           "where a.NetworkParticipantId = #{id}")
     Address getAddress(int id);
 
-    @Select("select i.id, i.type, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.value, i.lastModifiedDate as lastModifiedDateUtc, " +
+    @Select("select i.type, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.value, i.lastModifiedDate as lastModifiedDateUtc, " +
           "i.lastModifiedBy from Identifier i where i.networkParticipantId = #{id}")
     @Results(id="NetworkParticipantIdentifierResult", value = {
-          @Result(column = "Id", property = "id", id = true),
           @Result(column = "type", property = "type", javaType = NetworkParticipantIdentifierType.class),
           @Result(column = "effectiveFrom", property = "effectiveFromUtc"),
           @Result(column = "effectiveUntil", property = "effectiveUntilUtc"),
@@ -62,10 +61,9 @@ public interface NetworkParticipantMapper {
     })
     Identifier<NetworkParticipantIdentifierType> getIdentifier(int id);
 
-    @Select("select a.id, a.functionCode, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
+    @Select("select a.functionCode, a.lastModifiedDate as lastModifiedDateUtc, " +
           "a.lastModifiedBy from NetworkFunction a where a.networkParticipantId = #{id}")
     @Results(id="NetworkParticipantFunctionCodeResult", value = {
-          @Result(column = "Id", property = "id", id = true),
           @Result(column = "functionCode", property = "functionCode", javaType = NetworkFunctionCodeType.class),
           @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
           @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
@@ -87,9 +85,9 @@ public interface NetworkParticipantMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertAddress(Address address);
 
-    @Insert("INSERT INTO `Network`.`Identifier` (`Id`, `NetworkParticipantId`, `type`, `effectiveFrom`, `effectiveUntil`, `value`, " +
+    @Insert("INSERT INTO `Network`.`Identifier` (`NetworkParticipantId`, `type`, `effectiveFrom`, `effectiveUntil`, `value`, " +
           "`lastModifiedBy`) " +
-          "VALUES (null, #{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
+          "VALUES (#{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
           "#{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertIdentifiers(Identifier<NetworkParticipantIdentifierType> identifier);

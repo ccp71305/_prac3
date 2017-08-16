@@ -99,15 +99,11 @@ public class NetworkParticipantDao {
             }
         }
 
+        // TODO Need to implement upsert logic.
         if (networkParticipant.getIdentifier() != null) {
             for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
                 identifier.setParentId(networkParticipant.getId());
-                if (identifier.getId() == 0) {
-                    mapper.insertIdentifiers(identifier);
-                } else {
-                    identifier.setLastModifiedDateUtc(new Date());
-                    mapper.updateIdentifiers(identifier);
-                }
+                mapper.insertIdentifiers(identifier);
             }
         }
 
