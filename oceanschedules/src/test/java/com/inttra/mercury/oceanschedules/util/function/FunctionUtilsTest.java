@@ -207,11 +207,13 @@ public class FunctionUtilsTest {
         map.put("myAttribute", mapValue);
         Set<String> expected = Sets.newHashSet("SUDU", "ANRM");
         Set<String> result = FunctionUtils.extractSetOfSingleAttributes().apply(map, "myAttribute");
-        Assert.assertEquals("Expected empty result set", expected, result);
+        Assert.assertEquals("Expected result set containing \"SUDU\" and \"ANRM\" ", expected,
+                result);
     }
 
     /**
-     * Test of extractSetOfSingleAttributes method, of class FunctionUtils. primitive type success
+     * Test of extractSetOfSingleAttributes method, of class FunctionUtils. primitive string type
+     * success
      */
     @Test
     public void testExtractSetOfSingleAttributesPrimitiveTypeSuccess() {
@@ -221,6 +223,51 @@ public class FunctionUtilsTest {
         map.put("myAttribute", mapValue);
         Set<String> expected = Sets.newHashSet("ANRM");
         Set<String> result = FunctionUtils.extractSetOfSingleAttributes().apply(map, "myAttribute");
-        Assert.assertEquals("Expected empty result set", expected, result);
+        Assert.assertEquals("Expected result set containing \"ANRM\" ", expected, result);
+    }
+
+    /**
+     * Test of extractSetOfSingleAttributes method, of class FunctionUtils. primitive int type
+     * success
+     */
+    @Test
+    public void testExtractSetOfSingleAttributesPrimitiveIntegerSuccess() {
+        System.out.println("testExtractSetOfSingleAttributesPrimitiveIntegerSuccess");
+        Map<String, Object> map = new HashMap<>();
+        int mapValue = 1;
+        map.put("myAttribute", mapValue);
+        Set<String> expected = Sets.newHashSet("1");
+        Set<String> result = FunctionUtils.extractSetOfSingleAttributes().apply(map, "myAttribute");
+        Assert.assertEquals("Expected result set containing \"1\" ", expected, result);
+    }
+
+    /**
+     * Test of extractSetOfSingleAttributes method, of class FunctionUtils. primitive boolean type
+     * success
+     */
+    @Test
+    public void testExtractSetOfSingleAttributesPrimitiveBooleanSuccess() {
+        System.out.println("testExtractSetOfSingleAttributesPrimitiveBooleanSuccess");
+        Map<String, Object> map = new HashMap<>();
+        boolean mapValue = true;
+        map.put("myAttribute", mapValue);
+        Set<String> expected = Sets.newHashSet("true");
+        Set<String> result = FunctionUtils.extractSetOfSingleAttributes().apply(map, "myAttribute");
+        Assert.assertEquals("Expected result set containing \"true\" ", expected, result);
+    }
+
+    /**
+     * Test of extractSetOfSingleAttributes method, of class FunctionUtils. primitive char type
+     * success
+     */
+    @Test
+    public void testExtractSetOfSingleAttributesPrimitiveCharSuccess() {
+        System.out.println("testExtractSetOfSingleAttributesPrimitiveCharSuccess");
+        Map<String, Object> map = new HashMap<>();
+        char mapValue = "x".charAt(0);
+        map.put("myAttribute", mapValue);
+        Set<String> expected = Sets.newHashSet("x");
+        Set<String> result = FunctionUtils.extractSetOfSingleAttributes().apply(map, "myAttribute");
+        Assert.assertEquals("Expected result set containing \"x\" ", expected, result);
     }
 }
