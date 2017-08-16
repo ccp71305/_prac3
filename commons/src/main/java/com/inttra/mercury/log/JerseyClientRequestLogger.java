@@ -69,6 +69,8 @@ public class JerseyClientRequestLogger extends MercuryRequestConsoleLogAppender 
                     request.getMethod() : null);
             URI uri = request.getUri();
             if (uri != null) {
+                appendToBuffer(buffer, "URI host", uri.getHost() != null ?
+                        uri.getHost() : null);
                 appendToBuffer(buffer, "URI path", uri.getPath() != null ?
                         uri.getPath() : null);
                 appendToBuffer(buffer, "URI query parameters", uri.

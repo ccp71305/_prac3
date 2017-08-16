@@ -72,6 +72,10 @@ public class MercuryServiceRequestLogger extends MercuryRequestConsoleLogAppende
                     null ? request.getLanguage().toString() : null);
             UriInfo uriInfo = request.getUriInfo();
             if (uriInfo != null) {
+                if (uriInfo.getBaseUri() != null) {
+                    appendToBuffer(buffer, "URI base", uriInfo.getBaseUri().toString() !=
+                            null ? uriInfo.getBaseUri().toString() : null);
+                }
                 appendToBuffer(buffer, "URI path", uriInfo.getPath() !=
                         null ? uriInfo.getPath() : null);
                 appendToBuffer(buffer, "URI query parameters", uriInfo.
@@ -80,6 +84,10 @@ public class MercuryServiceRequestLogger extends MercuryRequestConsoleLogAppende
             }
             appendToBuffer(buffer, "Media type", request.getMediaType() !=
                     null ? request.getMediaType().toString() : null);
+            if (request.getCookies() != null) {
+                appendToBuffer(buffer, "Cookies", request.getCookies().toString() != null ?
+                        request.getCookies().toString() : null);
+            }
         }
     }
 
