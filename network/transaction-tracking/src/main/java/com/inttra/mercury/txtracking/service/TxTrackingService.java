@@ -19,7 +19,7 @@ import java.io.IOException;
 @Slf4j
 public class TxTrackingService {
     private static final String TX_TRACKING_INDEX = "txtracking";
-    private static final String EVENT_STORE_TYPE = "eventstore";
+    private static final String EVENT_STORE_TYPE = "event";
     private static final String SEARCH_ATTRIBUTE_TYPE = "aggregate";
     private final JestClient client;
     private final GetRootWorkflowsResolver rootWorkflowResolver;
