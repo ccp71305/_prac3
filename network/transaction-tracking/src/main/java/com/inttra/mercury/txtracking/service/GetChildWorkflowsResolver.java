@@ -8,121 +8,33 @@ import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 public class GetChildWorkflowsResolver {
-
     public SearchSourceBuilder buildESRequestGetChildWorkflows(GetChildWorkflowsRequest request) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.fetchSource(new String[]{EventStoreConstants.WORKFLOW_ID,
                         EventStoreConstants.PARENT_WORKFLOW_ID,
-                        EventStoreConstants.START_TIMESTAMP},
+                        EventStoreConstants.DIRECTION,
+                        EventStoreConstants.START_TIMESTAMP,
+                        EventStoreConstants.FORMAT,
+                        EventStoreConstants.CONTEXT,
+                        EventStoreConstants.DIRECTION,
+                        EventStoreConstants.INBOUND_FILE_NAME,
+                        EventStoreConstants.DELIVERY_FILE_NAME},
                 new String[]{});
         BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
         boolQuery.must(QueryBuilders.matchQuery(EventStoreConstants.ROOT_WORKFLOW_ID,
                 request.getRootWorkflowId()));
-        boolQuery.must(QueryBuilders.matchQuery(EventStoreConstants.TYPE,
-                EventStoreConstants.START_WORKFLOW_TYPE_VAL));
         searchSourceBuilder.query(boolQuery);
         return searchSourceBuilder;
     }
 
-    public GetWorkflowsResult buildGetChildWorkflowsResult(SearchResult result) {
-        List<SearchResult.Hit<Map, Void>> hits = result.getHits(Map.class);
-        List<WorkflowSummary> list = hits.stream()
-                .map(this::createWorkflowSummary)
-                .collect(Collectors.toList());
-        list.sort(new WorkflowSummaryComparator());
-        return new GetWorkflowsResult(list);
+    public GetWorkflowsResult buildResponse(SearchResult result) {
+        List<SearchResult.Hit<WorkflowSummary, Void>> hits = result.getHits(WorkflowSummary.class);
+        List<WorkflowSummary> rootWorkflows = hits.stream().map(hit -> hit.source).collect(Collectors.toList());
+        return new GetWorkflowsResult(rootWorkflows);
     }
-
-    private WorkflowSummary createWorkflowSummary(SearchResult.Hit<Map, Void> hit) {
-        WorkflowSummary workflowSummary = new WorkflowSummary();
-        workflowSummary.setWorkflowId((String) hit.source.get(EventStoreConstants.WORKFLOW_ID));
-        workflowSummary.setParentWorkflowId((String) hit.source.get(EventStoreConstants.PARENT_WORKFLOW_ID));
-        workflowSummary.setStartTimestamp((String) hit.source.get(EventStoreConstants.START_TIMESTAMP));
-        return workflowSummary;
-    }
-
-    private WorkflowSummary createWorkflowSummaryWithFormat(SearchResult.Hit<Map, Void> hit) {
-        WorkflowSummary ws = new WorkflowSummary();
-        ws.setWorkflowId((String) hit.source.get(EventStoreConstants.WORKFLOW_ID));
-        Map format = (Map) hit.source.get("format");
-        ws.setFormat((String) format.get("format"));
-        ws.setDirection((String) format.get("directionCode"));
-        ws.setContext((String) format.get("contextCode"));
-        return ws;
-    }
-
-    public GetWorkflowsResult buildGetChildWorkflowsResultWithFormat(SearchResult result) {
-        List<SearchResult.Hit<Map, Void>> hits = result.getHits(Map.class);
-        List<WorkflowSummary> list = hits.stream().map(this::createWorkflowSummaryWithFormat)
-                .collect(Collectors.toList());
-        return new GetWorkflowsResult(list);
-    }
-
-    public SearchSourceBuilder buildSourceBuilderToFormatDetails(List<String> workflowIds) {
-        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        searchSourceBuilder.fetchSource(new String[]{"workflowId",
-                        "format.format", "format.directionCode", "format.contextCode"},
-                new String[]{});
-        BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
-        String[] rIds = workflowIds.toArray(new String[workflowIds.size()]);
-        boolQuery.filter(QueryBuilders.termsQuery("workflowId", rIds));
-        boolQuery.must(QueryBuilders.matchQuery("name", "formatWSResult"));
-        searchSourceBuilder.query(boolQuery);
-        return searchSourceBuilder;
-    }
-
-
-    public SearchSourceBuilder buildRequestToGetOutboundFileName(List<String> workflowIds) {
-        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        searchSourceBuilder.fetchSource(new String[]{"workflowId",
-                        "tokens.deliveryFileName"},
-                new String[]{});
-        BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
-        String[] rIds = workflowIds.toArray(new String[workflowIds.size()]);
-        boolQuery.filter(QueryBuilders.termsQuery("workflowId", rIds));
-        boolQuery.must(QueryBuilders.matchQuery("component", "distributor"));
-        boolQuery.must(QueryBuilders.matchQuery("type", "closeRun"));
-        searchSourceBuilder.query(boolQuery);
-        return searchSourceBuilder;
-    }
-
-    public Map<String, String> buildResultOutboundFileName(SearchResult results) {
-        List<SearchResult.Hit<Map, Void>> hits = results.getHits(Map.class);
-        Map<String, String> map = new HashMap<>();
-        for (SearchResult.Hit<Map, Void> hit : hits) {
-            map.put((String) hit.source.get(EventStoreConstants.WORKFLOW_ID),
-                    (String) ((Map) hit.source.get("tokens")).get("deliveryFileName"));
-
-        }
-        return map;
-    }
-
-    public SearchSourceBuilder buildRequestToGetInboundFileName(String rootWorkflowId) {
-        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        searchSourceBuilder.fetchSource(new String[]{"workflowId",
-                        "value"},
-                new String[]{});
-        BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
-        boolQuery.filter(QueryBuilders.termsQuery("workflowId", rootWorkflowId));
-        boolQuery.must(QueryBuilders.matchQuery("name", "pickupFileName"));
-        searchSourceBuilder.query(boolQuery);
-        return searchSourceBuilder;
-    }
-
-    public String buildResultInboundFileName(SearchResult results) {
-        List<SearchResult.Hit<Map, Void>> hits = results.getHits(Map.class);
-        if (hits != null && !hits.isEmpty()) {
-            SearchResult.Hit<Map, Void> hit = (SearchResult.Hit<Map, Void>) hits.get(0);
-            return (String) hit.source.get("value");
-        }
-        return null;
-    }
-
 }
 
