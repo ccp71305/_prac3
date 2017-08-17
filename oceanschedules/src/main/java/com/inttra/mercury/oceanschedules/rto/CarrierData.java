@@ -1,18 +1,20 @@
 package com.inttra.mercury.oceanschedules.rto;
 
+import java.io.Serializable;
 import lombok.Data;
-
 
 /**
  * rest contract object for holding carrier data
  *
  */
 @Data
-public class CarrierData {
-    
+public class CarrierData implements Serializable {
+
+    private static final long serialVersionUID = 2043L;
+
     private int id;
     private String globalId;
-    private String companyName;
+    private String carrierName;
     private String inttraCompanyId;
     private String carrierId;
     private String scacCode;

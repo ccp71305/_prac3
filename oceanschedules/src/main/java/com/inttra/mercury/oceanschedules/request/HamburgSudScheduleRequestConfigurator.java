@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.request;
 
 import com.google.common.collect.Multimap;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
@@ -15,13 +16,13 @@ import java.time.format.DateTimeFormatterBuilder;
 import java.time.temporal.ChronoField;
 import java.util.*;
 import java.util.regex.Pattern;
+
 import org.apache.commons.lang3.SerializationUtils;
 
 /**
  * Consumes a Hamburg Sud ServiceDiscoveryConfig for schedule data and applies
  * the necessary mapping configuration from Inttra schedule request parameters
  * to Hamburg Sud api specific requirements
- *
  */
 public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfiguratorFunction {
 
@@ -90,7 +91,7 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
 
     private Set<ServiceDiscoveryConfig> mapAllQueryParameters(Multimap<String, String> originDestinationPermutations, ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> requestQueryParameters) {
         Set<ServiceDiscoveryConfig> serviceDiscoveryConfigs = new HashSet<>();
-        if (originDestinationPermutations != null && serviceDiscoveryConfig != null && serviceDiscoveryConfig.getScacCodeMapping() != null) {
+        if (originDestinationPermutations != null && serviceDiscoveryConfig != null && serviceDiscoveryConfig.getCarrierDataMapping() != null) {
             Map<String, Object> hamburgSudQueryParameters = serviceDiscoveryConfig.getQueryParams();
             if (hamburgSudQueryParameters == null) {
                 hamburgSudQueryParameters = new HashMap<>();
@@ -102,8 +103,15 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
             mapCargoType(hamburgSudQueryParameters);
             setLimit(hamburgSudQueryParameters);
             setDirectOnly(requestQueryParameters, hamburgSudQueryParameters);
-            String scacCode = serviceDiscoveryConfig.getScacCodeMapping().get(serviceDiscoveryConfig.getOwner());
-            setScacCode(scacCode, hamburgSudQueryParameters);
+            Map<String, CarrierData> carrierDataMapping = serviceDiscoveryConfig.getCarrierDataMapping();
+            if (carrierDataMapping != null) {
+                if (FunctionUtils.mapContainsKey(carrierDataMapping, serviceDiscoveryConfig.getOwner())) {
+                    CarrierData carrierData = carrierDataMapping.get(serviceDiscoveryConfig.getOwner());
+                    if (carrierData != null) {
+                        setScacCode(carrierData.getScacCode(), hamburgSudQueryParameters);
+                    }
+                }
+            }
             serviceDiscoveryConfigs = buildServiceDiscoveryConfigPortPermutations(originDestinationPermutations, serviceDiscoveryConfig, hamburgSudQueryParameters);
         }
         return serviceDiscoveryConfigs;
