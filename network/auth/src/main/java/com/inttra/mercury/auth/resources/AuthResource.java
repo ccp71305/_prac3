@@ -17,7 +17,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTimeComparator;
 import org.joda.time.DateTimeFieldType;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.*;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriBuilder;
@@ -51,7 +53,7 @@ public class AuthResource {
     private final PtuiAuthenticator ptuiAuthenticator;
 
     protected static SecureRandom random = new SecureRandom();
-
+    
     @Inject
     public AuthResource(ApplicationConfiguration applicationConfiguration, ClientDao clientDao, TokenDao tokenDao, PtuiAuthenticator ptuiAuthenticator) {
         this.clientDao = clientDao;
@@ -114,7 +116,7 @@ public class AuthResource {
     @GET
     @Timed
     @Path("/sso")
-    public void sso(@HeaderParam("Authorization") String authorization, @QueryParam("partner") String partner) {
+    public void sso(@HeaderParam("Origin") String origin, @HeaderParam("Authorization") String authorization, @QueryParam("partner") String partner) {
         if (Strings.isNullOrEmpty(partner)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
@@ -128,6 +130,7 @@ public class AuthResource {
                     oneTimeToken.setTokenType(TOKEN_TYPE_BEARER);
                     Response response = Response.seeOther(UriBuilder.fromUri(odexRedirectURL).build()).build();
                     response.getHeaders().add("Authorization", oneTimeToken.getTokenType() + " " + oneTimeToken.getAccessToken());
+                    response.getHeaders().add("Origin", origin);
                     throw new WebApplicationException(response);
                 } else {
                     throw new WebApplicationException(Response.Status.UNAUTHORIZED);
