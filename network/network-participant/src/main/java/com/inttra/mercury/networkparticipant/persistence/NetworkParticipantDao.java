@@ -27,6 +27,7 @@ public class NetworkParticipantDao {
 
     /**
      * Getting Network Participant by ID
+     *
      * @param id
      * @return NetworkParticipant
      */
@@ -34,6 +35,15 @@ public class NetworkParticipantDao {
         return mapper.selectById(id);
     }
 
+    /**
+     * Getting Network Participant by his inttraCompanyId
+     *
+     * @param inttraCompanyId
+     * @return NetworkParticipant
+     */
+    public NetworkParticipant getNetworkParticipantByInttraCompanyId(final int inttraCompanyId) {
+        return mapper.getByInttraCompanyId(String.valueOf(inttraCompanyId));
+    }
     public List<NetworkParticipant> getAllNetworkParticipants() {
         return mapper.selectAll();
     }
@@ -44,6 +54,7 @@ public class NetworkParticipantDao {
 
     /**
      * Replace {@link NetworkParticipant} for the matching Id
+     *
      * @param networkParticipant
      * @return {@link NetworkParticipant}
      */
@@ -78,6 +89,7 @@ public class NetworkParticipantDao {
 
     /**
      * Updating network participant
+     *
      * @param networkParticipant
      * @return NetworkParticipant
      * @throws IOException

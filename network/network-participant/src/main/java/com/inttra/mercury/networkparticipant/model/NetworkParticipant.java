@@ -1,6 +1,7 @@
 package com.inttra.mercury.networkparticipant.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.model.Identifier;
 import lombok.Data;
@@ -33,8 +34,11 @@ public class NetworkParticipant {
 
     private boolean registered;
 
+    private Integer globalParentId;
+
     private List<Address> address;
 
+    @JsonIgnore
     private List<Identifier<NetworkParticipantIdentifierType>> identifier;
 
     private List<NetworkFunction> networkFunction;
@@ -53,5 +57,16 @@ public class NetworkParticipant {
 
     @Size(max = 35)
     private String lastModifiedBy;
+
+    public String getInttraCompanyId() {
+        if (identifier != null) {
+            return identifier.stream()
+                    .filter(id -> id.getType().equals(NetworkParticipantIdentifierType.inttraCompanyId))
+                    .findFirst()
+                    .map(Identifier::getValue)
+                    .orElse(null);
+        }
+        return null;
+    }
 
 }

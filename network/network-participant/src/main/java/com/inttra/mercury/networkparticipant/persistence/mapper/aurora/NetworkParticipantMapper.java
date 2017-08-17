@@ -11,8 +11,8 @@ import java.util.List;
  */
 public interface NetworkParticipantMapper {
 
-    @Select("select n.Id, n.globalId, n.name, n.name1, n.name2, n.status, " +
-            "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.Id = #{id}")
+    @Select({"select n.Id, n.globalId, n.name, n.name1, n.name2, n.registered, n.globalParentId, n.status, " +
+            "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.Id = #{id}"})
     @Results(id = "NetworkParticipantResult", value = {
             @Result(column = "Id", property = "id", id = true),
             @Result(column = "globalId", property = "globalId"),
@@ -20,6 +20,7 @@ public interface NetworkParticipantMapper {
             @Result(column = "name1", property = "name1"),
             @Result(column = "name2", property = "name2"),
             @Result(column = "registered", property = "registered", javaType = Boolean.class),
+            @Result(column = "globalParentId", property = "globalParentId"),
             @Result(column = "status", property = "status"),
             @Result(column = "createdDate", property = "createdDateUtc"),
             @Result(column = "createdBy", property = "createdBy"),
@@ -34,7 +35,7 @@ public interface NetworkParticipantMapper {
     })
     NetworkParticipant selectById(int id);
 
-    @Select("select n.Id, n.globalId, n.name, n.name1, n.name2, n.status, " +
+    @Select("select n.Id, n.globalId, n.name, n.name1, n.name2, n.registered, n.globalParentId, n.status, " +
           "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n")
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> selectAll();
@@ -138,10 +139,10 @@ public interface NetworkParticipantMapper {
           "WHERE networkParticipantId = #{id}")
     int deleteNetworkFunction(int id);
 
-    @Select({"SELECT n.Id, n.type, n.globalId, n.name, n.name1, n.name2, n.status, n.statusDate, n.statusBy, n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy",
+    @Select({"SELECT n.Id, n.globalId, n.name, n.name1, n.name2, n.registered, n.globalParentId, n.status, n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy",
             "FROM NetworkParticipant n",
             "JOIN Identifier i ON (n.Id = i.NetworkParticipantId)",
             "WHERE i.type = 'inttraCompanyId' AND i.value = #{inttraCompanyId}"})
     @ResultMap("NetworkParticipantResult")
-    NetworkParticipant findByInttraCompanyId(final String inttraCompanyId);
+    NetworkParticipant getByInttraCompanyId(final String inttraCompanyId);
 }

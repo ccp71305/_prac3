@@ -14,7 +14,7 @@ public class NetworkParticipantSQLBuilder {
     public String buildNetworkParticipantSearchQuery(NetworkParticipant networkParticipant) {
 
         return new SQL() {{
-            SELECT("Id, globalId, name, name1, name2, registered, status, " +
+            SELECT("Id, globalId, name, name1, name2, registered, globalParentId, status, " +
                     "createdDate, createdBy, lastModifiedDate, lastModifiedBy ").FROM("Network.NetworkParticipant n");
 
             if (!Strings.isNullOrEmpty(networkParticipant.getGlobalId())) {

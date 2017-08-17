@@ -5,6 +5,8 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.persistence.ConnectionsDao;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -13,6 +15,7 @@ import javax.validation.constraints.NotNull;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
@@ -29,10 +32,13 @@ import java.util.List;
 public class ConnectionsResource {
 
     private final ConnectionsDao connectionsDao;
+    private final NetworkParticipantDao networkParticipantDao;
 
     @Inject
-    public ConnectionsResource(final ConnectionsDao connectionsDao) {
+    public ConnectionsResource(final ConnectionsDao connectionsDao,
+                               final NetworkParticipantDao networkParticipantDao) {
         this.connectionsDao = connectionsDao;
+        this.networkParticipantDao = networkParticipantDao;
     }
 
     /**
@@ -48,12 +54,33 @@ public class ConnectionsResource {
     public List<Connection> searchConnections(@NotNull @QueryParam("type") final String type,
                                               @QueryParam("name") final String namePattern,
                                               @Context SecurityContext securityContext) {
-        final String connectionType = type.toUpperCase();
-        if (ConnectionType.CUSTOMER.name().equals(connectionType)) {
+        if (ConnectionType.CUSTOMER.name().equalsIgnoreCase(type)) {
             final User user = (User) securityContext.getUserPrincipal();
-            return connectionsDao.searchConnections(user.getCompanyId(), connectionType, namePattern);
+            final NetworkParticipant client = networkParticipantDao.getNetworkParticipantByInttraCompanyId(user.getCompanyId());
+            if (client != null) {
+                final List<Connection> connections = findConnectionsForClient(client, type, namePattern);
+                return updateConnectionsWithAliasInformation(connections);
+            } else {
+                throw new NotFoundException("Cannot find specific client");
+            }
         } else {
             throw new BadRequestException("Connection type not supported");
         }
     }
+
+    private List<Connection> findConnectionsForClient(final NetworkParticipant client,
+                                                      final String connectionType,
+                                                      final String namePattern) {
+        Integer globalParentId = client.getGlobalParentId();
+        if (globalParentId == null) {
+            globalParentId = client.getId();
+        }
+        return connectionsDao.searchConnections(globalParentId, connectionType, namePattern);
+    }
+
+    private List<Connection> updateConnectionsWithAliasInformation(final List<Connection> connections) {
+        // TODO: implement me
+        return connections;
+    }
 }
+
