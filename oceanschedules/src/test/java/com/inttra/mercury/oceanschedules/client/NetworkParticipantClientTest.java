@@ -4,11 +4,13 @@ import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import mockit.Deencapsulation;
 import mockit.Mocked;
 import org.junit.Assert;
@@ -17,7 +19,6 @@ import org.junit.Test;
 
 /**
  * test class for CarrierDataService
- *
  */
 public class NetworkParticipantClientTest {
 
@@ -509,63 +510,63 @@ public class NetworkParticipantClientTest {
 
     private void loadCarrierData() {
         String responseJsonString = "{" +
-                 "\"id\": 53," +
-                 "\"type\": \"CARRIER_VO\"," +
-                 "\"globalId\": \"3\"," +
-                 "\"name\": \"HAMBURG SÜD\"," +
-                 "\"address\": []," +
-                 "\"identifier\": [" +
-                 "{" +
-                 "\"id\": 40," +
-                 "\"type\": \"inttraCompanyId\"," +
-                 "\"value\": \"800,002\"," +
-                 "\"effectiveFromUtc\": \"2017-05-01 05:30:00\"," +
-                 "\"effectiveUntilUtc\": \"2040-05-01 05:00:00\"," +
-                 "\"createdDateUtc\": \"2017-05-01 19:26:12\"," +
-                 "\"createdBy\": \"Admin\"," +
-                 "\"lastModifiedDateUtc\": \"2017-05-15 19:49:25\"," +
-                 "\"lastModifiedBy\": \"Admin\"" +
-                 "}," +
-                 "{" +
-                 "\"id\": 67," +
-                 "\"type\": \"carrierId\"," +
-                 "\"value\": \"3\"," +
-                 "\"effectiveFromUtc\": \"2017-05-01 05:30:00\"," +
-                 "\"effectiveUntilUtc\": \"2040-05-01 05:00:00\"," +
-                 "\"createdDateUtc\": \"2017-05-15 19:49:24\"," +
-                 "\"createdBy\": \"Admin\"," +
-                 "\"lastModifiedDateUtc\": \"2017-05-15 19:49:24\"," +
-                 "\"lastModifiedBy\": \"Admin\"" +
-                 "}," +
-                 "{" +
-                 "\"id\": 68," +
-                 "\"type\": \"scacCode\"," +
-                 "\"value\": \"SUDU\"," +
-                 "\"effectiveFromUtc\": \"2017-05-01 05:30:00\"," +
-                 "\"effectiveUntilUtc\": \"2040-05-01 05:00:00\"," +
-                 "\"createdDateUtc\": \"2017-05-15 19:49:24\"," +
-                 "\"createdBy\": \"Admin\"," +
-                 "\"lastModifiedDateUtc\": \"2017-05-15 19:49:24\"," +
-                 "\"lastModifiedBy\": \"Admin\"" +
-                 "}" +
-                 "]," +
-                 "\"networkFunction\": [" +
-                 "{" +
-                 "\"id\": 13," +
-                 "\"functionCode\": \"Carrier_VO\"," +
-                 "\"createdDateUtc\": \"2017-05-01 19:26:12\"," +
-                 "\"createdBy\": \"Admin\"," +
-                 "\"lastModifiedDateUtc\": \"2017-05-15 19:49:24\"," +
-                 "\"lastModifiedBy\": \"Admin\"" +
-                 "}" +
-                 "]," +
-                 "\"status\": \"Active\"," +
-                 "\"statusDateUtc\": \"2017-05-01 05:30:00\"," +
-                 "\"createdDateUtc\": \"2017-05-01 19:26:12\"," +
-                 "\"createdBy\": \"Admin\"," +
-                 "\"lastModifiedDateUtc\": \"2017-05-15 19:49:25\"," +
-                 "\"lastModifiedBy\": \"Admin\"" +
-                 "}";
+                "\"id\": 53," +
+                "\"type\": \"CARRIER_VO\"," +
+                "\"globalId\": \"3\"," +
+                "\"name\": \"HAMBURG SÜD\"," +
+                "\"address\": []," +
+                "\"identifier\": [" +
+                "{" +
+                "\"id\": 40," +
+                "\"type\": \"inttraCompanyId\"," +
+                "\"value\": \"800,002\"," +
+                "\"effectiveFromUtc\": \"2017-05-01 05:30:00\"," +
+                "\"effectiveUntilUtc\": \"2040-05-01 05:00:00\"," +
+                "\"createdDateUtc\": \"2017-05-01 19:26:12\"," +
+                "\"createdBy\": \"Admin\"," +
+                "\"lastModifiedDateUtc\": \"2017-05-15 19:49:25\"," +
+                "\"lastModifiedBy\": \"Admin\"" +
+                "}," +
+                "{" +
+                "\"id\": 67," +
+                "\"type\": \"carrierId\"," +
+                "\"value\": \"3\"," +
+                "\"effectiveFromUtc\": \"2017-05-01 05:30:00\"," +
+                "\"effectiveUntilUtc\": \"2040-05-01 05:00:00\"," +
+                "\"createdDateUtc\": \"2017-05-15 19:49:24\"," +
+                "\"createdBy\": \"Admin\"," +
+                "\"lastModifiedDateUtc\": \"2017-05-15 19:49:24\"," +
+                "\"lastModifiedBy\": \"Admin\"" +
+                "}," +
+                "{" +
+                "\"id\": 68," +
+                "\"type\": \"scacCode\"," +
+                "\"value\": \"SUDU\"," +
+                "\"effectiveFromUtc\": \"2017-05-01 05:30:00\"," +
+                "\"effectiveUntilUtc\": \"2040-05-01 05:00:00\"," +
+                "\"createdDateUtc\": \"2017-05-15 19:49:24\"," +
+                "\"createdBy\": \"Admin\"," +
+                "\"lastModifiedDateUtc\": \"2017-05-15 19:49:24\"," +
+                "\"lastModifiedBy\": \"Admin\"" +
+                "}" +
+                "]," +
+                "\"networkFunction\": [" +
+                "{" +
+                "\"id\": 13," +
+                "\"functionCode\": \"Carrier_VO\"," +
+                "\"createdDateUtc\": \"2017-05-01 19:26:12\"," +
+                "\"createdBy\": \"Admin\"," +
+                "\"lastModifiedDateUtc\": \"2017-05-15 19:49:24\"," +
+                "\"lastModifiedBy\": \"Admin\"" +
+                "}" +
+                "]," +
+                "\"status\": \"Active\"," +
+                "\"statusDateUtc\": \"2017-05-01 05:30:00\"," +
+                "\"createdDateUtc\": \"2017-05-01 19:26:12\"," +
+                "\"createdBy\": \"Admin\"," +
+                "\"lastModifiedDateUtc\": \"2017-05-15 19:49:25\"," +
+                "\"lastModifiedBy\": \"Admin\"" +
+                "}";
         try {
             Map<String, Object> carrierDataResponseMap = carrierDataServiceMockUp.getObjectMapper().
                     readValue(responseJsonString, Map.class);

@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.enrichment;
 
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
@@ -10,18 +11,22 @@ import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import mockit.Deencapsulation;
 import mockit.Mocked;
+import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 /**
  * Test class for HamburgSudScheduleEnrichmentFunction
  */
+@RunWith(JMockit.class)
 public class HamburgSudScheduleEnrichmentFunctionTest {
 
     private HamburgSudScheduleEnrichmentFunction hamburgSudScheduleEnrichmentFunction;
@@ -521,7 +526,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         schedule.setOriginUnloc("myUnLocCode");
         scheduleData.add(schedule);
 
-        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "applyCutOffOffsetTerminal", new Class<?> [] {List.class}, scheduleData);
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "applyCutOffOffsetTerminal", new Class<?>[]{List.class}, scheduleData);
 
         Assert.assertEquals("Expected estimatedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
         //Assert.assertEquals("Expected estimatedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
@@ -541,7 +546,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         schedule.setTerminalCutoff(ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
         scheduleData.add(schedule);
 
-        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "applyCutOffOffsetTerminal", new Class<?> [] {List.class}, scheduleData);
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "applyCutOffOffsetTerminal", new Class<?>[]{List.class}, scheduleData);
 
         Assert.assertEquals("Expected terminalCutoff value to be 2016-01-03T00:00:00Z", ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getTerminalCutoff());
     }
@@ -560,5 +565,28 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setEstimatedTerminalCutoffOffset", new Class<?>[]{Schedule.class, CutoffOffset.class}, schedule, cutoffOffset);
 
         Assert.assertEquals("Expected getEstimatedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
+    }
+
+    /**
+     * Sets the carrierName value in the response
+     */
+    @Test
+    public void testSetCarrierNameSuccess() {
+        System.out.println("testSetCarrierNameSuccess");
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        Map<String, CarrierData> carrierDataMap = new HashMap<>();
+        CarrierData carrierData = new CarrierData();
+
+        carrierData.setCarrierId("3");
+        carrierData.setScacCode("sudu");
+        carrierData.setCarrierName("Hamburg Sud");
+        schedule.setScac("sudu");
+        carrierDataMap.put(carrierData.getCarrierId(), carrierData);
+        scheduleData.add(schedule);
+
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setCarrierName", new Class<?>[]{List.class, Map.class}, scheduleData, carrierDataMap);
+
+        Assert.assertEquals("Expected carrierName in schedule value to be Hamburg Sud", "Hamburg Sud", schedule.getCarrierName());
     }
 }

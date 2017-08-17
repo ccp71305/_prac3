@@ -11,16 +11,17 @@ import com.inttra.mercury.oceanschedules.translator.*;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import lombok.extern.slf4j.Slf4j;
 
 /**
  * handles transformation of schedules data from various sources to internal
  * Schedule.class object
- *
  */
 @Slf4j
 @Singleton
@@ -39,8 +40,8 @@ public class TranslatorService {
      * data originated
      *
      * @param serviceDiscoveryConfig the owner of the external resource which
-     * responded with the corresponding schedule data
-     * @param scheduleData returned schedule data from an external resource
+     *                               responded with the corresponding schedule data
+     * @param scheduleData           returned schedule data from an external resource
      * @return a list of translated schedule objects
      */
     public List<Schedule> translateCarrierSchedules(ServiceDiscoveryConfig serviceDiscoveryConfig, List<Map> scheduleData) {
