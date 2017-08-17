@@ -137,4 +137,11 @@ public interface NetworkParticipantMapper {
     @Delete("DELETE FROM Network.NetworkFunction " +
           "WHERE networkParticipantId = #{id}")
     int deleteNetworkFunction(int id);
+
+    @Select({"SELECT n.Id, n.type, n.globalId, n.name, n.name1, n.name2, n.status, n.statusDate, n.statusBy, n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy",
+            "FROM NetworkParticipant n",
+            "JOIN Identifier i ON (n.Id = i.NetworkParticipantId)",
+            "WHERE i.type = 'inttraCompanyId' AND i.value = #{inttraCompanyId}"})
+    @ResultMap("NetworkParticipantResult")
+    NetworkParticipant findByInttraCompanyId(final String inttraCompanyId);
 }
