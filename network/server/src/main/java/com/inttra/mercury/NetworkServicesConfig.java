@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ElasticSearchServiceConfig;
+import com.inttra.mercury.config.ParameterStore;
 import com.inttra.mercury.txtracking.config.TxTrackingESConfiguration;
 import io.dropwizard.db.DataSourceFactory;
 
@@ -15,11 +16,18 @@ public class NetworkServicesConfig extends ApplicationConfiguration
 
     @Valid
     @NotNull
-    private DataSourceFactory database = new DataSourceFactory();
+    private DataSourceFactory database;
 
     @JsonProperty("database")
     public void setDataSourceFactory(DataSourceFactory factory) {
+        setUpCredentials(factory);
         this.database = factory;
+    }
+
+    private void setUpCredentials(DataSourceFactory factory) {
+        final ParameterStore parameterStore = new ParameterStore(factory.getUser(), factory.getPassword());
+        factory.setUser(parameterStore.getValue(factory.getUser()));
+        factory.setPassword(parameterStore.getValue(factory.getPassword()));
     }
 
     @JsonProperty("database")
