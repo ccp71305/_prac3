@@ -146,6 +146,18 @@ serviceDiscovery:
       payload:
       authorizationRequired: true
   carrierResources:
+    - type: schedule
+      owner: 98765
+      method: GET
+      protocol: https
+      domain: test.com
+      port:
+      baseUri: /api/v1
+      path: /schedules/testschedules
+      queryParams:
+      headers:
+      payload:
+      authorizationRequired: false
 
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
