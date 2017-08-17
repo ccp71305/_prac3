@@ -21,7 +21,8 @@ import org.junit.Test;
  */
 public class NetworkParticipantClientTest {
 
-    private final NetworkParticipantClientMockUp carrierDataServiceMockUp = new NetworkParticipantClientMockUp();
+    private final NetworkParticipantClientMockUp carrierDataServiceMockUp =
+            new NetworkParticipantClientMockUp();
 
     private NetworkParticipantClient carrierDataService;
 
@@ -44,8 +45,7 @@ public class NetworkParticipantClientTest {
     }
 
     /**
-     * Test of getCarrierDataByScacs method, of class CarrierDataService.
-     * null requested scac list
+     * Test of getCarrierDataByScacs method, of class CarrierDataService. null requested scac list
      */
     @Test
     public void testGetCarrierDataByScacsNullRequestedScacList() {
@@ -59,10 +59,9 @@ public class NetworkParticipantClientTest {
             Assert.assertEquals("Expected result is empty", 0, result.size());
         }
     }
-    
+
     /**
-     * Test of getCarrierDataByScacs method, of class CarrierDataService.
-     * empty requested scac list
+     * Test of getCarrierDataByScacs method, of class CarrierDataService. empty requested scac list
      */
     @Test
     public void testGetCarrierDataByScacsEmptyRequestedScacList() {
@@ -76,10 +75,9 @@ public class NetworkParticipantClientTest {
             Assert.assertEquals("Expected result is empty", 0, result.size());
         }
     }
-    
+
     /**
-     * Test of getCarrierDataByScacs method, of class CarrierDataService.
-     * success
+     * Test of getCarrierDataByScacs method, of class CarrierDataService. success
      */
     @Test
     public void testGetCarrierDataByScacsSuccess() {
@@ -91,13 +89,14 @@ public class NetworkParticipantClientTest {
         if (null == result || result.isEmpty()) {
             Assert.fail("Missing filtered carrier data for scac1001.");
         } else {
-            Assert.assertEquals("Expected scacCode in result = scac1001", "scac1001", result.get(0).getScacCode());
+            Assert.assertEquals("Expected scacCode in result = scac1001", "scac1001", result.get(0).
+                    getScacCode());
         }
     }
-    
+
     /**
-     * Test of getCarrierDataByScacs method, of class CarrierDataService.
-     * null requested scac list, carrier data resource null
+     * Test of getCarrierDataByScacs method, of class CarrierDataService. null requested scac list,
+     * carrier data resource null
      */
     @Test
     public void testGetCarrierDataByScacsNullRequestedScacListNullCarrierResource() {
@@ -111,10 +110,10 @@ public class NetworkParticipantClientTest {
             Assert.assertEquals("Expected result is empty", 0, result.size());
         }
     }
-    
+
     /**
-     * Test of getCarrierDataByScacs method, of class CarrierDataService.
-     * empty requested scac list, carrier data resource null
+     * Test of getCarrierDataByScacs method, of class CarrierDataService. empty requested scac list,
+     * carrier data resource null
      */
     @Test
     public void testGetCarrierDataByScacsEmptyRequestedScacListNullCarrierResource() {
@@ -124,15 +123,17 @@ public class NetworkParticipantClientTest {
         int errorCode = 999999999;
         try {
             carrierDataService.getCarrierDataByScacs(scacList);
-        } catch(MercuryOSServiceException ex) {
+        } catch (MercuryOSServiceException ex) {
             errorCode = ex.getErrorCode();
         }
-        Assert.assertEquals("Expected exception type INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED ", MercuryOSServiceException.MER_OSSVC_EX.INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED.getErrorCode(), errorCode);
+        Assert.assertEquals("Expected exception type INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED ",
+                MercuryOSServiceException.MER_OSSVC_EX.INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED.
+                        getErrorCode(), errorCode);
     }
-    
+
     /**
-     * Test of getCarrierDataByScacs method, of class CarrierDataService.
-     * success, carrier data resource null
+     * Test of getCarrierDataByScacs method, of class CarrierDataService. success, carrier data
+     * resource null
      */
     @Test
     public void testGetCarrierDataByScacsSuccessNullCarrierResource() {
@@ -143,15 +144,17 @@ public class NetworkParticipantClientTest {
         int errorCode = 999999999;
         try {
             carrierDataService.getCarrierDataByScacs(scacList);
-        } catch(MercuryOSServiceException ex) {
+        } catch (MercuryOSServiceException ex) {
             errorCode = ex.getErrorCode();
         }
-        Assert.assertEquals("Expected exception type INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED ", MercuryOSServiceException.MER_OSSVC_EX.INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED.getErrorCode(), errorCode);
+        Assert.assertEquals("Expected exception type INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED ",
+                MercuryOSServiceException.MER_OSSVC_EX.INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED.
+                        getErrorCode(), errorCode);
     }
-    
+
     /**
-     * Test of getCarrierDataByScacs method, of class CarrierDataService.
-     * null requested scac list, rest response null
+     * Test of getCarrierDataByScacs method, of class CarrierDataService. null requested scac list,
+     * rest response null
      */
     @Test
     public void testGetCarrierDataByScacsNullRequestedScacListNullRestResponse() {
@@ -165,10 +168,10 @@ public class NetworkParticipantClientTest {
             Assert.assertEquals("Expected result is empty", 0, result.size());
         }
     }
-    
+
     /**
-     * Test of getCarrierDataByScacs method, of class CarrierDataService.
-     * empty requested scac list, rest response null
+     * Test of getCarrierDataByScacs method, of class CarrierDataService. empty requested scac list,
+     * rest response null
      */
     @Test
     public void testGetCarrierDataByScacsEmptyRequestedScacListNullRestResponse() {
@@ -182,10 +185,10 @@ public class NetworkParticipantClientTest {
             Assert.assertEquals("Expected result is empty", 0, result.size());
         }
     }
-    
+
     /**
-     * Test of getCarrierDataByScacs method, of class CarrierDataService.
-     * success, rest response null
+     * Test of getCarrierDataByScacs method, of class CarrierDataService. success, rest response
+     * null
      */
     @Test
     public void testGetCarrierDataByScacsSuccessNullRestResponse() {
@@ -197,13 +200,14 @@ public class NetworkParticipantClientTest {
         if (null == result || result.isEmpty()) {
             Assert.fail("Missing filtered carrier data for scac1001.");
         } else {
-            Assert.assertEquals("Expected scacCode in result = scac1001", "scac1001", result.get(0).getScacCode());
+            Assert.assertEquals("Expected scacCode in result = scac1001", "scac1001", result.get(0).
+                    getScacCode());
         }
     }
-    
+
     /**
-     * Test of getCarrierDataByScacs method, of class CarrierDataService.
-     * null requested scac list, null carrier data
+     * Test of getCarrierDataByScacs method, of class CarrierDataService. null requested scac list,
+     * null carrier data
      */
     @Test
     public void testGetCarrierDataByScacsNullRequestedScacListNullCarrierData() {
@@ -217,10 +221,10 @@ public class NetworkParticipantClientTest {
             Assert.assertEquals("Expected result is empty", 0, result.size());
         }
     }
-    
+
     /**
-     * Test of getCarrierDataByScacs method, of class CarrierDataService.
-     * empty requested scac list, null carrier data
+     * Test of getCarrierDataByScacs method, of class CarrierDataService. empty requested scac list,
+     * null carrier data
      */
     @Test
     public void testGetCarrierDataByScacsEmptyRequestedScacListNullCarrierData() {
@@ -230,15 +234,16 @@ public class NetworkParticipantClientTest {
         int errorCode = 999999999;
         try {
             carrierDataService.getCarrierDataByScacs(scacList);
-        } catch(MercuryOSServiceException ex) {
+        } catch (MercuryOSServiceException ex) {
             errorCode = ex.getErrorCode();
         }
-        Assert.assertEquals("Expected exception type NO_CARRIER_DATA_FOUND ", MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND.getErrorCode(), errorCode);
+        Assert.assertEquals("Expected exception type NO_CARRIER_DATA_FOUND ",
+                MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND.getErrorCode(),
+                errorCode);
     }
-    
+
     /**
-     * Test of getCarrierDataByScacs method, of class CarrierDataService.
-     * success, null carrier data
+     * Test of getCarrierDataByScacs method, of class CarrierDataService. success, null carrier data
      */
     @Test
     public void testGetCarrierDataByScacsSuccessNullCarrierData() {
@@ -249,29 +254,29 @@ public class NetworkParticipantClientTest {
         int errorCode = 999999999;
         try {
             carrierDataService.getCarrierDataByScacs(scacList);
-        } catch(MercuryOSServiceException ex) {
+        } catch (MercuryOSServiceException ex) {
             errorCode = ex.getErrorCode();
         }
-        Assert.assertEquals("Expected exception type NO_CARRIER_DATA_FOUND ", MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND.getErrorCode(), errorCode);
+        Assert.assertEquals("Expected exception type NO_CARRIER_DATA_FOUND ",
+                MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND.getErrorCode(),
+                errorCode);
     }
 
     /**
-     * Test of buildCarrierData method, of class CarrierDataService.
-     * null carrierDataMap
+     * Test of buildCarrierData method, of class CarrierDataService. null carrierDataMap
      */
     @Test
     public void testBuildCarrierDataNull() {
         System.out.println("testBuildCarrierDataNull");
         carrierDataServiceMockUp.initializeBuildCarrierDataSuccessMockUp();
         List<CarrierData> result = Deencapsulation.invoke(carrierDataService, "buildCarrierData",
-                    new Class<?>[] {List.class},
-                    (Object) null);
+                new Class<?>[]{List.class},
+                (Object) null);
         Assert.assertEquals("Expected null result ", null, result);
     }
-    
+
     /**
-     * Test of buildCarrierData method, of class CarrierDataService.
-     * empty carrierDataMap
+     * Test of buildCarrierData method, of class CarrierDataService. empty carrierDataMap
      */
     @Test
     public void testBuildCarrierDataEmpty() {
@@ -279,42 +284,42 @@ public class NetworkParticipantClientTest {
         List<Map> carrierDataMap = new ArrayList<>();
         carrierDataServiceMockUp.initializeBuildCarrierDataSuccessMockUp();
         List<CarrierData> result = Deencapsulation.invoke(carrierDataService, "buildCarrierData",
-                    new Class<?>[] {List.class},
-                    carrierDataMap);
+                new Class<?>[]{List.class},
+                carrierDataMap);
         Assert.assertEquals("Expected empty result ", 0, result.size());
     }
-    
+
     /**
-     * Test of buildCarrierData method, of class CarrierDataService.
-     * empty carrierDataMap
+     * Test of buildCarrierData method, of class CarrierDataService. empty carrierDataMap
      */
     @Test
     public void testBuildCarrierDataSuccess() {
         System.out.println("testBuildCarrierDataSuccess");
         carrierDataServiceMockUp.initializeBuildCarrierDataSuccessMockUp();
         List<CarrierData> result = Deencapsulation.invoke(carrierDataService, "buildCarrierData",
-                    new Class<?>[] {List.class},
-                    carrierDataResponseList);
-        Assert.assertEquals("Expected result carrierId = myCarrierId ", "myCarrierId", result.get(0).getCarrierId());
+                new Class<?>[]{List.class},
+                carrierDataResponseList);
+        Assert.assertEquals("Expected result carrierId = myCarrierId ", "myCarrierId",
+                result.get(0).getCarrierId());
     }
-    
+
     /**
-     * Test of buildCarrierData method, of class CarrierDataService.
-     * null carrierDataMap, null carrierData
+     * Test of buildCarrierData method, of class CarrierDataService. null carrierDataMap, null
+     * carrierData
      */
     @Test
     public void testBuildCarrierDataNullCarrierDataNull() {
         System.out.println("testBuildCarrierDataNullCarrierDataNull");
         carrierDataServiceMockUp.initializeBuildCarrierDataMapNullCarrierDataMockUp();
         List<CarrierData> result = Deencapsulation.invoke(carrierDataService, "buildCarrierData",
-                    new Class<?>[] {List.class},
-                    (Object) null);
+                new Class<?>[]{List.class},
+                (Object) null);
         Assert.assertEquals("Expected null result ", null, result);
     }
-    
+
     /**
-     * Test of buildCarrierData method, of class CarrierDataService.
-     * empty carrierDataMap, null carrierData
+     * Test of buildCarrierData method, of class CarrierDataService. empty carrierDataMap, null
+     * carrierData
      */
     @Test
     public void testBuildCarrierDataEmptyCarrierDataNull() {
@@ -322,42 +327,42 @@ public class NetworkParticipantClientTest {
         List<Map> carrierDataMap = new ArrayList<>();
         carrierDataServiceMockUp.initializeBuildCarrierDataMapNullCarrierDataMockUp();
         List<CarrierData> result = Deencapsulation.invoke(carrierDataService, "buildCarrierData",
-                    new Class<?>[] {List.class},
-                    carrierDataMap);
+                new Class<?>[]{List.class},
+                carrierDataMap);
         Assert.assertEquals("Expected empty result ", 0, result.size());
     }
-    
+
     /**
-     * Test of buildCarrierData method, of class CarrierDataService.
-     * empty carrierDataMap, null carrierData
+     * Test of buildCarrierData method, of class CarrierDataService. empty carrierDataMap, null
+     * carrierData
      */
     @Test
     public void testBuildCarrierDataSuccessCarrierDataNull() {
         System.out.println("testBuildCarrierDataSuccessCarrierDataNull");
         carrierDataServiceMockUp.initializeBuildCarrierDataMapNullCarrierDataMockUp();
         List<CarrierData> result = Deencapsulation.invoke(carrierDataService, "buildCarrierData",
-                    new Class<?>[] {List.class},
-                    carrierDataResponseList);
+                new Class<?>[]{List.class},
+                carrierDataResponseList);
         Assert.assertEquals("Expected result size = 0 ", 0, result.size());
     }
-    
+
     /**
-     * Test of buildCarrierData method, of class CarrierDataService.
-     * null carrierDataMap, carrierData exception
+     * Test of buildCarrierData method, of class CarrierDataService. null carrierDataMap,
+     * carrierData exception
      */
     @Test
     public void testBuildCarrierDataNullCarrierDataException() {
         System.out.println("testBuildCarrierDataNullCarrierDataException");
         carrierDataServiceMockUp.initializeBuildCarrierDataMapCarrierDataExceptionMockUp();
         List<CarrierData> result = Deencapsulation.invoke(carrierDataService, "buildCarrierData",
-                    new Class<?>[] {List.class},
-                    (Object) null);
+                new Class<?>[]{List.class},
+                (Object) null);
         Assert.assertEquals("Expected null result ", null, result);
     }
-    
+
     /**
-     * Test of buildCarrierData method, of class CarrierDataService.
-     * empty carrierDataMap, carrierData exception
+     * Test of buildCarrierData method, of class CarrierDataService. empty carrierDataMap,
+     * carrierData exception
      */
     @Test
     public void testBuildCarrierDataEmptyCarrierDataException() {
@@ -365,14 +370,14 @@ public class NetworkParticipantClientTest {
         List<Map> carrierDataMap = new ArrayList<>();
         carrierDataServiceMockUp.initializeBuildCarrierDataMapCarrierDataExceptionMockUp();
         List<CarrierData> result = Deencapsulation.invoke(carrierDataService, "buildCarrierData",
-                    new Class<?>[] {List.class},
-                    carrierDataMap);
+                new Class<?>[]{List.class},
+                carrierDataMap);
         Assert.assertEquals("Expected empty result ", 0, result.size());
     }
-    
+
     /**
-     * Test of buildCarrierData method, of class CarrierDataService.
-     * empty carrierDataMap, carrierData exception
+     * Test of buildCarrierData method, of class CarrierDataService. empty carrierDataMap,
+     * carrierData exception
      */
     @Test
     public void testBuildCarrierDataSuccessCarrierDataException() {
@@ -381,185 +386,189 @@ public class NetworkParticipantClientTest {
         int errorCode = 999999999;
         try {
             Deencapsulation.invoke(carrierDataService, "buildCarrierData",
-                    new Class<?>[] {List.class},
+                    new Class<?>[]{List.class},
                     carrierDataResponseList);
-        } catch(MercuryOSServiceException ex) {
+        } catch (MercuryOSServiceException ex) {
             errorCode = ex.getErrorCode();
         }
-        Assert.assertEquals("Expected exception type GENERIC_SERVICE_EXCEPTION ", MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION.getErrorCode(), errorCode);
+        Assert.assertEquals("Expected exception type GENERIC_SERVICE_EXCEPTION ",
+                MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION.getErrorCode(),
+                errorCode);
     }
 
     /**
-     * Test of mapRequestParamsToCarrierQueryParams method, of class CarrierDataService.
-     * null carrierMap
+     * Test of mapRequestParamsToCarrierQueryParams method, of class CarrierDataService. null
+     * carrierMap
      */
     @Test
     public void testMapCarrierDataNullCarrierMap() {
         System.out.println("testMapCarrierDataNullCarrierMap");
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
-                    new Class<?>[] {Map.class},
-                    (Object) null);
+                new Class<?>[]{Map.class},
+                (Object) null);
         Assert.assertEquals("Expected result = null ", null, result);
     }
-    
+
     /**
-     * Test of mapRequestParamsToCarrierQueryParams method, of class CarrierDataService.
-     * empty carrierMap, (carrierId mapping)
+     * Test of mapRequestParamsToCarrierQueryParams method, of class CarrierDataService. empty
+     * carrierMap, (carrierId mapping)
      */
     @Test
     public void testMapCarrierDataEmptyCarrierMapCarrierIdMapping() {
         System.out.println("testMapCarrierDataEmptyCarrierMapCarrierIdMapping");
         Map<String, Object> carrierMap = new HashMap<>();
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
-                    new Class<?>[] {Map.class},
-                    carrierMap);
+                new Class<?>[]{Map.class},
+                carrierMap);
         Assert.assertEquals("Expected empty carrier id mapping ", null, result.getCarrierId());
     }
-    
+
     /**
-     * Test of mapRequestParamsToCarrierQueryParams method, of class CarrierDataService.
-     * empty carrierMap, (companyName mapping)
+     * Test of mapRequestParamsToCarrierQueryParams method, of class CarrierDataService. empty
+     * carrierMap, (companyName mapping)
      */
     @Test
     public void testMapCarrierDataEmptyCarrierMapCompanyNameMapping() {
         System.out.println("testMapCarrierDataEmptyCarrierMapCompanyNameMapping");
         Map<String, Object> carrierMap = new HashMap<>();
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
-                    new Class<?>[] {Map.class},
-                    carrierMap);
-        Assert.assertEquals("Expected empty carrier companyName mapping ", null, result.getCompanyName());
+                new Class<?>[]{Map.class},
+                carrierMap);
+        Assert.assertEquals("Expected empty carrier companyName mapping ", null, result.
+                getCarrierName());
     }
-    
+
     /**
-     * Test of mapRequestParamsToCarrierQueryParams method, of class CarrierDataService.
-     * empty carrierMap, (globalId mapping)
+     * Test of mapRequestParamsToCarrierQueryParams method, of class CarrierDataService. empty
+     * carrierMap, (globalId mapping)
      */
     @Test
     public void testMapCarrierDataEmptyCarrierMapGlobalIdMapping() {
         System.out.println("testMapCarrierDataEmptyCarrierMapGlobalIdMapping");
         Map<String, Object> carrierMap = new HashMap<>();
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
-                    new Class<?>[] {Map.class},
-                    carrierMap);
+                new Class<?>[]{Map.class},
+                carrierMap);
         Assert.assertEquals("Expected empty carrier globalId mapping ", null, result.getGlobalId());
     }
-    
+
     /**
-     * Test of mapRequestParamsToCarrierQueryParams method, of class CarrierDataService.
-     * empty carrierMap, (id mapping)
+     * Test of mapRequestParamsToCarrierQueryParams method, of class CarrierDataService. empty
+     * carrierMap, (id mapping)
      */
     @Test
     public void testMapCarrierDataEmptyCarrierMapIdMapping() {
         System.out.println("testMapCarrierDataEmptyCarrierMapIdMapping");
         Map<String, Object> carrierMap = new HashMap<>();
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
-                    new Class<?>[] {Map.class},
-                    carrierMap);
+                new Class<?>[]{Map.class},
+                carrierMap);
         Assert.assertEquals("Expected empty id mapping ", 0, result.getId());
     }
-    
+
     /**
-     * Test of mapRequestParamsToCarrierQueryParams method, of class CarrierDataService.
-     * empty carrierMap, (inttraCompanyId mapping)
+     * Test of mapRequestParamsToCarrierQueryParams method, of class CarrierDataService. empty
+     * carrierMap, (inttraCompanyId mapping)
      */
     @Test
     public void testMapCarrierDataEmptyCarrierMapInttraCompanyIdMapping() {
         System.out.println("testMapCarrierDataEmptyCarrierMapInttraCompanyIdMapping");
         Map<String, Object> carrierMap = new HashMap<>();
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
-                    new Class<?>[] {Map.class},
-                    carrierMap);
-        Assert.assertEquals("Expected empty carrier inttraCompanyId mapping ", null, result.getInttraCompanyId());
+                new Class<?>[]{Map.class},
+                carrierMap);
+        Assert.assertEquals("Expected empty carrier inttraCompanyId mapping ", null, result.
+                getInttraCompanyId());
     }
-    
+
     /**
-     * Test of mapRequestParamsToCarrierQueryParams method, of class CarrierDataService.
-     * empty carrierMap, (scacCode mapping)
+     * Test of mapRequestParamsToCarrierQueryParams method, of class CarrierDataService. empty
+     * carrierMap, (scacCode mapping)
      */
     @Test
     public void testMapCarrierDataEmptyCarrierMapScacCodeMapping() {
         System.out.println("testMapCarrierDataEmptyCarrierMapScacCodeMapping");
         Map<String, Object> carrierMap = new HashMap<>();
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
-                    new Class<?>[] {Map.class},
-                    carrierMap);
+                new Class<?>[]{Map.class},
+                carrierMap);
         Assert.assertEquals("Expected empty carrier scacCode mapping ", null, result.getScacCode());
     }
-    
+
     /**
-     * Test of mapRequestParamsToCarrierQueryParams method, of class CarrierDataService.
-     * success
+     * Test of mapRequestParamsToCarrierQueryParams method, of class CarrierDataService. success
      */
     @Test
     public void testMapCarrierDataSuccess() {
         System.out.println("testMapCarrierDataSuccess");
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
-                    new Class<?>[] {Map.class},
-                    carrierDataResponseList.get(0));
+                new Class<?>[]{Map.class},
+                carrierDataResponseList.get(0));
         Assert.assertEquals("Expected result with carrierId = 3", "3", result.getCarrierId());
     }
-    
+
     private void loadCarrierData() {
-        String responseJsonString = "{"
-                + "\"id\": 53,"
-                + "\"type\": \"CARRIER_VO\","
-                + "\"globalId\": \"3\","
-                + "\"name\": \"HAMBURG SÜD\","
-                + "\"address\": [],"
-                + "\"identifier\": ["
-                + "{"
-                + "\"id\": 40,"
-                + "\"type\": \"inttraCompanyId\","
-                + "\"value\": \"800,002\","
-                + "\"effectiveFromUtc\": \"2017-05-01 05:30:00\","
-                + "\"effectiveUntilUtc\": \"2040-05-01 05:00:00\","
-                + "\"createdDateUtc\": \"2017-05-01 19:26:12\","
-                + "\"createdBy\": \"Admin\","
-                + "\"lastModifiedDateUtc\": \"2017-05-15 19:49:25\","
-                + "\"lastModifiedBy\": \"Admin\""
-                + "},"
-                + "{"
-                + "\"id\": 67,"
-                + "\"type\": \"carrierId\","
-                + "\"value\": \"3\","
-                + "\"effectiveFromUtc\": \"2017-05-01 05:30:00\","
-                + "\"effectiveUntilUtc\": \"2040-05-01 05:00:00\","
-                + "\"createdDateUtc\": \"2017-05-15 19:49:24\","
-                + "\"createdBy\": \"Admin\","
-                + "\"lastModifiedDateUtc\": \"2017-05-15 19:49:24\","
-                + "\"lastModifiedBy\": \"Admin\""
-                + "},"
-                + "{"
-                + "\"id\": 68,"
-                + "\"type\": \"scacCode\","
-                + "\"value\": \"SUDU\","
-                + "\"effectiveFromUtc\": \"2017-05-01 05:30:00\","
-                + "\"effectiveUntilUtc\": \"2040-05-01 05:00:00\","
-                + "\"createdDateUtc\": \"2017-05-15 19:49:24\","
-                + "\"createdBy\": \"Admin\","
-                + "\"lastModifiedDateUtc\": \"2017-05-15 19:49:24\","
-                + "\"lastModifiedBy\": \"Admin\""
-                + "}"
-                + "],"
-                + "\"networkFunction\": ["
-                + "{"
-                + "\"id\": 13,"
-                + "\"functionCode\": \"Carrier_VO\","
-                + "\"createdDateUtc\": \"2017-05-01 19:26:12\","
-                + "\"createdBy\": \"Admin\","
-                + "\"lastModifiedDateUtc\": \"2017-05-15 19:49:24\","
-                + "\"lastModifiedBy\": \"Admin\""
-                + "}"
-                + "],"
-                + "\"status\": \"Active\","
-                + "\"statusDateUtc\": \"2017-05-01 05:30:00\","
-                + "\"createdDateUtc\": \"2017-05-01 19:26:12\","
-                + "\"createdBy\": \"Admin\","
-                + "\"lastModifiedDateUtc\": \"2017-05-15 19:49:25\","
-                + "\"lastModifiedBy\": \"Admin\""
-                + "}";
+        String responseJsonString = "{" +
+                 "\"id\": 53," +
+                 "\"type\": \"CARRIER_VO\"," +
+                 "\"globalId\": \"3\"," +
+                 "\"name\": \"HAMBURG SÜD\"," +
+                 "\"address\": []," +
+                 "\"identifier\": [" +
+                 "{" +
+                 "\"id\": 40," +
+                 "\"type\": \"inttraCompanyId\"," +
+                 "\"value\": \"800,002\"," +
+                 "\"effectiveFromUtc\": \"2017-05-01 05:30:00\"," +
+                 "\"effectiveUntilUtc\": \"2040-05-01 05:00:00\"," +
+                 "\"createdDateUtc\": \"2017-05-01 19:26:12\"," +
+                 "\"createdBy\": \"Admin\"," +
+                 "\"lastModifiedDateUtc\": \"2017-05-15 19:49:25\"," +
+                 "\"lastModifiedBy\": \"Admin\"" +
+                 "}," +
+                 "{" +
+                 "\"id\": 67," +
+                 "\"type\": \"carrierId\"," +
+                 "\"value\": \"3\"," +
+                 "\"effectiveFromUtc\": \"2017-05-01 05:30:00\"," +
+                 "\"effectiveUntilUtc\": \"2040-05-01 05:00:00\"," +
+                 "\"createdDateUtc\": \"2017-05-15 19:49:24\"," +
+                 "\"createdBy\": \"Admin\"," +
+                 "\"lastModifiedDateUtc\": \"2017-05-15 19:49:24\"," +
+                 "\"lastModifiedBy\": \"Admin\"" +
+                 "}," +
+                 "{" +
+                 "\"id\": 68," +
+                 "\"type\": \"scacCode\"," +
+                 "\"value\": \"SUDU\"," +
+                 "\"effectiveFromUtc\": \"2017-05-01 05:30:00\"," +
+                 "\"effectiveUntilUtc\": \"2040-05-01 05:00:00\"," +
+                 "\"createdDateUtc\": \"2017-05-15 19:49:24\"," +
+                 "\"createdBy\": \"Admin\"," +
+                 "\"lastModifiedDateUtc\": \"2017-05-15 19:49:24\"," +
+                 "\"lastModifiedBy\": \"Admin\"" +
+                 "}" +
+                 "]," +
+                 "\"networkFunction\": [" +
+                 "{" +
+                 "\"id\": 13," +
+                 "\"functionCode\": \"Carrier_VO\"," +
+                 "\"createdDateUtc\": \"2017-05-01 19:26:12\"," +
+                 "\"createdBy\": \"Admin\"," +
+                 "\"lastModifiedDateUtc\": \"2017-05-15 19:49:24\"," +
+                 "\"lastModifiedBy\": \"Admin\"" +
+                 "}" +
+                 "]," +
+                 "\"status\": \"Active\"," +
+                 "\"statusDateUtc\": \"2017-05-01 05:30:00\"," +
+                 "\"createdDateUtc\": \"2017-05-01 19:26:12\"," +
+                 "\"createdBy\": \"Admin\"," +
+                 "\"lastModifiedDateUtc\": \"2017-05-15 19:49:25\"," +
+                 "\"lastModifiedBy\": \"Admin\"" +
+                 "}";
         try {
-            Map<String, Object> carrierDataResponseMap = carrierDataServiceMockUp.getObjectMapper().readValue(responseJsonString, Map.class);
+            Map<String, Object> carrierDataResponseMap = carrierDataServiceMockUp.getObjectMapper().
+                    readValue(responseJsonString, Map.class);
             carrierDataResponseList.add(carrierDataResponseMap);
         } catch (IOException ex) {
             throw new RuntimeException("Test initialization error.");
