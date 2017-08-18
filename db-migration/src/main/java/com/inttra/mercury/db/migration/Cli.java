@@ -32,7 +32,7 @@ public class Cli {
             .addOption(Option.builder().longOpt(DB_URL_OPT).hasArg().desc("Database connection URL").required().build())
             .addOption(Option.builder().longOpt(DB_USER_OPT).hasArg().desc("Database user").required().build())
             .addOption(Option.builder().longOpt(DB_PASSWORD_OPT).hasArg().desc("Database password").required().build())
-            .addOption(Option.builder().longOpt(USE_AWS_PARAMSTORE).hasArg().desc("Tells whether to take user and password from AWS param store. \nIn the latter case specify AWS param names instead of real username and password").build())
+            .addOption(Option.builder().longOpt(USE_AWS_PARAMSTORE).desc("Tells whether to take user and password from AWS param store. \nIn the latter case specify AWS param names instead of real username and password").build())
             .addOption(Option.builder().longOpt(ENV_OPT).hasArg().desc("Environment (besides common folders look for env-dependent migration scripts)").build())
             .addOption(Option.builder().longOpt(PROJECTS_OPT).hasArg().desc("Projects to migrate: (all|network|service1,service2...)").required().build());
 
@@ -46,9 +46,7 @@ public class Cli {
         String pass = commandLine.getOptionValue(DB_PASSWORD_OPT);
         String projectsArg = commandLine.getOptionValue(PROJECTS_OPT);
         String env = commandLine.getOptionValue(ENV_OPT);
-
-        boolean useAwsParamStore = commandLine.hasOption(USE_AWS_PARAMSTORE) &&
-                commandLine.getOptionValue(USE_AWS_PARAMSTORE).toLowerCase().startsWith("y");
+        boolean useAwsParamStore = commandLine.hasOption(USE_AWS_PARAMSTORE);
 
         List<String> projects = new ArrayList<>();
 

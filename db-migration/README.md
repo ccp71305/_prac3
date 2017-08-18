@@ -12,10 +12,10 @@ There are possibilities to run it as a maven goal or as a java app using main cl
 ### Run using Maven:
 - With real credentials:
 
-```mvn clean compile exec:java@migrate -Ddb.url=jdbc:mysql://localhost:3306/network -Ddb.user=username -Ddb.password=password -Dprojects=all```
+```mvn clean compile exec:java@migrate -Dcmd="--db.url jdbc:mysql://localhost:3306/network --db.user username --db.password password --projects all"```
 - With credentials from AWS param store:
 
-```mvn clean compile exec:java@migrate -Ddb.url=jdbc:mysql://localhost:3306/network -Duse.aws.paramstore=yes -Ddb.user=/inttra/int/mercuryservices/db/user -Ddb.password=/inttra/int/mercuryservices/db/password -Dprojects=all```
+```mvn clean compile exec:java@migrate -Dcmd="--db.url jdbc:mysql://localhost:3306/network --use.aws.paramstore --db.user /inttra/int/mercuryservices/db/user --db.password /inttra/int/mercuryservices/db/password --projects all"```
 
 ### Run main class:
 Main class: com.inttra.mercury.db.migration.DbMigration
@@ -26,7 +26,7 @@ Arguments:
 ```--db.url jdbc:mysql://localhost:3306/network --db.user username --db.password password --projects all```
 
 - With credentials from AWS param store:
-```--db.url jdbc:mysql://localhost:3306/network --use.aws.paramstore yes --db.user /inttra/int/mercuryservices/db/user --db.password /inttra/int/mercuryservices/db/password --projects all```
+```--db.url jdbc:mysql://localhost:3306/network --use.aws.paramstore --db.user /inttra/int/mercuryservices/db/user --db.password /inttra/int/mercuryservices/db/password --projects all```
 
 ## *projects* option
 **projects** option can have multiple projects (services) separated by comma OR one of the aliases: 

@@ -6,10 +6,8 @@
     <description>
         Database migration tool.
         Sample execution commands:
-        mvn clean compile exec:java@migrate -Ddb.url=jdbc:mysql://localhost:3306/network -Ddb.user=username
-        -Ddb.password=password -Dprojects=all
-        mvn clean compile exec:java@migrate -Ddb.url=jdbc:mysql://localhost:3306/network
-        -Ddb.user.aws.param=username/paramstore/key -Ddb.password.aws.param=password/paramstore/key -Dprojects=all
+        mvn clean compile exec:java@migrate -Dcmd="--db.url jdbc:mysql://localhost:3306/network --db.user username --db.password password --projects all"
+        mvn clean compile exec:java@migrate -Dcmd="--db.url=jdbc:mysql://localhost:3306/network --use.aws.paramstore --db.user=/user/paramstore/key --db.password=/password/paramstore/key -Dprojects=all"
     </description>
 
     <parent>
@@ -30,12 +28,7 @@
         <mysql.version>5.1.43</mysql.version>
         <aws-java-sdk.version>1.11.139</aws-java-sdk.version>
 
-        <db.url></db.url>
-        <db.user></db.user>
-        <db.password></db.password>
-        <use.aws.paramstore></use.aws.paramstore>
-        <env></env>
-        <projects></projects>
+        <cmd></cmd>
     </properties>
 
     <dependencies>
@@ -82,7 +75,7 @@
                         <configuration>
                             <mainClass>com.inttra.mercury.db.migration.DbMigration</mainClass>
                             <commandlineArgs>
-                                --db.url ${db.url} --db.user ${db.user} --db.password ${db.password} --use.aws.paramstore yes --env ${env} --projects ${projects}
+                                ${cmd}
                             </commandlineArgs>
                         </configuration>
                     </execution>
