@@ -6,6 +6,7 @@ import java.io.Serializable;
 import java.util.Map;
 import java.util.Objects;
 
+import com.inttra.mercury.config.ParameterStore;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import lombok.ToString;
 
@@ -19,7 +20,9 @@ import lombok.ToString;
 public class ServiceDiscoveryConfig implements Serializable {
 
     private static final long serialVersionUID = 1943L;
-    
+    public static final String CLIENT_ID = "client_id";
+    public static final String CLIENT_SECRET = "client_secret";
+
     private String type;
     private String owner;
     private String method;
@@ -111,7 +114,20 @@ public class ServiceDiscoveryConfig implements Serializable {
     }
 
     public void setHeaders(Map<String, String> headers) {
+        setUpCredentials(headers);
         this.headers = headers;
+    }
+
+    private void setUpCredentials(Map<String, String> headers) {
+        if (headers != null && headers.containsKey(CLIENT_ID) &&  headers.containsKey(CLIENT_SECRET)) {
+            final String clientIdKey = headers.get(CLIENT_ID);
+            final String clientSecretKey = headers.get(CLIENT_SECRET);
+            final ParameterStore parameterStore = new ParameterStore(clientIdKey, clientSecretKey);
+            final String clientId = parameterStore.getValue(clientIdKey);
+            final String clientSecret = parameterStore.getValue(clientSecretKey);
+            headers.put(CLIENT_ID, clientId);
+            headers.put(CLIENT_SECRET, clientSecret);
+        }
     }
 
     @JsonProperty("authorizationRequired")
