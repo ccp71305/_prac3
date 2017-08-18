@@ -12,5 +12,6 @@ public class MigrationOptions {
     private final String dbUser;
     private final String dbPassword;
     private final boolean useAwsCredentials;
+    private final String env;
     private final List<String> projectNames;
 }

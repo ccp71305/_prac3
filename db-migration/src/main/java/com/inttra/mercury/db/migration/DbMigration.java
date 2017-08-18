@@ -8,6 +8,7 @@ import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.MigrationVersion;
 
+import java.io.File;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -41,24 +42,16 @@ public class DbMigration {
 
         String dbUrl = options.getDbUrl();
 
-        String dbUser;
-        String dbPassword;
-
-        if (options.isUseAwsCredentials()) {
-            Map<String, String> parameters = PARAM_STORE.getParameters(options.getDbUser(), options.getDbPassword());
-            dbUser = parameters.get(options.getDbUser());
-            dbPassword = parameters.get(options.getDbPassword());
-        } else {
-            dbUser = options.getDbUser();
-            dbPassword = options.getDbPassword();
-        }
-
-        MysqlDataSource mysqlDatasource = createMysqlDatasource(dbUrl, dbUser, dbPassword);
+        MysqlDataSource mysqlDatasource = createMysqlDatasource(dbUrl, options.getDbUser(), options.getDbPassword(), options.isUseAwsCredentials());
         flyway.setDataSource(mysqlDatasource);
+
+        String env = defaultString(options.getEnv(), "fallback");
 
         try {
             options.getProjectNames().forEach(project -> {
-                flyway.setLocations(SQL_SCRIPTS_ROOT_LOCATION + project);
+                String projectCommonScripts = SQL_SCRIPTS_ROOT_LOCATION + project;
+                String projectEnvScripts = SQL_SCRIPTS_ROOT_LOCATION + project + File.separator + env;
+                flyway.setLocations(projectCommonScripts, projectEnvScripts);
                 flyway.setTable(METADATA_PREFIX + project);
                 flyway.migrate();
             });
@@ -70,11 +63,24 @@ public class DbMigration {
         System.exit(0);
     }
 
-    private static MysqlDataSource createMysqlDatasource(String dbUrl, String dbUser, String dbPassword) {
+    private static MysqlDataSource createMysqlDatasource(String dbUrl, String dbUser, String dbPassword, boolean useAwsParamStore) {
+        String user = dbUser;
+        String password = dbPassword;
+
+        if (useAwsParamStore) {
+            Map<String, String> parameters = PARAM_STORE.getParameters(dbUser, dbPassword);
+            user = parameters.get(dbUser);
+            password = parameters.get(dbPassword);
+        }
+
         MysqlDataSource dataSource = new MysqlDataSource();
         dataSource.setUrl(dbUrl);
-        dataSource.setUser(dbUser);
-        dataSource.setPassword(dbPassword);
+        dataSource.setUser(user);
+        dataSource.setPassword(password);
         return dataSource;
+    }
+
+    private static String defaultString(String str1, String str2) {
+        return str1 == null || str1.isEmpty() ? str2 : str1;
     }
 }

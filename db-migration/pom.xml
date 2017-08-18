@@ -34,6 +34,7 @@
         <db.user></db.user>
         <db.password></db.password>
         <use.aws.paramstore></use.aws.paramstore>
+        <env></env>
         <projects></projects>
     </properties>
 
@@ -81,7 +82,7 @@
                         <configuration>
                             <mainClass>com.inttra.mercury.db.migration.DbMigration</mainClass>
                             <commandlineArgs>
-                                --db.url ${db.url} --db.user ${db.user} --db.password ${db.password} --use.aws.paramstore yes --projects ${projects}
+                                --db.url ${db.url} --db.user ${db.user} --db.password ${db.password} --use.aws.paramstore yes --env ${env} --projects ${projects}
                             </commandlineArgs>
                         </configuration>
                     </execution>
