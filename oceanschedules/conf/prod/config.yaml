@@ -147,41 +147,15 @@ serviceDiscovery:
       authorizationRequired: true
   carrierResources:
     - type: schedule
-      owner: 3
+      owner: 98765
       method: GET
       protocol: https
-      domain: kzm4j78xz8.execute-api.eu-central-1.amazonaws.com
+      domain: test.com
       port:
       baseUri: /api/v1
-      path: /schedules/pointtopoint
+      path: /schedules/testschedules
       queryParams:
       headers:
-        x-api-key: SCyBiPwTVj6Nb7JiknQMBktqJfkobit4T0AGFOad
-      payload:
-      authorizationRequired: false
-    - type: schedule
-      owner: 276
-      protocol: https
-      domain: kzm4j78xz8.execute-api.eu-central-1.amazonaws.com
-      port:
-      baseUri: /api/v1
-      path: /schedules/pointtopoint
-      queryParams:
-      headers:
-        x-api-key: SCyBiPwTVj6Nb7JiknQMBktqJfkobit4T0AGFOad
-      payload:
-      authorizationRequired: false
-    - type: schedule
-      owner: 8
-      method: GET
-      protocol: https
-      domain: kzm4j78xz8.execute-api.eu-central-1.amazonaws.com
-      port:
-      baseUri: /api/v1
-      path: /schedules/pointtopoint
-      queryParams:
-      headers:
-        x-api-key: SCyBiPwTVj6Nb7JiknQMBktqJfkobit4T0AGFOad
       payload:
       authorizationRequired: false
 

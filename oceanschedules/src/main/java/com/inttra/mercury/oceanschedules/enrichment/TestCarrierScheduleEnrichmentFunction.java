@@ -12,7 +12,7 @@ import java.util.Map;
 public class TestCarrierScheduleEnrichmentFunction implements EnrichmentFunction {
 
     @Override
-    public void accept(List<Schedule> scheduleData, Map<String, Object> requestQueryParams) {
+    public void accept(List<Schedule> scheduleData, EnrichmentParameters enrichmentParameters) {
     }
 
 }

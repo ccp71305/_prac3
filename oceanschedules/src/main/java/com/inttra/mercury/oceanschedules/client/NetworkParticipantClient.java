@@ -104,7 +104,7 @@ public class NetworkParticipantClient {
             carrierData.setGlobalId(carrierMap.get(CarrierDataField.GLOBAL_ID.getField()).toString());
         }
         if (FunctionUtils.mapContainsKey(carrierMap, CarrierDataField.NAME.getField())) {
-            carrierData.setCompanyName(carrierMap.get(CarrierDataField.NAME.getField()).toString());
+            carrierData.setCarrierName(carrierMap.get(CarrierDataField.NAME.getField()).toString());
         }
         List<Map> identifier = (ArrayList) carrierMap.get(CarrierDataField.IDENTIFIER.getField());
         if (null != identifier && !identifier.isEmpty()) {

@@ -26,7 +26,7 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
     }
 
     @Override
-    public void accept(List<Schedule> scheduleData, Map<String, Object> requestQueryParams) {
+    public void accept(List<Schedule> scheduleData, EnrichmentParameters enrichmentParameters) {
         Set<String> unLocationCodes = EnrichmentHelper.extractScheduleUnLocCodes(scheduleData);
         Map<String, Geography> unLocationCodeMap = geographyClient.buildGeographyMap(unLocationCodes);
         applyGeographyEnrichment(scheduleData, unLocationCodeMap);

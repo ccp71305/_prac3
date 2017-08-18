@@ -5,15 +5,18 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import mockit.Deencapsulation;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -24,7 +27,6 @@ import org.junit.runner.RunWith;
 
 /**
  * test class for the TranslatorService
- *
  */
 @RunWith(JMockit.class)
 public class TranslatorServiceTest {
@@ -32,7 +34,7 @@ public class TranslatorServiceTest {
     private TranslatorService translatorService;
     private TranslatorServiceMockUp translatorServiceMockUp;
     private ApiAggregationStrategy apiAggregationStrategy;
-    
+
     @Mocked
     private GeographyClient geographyClient;
 
@@ -175,9 +177,9 @@ public class TranslatorServiceTest {
     public void testReplaceCarrierIdWithScacCodesNullAll() {
         System.out.println("testReplaceCarrierIdWithScacCodesNullAll");
         List<Schedule> scheduleData = null;
-        Map<String, String> carrierToScacMapping = null;
+        Map<String, CarrierData> carrierToCarrierDataMapping = null;
         Deencapsulation.invoke(translatorService, "replaceCarrierIdWithScacCodes",
-                new Class<?>[] {List.class, Map.class}, scheduleData, carrierToScacMapping);
+                new Class<?>[]{List.class, Map.class}, scheduleData, carrierToCarrierDataMapping);
         Assert.assertEquals("Expected null response ", null, scheduleData);
     }
 
@@ -189,9 +191,9 @@ public class TranslatorServiceTest {
     public void testReplaceCarrierIdWithScacCodesEmptyAll() {
         System.out.println("testReplaceCarrierIdWithScacCodesEmptyAll");
         List<Schedule> scheduleData = new ArrayList<>();
-        Map<String, String> carrierToScacMapping = new HashMap<>();
+        Map<String, CarrierData> carrierToCarrierDataMapping = new HashMap<>();
         Deencapsulation.invoke(translatorService, "replaceCarrierIdWithScacCodes",
-                new Class<?>[] {List.class, Map.class}, scheduleData, carrierToScacMapping);
+                new Class<?>[]{List.class, Map.class}, scheduleData, carrierToCarrierDataMapping);
         Assert.assertEquals("Expected empty response ", 0, scheduleData.size());
     }
 
@@ -203,9 +205,9 @@ public class TranslatorServiceTest {
     public void testReplaceCarrierIdWithScacCodesNullScheduleData() {
         System.out.println("testReplaceCarrierIdWithScacCodesNullScheduleData");
         List<Schedule> scheduleData = null;
-        Map<String, String> carrierToScacMapping = new HashMap();
+        Map<String, CarrierData> carrierToCarrierDataMapping = new HashMap();
         Deencapsulation.invoke(translatorService, "replaceCarrierIdWithScacCodes",
-                new Class<?>[] {List.class, Map.class}, scheduleData, carrierToScacMapping);
+                new Class<?>[]{List.class, Map.class}, scheduleData, carrierToCarrierDataMapping);
         Assert.assertEquals("Expected null response ", null, scheduleData);
     }
 
@@ -218,9 +220,9 @@ public class TranslatorServiceTest {
         System.out.println("testReplaceCarrierIdWithScacCodesNullCarrierToScacMapping");
         List<Schedule> scheduleData = translatorServiceMockUp.getDummyScheduleList();
         String scac = scheduleData.get(0).getScac();
-        Map<String, String> carrierToScacMapping = null;
+        Map<String, CarrierData> carrierToCarrierDataMapping = null;
         Deencapsulation.invoke(translatorService, "replaceCarrierIdWithScacCodes",
-                new Class<?>[] {List.class, Map.class}, scheduleData, carrierToScacMapping);
+                new Class<?>[]{List.class, Map.class}, scheduleData, carrierToCarrierDataMapping);
         Assert.assertEquals("Expected schedule data unchanged ", scac, scheduleData.get(0).getScac());
     }
 
@@ -233,11 +235,14 @@ public class TranslatorServiceTest {
         System.out.println("testReplaceCarrierIdWithScacCodesSuccess");
         List<Schedule> scheduleData = translatorServiceMockUp.getDummyScheduleList();
         String scac = scheduleData.get(0).getScac();
-        Map<String, String> carrierToScacMapping = new HashMap<>();
-        carrierToScacMapping.put(scac, "newScacValue");
+        Map<String, CarrierData> carrierToCarrierDataMapping = new HashMap<>();
+        CarrierData carrierData = new CarrierData();
+        carrierData.setCarrierId("3");
+        carrierData.setScacCode("SCAC1001");
+        carrierToCarrierDataMapping.put("3", carrierData);
         Deencapsulation.invoke(translatorService, "replaceCarrierIdWithScacCodes",
-                new Class<?>[] {List.class, Map.class}, scheduleData, carrierToScacMapping);
-        Assert.assertEquals("Expected schedule data changed ", "newScacValue", scheduleData.get(0).getScac());
+                new Class<?>[]{List.class, Map.class}, scheduleData, carrierToCarrierDataMapping);
+        Assert.assertEquals("Expected schedule data changed ", "SCAC1001", scheduleData.get(0).getScac());
     }
 
     /**
@@ -248,10 +253,9 @@ public class TranslatorServiceTest {
     public void testReplaceCarrierIdWithScacCodesSuccessWithoutReplacement() {
         System.out.println("testReplaceCarrierIdWithScacCodesSuccessWithoutReplacement");
         List<Schedule> scheduleData = translatorServiceMockUp.getDummyScheduleList();
-        Map<String, String> carrierToScacMapping = new HashMap<>();
-        carrierToScacMapping.put("someScac", "newScacValue");
+        Map<String, CarrierData> carrierToCarrierDataMapping = new HashMap<>();
         Deencapsulation.invoke(translatorService, "replaceCarrierIdWithScacCodes",
-                new Class<?>[] {List.class, Map.class}, scheduleData, carrierToScacMapping);
+                new Class<?>[]{List.class, Map.class}, scheduleData, carrierToCarrierDataMapping);
         Assert.assertEquals("Expected schedule data unchanged ", "SCAC1001", scheduleData.get(0).getScac());
     }
 
@@ -314,7 +318,7 @@ public class TranslatorServiceTest {
         String expectedScacInSchedule = translatorServiceMockUp.getDummyScheduleList().get(0).getScac();
         Assert.assertEquals("Expected ", result.get(0).getScac(), expectedScacInSchedule);
     }
-    
+
     /**
      * Test of extractDefaultCarrierScheduleResultHits method, of class
      * TranslatorService. null all
@@ -340,7 +344,7 @@ public class TranslatorServiceTest {
                 new Class<?>[]{List.class}, scheduleDataMap);
         Assert.assertEquals("Expected null result ", null, result);
     }
-    
+
     /**
      * Test of extractDefaultCarrierScheduleResultHits method, of class
      * TranslatorService. success
@@ -353,7 +357,7 @@ public class TranslatorServiceTest {
         try {
             List<Map> scheduleDataMap = objectMapper.readValue(new File(translatorServiceMockUp.getElasticPayloadExampleJsonFilePath()), type);
             List<Map> result = Deencapsulation.invoke(translatorService, "extractDefaultCarrierScheduleResultHits",
-                new Class<?>[]{List.class}, scheduleDataMap);
+                    new Class<?>[]{List.class}, scheduleDataMap);
             Assert.assertEquals("Expected 35 hits returned in result ", 35, result.size());
         } catch (IOException ex) {
             Assert.fail("IOException occurred reading json file -> " + ex.getMessage());

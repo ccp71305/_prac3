@@ -13,9 +13,9 @@ import java.util.function.BiConsumer;
  * consumer's view of data
  */
 @FunctionalInterface
-public interface EnrichmentFunction extends BiConsumer<List<Schedule>, Map<String, Object>> {
+public interface EnrichmentFunction extends BiConsumer<List<Schedule>, EnrichmentParameters> {
 
     @Override
-    public void accept(List<Schedule> scheduleData, Map<String, Object> requestQueryParams);
+    public void accept(List<Schedule> scheduleData, EnrichmentParameters enrichmentParameters);
 
 }

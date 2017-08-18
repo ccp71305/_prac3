@@ -53,7 +53,7 @@ public class AuthResource {
     private final PtuiAuthenticator ptuiAuthenticator;
 
     protected static SecureRandom random = new SecureRandom();
-    
+
     @Inject
     public AuthResource(ApplicationConfiguration applicationConfiguration, ClientDao clientDao, TokenDao tokenDao, PtuiAuthenticator ptuiAuthenticator) {
         this.clientDao = clientDao;
@@ -116,7 +116,7 @@ public class AuthResource {
     @GET
     @Timed
     @Path("/sso")
-    public void sso(@HeaderParam("Origin") String origin, @HeaderParam("Authorization") String authorization, @QueryParam("partner") String partner) {
+    public void sso(@HeaderParam("referer") String origin, @HeaderParam("Authorization") String authorization, @QueryParam("partner") String partner) {
         if (Strings.isNullOrEmpty(partner)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }

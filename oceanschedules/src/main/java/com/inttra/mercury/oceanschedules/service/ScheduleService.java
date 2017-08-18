@@ -147,7 +147,7 @@ public class ScheduleService {
             if (null != serviceDiscoveryConfig && !ResourceOwner.INTTRA.getOwner().equals(
                     serviceDiscoveryConfig.getOwner())) {
                 ServiceDiscoveryConfig configuredInttraFallbackResource = apiBuilderService.
-                        buildUnsubscribedCarrierApi(serviceDiscoveryConfig.getScacCodeMapping(),
+                        buildUnsubscribedCarrierApi(serviceDiscoveryConfig.getCarrierDataMapping(),
                                 queryParams);
                 serviceDiscoveryApis.set(index, configuredInttraFallbackResource);
                 return handleFallback(configuredInttraFallbackResource, executorService);
