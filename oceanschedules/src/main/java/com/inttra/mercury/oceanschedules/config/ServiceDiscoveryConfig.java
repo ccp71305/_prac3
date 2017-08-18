@@ -114,7 +114,8 @@ public class ServiceDiscoveryConfig implements Serializable {
     }
 
     public void setHeaders(Map<String, String> headers) {
-        setUpCredentials(headers);
+        // Temporary revert until Envs are ready.
+//        setUpCredentials(headers);
         this.headers = headers;
     }
 

@@ -33,7 +33,8 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
 
     @JsonProperty("database")
     public void setDataSourceFactory(DataSourceFactory factory) {
-        setUpCredentials(factory);
+        // Temporary revert until Envs are ready.
+//        setUpCredentials(factory);
         this.database = factory;
     }
 

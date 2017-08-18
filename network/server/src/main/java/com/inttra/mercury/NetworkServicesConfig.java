@@ -20,7 +20,8 @@ public class NetworkServicesConfig extends ApplicationConfiguration
 
     @JsonProperty("database")
     public void setDataSourceFactory(DataSourceFactory factory) {
-        setUpCredentials(factory);
+        // Temporary revert until Envs are ready.
+//        setUpCredentials(factory);
         this.database = factory;
     }
 
