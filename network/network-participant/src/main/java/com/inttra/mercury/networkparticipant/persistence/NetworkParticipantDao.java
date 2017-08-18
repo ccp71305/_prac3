@@ -35,15 +35,6 @@ public class NetworkParticipantDao {
         return mapper.selectById(id);
     }
 
-    /**
-     * Getting Network Participant by his inttraCompanyId
-     *
-     * @param inttraCompanyId
-     * @return NetworkParticipant
-     */
-    public NetworkParticipant getNetworkParticipantByInttraCompanyId(final int inttraCompanyId) {
-        return mapper.getByInttraCompanyId(String.valueOf(inttraCompanyId));
-    }
     public List<NetworkParticipant> getAllNetworkParticipants() {
         return mapper.selectAll();
     }

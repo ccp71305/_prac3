@@ -79,3 +79,18 @@ CREATE TABLE NetworkFunction (-- Location Function
   FOREIGN KEY (networkParticipantId)
   REFERENCES NetworkParticipant (Id)
 );
+
+CREATE TABLE `Alias` (
+	`id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+	`ownerType` VARCHAR(35) NOT NULL,
+	`ownerId` INT(11) UNSIGNED NOT NULL,
+	`alias` VARCHAR(35) NOT NULL,
+	`refType` VARCHAR(35) NOT NULL,
+	`refId` INT(11) UNSIGNED NOT NULL,
+	`prime` TINYINT(1) UNSIGNED NOT NULL DEFAULT '0',
+	`active` TINYINT(1) UNSIGNED NOT NULL DEFAULT '1',
+	`lastModifiedDate` DATETIME NULL DEFAULT NULL,
+	`lastModifiedBy` VARCHAR(35) NULL DEFAULT NULL,
+	PRIMARY KEY (`id`),
+	INDEX `ownerId` (`ownerId`)
+);

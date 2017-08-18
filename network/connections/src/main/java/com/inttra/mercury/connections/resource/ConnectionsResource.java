@@ -1,11 +1,17 @@
 package com.inttra.mercury.connections.resource;
 
 import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.aliases.model.Alias;
+import com.inttra.mercury.aliases.model.OwnerEntityType;
+import com.inttra.mercury.aliases.model.ReferencedEntityType;
+import com.inttra.mercury.aliases.persistence.AliasesDao;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.persistence.ConnectionsDao;
+import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import lombok.extern.slf4j.Slf4j;
 
@@ -22,7 +28,9 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 @Singleton
 @Path("/connections")
@@ -30,15 +38,17 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class ConnectionsResource {
-
     private final ConnectionsDao connectionsDao;
     private final NetworkParticipantDao networkParticipantDao;
+    private final AliasesDao aliasesDao;
 
     @Inject
     public ConnectionsResource(final ConnectionsDao connectionsDao,
-                               final NetworkParticipantDao networkParticipantDao) {
+                               final NetworkParticipantDao networkParticipantDao,
+                               final AliasesDao aliasesDao) {
         this.connectionsDao = connectionsDao;
         this.networkParticipantDao = networkParticipantDao;
+        this.aliasesDao = aliasesDao;
     }
 
     /**
@@ -51,13 +61,22 @@ public class ConnectionsResource {
      */
     @GET
     @Timed
-    public List<Connection> searchConnections(@NotNull @QueryParam("type") final String type,
-                                              @QueryParam("name") final String namePattern,
-                                              @Context SecurityContext securityContext) {
-        if (ConnectionType.CUSTOMER.name().equalsIgnoreCase(type)) {
+    public List<Connection> searchConnections(@Context SecurityContext securityContext,
+                                              @NotNull @QueryParam("type") final ConnectionType type,
+                                              @QueryParam("name") final String namePattern) {
+        if (ConnectionType.CUSTOMER.equals(type)) {
             final User user = (User) securityContext.getUserPrincipal();
-            final NetworkParticipant client = networkParticipantDao.getNetworkParticipantByInttraCompanyId(user.getCompanyId());
-            if (client != null) {
+            if (user.getCompanyId() == null) {
+                throw new NotFoundException("Cannot find specific client");
+            }
+            NetworkParticipant modelParticipant = new NetworkParticipant();
+            Identifier<NetworkParticipantIdentifierType> tIdentifier = new Identifier<>();
+            tIdentifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
+            tIdentifier.setValue(String.valueOf(user.getCompanyId()));
+            modelParticipant.setIdentifier(Arrays.asList(tIdentifier));
+            final List<NetworkParticipant> clients = networkParticipantDao.getNetworkParticipant(modelParticipant);
+            if (clients != null) {
+                NetworkParticipant client = clients.stream().findFirst().orElseThrow(() -> new NotFoundException("Cannot find specific client"));
                 final List<Connection> connections = findConnectionsForClient(client, type, namePattern);
                 return updateConnectionsWithAliasInformation(connections);
             } else {
@@ -69,7 +88,7 @@ public class ConnectionsResource {
     }
 
     private List<Connection> findConnectionsForClient(final NetworkParticipant client,
-                                                      final String connectionType,
+                                                      final ConnectionType connectionType,
                                                       final String namePattern) {
         Integer globalParentId = client.getGlobalParentId();
         if (globalParentId == null) {
@@ -79,7 +98,15 @@ public class ConnectionsResource {
     }
 
     private List<Connection> updateConnectionsWithAliasInformation(final List<Connection> connections) {
-        // TODO: implement me
+        for (Connection connection : connections) {
+            final int managingParticipantId = connection.getManagingParticipant().getId();
+            final int targetParticipantId = connection.getParticipant().getId();
+            Alias alias = aliasesDao.getPrimaryAlias(OwnerEntityType.PARTICIPANT, managingParticipantId,
+                    ReferencedEntityType.PARTICIPANT, targetParticipantId);
+            if (alias != null) {
+                connection.setAlias(alias.getAlias());
+            }
+        }
         return connections;
     }
 }

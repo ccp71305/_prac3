@@ -1,5 +1,6 @@
 package com.inttra.mercury.connections.persistence;
 
+import com.inttra.mercury.aliases.persistence.mapper.AliasesMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.connections.model.Connection;
@@ -13,7 +14,6 @@ import org.apache.ibatis.annotations.Param;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
@@ -27,16 +27,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class ConnectionsDaoTest {
 
     private static final String MODULE = "CAM";
-    private static final String CONNECTION_TYPE = ConnectionType.CUSTOMER.name();
+    private static final String CONNECTION_TYPE = ConnectionType.CUSTOMER.name().toLowerCase();
     private static final String GLOBAL_NP_NAME = "global";
     private static final String OTHER_NP_NAME = "other customer";
     private static final String CUSTOMER_NP_NAME = "customer";
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(ConnectionsMapper.class, NetworkParticipantMapper.class, TestDataMapper.class),
+            Arrays.asList(ConnectionsMapper.class, NetworkParticipantMapper.class, AliasesMapper.class, TestDataMapper.class),
             Collections.emptyList()
     );
+
+    private static final NetworkParticipant globalParticipant = createNetworkParticipant(GLOBAL_NP_NAME);
+    private static final NetworkParticipant otherParticipant = createNetworkParticipant(OTHER_NP_NAME);
+    private static final NetworkParticipant customer = createNetworkParticipant(CUSTOMER_NP_NAME);
 
     private static ConnectionsMapper connectionsMapper;
     private static NetworkParticipantMapper npMapper;
@@ -48,9 +52,11 @@ public class ConnectionsDaoTest {
         npMapper = databaseRule.getInstance(NetworkParticipantMapper.class);
         testDataMapper = databaseRule.getInstance(TestDataMapper.class);
 
-        npMapper.insert(createNetworkParticipant(GLOBAL_NP_NAME));
-        npMapper.insert(createNetworkParticipant(OTHER_NP_NAME));
-        npMapper.insert(createNetworkParticipant(CUSTOMER_NP_NAME));
+        npMapper.insert(globalParticipant);
+        otherParticipant.setGlobalParentId(globalParticipant.getId());
+
+        npMapper.insert(otherParticipant);
+        npMapper.insert(customer);
     }
 
     private static NetworkParticipant createNetworkParticipant(final String name) {
@@ -64,65 +70,68 @@ public class ConnectionsDaoTest {
         testDataMapper.purge();
     }
 
+
     @Test
-    public void shouldFindOnlyConnectionsWithProperGlobalParentId() {
+    public void shouldFindConnectionsByGlobalSubtree() {
         // given
-        final int globalParentId = 1;
-        final int otherId = 2;
-        final int customerId = 3;
-        testDataMapper.insert(globalParentId, customerId, globalParentId, MODULE, CONNECTION_TYPE, true);
-        testDataMapper.insert(otherId, customerId, otherId, MODULE, CONNECTION_TYPE, true);
+        testDataMapper.insert(globalParticipant.getId(), customer.getId(), globalParticipant.getId(), MODULE, CONNECTION_TYPE, true);
+        testDataMapper.insert(otherParticipant.getId(), customer.getId(), otherParticipant.getGlobalParentId(), MODULE, CONNECTION_TYPE, true);
 
         // when
-        final List<Connection> connections = connectionsMapper.search(globalParentId, CONNECTION_TYPE, null);
+        final List<Connection> connections = connectionsMapper.search(otherParticipant.getGlobalParentId(), CONNECTION_TYPE, null);
+
+        // then
+        assertThat(connections).isNotEmpty().hasSize(2);
+    }
+
+    @Test
+    public void shouldFindOnlyConnectionsByGlobalParentId() {
+        // given
+        testDataMapper.insert(globalParticipant.getId(), customer.getId(), globalParticipant.getId(), MODULE, CONNECTION_TYPE, true);
+        // no association to global
+        testDataMapper.insert(otherParticipant.getId(), customer.getId(), 0, MODULE, CONNECTION_TYPE, true);
+
+        // when
+        final List<Connection> connections = connectionsMapper.search(globalParticipant.getId(), CONNECTION_TYPE, null);
 
         // then
         assertThat(connections).isNotEmpty().hasSize(1);
-        assertConnection(connections.get(0), globalParentId, GLOBAL_NP_NAME, customerId, CUSTOMER_NP_NAME);
+        assertConnection(connections.get(0), globalParticipant.getId(), GLOBAL_NP_NAME, customer.getId(), CUSTOMER_NP_NAME);
     }
-    
+
     @Test
     public void shouldFindOnlyActiveConnections() {
         // given
-        final int globalParentId = 1;
-        final int otherId = 2;
-        final int customerId = 3;
-        testDataMapper.insert(globalParentId, customerId, globalParentId, MODULE, CONNECTION_TYPE, false);
-        testDataMapper.insert(otherId, customerId, globalParentId, MODULE, CONNECTION_TYPE, true);
+        testDataMapper.insert(globalParticipant.getId(), customer.getId(), globalParticipant.getId(), MODULE, CONNECTION_TYPE, false);
+        testDataMapper.insert(otherParticipant.getId(), customer.getId(), otherParticipant.getGlobalParentId(), MODULE, CONNECTION_TYPE, true);
 
         // when
-        final List<Connection> connections = connectionsMapper.search(globalParentId, CONNECTION_TYPE, null);
+        final List<Connection> connections = connectionsMapper.search(globalParticipant.getId(), CONNECTION_TYPE, null);
 
         // then
         assertThat(connections).isNotEmpty().hasSize(1);
-        assertConnection(connections.get(0), otherId, OTHER_NP_NAME, customerId, CUSTOMER_NP_NAME);
+        assertConnection(connections.get(0), otherParticipant.getId(), OTHER_NP_NAME, customer.getId(), CUSTOMER_NP_NAME);
     }
-    
-    @Ignore //TODO: remove me when name search would be implemented
+
     @Test
     public void shouldFindOnlyConnectionsWithNamePattern() {
         // given
-        final int globalParentId = 1;
-        final int otherId = 2;
-        final int customerId = 3;
-        testDataMapper.insert(globalParentId, customerId, globalParentId, MODULE, CONNECTION_TYPE, true);
-        testDataMapper.insert(otherId, customerId, globalParentId, MODULE, CONNECTION_TYPE, true);
+        testDataMapper.insert(globalParticipant.getId(), customer.getId(), globalParticipant.getId(), MODULE, CONNECTION_TYPE, true);
+        testDataMapper.insert(otherParticipant.getId(), customer.getId(), otherParticipant.getGlobalParentId(), MODULE, CONNECTION_TYPE, true);
 
         // when
-        final List<Connection> connections = connectionsMapper.search(globalParentId, CONNECTION_TYPE, "*the*");
+        final List<Connection> connections = connectionsMapper.search(otherParticipant.getGlobalParentId(), CONNECTION_TYPE, "%customer%");
 
         // then
-        assertThat(connections).isNotEmpty().hasSize(1);
-        assertConnection(connections.get(0), otherId, OTHER_NP_NAME, customerId, CUSTOMER_NP_NAME);
+        assertThat(connections).isNotEmpty().hasSize(2);
     }
 
     private void assertConnection(final Connection connection,
                                   final int mId,
-                                  final Object mName,
+                                  final String mName,
                                   final int pId,
-                                  final Object pName) {
+                                  final String pName) {
         assertThat(connection).isNotNull();
-//        assertThat(connection.getAlias()).isNotBlank();//TODO: uncomment after implementation
         final NetworkParticipant managingParticipant = connection.getManagingParticipant();
         assertThat(managingParticipant).isNotNull();
         assertThat(managingParticipant.getId()).isEqualTo(mId);

@@ -1,9 +1,9 @@
 CREATE DATABASE IF NOT EXISTS Network;
 USE Network;
 
-DROP TABLE IF EXISTS connections;
+DROP TABLE IF EXISTS Connections;
 
-CREATE TABLE `connections` (
+CREATE TABLE `Connections` (
   `sourceNetworkParticipantId` int(11) NOT NULL,
   `targetNetworkParticipantId` int(11) NOT NULL,
   `globalNetworkParticipantId` int(11) NOT NULL,
