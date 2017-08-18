@@ -28,8 +28,8 @@ Arguments:
 - With credentials from AWS param store:
 ```--db.url jdbc:mysql://localhost:3306/network --use.aws.paramstore yes --db.user /inttra/int/mercuryservices/db/user --db.password /inttra/int/mercuryservices/db/password --projects all```
 
-## Projects option
-Projects option can have multiple projects separated by comma OR one of the aliases: 
+## *projects* option
+**projects** option can have multiple projects (services) separated by comma OR one of the aliases: 
 - ALL - run migration for all available services
 - NETWORK - run migration for all services
 
