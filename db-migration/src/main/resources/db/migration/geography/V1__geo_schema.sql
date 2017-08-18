@@ -24,7 +24,7 @@ CREATE TABLE `Country` (
   `lastModifiedBy` varchar(35) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`Id`),
   KEY `statusCode` (`statusCode`)
-) ENGINE=InnoDB AUTO_INCREMENT=1774 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1774 DEFAULT CHARSET=utf8mb4_unicode_ci COLLATE=utf8mb4_unicode_ci;
 
 /*Table structure for table `CountryAKA` */
 
@@ -133,7 +133,7 @@ CREATE TABLE `Location` (
   KEY `statusCode` (`statusCode`),
   KEY `countryReferenceId` (`countryReferenceId`),
   KEY `subdivisionReferenceId` (`subdivisionReferenceId`)
-) ENGINE=InnoDB AUTO_INCREMENT=312826 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=312826 DEFAULT CHARSET=utf8mb4_unicode_ci COLLATE=utf8mb4_unicode_ci;
 
 /*Table structure for table `LocationAKA` */
 
@@ -229,7 +229,7 @@ CREATE TABLE `Subdivision` (
   PRIMARY KEY (`Id`),
   KEY `statusCode` (`statusCode`),
   KEY `countryReferenceId` (`countryReferenceId`)
-) ENGINE=InnoDB AUTO_INCREMENT=32958 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=32958 DEFAULT CHARSET=utf8mb4_unicode_ci COLLATE=utf8mb4_unicode_ci;
 
 /*Table structure for table `SubdivisionAKA` */
 

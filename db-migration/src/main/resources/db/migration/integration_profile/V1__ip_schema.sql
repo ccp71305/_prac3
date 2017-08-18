@@ -20,7 +20,7 @@ CREATE TABLE `Context` (
   `lastModifiedBy` varchar(35) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`code`),
   KEY `moduleCode` (`moduleCode`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci COLLATE=utf8mb4_unicode_ci;
 
 /*Table structure for table `Format` */
 
@@ -45,7 +45,7 @@ CREATE TABLE `Format` (
   PRIMARY KEY (`Id`),
   KEY `contextCode` (`contextCode`),
   CONSTRAINT `Format_ibfk_1` FOREIGN KEY (`contextCode`) REFERENCES `Context` (`code`)
-) ENGINE=InnoDB AUTO_INCREMENT=121 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=121 DEFAULT CHARSET=utf8mb4_unicode_ci COLLATE=utf8mb4_unicode_ci;
 
 /*Table structure for table `IntegrationProfile` */
 
