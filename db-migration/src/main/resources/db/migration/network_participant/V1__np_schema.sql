@@ -1,0 +1,79 @@
+/*!40101 SET NAMES utf8 */;
+
+/*!40101 SET SQL_MODE=''*/;
+
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+/*Table structure for table `Connections` */
+
+DROP TABLE IF EXISTS `Connections`;
+
+CREATE TABLE `Connections` (
+  `sourceNetworkParticipantId` int(11) NOT NULL,
+  `targetNetworkParticipantId` int(11) NOT NULL,
+  `module` varchar(70) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `type` enum('customer') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `active` tinyint(1) NOT NULL DEFAULT '1',
+  `lastModifiedDate` datetime DEFAULT NULL,
+  `lastModifiedBy` varchar(35) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  KEY `id_idx` (`sourceNetworkParticipantId`,`targetNetworkParticipantId`) COMMENT 'Enumerated set describing the connection. Between the source and target from a source perspective. ',
+  KEY `code_idx` (`module`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/*Table structure for table `Entitlement` */
+
+DROP TABLE IF EXISTS `Entitlement`;
+
+CREATE TABLE `Entitlement` (
+  `networkParticipantId` int(11) NOT NULL,
+  `module` varchar(70) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `effectiveStartDt` datetime DEFAULT NULL,
+  `effectiveEndDt` datetime DEFAULT NULL,
+  `lastModifiedBy` varchar(45) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `lastModifiedDt` varchar(45) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  KEY `natural_key_idx` (`networkParticipantId`,`module`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/*Table structure for table `NetworkFunction` */
+
+DROP TABLE IF EXISTS `NetworkFunction`;
+
+CREATE TABLE `NetworkFunction` (
+  `networkParticipantId` int(11) NOT NULL,
+  `functionCode` varchar(35) NOT NULL,
+  `active` tinyint(1) DEFAULT NULL,
+  `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
+  `lastModifiedBy` varchar(35) DEFAULT NULL,
+  PRIMARY KEY (`networkParticipantId`,`functionCode`),
+  KEY `networkParticipantId` (`networkParticipantId`),
+  KEY `idx_NetworkFunction_networkParticipantId_functionCode` (`networkParticipantId`,`functionCode`),
+  CONSTRAINT `NetworkFunction_ibfk_1` FOREIGN KEY (`networkParticipantId`) REFERENCES `NetworkParticipant` (`Id`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+/*Table structure for table `NetworkParticipant` */
+
+DROP TABLE IF EXISTS `NetworkParticipant`;
+
+CREATE TABLE `NetworkParticipant` (
+  `Id` int(11) NOT NULL AUTO_INCREMENT,
+  `globalId` varchar(35) DEFAULT NULL COMMENT 'Customer Service / Sales ID - may be from Salesforce\n',
+  `name` varchar(80) DEFAULT NULL COMMENT 'Default Name of Participant.',
+  `name1` varchar(35) DEFAULT NULL COMMENT 'Alt Name Segment used for EDI Purposes. ',
+  `name2` varchar(35) DEFAULT NULL COMMENT 'Alt Name Segment used for EDI Purposes.',
+  `registered` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'Registered Parties have gone through a vetting process. Typically done during Company Registration. \n\n0. - Unregistered\n1 - Registered',
+  `globalParentId` int(11) DEFAULT NULL COMMENT 'NetworkParticipant ID of Corporate Head Company. It’s a logical grouping of all companies related. \n\n',
+  `status` varchar(35) DEFAULT NULL,
+  `createdDate` datetime DEFAULT CURRENT_TIMESTAMP,
+  `createdBy` varchar(35) DEFAULT NULL,
+  `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
+  `lastModifiedBy` varchar(35) DEFAULT NULL,
+  PRIMARY KEY (`Id`),
+  KEY `id_idx` (`globalParentId`)
+) ENGINE=InnoDB AUTO_INCREMENT=119 DEFAULT CHARSET=latin1;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;

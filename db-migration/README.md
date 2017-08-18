@@ -1,0 +1,37 @@
+# DB Migration
+
+## Description
+Database migration tool is dedicated to automate database changes across multiple instances.\
+Solution is based on [Flyway](https://flywaydb.org/).\
+All changes are attached to the codebase and their execution must be a part of the build\deploy process.\
+To keep services independent we maintain several independent folders (src/main/resources/db/migration/*{service_name}*), for each of them will be created a separate tracking table 'migration_*{service_name}*''.
+
+## How to run
+There are possibilities to run it as a maven goal or as a java app using main class with arguments.
+
+### Run using Maven:
+- With real credentials:
+
+```mvn clean compile exec:java@migrate -Ddb.url=jdbc:mysql://localhost:3306/network -Ddb.user=username -Ddb.password=password -Dprojects=all```
+- With credentials from AWS param store:
+
+```mvn clean compile exec:java@migrate -Ddb.url=jdbc:mysql://localhost:3306/network -Duse.aws.paramstore=yes -Ddb.user=/inttra/int/mercuryservices/db/user -Ddb.password=/inttra/int/mercuryservices/db/password -Dprojects=all```
+
+### Run main class:
+Main class: com.inttra.mercury.db.migration.DbMigration
+
+Arguments:
+
+- With real credentials:
+```--db.url jdbc:mysql://localhost:3306/network --db.user username --db.password password --projects all```
+
+- With credentials from AWS param store:
+```--db.url jdbc:mysql://localhost:3306/network --use.aws.paramstore yes --db.user username --db.password password --projects all\```
+
+## Projects option
+Projects option can have multiple projects separated by comma OR one of the aliases: 
+- ALL - run migration for all available services
+- NETWORK - run migration for all services
+
+### Notes
+If command line arguments are absent/incorrect - program will show usage reference for Main class execution

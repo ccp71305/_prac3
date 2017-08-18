@@ -11,6 +11,7 @@
 
     <modules>
         <module>commons</module>
+        <module>db-migration</module>
         <module>network/auth</module>
         <module>network/network-participant</module>
         <module>network/geography</module>
