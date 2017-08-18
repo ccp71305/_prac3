@@ -22,6 +22,22 @@ CREATE TABLE `Connections` (
   KEY `code_idx` (`module`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci COLLATE=utf8mb4_unicode_ci;
 
+/*Table structure for table `Identifier` */
+
+DROP TABLE IF EXISTS `Identifier`;
+
+CREATE TABLE `Identifier` (
+  `NetworkParticipantId` int(11) DEFAULT NULL,
+  `type` varchar(35) NOT NULL,
+  `effectiveFrom` datetime NOT NULL,
+  `effectiveUntil` datetime DEFAULT NULL,
+  `value` varchar(35) DEFAULT NULL,
+  `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
+  `lastModifiedBy` varchar(35) DEFAULT NULL,
+  KEY `NetworkParticipantId` (`NetworkParticipantId`),
+  CONSTRAINT `Identifier_ibfk_1` FOREIGN KEY (`NetworkParticipantId`) REFERENCES `NetworkParticipant` (`Id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
+
 /*Table structure for table `Entitlement` */
 
 DROP TABLE IF EXISTS `Entitlement`;
@@ -50,7 +66,7 @@ CREATE TABLE `NetworkFunction` (
   KEY `networkParticipantId` (`networkParticipantId`),
   KEY `idx_NetworkFunction_networkParticipantId_functionCode` (`networkParticipantId`,`functionCode`),
   CONSTRAINT `NetworkFunction_ibfk_1` FOREIGN KEY (`networkParticipantId`) REFERENCES `NetworkParticipant` (`Id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `NetworkParticipant` */
 
@@ -71,7 +87,7 @@ CREATE TABLE `NetworkParticipant` (
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   PRIMARY KEY (`Id`),
   KEY `id_idx` (`globalParentId`)
-) ENGINE=InnoDB AUTO_INCREMENT=119 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=119 DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;

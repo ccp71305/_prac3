@@ -42,7 +42,7 @@ CREATE TABLE `CountryAKA` (
   PRIMARY KEY (`Id`),
   KEY `countryReferenceId` (`countryReferenceId`),
   CONSTRAINT `CountryAKA_ibfk_1` FOREIGN KEY (`countryReferenceId`) REFERENCES `Country` (`Id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `CountryIdentifier` */
 
@@ -64,7 +64,7 @@ CREATE TABLE `CountryIdentifier` (
   KEY `type` (`type`),
   CONSTRAINT `CountryIdentifier_ibfk_1` FOREIGN KEY (`countryReferenceId`) REFERENCES `Country` (`Id`),
   CONSTRAINT `CountryIdentifier_ibfk_2` FOREIGN KEY (`type`) REFERENCES `CountryIdentifierType` (`countryIdentifierType`)
-) ENGINE=InnoDB AUTO_INCREMENT=5284 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=5284 DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `CountryIdentifierType` */
 
@@ -79,7 +79,7 @@ CREATE TABLE `CountryIdentifierType` (
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   PRIMARY KEY (`countryIdentifierType`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `GeographyStatusCode` */
 
@@ -93,23 +93,7 @@ CREATE TABLE `GeographyStatusCode` (
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   PRIMARY KEY (`statusCode`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
-
-/*Table structure for table `Identifier` */
-
-DROP TABLE IF EXISTS `Identifier`;
-
-CREATE TABLE `Identifier` (
-  `NetworkParticipantId` int(11) DEFAULT NULL,
-  `type` varchar(35) NOT NULL,
-  `effectiveFrom` datetime NOT NULL,
-  `effectiveUntil` datetime DEFAULT NULL,
-  `value` varchar(35) DEFAULT NULL,
-  `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
-  `lastModifiedBy` varchar(35) DEFAULT NULL,
-  KEY `NetworkParticipantId` (`NetworkParticipantId`),
-  CONSTRAINT `Identifier_ibfk_1` FOREIGN KEY (`NetworkParticipantId`) REFERENCES `NetworkParticipant` (`Id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `Location` */
 
@@ -151,7 +135,7 @@ CREATE TABLE `LocationAKA` (
   PRIMARY KEY (`Id`),
   KEY `locationReferenceId` (`locationReferenceId`),
   CONSTRAINT `LocationAKA_ibfk_1` FOREIGN KEY (`locationReferenceId`) REFERENCES `Location` (`Id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `LocationFunction` */
 
@@ -169,7 +153,7 @@ CREATE TABLE `LocationFunction` (
   PRIMARY KEY (`Id`),
   KEY `locationReferenceId` (`locationReferenceId`),
   CONSTRAINT `LocationFunction_ibfk_1` FOREIGN KEY (`locationReferenceId`) REFERENCES `Location` (`Id`)
-) ENGINE=InnoDB AUTO_INCREMENT=402583 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=402583 DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `LocationIdentifier` */
 
@@ -192,7 +176,7 @@ CREATE TABLE `LocationIdentifier` (
   KEY `value` (`value`),
   CONSTRAINT `LocationIdentifier_ibfk_1` FOREIGN KEY (`locationReferenceId`) REFERENCES `Location` (`Id`),
   CONSTRAINT `LocationIdentifier_ibfk_2` FOREIGN KEY (`type`) REFERENCES `LocationIdentifierType` (`locationIdentifierType`)
-) ENGINE=InnoDB AUTO_INCREMENT=1286305 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=1286305 DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `LocationIdentifierType` */
 
@@ -207,7 +191,7 @@ CREATE TABLE `LocationIdentifierType` (
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   PRIMARY KEY (`locationIdentifierType`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `Subdivision` */
 
@@ -247,7 +231,7 @@ CREATE TABLE `SubdivisionAKA` (
   PRIMARY KEY (`Id`),
   KEY `subdivisionReferenceId` (`subdivisionReferenceId`),
   CONSTRAINT `SubdivisionAKA_ibfk_1` FOREIGN KEY (`subdivisionReferenceId`) REFERENCES `Subdivision` (`Id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `SubdivisionIdentifier` */
 
@@ -269,7 +253,7 @@ CREATE TABLE `SubdivisionIdentifier` (
   KEY `type` (`type`),
   CONSTRAINT `SubdivisionIdentifier_ibfk_1` FOREIGN KEY (`subdivisionReferenceId`) REFERENCES `Subdivision` (`Id`),
   CONSTRAINT `SubdivisionIdentifier_ibfk_2` FOREIGN KEY (`type`) REFERENCES `SubdivisionIdentifierType` (`subdivisionIdentifierType`)
-) ENGINE=InnoDB AUTO_INCREMENT=32955 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=32955 DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `SubdivisionIdentifierType` */
 
@@ -284,7 +268,7 @@ CREATE TABLE `SubdivisionIdentifierType` (
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   PRIMARY KEY (`subdivisionIdentifierType`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;

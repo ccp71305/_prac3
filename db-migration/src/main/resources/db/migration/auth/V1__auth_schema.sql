@@ -25,7 +25,7 @@ CREATE TABLE `Client` (
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   PRIMARY KEY (`clientId`),
   KEY `code_idx` (`module`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `Token` */
 
@@ -42,7 +42,7 @@ CREATE TABLE `Token` (
   `tokenLastAccessUtc` datetime DEFAULT NULL,
   `userDetails` varchar(2000) DEFAULT NULL,
   PRIMARY KEY (`accessToken`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;

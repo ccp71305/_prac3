@@ -17,7 +17,7 @@ CREATE TABLE `ScheduleCutoffOffset` (
   `terminalCutoff` int(11) NOT NULL,
   PRIMARY KEY (`Id`),
   UNIQUE KEY `CutoffOffset_comp_loc_idx` (`scac`,`unloc`)
-) ENGINE=InnoDB AUTO_INCREMENT=4018 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=4018 DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `ScheduleRecentSearch` */
 
@@ -29,7 +29,7 @@ CREATE TABLE `ScheduleRecentSearch` (
   `recentSearchJson` mediumtext,
   `lastModifiedTimestamp` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`userId`,`searchType`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `ScheduleUserData` */
 
@@ -41,7 +41,7 @@ CREATE TABLE `ScheduleUserData` (
   `content` mediumtext NOT NULL,
   `lastModifiedTimestamp` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`userId`,`userDataType`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `ScheduleVesselDetails` */
 
@@ -67,7 +67,7 @@ CREATE TABLE `ScheduleVesselDetails` (
   `registryPort` varchar(50) DEFAULT NULL,
   `draught` decimal(6,3) DEFAULT NULL,
   PRIMARY KEY (`imoNumber`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;

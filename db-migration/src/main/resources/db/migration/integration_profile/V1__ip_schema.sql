@@ -66,7 +66,7 @@ CREATE TABLE `IntegrationProfile` (
   KEY `integrationProtocolCode` (`integrationProtocolCode`),
   CONSTRAINT `IntegrationProfile_ibfk_1` FOREIGN KEY (`networkParticipantId`) REFERENCES `NetworkParticipant` (`Id`),
   CONSTRAINT `IntegrationProfile_ibfk_2` FOREIGN KEY (`integrationProtocolCode`) REFERENCES `IntegrationProtocol` (`code`)
-) ENGINE=InnoDB AUTO_INCREMENT=72 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=72 DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `IntegrationProfileAttribute` */
 
@@ -86,7 +86,7 @@ CREATE TABLE `IntegrationProfileAttribute` (
   KEY `integrationProfileAttrTypeCode` (`integrationProfileAttrTypeCode`),
   CONSTRAINT `IntegrationProfileAttribute_ibfk_1` FOREIGN KEY (`integrationProfileId`) REFERENCES `IntegrationProfile` (`Id`),
   CONSTRAINT `IntegrationProfileAttribute_ibfk_2` FOREIGN KEY (`integrationProfileAttrTypeCode`) REFERENCES `IntegrationProfileAttributeType` (`code`)
-) ENGINE=InnoDB AUTO_INCREMENT=107 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=107 DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `IntegrationProfileAttributeType` */
 
@@ -103,7 +103,7 @@ CREATE TABLE `IntegrationProfileAttributeType` (
   PRIMARY KEY (`code`),
   KEY `integrationProtocolCode` (`integrationProtocolCode`),
   CONSTRAINT `IntegrationProfileAttributeType_ibfk_1` FOREIGN KEY (`integrationProtocolCode`) REFERENCES `IntegrationProtocol` (`code`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `IntegrationProfileFormat` */
 
@@ -124,7 +124,7 @@ CREATE TABLE `IntegrationProfileFormat` (
   KEY `formatId` (`formatId`),
   CONSTRAINT `IntegrationProfileFormat_ibfk_1` FOREIGN KEY (`integrationProfileId`) REFERENCES `IntegrationProfile` (`Id`),
   CONSTRAINT `IntegrationProfileFormat_ibfk_2` FOREIGN KEY (`formatId`) REFERENCES `Format` (`Id`)
-) ENGINE=InnoDB AUTO_INCREMENT=61 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=61 DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `IntegrationProfileFormatAttribute` */
 
@@ -144,7 +144,7 @@ CREATE TABLE `IntegrationProfileFormatAttribute` (
   KEY `integrationProfileFormatAttrTypeCode` (`integrationProfileFormatAttrTypeCode`),
   CONSTRAINT `IntegrationProfileFormatAttribute_ibfk_1` FOREIGN KEY (`integrationProfileFormatId`) REFERENCES `IntegrationProfileFormat` (`Id`),
   CONSTRAINT `IntegrationProfileFormatAttribute_ibfk_2` FOREIGN KEY (`integrationProfileFormatAttrTypeCode`) REFERENCES `IntegrationProfileFormatAttrType` (`code`)
-) ENGINE=InnoDB AUTO_INCREMENT=65 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=65 DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `IntegrationProfileFormatAttrType` */
 
@@ -159,7 +159,7 @@ CREATE TABLE `IntegrationProfileFormatAttrType` (
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   PRIMARY KEY (`code`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `IntegrationProtocol` */
 
@@ -174,7 +174,7 @@ CREATE TABLE `IntegrationProtocol` (
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   PRIMARY KEY (`code`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*Table structure for table `Module` */
 
@@ -187,7 +187,7 @@ CREATE TABLE `Module` (
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   PRIMARY KEY (`code`),
   UNIQUE KEY `code_UNIQUE` (`code`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
