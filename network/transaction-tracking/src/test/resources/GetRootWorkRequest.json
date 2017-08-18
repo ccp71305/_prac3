@@ -1,57 +1,48 @@
 {
-  "size": 0,
+  "size": 10,
   "query": {
     "bool": {
-      "should": [
+      "must": [
         {
-          "bool": {
-            "must": [
-              {
-                "match": {
-                  "name": {
-                    "query": "pickupFileName",
-                    "operator": "OR",
-                    "prefix_length": 0,
-                    "max_expansions": 50,
-                    "fuzzy_transpositions": true,
-                    "lenient": false,
-                    "zero_terms_query": "NONE",
-                    "boost": 1.0
-                  }
-                }
-              },
-              {
-                "match": {
-                  "value": {
-                    "query": "TestFileName",
-                    "operator": "OR",
-                    "prefix_length": 0,
-                    "max_expansions": 50,
-                    "fuzzy_transpositions": true,
-                    "lenient": false,
-                    "zero_terms_query": "NONE",
-                    "boost": 1.0
-                  }
-                }
-              },
-              {
-                "match": {
-                  "type": {
-                    "query": "batch",
-                    "operator": "OR",
-                    "prefix_length": 0,
-                    "max_expansions": 50,
-                    "fuzzy_transpositions": true,
-                    "lenient": false,
-                    "zero_terms_query": "NONE",
-                    "boost": 1.0
-                  }
-                }
-              }
-            ],
-            "disable_coord": false,
-            "adjust_pure_negative": true,
-            "boost": 1.0
+          "match": {
+            "type": {
+              "query": "batch",
+              "operator": "OR",
+              "prefix_length": 0,
+              "max_expansions": 50,
+              "fuzzy_transpositions": true,
+              "lenient": false,
+              "zero_terms_query": "NONE",
+              "boost": 1.0
+            }
+          }
+        },
+        {
+          "match": {
+            "inboundFileName": {
+              "query": "TestFileName",
+              "operator": "OR",
+              "prefix_length": 0,
+              "max_expansions": 50,
+              "fuzzy_transpositions": true,
+              "lenient": false,
+              "zero_terms_query": "NONE",
+              "boost": 1.0
+            }
+          }
+        },
+        {
+          "match": {
+            "inboundFileName": {
+              "query": "TestFileName",
+              "operator": "OR",
+              "prefix_length": 0,
+              "max_expansions": 50,
+              "fuzzy_transpositions": true,
+              "lenient": false,
+              "zero_terms_query": "NONE",
+              "boost": 1.0
+            }
           }
         }
       ],
@@ -60,27 +51,20 @@
       "boost": 1.0
     }
   },
-  "aggregations": {
-    "distinct_root_worflow": {
-      "terms": {
-        "field": "rootWorkflowId",
-        "size": 10,
-        "shard_size": -1,
-        "min_doc_count": 1,
-        "shard_min_doc_count": 0,
-        "show_term_doc_count_error": false,
-        "order": {
-          "max_timestamp": "desc"
-        }
-      },
-      "aggregations": {
-        "max_timestamp": {
-          "max": {
-            "field": "timestamp"
-          }
-        }
+  "_source": {
+    "includes": [
+      "rootWorkflowId",
+      "integrationProfileName",
+      "startTimestamp"
+    ],
+    "excludes": []
+  },
+  "sort": [
+    {
+      "startTimestamp": {
+        "order": "desc"
       }
     }
-  },
+  ],
   "ext": {}
 }

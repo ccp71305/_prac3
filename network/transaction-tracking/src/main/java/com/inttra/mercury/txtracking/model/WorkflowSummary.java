@@ -13,7 +13,7 @@ public class WorkflowSummary {
     private String startTimestamp;
     private String format;
     private String context;
-    private String outboundFileName;
-    private String pickupFileName;
+    private String deliveryFileName;
+    private String inboundFileName;
 
 }

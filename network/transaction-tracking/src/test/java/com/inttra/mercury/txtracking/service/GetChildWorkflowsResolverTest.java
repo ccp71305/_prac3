@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 public class GetChildWorkflowsResolverTest {
 
     @Test
-    public void shouldIncludeInboundFileNameinESRequest() throws Exception {
+    public void shouldIncludeRootWorkflowInESRequest() throws Exception {
         GetChildWorkflowsRequest request = new GetChildWorkflowsRequest("123456");
         GetChildWorkflowsResolver resolver = new GetChildWorkflowsResolver();
         SearchSourceBuilder searchSourceBuilder = resolver.buildESRequestGetChildWorkflows(request);
