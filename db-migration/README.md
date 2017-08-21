@@ -14,7 +14,7 @@ There are possibilities to run it as a maven goal or as a java app using main cl
 2) For each project: 
     - Lookup scripts from db/migration/${project_name}
     - If ```--env``` is specified - lookup scripts from ```db/migration/${project_name}/${env}```
-    - If ```--env``` is NOT specified - lookup scripts ```from db/migration/${project_name}/fallback```
+    - If ```--env``` is NOT specified - lookup scripts from ```db/migration/${project_name}/fallback```
     - Execute all scripts incrementally respecting the versions
 
 ### Run using Maven:
