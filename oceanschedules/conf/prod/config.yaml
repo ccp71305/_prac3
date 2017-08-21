@@ -17,9 +17,9 @@ database:
   # the name of the JDBC driver, mysql in our case
   driverClass: com.mysql.jdbc.Driver
   # the username
-  user: network_svc
+  user: /inttra2/prod/oceanschedules/db/user
   # the password
-  password: v7c82hNz9L!
+  password: /inttra2/prod/oceanschedules/db/password
   # the JDBC URL; the database is called Network
   url: jdbc:mysql://pr-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/Network
   # Connection pool Settings
@@ -89,8 +89,8 @@ serviceDiscovery:
       path: /auth
       queryParams:
       headers:
-        client_id: AppianWaySvcs
-        client_secret: UltraSecretKey
+        client_id: /inttra2/prod/oceanschedules/mercuryservices/authclientid
+        client_secret: /inttra2/prod/oceanschedules/mercuryservices/authclientsecret
         grant_type: client_credentials
       payload:
       authorizationRequired: false
