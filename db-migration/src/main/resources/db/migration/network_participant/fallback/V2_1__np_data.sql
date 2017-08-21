@@ -19,3 +19,7 @@ insert  into `NetworkParticipant`(`Id`,`globalId`,`name`,`name1`,`name2`,`regist
 
 insert  into `Module`(`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) values ('BillOfLading','moduleCode','2017-04-20 16:07:44','Admin'),('Booking','moduleCode','2017-04-20 16:07:44','Admin'),('ContainerEvent','moduleCode','2017-04-20 16:07:44','Admin'),('eInvoice','moduleCode','2017-04-20 16:07:44','Admin'),('OceanSchedule','moduleCode','2017-04-20 16:07:44','Admin'),('ShippingInstruction','moduleCode','2017-04-20 16:07:44','Admin');
 
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
