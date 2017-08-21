@@ -9,7 +9,7 @@ To keep services independent we maintain several independent folders (src/main/r
 ## How to run
 There are possibilities to run it as a maven goal or as a java app using main class with arguments.
 
-### Migration flow ()
+### Migration flow
 1) If ```--projects``` contains ALL or NETWORK option - resolve the list of project names
 2) For each project: 
     - Lookup scripts from db/migration/${project_name}
