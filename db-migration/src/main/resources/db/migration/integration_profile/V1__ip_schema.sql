@@ -11,16 +11,17 @@
 DROP TABLE IF EXISTS `Context`;
 
 CREATE TABLE `Context` (
-  `code` varchar(70) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
-  `moduleCode` varchar(70) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `description` varchar(256) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `code` varchar(70)  NOT NULL DEFAULT '',
+  `moduleCode` varchar(70)  DEFAULT NULL,
+  `description` varchar(256)  DEFAULT NULL,
   `createdDate` datetime DEFAULT CURRENT_TIMESTAMP,
-  `createdBy` varchar(35) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `createdBy` varchar(35)  DEFAULT NULL,
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
-  `lastModifiedBy` varchar(35) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `lastModifiedBy` varchar(35)  DEFAULT NULL,
   PRIMARY KEY (`code`),
-  KEY `moduleCode` (`moduleCode`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci COLLATE=utf8mb4_unicode_ci;
+  KEY `moduleCode` (`moduleCode`),
+  CONSTRAINT `Context_ibfk_1` FOREIGN KEY (`moduleCode`) REFERENCES `Module` (`code`)
+) ENGINE=InnoDB;
 
 /*Table structure for table `Format` */
 
@@ -28,24 +29,24 @@ DROP TABLE IF EXISTS `Format`;
 
 CREATE TABLE `Format` (
   `Id` int(11) NOT NULL AUTO_INCREMENT,
-  `code` varchar(70) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `format` varchar(70) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `directionCode` varchar(70) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `envelopeCode` varchar(70) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `contextCode` varchar(70) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `description` varchar(256) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `inttraVersion` varchar(35) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `envelopeVersion` varchar(35) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `code` varchar(70)  DEFAULT NULL,
+  `format` varchar(70)  DEFAULT NULL,
+  `directionCode` varchar(70)  DEFAULT NULL,
+  `envelopeCode` varchar(70)  DEFAULT NULL,
+  `contextCode` varchar(70)  DEFAULT NULL,
+  `description` varchar(256)  DEFAULT NULL,
+  `inttraVersion` varchar(35)  DEFAULT NULL,
+  `envelopeVersion` varchar(35)  DEFAULT NULL,
   `grouped` tinyint(1) DEFAULT NULL,
   `active` tinyint(1) DEFAULT NULL,
   `createdDate` datetime DEFAULT CURRENT_TIMESTAMP,
-  `createdBy` varchar(35) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `createdBy` varchar(35)  DEFAULT NULL,
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
-  `lastModifiedBy` varchar(35) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `lastModifiedBy` varchar(35)  DEFAULT NULL,
   PRIMARY KEY (`Id`),
   KEY `contextCode` (`contextCode`),
   CONSTRAINT `Format_ibfk_1` FOREIGN KEY (`contextCode`) REFERENCES `Context` (`code`)
-) ENGINE=InnoDB AUTO_INCREMENT=121 DEFAULT CHARSET=utf8mb4_unicode_ci COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=121;
 
 /*Table structure for table `IntegrationProfile` */
 
@@ -66,7 +67,7 @@ CREATE TABLE `IntegrationProfile` (
   KEY `integrationProtocolCode` (`integrationProtocolCode`),
   CONSTRAINT `IntegrationProfile_ibfk_1` FOREIGN KEY (`networkParticipantId`) REFERENCES `NetworkParticipant` (`Id`),
   CONSTRAINT `IntegrationProfile_ibfk_2` FOREIGN KEY (`integrationProtocolCode`) REFERENCES `IntegrationProtocol` (`code`)
-) ENGINE=InnoDB AUTO_INCREMENT=72 DEFAULT CHARSET=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=72;
 
 /*Table structure for table `IntegrationProfileAttribute` */
 
@@ -86,7 +87,7 @@ CREATE TABLE `IntegrationProfileAttribute` (
   KEY `integrationProfileAttrTypeCode` (`integrationProfileAttrTypeCode`),
   CONSTRAINT `IntegrationProfileAttribute_ibfk_1` FOREIGN KEY (`integrationProfileId`) REFERENCES `IntegrationProfile` (`Id`),
   CONSTRAINT `IntegrationProfileAttribute_ibfk_2` FOREIGN KEY (`integrationProfileAttrTypeCode`) REFERENCES `IntegrationProfileAttributeType` (`code`)
-) ENGINE=InnoDB AUTO_INCREMENT=107 DEFAULT CHARSET=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=107;
 
 /*Table structure for table `IntegrationProfileAttributeType` */
 
@@ -103,7 +104,7 @@ CREATE TABLE `IntegrationProfileAttributeType` (
   PRIMARY KEY (`code`),
   KEY `integrationProtocolCode` (`integrationProtocolCode`),
   CONSTRAINT `IntegrationProfileAttributeType_ibfk_1` FOREIGN KEY (`integrationProtocolCode`) REFERENCES `IntegrationProtocol` (`code`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 /*Table structure for table `IntegrationProfileFormat` */
 
@@ -124,7 +125,7 @@ CREATE TABLE `IntegrationProfileFormat` (
   KEY `formatId` (`formatId`),
   CONSTRAINT `IntegrationProfileFormat_ibfk_1` FOREIGN KEY (`integrationProfileId`) REFERENCES `IntegrationProfile` (`Id`),
   CONSTRAINT `IntegrationProfileFormat_ibfk_2` FOREIGN KEY (`formatId`) REFERENCES `Format` (`Id`)
-) ENGINE=InnoDB AUTO_INCREMENT=61 DEFAULT CHARSET=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=61;
 
 /*Table structure for table `IntegrationProfileFormatAttribute` */
 
@@ -144,7 +145,7 @@ CREATE TABLE `IntegrationProfileFormatAttribute` (
   KEY `integrationProfileFormatAttrTypeCode` (`integrationProfileFormatAttrTypeCode`),
   CONSTRAINT `IntegrationProfileFormatAttribute_ibfk_1` FOREIGN KEY (`integrationProfileFormatId`) REFERENCES `IntegrationProfileFormat` (`Id`),
   CONSTRAINT `IntegrationProfileFormatAttribute_ibfk_2` FOREIGN KEY (`integrationProfileFormatAttrTypeCode`) REFERENCES `IntegrationProfileFormatAttrType` (`code`)
-) ENGINE=InnoDB AUTO_INCREMENT=65 DEFAULT CHARSET=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=65;
 
 /*Table structure for table `IntegrationProfileFormatAttrType` */
 
@@ -159,7 +160,7 @@ CREATE TABLE `IntegrationProfileFormatAttrType` (
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   PRIMARY KEY (`code`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 /*Table structure for table `IntegrationProtocol` */
 
@@ -174,7 +175,7 @@ CREATE TABLE `IntegrationProtocol` (
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   PRIMARY KEY (`code`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 /*Table structure for table `Module` */
 
@@ -187,7 +188,7 @@ CREATE TABLE `Module` (
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   PRIMARY KEY (`code`),
   UNIQUE KEY `code_UNIQUE` (`code`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;

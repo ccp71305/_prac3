@@ -13,14 +13,14 @@ DROP TABLE IF EXISTS `Connections`;
 CREATE TABLE `Connections` (
   `sourceNetworkParticipantId` int(11) NOT NULL,
   `targetNetworkParticipantId` int(11) NOT NULL,
-  `module` varchar(70) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `type` enum('customer') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `module` varchar(70)  NOT NULL,
+  `type` enum('customer')  NOT NULL,
   `active` tinyint(1) NOT NULL DEFAULT '1',
   `lastModifiedDate` datetime DEFAULT NULL,
-  `lastModifiedBy` varchar(35) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `lastModifiedBy` varchar(35)  DEFAULT NULL,
   KEY `id_idx` (`sourceNetworkParticipantId`,`targetNetworkParticipantId`) COMMENT 'Enumerated set describing the connection. Between the source and target from a source perspective. ',
   KEY `code_idx` (`module`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 /*Table structure for table `Identifier` */
 
@@ -36,7 +36,7 @@ CREATE TABLE `Identifier` (
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   KEY `NetworkParticipantId` (`NetworkParticipantId`),
   CONSTRAINT `Identifier_ibfk_1` FOREIGN KEY (`NetworkParticipantId`) REFERENCES `NetworkParticipant` (`Id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 /*Table structure for table `Entitlement` */
 
@@ -44,13 +44,13 @@ DROP TABLE IF EXISTS `Entitlement`;
 
 CREATE TABLE `Entitlement` (
   `networkParticipantId` int(11) NOT NULL,
-  `module` varchar(70) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `module` varchar(70)  NOT NULL,
   `effectiveStartDt` datetime DEFAULT NULL,
   `effectiveEndDt` datetime DEFAULT NULL,
-  `lastModifiedBy` varchar(45) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `lastModifiedDt` varchar(45) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `lastModifiedBy` varchar(45)  DEFAULT NULL,
+  `lastModifiedDt` varchar(45)  DEFAULT NULL,
   KEY `natural_key_idx` (`networkParticipantId`,`module`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 /*Table structure for table `NetworkFunction` */
 
@@ -66,7 +66,7 @@ CREATE TABLE `NetworkFunction` (
   KEY `networkParticipantId` (`networkParticipantId`),
   KEY `idx_NetworkFunction_networkParticipantId_functionCode` (`networkParticipantId`,`functionCode`),
   CONSTRAINT `NetworkFunction_ibfk_1` FOREIGN KEY (`networkParticipantId`) REFERENCES `NetworkParticipant` (`Id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;
 
 /*Table structure for table `NetworkParticipant` */
 
@@ -87,7 +87,7 @@ CREATE TABLE `NetworkParticipant` (
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   PRIMARY KEY (`Id`),
   KEY `id_idx` (`globalParentId`)
-) ENGINE=InnoDB AUTO_INCREMENT=119 DEFAULT CHARSET=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=119;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
