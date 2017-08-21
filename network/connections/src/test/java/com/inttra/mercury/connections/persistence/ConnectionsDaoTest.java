@@ -12,6 +12,7 @@ import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.junit.After;
+import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -27,14 +28,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class ConnectionsDaoTest {
 
     private static final String MODULE = "CAM";
-    private static final String CONNECTION_TYPE = ConnectionType.CUSTOMER.name().toLowerCase();
+    private static final ConnectionType CONNECTION_TYPE = ConnectionType.CUSTOMER;
+    private static final String CONNECTION_TYPE_NAME = ConnectionType.CUSTOMER.name().toLowerCase();
     private static final String GLOBAL_NP_NAME = "global";
     private static final String OTHER_NP_NAME = "other customer";
     private static final String CUSTOMER_NP_NAME = "customer";
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(ConnectionsMapper.class, NetworkParticipantMapper.class, AliasesMapper.class, TestDataMapper.class),
+            Arrays.asList(
+                    ConnectionsMapper.class,
+                    NetworkParticipantMapper.class,
+                    AliasesMapper.class,
+                    TestDataMapper.class),
             Collections.emptyList()
     );
 
@@ -45,6 +51,8 @@ public class ConnectionsDaoTest {
     private static ConnectionsMapper connectionsMapper;
     private static NetworkParticipantMapper npMapper;
     private static TestDataMapper testDataMapper;
+
+    private ConnectionsDao connectionsDao;
 
     @BeforeClass
     public static void before() {
@@ -57,6 +65,11 @@ public class ConnectionsDaoTest {
 
         npMapper.insert(otherParticipant);
         npMapper.insert(customer);
+    }
+
+    @Before
+    public void setUp() throws Exception {
+        connectionsDao = new ConnectionsDao(connectionsMapper, npMapper);
     }
 
     private static NetworkParticipant createNetworkParticipant(final String name) {
@@ -74,11 +87,16 @@ public class ConnectionsDaoTest {
     @Test
     public void shouldFindConnectionsByGlobalSubtree() {
         // given
-        testDataMapper.insert(globalParticipant.getId(), customer.getId(), globalParticipant.getId(), MODULE, CONNECTION_TYPE, true);
-        testDataMapper.insert(otherParticipant.getId(), customer.getId(), otherParticipant.getGlobalParentId(), MODULE, CONNECTION_TYPE, true);
+        testDataMapper.insert(globalParticipant.getId(), customer.getId(), globalParticipant.getId(),
+                              MODULE, CONNECTION_TYPE_NAME, true);
+        testDataMapper.insert(otherParticipant.getId(), customer.getId(), otherParticipant.getGlobalParentId(),
+                              MODULE, CONNECTION_TYPE_NAME, true);
 
         // when
-        final List<Connection> connections = connectionsMapper.search(otherParticipant.getGlobalParentId(), CONNECTION_TYPE, null);
+        final List<Connection> connections = connectionsDao.searchConnections(
+                otherParticipant.getGlobalParentId(),
+                CONNECTION_TYPE,
+                null);
 
         // then
         assertThat(connections).isNotEmpty().hasSize(2);
@@ -87,40 +105,57 @@ public class ConnectionsDaoTest {
     @Test
     public void shouldFindOnlyConnectionsByGlobalParentId() {
         // given
-        testDataMapper.insert(globalParticipant.getId(), customer.getId(), globalParticipant.getId(), MODULE, CONNECTION_TYPE, true);
+        testDataMapper.insert(globalParticipant.getId(), customer.getId(), globalParticipant.getId(),
+                              MODULE, CONNECTION_TYPE_NAME, true);
         // no association to global
-        testDataMapper.insert(otherParticipant.getId(), customer.getId(), 0, MODULE, CONNECTION_TYPE, true);
+        testDataMapper.insert(otherParticipant.getId(), customer.getId(), 0,
+                              MODULE, CONNECTION_TYPE_NAME, true);
 
         // when
-        final List<Connection> connections = connectionsMapper.search(globalParticipant.getId(), CONNECTION_TYPE, null);
+        final List<Connection> connections = connectionsDao.searchConnections(
+                globalParticipant.getId(),
+                CONNECTION_TYPE,
+                null);
 
         // then
         assertThat(connections).isNotEmpty().hasSize(1);
-        assertConnection(connections.get(0), globalParticipant.getId(), GLOBAL_NP_NAME, customer.getId(), CUSTOMER_NP_NAME);
+        assertConnection(connections.get(0), globalParticipant.getId(), GLOBAL_NP_NAME,
+                         customer.getId(), CUSTOMER_NP_NAME);
     }
 
     @Test
     public void shouldFindOnlyActiveConnections() {
         // given
-        testDataMapper.insert(globalParticipant.getId(), customer.getId(), globalParticipant.getId(), MODULE, CONNECTION_TYPE, false);
-        testDataMapper.insert(otherParticipant.getId(), customer.getId(), otherParticipant.getGlobalParentId(), MODULE, CONNECTION_TYPE, true);
+        testDataMapper.insert(globalParticipant.getId(), customer.getId(), globalParticipant.getId(),
+                              MODULE, CONNECTION_TYPE_NAME, false);
+        testDataMapper.insert(otherParticipant.getId(), customer.getId(), otherParticipant.getGlobalParentId(),
+                              MODULE, CONNECTION_TYPE_NAME, true);
 
         // when
-        final List<Connection> connections = connectionsMapper.search(globalParticipant.getId(), CONNECTION_TYPE, null);
+        final List<Connection> connections = connectionsDao.searchConnections(
+                globalParticipant.getId(),
+                CONNECTION_TYPE,
+                null);
 
         // then
         assertThat(connections).isNotEmpty().hasSize(1);
-        assertConnection(connections.get(0), otherParticipant.getId(), OTHER_NP_NAME, customer.getId(), CUSTOMER_NP_NAME);
+        assertConnection(connections.get(0), otherParticipant.getId(), OTHER_NP_NAME,
+                         customer.getId(), CUSTOMER_NP_NAME);
     }
 
     @Test
     public void shouldFindOnlyConnectionsWithNamePattern() {
         // given
-        testDataMapper.insert(globalParticipant.getId(), customer.getId(), globalParticipant.getId(), MODULE, CONNECTION_TYPE, true);
-        testDataMapper.insert(otherParticipant.getId(), customer.getId(), otherParticipant.getGlobalParentId(), MODULE, CONNECTION_TYPE, true);
+        testDataMapper.insert(globalParticipant.getId(), customer.getId(), globalParticipant.getId(),
+                              MODULE, CONNECTION_TYPE_NAME, true);
+        testDataMapper.insert(otherParticipant.getId(), customer.getId(), otherParticipant.getGlobalParentId(),
+                              MODULE, CONNECTION_TYPE_NAME, true);
 
         // when
-        final List<Connection> connections = connectionsMapper.search(otherParticipant.getGlobalParentId(), CONNECTION_TYPE, "%customer%");
+        final List<Connection> connections = connectionsDao.searchConnections(
+                otherParticipant.getGlobalParentId(),
+                CONNECTION_TYPE,
+                "customer");
 
         // then
         assertThat(connections).isNotEmpty().hasSize(2);
