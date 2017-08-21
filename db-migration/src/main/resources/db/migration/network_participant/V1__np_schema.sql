@@ -32,6 +32,8 @@ CREATE TABLE `Identifier` (
   `effectiveFrom` datetime NOT NULL,
   `effectiveUntil` datetime DEFAULT NULL,
   `value` varchar(35) DEFAULT NULL,
+  `createdDate` datetime DEFAULT CURRENT_TIMESTAMP,
+  `createdBy` varchar(35) DEFAULT NULL,
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   KEY `NetworkParticipantId` (`NetworkParticipantId`),
