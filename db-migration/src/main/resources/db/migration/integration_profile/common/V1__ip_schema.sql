@@ -177,21 +177,6 @@ CREATE TABLE `IntegrationProtocol` (
   PRIMARY KEY (`code`)
 ) ENGINE=InnoDB;
 
-/*Table structure for table `Module` */
-
-DROP TABLE IF EXISTS `Module`;
-
-CREATE TABLE `Module` (
-  `code` varchar(70) NOT NULL DEFAULT '',
-  `description` varchar(256) DEFAULT NULL,
-  `createdDate` datetime DEFAULT CURRENT_TIMESTAMP,
-  `createdBy` varchar(35) DEFAULT NULL,
-  `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
-  `lastModifiedBy` varchar(35) DEFAULT NULL,
-  PRIMARY KEY (`code`),
-  UNIQUE KEY `code_UNIQUE` (`code`)
-) ENGINE=InnoDB;
-
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
 /*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;

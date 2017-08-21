@@ -17,6 +17,8 @@ public class DbMigration {
 
     private static final String METADATA_PREFIX = "migration_";
     private static final String SQL_SCRIPTS_ROOT_LOCATION = "db/migration/";
+    private static final String FOLDER_COMMON = "common";
+    private static final String FOLDER_FALLBACK = "fallback";
 
     private static ParamStore PARAM_STORE = new ParamStore();
 
@@ -45,12 +47,12 @@ public class DbMigration {
         MysqlDataSource mysqlDatasource = createMysqlDatasource(dbUrl, options.getDbUser(), options.getDbPassword(), options.isUseAwsCredentials());
         flyway.setDataSource(mysqlDatasource);
 
-        String env = defaultString(options.getEnv(), "fallback");
+        String envFolder = defaultString(options.getEnv(), FOLDER_FALLBACK);
 
         try {
             options.getProjectNames().forEach(project -> {
-                String projectCommonScripts = SQL_SCRIPTS_ROOT_LOCATION + project;
-                String projectEnvScripts = SQL_SCRIPTS_ROOT_LOCATION + project + File.separator + env;
+                String projectCommonScripts = SQL_SCRIPTS_ROOT_LOCATION + project + File.separator + FOLDER_COMMON;
+                String projectEnvScripts = SQL_SCRIPTS_ROOT_LOCATION + project + File.separator + envFolder;
                 flyway.setLocations(projectCommonScripts, projectEnvScripts);
                 flyway.setTable(METADATA_PREFIX + project);
                 flyway.migrate();
@@ -81,6 +83,6 @@ public class DbMigration {
     }
 
     private static String defaultString(String str1, String str2) {
-        return str1 == null || str1.isEmpty() ? str2 : str1;
+        return str1 == null || str1.trim().isEmpty() ? str2 : str1;
     }
 }

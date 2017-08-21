@@ -36,7 +36,7 @@ CREATE TABLE `Identifier` (
   `createdBy` varchar(35) DEFAULT NULL,
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35) DEFAULT NULL,
-  KEY `NetworkParticipantId` (`NetworkParticipantId`),
+  KEY `natural_key_idx` (`networkParticipantId`,`type`, `effectiveFrom`),
   CONSTRAINT `Identifier_ibfk_1` FOREIGN KEY (`NetworkParticipantId`) REFERENCES `NetworkParticipant` (`Id`)
 ) ENGINE=InnoDB;
 
@@ -52,6 +52,21 @@ CREATE TABLE `Entitlement` (
   `lastModifiedBy` varchar(45)  DEFAULT NULL,
   `lastModifiedDt` varchar(45)  DEFAULT NULL,
   KEY `natural_key_idx` (`networkParticipantId`,`module`)
+) ENGINE=InnoDB;
+
+DROP TABLE IF EXISTS `Entitlement`;
+
+/*Table structure for table `Module` */
+
+DROP TABLE IF EXISTS `Module`;
+
+CREATE TABLE `Module` (
+  `code` varchar(70) NOT NULL DEFAULT '',
+  `description` varchar(256) DEFAULT NULL,
+  `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
+  `lastModifiedBy` varchar(35) DEFAULT NULL,
+  PRIMARY KEY (`code`),
+  UNIQUE KEY `code_UNIQUE` (`code`)
 ) ENGINE=InnoDB;
 
 /*Table structure for table `NetworkFunction` */
