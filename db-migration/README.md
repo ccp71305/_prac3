@@ -19,10 +19,10 @@ There are possibilities to run it as a maven goal or as a java app using main cl
 
 ### Run using Maven:
 - With real credentials:
-```mvn clean compile exec:java@migrate -Dcmd="--db.url jdbc:mysql://localhost:3306/network --db.user username --db.password password --projects all --env int```
+```mvn clean compile exec:java@migrate -Dcmd="--db.url jdbc:mysql://localhost:3306/network --db.user username --db.password password --projects all --env int"```
 
 - With credentials from AWS param store:
-```mvn clean compile exec:java@migrate -Dcmd="--db.url jdbc:mysql://localhost:3306/network --use.aws.paramstore --db.user /inttra/int/mercuryservices/db/user --db.password /inttra/int/mercuryservices/db/password --projects all --env int```
+```mvn clean compile exec:java@migrate -Dcmd="--db.url jdbc:mysql://localhost:3306/network --use.aws.paramstore --db.user /inttra/int/mercuryservices/db/user --db.password /inttra/int/mercuryservices/db/password --projects all --env int"```
 
 ### Run main class:
 Main class: com.inttra.mercury.db.migration.DbMigration
