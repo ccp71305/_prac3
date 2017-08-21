@@ -1,6 +1,7 @@
 package com.inttra.mercury.connections.resource;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.aliases.model.Alias;
 import com.inttra.mercury.aliases.model.OwnerEntityType;
 import com.inttra.mercury.aliases.model.ReferencedEntityType;
@@ -28,9 +29,7 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 @Singleton
 @Path("/connections")
@@ -66,25 +65,33 @@ public class ConnectionsResource {
                                               @QueryParam("name") final String namePattern) {
         if (ConnectionType.CUSTOMER.equals(type)) {
             final User user = (User) securityContext.getUserPrincipal();
-            if (user.getCompanyId() == null) {
-                throw new NotFoundException("Cannot find specific client");
+            final Integer inttraCompanyId = user.getCompanyId();
+            if (inttraCompanyId != null) {
+                final NetworkParticipant modelParticipant = createNetworkParticipantWithInttraCompanyId(inttraCompanyId);
+                final List<NetworkParticipant> clients = networkParticipantDao.getNetworkParticipant(modelParticipant);
+                if (clients != null) {
+                    final NetworkParticipant client = clients.stream()
+                            .findFirst()
+                            .orElse(null);
+                    if (client != null) {
+                        final List<Connection> connections = findConnectionsForClient(client, type, namePattern);
+                        return updateConnectionsWithAliasInformation(connections);
+                    }
+                }
             }
-            NetworkParticipant modelParticipant = new NetworkParticipant();
-            Identifier<NetworkParticipantIdentifierType> tIdentifier = new Identifier<>();
-            tIdentifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
-            tIdentifier.setValue(String.valueOf(user.getCompanyId()));
-            modelParticipant.setIdentifier(Arrays.asList(tIdentifier));
-            final List<NetworkParticipant> clients = networkParticipantDao.getNetworkParticipant(modelParticipant);
-            if (clients != null) {
-                NetworkParticipant client = clients.stream().findFirst().orElseThrow(() -> new NotFoundException("Cannot find specific client"));
-                final List<Connection> connections = findConnectionsForClient(client, type, namePattern);
-                return updateConnectionsWithAliasInformation(connections);
-            } else {
-                throw new NotFoundException("Cannot find specific client");
-            }
+            throw new NotFoundException("Cannot find specific client");
         } else {
             throw new BadRequestException("Connection type not supported");
         }
+    }
+
+    private NetworkParticipant createNetworkParticipantWithInttraCompanyId(final Integer inttraCompanyId) {
+        final NetworkParticipant modelParticipant = new NetworkParticipant();
+        final Identifier<NetworkParticipantIdentifierType> tIdentifier = new Identifier<>();
+        tIdentifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
+        tIdentifier.setValue(String.valueOf(inttraCompanyId));
+        modelParticipant.setIdentifier(ImmutableList.of(tIdentifier));
+        return modelParticipant;
     }
 
     private List<Connection> findConnectionsForClient(final NetworkParticipant client,
@@ -101,8 +108,8 @@ public class ConnectionsResource {
         for (Connection connection : connections) {
             final int managingParticipantId = connection.getManagingParticipant().getId();
             final int targetParticipantId = connection.getParticipant().getId();
-            Alias alias = aliasesDao.getPrimaryAlias(OwnerEntityType.PARTICIPANT, managingParticipantId,
-                    ReferencedEntityType.PARTICIPANT, targetParticipantId);
+            final Alias alias = aliasesDao.getPrimaryAlias(OwnerEntityType.PARTICIPANT, managingParticipantId,
+                                                     ReferencedEntityType.PARTICIPANT, targetParticipantId);
             if (alias != null) {
                 connection.setAlias(alias.getAlias());
             }
