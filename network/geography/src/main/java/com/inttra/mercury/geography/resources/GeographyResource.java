@@ -24,10 +24,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -134,12 +131,31 @@ public class GeographyResource {
 
             int c = 0;
             List<Geography> searchList = new ArrayList<>();
-            for (int i = 0; i < geokeys.length && c < 20; i++) {
+            PriorityQueue<String> sortedResults = new PriorityQueue<>((o1, o2) -> {
+                int i1 = o1.indexOf(textinput);
+                int i2 = o2.indexOf(textinput);
+
+                if (i1 == i2) {
+                    return o1.compareTo(o2);
+                } else if (i1 < i2) {
+                    return 1;
+                } else {
+                    return -1;
+                }
+            });
+
+            for (int i = 0; i < geokeys.length; i++) {
                 if (geokeys[i].contains(textinput)) {
-                    searchList.add((Geography) cache.get(geokeys[i]));
-                    c++;
+                    sortedResults.add(geokeys[i]);
                 }
             }
+
+            for (int i = 0; i < 20; i++) {
+                if (!sortedResults.isEmpty()) {
+                    searchList.add((Geography) cache.get(sortedResults.remove()));
+                }
+            }
+
             return searchList;
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
