@@ -43,6 +43,13 @@ public class ServiceDiscovery {
         this.carrierResources = carrierResources;
     }
 
+    /**
+     * Assuming sensitive data is stored in AWS Parameter Store
+     * and client id/password are parameter names (not bare login/passwords).
+     *
+     * Sensitive data is delivered and decrypted at the moment of application start.
+     * Parameter names are replaced with their values single time during Dropwizard configs set-up.
+     */
     private void setUpCredentials(Map<String, String> headers) {
         if (headers != null && headers.containsKey(CLIENT_ID) &&  headers.containsKey(CLIENT_SECRET)) {
             final String clientIdKey = headers.get(CLIENT_ID);
