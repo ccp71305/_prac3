@@ -34,7 +34,7 @@ public class Geography {
     private List<Identifier<LocationIdentifierType>> identifiers;
 
     public String searchString() {
-        String result = "|" + this.locationName + "|" + this.countryName + "|" + this.subdivisionName + "|" + this.unLocode;
+        String result = "|" + this.unLocode + "|" + this.locationName + "|" + this.countryName + "|" + this.subdivisionName;
         String resultString = result + "|" + p.matcher(result).replaceAll("|");
         return resultString;
     }
