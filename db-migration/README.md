@@ -20,7 +20,6 @@ There are possibilities to run it as a maven goal or as a java app using main cl
 #### Directory layout
 
 ```
-Directory structure:
 /src/main/resources/
 ├── db/migration/${project_name}
 |   ├── common
