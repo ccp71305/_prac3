@@ -31,7 +31,7 @@ public class ConnectionsDao {
                                               final String name) {
         String namePattern = null;
         if (StringUtils.isNotBlank(name)) {
-            namePattern = "%" + name + "%";
+            namePattern = name + "%";
         }
         final List<ConnectionDetails> connectionDetails = connectionsMapper.search(
                 globalParentId,
