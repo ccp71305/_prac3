@@ -7,26 +7,27 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.auth.persistence.TokenDao;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
-import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.extern.slf4j.Slf4j;
-import org.joda.time.DateTimeComparator;
-import org.joda.time.DateTimeFieldType;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.ws.rs.*;
-import javax.ws.rs.core.Context;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.HeaderParam;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriBuilder;
 import java.io.IOException;
 import java.net.URI;
 import java.security.SecureRandom;
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 
@@ -116,7 +117,7 @@ public class AuthResource {
     @GET
     @Timed
     @Path("/sso")
-    public void sso(@HeaderParam("referer") String origin, @HeaderParam("Authorization") String authorization, @QueryParam("partner") String partner) {
+    public String sso(@HeaderParam("referer") String origin, @HeaderParam("Authorization") String authorization, @QueryParam("partner") String partner) {
         if (Strings.isNullOrEmpty(partner)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
@@ -127,11 +128,7 @@ public class AuthResource {
                 Client client = clientDao.getClient(partner);
                 if (null != client && client.getStatus().equals("Active")) {
                     Token oneTimeToken = generateToken(client, SESSION_KEY, token.getUserDetails());
-                    oneTimeToken.setTokenType(TOKEN_TYPE_BEARER);
-                    Response response = Response.seeOther(UriBuilder.fromUri(odexRedirectURL).build()).build();
-                    response.getHeaders().add("Authorization", oneTimeToken.getTokenType() + " " + oneTimeToken.getAccessToken());
-                    response.getHeaders().add("Origin", origin);
-                    throw new WebApplicationException(response);
+                    return odexRedirectURL + "?authcode=" + oneTimeToken.getAccessToken();
                 } else {
                     throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }
