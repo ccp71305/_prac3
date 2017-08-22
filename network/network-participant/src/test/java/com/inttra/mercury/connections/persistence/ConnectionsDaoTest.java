@@ -3,8 +3,9 @@ package com.inttra.mercury.connections.persistence;
 import com.inttra.mercury.aliases.persistence.mapper.AliasesMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.connections.model.Connection;
+import com.inttra.mercury.connections.model.ConnectionDetails;
 import com.inttra.mercury.connections.model.ConnectionType;
+import com.inttra.mercury.connections.model.ConnectionsSearchCriteria;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
@@ -69,7 +70,7 @@ public class ConnectionsDaoTest {
 
     @Before
     public void setUp() throws Exception {
-        connectionsDao = new ConnectionsDao(connectionsMapper, npMapper);
+        connectionsDao = new ConnectionsDao(connectionsMapper);
     }
 
     private static NetworkParticipant createNetworkParticipant(final String name) {
@@ -92,11 +93,13 @@ public class ConnectionsDaoTest {
         testDataMapper.insert(otherParticipant.getId(), customer.getId(), otherParticipant.getGlobalParentId(),
                               MODULE, CONNECTION_TYPE_NAME, true);
 
-        // when
-        final List<Connection> connections = connectionsDao.searchConnections(
-                otherParticipant.getGlobalParentId(),
+        final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
+                otherParticipant.getGlobalParentId(),
                 null);
+
+        // when
+        final List<ConnectionDetails> connections = connectionsDao.searchConnectionDetails(criteria);
 
         // then
         assertThat(connections).isNotEmpty().hasSize(2);
@@ -110,17 +113,19 @@ public class ConnectionsDaoTest {
         // no association to global
         testDataMapper.insert(otherParticipant.getId(), customer.getId(), 0,
                               MODULE, CONNECTION_TYPE_NAME, true);
-
-        // when
-        final List<Connection> connections = connectionsDao.searchConnections(
-                globalParticipant.getId(),
+        final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
+                globalParticipant.getId(),
                 null);
+        
+        // when
+        final List<ConnectionDetails> connections = connectionsDao.searchConnectionDetails(criteria);
 
         // then
         assertThat(connections).isNotEmpty().hasSize(1);
-        assertConnection(connections.get(0), globalParticipant.getId(), GLOBAL_NP_NAME,
-                         customer.getId(), CUSTOMER_NP_NAME);
+        final ConnectionDetails details = connections.get(0);
+        assertThat(details.getManagingParticipantId()).isEqualTo(globalParticipant.getId());
+        assertThat(details.getParticipantId()).isEqualTo(customer.getId());
     }
 
     @Test
@@ -131,16 +136,19 @@ public class ConnectionsDaoTest {
         testDataMapper.insert(otherParticipant.getId(), customer.getId(), otherParticipant.getGlobalParentId(),
                               MODULE, CONNECTION_TYPE_NAME, true);
 
-        // when
-        final List<Connection> connections = connectionsDao.searchConnections(
-                globalParticipant.getId(),
+        final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
+                globalParticipant.getId(),
                 null);
+        
+        // when
+        final List<ConnectionDetails> connections = connectionsDao.searchConnectionDetails(criteria);
 
         // then
         assertThat(connections).isNotEmpty().hasSize(1);
-        assertConnection(connections.get(0), otherParticipant.getId(), OTHER_NP_NAME,
-                         customer.getId(), CUSTOMER_NP_NAME);
+        final ConnectionDetails details = connections.get(0);
+        assertThat(details.getManagingParticipantId()).isEqualTo(otherParticipant.getId());
+        assertThat(details.getParticipantId()).isEqualTo(customer.getId());
     }
 
     @Test
@@ -150,32 +158,16 @@ public class ConnectionsDaoTest {
                               MODULE, CONNECTION_TYPE_NAME, true);
         testDataMapper.insert(otherParticipant.getId(), customer.getId(), otherParticipant.getGlobalParentId(),
                               MODULE, CONNECTION_TYPE_NAME, true);
-
-        // when
-        final List<Connection> connections = connectionsDao.searchConnections(
-                otherParticipant.getGlobalParentId(),
+        final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
+                otherParticipant.getGlobalParentId(),
                 "customer");
+        
+        // when
+        final List<ConnectionDetails> connections = connectionsDao.searchConnectionDetails(criteria);
 
         // then
         assertThat(connections).isNotEmpty().hasSize(2);
-    }
-
-    private void assertConnection(final Connection connection,
-                                  final int mId,
-                                  final String mName,
-                                  final int pId,
-                                  final String pName) {
-        assertThat(connection).isNotNull();
-        final NetworkParticipant managingParticipant = connection.getManagingParticipant();
-        assertThat(managingParticipant).isNotNull();
-        assertThat(managingParticipant.getId()).isEqualTo(mId);
-        assertThat(managingParticipant.getName()).isEqualTo(mName);
-
-        final NetworkParticipant participant = connection.getParticipant();
-        assertThat(participant).isNotNull();
-        assertThat(participant.getId()).isEqualTo(pId);
-        assertThat(participant.getName()).isEqualTo(pName);
     }
 
     interface TestDataMapper {

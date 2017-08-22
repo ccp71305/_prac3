@@ -2,11 +2,15 @@ package com.inttra.mercury.connections.model;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotNull;
 
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Connection {
 
