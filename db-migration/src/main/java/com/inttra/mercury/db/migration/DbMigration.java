@@ -9,8 +9,8 @@ import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.MigrationVersion;
 
 import java.io.File;
+import java.net.URL;
 import java.util.Map;
-import java.util.function.Supplier;
 
 @Log
 public class DbMigration {
@@ -21,6 +21,7 @@ public class DbMigration {
     private static final String FOLDER_FALLBACK = "fallback";
 
     private static ParamStore PARAM_STORE = new ParamStore();
+    private static ConnectionSettingsReader DB_SETTINGS_READER = new ConnectionSettingsReader();
 
     /**
      * @param args --db.url jdbc:mysql://localhost:3306/network --db.user username --db.password password --projects all
@@ -28,31 +29,31 @@ public class DbMigration {
     public static void main(String[] args) {
         Cli cli = new Cli();
         MigrationOptions options = null;
+        ConnectionSettings connectionSettings = null;
+
+        Flyway flyway = new Flyway();
 
         try {
             options = cli.parseCliArguments(args);
-        } catch (ParseException e) {
+            connectionSettings = DB_SETTINGS_READER.getForEnv(options.getEnv());
+        } catch (Exception e) {
             log.severe(e.getMessage());
             cli.printHelp();
             System.exit(1);
         }
 
-
-        Flyway flyway = new Flyway();
         flyway.setBaselineVersion(MigrationVersion.fromVersion("0"));
         flyway.setBaselineOnMigrate(true);
 
-        String dbUrl = options.getDbUrl();
-
-        MysqlDataSource mysqlDatasource = createMysqlDatasource(dbUrl, options.getDbUser(), options.getDbPassword(), options.isUseAwsCredentials());
+        MysqlDataSource mysqlDatasource = createMysqlDatasource(connectionSettings);
         flyway.setDataSource(mysqlDatasource);
 
-        String envFolder = defaultString(options.getEnv(), FOLDER_FALLBACK);
-
+        final String env = options.getEnv();
         try {
             options.getProjectNames().forEach(project -> {
-                String projectCommonScripts = SQL_SCRIPTS_ROOT_LOCATION + project + File.separator + FOLDER_COMMON;
-                String projectEnvScripts = SQL_SCRIPTS_ROOT_LOCATION + project + File.separator + envFolder;
+                String projectRoot = SQL_SCRIPTS_ROOT_LOCATION + project;
+                String projectCommonScripts = projectRoot + File.separator + FOLDER_COMMON;
+                String projectEnvScripts = getEnvSpecificScriptsLocation(SQL_SCRIPTS_ROOT_LOCATION + project, env);
                 flyway.setLocations(projectCommonScripts, projectEnvScripts);
                 flyway.setTable(METADATA_PREFIX + project);
                 flyway.migrate();
@@ -65,24 +66,36 @@ public class DbMigration {
         System.exit(0);
     }
 
-    private static MysqlDataSource createMysqlDatasource(String dbUrl, String dbUser, String dbPassword, boolean useAwsParamStore) {
-        String user = dbUser;
-        String password = dbPassword;
+    private static String getEnvSpecificScriptsLocation(String projectRoot, String env) {
+        String envSpecificFolder = projectRoot + "/" + env;
+        String fallbackFolder = projectRoot + "/" + FOLDER_FALLBACK;
 
-        if (useAwsParamStore) {
-            Map<String, String> parameters = PARAM_STORE.getParameters(dbUser, dbPassword);
-            user = parameters.get(dbUser);
-            password = parameters.get(dbPassword);
+        URL envFolderResource = DbMigration.class.getClassLoader().getResource(envSpecificFolder);
+
+        if (envFolderResource == null) {
+            return fallbackFolder;
+        }
+
+        return envSpecificFolder;
+    }
+
+    private static MysqlDataSource createMysqlDatasource(ConnectionSettings connectionSettings) {
+        String user;
+        String password;
+
+        if (connectionSettings.isUseAwsParamStore()) {
+            Map<String, String> parameters = PARAM_STORE.getParameters(connectionSettings.getUser(), connectionSettings.getPassword());
+            user = parameters.get(connectionSettings.getUser());
+            password = parameters.get(connectionSettings.getPassword());
+        } else {
+            user = connectionSettings.getUser();
+            password = connectionSettings.getPassword();
         }
 
         MysqlDataSource dataSource = new MysqlDataSource();
-        dataSource.setUrl(dbUrl);
+        dataSource.setUrl(connectionSettings.getUrl());
         dataSource.setUser(user);
         dataSource.setPassword(password);
         return dataSource;
-    }
-
-    private static String defaultString(String str1, String str2) {
-        return str1 == null || str1.trim().isEmpty() ? str2 : str1;
     }
 }

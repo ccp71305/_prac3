@@ -13,16 +13,28 @@ There are possibilities to run it as a maven goal or as a java app using main cl
 1) If ```--projects``` contains ALL or NETWORK option - resolve the list of project names
 2) For each project: 
     - Lookup scripts from db/migration/${project_name}/common
-    - If ```--env``` is specified - lookup scripts from ```db/migration/${project_name}/${env}```
-    - If ```--env``` is NOT specified - lookup scripts from ```db/migration/${project_name}/fallback```
+    - Lookup scripts from ```db/migration/${project_name}/${env}```
+    - If  ```db/migration/${project_name}/fallback```
     - Execute all scripts incrementally respecting the versions
+
+#### Directory layout
+
+```
+Directory structure:
+/src/main/resources/
+├── db/migration/${project_name}
+|   ├── common
+|   ├── ${env}
+|   └── fallback
+└── ${env}.connection.properties    
+```
 
 ### Run using Maven:
 - With real credentials:
-```mvn clean compile exec:java@migrate -Dcmd="--db.url jdbc:mysql://localhost:3306/network --db.user username --db.password password --projects all --env int"```
+```mvn clean compile exec:java@migrate -Dcmd="--projects all --env int"```
 
 - With credentials from AWS param store:
-```mvn clean compile exec:java@migrate -Dcmd="--db.url jdbc:mysql://localhost:3306/network --use.aws.paramstore --db.user /inttra/int/mercuryservices/db/user --db.password /inttra/int/mercuryservices/db/password --projects all --env int"```
+```mvn clean compile exec:java@migrate -Dcmd="--projects all --env int"```
 
 ### Run main class:
 Main class: com.inttra.mercury.db.migration.DbMigration
@@ -30,10 +42,10 @@ Main class: com.inttra.mercury.db.migration.DbMigration
 Arguments:
 
 - With real credentials:
-```--db.url jdbc:mysql://localhost:3306/network --db.user username --db.password password --projects all --env int```
+```--projects all --env int```
 
 - With credentials from AWS param store:
-```--db.url jdbc:mysql://localhost:3306/network --use.aws.paramstore --db.user /inttra/int/mercuryservices/db/user --db.password /inttra/int/mercuryservices/db/password --projects all --env int```
+```--projects all --env int```
 
 ## *projects* option
 **projects** option can have multiple projects (services) separated by comma OR one of the aliases: 
