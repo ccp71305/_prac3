@@ -13,11 +13,12 @@ import java.util.List;
  */
 public interface GeographyMapper {
 
-    String GEOGRAPHY_PROJECTION = "select l.id as id, c.standardname as countryName, s.standardName as subdivisionName, " +
-          "l.standardName as locationName, l.statusCode as status, li.value as unLocode " +
-          "from Network.Location l " + "Left Join Network.Country c ON l.countryReferenceId = c.Id " +
+    String GEOGRAPHY_PROJECTION = "select l.id as id, c.standardname as countryName, s.standardName as subdivisionName, l.standardName as locationName, " +
+          "l.statusCode as status, li.value as unLocode from Network.Location l " +
+          "Left Join Network.Country c ON l.countryReferenceId = c.Id " +
           "Left Join Network.Subdivision s ON l.subdivisionReferenceId = s.Id " +
-          "Left Join Network.LocationIdentifier li ON li.locationReferenceId = l.Id and li.type = 'UNLOCODE' and li.effectiveUntil is null";
+          "Left Join Network.LocationIdentifier li ON li.locationReferenceId = l.Id and li.type = 'UNLOCODE' and li.effectiveUntil is null " +
+          "order by locationName, countryName, subdivisionName";
 
     @Select(GEOGRAPHY_PROJECTION + " where l.Id = #{id}")
     @Results(id = "GeographyResult", value = {
