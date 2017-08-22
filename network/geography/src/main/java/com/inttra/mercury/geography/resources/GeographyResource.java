@@ -47,7 +47,7 @@ public class GeographyResource {
 
     private static final String GEO_CACHE = "GEO_CACHE";
 
-    private final SortedMap<String, Object> cache = new TreeMap<>();
+    private final ConcurrentHashMap<String, Object> cache = new ConcurrentHashMap<>();
     private AtomicBoolean cacheLoaded = new AtomicBoolean(false);
 
     @Inject
