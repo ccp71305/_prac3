@@ -1,19 +1,12 @@
 package com.inttra.mercury.connections.resource;
 
 import com.codahale.metrics.annotation.Timed;
-import com.google.common.collect.ImmutableList;
-import com.inttra.mercury.aliases.model.Alias;
-import com.inttra.mercury.aliases.model.OwnerEntityType;
-import com.inttra.mercury.aliases.model.ReferencedEntityType;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ConnectionsSearchCriteria;
 import com.inttra.mercury.connections.service.ConnectionsService;
-import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -22,11 +15,13 @@ import javax.validation.constraints.NotNull;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
+import javax.ws.rs.HeaderParam;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
+import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
@@ -58,6 +53,7 @@ public class ConnectionsResource {
     @GET
     @Timed
     public List<Connection> searchConnections(@Context SecurityContext securityContext,
+                                              @HeaderParam(HttpHeaders.AUTHORIZATION) String token,
                                               @NotNull @QueryParam("type") final ConnectionType type,
                                               @QueryParam("name") final String namePattern) {
         if (ConnectionType.CUSTOMER.equals(type)) {
@@ -67,11 +63,13 @@ public class ConnectionsResource {
                         .map(User::getCompanyId)
                         .orElseThrow(ClientNotFoundException::new);
 
-                return connectionsService.searchConnectionsByCriteria(new ConnectionsSearchCriteria(
+                final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                         type,
                         inttraCompanyId,
                         namePattern
-                ));
+                );
+                
+                return connectionsService.searchConnectionsByCriteria(criteria, token);
             } catch (ClientNotFoundException e) {
                 throw new NotFoundException(e.getMessage());
             }

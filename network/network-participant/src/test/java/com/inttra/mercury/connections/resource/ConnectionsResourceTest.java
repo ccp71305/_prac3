@@ -24,6 +24,7 @@ import static com.inttra.mercury.connections.model.ConnectionType.CUSTOMER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 
@@ -31,6 +32,7 @@ import static org.mockito.Mockito.verify;
 public class ConnectionsResourceTest {
 
     private static final int COMPANY_ID = 1;
+    private static final String AUTH_TOKEN = "Bearer user";
 
     @Mock
     private ConnectionsService connectionsService;
@@ -45,12 +47,16 @@ public class ConnectionsResourceTest {
         final ArgumentCaptor<ConnectionsSearchCriteria> captor = ArgumentCaptor.forClass(ConnectionsSearchCriteria.class);
 
         final Connection conn1 = new Connection(new NetworkParticipant(), "alias", null);
-        given(connectionsService.searchConnectionsByCriteria(any())).willReturn(ImmutableList.of(conn1));
+        given(connectionsService.searchConnectionsByCriteria(any(), any())).willReturn(ImmutableList.of(conn1));
         // when
-        final List<Connection> connections = resource.searchConnections(securityContext, CUSTOMER, namePattern);
+        final List<Connection> connections = resource.searchConnections(
+                securityContext,
+                AUTH_TOKEN,
+                CUSTOMER,
+                namePattern);
 
         // then
-        verify(connectionsService).searchConnectionsByCriteria(captor.capture());
+        verify(connectionsService).searchConnectionsByCriteria(captor.capture(), eq(AUTH_TOKEN));
         final ConnectionsSearchCriteria criteria = captor.getValue();
         assertThat(criteria.getConnectionType()).isEqualTo(CUSTOMER);
         assertThat(criteria.getNamePattern()).isEqualTo(namePattern);
@@ -64,7 +70,7 @@ public class ConnectionsResourceTest {
         // given
 
         // when/then
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, null, null))
+        assertThatThrownBy(() -> resource.searchConnections(securityContext, AUTH_TOKEN, null, null))
                 .isExactlyInstanceOf(BadRequestException.class)
                 .hasMessage("Connection type not supported");
     }
@@ -72,25 +78,17 @@ public class ConnectionsResourceTest {
     @Test
     public void shouldThrowNotFoundException_whenNoSuchClient() throws Exception {
         // given
-        given(connectionsService.searchConnectionsByCriteria(any()))
+        given(connectionsService.searchConnectionsByCriteria(any(), any()))
                 .willThrow(new ClientNotFoundException())
                 .willThrow(new ClientNotFoundException(12345));
 
         // when/then
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, null))
+        assertThatThrownBy(() -> resource.searchConnections(securityContext, AUTH_TOKEN, CUSTOMER, null))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("Cannot find specific client");
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, null))
+        assertThatThrownBy(() -> resource.searchConnections(securityContext, AUTH_TOKEN, CUSTOMER, null))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("Cannot find specific client: 12345");
-    }
-
-    private NetworkParticipant createParticipant(final Integer id, final Integer globalId, final String name) {
-        final NetworkParticipant clientParticipant = new NetworkParticipant();
-        clientParticipant.setId(id);
-        clientParticipant.setGlobalParentId(globalId);
-        clientParticipant.setName(name);
-        return clientParticipant;
     }
 
     private static final SecurityContext securityContext = new SecurityContext() {

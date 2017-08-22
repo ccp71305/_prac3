@@ -1,8 +1,9 @@
 package com.inttra.mercury.connections.service;
 
 import com.google.common.collect.ImmutableList;
-import com.inttra.mercury.aliases.persistence.AliasesDao;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
+import com.inttra.mercury.connections.model.Alias;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionDetails;
 import com.inttra.mercury.connections.model.ConnectionType;
@@ -12,17 +13,26 @@ import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
+import com.inttra.mercury.rest.ServiceLocator;
+import io.dropwizard.testing.junit.ResourceTestRule;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import javax.ws.rs.GET;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.QueryParam;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -41,7 +51,17 @@ public class ConnectionsServiceTest {
     private static final Integer MANAGING_1_ID = 123;
     private static final Integer MANAGING_2_ID = 234;
     private static final Integer CUSTOMER_ID = 789;
-    public static final String NAME_PATTERN = "namePattern";
+    private static final String NAME_PATTERN = "namePattern";
+    private static final String AUTH_TOKEN = "Bearer userToken";
+    private static final String ALIAS_SERVICE_URL = "/alias/{owner}/{ownerId}/{refType}";
+    private static final String GET_METHOD = "GET";
+    private static final String ALIAS_FORMAT = "PARTICIPANT-%d-PARTICIPANT-%d";
+
+
+    @Rule
+    public final ResourceTestRule resources = ResourceTestRule.builder()
+            .addResource(new AliasTestResource())
+            .build();
 
     @Mock
     private ConnectionsDao connectionsDao;
@@ -50,9 +70,8 @@ public class ConnectionsServiceTest {
     private NetworkParticipantDao networkParticipantDao;
 
     @Mock
-    private AliasesDao aliasesDao;
+    private ServiceLocator serviceLocator;
 
-    @InjectMocks
     private ConnectionsService connectionsService;
 
     @Captor
@@ -69,6 +88,15 @@ public class ConnectionsServiceTest {
 
     @Before
     public void setUp() throws Exception {
+        initMocks();
+        connectionsService = new ConnectionsService(
+                connectionsDao,
+                networkParticipantDao,
+                resources.client(),
+                serviceLocator);
+    }
+
+    private void initMocks() {
         cDetails1 = new ConnectionDetails(MANAGING_1_ID, CUSTOMER_ID);
         cDetails2 = new ConnectionDetails(MANAGING_2_ID, CUSTOMER_ID);
 
@@ -80,6 +108,9 @@ public class ConnectionsServiceTest {
         given(networkParticipantDao.getNetworkParticipantById(MANAGING_1_ID)).willReturn(managing1);
         given(networkParticipantDao.getNetworkParticipantById(MANAGING_2_ID)).willReturn(managing2);
         given(networkParticipantDao.getNetworkParticipantById(CUSTOMER_ID)).willReturn(customer);
+
+        final ServiceDefinition aliasServiceStub = new ServiceDefinition("alias", GET_METHOD, ALIAS_SERVICE_URL);
+        given(serviceLocator.findService(any(), any())).willReturn(Optional.of(aliasServiceStub));
     }
 
     @Test
@@ -88,13 +119,12 @@ public class ConnectionsServiceTest {
         given(networkParticipantDao.getNetworkParticipant(any())).willReturn(Collections.emptyList());
 
         // when
-        assertThatThrownBy(() -> connectionsService.searchConnectionsByCriteria(criteria))
+        assertThatThrownBy(() -> connectionsService.searchConnectionsByCriteria(criteria, AUTH_TOKEN))
                 .isExactlyInstanceOf(ClientNotFoundException.class)
                 .hasMessageStartingWith(ClientNotFoundException.MESSAGE);
 
         // then
         verifyZeroInteractions(connectionsDao);
-        verifyZeroInteractions(aliasesDao);
         verify(networkParticipantDao, only()).getNetworkParticipant(npCaptor.capture());
         assertIdentifier(npCaptor.getValue());
     }
@@ -102,21 +132,22 @@ public class ConnectionsServiceTest {
     @Test
     public void searchConnectionsByCriteria_shouldSearchWithClientId() throws Exception {
         // given
-        final ConnectionsSearchCriteria expectedSearchCriteria = new ConnectionsSearchCriteria(CONNECTION_TYPE,
-                                                                                               MANAGING_1_ID,
-                                                                                               NAME_PATTERN);
+        final ConnectionsSearchCriteria expectedSearchCriteria = new ConnectionsSearchCriteria(
+                CONNECTION_TYPE,
+                MANAGING_1_ID,
+                NAME_PATTERN);
         final NetworkParticipant client = createClient(MANAGING_1_ID, null);
         given(networkParticipantDao.getNetworkParticipant(any())).willReturn(ImmutableList.of(client));
 
 
         // when
-        final List<Connection> connections = connectionsService.searchConnectionsByCriteria(criteria);
+        final List<Connection> connections = connectionsService.searchConnectionsByCriteria(criteria, AUTH_TOKEN);
 
 
         // then
         assertThat(connections).isNotEmpty();
-        
-        
+        assertAliases(connections);
+
         verify(networkParticipantDao).getNetworkParticipant(npCaptor.capture());
         assertIdentifier(npCaptor.getValue());
 
@@ -133,11 +164,13 @@ public class ConnectionsServiceTest {
         given(networkParticipantDao.getNetworkParticipant(any())).willReturn(ImmutableList.of(client));
 
         // when
-        final List<Connection> connections = connectionsService.searchConnectionsByCriteria(criteria);
+        final List<Connection> connections = connectionsService.searchConnectionsByCriteria(criteria, AUTH_TOKEN);
 
 
         // then
         assertThat(connections).isNotEmpty();
+        assertAliases(connections);
+
         verify(networkParticipantDao).getNetworkParticipant(npCaptor.capture());
         assertIdentifier(npCaptor.getValue());
 
@@ -154,9 +187,29 @@ public class ConnectionsServiceTest {
         return networkParticipant;
     }
 
+    private void assertAliases(final List<Connection> connections) {
+        connections.forEach(connection -> assertThat(connection.getAlias()).isEqualTo(String.format(
+                ALIAS_FORMAT,
+                connection.getManagingParticipant().getId(),
+                connection.getParticipant().getId())));
+    }
+
     private void assertIdentifier(final NetworkParticipant networkParticipant) {
         final Identifier<NetworkParticipantIdentifierType> identifier = networkParticipant.getIdentifier().get(0);
         assertThat(identifier.getType()).isEqualTo(NetworkParticipantIdentifierType.inttraCompanyId);
         assertThat(identifier.getValue()).isEqualTo(String.valueOf(GLOBAL_PARENT_ID));
+    }
+
+    @Path("/alias")
+    public static class AliasTestResource {
+
+        @GET
+        @Path("/{owner}/{ownerId}/{refType}")
+        public Alias getAlias(@PathParam("owner") String owner,
+                              @PathParam("ownerId") String ownerId,
+                              @PathParam("refType") String refType,
+                              @QueryParam("refId") String refId) {
+            return new Alias(Stream.of(owner, ownerId, refType, refId).collect(Collectors.joining("-")));
+        }
     }
 }

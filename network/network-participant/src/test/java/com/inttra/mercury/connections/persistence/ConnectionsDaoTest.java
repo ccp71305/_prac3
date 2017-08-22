@@ -1,6 +1,5 @@
 package com.inttra.mercury.connections.persistence;
 
-import com.inttra.mercury.aliases.persistence.mapper.AliasesMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.connections.model.ConnectionDetails;
@@ -40,7 +39,6 @@ public class ConnectionsDaoTest {
             Arrays.asList(
                     ConnectionsMapper.class,
                     NetworkParticipantMapper.class,
-                    AliasesMapper.class,
                     TestDataMapper.class),
             Collections.emptyList()
     );
