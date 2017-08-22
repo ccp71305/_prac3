@@ -152,7 +152,7 @@ public class GeographyResource {
 
             for (int i = 0; i < 20; i++) {
                 if (!sortedResults.isEmpty()) {
-                    searchList.add((Geography) cache.get(sortedResults.remove()))   ;
+                    searchList.add((Geography) cache.get(sortedResults.remove()));
                 }
             }
 
