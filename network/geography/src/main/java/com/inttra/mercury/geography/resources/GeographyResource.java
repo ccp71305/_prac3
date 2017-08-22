@@ -138,9 +138,9 @@ public class GeographyResource {
                 if (i1 == i2) {
                     return o1.compareTo(o2);
                 } else if (i1 < i2) {
-                    return 1;
-                } else {
                     return -1;
+                } else {
+                    return 1;
                 }
             });
 
@@ -152,7 +152,7 @@ public class GeographyResource {
 
             for (int i = 0; i < 20; i++) {
                 if (!sortedResults.isEmpty()) {
-                    searchList.add((Geography) cache.get(sortedResults.remove()));
+                    searchList.add((Geography) cache.get(sortedResults.remove()))   ;
                 }
             }
 
