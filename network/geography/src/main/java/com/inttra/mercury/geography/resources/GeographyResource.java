@@ -25,6 +25,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
@@ -162,6 +163,7 @@ public class GeographyResource {
                     geokeys[i] = geo.searchString().toUpperCase();
                     cache.put(geokeys[i], geo);
                 }
+                Arrays.sort(geokeys);
                 cacheLoaded.compareAndSet(false, true);
                 log.info("Cache Map Load Time: " + (System.currentTimeMillis() - mapStartTime));
                 log.info("Geo Cache Load Complete");
