@@ -18,7 +18,7 @@ public class ConnectionsSQLBuilder {
             }
             WHERE("active = 1 AND type = #{connectionType} AND globalNetworkParticipantId = #{globalParentId}");
             if (StringUtils.isNotBlank(namePattern)) {
-                WHERE("(n.name LIKE #{namePattern} OR n.name1 LIKE #{namePattern} OR n.name2 LIKE #{namePattern})");
+                WHERE("n.name LIKE #{namePattern}");
             }
         }}.toString();
     }

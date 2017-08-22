@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.model.Connection;
+import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ConnectionsSearchCriteria;
 import com.inttra.mercury.connections.service.ConnectionsService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -40,30 +41,6 @@ public class ConnectionsResourceTest {
     @InjectMocks
     private ConnectionsResource resource;
 
-    @Test
-    public void shouldCallConnectionService() throws Exception {
-        // given
-        final String namePattern = "someName";
-        final ArgumentCaptor<ConnectionsSearchCriteria> captor = ArgumentCaptor.forClass(ConnectionsSearchCriteria.class);
-
-        final Connection conn1 = new Connection(new NetworkParticipant(), "alias", null);
-        given(connectionsService.searchConnectionsByCriteria(any(), any())).willReturn(ImmutableList.of(conn1));
-        // when
-        final List<Connection> connections = resource.searchConnections(
-                securityContext,
-                AUTH_TOKEN,
-                CUSTOMER,
-                namePattern);
-
-        // then
-        verify(connectionsService).searchConnectionsByCriteria(captor.capture(), eq(AUTH_TOKEN));
-        final ConnectionsSearchCriteria criteria = captor.getValue();
-        assertThat(criteria.getConnectionType()).isEqualTo(CUSTOMER);
-        assertThat(criteria.getNamePattern()).isEqualTo(namePattern);
-        assertThat(criteria.getGlobalParentId()).isEqualTo(COMPANY_ID);
-
-        assertThat(connections).isNotEmpty().containsExactly(conn1);
-    }
 
     @Test
     public void shouldThrowBadRequestException_forUnsupportedConnectionType() {
@@ -78,7 +55,7 @@ public class ConnectionsResourceTest {
     @Test
     public void shouldThrowNotFoundException_whenNoSuchClient() throws Exception {
         // given
-        given(connectionsService.searchConnectionsByCriteria(any(), any()))
+        given(connectionsService.searchConnectionsByCriteria(any(ConnectionType.class), any(), any(), any()))
                 .willThrow(new ClientNotFoundException())
                 .willThrow(new ClientNotFoundException(12345));
 

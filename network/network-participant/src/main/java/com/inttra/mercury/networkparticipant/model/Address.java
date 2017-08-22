@@ -24,13 +24,14 @@ import java.util.Date;
 @JsonIgnoreProperties({"networkParticipantId"})
 public class Address {
 
+    public enum AddressType {Primary}
+
     private int id;
 
     @JsonIgnore
     private int networkParticipantId;
 
-    @Size(max = 35)
-    private String type;
+    private AddressType type;
 
     @Size(max = 35)
     private String street1;

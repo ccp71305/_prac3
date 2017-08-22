@@ -62,14 +62,7 @@ public class ConnectionsResource {
                 final Integer inttraCompanyId = Optional.ofNullable(user)
                         .map(User::getCompanyId)
                         .orElseThrow(ClientNotFoundException::new);
-
-                final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
-                        type,
-                        inttraCompanyId,
-                        namePattern
-                );
-                
-                return connectionsService.searchConnectionsByCriteria(criteria, token);
+                return connectionsService.searchConnectionsByCriteria(type, namePattern, inttraCompanyId, token);
             } catch (ClientNotFoundException e) {
                 throw new NotFoundException(e.getMessage());
             }

@@ -47,7 +47,7 @@ import static org.mockito.Mockito.verifyZeroInteractions;
 public class ConnectionsServiceTest {
 
     private static final ConnectionType CONNECTION_TYPE = ConnectionType.CUSTOMER;
-    private static final Integer GLOBAL_PARENT_ID = 12345;
+    private static final Integer INTTRA_COMPANY_ID = 12345;
     private static final Integer MANAGING_1_ID = 123;
     private static final Integer MANAGING_2_ID = 234;
     private static final Integer CUSTOMER_ID = 789;
@@ -80,11 +80,6 @@ public class ConnectionsServiceTest {
     private ConnectionDetails cDetails1, cDetails2;
 
     private NetworkParticipant managing1, managing2, customer;
-
-    private final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
-            CONNECTION_TYPE,
-            GLOBAL_PARENT_ID,
-            NAME_PATTERN);
 
     @Before
     public void setUp() throws Exception {
@@ -119,7 +114,8 @@ public class ConnectionsServiceTest {
         given(networkParticipantDao.getNetworkParticipant(any())).willReturn(Collections.emptyList());
 
         // when
-        assertThatThrownBy(() -> connectionsService.searchConnectionsByCriteria(criteria, AUTH_TOKEN))
+        assertThatThrownBy(() -> connectionsService.searchConnectionsByCriteria(
+                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, AUTH_TOKEN))
                 .isExactlyInstanceOf(ClientNotFoundException.class)
                 .hasMessageStartingWith(ClientNotFoundException.MESSAGE);
 
@@ -141,7 +137,8 @@ public class ConnectionsServiceTest {
 
 
         // when
-        final List<Connection> connections = connectionsService.searchConnectionsByCriteria(criteria, AUTH_TOKEN);
+        final List<Connection> connections = connectionsService.searchConnectionsByCriteria(
+                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, AUTH_TOKEN);
 
 
         // then
@@ -160,11 +157,12 @@ public class ConnectionsServiceTest {
     @Test
     public void searchConnectionsByCriteria_shouldSearchWithGlobalParentId() throws Exception {
         // given
-        final NetworkParticipant client = createClient(1, GLOBAL_PARENT_ID);
+        final NetworkParticipant client = createClient(1, INTTRA_COMPANY_ID);
         given(networkParticipantDao.getNetworkParticipant(any())).willReturn(ImmutableList.of(client));
 
         // when
-        final List<Connection> connections = connectionsService.searchConnectionsByCriteria(criteria, AUTH_TOKEN);
+        final List<Connection> connections = connectionsService.searchConnectionsByCriteria(
+                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, AUTH_TOKEN);
 
 
         // then
@@ -174,7 +172,6 @@ public class ConnectionsServiceTest {
         verify(networkParticipantDao).getNetworkParticipant(npCaptor.capture());
         assertIdentifier(npCaptor.getValue());
 
-        verify(connectionsDao).searchConnectionDetails(eq(criteria));
         verify(networkParticipantDao).getNetworkParticipantById(MANAGING_1_ID);
         verify(networkParticipantDao).getNetworkParticipantById(MANAGING_2_ID);
         verify(networkParticipantDao).getNetworkParticipantById(CUSTOMER_ID);
@@ -197,7 +194,7 @@ public class ConnectionsServiceTest {
     private void assertIdentifier(final NetworkParticipant networkParticipant) {
         final Identifier<NetworkParticipantIdentifierType> identifier = networkParticipant.getIdentifier().get(0);
         assertThat(identifier.getType()).isEqualTo(NetworkParticipantIdentifierType.inttraCompanyId);
-        assertThat(identifier.getValue()).isEqualTo(String.valueOf(GLOBAL_PARENT_ID));
+        assertThat(identifier.getValue()).isEqualTo(String.valueOf(INTTRA_COMPANY_ID));
     }
 
     @Path("/alias")

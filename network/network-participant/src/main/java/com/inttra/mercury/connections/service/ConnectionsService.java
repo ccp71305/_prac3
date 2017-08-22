@@ -8,6 +8,7 @@ import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.model.Alias;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionDetails;
+import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ConnectionsSearchCriteria;
 import com.inttra.mercury.connections.persistence.ConnectionsDao;
 import com.inttra.mercury.model.Identifier;
@@ -49,10 +50,18 @@ public class ConnectionsService {
                 .orElseThrow(() -> new RuntimeException("Cannot find alias service"));
     }
 
-    public List<Connection> searchConnectionsByCriteria(final ConnectionsSearchCriteria criteria,
+    public List<Connection> searchConnectionsByCriteria(final ConnectionType type,
+                                                        final String name,
+                                                        final Integer inttraCompanyId,
                                                         final String auth_token) throws ClientNotFoundException {
-        final NetworkParticipant client = findNetworkParticipantByInttraCompanyId(criteria.getGlobalParentId());
-        final List<ConnectionDetails> connectionDetailsList = searchConnectionDetailsByCriteria(client, criteria);
+        final NetworkParticipant client = findNetworkParticipantByInttraCompanyId(inttraCompanyId);
+
+        ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
+                type,
+                (client.getGlobalParentId() == null) ? client.getId() : client.getGlobalParentId(),
+                name);
+
+        final List<ConnectionDetails> connectionDetailsList = connectionsDao.searchConnectionDetails(criteria);
 
         final Map<Integer, NetworkParticipant> localCache = new HashMap<>();
         return connectionDetailsList.stream()
@@ -61,14 +70,13 @@ public class ConnectionsService {
                 .collect(Collectors.toList());
     }
 
-    private NetworkParticipant findNetworkParticipantByInttraCompanyId(final Integer inttraCompanyId) throws ClientNotFoundException {
+    private NetworkParticipant findNetworkParticipantByInttraCompanyId(final int inttraCompanyId) throws ClientNotFoundException {
         final NetworkParticipant modelParticipant = createNetworkParticipantWithInttraCompanyId(inttraCompanyId);
         final List<NetworkParticipant> results = networkParticipantDao.getNetworkParticipant(modelParticipant);
         if (CollectionUtils.isNullOrEmpty(results)) {
             throw new ClientNotFoundException(inttraCompanyId);
-        } else {
-            return results.get(0);
         }
+        return results.get(0);
     }
 
     private NetworkParticipant createNetworkParticipantWithInttraCompanyId(final Integer inttraCompanyId) {
@@ -78,17 +86,6 @@ public class ConnectionsService {
         tIdentifier.setValue(String.valueOf(inttraCompanyId));
         modelParticipant.setIdentifier(ImmutableList.of(tIdentifier));
         return modelParticipant;
-    }
-
-    private List<ConnectionDetails> searchConnectionDetailsByCriteria(final NetworkParticipant client,
-                                                                      ConnectionsSearchCriteria criteria) {
-        if (client.getGlobalParentId() == null) {
-            criteria = new ConnectionsSearchCriteria(
-                    criteria.getConnectionType(),
-                    client.getId(),
-                    criteria.getNamePattern());
-        }
-        return connectionsDao.searchConnectionDetails(criteria);
     }
 
     private Connection toConnection(final ConnectionDetails connectionDetails,

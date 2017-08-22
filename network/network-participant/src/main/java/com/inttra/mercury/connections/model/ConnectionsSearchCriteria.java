@@ -7,7 +7,7 @@ public class ConnectionsSearchCriteria {
     
     private final ConnectionType connectionType;
     
-    private final Integer globalParentId;
+    private final Integer inttraCompanyId;
     
     private final String namePattern;
     
