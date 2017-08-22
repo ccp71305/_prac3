@@ -75,6 +75,10 @@ public class AuthResource {
 
         //TODO: Scope (List of authorizations needed) is not supported yet
 
+        if (grant_type == null) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+
         if (grant_type.equals(CLIENT_CREDENTIALS)) {
             Client client = validateCredentials(client_id, client_secret, CLIENT_CREDENTIALS);
             Token token = generateToken(client, CLIENT_CREDENTIALS,null);
@@ -85,6 +89,10 @@ public class AuthResource {
             /*
              * Note: Creating a new Extension Grant Type Session_Key -> to be retired for password grant when implementing SSO
              */
+
+            if (code == null) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
 
             User user = ptuiAuthenticator.authenticate(code);
             Client client = validateCredentials(client_id, null, SESSION_KEY);
