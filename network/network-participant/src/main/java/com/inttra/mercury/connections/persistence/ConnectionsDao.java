@@ -9,10 +9,10 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 public class ConnectionsDao {
 
@@ -43,7 +43,7 @@ public class ConnectionsDao {
 
     private List<Connection> fetchResults(final List<ConnectionDetails> connectionDetails) {
         final Map<Integer, NetworkParticipant> localCache = new HashMap<>();
-        final List<Connection> resultList = new CopyOnWriteArrayList<>();
+        final List<Connection> resultList = new ArrayList<>();
         
         connectionDetails.forEach(cDetails -> {
             putIfNotExists(localCache, cDetails.getManagingParticipantId());
