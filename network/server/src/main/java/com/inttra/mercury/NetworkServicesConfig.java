@@ -25,9 +25,9 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     }
 
     private void setUpCredentials(DataSourceFactory factory) {
-        /*final ParameterStore parameterStore = new ParameterStore(factory.getUser(), factory.getPassword());
+        final ParameterStore parameterStore = new ParameterStore(factory.getUser(), factory.getPassword());
         factory.setUser(parameterStore.getValue(factory.getUser()));
-        factory.setPassword(parameterStore.getValue(factory.getPassword()));*/
+        factory.setPassword(parameterStore.getValue(factory.getPassword()));
     }
 
     @JsonProperty("database")
