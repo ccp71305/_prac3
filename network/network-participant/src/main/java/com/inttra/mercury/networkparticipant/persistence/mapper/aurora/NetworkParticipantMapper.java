@@ -78,7 +78,7 @@ public interface NetworkParticipantMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(NetworkParticipant networkParticipant);
 
-    @Insert("INSERT INTO Network.Address (Id, networkParticipantId, type, street1, street2, street3, street4, " +
+    @Insert("INSERT INTO Address (Id, networkParticipantId, type, street1, street2, street3, street4, " +
           "city, subdivision, country, latitude, longitude, geoLocationId, url, " +
           "lastModifiedBy) " +
           "VALUES (null, #{networkParticipantId, jdbcType=INTEGER}, #{type}, #{street1}, #{street2}, #{street3}, #{street4}, #{city}, #{subdivision}, #{country}, " +
@@ -87,8 +87,11 @@ public interface NetworkParticipantMapper {
     int insertAddress(Address address);
 
     @Insert({"INSERT INTO Identifier (NetworkParticipantId, type, effectiveFrom, effectiveUntil, value, lastModifiedBy) ",
-          "VALUES (#{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, #{lastModifiedBy})"})
-    int insertIdentifiers(Identifier<NetworkParticipantIdentifierType> identifier);
+          "VALUES (#{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, #{lastModifiedBy})",
+          "ON DUPLICATE KEY UPDATE value = #{value},",
+            "effectiveFrom =  #{effectiveFromUtc}, effectiveUntil = #{effectiveUntilUtc},",
+            "lastModifiedBy = #{lastModifiedBy}"})
+    int upsertIdentifier(Identifier<NetworkParticipantIdentifierType> identifier);
 
     @Insert({"INSERT INTO Network.NetworkFunction (networkParticipantId, functionCode, lastModifiedBy)",
           "VALUES (#{networkParticipantId}, #{functionCode, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{lastModifiedBy})"})
@@ -96,46 +99,36 @@ public interface NetworkParticipantMapper {
 
     @Update({"UPDATE NetworkParticipant SET globalId = #{globalId},",
           "name = #{name}, name1 = #{name1}, name2 = #{name2},",
-          "status = #{status}, lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy}",
+          "registered = #{registered}, status = #{status},",
+          "lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy}",
           "WHERE Id = #{id}"})
     int update(NetworkParticipant networkParticipant);
 
-    @Update("UPDATE Network.Address SET Id = #{id}, NetworkParticipantId = #{networkParticipantId}, type = #{type}, " +
+    @Update("UPDATE Address SET Id = #{id}, NetworkParticipantId = #{networkParticipantId}, type = #{type}, " +
           "street1 = #{street1}, street2 = #{street2}, street3 = #{street3}, street4 = #{street4}, " +
           "city = #{city}, subdivision = #{subdivision}, country = #{country}, latitude = #{latitude}, longitude = #{longitude}, " +
           "geoLocationId = #{geoLocationId}, url = #{url}, lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy} " +
           "WHERE Id = #{id}")
     int updateAddress(Address address);
 
-    @Update("UPDATE Network.Identifier SET Id = #{id}, NetworkParticipantId = #{parentId}, type = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
-          "effectiveFrom = #{effectiveFromUtc}, effectiveUntil = #{effectiveUntilUtc}, value = #{value}, lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy} " +
-          "WHERE Id = #{id}")
-    int updateIdentifiers(Identifier<NetworkParticipantIdentifierType> identifier);
-
-
     @Insert({"INSERT INTO NetworkFunction (networkParticipantId, functionCode, active, lastModifiedDate, lastModifiedBy)",
             "VALUES (#{networkParticipantId}, #{functionCode}, 1, NOW(), #{lastModifiedBy})",
-            "ON DUPLICATE KEY UPDATE  active = 1, lastModifiedDate = NOW(), lastModifiedBy = #{lastModifiedBy}"})
+            "ON DUPLICATE KEY UPDATE active = 1, lastModifiedDate = NOW(), lastModifiedBy = #{lastModifiedBy}"})
     void upsert(NetworkFunction networkFunction);
 
-    @Update("UPDATE NetworkFunction SET functionCode = #{functionCode, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
-          "lastModifiedDate = NOW(), lastModifiedBy = #{lastModifiedBy} " +
-          "WHERE Id = #{id}")
-    int updateNetworkFunction(NetworkFunction networkFunction);
-
-    @Delete("DELETE FROM Network.NetworkParticipant " +
+    @Delete("DELETE FROM NetworkParticipant " +
           "WHERE Id = #{id}")
     int delete(int id);
 
-    @Delete("DELETE FROM Network.Address " +
+    @Delete("DELETE FROM Address " +
           "WHERE networkParticipantId = #{id}")
     int deleteAddress(int id);
 
-    @Delete("DELETE FROM Network.Identifier " +
+    @Delete("DELETE FROM Identifier " +
           "WHERE networkParticipantId = #{id}")
     int deleteIdentifiers(int id);
 
-    @Delete("DELETE FROM Network.NetworkFunction " +
+    @Delete("DELETE FROM NetworkFunction " +
           "WHERE networkParticipantId = #{id}")
     int deleteNetworkFunction(int id);
 }

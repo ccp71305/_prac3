@@ -64,7 +64,7 @@ public class NetworkParticipantDao {
         if (networkParticipant.getIdentifier() != null) {
             for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
                 identifier.setParentId(networkParticipant.getId());
-                mapper.insertIdentifiers(identifier);
+                mapper.upsertIdentifier(identifier);
             }
         }
 
@@ -102,11 +102,10 @@ public class NetworkParticipantDao {
             }
         }
 
-        // TODO Need to implement upsert logic.
         if (networkParticipant.getIdentifier() != null) {
             for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
                 identifier.setParentId(networkParticipant.getId());
-                mapper.insertIdentifiers(identifier);
+                mapper.upsertIdentifier(identifier);
             }
         }
 

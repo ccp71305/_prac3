@@ -7,7 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.glassfish.jersey.server.JSONP;
 
 import javax.validation.constraints.Size;
 import java.util.Date;
