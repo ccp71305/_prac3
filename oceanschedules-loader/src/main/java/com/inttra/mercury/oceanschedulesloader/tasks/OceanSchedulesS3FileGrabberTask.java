@@ -20,9 +20,9 @@ public class OceanSchedulesS3FileGrabberTask {
         final String s3BucketPath = oceanSchedulesLoaderConfig.getS3Config().getS3BucketPath();
         final String fileStashLocation = oceanSchedulesLoaderConfig.getS3Config().getFileStashLocation();
         final String s3ObjectName = oceanSchedulesLoaderConfig.getS3Config().getS3ObjectName();
-//        final AmazonS3 s3Client = AmazonS3ClientBuilder.defaultClient();
+        final AmazonS3 s3Client = AmazonS3ClientBuilder.defaultClient();
 
-        final AmazonS3 s3Client = AmazonS3ClientBuilder.standard().withRegion(Regions.US_EAST_1).build();
+//        final AmazonS3 s3Client = AmazonS3ClientBuilder.standard().withRegion(Regions.US_EAST_1).build();
 
         File file = new File(fileStashLocation + "/" + s3ObjectName);
         Files.deleteIfExists(file.toPath());
