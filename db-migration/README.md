@@ -28,12 +28,12 @@ There are possibilities to run it as a maven goal or as a java app using main cl
 └── ${env}.connection.properties    
 ```
 
-### How to run:
+### How to run
 
-#### With Maven:
+#### With Maven
 ```mvn clean compile exec:java@migrate -Dcmd="--projects all --env int"```
 
-#### With main class:
+#### With main class
 ```com.inttra.mercury.db.migration.DbMigration --projects all --env int```
 
 ## *projects* option
