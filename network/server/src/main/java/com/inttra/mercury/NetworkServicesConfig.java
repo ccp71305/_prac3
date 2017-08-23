@@ -26,15 +26,15 @@ public class NetworkServicesConfig extends ApplicationConfiguration
 
     /**
      * Assuming sensitive data is stored in AWS Parameter Store
-     * and client id/password are parameter names.
+     * and client id/password are parameter names (if start with "awsps:").
      *
      * Sensitive data is delivered and decrypted at the moment of application start.
      * Parameter names are replaced with their values single time during Dropwizard configs set-up.
      */
     private void setUpCredentials(DataSourceFactory factory) {
-        final ParameterStore parameterStore = new ParameterStore(factory.getUser(), factory.getPassword());
-        factory.setUser(parameterStore.getValue(factory.getUser()));
-        factory.setPassword(parameterStore.getValue(factory.getPassword()));
+        final ParameterStore parameterStore = new ParameterStore();
+        factory.setUser(parameterStore.fetch(factory.getUser()));
+        factory.setPassword(parameterStore.fetch(factory.getPassword()));
     }
 
     @JsonProperty("database")
