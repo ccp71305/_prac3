@@ -36,7 +36,6 @@ CREATE TABLE `Identifier` (
   `createdBy` varchar(35) DEFAULT NULL,
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35) DEFAULT NULL,
-  KEY `natural_key_idx` (`networkParticipantId`,`type`, `effectiveFrom`),
   CONSTRAINT `Identifier_ibfk_1` FOREIGN KEY (`NetworkParticipantId`) REFERENCES `NetworkParticipant` (`Id`)
 ) ENGINE=InnoDB;
 
