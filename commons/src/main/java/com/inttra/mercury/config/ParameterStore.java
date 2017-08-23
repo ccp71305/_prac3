@@ -5,37 +5,62 @@ import com.amazonaws.services.simplesystemsmanagement.AWSSimpleSystemsManagement
 import com.amazonaws.services.simplesystemsmanagement.model.GetParametersRequest;
 import com.amazonaws.services.simplesystemsmanagement.model.GetParametersResult;
 import com.amazonaws.services.simplesystemsmanagement.model.Parameter;
+import org.apache.commons.lang3.StringUtils;
 
-import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * SSM - Simple System Manager, allows to keep encrypted sensitive data in Parameter Store (ec2 -> Parameter Store)
  * For retrieving sensitive data AWS role should have an access to IAM -> Encrypted Key.
- *
- * Object fetches parameters by name and keeps in name to value map.
+ * <p>
+ * If parameter starts with PARAMETER_PREFIX then it is managed by AWS Parameter Store,
+ * value will be fetched and callback called with the value.
+ * <p>
+ * If parameter is not prefixed, it is considered as bare and callback is also called.
  */
 public class ParameterStore {
-    private final AWSSimpleSystemsManagement ssmClient = AWSSimpleSystemsManagementClientBuilder.defaultClient();
-    private final Map<String, String> parametersMap;
+    public static final String PARAMETER_PREFIX = "awsps:";
+    private final AWSSimpleSystemsManagement ssmClient;
 
-    public ParameterStore(String... parameterNames) {
-        parametersMap = getParameters(parameterNames);
+    public ParameterStore() {
+        this.ssmClient = AWSSimpleSystemsManagementClientBuilder.defaultClient();
     }
 
-    public String getValue(String parameterName) {
-        return parametersMap.get(parameterName);
+    public ParameterStore(AWSSimpleSystemsManagement ssmClient) {
+        this.ssmClient = ssmClient;
     }
 
-    private Map<String, String> getParameters(String... paramKeys) {
+    /**
+     * @param parameterName            - If parameter starts with PARAMETER_PREFIX then parameter value passed to callback.
+     *                                 Otherwise callback is called with bare parameterName
+     * @param onParameterValueCallback - callback called always
+     */
+    public void process(String parameterName, Consumer<String> onParameterValueCallback) {
+        if (StringUtils.isBlank(parameterName)) {
+            return;
+        }
+        if (!parameterName.startsWith(PARAMETER_PREFIX)) {
+            onParameterValueCallback.accept(parameterName);
+            return;
+        }
+        final String parameterKey = parameterName.substring(PARAMETER_PREFIX.length());
+        List<Parameter> parameters = fetchParameters(parameterKey);
+        final String parameterValue = parameters.stream()
+                .findFirst().map(Parameter::getValue)
+                .orElseThrow(() -> new RuntimeException("AWS Parameter Store didn't return any value"));
+
+        onParameterValueCallback.accept(parameterValue);
+    }
+
+    private List<Parameter> fetchParameters(String parameterKey) {
         GetParametersRequest parametersRequest = new GetParametersRequest()
-                .withNames(paramKeys)
+                .withNames(parameterKey)
                 .withWithDecryption(true);
         GetParametersResult parametersResult = ssmClient.getParameters(parametersRequest);
         if (!parametersResult.getInvalidParameters().isEmpty()) {
-            throw new RuntimeException("Invalid parametersMap requested to AWS Parameter Store: " + parametersResult.getInvalidParameters());
+            throw new RuntimeException("Invalid parameters requested from AWS Parameter Store: " + parametersResult.getInvalidParameters());
         }
-        return parametersResult.getParameters().stream()
-                .collect(Collectors.toMap(Parameter::getName, Parameter::getValue));
+        return parametersResult.getParameters();
     }
 }

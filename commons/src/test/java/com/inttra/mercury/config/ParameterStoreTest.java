@@ -1,0 +1,74 @@
+package com.inttra.mercury.config;
+
+import com.amazonaws.services.simplesystemsmanagement.AWSSimpleSystemsManagement;
+import com.amazonaws.services.simplesystemsmanagement.model.GetParametersRequest;
+import com.amazonaws.services.simplesystemsmanagement.model.GetParametersResult;
+import com.amazonaws.services.simplesystemsmanagement.model.Parameter;
+import org.junit.Before;
+import org.junit.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+
+public class ParameterStoreTest {
+    private ParameterStore parameterStore;
+    private AWSSimpleSystemsManagement ssmClient;
+
+    @Before
+    public void setUp() {
+        ssmClient = mock(AWSSimpleSystemsManagement.class);
+        parameterStore = new ParameterStore(ssmClient);
+    }
+
+    @Test
+    public void shouldCallbackWithTheSameValueIfNoPrefix() {
+        // when
+        parameterStore.process("barePassword",
+                password -> assertThat(password).isEqualTo("barePassword"));
+        // then
+        verifyNoMoreInteractions(ssmClient);
+    }
+
+    @Test
+    public void shouldCallbackWithParamValueIfPrefixed() {
+        // given
+        final String parameterKey = "/inttra/int/app/password";
+        final  GetParametersRequest getParametersRequest = new GetParametersRequest()
+                .withNames(parameterKey)
+                .withWithDecryption(true);
+        given(ssmClient.getParameters(any(GetParametersRequest.class)))
+                .willThrow(new IllegalArgumentException("Argument is not eq to " + getParametersRequest));
+        given(ssmClient.getParameters(eq(getParametersRequest)))
+                .willReturn(new GetParametersResult()
+                    .withInvalidParameters()
+                    .withParameters(new Parameter()
+                            .withValue("secret")));
+
+        // when
+        parameterStore.process(ParameterStore.PARAMETER_PREFIX + parameterKey,
+                password -> assertThat(password).isEqualTo("secret"));
+
+        // then
+        verify(ssmClient).getParameters(getParametersRequest);
+    }
+
+    @Test
+    public void shouldFailFastIfParameterIsInvalid() {
+        given(ssmClient.getParameters(any(GetParametersRequest.class)))
+                .willReturn(new GetParametersResult().withInvalidParameters("/invalid/param"));
+
+        // then
+        assertThatThrownBy(() -> parameterStore.process(ParameterStore.PARAMETER_PREFIX + "/invalid/param",null))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessage("Invalid parameters requested from AWS Parameter Store: [/invalid/param]");
+
+        verify(ssmClient).getParameters(any());
+    }
+
+}
