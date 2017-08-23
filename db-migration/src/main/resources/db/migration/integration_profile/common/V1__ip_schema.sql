@@ -65,7 +65,6 @@ CREATE TABLE `IntegrationProfile` (
   PRIMARY KEY (`Id`),
   KEY `networkParticipantId` (`networkParticipantId`),
   KEY `integrationProtocolCode` (`integrationProtocolCode`),
-  CONSTRAINT `IntegrationProfile_ibfk_1` FOREIGN KEY (`networkParticipantId`) REFERENCES `NetworkParticipant` (`Id`),
   CONSTRAINT `IntegrationProfile_ibfk_2` FOREIGN KEY (`integrationProtocolCode`) REFERENCES `IntegrationProtocol` (`code`)
 ) ENGINE=InnoDB AUTO_INCREMENT=72;
 
