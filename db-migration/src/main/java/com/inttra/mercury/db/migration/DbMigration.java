@@ -3,7 +3,6 @@ package com.inttra.mercury.db.migration;
 import com.inttra.mercury.db.migration.aws.ssm.ParamStore;
 import com.mysql.jdbc.jdbc2.optional.MysqlDataSource;
 import lombok.extern.java.Log;
-import org.apache.commons.cli.ParseException;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.MigrationVersion;
