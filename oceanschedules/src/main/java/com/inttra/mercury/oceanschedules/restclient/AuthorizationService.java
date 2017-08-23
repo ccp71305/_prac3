@@ -2,16 +2,18 @@ package com.inttra.mercury.oceanschedules.restclient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
+import com.inttra.mercury.config.ParameterStore;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.controller.ElasticSearchAuthorizationFilter;
 import com.inttra.mercury.oceanschedules.rto.InttraAuthorization;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
+
+import javax.ws.rs.core.Response;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import javax.ws.rs.core.Response;
 
 /**
  * This class manages authorization request configurations for external carrier requests as well as
@@ -20,6 +22,8 @@ import javax.ws.rs.core.Response;
  *
  */
 public class AuthorizationService {
+    private static final String CLIENT_ID = "client_id";
+    private static final String CLIENT_SECRET = "client_secret";
 
     private final ServiceLocator serviceLocator;
 
@@ -44,7 +48,9 @@ public class AuthorizationService {
      */
     public ServiceDiscoveryConfig getAuthorizationApi(String owner) {
         if (ResourceOwner.INTTRA.getOwner().equals(owner)) {
-            return serviceLocator.getInttraOAuthResource();
+            final ServiceDiscoveryConfig oAuthResource = serviceLocator.getInttraOAuthResource();
+            setUpCredentials(oAuthResource.getHeaders());
+            return oAuthResource;
         }
         return null;
     }
@@ -102,4 +108,19 @@ public class AuthorizationService {
                 InttraAuthorization.class).get(0);
     }
 
+
+    /**
+     * Assuming sensitive data is stored in AWS Parameter Store
+     * and client id/password are parameter names (if start with "awsps:").
+     *
+     * Sensitive data is delivered and decrypted at the moment of application start.
+     * Parameter names are replaced with their values once are built.
+     */
+    private void setUpCredentials(Map<String, String> headers) {
+        if (headers != null && headers.containsKey(CLIENT_ID) &&  headers.containsKey(CLIENT_SECRET)) {
+            final ParameterStore parameterStore = new ParameterStore();
+            headers.put(CLIENT_ID, parameterStore.fetch(headers.get(CLIENT_ID)));
+            headers.put(CLIENT_SECRET, parameterStore.fetch(headers.get(CLIENT_SECRET)));
+        }
+    }
 }
