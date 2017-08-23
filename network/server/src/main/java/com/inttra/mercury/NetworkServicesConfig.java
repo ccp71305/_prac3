@@ -33,8 +33,8 @@ public class NetworkServicesConfig extends ApplicationConfiguration
      */
     private void setUpCredentials(DataSourceFactory factory) {
         final ParameterStore parameterStore = new ParameterStore();
-        parameterStore.process(factory.getUser(), factory::setUser);
-        parameterStore.process(factory.getPassword(), factory::setPassword);
+        factory.setUser(parameterStore.fetch(factory.getUser()));
+        factory.setPassword(parameterStore.fetch(factory.getPassword()));
     }
 
     @JsonProperty("database")

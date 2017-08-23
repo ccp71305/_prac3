@@ -8,16 +8,15 @@ import com.amazonaws.services.simplesystemsmanagement.model.Parameter;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
-import java.util.function.Consumer;
 
 /**
  * SSM - Simple System Manager, allows to keep encrypted sensitive data in Parameter Store (ec2 -> Parameter Store)
  * For retrieving sensitive data AWS role should have an access to IAM -> Encrypted Key.
  * <p>
  * If parameter starts with PARAMETER_PREFIX then it is managed by AWS Parameter Store,
- * value will be fetched and callback called with the value.
+ * value will be fetched and returned.
  * <p>
- * If parameter is not prefixed, it is considered as bare and callback is also called.
+ * If parameter is not prefixed, it is considered as plain-text.
  */
 public class ParameterStore {
     public static final String PARAMETER_PREFIX = "awsps:";
@@ -32,25 +31,18 @@ public class ParameterStore {
     }
 
     /**
-     * @param parameterName            - If parameter starts with PARAMETER_PREFIX then parameter value passed to callback.
-     *                                 Otherwise callback is called with bare parameterName
-     * @param onParameterValueCallback - callback called always
+     * @param parameterName - If parameter starts with PARAMETER_PREFIX then parameter value passed to back.
+     *                        Otherwise returned parameterName
      */
-    public void process(String parameterName, Consumer<String> onParameterValueCallback) {
-        if (StringUtils.isBlank(parameterName)) {
-            return;
-        }
-        if (!parameterName.startsWith(PARAMETER_PREFIX)) {
-            onParameterValueCallback.accept(parameterName);
-            return;
+    public String fetch(String parameterName) {
+        if (StringUtils.isBlank(parameterName) || !parameterName.startsWith(PARAMETER_PREFIX)) {
+            return parameterName;
         }
         final String parameterKey = parameterName.substring(PARAMETER_PREFIX.length());
         List<Parameter> parameters = fetchParameters(parameterKey);
-        final String parameterValue = parameters.stream()
+        return parameters.stream()
                 .findFirst().map(Parameter::getValue)
                 .orElseThrow(() -> new RuntimeException("AWS Parameter Store didn't return any value"));
-
-        onParameterValueCallback.accept(parameterValue);
     }
 
     private List<Parameter> fetchParameters(String parameterKey) {

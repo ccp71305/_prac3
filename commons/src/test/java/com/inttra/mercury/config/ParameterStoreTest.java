@@ -29,16 +29,17 @@ public class ParameterStoreTest {
     @Test
     public void shouldCallbackWithTheSameValueIfNoPrefix() {
         // when
-        parameterStore.process("barePassword",
-                password -> assertThat(password).isEqualTo("barePassword"));
+        String barePassword = parameterStore.fetch("barePassword");
+
         // then
+        assertThat(barePassword).isEqualTo("barePassword");
         verifyNoMoreInteractions(ssmClient);
     }
 
     @Test
     public void shouldCallbackWithParamValueIfPrefixed() {
         // given
-        final String parameterKey = "/inttra/int/app/password";
+        String parameterKey = "/inttra/int/app/password";
         final  GetParametersRequest getParametersRequest = new GetParametersRequest()
                 .withNames(parameterKey)
                 .withWithDecryption(true);
@@ -51,8 +52,8 @@ public class ParameterStoreTest {
                             .withValue("secret")));
 
         // when
-        parameterStore.process(ParameterStore.PARAMETER_PREFIX + parameterKey,
-                password -> assertThat(password).isEqualTo("secret"));
+        String parameterValue = parameterStore.fetch(ParameterStore.PARAMETER_PREFIX + parameterKey);
+        assertThat(parameterValue).isEqualTo("secret");
 
         // then
         verify(ssmClient).getParameters(getParametersRequest);
@@ -64,7 +65,7 @@ public class ParameterStoreTest {
                 .willReturn(new GetParametersResult().withInvalidParameters("/invalid/param"));
 
         // then
-        assertThatThrownBy(() -> parameterStore.process(ParameterStore.PARAMETER_PREFIX + "/invalid/param",null))
+        assertThatThrownBy(() -> parameterStore.fetch(ParameterStore.PARAMETER_PREFIX + "/invalid/param"))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessage("Invalid parameters requested from AWS Parameter Store: [/invalid/param]");
 
