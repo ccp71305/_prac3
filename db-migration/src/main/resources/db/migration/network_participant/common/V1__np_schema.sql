@@ -27,7 +27,7 @@ CREATE TABLE `Connections` (
 DROP TABLE IF EXISTS `Identifier`;
 
 CREATE TABLE `Identifier` (
-  `NetworkParticipantId` int(11) DEFAULT NULL,
+  `NetworkParticipantId` int(11) NOT NULL,
   `type` varchar(35) NOT NULL,
   `effectiveFrom` datetime NOT NULL,
   `effectiveUntil` datetime DEFAULT NULL,
