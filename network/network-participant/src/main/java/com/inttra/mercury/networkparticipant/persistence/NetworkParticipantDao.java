@@ -27,6 +27,7 @@ public class NetworkParticipantDao {
 
     /**
      * Getting Network Participant by ID
+     *
      * @param id
      * @return NetworkParticipant
      */
@@ -44,6 +45,7 @@ public class NetworkParticipantDao {
 
     /**
      * Replace {@link NetworkParticipant} for the matching Id
+     *
      * @param networkParticipant
      * @return {@link NetworkParticipant}
      */
@@ -62,7 +64,7 @@ public class NetworkParticipantDao {
         if (networkParticipant.getIdentifier() != null) {
             for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
                 identifier.setParentId(networkParticipant.getId());
-                mapper.insertIdentifiers(identifier);
+                mapper.upsertIdentifier(identifier);
             }
         }
 
@@ -78,6 +80,7 @@ public class NetworkParticipantDao {
 
     /**
      * Updating network participant
+     *
      * @param networkParticipant
      * @return NetworkParticipant
      * @throws IOException
@@ -102,24 +105,14 @@ public class NetworkParticipantDao {
         if (networkParticipant.getIdentifier() != null) {
             for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
                 identifier.setParentId(networkParticipant.getId());
-                if (identifier.getId() == 0) {
-                    mapper.insertIdentifiers(identifier);
-                } else {
-                    identifier.setLastModifiedDateUtc(new Date());
-                    mapper.updateIdentifiers(identifier);
-                }
+                mapper.upsertIdentifier(identifier);
             }
         }
 
         if (networkParticipant.getNetworkFunction() != null) {
             for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
                 networkFunction.setNetworkParticipantId(networkParticipant.getId());
-                if (networkFunction.getId() == 0) {
-                    mapper.insertNetworkFunction(networkFunction);
-                } else {
-                    networkFunction.setLastModifiedDateUtc(new Date());
-                    mapper.updateNetworkFunction(networkFunction);
-                }
+                mapper.upsert(networkFunction);
             }
         }
 

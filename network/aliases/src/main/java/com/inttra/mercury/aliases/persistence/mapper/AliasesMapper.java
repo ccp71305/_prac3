@@ -18,14 +18,12 @@ public interface AliasesMapper {
             @Result(column = "refId", property = "refId"),
             @Result(column = "prime", property = "prime", javaType = Boolean.class),
             @Result(column = "active", property = "active", javaType = Boolean.class),
-            @Result(column = "createdDate", property = "createdDateUtc"),
-            @Result(column = "createdBy", property = "createdBy"),
             @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
             @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
     })
     @Select({"SELECT id, ownerType, ownerId, alias, refType, refId, prime,",
-                "active, createdDate, createdBy, lastModifiedDate, lastModifiedBy",
-            "FROM aliases",
+                "active, lastModifiedDate, lastModifiedBy",
+            "FROM Alias",
             "WHERE ownerType = #{ownerType} AND ownerId = #{ownerId}",
                 "AND alias = #{alias} AND refType = #{refType}"})
     Alias getAlias(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId,
@@ -33,8 +31,8 @@ public interface AliasesMapper {
 
     @ResultMap("AliasResult")
     @Select({"SELECT id, ownerType, ownerId, alias, refType, refId, prime,",
-                "active, createdDate, createdBy, lastModifiedDate, lastModifiedBy",
-            "FROM aliases",
+                "active, lastModifiedDate, lastModifiedBy",
+            "FROM Alias",
             "WHERE ownerType = #{ownerType} AND ownerId  = #{ownerId} AND refType = #{refType} AND refId = #{refId}",
             "ORDER BY prime DESC LIMIT 1"})
     Alias queryPrimaryAliasBetween(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId,

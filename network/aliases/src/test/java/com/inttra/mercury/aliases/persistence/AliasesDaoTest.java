@@ -83,8 +83,8 @@ public class AliasesDaoTest {
 
 
     interface TestDataMapper {
-        @Insert({"INSERT INTO aliases (alias, ownerId, ownerType, refId, refType, prime, createdDate, createdBy, lastModifiedDate, lastModifiedBy)",
-                "VALUES (#{alias}, #{ownerId}, #{ownerType}, #{refId}, #{refType}, #{prime}, '2017-08-01 14:15:14', 'Admin', '2017-08-01 14:15:19', 'Admin')"})
+        @Insert({"INSERT INTO Alias (alias, ownerId, ownerType, refId, refType, prime, lastModifiedDate, lastModifiedBy)",
+                "VALUES (#{alias}, #{ownerId}, #{ownerType}, #{refId}, #{refType}, #{prime}, '2017-08-01 14:15:19', 'Admin')"})
         void insert(@Param("ownerType") OwnerEntityType ownerType,
                     @Param("ownerId") int ownerId,
                     @Param("refType") ReferencedEntityType refType,
@@ -92,7 +92,7 @@ public class AliasesDaoTest {
                     @Param("alias") String alias,
                     @Param("prime") int prime);
 
-        @Delete("DELETE FROM aliases")
+        @Delete("DELETE FROM Alias")
         void purge();
     }
 }

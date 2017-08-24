@@ -3,12 +3,16 @@ package com.inttra.mercury.geography.persistence;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.geography.model.*;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.Geography;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
+import com.inttra.mercury.geography.model.Location;
+import com.inttra.mercury.geography.model.LocationIdentifierType;
+import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
-import com.inttra.mercury.model.Identifier;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -19,10 +23,18 @@ import java.io.IOException;
 import java.text.ParseException;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.*;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 
 /**
@@ -83,7 +95,7 @@ public class GeographyDaoTest {
                     .countryReference(testCountry.getId())
                     .subdivisionReference(testSubDiv.getId())
                     .identifiers(Arrays.asList(
-                            Identifier.<LocationIdentifierType>builder()
+                            GeographyIdentifier.<LocationIdentifierType>builder()
                                     .type(LocationIdentifierType.UNLOCODE)
                                     .value(name.substring(0, 2).toUpperCase())
                                     .effectiveFromUtc(new Date())
@@ -95,7 +107,7 @@ public class GeographyDaoTest {
 
         for (Location loc : locs) {
             locMapper.insert(loc);
-            for (Identifier<LocationIdentifierType> identifier : loc.getIdentifiers()) {
+            for (GeographyIdentifier<LocationIdentifierType> identifier : loc.getIdentifiers()) {
                 identifier.setParentId(loc.getId());
                 locMapper.insertIdentifiers(identifier);
             }
@@ -152,7 +164,7 @@ public class GeographyDaoTest {
         Date end =  Date.from(LocalDate.of( 2014, 4, 14)
                         .atStartOfDay(ZoneId.systemDefault()).toInstant());
 
-        Identifier<LocationIdentifierType> identifier = Identifier.<LocationIdentifierType>builder()
+        GeographyIdentifier<LocationIdentifierType> identifier = GeographyIdentifier.<LocationIdentifierType>builder()
                 .parentId(geography.getLocationId())
                 .type(LocationIdentifierType.UNLOCODE)
                 .value(locationCode2)
@@ -177,7 +189,7 @@ public class GeographyDaoTest {
         assertEquals(names[0], geography.getLocationName());
         assertEquals(1, geography.getIdentifiers().size());
 
-        for (Identifier<LocationIdentifierType> ident : geography.getIdentifiers()) {
+        for (GeographyIdentifier<LocationIdentifierType> ident : geography.getIdentifiers()) {
             assertEquals(locationCode2, ident.getValue());
             assertEquals(start, ident.getEffectiveFromUtc());
             assertEquals(end, ident.getEffectiveUntilUtc());
@@ -191,7 +203,7 @@ public class GeographyDaoTest {
         assertEquals(names[0], geography.getLocationName());
         assertEquals(1, geography.getIdentifiers().size());
 
-        for (Identifier<LocationIdentifierType> ident : geography.getIdentifiers()) {
+        for (GeographyIdentifier<LocationIdentifierType> ident : geography.getIdentifiers()) {
             assertEquals(locationCode2, ident.getValue());
             assertEquals(start, ident.getEffectiveFromUtc());
             assertEquals(end, ident.getEffectiveUntilUtc());

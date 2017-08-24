@@ -4,6 +4,7 @@ import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.model.Aka;
@@ -42,7 +43,7 @@ public class CountryResourceTest {
     public static void before() throws IOException {
         instance = new CountryResource(mockCountryDao);
 
-        Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
+        GeographyIdentifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new GeographyIdentifier<CountryIdentifierType>();
 //        countryIdentifierTypeIdentifier.setId(identifier_id);
         countryIdentifierTypeIdentifier.setValue("US");
         countryIdentifierTypeIdentifier.setType(CountryIdentifierType.ISOAlpha2);
@@ -50,7 +51,7 @@ public class CountryResourceTest {
         aka.setValue("USA");
         aka.setActive(true);
 
-        List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
+        List<GeographyIdentifier<CountryIdentifierType>> identifierList = new ArrayList<>();
         identifierList.add(countryIdentifierTypeIdentifier);
 
         List<Aka> akaList = new ArrayList<Aka>();
@@ -69,7 +70,7 @@ public class CountryResourceTest {
 
         when(mockCountryDao.getCountryById(eq(1)))
               .thenReturn(expectedCountryResult);
-        when(mockCountryDao.getCountry(Country.builder().standardName("Country").status("Active").identifiers(new ArrayList<Identifier<CountryIdentifierType>>()).aka(new ArrayList<Aka>()).build()))
+        when(mockCountryDao.getCountry(Country.builder().standardName("Country").status("Active").identifiers(new ArrayList<>()).aka(new ArrayList<Aka>()).build()))
               .thenReturn(expectedCountryResultList);
         when(mockCountryDao.getAllCountry())
               .thenReturn(expectedCountryResultList);

@@ -7,20 +7,24 @@ DROP TABLE IF EXISTS NetworkParticipant;
 
 CREATE TABLE NetworkParticipant (
   Id               INT NOT NULL AUTO_INCREMENT,
-  type             VARCHAR(35),
-  globalId         VARCHAR(35),
-  name             VARCHAR(70),
-  name1            VARCHAR(35),
-  name2            VARCHAR(35),
+  globalId         VARCHAR(35) NULL DEFAULT NULL COMMENT 'Customer Service / Sales ID - may be from Salesforce\n',
+  name             VARCHAR(80) NULL DEFAULT NULL COMMENT 'Default Name of Participant.' ,
+  name1            VARCHAR(35) NULL DEFAULT NULL COMMENT 'Alt Name Segment used for EDI Purposes. ' ,
+  name2            VARCHAR(35) NULL DEFAULT NULL COMMENT 'Alt Name Segment used for EDI Purposes.' ,
+  registered       TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Registered Parties have gone through a vetting process. Typically done during Company Registration. \n\n0. - Unregistered\n1 - Registered',
+  globalParentId   INT(11) NULL DEFAULT NULL COMMENT 'NetworkParticipant ID of Corporate Head Company. It’s a logical grouping of all companies related. \n\n',
   status           VARCHAR(35),
-  statusDate       DATETIME,
-  statusBy         VARCHAR(35),
   createdDate      DATETIME DEFAULT CURRENT_TIMESTAMP,
   createdBy        VARCHAR(35),
   lastModifiedDate DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy   VARCHAR(35),
   PRIMARY KEY (Id)
 );
+
+
+ALTER TABLE NetworkParticipant
+ADD INDEX id_idx (globalParentId ASC);
+
 
 CREATE TABLE Address (
   Id                   INT NOT NULL AUTO_INCREMENT,
@@ -47,25 +51,20 @@ CREATE TABLE Address (
 );
 
 CREATE TABLE Identifier (
-  Id                   INT NOT NULL AUTO_INCREMENT,
   NetworkParticipantId INT,
-  type                 VARCHAR(35),
-  effectiveFrom        DATETIME,
+  type                 VARCHAR(35) NOT NULL,
+  effectiveFrom        DATETIME NOT NULL,
   effectiveUntil       DATETIME,
   value                VARCHAR(35),
-  createdDate          DATETIME DEFAULT CURRENT_TIMESTAMP,
-  createdBy            VARCHAR(35),
   lastModifiedDate     DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy       VARCHAR(35),
-  PRIMARY KEY (Id),
   FOREIGN KEY (NetworkParticipantId)
   REFERENCES NetworkParticipant (Id)
 );
 
 CREATE TABLE NetworkFunction (-- Location Function
   networkParticipantId INT,
-  Id                  INT NOT NULL AUTO_INCREMENT,
-  functionCode        VARCHAR(35) CHECK (functionCode IN (
+  functionCode        VARCHAR(35) NOT NULL CHECK (functionCode IN (
     'Carrier_VO',
     'Shipper',
     'Forwarder',
@@ -79,11 +78,10 @@ CREATE TABLE NetworkFunction (-- Location Function
     'Supplier',
     'Manufacturer',
     'CustomsBroker')),
-  createdDate         DATETIME DEFAULT CURRENT_TIMESTAMP,
-  createdBy           VARCHAR(35), -- FK to User
+  active              TINYINT(1) NULL DEFAULT NULL,
   lastModifiedDate    DATETIME DEFAULT CURRENT_TIMESTAMP,
   lastModifiedBy      VARCHAR(35), -- FK to User
-  PRIMARY KEY (Id),
+  PRIMARY KEY(NetworkParticipantId, functionCode),
   FOREIGN KEY (networkParticipantId)
   REFERENCES NetworkParticipant (Id)
 );

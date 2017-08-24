@@ -16,26 +16,19 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties({"networkParticipantId"})
+@JsonIgnoreProperties({"networkParticipantId", "active"})
 public class NetworkFunction {
-
-    private int id;
 
     private Integer networkParticipantId;
 
     // Carrier_VO, Shipper, Forwarder, Carrier_NVO, NotifyParty, Consignee, Requestor, Agent, UltimateConsignee, OriginalShipper, Supplier, Manufacturer, CustomsBroker
     private NetworkFunctionCodeType functionCode;
 
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date createdDateUtc;
-
-    @Size(max = 35)
-    private String createdBy;
+    private boolean active;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedDateUtc;
 
     @Size(max = 35)
     private String lastModifiedBy;
-
 }

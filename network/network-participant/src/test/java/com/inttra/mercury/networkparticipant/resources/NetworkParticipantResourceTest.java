@@ -13,6 +13,8 @@ import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
+import java.sql.Date;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -54,9 +56,10 @@ public class NetworkParticipantResourceTest {
     public void getNetworkParticipant() throws Exception {
         NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Get Test"));
         npIds.add(networkParticipant.getId());
-        List<NetworkParticipant> participant1 = instance.getNetworkParticipant(null,null, networkParticipant.getName(),null,null,null,null, null,null, null);
-        assertEquals(networkParticipant.getId(), participant1.get(0).getId());
-        assertEquals(networkParticipant.getName(), participant1.get(0).getName());
+        List<NetworkParticipant> participants = instance.getNetworkParticipant(null,null, networkParticipant.getName(),null,null,null,null, null,null, null);
+        NetworkParticipant actualNetworkParticipant = participants.get(0);
+        assertEquals(networkParticipant.getId(), actualNetworkParticipant.getId());
+        assertEquals(networkParticipant.getName(), actualNetworkParticipant.getName());
     }
 
     @Test
@@ -98,13 +101,19 @@ public class NetworkParticipantResourceTest {
 
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier = new Identifier<NetworkParticipantIdentifierType>();
         networkParticipantIdentifierTypeIdentifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
-        networkParticipantIdentifierTypeIdentifier.setCreatedBy("Jeffrey Getzin");
+        networkParticipantIdentifierTypeIdentifier.setLastModifiedBy("Jeffrey Getzin");
         networkParticipantIdentifierTypeIdentifier.setValue("Fred");
+        networkParticipantIdentifierTypeIdentifier.setEffectiveFromUtc(Date.from(Instant.now()));
 
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
         identifiers.add(networkParticipantIdentifierTypeIdentifier);
 
-        return NetworkParticipant.builder().name(name).identifier(identifiers).address(addresses).build();
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setName(name);
+        networkParticipant.setAddress(addresses);
+        networkParticipant.setIdentifier(identifiers);
+
+        return networkParticipant;
     }
 
 }

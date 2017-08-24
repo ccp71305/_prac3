@@ -5,9 +5,9 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.Geography;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.GeographyDao;
-import com.inttra.mercury.model.Identifier;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.Consumes;
@@ -194,7 +194,7 @@ public class GeographyResource {
             final String unlocode = geography.getIdentifiers().stream()
                   .filter(x -> x.getType() == LocationIdentifierType.UNLOCODE)
                   .findAny()
-                  .map(Identifier::getValue)
+                  .map(GeographyIdentifier::getValue)
                   .orElse(null);
             geography.setUnLocode(unlocode);
     }

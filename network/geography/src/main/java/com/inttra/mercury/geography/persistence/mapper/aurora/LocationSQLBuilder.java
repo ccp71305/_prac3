@@ -1,6 +1,7 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.model.Aka;
@@ -43,7 +44,7 @@ public class LocationSQLBuilder {
                 WHERE("s.statusCode = #{status}");
             }
             if (location.getIdentifiers() != null && location.getIdentifiers().size() > 0) {
-                for (Identifier<LocationIdentifierType> identifier : location.getIdentifiers()) {
+                for (GeographyIdentifier<LocationIdentifierType> identifier : location.getIdentifiers()) {
                     WHERE("exists (select 1 from LocationIdentifier li where type='"
                           + identifier.getType() + "' and value='" + identifier.getValue()
                           + "' and li.locationReferenceId = s.id)");

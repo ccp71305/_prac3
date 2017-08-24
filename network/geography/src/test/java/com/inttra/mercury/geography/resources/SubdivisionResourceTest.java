@@ -2,6 +2,7 @@ package com.inttra.mercury.geography.resources;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
@@ -49,12 +50,12 @@ public class SubdivisionResourceTest {
 
         instance = new SubdivisionResource(mockSubdivisionDao);
 
-        Identifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new Identifier<SubdivisionIdentifierType>();
+        GeographyIdentifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new GeographyIdentifier<SubdivisionIdentifierType>();
 //        subdivisionIdentifierTypeIdentifier.setId(identifier_id);
         subdivisionIdentifierTypeIdentifier.setValue("NJ");
         subdivisionIdentifierTypeIdentifier.setType(SubdivisionIdentifierType.ISO3166_2);
 
-        List<Identifier<SubdivisionIdentifierType>> identifierList = new ArrayList<Identifier<SubdivisionIdentifierType>>();
+        List<GeographyIdentifier<SubdivisionIdentifierType>> identifierList = new ArrayList<>();
         identifierList.add(subdivisionIdentifierTypeIdentifier);
 
         Aka aka = new Aka();
@@ -77,7 +78,7 @@ public class SubdivisionResourceTest {
 
         when(mockSubdivisionDao.getSubdivisionById(eq(1)))
               .thenReturn(expectedSubdivisionResult);
-        when(mockSubdivisionDao.getSubdivision(eq(Subdivision.builder().standardName("New Jersey").identifiers(new ArrayList<Identifier<SubdivisionIdentifierType>>()).aka(new ArrayList<Aka>()).build())))
+        when(mockSubdivisionDao.getSubdivision(eq(Subdivision.builder().standardName("New Jersey").identifiers(new ArrayList<>()).aka(new ArrayList<Aka>()).build())))
               .thenReturn(expectedSubdivisionResultList);
         when(mockSubdivisionDao.addNewSubdivision(eq(expectedSubdivisionResult)))
               .thenReturn(expectedSubdivisionResult);

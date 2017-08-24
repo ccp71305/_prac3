@@ -35,8 +35,8 @@ logging:
 
 securityResources:
   ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session
-  oauthTokenValidationUri: http://localhost:8080/network/auth/validate
-  userInfoUri: http://localhost:8080/network/auth/validate-user
+  oauthTokenValidationUri: http://localhost:8095/network/auth/validate
+  userInfoUri: http://localhost:8095/network/auth/validate-user
 
 partnerDetails:
   partnerName: odex
@@ -56,3 +56,8 @@ txTrackingElasticSearch:
    endpointUrl: https://search-inttra-dev-es-event-store-cv22udlgjyvkkk53mjbx4yue5m.us-east-1.es.amazonaws.com
    region: us-east-1
    service: es
+   
+serviceDefinitions:
+  - name: alias
+    method: GET
+    uri: http://localhost:8095/network/alias/{owner}/{ownerId}/{refType}

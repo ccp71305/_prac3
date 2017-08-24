@@ -8,21 +8,15 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierT
 import lombok.extern.java.Log;
 import org.apache.ibatis.jdbc.SQL;
 
-/**
- *
- */
 @Log
 public class NetworkParticipantSQLBuilder {
 
     public String buildNetworkParticipantSearchQuery(NetworkParticipant networkParticipant) {
 
-        return new SQL(){{
-            SELECT ("Id, type, globalId, name, name1, name2, status, statusDate, statusBy, " +
-                  "createdDate, createdBy, lastModifiedDate, lastModifiedBy ").FROM ("Network.NetworkParticipant n");
+        return new SQL() {{
+            SELECT("Id, globalId, name, name1, name2, registered, globalParentId, status, " +
+                    "createdDate, createdBy, lastModifiedDate, lastModifiedBy ").FROM("Network.NetworkParticipant n");
 
-            if (!Strings.isNullOrEmpty(networkParticipant.getType())) {
-                WHERE("n.type = #{type}");
-            }
             if (!Strings.isNullOrEmpty(networkParticipant.getGlobalId())) {
                 WHERE("n.globalId = #{globalId}");
             }
@@ -41,17 +35,16 @@ public class NetworkParticipantSQLBuilder {
             if (networkParticipant.getIdentifier() != null && networkParticipant.getIdentifier().size() > 0) {
                 for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
                     WHERE("exists (select 1 from Identifier i where type='"
-                          + identifier.getType() + "' and value='" + identifier.getValue()
-                          + "' and i.networkParticipantId = n.Id)");
+                            + identifier.getType() + "' and value='" + identifier.getValue()
+                            + "' and i.networkParticipantId = n.Id)");
                 }
             }
             if (networkParticipant.getNetworkFunction() != null && networkParticipant.getNetworkFunction().size() > 0) {
                 for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
                     WHERE("exists (select 1 from NetworkFunction i where functionCode='"
-                          + networkFunction.getFunctionCode() + "' and i.networkParticipantId = n.Id)");
+                            + networkFunction.getFunctionCode() + "' and i.networkParticipantId = n.Id)");
                 }
             }
         }}.toString();
     }
-
 }

@@ -42,7 +42,7 @@ public class Country {
 
     private String longitude;
 
-    private List<Identifier<CountryIdentifierType>> identifiers;
+    private List<GeographyIdentifier<CountryIdentifierType>> identifiers;
 
     private List<Aka> aka;
 

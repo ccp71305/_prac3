@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
@@ -121,10 +122,10 @@ public class SubdivisionResource {
 
     private Subdivision buildSubdivision(int countryReference, String standardName, String latitude, String longitude, String status, String ISO3166, String alternativeName) {
 
-        List<Identifier<SubdivisionIdentifierType>> identifiers = new ArrayList<>();
+        List<GeographyIdentifier<SubdivisionIdentifierType>> identifiers = new ArrayList<>();
 
         if (!Strings.isNullOrEmpty(ISO3166)) {
-            Identifier<SubdivisionIdentifierType> ISOAlpha2Identifier  = new Identifier();
+            GeographyIdentifier<SubdivisionIdentifierType> ISOAlpha2Identifier  = new GeographyIdentifier<>();
             ISOAlpha2Identifier.setType(SubdivisionIdentifierType.ISO3166_2);
             ISOAlpha2Identifier.setValue(ISO3166);
             identifiers.add(ISOAlpha2Identifier);

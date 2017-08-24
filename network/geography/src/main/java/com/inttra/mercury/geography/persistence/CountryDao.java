@@ -3,6 +3,7 @@ package com.inttra.mercury.geography.persistence;
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
@@ -28,7 +29,7 @@ public class CountryDao {
         mapper.insert(country);
 
         if (country.getIdentifiers() != null) {
-            for (Identifier<CountryIdentifierType> identifier : country.getIdentifiers()) {
+            for (GeographyIdentifier<CountryIdentifierType> identifier : country.getIdentifiers()) {
                 identifier.setParentId(country.getId());
                 mapper.insertIdentifiers(identifier);
             }
@@ -50,7 +51,7 @@ public class CountryDao {
         mapper.update(country);
 
         if (country.getIdentifiers() != null) {
-            for (Identifier<CountryIdentifierType> identifier : country.getIdentifiers()) {
+            for (GeographyIdentifier<CountryIdentifierType> identifier : country.getIdentifiers()) {
                 identifier.setParentId(country.getId());
                 if (identifier.getId() == 0) {
                     mapper.insertIdentifiers(identifier);

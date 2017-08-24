@@ -5,6 +5,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.LocationDao;
@@ -127,10 +128,10 @@ public class LocationResource {
 
     private Location buildLocation(int countryReference, int subdivisionReference, String standardName, String latitude, String longitude, String status, String UNLOCCODE, String alternativeName) {
 
-        List<Identifier<LocationIdentifierType>> identifiers = new ArrayList<>();
+        List<GeographyIdentifier<LocationIdentifierType>> identifiers = new ArrayList<>();
 
         if (!Strings.isNullOrEmpty(UNLOCCODE)) {
-            Identifier<LocationIdentifierType> ISOAlpha2Identifier  = new Identifier();
+            GeographyIdentifier<LocationIdentifierType> ISOAlpha2Identifier  = new GeographyIdentifier<>();
             ISOAlpha2Identifier.setType(LocationIdentifierType.UNLOCODE);
             ISOAlpha2Identifier.setValue(UNLOCCODE);
             identifiers.add(ISOAlpha2Identifier);
