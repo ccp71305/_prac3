@@ -14,11 +14,10 @@ public final class ServiceName {
     public static final String INTEGRATION_PROFILE = "integration_profile";
     public static final String NETWORK_PARTICIPANT = "network_participant";
     public static final String SUBSCRIPTIONS = "subscriptions";
-    public static final String TRANSACTION_TRACKING = "transaction_tracking";
 
     public static final List<String> ALL_SERVICES = asList(
-            OS, ALIASES, AUTH, CONFIG_SERVICE, GEOGRAPHY, INTEGRATION_PROFILE, NETWORK_PARTICIPANT, SUBSCRIPTIONS, TRANSACTION_TRACKING);
+            OS, ALIASES, AUTH, CONFIG_SERVICE, GEOGRAPHY, INTEGRATION_PROFILE, NETWORK_PARTICIPANT, SUBSCRIPTIONS);
 
     public static final List<String> NETWORK_SERVICES = asList(
-            ALIASES, AUTH, CONFIG_SERVICE, GEOGRAPHY, INTEGRATION_PROFILE, NETWORK_PARTICIPANT, SUBSCRIPTIONS, TRANSACTION_TRACKING);
+            ALIASES, AUTH, CONFIG_SERVICE, GEOGRAPHY, INTEGRATION_PROFILE, NETWORK_PARTICIPANT, SUBSCRIPTIONS);
 }
