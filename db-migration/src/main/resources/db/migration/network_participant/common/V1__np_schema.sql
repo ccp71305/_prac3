@@ -6,6 +6,32 @@
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+/*Table structure for table `Address` */
+
+DROP TABLE IF EXISTS `Address`;
+
+CREATE TABLE `Address` (
+	`Id` INT(11) NOT NULL AUTO_INCREMENT,
+	`NetworkParticipantId` INT(11) NULL DEFAULT NULL,
+	`type` VARCHAR(35) NULL DEFAULT NULL,
+	`street1` VARCHAR(35) NULL DEFAULT NULL,
+	`street2` VARCHAR(35) NULL DEFAULT NULL,
+	`street3` VARCHAR(35) NULL DEFAULT NULL,
+	`street4` VARCHAR(35) NULL DEFAULT NULL,
+	`city` VARCHAR(35) NULL DEFAULT NULL,
+	`subdivision` VARCHAR(35) NULL DEFAULT NULL,
+	`country` VARCHAR(35) NULL DEFAULT NULL,
+	`latitude` VARCHAR(35) NULL DEFAULT NULL,
+	`longitude` VARCHAR(35) NULL DEFAULT NULL,
+	`geoLocationId` VARCHAR(35) NULL DEFAULT NULL,
+	`url` VARCHAR(256) NULL DEFAULT NULL,
+	`lastModifiedDate` DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+	`lastModifiedBy` VARCHAR(35) NULL DEFAULT NULL,
+	PRIMARY KEY (`Id`),
+	INDEX `NetworkParticipantId` (`NetworkParticipantId`),
+	CONSTRAINT `Address_ibfk_1` FOREIGN KEY (`NetworkParticipantId`) REFERENCES `NetworkParticipant` (`Id`)
+) ENGINE=InnoDB;
+
 /*Table structure for table `Connections` */
 
 DROP TABLE IF EXISTS `Connections`;
@@ -32,8 +58,6 @@ CREATE TABLE `Identifier` (
   `effectiveFrom` datetime NOT NULL,
   `effectiveUntil` datetime DEFAULT NULL,
   `value` varchar(35) DEFAULT NULL,
-  `createdDate` datetime DEFAULT CURRENT_TIMESTAMP,
-  `createdBy` varchar(35) DEFAULT NULL,
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   PRIMARY KEY `natural_key_idx` (`networkParticipantId`,`type`),
