@@ -37,6 +37,7 @@ CREATE TABLE `Address` (
 DROP TABLE IF EXISTS `Connections`;
 
 CREATE TABLE `Connections` (
+  `globalNetworkParticipantId` INT(11) NOT NULL COMMENT 'Source NetworkParticipant global parent Id to effectively detect connected participants subset (Union-Find algorithm)',
   `sourceNetworkParticipantId` int(11) NOT NULL,
   `targetNetworkParticipantId` int(11) NOT NULL,
   `module` varchar(70)  NOT NULL,
@@ -44,8 +45,10 @@ CREATE TABLE `Connections` (
   `active` tinyint(1) NOT NULL DEFAULT '1',
   `lastModifiedDate` datetime DEFAULT NULL,
   `lastModifiedBy` varchar(35)  DEFAULT NULL,
-  KEY `id_idx` (`sourceNetworkParticipantId`,`targetNetworkParticipantId`) COMMENT 'Enumerated set describing the connection. Between the source and target from a source perspective. ',
-  KEY `code_idx` (`module`)
+  KEY `code_idx` (`module`),
+  CONSTRAINT FOREIGN KEY (`globalNetworkParticipantId`) REFERENCES `NetworkParticipant` (`Id`),
+  CONSTRAINT FOREIGN KEY (`sourceNetworkParticipantId`) REFERENCES `NetworkParticipant` (`Id`),
+  CONSTRAINT FOREIGN KEY (`targetNetworkParticipantId`) REFERENCES `NetworkParticipant` (`Id`)
 ) ENGINE=InnoDB;
 
 /*Table structure for table `Identifier` */
