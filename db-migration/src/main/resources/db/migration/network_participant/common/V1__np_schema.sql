@@ -36,7 +36,7 @@ CREATE TABLE `Identifier` (
   `createdBy` varchar(35) DEFAULT NULL,
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35) DEFAULT NULL,
-  KEY `natural_key_idx` (`networkParticipantId`,`type`),
+  PRIMARY KEY `natural_key_idx` (`networkParticipantId`,`type`),
   CONSTRAINT `Identifier_ibfk_1` FOREIGN KEY (`NetworkParticipantId`) REFERENCES `NetworkParticipant` (`Id`)
 ) ENGINE=InnoDB;
 
@@ -81,7 +81,6 @@ CREATE TABLE `NetworkFunction` (
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   PRIMARY KEY (`networkParticipantId`,`functionCode`),
   KEY `networkParticipantId` (`networkParticipantId`),
-  KEY `idx_NetworkFunction_networkParticipantId_functionCode` (`networkParticipantId`,`functionCode`),
   CONSTRAINT `NetworkFunction_ibfk_1` FOREIGN KEY (`networkParticipantId`) REFERENCES `NetworkParticipant` (`Id`)
 ) ENGINE=InnoDB;
 
