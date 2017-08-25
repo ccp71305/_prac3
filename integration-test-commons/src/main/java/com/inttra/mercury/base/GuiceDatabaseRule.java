@@ -31,8 +31,6 @@ import java.util.List;
 import static com.wix.mysql.EmbeddedMysql.anEmbeddedMysql;
 import static com.wix.mysql.config.MysqldConfig.aMysqldConfig;
 import static com.wix.mysql.distribution.Version.v5_7_latest;
-import static java.util.Collections.emptyList;
-import static java.util.Collections.singletonList;
 
 
 public class GuiceDatabaseRule extends ExternalResource {
@@ -42,7 +40,7 @@ public class GuiceDatabaseRule extends ExternalResource {
     private final List<String> services;
     private static TestConfiguration testConfiguration;
 
-    private static final int PORT = 3309;
+    private static final int PORT = 3306;
     private static final String JDBC_URL = "jdbc:mysql://localhost:" + PORT + "/Network";
     private static final String LOGIN = "admin";
     private static final String PASSWORD = "password";
