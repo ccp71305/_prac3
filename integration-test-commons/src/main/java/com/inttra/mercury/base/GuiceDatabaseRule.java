@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import static com.wix.mysql.EmbeddedMysql.anEmbeddedMysql;
 import static com.wix.mysql.config.MysqldConfig.aMysqldConfig;
@@ -64,6 +65,7 @@ public class GuiceDatabaseRule extends ExternalResource {
             MysqldConfig config = aMysqldConfig(v5_7_latest)
                     .withPort(PORT)
                     .withUser(LOGIN, PASSWORD)
+                    .withTimeout(1, TimeUnit.MINUTES)
                     .build();
 
             mysqld = anEmbeddedMysql(config)
