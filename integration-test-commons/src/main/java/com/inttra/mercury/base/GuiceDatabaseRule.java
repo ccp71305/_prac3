@@ -23,6 +23,7 @@ import org.mybatis.guice.datasource.helper.JdbcHelper;
 
 import javax.sql.DataSource;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -31,7 +32,6 @@ import java.util.List;
 import static com.wix.mysql.EmbeddedMysql.anEmbeddedMysql;
 import static com.wix.mysql.config.MysqldConfig.aMysqldConfig;
 import static com.wix.mysql.distribution.Version.v5_7_latest;
-
 
 public class GuiceDatabaseRule extends ExternalResource {
     private Injector injector;
@@ -45,7 +45,9 @@ public class GuiceDatabaseRule extends ExternalResource {
     private static final String LOGIN = "admin";
     private static final String PASSWORD = "password";
 
-    static {
+    private EmbeddedMysql mysqld;
+
+    private void startMySql() throws IOException {
         try {
             String resource = ResourceHelpers.resourceFilePath("config.yaml");
             ObjectMapper mapper = Jackson.newObjectMapper(new YAMLFactory());
@@ -57,14 +59,14 @@ public class GuiceDatabaseRule extends ExternalResource {
         }
     }
 
-    private static void startEmbeddedServer() {
+    private void startEmbeddedServer() throws IOException {
         if (testConfiguration == null || testConfiguration.isEmbedded()) {
             MysqldConfig config = aMysqldConfig(v5_7_latest)
                     .withPort(PORT)
                     .withUser(LOGIN, PASSWORD)
                     .build();
 
-            EmbeddedMysql mysqld = anEmbeddedMysql(config)
+            mysqld = anEmbeddedMysql(config)
                     .addSchema("Network")
                     .start();
         }
@@ -92,6 +94,7 @@ public class GuiceDatabaseRule extends ExternalResource {
 
     @Override
     protected void before() throws Throwable {
+        startMySql();
         DbMigrationRunner migrationRunner = new DbMigrationRunner();
         ConnectionSettings connectionSettings = new ConnectionSettings(JDBC_URL, LOGIN, PASSWORD, false);
         migrationRunner.migrate(connectionSettings, new MigrationOptions("test", services));
@@ -114,6 +117,11 @@ public class GuiceDatabaseRule extends ExternalResource {
             }
         });
         injector = Guice.createInjector(allModules);
+    }
+
+    @Override
+    protected void after() {
+        mysqld.stop();
     }
 
     public <T> T getInstance(Class<T> type) {
