@@ -96,8 +96,6 @@ public class OAuthResourceTest {
                 String authKey = response.substring(response.indexOf("odex:"), response.indexOf("\"}"));
                 authKey = "Bearer " + authKey;
 
-                System.out.println(authKey);
-
                 User validateUserResponse = resources.client().target("/auth/validate-user")
                       .request().header("Authorization", authKey).get(User.class);
 
