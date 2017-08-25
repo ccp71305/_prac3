@@ -136,7 +136,7 @@ public class AuthResource {
                 Client client = clientDao.getClient(partner);
                 if (null != client && client.getStatus().equals("Active")) {
                     Token oneTimeToken = generateToken(client, SESSION_KEY, token.getUserDetails());
-                    return odexRedirectURL + "?authcode=" + oneTimeToken.getAccessToken();
+                    return "{\"partnerUrl\": \"" + odexRedirectURL + "?authcode=" + oneTimeToken.getAccessToken() + "\"}";
                 } else {
                     throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }
