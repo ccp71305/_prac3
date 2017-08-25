@@ -6,6 +6,7 @@ import com.inttra.mercury.aliases.model.ReferencedEntityType;
 import com.inttra.mercury.aliases.persistence.mapper.AliasesMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
@@ -26,7 +27,8 @@ public class AliasesDaoTest {
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(AliasesMapper.class, TestDataMapper.class),
-            Collections.emptyList()
+            Collections.emptyList(),
+            ServiceName.ALIASES
     );
 
     private static AliasesMapper persistenceLayer;

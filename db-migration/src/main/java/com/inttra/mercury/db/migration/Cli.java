@@ -14,12 +14,11 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.inttra.mercury.db.migration.ServiceName.ALL_SERVICES;
+import static com.inttra.mercury.db.migration.ServiceName.ALL_SERVICES_ALIAS;
 import static com.inttra.mercury.db.migration.ServiceName.NETWORK_SERVICES;
+import static com.inttra.mercury.db.migration.ServiceName.NETWORK_SERVICES_ALIAS;
 
 public class Cli {
-
-    private static final String ALL_SERVICES_ALIAS = "ALL";
-    private static final String NETWORK_SERVICES_ALIAS = "NETWORK";
 
     private static final String ENV_OPT = "env";
     private static final String PROJECTS_OPT = "projects";

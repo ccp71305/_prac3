@@ -2,6 +2,7 @@ package com.inttra.mercury.networkparticipant.resources;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -35,8 +36,9 @@ public class NetworkParticipantResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-          Collections.singleton(NetworkParticipantMapper.class),
-          Collections.emptyList()
+            Collections.singleton(NetworkParticipantMapper.class),
+            Collections.emptyList(),
+            ServiceName.NETWORK_PARTICIPANT
     );
 
     @BeforeClass

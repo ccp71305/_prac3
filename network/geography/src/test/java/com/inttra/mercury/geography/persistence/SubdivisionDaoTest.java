@@ -2,6 +2,7 @@ package com.inttra.mercury.geography.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
@@ -34,8 +35,9 @@ public class SubdivisionDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-          Collections.singleton(SubdivisionMapper.class),
-          Collections.emptyList()
+            Collections.singleton(SubdivisionMapper.class),
+            Collections.emptyList(),
+            ServiceName.GEOGRAPHY
     );
 
     @BeforeClass

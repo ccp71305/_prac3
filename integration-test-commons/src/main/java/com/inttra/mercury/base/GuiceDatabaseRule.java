@@ -6,6 +6,10 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
+import com.inttra.mercury.db.migration.ConnectionSettings;
+import com.inttra.mercury.db.migration.DbMigrationRunner;
+import com.inttra.mercury.db.migration.MigrationOptions;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.testing.TestConfiguration;
 import com.wix.mysql.EmbeddedMysql;
 import com.wix.mysql.config.MysqldConfig;
@@ -20,19 +24,28 @@ import org.mybatis.guice.datasource.helper.JdbcHelper;
 import javax.sql.DataSource;
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 
 import static com.wix.mysql.EmbeddedMysql.anEmbeddedMysql;
-import static com.wix.mysql.ScriptResolver.classPathScripts;
 import static com.wix.mysql.config.MysqldConfig.aMysqldConfig;
 import static com.wix.mysql.distribution.Version.v5_7_latest;
+import static java.util.Collections.emptyList;
+import static java.util.Collections.singletonList;
 
 
 public class GuiceDatabaseRule extends ExternalResource {
     private Injector injector;
     private final Collection<Class<?>> mappers;
     private final Collection<Module> modules;
+    private final List<String> services;
     private static TestConfiguration testConfiguration;
+
+    private static final int PORT = 3309;
+    private static final String JDBC_URL = "jdbc:mysql://localhost:" + PORT + "/Network";
+    private static final String LOGIN = "admin";
+    private static final String PASSWORD = "password";
 
     static {
         try {
@@ -49,12 +62,12 @@ public class GuiceDatabaseRule extends ExternalResource {
     private static void startEmbeddedServer() {
         if (testConfiguration == null || testConfiguration.isEmbedded()) {
             MysqldConfig config = aMysqldConfig(v5_7_latest)
-                    .withPort(3306)
-                    .withUser("admin", "password")
+                    .withPort(PORT)
+                    .withUser(LOGIN, PASSWORD)
                     .build();
 
             EmbeddedMysql mysqld = anEmbeddedMysql(config)
-                    .addSchema("Network", classPathScripts("com/inttra/mercury/db/scripts/*.sql"))
+                    .addSchema("Network")
                     .start();
         }
 
@@ -64,18 +77,27 @@ public class GuiceDatabaseRule extends ExternalResource {
         DataSourceFactory factory = new DataSourceFactory();
         testConfiguration.setDataSourceFactory(factory);
         factory.setDriverClass("com.mysql.jdbc.Driver");
-        factory.setUrl("jdbc:mysql://localhost:3306/Network");
-        factory.setUser("admin");
-        factory.setPassword("password");
+        factory.setUrl(JDBC_URL);
+        factory.setUser(LOGIN);
+        factory.setPassword(PASSWORD);
     }
 
     public GuiceDatabaseRule(Collection<Class<?>> mappers, Collection<Module> modules) {
+        this(mappers, modules, ServiceName.ALL_SERVICES.toArray(new String[ServiceName.ALL_SERVICES.size()]));
+    }
+
+    public GuiceDatabaseRule(Collection<Class<?>> mappers, Collection<Module> modules, String... serviceNames) {
         this.mappers = mappers;
         this.modules = modules;
+        services = Arrays.asList(serviceNames);
     }
 
     @Override
     protected void before() throws Throwable {
+        DbMigrationRunner migrationRunner = new DbMigrationRunner();
+        ConnectionSettings connectionSettings = new ConnectionSettings(JDBC_URL, LOGIN, PASSWORD, false);
+        migrationRunner.migrate(connectionSettings, new MigrationOptions("test", services));
+
         DataSourceFactory dataSourceFactory = testConfiguration.getDataSourceFactory();
 
         final DataSource dataSource = dataSourceFactory.build(new MetricRegistry(), "test");

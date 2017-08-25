@@ -3,6 +3,7 @@ package com.inttra.mercury.geography.persistence;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
@@ -29,6 +30,9 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static org.junit.Assert.assertEquals;
@@ -53,7 +57,8 @@ public class GeographyDaoTest {
                     SubdivisionMapper.class,
                     CountryMapper.class
             ),
-            Collections.emptyList()
+            Collections.emptyList(),
+            ServiceName.GEOGRAPHY
     );
     private static CountryMapper countryMapper;
     private static SubdivisionMapper subMapper;
@@ -134,14 +139,17 @@ public class GeographyDaoTest {
     @Test
     public void getLocation() throws IOException, ParseException {
         List<Geography> geographies = persistenceLayer.getAll();
-        assertEquals(locations.size(), geographies.size());
-        geographies.forEach(geo -> {
-            Location loc = locations.get(geo.getLocationId());
-            assertNotNull(loc);
-            assertEquals(loc.getId(), geo.getLocationId());
-            assertEquals(loc.getStandardName(), geo.getLocationName());
-            assertEquals(testSubDiv.getStandardName(), geo.getSubdivisionName());
-            assertEquals(testCountry.getStandardName(), geo.getCountryName());
+
+        locations.forEach((locationId, location) -> {
+            Geography geoRecord = geographies.stream()
+                    .filter(geography -> locationId.equals(geography.getLocationId()))
+                    .findAny()
+                    .get();
+
+            assertEquals(location.getId(), geoRecord.getLocationId());
+            assertEquals(location.getStandardName(), geoRecord.getLocationName());
+            assertEquals(testSubDiv.getStandardName(), geoRecord.getSubdivisionName());
+            assertEquals(testCountry.getStandardName(), geoRecord.getCountryName());
         });
     }
 

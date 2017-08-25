@@ -2,6 +2,7 @@ package com.inttra.mercury.geography.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
@@ -34,8 +35,9 @@ public class CountryDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-          Collections.singleton(CountryMapper.class),
-          Collections.emptyList()
+            Collections.singleton(CountryMapper.class),
+            Collections.emptyList(),
+            ServiceName.GEOGRAPHY
     );
 
     @BeforeClass
