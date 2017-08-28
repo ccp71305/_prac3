@@ -5,18 +5,21 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionType;
-import com.inttra.mercury.connections.model.ConnectionsSearchCriteria;
-import com.inttra.mercury.connections.service.ConnectionsService;
+import com.inttra.mercury.connections.model.ParticipantInvitation;
+import com.inttra.mercury.connections.service.ConnectionInvitationService;
+import com.inttra.mercury.connections.service.ConnectionSearchService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
 import javax.ws.rs.NotFoundException;
+import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
@@ -34,11 +37,13 @@ import java.util.Optional;
 @Slf4j
 public class ConnectionsResource {
 
-    private final ConnectionsService connectionsService;
+    private final ConnectionSearchService connectionSearchService;
+    private final ConnectionInvitationService connectionInvitationService;
 
     @Inject
-    public ConnectionsResource(final ConnectionsService connectionsService) {
-        this.connectionsService = connectionsService;
+    public ConnectionsResource(final ConnectionSearchService connectionSearchService, ConnectionInvitationService connectionInvitationService) {
+        this.connectionSearchService = connectionSearchService;
+        this.connectionInvitationService = connectionInvitationService;
     }
 
 
@@ -62,7 +67,7 @@ public class ConnectionsResource {
                 final Integer inttraCompanyId = Optional.ofNullable(user)
                         .map(User::getCompanyId)
                         .orElseThrow(ClientNotFoundException::new);
-                return connectionsService.searchConnectionsByCriteria(type, namePattern, inttraCompanyId, token);
+                return connectionSearchService.search(type, namePattern, inttraCompanyId, token);
             } catch (ClientNotFoundException e) {
                 throw new NotFoundException(e.getMessage());
             }
@@ -71,5 +76,22 @@ public class ConnectionsResource {
         }
     }
 
+    @POST
+    @Timed
+    @Path("/invite")
+    public Connection inviteCustomer(@Context SecurityContext securityContext,
+                                     @HeaderParam(HttpHeaders.AUTHORIZATION) String token,
+                                     @NotNull @Valid ParticipantInvitation invitation) {
+        try {
+            final User user = (User) securityContext.getUserPrincipal();
+            final Integer inttraCompanyId = Optional.ofNullable(user)
+                    .map(User::getCompanyId)
+                    .orElseThrow(ClientNotFoundException::new);
+
+            return connectionInvitationService.invite(inttraCompanyId, invitation, token);
+        } catch (ClientNotFoundException e) {
+            throw new NotFoundException(e.getMessage());
+        }
+    }
 }
 

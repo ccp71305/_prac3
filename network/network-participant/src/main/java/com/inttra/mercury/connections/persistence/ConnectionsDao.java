@@ -27,5 +27,9 @@ public class ConnectionsDao {
                 criteria.getConnectionType().name().toLowerCase(),
                 namePattern);
     }
+
+    public void insert(ConnectionDetails connectionDetails) {
+        connectionsMapper.insert(connectionDetails);
+    }
 }
 

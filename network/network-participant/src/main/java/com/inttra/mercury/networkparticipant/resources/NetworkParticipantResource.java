@@ -12,10 +12,18 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierT
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import lombok.extern.java.Log;
 
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -53,8 +61,7 @@ public class NetworkParticipantResource {
      */
     @GET
     @Timed
-    public List<NetworkParticipant> getNetworkParticipant(@QueryParam("type") String type,
-                                                          @QueryParam("globalId") String globalId,
+    public List<NetworkParticipant> getNetworkParticipant(@QueryParam("globalId") String globalId,
                                                           @QueryParam("name") String name,
                                                           @QueryParam("name1") String name1,
                                                           @QueryParam("name2") String name2,
@@ -62,26 +69,24 @@ public class NetworkParticipantResource {
                                                           @QueryParam("inttraCompanyId") String inttraCompanyId,
                                                           @QueryParam("carrierId") String carrierId,
                                                           @QueryParam("scacCode") String scacCode,
-                                                          @QueryParam("networkFunctionCode") String networkFunctionCode
-                                                          ) {
+                                                          @QueryParam("networkFunctionCode") String networkFunctionCode,
+                                                          @QueryParam("globalParentId") Integer globalParentId) {
 
-        if (Strings.isNullOrEmpty(type) && Strings.isNullOrEmpty(globalId) && Strings.isNullOrEmpty(name) &&
+        if (Strings.isNullOrEmpty(globalId) && Strings.isNullOrEmpty(name) &&
               Strings.isNullOrEmpty(name1) && Strings.isNullOrEmpty(name2) && Strings.isNullOrEmpty(status) &&
               Strings.isNullOrEmpty(inttraCompanyId) && Strings.isNullOrEmpty(carrierId)
-              && Strings.isNullOrEmpty(scacCode) && Strings.isNullOrEmpty(networkFunctionCode)) {
+              && Strings.isNullOrEmpty(scacCode) && Strings.isNullOrEmpty(networkFunctionCode) && globalParentId == null) {
             return persistenceLayer.getAllNetworkParticipants();
         } else {
-            return persistenceLayer.getNetworkParticipant(buildNetworkParticipant(type, globalId, name, name1, name2, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode));
+            return persistenceLayer.getNetworkParticipant(buildNetworkParticipant(globalId, name, name1, name2, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode, globalParentId));
         }
     }
 
-    public NetworkParticipant buildNetworkParticipant(String type, String globalId, String name,
-                                                      String name1, String name2, String status, String inttraCompanyId,
-                                                      String carrierId, String scacCode, String networkFunctionCode) {
+    public NetworkParticipant buildNetworkParticipant(String globalId, String name, String name1, String name2,
+                                                      String status, String inttraCompanyId, String carrierId,
+                                                      String scacCode, String networkFunctionCode, Integer globalParentId) {
 
-        List<Identifier<NetworkParticipantIdentifierType>> identifiers = null;
-
-        identifiers = new ArrayList<>();
+        List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
 
         if (!Strings.isNullOrEmpty(inttraCompanyId)) {
             Identifier<NetworkParticipantIdentifierType> identifier1 = new Identifier<>();
@@ -118,6 +123,7 @@ public class NetworkParticipantResource {
 
         NetworkParticipant networkParticipant = new NetworkParticipant();
         networkParticipant.setGlobalId(globalId);
+        networkParticipant.setGlobalParentId(globalParentId);
         networkParticipant.setName(name);
         networkParticipant.setName1(name1);
         networkParticipant.setName2(name2);

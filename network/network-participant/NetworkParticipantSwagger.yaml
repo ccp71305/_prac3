@@ -1,0 +1,301 @@
+swagger: '2.0'
+info:
+  version: '1.0'
+  title: Network Participants
+
+definitions:
+  Address:
+    properties:
+      street1:
+        type: string
+      street2:
+        type: string
+      street3:
+        type: string
+      street4:
+        type: string
+      subdivision:
+        type: string
+      city:
+        type: string
+      country:
+        type: string
+      geoLocationId:
+        type: string
+      latitude:
+        type: string
+      longitude:
+        type: string
+      type:
+        type: string
+      audit:
+        $ref: '#/definitions/Audit'
+  NetworkFunction:
+    properties:
+      functionCode:
+        type: string
+        enum:
+          - Agent
+          - Carrier_NVO
+          - Carrier_VO
+          - Consignee
+          - CustomsBroker
+          - Forwarder
+          - Manufacturer
+          - NotifyParty
+          - OriginalShipper
+          - Requestor
+          - Shipper
+          - Supplier
+          - UltimateConsignee
+  NetworkParticipant:
+    properties:
+      id:
+        type: integer
+      inttraCompanyId:
+        type: integer
+      address:
+        type: array
+        items:
+          $ref: '#/definitions/Address'
+      name:
+        type: string
+      name1:
+        type: string
+      name2:
+        type: string
+      networkFunction:
+        type: array
+        items:
+          $ref: '#/definitions/NetworkFunction'
+      globalParentId:
+        type: integer
+      registered:
+        type: boolean
+      audit:
+        $ref: '#/definitions/Audit'
+  Connection:
+    properties:
+      participant: 
+        $ref: '#/definitions/NetworkParticipant'
+      alias:
+        type: string        
+      managingParticipant:
+        $ref: '#/definitions/NetworkParticipant'
+  ConnectionType: &CONNTYPE  
+    type: string
+    enum: 
+      - customer
+  Audit:
+    properties:
+      lastModifiedBy:
+        type: string
+      lastModifiedDateUtc:
+        type: object
+
+basePath: /network
+schemes:
+  - https
+  
+paths:
+  /reference/participants:
+    get:
+      description: Search for participants, at least one parameter must be passed. 
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - type: integer
+          name: inttraCompanyId
+          in: query
+          required: false
+        - type: string
+          name: name
+          description: |-
+            exact match search unless contains "%" wildcard character
+          in: query
+          required: false
+        - type: string
+          name: name1
+          description: |-
+            exact match search unless contains "%" wildcard character
+          in: query
+          required: false
+        - type: string
+          name: name2
+          description: |-
+            exact match search unless contains "%" wildcard character
+          in: query
+          required: false
+        - type: string
+          name: networkFunctionCode
+          in: query
+          required: false
+        - type: string
+          name: scacCode
+          in: query
+          required: false
+        - type: integer
+          name: globalParentId
+          description: |-
+            Exact match by globalParentId. If is less than zero - returns only global participants.
+          in: query
+          required: false
+      responses:
+        '200':
+          description: OK
+          headers: {}
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/NetworkParticipant'
+    post:
+      description: |-
+        {@inheritDoc}
+         <p>
+         {@see https://stormpath.com/blog/put-or-post}
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - name: body
+          in: body
+          required: true
+          schema:
+            $ref: '#/definitions/NetworkParticipant'
+      responses:
+        '200':
+          description: OK
+          headers: {}
+          schema:
+            $ref: '#/definitions/NetworkParticipant'
+  /reference/participants/{id}:
+    get:
+      description: 'Get Network Participant By Network ParticipantId'
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - type: integer
+          name: id
+          in: path
+          required: true
+      responses:
+        '200':  
+          description: OK
+          headers: {}
+          schema:
+            $ref: '#/definitions/NetworkParticipant'
+  /connections:
+    get:
+      description: |-
+        Retrieve network companies associated with a user's company with the given connection type. 
+        Also retrieves the alias of the target companies. 
+        
+        type - [customer]
+        name - starts with wildcard search for 1+ char. 
+        
+      produces:
+        - application/json
+      parameters:
+        - in: query
+          name: type
+          <<: *CONNTYPE
+          required: true
+        - in: query
+          name: name
+          type: string
+          required: false
+      responses:
+        '200':
+          description: OK
+          headers: {}
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/Connection'     
+              
+  /connections/invite:
+    post:
+      description: |-
+        Add a network relationship to the user's global company. 
+        
+        This api will create a new company and connect them with the user's global company or controlling branch with the provided type if specified within the current module. 
+        
+        An alias will be created where the global company is the designated owner of the alias.
+        
+        globalParticipantId will be ignored when globalParent is set to true.
+      consumes: 
+        - application/json
+      parameters:
+        - in: body
+          name: body
+          description: ''
+          required: true
+          schema:
+            type: object
+            required:
+              - name
+              - address
+              - alias
+            properties: 
+              name: 
+                type: string
+              address:
+                $ref: '#/definitions/Address'
+              globalParent:
+                type: boolean
+              globalParticipantId:
+                type: integer
+              managingParticipantId:
+                type: integer
+              alias:
+                type: string
+      responses:
+        '200':
+          description: OK
+          headers: {}
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/Connection'
+  /connections/link:
+    post:
+      description: |-
+        Add a network relationship to the user's specified company. 
+        
+        This api will associate the referenced company with the user's global company or controlling branch if specified within the current module. 
+        
+        An alias will be created where the Global Company is the designated owner of the alias.
+        
+        globalParticipantId will be ignored when globalParent is set to true.
+      consumes: 
+        - application/json
+      parameters:
+        - in: body
+          name: body
+          description: ''
+          required: true
+          schema:
+            type: object
+            required:
+              - networkParticipantId
+              - alias
+            properties: 
+              networkParticipantId:
+                type: integer
+              managingParticipantId:
+                type: integer
+              alias:
+                type: string
+      responses:
+        '200':
+          description: OK
+          headers: {}
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/Connection'

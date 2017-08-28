@@ -1,14 +1,24 @@
 package com.inttra.mercury.connections.model;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Date;
+
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 public class ConnectionDetails {
+    public ConnectionDetails(Integer sourceNetworkParticipantId, Integer targetNetworkParticipantId) {
+        this.sourceNetworkParticipantId = sourceNetworkParticipantId;
+        this.targetNetworkParticipantId = targetNetworkParticipantId;
+    }
 
-    private Integer managingParticipantId;
-    private Integer participantId;
+    private Integer globalNetworkParticipantId;
+    private Integer sourceNetworkParticipantId;
+    private Integer targetNetworkParticipantId;
+    private String module;
+    private ConnectionType type;
+    private boolean active;
+    private Date lastModifiedDate;
+    private String lastModifiedBy;
 }

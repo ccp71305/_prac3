@@ -1,0 +1,44 @@
+swagger: '2.0'
+info:
+  version: '1.0'
+  title: Geography
+
+definitions:
+  Geography:
+    properties:
+      locationId:
+        type: integer
+      locationName:
+        type: string
+      subdivisionName:
+        type: string
+      countryName:
+        type: string
+      unLocode:
+        type: string
+
+basePath: /network
+schemes:
+  - https
+
+paths:
+  /reference/geography/search:
+    get:
+      description: search for geography by input inclusion
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - type: string
+          name: input
+          in: query
+          required: true
+      responses:
+        '200':
+          description: OK
+          headers: {}
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/Geography'
