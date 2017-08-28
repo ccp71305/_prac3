@@ -11,7 +11,7 @@
 DROP TABLE IF EXISTS `Client`;
 
 CREATE TABLE `Client` (
-  `clientId` varchar(256) NOT NULL DEFAULT '',
+  `clientId` varchar(128) NOT NULL DEFAULT '',
   `clientSecret` varchar(256) DEFAULT NULL,
   `clientName` varchar(256) DEFAULT NULL,
   `clientType` varchar(35) DEFAULT NULL,
@@ -32,7 +32,7 @@ CREATE TABLE `Client` (
 DROP TABLE IF EXISTS `Token`;
 
 CREATE TABLE `Token` (
-  `accessToken` varchar(256) NOT NULL DEFAULT '',
+  `accessToken` varchar(128) NOT NULL DEFAULT '',
   `clientId` varchar(256) DEFAULT NULL,
   `userId` int(11) DEFAULT NULL,
   `grantType` varchar(35) DEFAULT NULL,
