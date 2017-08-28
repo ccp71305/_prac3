@@ -97,7 +97,7 @@ public class OAuthResourceTest {
                   .queryParam("partner", ODEX)
                       .request().header("Authorization", authorizationToken).get(String.class);
 
-                String authKey = response.substring(response.indexOf(ODEX+":"));
+                String authKey = response.substring(response.indexOf(ODEX + ":"), response.indexOf("\"}"));
                 authKey = "Bearer " + authKey;
 
                 User validateUserResponse = resources.client().target("/auth/validate-user")
