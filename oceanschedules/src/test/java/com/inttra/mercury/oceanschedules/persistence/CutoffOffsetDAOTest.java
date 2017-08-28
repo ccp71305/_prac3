@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.oceanschedules.domain.ScheduleCutoffOffset;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleCutoffOffsetMapper;
 import org.junit.BeforeClass;
@@ -25,7 +26,8 @@ public class CutoffOffsetDAOTest {
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Collections.singleton(ScheduleCutoffOffsetMapper.class),
-            Collections.emptyList()
+            Collections.emptyList(),
+            ServiceName.OS
     );
 
     @BeforeClass

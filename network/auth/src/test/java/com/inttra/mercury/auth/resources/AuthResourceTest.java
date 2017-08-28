@@ -13,6 +13,7 @@ import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.PartnerDetails;
 import com.inttra.mercury.config.SecurityResources;
+import com.inttra.mercury.db.migration.ServiceName;
 import org.assertj.core.util.Strings;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -32,6 +33,7 @@ import static org.mockito.Mockito.when;
 @Category(IntegrationTest.class)
 public class AuthResourceTest {
 
+    public static final String ODEX = "odex_1";
     private static ClientResource clientResource;
 
     private static Client client;
@@ -48,8 +50,9 @@ public class AuthResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-          Arrays.asList(ClientMapper.class, TokenMapper.class),
-          Collections.emptyList()
+            Arrays.asList(ClientMapper.class, TokenMapper.class),
+            Collections.emptyList(),
+            ServiceName.AUTH
     );
 
     @BeforeClass
@@ -61,10 +64,10 @@ public class AuthResourceTest {
         ptuiAuthenticator = mock(PtuiAuthenticator.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
-        when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails("odex", "/redirect/validate"));
+        when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails(ODEX, "/redirect/validate"));
         authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator);
 
-        client = Client.builder().clientId("3").clientName("odex").clientSecret("Secret").clientType("Application")
+        client = Client.builder().clientId("3").clientName(ODEX).clientSecret("Secret").clientType("Application")
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);
     }

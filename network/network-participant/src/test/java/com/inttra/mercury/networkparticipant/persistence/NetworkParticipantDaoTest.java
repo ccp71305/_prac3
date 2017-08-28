@@ -2,6 +2,7 @@ package com.inttra.mercury.networkparticipant.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.*;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
@@ -40,8 +41,9 @@ public class NetworkParticipantDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-          Collections.singleton(NetworkParticipantMapper.class),
-          Collections.emptyList()
+            Collections.singleton(NetworkParticipantMapper.class),
+            Collections.emptyList(),
+            ServiceName.NETWORK_PARTICIPANT
     );
 
     @AfterClass

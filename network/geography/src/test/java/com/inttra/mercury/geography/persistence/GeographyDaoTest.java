@@ -3,6 +3,7 @@ package com.inttra.mercury.geography.persistence;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
@@ -53,7 +54,8 @@ public class GeographyDaoTest {
                     SubdivisionMapper.class,
                     CountryMapper.class
             ),
-            Collections.emptyList()
+            Collections.emptyList(),
+            ServiceName.GEOGRAPHY
     );
     private static CountryMapper countryMapper;
     private static SubdivisionMapper subMapper;

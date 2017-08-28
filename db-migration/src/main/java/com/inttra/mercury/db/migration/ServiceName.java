@@ -15,6 +15,9 @@ public final class ServiceName {
     public static final String NETWORK_PARTICIPANT = "network_participant";
     public static final String SUBSCRIPTIONS = "subscriptions";
 
+    public static final String ALL_SERVICES_ALIAS = "all";
+    public static final String NETWORK_SERVICES_ALIAS = "network";
+
     public static final List<String> ALL_SERVICES = asList(
             OS, ALIASES, AUTH, CONFIG_SERVICE, GEOGRAPHY, INTEGRATION_PROFILE, NETWORK_PARTICIPANT, SUBSCRIPTIONS);
 

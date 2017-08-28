@@ -13,6 +13,7 @@ import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.PartnerDetails;
 import com.inttra.mercury.config.SecurityResources;
+import com.inttra.mercury.db.migration.ServiceName;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import org.assertj.core.util.Strings;
 import org.glassfish.jersey.client.ClientResponse;
@@ -32,6 +33,8 @@ import static org.mockito.Mockito.when;
 @Category(IntegrationTest.class)
 public class OAuthResourceTest {
 
+    private static final String ODEX = "odex_1";
+
     private static ClientResource clientResource;
 
     private static Client client;
@@ -48,8 +51,9 @@ public class OAuthResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-          Arrays.asList(ClientMapper.class, TokenMapper.class),
-          Collections.emptyList()
+            Arrays.asList(ClientMapper.class, TokenMapper.class),
+            Collections.emptyList(),
+            ServiceName.AUTH
     );
 
     @BeforeClass
@@ -61,14 +65,14 @@ public class OAuthResourceTest {
         ptuiAuthenticator = mock(PtuiAuthenticator.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
-        when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails("odex", "/redirect/validate"));
+        when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails(ODEX, "/redirect/validate"));
         when(ptuiAuthenticator.authenticate("12345")).thenReturn(User.builder().companyId(1).companyName("Test")
               .emailAddress("a@b.com").firstName("John").surName("Doe").lastAccess("last access").checkLegalAgreement(true).loginName("Tester")
               .activityId("1").primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
 
         authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator);
 
-        client = Client.builder().clientId("odex").clientName("Test").clientSecret("Secret").clientType("Application")
+        client = Client.builder().clientId(ODEX).clientName("Test").clientSecret("Secret").clientType("Application")
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);
     }
@@ -90,10 +94,10 @@ public class OAuthResourceTest {
 
             try {
                 String response = resources.client().target("/auth/sso")
-                  .queryParam("partner", "odex")
+                  .queryParam("partner", ODEX)
                       .request().header("Authorization", authorizationToken).get(String.class);
 
-                String authKey = response.substring(response.indexOf("odex:"), response.indexOf("\"}"));
+                String authKey = response.substring(response.indexOf(ODEX + ":"), response.indexOf("\"}"));
                 authKey = "Bearer " + authKey;
 
                 User validateUserResponse = resources.client().target("/auth/validate-user")

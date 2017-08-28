@@ -1,14 +1,3 @@
-USE Network;
-
-DROP TABLE IF EXISTS UIConfiguration;
-
-CREATE TABLE UIConfiguration (
-  name                  VARCHAR(120),
-  value                 VARCHAR(120),
-  lastModifiedTimestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (name)
-);
-
 insert into UIConfiguration(name, value, lastModifiedTimestamp) values
 ('oceanScheduleEnabled', 'false', CURRENT_TIMESTAMP),
 ('blueHeaderBarEnabled', 'false', CURRENT_TIMESTAMP),

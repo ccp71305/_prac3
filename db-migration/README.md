@@ -31,10 +31,10 @@ There are possibilities to run it as a maven goal or as a java app using main cl
 ### How to run
 
 #### With Maven
-```mvn clean compile exec:java@migrate -Dcmd="--projects all --env int"```
+```mvn clean compile exec:java@migrate -Dcmd="--projects all --env <env>"```
 
 #### With main class
-```com.inttra.mercury.db.migration.DbMigration --projects all --env int```
+```com.inttra.mercury.db.migration.DbMigration --projects all --env <env>```
 
 ## *projects* option
 **projects** option can have multiple projects (services) separated by comma OR one of the aliases: 
