@@ -2,6 +2,7 @@ package com.inttra.mercury.cam;
 
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
+import com.inttra.mercury.cam.resources.ContractResource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +19,7 @@ public class ContainerAllocationApplication {
 
         // Bring your own Resources!
         List<Class> resourceList = new ArrayList();
+        resourceList.add(ContractResource.class);
 
 
         /** List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
