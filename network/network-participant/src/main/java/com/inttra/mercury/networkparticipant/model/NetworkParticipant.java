@@ -38,7 +38,6 @@ public class NetworkParticipant {
 
     private List<Address> address;
 
-    @JsonIgnore
     private List<Identifier<NetworkParticipantIdentifierType>> identifier;
 
     private List<NetworkFunction> networkFunction;
