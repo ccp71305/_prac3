@@ -16,6 +16,7 @@ import com.wix.mysql.config.MysqldConfig;
 import io.dropwizard.db.DataSourceFactory;
 import io.dropwizard.jackson.Jackson;
 import io.dropwizard.testing.ResourceHelpers;
+import lombok.extern.java.Log;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.junit.rules.ExternalResource;
 import org.mybatis.guice.MyBatisModule;
@@ -55,7 +56,7 @@ public class GuiceDatabaseRule extends ExternalResource {
             testConfiguration = mapper.readValue(new File(resource), TestConfiguration.class);
             System.out.println(testConfiguration.toString());
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("Can't find local MySql config. Starting embedded MySql server...");
             startEmbeddedServer();
         }
     }

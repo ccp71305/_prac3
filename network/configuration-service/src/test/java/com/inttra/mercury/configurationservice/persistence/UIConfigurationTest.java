@@ -35,7 +35,13 @@ public class UIConfigurationTest {
     @Test
     public void selectAll() throws Exception {
         List<UIConfigurationEntry> uiConfigurations = persistenceLayer.selectAll();
-        assertTrue(uiConfigurations.isEmpty());
+        assert (!uiConfigurations.isEmpty());
+        assert (uiConfigurations.contains(new UIConfigurationEntry("oceanScheduleEnabled", "false")));
+        assert (uiConfigurations.contains(new UIConfigurationEntry("blueHeaderBarEnabled", "false")));
+        assert (uiConfigurations.contains(new UIConfigurationEntry("vesselAPIEnabled", "false")));
+        assert (uiConfigurations.contains(new UIConfigurationEntry("geographyEnabled", "false")));
+        assert (uiConfigurations.contains(new UIConfigurationEntry("enableOdex", "false")));
+        assert (uiConfigurations.contains(new UIConfigurationEntry("integrationProfileEnabled", "false")));
     }
 
 }

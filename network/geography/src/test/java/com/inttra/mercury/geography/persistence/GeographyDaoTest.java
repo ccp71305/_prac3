@@ -30,9 +30,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.function.BiConsumer;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static org.junit.Assert.assertEquals;
@@ -139,17 +136,14 @@ public class GeographyDaoTest {
     @Test
     public void getLocation() throws IOException, ParseException {
         List<Geography> geographies = persistenceLayer.getAll();
-
-        locations.forEach((locationId, location) -> {
-            Geography geoRecord = geographies.stream()
-                    .filter(geography -> locationId.equals(geography.getLocationId()))
-                    .findAny()
-                    .get();
-
-            assertEquals(location.getId(), geoRecord.getLocationId());
-            assertEquals(location.getStandardName(), geoRecord.getLocationName());
-            assertEquals(testSubDiv.getStandardName(), geoRecord.getSubdivisionName());
-            assertEquals(testCountry.getStandardName(), geoRecord.getCountryName());
+        assertEquals(locations.size(), geographies.size());
+        geographies.forEach(geo -> {
+            Location loc = locations.get(geo.getLocationId());
+            assertNotNull(loc);
+            assertEquals(loc.getId(), geo.getLocationId());
+            assertEquals(loc.getStandardName(), geo.getLocationName());
+            assertEquals(testSubDiv.getStandardName(), geo.getSubdivisionName());
+            assertEquals(testCountry.getStandardName(), geo.getCountryName());
         });
     }
 
