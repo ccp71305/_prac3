@@ -17,12 +17,15 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonIgnoreProperties(ignoreUnknown = true, value = {"userId", "primaryKey"})
 @DynamoDBTable(tableName="CamContract")
 public class Contract {
 
     @DynamoDBHashKey(attributeName = "primaryKey")
     private String primaryKey;
+
+    @DynamoDBIndexHashKey(attributeName="userId", globalSecondaryIndexName = "userIdIndex")
+    private Integer userId;
 
     @DynamoDBAttribute(attributeName="contractNumber")
     @JsonProperty(value = "contractNumber")

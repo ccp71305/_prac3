@@ -18,14 +18,10 @@ public class ContainerAllocationApplicationInjector implements com.google.inject
                 .withEndpointConfiguration(new AwsClientBuilder.EndpointConfiguration("http://localhost:8000", "us-west-2"))
                 .build();
 
-        // DynamoDB Document API. This class is the entry point to make use of fundamental api underlying ORM
-        DynamoDB dynamoDB = new DynamoDB(client);
-
         // Reuse mapper for ORM as documented in aws
         DynamoDBMapper mapper = new DynamoDBMapper(client);
 
         binder.bind(AmazonDynamoDB.class).toInstance(client);
-        binder.bind(DynamoDB.class).toInstance(dynamoDB);
         binder.bind(DynamoDBMapper.class).toInstance(mapper);
     }
 }
