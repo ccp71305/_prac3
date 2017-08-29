@@ -5,10 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.cam.persistence.converter.CommitmentTypeConverter;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.Date;
 import java.util.List;
@@ -18,6 +15,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true, value = {"userId", "primaryKey"})
+@EqualsAndHashCode(of ={"contractNumber", "effectiveFrom", "effectiveUntil"})
 @DynamoDBTable(tableName="CamContract")
 public class Contract {
 

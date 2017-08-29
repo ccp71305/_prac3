@@ -15,6 +15,7 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Path("/contract")
 @Slf4j
@@ -30,7 +31,7 @@ public class ContractResource {
     @GET
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
-    public Response get(@Context SecurityContext securityContext) {
+    public Response getAll(@Context SecurityContext securityContext) {
         User user = (User) securityContext.getUserPrincipal();
         List<Contract> contracts = contractService.getAllContract(user.getUserId());
         return Response.status(Response.Status.OK).entity(contracts).build();
@@ -45,9 +46,13 @@ public class ContractResource {
                         @PathParam("effectiveFrom") Long effectiveFrom,
                         @PathParam("effectiveUntil") Long effectiveUntil) {
         User user = (User) securityContext.getUserPrincipal();
-        Contract contract = contractService.getContract(Long.valueOf(contractNumber), new Date(effectiveFrom),
+        Optional<Contract> optionalContract = contractService.getContract(Long.valueOf(contractNumber), new Date(effectiveFrom),
                 new Date(effectiveUntil), user.getUserId());
-        return Response.status(Response.Status.OK).entity(contract).build();
+        if (optionalContract.isPresent()) {
+            return Response.status(Response.Status.OK).entity(optionalContract.get()).build();
+        } else {
+            return Response.status(Response.Status.OK).build();
+        }
     }
 
     @PUT
@@ -70,7 +75,9 @@ public class ContractResource {
                            @PathParam("effectiveFrom") Long effectiveFrom,
                            @PathParam("effectiveUntil") Long effectiveUntil) {
 
-        contractService.deleteContract(Long.valueOf(contractNumber), new Date(effectiveFrom), new Date(effectiveUntil));
+        User user = (User) securityContext.getUserPrincipal();
+        contractService.deleteContract(Long.valueOf(contractNumber), new Date(effectiveFrom),
+                new Date(effectiveUntil), user.getUserId());
         return Response.status(Response.Status.OK).build();
     }
 
