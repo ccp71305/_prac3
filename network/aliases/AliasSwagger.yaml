@@ -1,0 +1,102 @@
+swagger: '2.0'
+info:
+  version: '1.0'
+  title: Alias Service
+basePath: /network
+paths:
+  '/alias/{owner}/{ownerId}/{refType}':
+    get:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - description: '- type of owner entity (PARTICIPANT)'
+          name: owner
+          enum:
+            - PARTICIPANT
+          in: path
+          required: true
+          type: string
+        - description: '- id of owner entity'
+          format: int32
+          in: path
+          name: ownerId
+          required: true
+          type: integer
+        - description: '- type of referenced entity (LOCATION, PARTICIPANT, etc.)'
+          enum:
+            - PARTICIPANT
+            - LOCATION
+          in: path
+          name: refType
+          required: true
+          type: string
+        - description: '- owner-specific name for exact referenced entity. Use if you resolve aliased entity'
+          in: query
+          name: alias
+          type: string
+        - description: '- id of referenced entity. Use if you looking for primary alias between entities'
+          format: int32
+          in: query
+          name: refId
+          type: integer
+      responses:
+        '200':
+          description: Full alias info
+          schema:
+            $ref: '#/definitions/Alias'
+      description: |-
+        Which exactly Location is called "Jurong" by Participant #1?
+         <p>
+         If "refId" parameter is greater then zero then read it as:
+         What is primary alias between owner entity and referenced entity?
+         E.g. How does Participant #1 primarily call Location #3?
+        <p>
+         If "alias" query parameter not blank then read it as:
+         Which exactly {refType} is called {alias} by {owner} with {id}?
+         E.g.  How does Participant #1 primarily call Location #3?
+definitions:
+  Alias:
+    properties:
+      id:
+        description: Primary key for alias
+        format: int32
+        type: integer
+      ownerType:
+       description: Owner entity represented by type & id
+       enum:
+         - PARTICIPANT
+       type: string
+      ownerId:
+       format: int32
+       type: integer
+      alias:
+        description: Name of association "owner to referenced entity"
+        type: string
+      refId:
+        format: int32
+        type: integer
+      refType:
+        description: Referenced entity represented by type & id
+        enum:
+          - PARTICIPANT
+          - LOCATION
+        type: string
+      active:
+        description: Flag for active alias
+        type: boolean
+      lastModifiedBy:
+        type: string
+      lastModifiedDateUtc:
+        format: date-time
+        type: string
+      prime:
+        description: Flag for primary alias among other aliases to referenced entity
+        type: boolean
+    required:
+      - ownerType
+      - refType
+      - alias
+      - refId
+      - ownerId

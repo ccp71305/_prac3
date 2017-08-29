@@ -1,44 +1,690 @@
 swagger: '2.0'
 info:
   version: '1.0'
-  title: Geography
-
-definitions:
-  Geography:
-    properties:
-      locationId:
-        type: integer
-      locationName:
-        type: string
-      subdivisionName:
-        type: string
-      countryName:
-        type: string
-      unLocode:
-        type: string
-
+  title: Geography Service
 basePath: /network
-schemes:
-  - https
-
 paths:
-  /reference/geography/search:
+  /reference/country:
     get:
-      description: search for geography by input inclusion
       consumes:
         - application/json
       produces:
         - application/json
       parameters:
-        - type: string
-          name: input
-          in: query
-          required: true
+        - in: query
+          name: standardName
+          type: string
+        - in: query
+          name: latitude
+          type: string
+        - in: query
+          name: longitude
+          type: string
+        - in: query
+          name: status
+          type: string
+        - in: query
+          name: ISOAlpha2
+          type: string
+        - in: query
+          name: ISOAlpha3
+          type: string
+        - in: query
+          name: ISONumeric
+          type: string
+        - in: query
+          name: alternativeName
+          type: string
       responses:
         '200':
-          description: OK
-          headers: {}
+          description: No response was specified
           schema:
+            items:
+              $ref: '#/definitions/Country'
             type: array
+      tags:
+        - reference_country
+      description: 'Country exact match'
+    post:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: country
+          required: true
+          schema:
+            $ref: '#/definitions/Country'
+      responses:
+        '200':
+          description: No response was specified
+          schema:
+            $ref: '#/definitions/Country'
+      tags:
+        - reference_country
+      description: 'Add new Country'
+  '/reference/country/{id}':
+    delete:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - format: int32
+          in: path
+          name: id
+          required: true
+          type: integer
+      responses:
+        '200':
+          description: No response was specified
+      tags:
+        - reference_country
+    get:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - format: int32
+          in: path
+          name: id
+          required: true
+          type: integer
+      responses:
+        '200':
+          description: Country by Id
+          schema:
+            $ref: '#/definitions/Country'
+      tags:
+        - reference_country
+      description: 'Country by Id'
+    put:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: country
+          required: true
+          schema:
+            $ref: '#/definitions/Country'
+        - format: int32
+          in: path
+          name: id
+          required: true
+          type: integer
+      responses:
+        '200':
+          description: Returned Updated Country
+          schema:
+            $ref: '#/definitions/Country'
+      tags:
+        - reference_country
+  /reference/geography/all:
+    get:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: All Geography records returned
+          schema:
             items:
               $ref: '#/definitions/Geography'
+            type: array
+      tags:
+        - reference_geography
+      operationId: getAll
+  /reference/geography/codes:
+    get:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: query
+          items:
+            type: string
+          name: code
+          type: array
+      responses:
+        '200':
+          description: Location by Location codes
+          schema:
+            items:
+              $ref: '#/definitions/Geography'
+            type: array
+      tags:
+        - reference_geography
+      operationId: getByLocationCodes
+  /reference/geography/search:
+    get:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: query
+          name: input
+          type: string
+      responses:
+        '200':
+          description: Returns Geography if input matches name/code
+          schema:
+            items:
+              $ref: '#/definitions/Geography'
+            type: array
+      tags:
+        - reference_geography
+      operationId: search
+  '/reference/geography/{code}':
+    get:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: path
+          name: code
+          required: true
+          type: string
+        - in: query
+          name: effectiveDate
+          type: string
+      responses:
+        '200':
+          description: Geography by exact location code
+          schema:
+            $ref: '#/definitions/Geography'
+      tags:
+        - reference_geography
+      operationId: getByLocationCode
+  /reference/location:
+    get:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: query
+          name: standardName
+          type: string
+        - format: int32
+          in: query
+          name: countryReference
+          type: integer
+        - format: int32
+          in: query
+          name: subdivisionReference
+          type: integer
+        - in: query
+          name: latitude
+          type: string
+        - in: query
+          name: longitude
+          type: string
+        - in: query
+          name: status
+          type: string
+        - in: query
+          name: unlocode
+          type: string
+        - in: query
+          name: alternativeName
+          type: string
+      responses:
+        '200':
+          description: Search by Location
+          schema:
+            items:
+              $ref: '#/definitions/Location'
+            type: array
+      tags:
+        - reference_location
+      description: 'Search by Location'
+      operationId: getLocation
+    post:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: location
+          required: true
+          schema:
+            $ref: '#/definitions/Location'
+      responses:
+        '200':
+          description: Newly created Location returned
+          schema:
+            $ref: '#/definitions/Location'
+      tags:
+        - reference_location
+      description: 'Add new Location'
+      operationId: addNewLocation
+  '/reference/location/{id}':
+    delete:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - format: int32
+          in: path
+          name: id
+          required: true
+          type: integer
+      responses:
+        '200':
+          description: No response was specified
+      tags:
+        - reference_location
+    get:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - format: int32
+          in: path
+          name: id
+          required: true
+          type: integer
+      responses:
+        '200':
+          description: Location By Id
+          schema:
+            $ref: '#/definitions/Location'
+      tags:
+        - reference_location
+      description: 'Get Location By Id'
+      operationId: getLocationById
+    put:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: location
+          required: true
+          schema:
+            $ref: '#/definitions/Location'
+        - format: int32
+          in: path
+          name: id
+          required: true
+          type: integer
+      responses:
+        '200':
+          description: Updated Location
+          schema:
+            $ref: '#/definitions/Location'
+      tags:
+        - reference_location
+      operationId: updateLocation
+  /reference/subdivision:
+    get:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: query
+          name: standardName
+          type: string
+        - format: int32
+          in: query
+          name: countryReference
+          type: integer
+        - in: query
+          name: latitude
+          type: string
+        - in: query
+          name: longitude
+          type: string
+        - in: query
+          name: status
+          type: string
+        - in: query
+          name: ISO3166_2
+          type: string
+        - in: query
+          name: alternativeName
+          type: string
+      responses:
+        '200':
+          description: No response was specified
+          schema:
+            items:
+              $ref: '#/definitions/Subdivision'
+            type: array
+      tags:
+        - reference_subdivision
+      description: 'Search subdivision'
+      operationId: getSubdivision
+    post:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: subdivision
+          required: true
+          schema:
+            $ref: '#/definitions/Subdivision'
+      responses:
+        '200':
+          description: No response was specified
+          schema:
+            $ref: '#/definitions/Subdivision'
+      tags:
+        - reference_subdivision
+      description: 'Add new Subdivision'
+      operationId: addNewSubdivision
+  '/reference/subdivision/{id}':
+    delete:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - format: int32
+          in: path
+          name: id
+          required: true
+          type: integer
+      responses:
+        '200':
+          description: Delete Subdivision
+      tags:
+        - reference_subdivision
+    get:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - format: int32
+          in: path
+          name: id
+          required: true
+          type: integer
+      responses:
+        '200':
+          description: No response was specified
+          schema:
+            $ref: '#/definitions/Subdivision'
+      tags:
+        - reference_subdivision
+      description: 'Get Subdivision By Id'
+      operationId: getSubdivisionById
+    put:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: subdivision
+          required: true
+          schema:
+            $ref: '#/definitions/Subdivision'
+        - format: int32
+          in: path
+          name: id
+          required: true
+          type: integer
+      responses:
+        '200':
+          description: Update Subdivision
+          schema:
+            $ref: '#/definitions/Subdivision'
+      tags:
+        - reference_subdivision
+      operationId: updateSubdivision
+definitions:
+  Aka:
+    properties:
+      active:
+        type: boolean
+      createdBy:
+        type: string
+      createdDateUtc:
+        format: date-time
+        type: string
+      id:
+        format: int32
+        type: integer
+      lastModifiedBy:
+        type: string
+      lastModifiedDateUtc:
+        format: date-time
+        type: string
+      status:
+        type: string
+      statusBy:
+        type: string
+      statusDateUtc:
+        format: date-time
+        type: string
+      value:
+        type: string
+  Country:
+    properties:
+      aka:
+        items:
+          $ref: '#/definitions/Aka'
+        type: array
+      createdBy:
+        type: string
+      createdDateUtc:
+        format: date-time
+        type: string
+      id:
+        description: id - Unique Identifier of the Country
+        format: int32
+        type: integer
+      identifiers:
+        items:
+          $ref: '#/definitions/GeographyIdentifier'
+        type: array
+      lastModifiedBy:
+        type: string
+      lastModifiedDateUtc:
+        format: date-time
+        type: string
+      latitude:
+        type: string
+      longitude:
+        type: string
+      standardName:
+        description: standardName - Standard Name of the Country
+        type: string
+      status:
+        type: string
+      statusBy:
+        type: string
+      statusDateUtc:
+        format: date-time
+        type: string
+      version:
+        format: int64
+        type: integer
+  Geography:
+    properties:
+      countryName:
+        type: string
+      identifiers:
+        items:
+          $ref: '#/definitions/GeographyIdentifier'
+        type: array
+      locationId:
+        format: int32
+        type: integer
+      locationName:
+        type: string
+      subdivisionName:
+        type: string
+      unLocode:
+        type: string
+  GeographyIdentifier:
+    properties:
+      createdBy:
+        type: string
+      createdDateUtc:
+        format: date-time
+        type: string
+      effectiveFromUtc:
+        format: date-time
+        type: string
+      effectiveUntilUtc:
+        format: date-time
+        type: string
+      id:
+        format: int32
+        type: integer
+      lastModifiedBy:
+        type: string
+      lastModifiedDateUtc:
+        format: date-time
+        type: string
+      status:
+        type: string
+      statusBy:
+        type: string
+      statusDateUtc:
+        format: date-time
+        type: string
+      type:
+        enum:
+          - ISO3166Alpha2
+          - ISO3166Alpha3
+          - ISO3166Alpha5
+          - UNLOCODE
+        type: string
+      value:
+        type: string
+  Location:
+    properties:
+      aka:
+        items:
+          $ref: '#/definitions/Aka'
+        type: array
+      countryReference:
+        format: int32
+        type: integer
+      createdBy:
+        type: string
+      createdDateUtc:
+        format: date-time
+        type: string
+      functions:
+        items:
+          $ref: '#/definitions/LocationFunction'
+        type: array
+      id:
+        description: id - Unique Identifier of the Location
+        format: int32
+        type: integer
+      identifiers:
+        items:
+          $ref: '#/definitions/GeographyIdentifier'
+        type: array
+      lastModifiedBy:
+        type: string
+      lastModifiedDateUtc:
+        format: date-time
+        type: string
+      latitude:
+        type: string
+      longitude:
+        type: string
+      standardName:
+        type: string
+      status:
+        type: string
+      statusBy:
+        type: string
+      statusDateUtc:
+        format: date-time
+        type: string
+      subdivisionReference:
+        format: int32
+        type: integer
+      version:
+        format: int64
+        type: integer
+  LocationFunction:
+    properties:
+      active:
+        type: boolean
+      createdBy:
+        type: string
+      createdDateUtc:
+        format: date-time
+        type: string
+      functionCode:
+        type: string
+      id:
+        format: int32
+        type: integer
+      lastModifiedBy:
+        type: string
+      lastModifiedDateUtc:
+        format: date-time
+        type: string
+  Subdivision:
+    properties:
+      aka:
+        items:
+          $ref: '#/definitions/Aka'
+        type: array
+      countryReference:
+        format: int32
+        type: integer
+      createdBy:
+        type: string
+      createdDateUtc:
+        format: date-time
+        type: string
+      id:
+        format: int32
+        type: integer
+      identifiers:
+        items:
+          $ref: '#/definitions/GeographyIdentifier'
+        type: array
+      lastModifiedBy:
+        type: string
+      lastModifiedDateUtc:
+        format: date-time
+        type: string
+      latitude:
+        type: string
+      longitude:
+        type: string
+      standardName:
+        type: string
+      status:
+        type: string
+      statusBy:
+        type: string
+      statusDateUtc:
+        format: date-time
+        type: string
+      version:
+        format: int64
+        type: integer
+tags:
+  - name: reference_country
+  - name: reference_geography
+  - name: reference_location
+  - name: reference_subdivision
+
