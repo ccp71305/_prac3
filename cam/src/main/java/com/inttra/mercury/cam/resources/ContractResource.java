@@ -59,7 +59,7 @@ public class ContractResource {
     @Timed
     @Consumes(MediaType.APPLICATION_JSON)
     public Response save(@Context SecurityContext securityContext, Contract contract) {
-        if (!isValidContract(contract)) {
+        if (!isInValidContract(contract)) {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
         User user = (User) securityContext.getUserPrincipal();
@@ -81,15 +81,12 @@ public class ContractResource {
         return Response.status(Response.Status.OK).build();
     }
 
-    private boolean isValidContract(Contract contract) {
-        if (Strings.isNullOrEmpty(contract.getCarrierName())
+    private boolean isInValidContract(Contract contract) {
+        boolean inValid = Strings.isNullOrEmpty(contract.getCarrierName())
                 || contract.getContractNumber() == null
                 || contract.getEffectiveFrom() == null
                 || contract.getEffectiveUntil() == null
-                || contract.getCommitments().size() == 0) {
-            return false;
-        } else {
-            return true;
-        }
+                || contract.getCommitments().size() == 0;
+        return inValid;
     }
 }
