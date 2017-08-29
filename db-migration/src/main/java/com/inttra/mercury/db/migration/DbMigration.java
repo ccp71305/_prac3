@@ -8,9 +8,6 @@ public class DbMigration {
 
     private static ConnectionSettingsReader DB_SETTINGS_READER = new ConnectionSettingsReader();
 
-    /**
-     * @param args --db.url jdbc:mysql://localhost:3306/network --db.user username --db.password password --projects all
-     */
     public static void main(String[] args) {
         Cli cli = new Cli();
         MigrationOptions options = null;
