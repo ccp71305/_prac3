@@ -1,6 +1,8 @@
 package com.inttra.mercury.db.migration;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static java.util.Arrays.asList;
 
@@ -23,4 +25,12 @@ public final class ServiceName {
 
     public static final List<String> NETWORK_SERVICES = asList(
             ALIASES, AUTH, CONFIG_SERVICE, GEOGRAPHY, INTEGRATION_PROFILE, NETWORK_PARTICIPANT, SUBSCRIPTIONS);
+
+    public static final Map<String, String> NAME_MAPPINGS;
+
+    static {
+        NAME_MAPPINGS = new HashMap<>();
+        NAME_MAPPINGS.put("OSNG", OS);
+        NAME_MAPPINGS.put("Network-Services", NETWORK_SERVICES_ALIAS);
+    }
 }
