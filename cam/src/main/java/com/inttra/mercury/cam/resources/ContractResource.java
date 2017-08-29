@@ -17,6 +17,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Date;
 
 @Path("/contract")
 @Slf4j
@@ -30,11 +31,14 @@ public class ContractResource {
     }
 
     @GET
-    @Path("{contractNumber}")
+    @Path("{contractNumber}/{effectiveFrom}/{effectiveUntil}")
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
-    public Response get(@Context SecurityContext securityContext, @PathParam("contractNumber") String contractNumber) {
-        Contract contract = contractService.getContract(Long.valueOf(contractNumber));
+    public Response get(@Context SecurityContext securityContext,
+                        @PathParam("contractNumber") String contractNumber,
+                        @PathParam("effectiveFrom") Long effectiveFrom,
+                        @PathParam("effectiveUntil") Long effectiveUntil) {
+        Contract contract = contractService.getContract(Long.valueOf(contractNumber), new Date(effectiveFrom), new Date(effectiveUntil));
         return Response.status(Response.Status.OK).entity(contract).build();
     }
 
@@ -47,10 +51,13 @@ public class ContractResource {
     }
 
     @DELETE
-    @Path("{contractNumber}")
+    @Path("{contractNumber}/{effectiveFrom}/{effectiveUntil}")
     @Timed
-    public Response delete(@Context SecurityContext securityContext, @PathParam("contractNumber") String id) {
-        contractService.deleteContract(Long.valueOf(id));
+    public Response delete(@Context SecurityContext securityContext,
+                           @PathParam("contractNumber") String contractNumber,
+                           @PathParam("effectiveFrom") Long effectiveFrom,
+                           @PathParam("effectiveUntil") Long effectiveUntil) {
+        contractService.deleteContract(Long.valueOf(contractNumber), new Date(effectiveFrom), new Date(effectiveUntil));
         return Response.status(Response.Status.OK).build();
     }
 }

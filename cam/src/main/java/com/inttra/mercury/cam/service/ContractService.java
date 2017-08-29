@@ -6,6 +6,8 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.cam.model.Contract;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Date;
+
 @Singleton
 @Slf4j
 public class ContractService {
@@ -17,15 +19,27 @@ public class ContractService {
         this.dynamoDBMapper = dynamoDBMapper;
     }
 
-    public Contract getContract(Long contractNumber) {
-        return dynamoDBMapper.load(Contract.class, contractNumber);
+    public Contract getContract(Long contractNumber, Date effectiveFrom, Date effectiveUntil) {
+        Contract contract = Contract.builder()
+                .contractNumber(contractNumber)
+                .effectiveFrom(effectiveFrom)
+                .effectiveUntil(effectiveUntil)
+                .build();
+        return dynamoDBMapper.load(Contract.class, contract.constructPrimaryKey());
     }
 
     public void saveContract(Contract contract) {
+        contract.setPrimaryKey(contract.constructPrimaryKey());
         dynamoDBMapper.save(contract);
     }
 
-    public void deleteContract(Long contractNumber) {
-        dynamoDBMapper.delete(Contract.builder().contractNumber(contractNumber).build());
+    public void deleteContract(Long contractNumber, Date effectiveFrom, Date effectiveUntil) {
+        Contract contract = Contract.builder()
+                .contractNumber(contractNumber)
+                .effectiveFrom(effectiveFrom)
+                .effectiveUntil(effectiveUntil)
+                .build();
+        contract.setPrimaryKey(contract.constructPrimaryKey());
+        dynamoDBMapper.delete(contract);
     }
 }
