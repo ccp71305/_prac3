@@ -3,7 +3,7 @@ package com.inttra.mercury.cam.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.model.Contract;
-import com.inttra.mercury.cam.service.AddContractService;
+import com.inttra.mercury.cam.service.ContractService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.GET;
@@ -22,31 +22,35 @@ import javax.ws.rs.core.SecurityContext;
 @Slf4j
 public class ContractResource {
 
-    private AddContractService addContractService;
+    private ContractService contractService;
 
     @Inject
-    public ContractResource(AddContractService addContractService) {
-        this.addContractService = addContractService;
+    public ContractResource(ContractService contractService) {
+        this.contractService = contractService;
     }
 
     @GET
+    @Path("{contractNumber}")
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
-    public Response get(@Context SecurityContext securityContext) {
-        return Response.status(Response.Status.OK).build();
+    public Response get(@Context SecurityContext securityContext, @PathParam("contractNumber") String contractNumber) {
+        Contract contract = contractService.getContract(Long.valueOf(contractNumber));
+        return Response.status(Response.Status.OK).entity(contract).build();
     }
 
     @PUT
     @Timed
     @Consumes(MediaType.APPLICATION_JSON)
     public Response save(@Context SecurityContext securityContext, Contract contract) {
+        contractService.saveContract(contract);
         return Response.status(Response.Status.OK).build();
     }
 
     @DELETE
-    @Path("{id}")
+    @Path("{contractNumber}")
     @Timed
-    public Response delete(@Context SecurityContext securityContext, @PathParam("id") String id) {
+    public Response delete(@Context SecurityContext securityContext, @PathParam("contractNumber") String id) {
+        contractService.deleteContract(Long.valueOf(id));
         return Response.status(Response.Status.OK).build();
     }
 }
