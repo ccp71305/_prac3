@@ -30,11 +30,16 @@ There are possibilities to run it as a maven goal or as a java app using main cl
 
 ### How to run
 
-#### With Maven
+#### Maven Exec
 ```mvn clean compile exec:java@migrate -Dcmd="--projects all --env <env>"```
 
-#### With main class
+#### Main class
 ```com.inttra.mercury.db.migration.DbMigration --projects all --env <env>```
+
+#### JAR
+Assemble the jar with ```mvn clean package```
+
+```java -jar db-migration-1.0.jar --projects Network-Services,os --env <env>```
 
 ## *projects* option
 **projects** option can have multiple projects (services) separated by comma OR one of the aliases: 

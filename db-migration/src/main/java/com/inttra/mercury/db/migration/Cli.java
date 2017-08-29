@@ -8,15 +8,17 @@ import org.apache.commons.cli.Option;
 import org.apache.commons.cli.Options;
 import org.apache.commons.cli.ParseException;
 
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static com.inttra.mercury.db.migration.ServiceName.ALL_SERVICES;
 import static com.inttra.mercury.db.migration.ServiceName.ALL_SERVICES_ALIAS;
+import static com.inttra.mercury.db.migration.ServiceName.NAME_MAPPINGS;
 import static com.inttra.mercury.db.migration.ServiceName.NETWORK_SERVICES;
 import static com.inttra.mercury.db.migration.ServiceName.NETWORK_SERVICES_ALIAS;
+import static java.util.Arrays.asList;
 
 public class Cli {
 
@@ -35,21 +37,42 @@ public class Cli {
         String projectsArg = commandLine.getOptionValue(PROJECTS_OPT);
         String env = commandLine.getOptionValue(ENV_OPT);
 
-        List<String> projects = new ArrayList<>();
+        Set<String> projectsToMigrate = getProjectNames(projectsArg);
 
-        if (ALL_SERVICES_ALIAS.equalsIgnoreCase(projectsArg)) {
-            projects.addAll(ALL_SERVICES);
-        } else if (NETWORK_SERVICES_ALIAS.equalsIgnoreCase(projectsArg)) {
-            projects.addAll(NETWORK_SERVICES);
-        } else {
-            projects = Stream.of(projectsArg.split(",")).map(String::trim).collect(Collectors.toList());
-            String unknownServices = projects.stream().filter(it -> !ALL_SERVICES.contains(it)).collect(Collectors.joining(","));
-            if (!unknownServices.isEmpty()) {
-                throw new ParseException("Unknown project name(s): " + unknownServices);
+        return new MigrationOptions(env, projectsToMigrate);
+    }
+
+    private Set<String> getProjectNames(String projectsArg) throws ParseException {
+        List<String> inputProjectNames = parseProjectNames(asList(projectsArg.split(",")));
+
+        Set<String> projectsToMigrate = new HashSet<>();
+        Set<String> unknownProjects = new HashSet<>();
+
+        for (String project: inputProjectNames) {
+            if (ALL_SERVICES_ALIAS.equalsIgnoreCase(project)) {
+                projectsToMigrate.addAll(ALL_SERVICES);
+            } else if (NETWORK_SERVICES_ALIAS.equalsIgnoreCase(project)) {
+                projectsToMigrate.addAll(NETWORK_SERVICES);
+            } else {
+                if (ALL_SERVICES.contains(project)) {
+                    projectsToMigrate.add(project);
+                } else {
+                    unknownProjects.add(project);
+                }
             }
         }
 
-        return new MigrationOptions(env, projects);
+        if (!unknownProjects.isEmpty()) {
+            throw new ParseException("Unknown project name(s): " + unknownProjects);
+        }
+        return projectsToMigrate;
+    }
+
+    private List<String> parseProjectNames(List<String> projectNames) {
+        return projectNames.stream()
+                .map(String::trim)
+                .map(it -> NAME_MAPPINGS.getOrDefault(it, it))
+                .collect(Collectors.toList());
     }
 
     public void printHelp() {
@@ -60,4 +83,5 @@ public class Cli {
         formatter.printHelp(500, DbMigration.class.getSimpleName(), "Database migration tool options:", options, "\n" + aliasAll + "\n" + aliasNetwork, true);
         System.exit(1);
     }
+
 }
