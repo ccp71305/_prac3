@@ -1,0 +1,332 @@
+swagger: '2.0'
+info:
+  version: '1.0'
+  title: Network Participant & Connections API
+basePath: /network
+paths:
+  /connections:
+    get:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: header
+          name: Authorization
+          type: string
+        - description: '- find only connections of specified type (customer)'
+          enum:
+            - CUSTOMER
+          in: query
+          name: type
+          required: true
+          type: string
+        - description: '- name pattern to filter network participants names (optional). No need to append wildcard, it is added automatically'
+          in: query
+          name: name
+          type: string
+      responses:
+        '200':
+          description: Returns list of connections with managing branch, customer and alias between them
+          schema:
+            items:
+              $ref: '#/definitions/Connection'
+            type: array
+      tags:
+        - connections
+      summary: Search for user connections based on multiple criteria.
+  /connections/invite:
+    post:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: header
+          name: Authorization
+          type: string
+        - in: body
+          name: invitation
+          required: true
+          schema:
+            $ref: '#/definitions/ParticipantInvitation'
+      responses:
+        '200':
+          description: Newly-created connection
+          schema:
+            $ref: '#/definitions/Connection'
+      tags:
+        - connections
+  /reference/participants:
+    get:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: query
+          name: globalId
+          type: string
+        - in: query
+          name: name
+          description: exact match search, use % symbol as wildcard to search by inclusion. Names are searched with OR condition.
+          type: string
+        - in: query
+          name: name1
+          description: exact match search, use % symbol as wildcard to search by inclusion. Names are searched with OR condition.
+          type: string
+        - in: query
+          name: name2
+          description: exact match search, use % symbol as wildcard to search by inclusion. Names are searched with OR condition.
+          type: string
+        - in: query
+          name: status
+          type: string
+        - in: query
+          name: inttraCompanyId
+          type: string
+        - in: query
+          name: carrierId
+          type: string
+        - in: query
+          name: scacCode
+          type: string
+        - in: query
+          name: networkFunctionCode
+          type: string
+        - format: int32
+          in: query
+          name: globalParentId
+          description: if less then zero - search is among global parents only.
+          type: integer
+      responses:
+        '200':
+          description: List of matching Network Participants
+          schema:
+            items:
+              $ref: '#/definitions/NetworkParticipant'
+            type: array
+      tags:
+        - reference_participants
+      description: 'Search for Network Participants'
+    post:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: networkParticipant
+          required: true
+          schema:
+            $ref: '#/definitions/NetworkParticipant'
+      responses:
+        '200':
+          description: Return newly create Networ Participant
+          schema:
+            $ref: '#/definitions/NetworkParticipant'
+      tags:
+        - reference_participants
+      description: |-
+        Should be valid instance.
+      operationId: addNetworkParticipant
+  '/reference/participants/{id}':
+    delete:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - format: int32
+          in: path
+          name: id
+          required: true
+          type: integer
+      responses:
+        '200':
+          description: No response was specified
+      tags:
+        - reference_participants
+      description: |-
+        Delete operation
+    get:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - format: int32
+          in: path
+          name: id
+          required: true
+          type: integer
+      responses:
+        '200':
+          description: Get  NP By Id
+          schema:
+            $ref: '#/definitions/NetworkParticipant'
+      tags:
+        - reference_participants
+    put:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: networkParticipant
+          required: true
+          schema:
+            $ref: '#/definitions/NetworkParticipant'
+        - format: int32
+          in: path
+          name: id
+          required: true
+          type: integer
+      responses:
+        '200':
+          description: Returns update NP
+          schema:
+            $ref: '#/definitions/NetworkParticipant'
+      tags:
+        - reference_participants
+      description: Update operation
+definitions:
+  Address:
+    properties:
+      city:
+        type: string
+      country:
+        type: string
+      geoLocationId:
+        type: string
+      id:
+        format: int32
+        type: integer
+      lastModifiedBy:
+        type: string
+      lastModifiedDateUtc:
+        format: date-time
+        type: string
+      latitude:
+        type: string
+      longitude:
+        type: string
+      street1:
+        type: string
+      street2:
+        type: string
+      street3:
+        type: string
+      street4:
+        type: string
+      subdivision:
+        type: string
+      type:
+        enum:
+          - Primary
+        type: string
+      url:
+        type: string
+  Connection:
+    properties:
+      alias:
+        type: string
+      managingParticipant:
+        $ref: '#/definitions/NetworkParticipant'
+      participant:
+        $ref: '#/definitions/NetworkParticipant'
+    required:
+      - managingParticipant
+      - participant
+  NetworkFunction:
+    properties:
+      active:
+        type: boolean
+      functionCode:
+        enum:
+          - Carrier_VO
+          - Shipper
+          - Forwarder
+          - Carrier_NVO
+          - NotifyParty
+          - Consignee
+          - Requestor
+          - Agent
+          - UltimateConsignee
+          - OriginalShipper
+          - Supplier
+          - Manufacturer
+          - CustomsBroker
+        type: string
+      lastModifiedBy:
+        type: string
+      lastModifiedDateUtc:
+        format: date-time
+        type: string
+      networkParticipantId:
+        format: int32
+        type: integer
+  NetworkParticipant:
+    properties:
+      address:
+        items:
+          $ref: '#/definitions/Address'
+        type: array
+      createdBy:
+        type: string
+      createdDateUtc:
+        format: date-time
+        type: string
+      globalId:
+        type: string
+      globalParentId:
+        format: int32
+        type: integer
+      id:
+        format: int32
+        type: integer
+      inttraCompanyId:
+        type: string
+      lastModifiedBy:
+        type: string
+      lastModifiedDateUtc:
+        format: date-time
+        type: string
+      name:
+        type: string
+      name1:
+        type: string
+      name2:
+        type: string
+      networkFunction:
+        items:
+          $ref: '#/definitions/NetworkFunction'
+        type: array
+      registered:
+        type: boolean
+      status:
+        type: string
+  ParticipantInvitation:
+    properties:
+      address:
+        $ref: '#/definitions/Address'
+      alias:
+        type: string
+      globalParent:
+        type: boolean
+        description: true if new customer (Participant) is global i.e. has no parent, is parent itself.
+      globalParticipantId:
+        format: int32
+        type: integer
+        description: if globalParent == true - field is ignored, otherwise new Network Participant will be assigned as chicld to the globalParticipantId
+      managingParticipantId:
+        format: int32
+        type: integer
+        description: Id of Network Participant which manages new customer (Network Participant)
+      name:
+        type: string
+tags:
+  - name: connections
+  - name: reference_participants
+
