@@ -16,7 +16,6 @@ import com.wix.mysql.config.MysqldConfig;
 import io.dropwizard.db.DataSourceFactory;
 import io.dropwizard.jackson.Jackson;
 import io.dropwizard.testing.ResourceHelpers;
-import lombok.extern.java.Log;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.junit.rules.ExternalResource;
 import org.mybatis.guice.MyBatisModule;
@@ -28,6 +27,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -100,7 +100,7 @@ public class GuiceDatabaseRule extends ExternalResource {
         startMySql();
         DbMigrationRunner migrationRunner = new DbMigrationRunner();
         ConnectionSettings connectionSettings = new ConnectionSettings(JDBC_URL, LOGIN, PASSWORD, false);
-        migrationRunner.migrate(connectionSettings, new MigrationOptions("test", services));
+        migrationRunner.migrate(connectionSettings, new MigrationOptions("test", new HashSet<>(services)));
 
         DataSourceFactory dataSourceFactory = testConfiguration.getDataSourceFactory();
 
