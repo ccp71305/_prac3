@@ -14,8 +14,7 @@ import java.util.ArrayList;
 public class CreateTableLocalTest {
 
     /**
-     * To bring up local dynamo
-     *
+     * To bring up local dynamo run command below
      * java -Djava.library.path=./DynamoDBLocal_lib -jar DynamoDBLocal.jar -sharedDb
      */
     public static void main(String[] args) throws Exception {
@@ -27,7 +26,7 @@ public class CreateTableLocalTest {
         DynamoDB dynamoDB = new DynamoDB(client);
 
        create(dynamoDB);
-       //delete(dynamoDB);
+       //celete(dynamoDB);
     }
 
     private static void create(DynamoDB dynamoDB) {
@@ -37,43 +36,40 @@ public class CreateTableLocalTest {
             // Attributes
             ArrayList<AttributeDefinition> attributeDefinitions = new ArrayList<AttributeDefinition>();
             attributeDefinitions.add(new AttributeDefinition()
-                    .withAttributeName("companyId")
+                    .withAttributeName("globalParticipantId")
                     .withAttributeType("N"));
             attributeDefinitions.add(new AttributeDefinition()
-                    .withAttributeName("primaryKey")
+                    .withAttributeName("uniqueId")
                     .withAttributeType("S"));
 
             // Table key schema
             ArrayList<KeySchemaElement> tableKeySchema = new ArrayList<>();
             tableKeySchema.add(new KeySchemaElement()
-                    .withAttributeName("primaryKey")
+                    .withAttributeName("uniqueId")
                     .withKeyType(KeyType.HASH));  //Partition key
             
             // GSI
-            GlobalSecondaryIndex companyIdIndex = new GlobalSecondaryIndex()
-                    .withIndexName("companyIdIndex")
+            GlobalSecondaryIndex globalParticipantIdIndex = new GlobalSecondaryIndex()
+                    .withIndexName("globalParticipantIdIndex")
                     .withProvisionedThroughput(new ProvisionedThroughput()
                             .withReadCapacityUnits((long) 10)
                             .withWriteCapacityUnits((long) 1))
                     .withProjection(new Projection().withProjectionType(ProjectionType.ALL));
-            ArrayList<KeySchemaElement> companyIdIndexKeySchema = new ArrayList<>();
-            companyIdIndexKeySchema.add(new KeySchemaElement()
-                    .withAttributeName("companyId")
+            ArrayList<KeySchemaElement> globalParticipantIdIndexKeySchema = new ArrayList<>();
+            globalParticipantIdIndexKeySchema.add(new KeySchemaElement()
+                    .withAttributeName("globalParticipantId")
                     .withKeyType(KeyType.HASH));  //Partition key
-            companyIdIndexKeySchema.add(new KeySchemaElement()
-                    .withAttributeName("primaryKey")
-                    .withKeyType(KeyType.RANGE));  //Partition key
-            companyIdIndex.setKeySchema(companyIdIndexKeySchema);
+            globalParticipantIdIndex.setKeySchema(globalParticipantIdIndexKeySchema);
 
             // create table using GSI and Hash
             CreateTableRequest createTableRequest = new CreateTableRequest()
-                    .withTableName("CamContract")
+                    .withTableName("CAM_CONTRACT")
                     .withProvisionedThroughput(new ProvisionedThroughput()
                             .withReadCapacityUnits((long) 5)
                             .withWriteCapacityUnits((long) 1))
                     .withAttributeDefinitions(attributeDefinitions)
                     .withKeySchema(tableKeySchema)
-                    .withGlobalSecondaryIndexes(companyIdIndex);
+                    .withGlobalSecondaryIndexes(globalParticipantIdIndex);
 
             Table table = dynamoDB.createTable(createTableRequest);
             table.waitForActive();
@@ -86,7 +82,7 @@ public class CreateTableLocalTest {
     }
 
     private static void delete(DynamoDB dynamoDB) {
-        Table table = dynamoDB.getTable("CamContract");
+        Table table = dynamoDB.getTable("CAM_CONTRACT");
 
         try {
             System.out.println("Attempting to delete table; please wait...");

@@ -13,16 +13,16 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@JsonIgnoreProperties(ignoreUnknown = true, value = {"companyId", "primaryKey"})
+@JsonIgnoreProperties(ignoreUnknown = true, value = {"globalParticipantId", "uniqueId"})
 @EqualsAndHashCode(of ={"contractNumber", "effectiveFrom", "effectiveUntil"})
-@DynamoDBTable(tableName="CamContract")
+@DynamoDBTable(tableName="CAM_CONTRACT")
 public class Contract {
 
-    @DynamoDBHashKey(attributeName = "primaryKey")
-    private String primaryKey;
+    @DynamoDBHashKey(attributeName = "uniqueId")
+    private String uniqueId;
 
-    @DynamoDBIndexHashKey(attributeName="companyId", globalSecondaryIndexName = "companyIdIndex")
-    private Integer companyId;
+    @DynamoDBIndexHashKey(attributeName="globalParticipantId", globalSecondaryIndexName = "globalParticipantIdIndex")
+    private Integer globalParticipantId;
 
     @DynamoDBAttribute(attributeName="contractNumber")
     @JsonProperty(value = "contractNumber")
@@ -50,6 +50,8 @@ public class Contract {
     private List<Commitment> commitments;
 
     public String constructPrimaryKey() {
-        return contractNumber.toString() + effectiveFrom.getTime() + effectiveUntil.getTime();
+        return contractNumber.toString() + "|"
+                + (effectiveFrom == null ? "" : effectiveFrom.getTime()) + "|"
+                + (effectiveUntil == null ? "" : effectiveUntil.getTime());
     }
 }
