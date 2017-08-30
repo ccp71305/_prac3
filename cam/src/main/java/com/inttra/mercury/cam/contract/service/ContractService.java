@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.service;
+package com.inttra.mercury.cam.contract.service;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDeleteExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
