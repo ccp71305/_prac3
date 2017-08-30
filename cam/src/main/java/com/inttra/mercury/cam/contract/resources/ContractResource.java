@@ -33,6 +33,7 @@ public class ContractResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response getAll(@Context SecurityContext securityContext) {
         User user = (User) securityContext.getUserPrincipal();
+        //TODO: get global participant id instead of company id
         List<Contract> contracts = contractService.getAllContract(user.getCompanyId());
         return Response.status(Response.Status.OK).entity(contracts).build();
     }
@@ -45,6 +46,7 @@ public class ContractResource {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
         User user = (User) securityContext.getUserPrincipal();
+        //TODO: get global participant id instead of company id
         contractService.saveContract(contract, user.getCompanyId());
         return Response.status(Response.Status.OK).build();
     }
@@ -57,6 +59,7 @@ public class ContractResource {
                            @QueryParam("effectiveUntil") Long effectiveUntil) {
 
         User user = (User) securityContext.getUserPrincipal();
+        //TODO: get global participant id instead of company id
         contractService.deleteContract(Long.valueOf(contractNumber), new Date(effectiveFrom),
                 new Date(effectiveUntil), user.getCompanyId());
         return Response.status(Response.Status.OK).build();
