@@ -13,6 +13,11 @@ import java.util.ArrayList;
 @Slf4j
 public class CreateTableLocalTest {
 
+    /**
+     * To bring up local dynamo
+     *
+     * java -Djava.library.path=./DynamoDBLocal_lib -jar DynamoDBLocal.jar -sharedDb
+     */
     public static void main(String[] args) throws Exception {
         AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
                 //.withRegion(Regions.US_EAST_1)
@@ -34,8 +39,6 @@ public class CreateTableLocalTest {
             tableKeySchema.add(new KeySchemaElement()
                     .withAttributeName("primaryKey")
                     .withKeyType(KeyType.HASH));  //Partition key
-
-
 
             ArrayList<AttributeDefinition> attributeDefinitions = new ArrayList<AttributeDefinition>();
 

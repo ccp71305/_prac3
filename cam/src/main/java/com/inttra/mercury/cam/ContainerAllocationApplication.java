@@ -4,7 +4,7 @@ import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.cam.config.ContainerAllocationApplicationInjector;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
-import com.inttra.mercury.cam.resources.ContractResource;
+import com.inttra.mercury.cam.contract.resources.ContractResource;
 
 import java.util.ArrayList;
 import java.util.List;

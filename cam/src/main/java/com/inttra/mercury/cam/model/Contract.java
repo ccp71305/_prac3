@@ -1,10 +1,9 @@
 package com.inttra.mercury.cam.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.*;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.cam.persistence.converter.CommitmentTypeConverter;
+import com.inttra.mercury.cam.contract.converter.CommitmentTypeConverter;
 import lombok.*;
 
 import java.util.Date;
