@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.config;
 
 import com.amazonaws.client.builder.AwsClientBuilder;
+import com.amazonaws.regions.Regions;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
@@ -14,8 +15,8 @@ public class ContainerAllocationApplicationInjector implements com.google.inject
         // TODO : connect to remote dynamo
         // DynamoDB client
         AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
-                //.withRegion(Regions.US_EAST_1)
-                .withEndpointConfiguration(new AwsClientBuilder.EndpointConfiguration("http://localhost:8000", "us-west-2"))
+                .withRegion(Regions.US_EAST_1)
+                //.withEndpointConfiguration(new AwsClientBuilder.EndpointConfiguration("http://localhost:8000", "us-west-2"))
                 .build();
 
         // Reuse mapper for ORM as documented in aws
