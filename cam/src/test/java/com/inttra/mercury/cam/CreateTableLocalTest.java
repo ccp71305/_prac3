@@ -34,38 +34,36 @@ public class CreateTableLocalTest {
         try {
             System.out.println("Attempting to create table; please wait...");
 
-            // Table key schema
-            ArrayList<KeySchemaElement> tableKeySchema = new ArrayList<KeySchemaElement>();
-            tableKeySchema.add(new KeySchemaElement()
-                    .withAttributeName("primaryKey")
-                    .withKeyType(KeyType.HASH));  //Partition key
-
+            // Attributes
             ArrayList<AttributeDefinition> attributeDefinitions = new ArrayList<AttributeDefinition>();
-
             attributeDefinitions.add(new AttributeDefinition()
-                    .withAttributeName("userId")
+                    .withAttributeName("companyId")
                     .withAttributeType("N"));
-
             attributeDefinitions.add(new AttributeDefinition()
                     .withAttributeName("primaryKey")
                     .withAttributeType("S"));
 
+            // Table key schema
+            ArrayList<KeySchemaElement> tableKeySchema = new ArrayList<>();
+            tableKeySchema.add(new KeySchemaElement()
+                    .withAttributeName("primaryKey")
+                    .withKeyType(KeyType.HASH));  //Partition key
+            
             // GSI
-            GlobalSecondaryIndex userIdIndex = new GlobalSecondaryIndex()
-                    .withIndexName("userIdIndex")
+            GlobalSecondaryIndex companyIdIndex = new GlobalSecondaryIndex()
+                    .withIndexName("companyIdIndex")
                     .withProvisionedThroughput(new ProvisionedThroughput()
                             .withReadCapacityUnits((long) 10)
                             .withWriteCapacityUnits((long) 1))
                     .withProjection(new Projection().withProjectionType(ProjectionType.ALL));
-
-            ArrayList<KeySchemaElement> indexKeySchema = new ArrayList<KeySchemaElement>();
-
-            indexKeySchema.add(new KeySchemaElement()
-                    .withAttributeName("userId")
+            ArrayList<KeySchemaElement> companyIdIndexKeySchema = new ArrayList<>();
+            companyIdIndexKeySchema.add(new KeySchemaElement()
+                    .withAttributeName("companyId")
                     .withKeyType(KeyType.HASH));  //Partition key
-            indexKeySchema.add(new KeySchemaElement()
+            companyIdIndexKeySchema.add(new KeySchemaElement()
                     .withAttributeName("primaryKey")
                     .withKeyType(KeyType.RANGE));  //Partition key
+            companyIdIndex.setKeySchema(companyIdIndexKeySchema);
 
             // create table using GSI and Hash
             CreateTableRequest createTableRequest = new CreateTableRequest()
@@ -75,7 +73,7 @@ public class CreateTableLocalTest {
                             .withWriteCapacityUnits((long) 1))
                     .withAttributeDefinitions(attributeDefinitions)
                     .withKeySchema(tableKeySchema)
-                    .withGlobalSecondaryIndexes(userIdIndex);
+                    .withGlobalSecondaryIndexes(companyIdIndex);
 
             Table table = dynamoDB.createTable(createTableRequest);
             table.waitForActive();
