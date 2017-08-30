@@ -23,13 +23,13 @@ public class ContractService {
         this.dynamoDBMapper = dynamoDBMapper;
     }
 
-    public void saveContract(Contract contract, Integer userId) {
+    public void saveContract(Contract contract, Integer companyId) {
         contract.setPrimaryKey(contract.constructPrimaryKey());
-        contract.setUserId(userId);
+        contract.setCompanyId(companyId);
         dynamoDBMapper.save(contract);
     }
 
-    public void deleteContract(Long contractNumber, Date effectiveFrom, Date effectiveUntil, Integer userId) {
+    public void deleteContract(Long contractNumber, Date effectiveFrom, Date effectiveUntil, Integer companyId) {
         Contract contract = Contract.builder()
                 .contractNumber(contractNumber)
                 .effectiveFrom(effectiveFrom)
@@ -38,44 +38,44 @@ public class ContractService {
         contract.setPrimaryKey(contract.constructPrimaryKey());
 
         Map<String, AttributeValue> eav = new HashMap<>();
-        eav.put(":val1", new AttributeValue().withN(userId.toString()));
+        eav.put(":val1", new AttributeValue().withN(companyId.toString()));
         eav.put(":val2", new AttributeValue().withS(contract.getPrimaryKey()));
 
         DynamoDBDeleteExpression deleteExpression = new DynamoDBDeleteExpression()
-                .withConditionExpression("userId = :val1 and primaryKey = :val2")
+                .withConditionExpression("companyId = :val1 and primaryKey = :val2")
                 .withExpressionAttributeValues(eav);
 
         // Note: Will throw exception if record does not exists
         dynamoDBMapper.delete(contract, deleteExpression);
     }
 
-    public List<Contract> getAllContract(Integer userId) {
+    public List<Contract> getAllContract(Integer companyId) {
         Map<String, AttributeValue> eav = new HashMap<>();
-        eav.put(":val1", new AttributeValue().withN(userId.toString()));
+        eav.put(":val1", new AttributeValue().withN(companyId.toString()));
 
         DynamoDBQueryExpression<Contract> queryExpression = new DynamoDBQueryExpression<Contract>()
-                .withIndexName("userIdIndex")
+                .withIndexName("companyIdIndex")
                 .withConsistentRead(false)
-                .withKeyConditionExpression("userId = :val1")
+                .withKeyConditionExpression("companyId = :val1")
                 .withExpressionAttributeValues(eav);
 
         return dynamoDBMapper.query(Contract.class, queryExpression);
     }
 
-    public Optional<Contract> getContract(Long contractNumber, Date effectiveFrom, Date effectiveUntil, Integer userId) {
+    public Optional<Contract> getContract(Long contractNumber, Date effectiveFrom, Date effectiveUntil, Integer companyId) {
         String primaryKey = Contract.builder()
                 .contractNumber(contractNumber)
                 .effectiveFrom(effectiveFrom)
                 .effectiveUntil(effectiveUntil)
                 .build().constructPrimaryKey();
         Map<String, AttributeValue> eav = new HashMap<>();
-        eav.put(":val1", new AttributeValue().withN(userId.toString()));
+        eav.put(":val1", new AttributeValue().withN(companyId.toString()));
         eav.put(":val2", new AttributeValue().withS(primaryKey));
 
         DynamoDBQueryExpression<Contract> queryExpression = new DynamoDBQueryExpression<Contract>()
-                .withIndexName("userIdIndex")
+                .withIndexName("companyIdIndex")
                 .withConsistentRead(false)
-                .withKeyConditionExpression("userId = :val1 and primaryKey = :val2")
+                .withKeyConditionExpression("companyId = :val1 and primaryKey = :val2")
                 .withExpressionAttributeValues(eav);
 
         List<Contract> result = dynamoDBMapper.query(Contract.class, queryExpression);

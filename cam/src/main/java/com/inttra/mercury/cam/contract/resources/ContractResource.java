@@ -34,7 +34,7 @@ public class ContractResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response getAll(@Context SecurityContext securityContext) {
         User user = (User) securityContext.getUserPrincipal();
-        List<Contract> contracts = contractService.getAllContract(user.getUserId());
+        List<Contract> contracts = contractService.getAllContract(user.getCompanyId());
         return Response.status(Response.Status.OK).entity(contracts).build();
     }
 
@@ -47,7 +47,7 @@ public class ContractResource {
                         @QueryParam("effectiveUntil") Long effectiveUntil) {
         User user = (User) securityContext.getUserPrincipal();
         Optional<Contract> optionalContract = contractService.getContract(Long.valueOf(contractNumber), new Date(effectiveFrom),
-                new Date(effectiveUntil), user.getUserId());
+                new Date(effectiveUntil), user.getCompanyId());
         if (optionalContract.isPresent()) {
             return Response.status(Response.Status.OK).entity(optionalContract.get()).build();
         } else {
@@ -63,7 +63,7 @@ public class ContractResource {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
         User user = (User) securityContext.getUserPrincipal();
-        contractService.saveContract(contract, user.getUserId());
+        contractService.saveContract(contract, user.getCompanyId());
         return Response.status(Response.Status.OK).build();
     }
 
@@ -76,7 +76,7 @@ public class ContractResource {
 
         User user = (User) securityContext.getUserPrincipal();
         contractService.deleteContract(Long.valueOf(contractNumber), new Date(effectiveFrom),
-                new Date(effectiveUntil), user.getUserId());
+                new Date(effectiveUntil), user.getCompanyId());
         return Response.status(Response.Status.OK).build();
     }
 

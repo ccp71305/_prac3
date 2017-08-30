@@ -13,7 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@JsonIgnoreProperties(ignoreUnknown = true, value = {"userId", "primaryKey"})
+@JsonIgnoreProperties(ignoreUnknown = true, value = {"companyId", "primaryKey"})
 @EqualsAndHashCode(of ={"contractNumber", "effectiveFrom", "effectiveUntil"})
 @DynamoDBTable(tableName="CamContract")
 public class Contract {
@@ -21,8 +21,8 @@ public class Contract {
     @DynamoDBHashKey(attributeName = "primaryKey")
     private String primaryKey;
 
-    @DynamoDBIndexHashKey(attributeName="userId", globalSecondaryIndexName = "userIdIndex")
-    private Integer userId;
+    @DynamoDBIndexHashKey(attributeName="companyId", globalSecondaryIndexName = "companyIdIndex")
+    private Integer companyId;
 
     @DynamoDBAttribute(attributeName="contractNumber")
     @JsonProperty(value = "contractNumber")
