@@ -29,6 +29,7 @@ public class ContractResource {
     }
 
     @GET
+    @Path("all")
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response getAll(@Context SecurityContext securityContext) {
@@ -38,13 +39,12 @@ public class ContractResource {
     }
 
     @GET
-    @Path("{contractNumber}/{effectiveFrom}/{effectiveUntil}")
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response get(@Context SecurityContext securityContext,
-                        @PathParam("contractNumber") String contractNumber,
-                        @PathParam("effectiveFrom") Long effectiveFrom,
-                        @PathParam("effectiveUntil") Long effectiveUntil) {
+                        @QueryParam("contractNumber") String contractNumber,
+                        @QueryParam("effectiveFrom") Long effectiveFrom,
+                        @QueryParam("effectiveUntil") Long effectiveUntil) {
         User user = (User) securityContext.getUserPrincipal();
         Optional<Contract> optionalContract = contractService.getContract(Long.valueOf(contractNumber), new Date(effectiveFrom),
                 new Date(effectiveUntil), user.getUserId());
@@ -59,7 +59,7 @@ public class ContractResource {
     @Timed
     @Consumes(MediaType.APPLICATION_JSON)
     public Response save(@Context SecurityContext securityContext, Contract contract) {
-        if (!isInValidContract(contract)) {
+        if (isInValidContract(contract)) {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
         User user = (User) securityContext.getUserPrincipal();
@@ -68,12 +68,11 @@ public class ContractResource {
     }
 
     @DELETE
-    @Path("{contractNumber}/{effectiveFrom}/{effectiveUntil}")
     @Timed
     public Response delete(@Context SecurityContext securityContext,
-                           @PathParam("contractNumber") String contractNumber,
-                           @PathParam("effectiveFrom") Long effectiveFrom,
-                           @PathParam("effectiveUntil") Long effectiveUntil) {
+                           @QueryParam("contractNumber") String contractNumber,
+                           @QueryParam("effectiveFrom") Long effectiveFrom,
+                           @QueryParam("effectiveUntil") Long effectiveUntil) {
 
         User user = (User) securityContext.getUserPrincipal();
         contractService.deleteContract(Long.valueOf(contractNumber), new Date(effectiveFrom),
