@@ -56,6 +56,46 @@ paths:
          If "alias" query parameter not blank then read it as:
          Which exactly {refType} is called {alias} by {owner} with {id}?
          E.g.  How does Participant #1 primarily call Location #3?
+  '/alias':
+    post:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: alias
+          required: true
+          schema:
+            $ref: '#/definitions/Alias'
+      responses:
+        '200':
+          description: New alias info
+          schema:
+            $ref: '#/definitions/Alias'
+  '/alias/{id}':
+    put:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: alias
+          required: true
+          schema:
+            $ref: '#/definitions/Alias'
+        - format: int32
+          in: path
+          name: id
+          required: true
+          type: integer
+      responses:
+        '200':
+          description: Updated alias info
+          schema:
+            $ref: '#/definitions/Alias'
+
 definitions:
   Alias:
     properties:

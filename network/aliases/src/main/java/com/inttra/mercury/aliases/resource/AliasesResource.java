@@ -10,10 +10,14 @@ import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import javax.validation.Valid;
 import javax.validation.constraints.Min;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -73,5 +77,19 @@ public class AliasesResource {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
         return resolvedAlias;
+    }
+
+    @POST
+    @Timed
+    public Alias addAlias(@Valid Alias newAlias) {
+        return aliasesDao.upsert(newAlias);
+    }
+
+    @PUT
+    @Path("/{id}")
+    @Timed
+    public Alias updateAlias(@Valid Alias changedAlias, @PathParam("id") int aliasId) {
+        changedAlias.setId(aliasId);
+        return aliasesDao.upsert(changedAlias);
     }
 }

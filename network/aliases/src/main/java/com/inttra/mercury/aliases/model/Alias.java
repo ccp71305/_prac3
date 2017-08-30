@@ -3,6 +3,7 @@ package com.inttra.mercury.aliases.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.constraints.Min;
@@ -15,8 +16,20 @@ import java.util.Date;
  * E.g. Participant #1 has an Alias for Location #3
  */
 @Data
+@NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Alias {
+
+    public Alias(OwnerEntityType ownerType, int ownerId, ReferencedEntityType refType, int refId, String alias, boolean prime) {
+        this.ownerType = ownerType;
+        this.ownerId = ownerId;
+        this.refType = refType;
+        this.refId = refId;
+        this.alias = alias;
+        this.prime = prime;
+        this.active = true;
+    }
+
     /**
      * Unique key for alias
      */
@@ -28,7 +41,7 @@ public class Alias {
     @NotNull
     private OwnerEntityType ownerType;
 
-    @Min(1)
+    @Min(0)
     private int ownerId;
 
     /**
@@ -44,7 +57,7 @@ public class Alias {
     @NotNull
     private ReferencedEntityType refType;
 
-    @Min(1)
+    @Min(0)
     private int refId;
 
     /**

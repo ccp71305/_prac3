@@ -11,11 +11,14 @@ import org.junit.Test;
 
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.NotFoundException;
+import javax.ws.rs.client.Entity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 public class AliasesResourceEndpointTest {
     private final AliasesDao dao = mock(AliasesDao.class);
@@ -86,6 +89,34 @@ public class AliasesResourceEndpointTest {
 
         // then
         assertThat(resp).isNotNull();
+    }
+
+    @Test
+    public void shouldAddNewAlias() {
+        given(dao.upsert(any(Alias.class))).willReturn(new Alias());
+
+        // when
+        Alias newAlias = new Alias(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.PARTICIPANT, 2, "ABC", true);
+        Alias responseAlias = resources.client().target("/alias")
+                .request().post(Entity.json(newAlias), Alias.class);
+
+        // then
+        verify(dao).upsert(any(Alias.class));
+        assertThat(responseAlias).isNotNull();
+    }
+
+    @Test
+    public void shouldUpdateAlias() {
+        given(dao.upsert(any(Alias.class))).willReturn(new Alias());
+
+        // when
+        Alias newAlias = new Alias(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.PARTICIPANT, 2, "ABC", true);
+        Alias responseAlias = resources.client().target("/alias/100")
+                .request().put(Entity.json(newAlias), Alias.class);
+
+        // then
+        verify(dao).upsert(any(Alias.class));
+        assertThat(responseAlias).isNotNull();
     }
 
     @Test
