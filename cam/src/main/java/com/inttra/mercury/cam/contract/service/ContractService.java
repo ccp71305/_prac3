@@ -32,17 +32,17 @@ public class ContractService {
     public void deleteContract(Long contractNumber, Date effectiveFrom, Date effectiveUntil, Integer globalParticipantId) {
         Contract contract = Contract.builder()
                 .contractNumber(contractNumber)
+                .globalParticipantId(globalParticipantId)
                 .effectiveFrom(effectiveFrom)
                 .effectiveUntil(effectiveUntil)
                 .build();
         contract.setUniqueId(contract.constructPrimaryKey());
 
         Map<String, AttributeValue> eav = new HashMap<>();
-        eav.put(":val1", new AttributeValue().withN(globalParticipantId.toString()));
         eav.put(":val2", new AttributeValue().withS(contract.getUniqueId()));
 
         DynamoDBDeleteExpression deleteExpression = new DynamoDBDeleteExpression()
-                .withConditionExpression("globalParticipantId = :val1 and uniqueId = :val2")
+                .withConditionExpression("uniqueId = :val2")
                 .withExpressionAttributeValues(eav);
 
         // Note: Will throw exception if record does not exists
@@ -54,7 +54,7 @@ public class ContractService {
         eav.put(":val1", new AttributeValue().withN(globalParticipantId.toString()));
 
         DynamoDBQueryExpression<Contract> queryExpression = new DynamoDBQueryExpression<Contract>()
-                .withIndexName("globalParticipantIdIndex")
+                .withIndexName("globalParticipantId-carrerParticipantId-index")
                 .withConsistentRead(false)
                 .withKeyConditionExpression("globalParticipantId = :val1")
                 .withExpressionAttributeValues(eav);

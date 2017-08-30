@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.config;
 
+import com.amazonaws.auth.profile.ProfileCredentialsProvider;
 import com.amazonaws.client.builder.AwsClientBuilder;
 import com.amazonaws.regions.Regions;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
@@ -16,6 +17,7 @@ public class ContainerAllocationApplicationInjector implements com.google.inject
         // DynamoDB client
         AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
                 .withRegion(Regions.US_EAST_1)
+                .withCredentials(new ProfileCredentialsProvider())
                 //.withEndpointConfiguration(new AwsClientBuilder.EndpointConfiguration("http://localhost:8000", "us-west-2"))
                 .build();
 

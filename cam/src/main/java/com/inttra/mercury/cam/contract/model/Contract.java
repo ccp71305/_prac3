@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.contract.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.cam.contract.converter.CommitmentTypeConverter;
@@ -14,19 +15,23 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true, value = {"globalParticipantId", "uniqueId"})
-@EqualsAndHashCode(of ={"contractNumber", "effectiveFrom", "effectiveUntil"})
+@EqualsAndHashCode(of ={"globalParticipantId", "contractNumber", "effectiveFrom", "effectiveUntil"})
 @DynamoDBTable(tableName="CAM_CONTRACT")
 public class Contract {
 
     @DynamoDBHashKey(attributeName = "uniqueId")
     private String uniqueId;
 
-    @DynamoDBIndexHashKey(attributeName="globalParticipantId", globalSecondaryIndexName = "globalParticipantIdIndex")
-    private Integer globalParticipantId;
+    @DynamoDBIndexHashKey(attributeName="globalParticipantId", globalSecondaryIndexName = "globalParticipantId-carrerParticipantId-index")
+    private int globalParticipantId;
+
+    @DynamoDBIndexRangeKey(attributeName = "carrierParticipantId", globalSecondaryIndexName = "globalParticipantId-carrerParticipantId-index")
+    @JsonProperty(value = "carrierParticipantId")
+    private int carrierParticipantId;
 
     @DynamoDBAttribute(attributeName="contractNumber")
     @JsonProperty(value = "contractNumber")
-    private Long contractNumber; //TODO : evaluate how long it could be
+    private long contractNumber; //TODO : evaluate how long it could be
 
     @DynamoDBAttribute(attributeName="effectiveFrom")
     @JsonProperty(value = "effectiveFrom")
@@ -50,7 +55,8 @@ public class Contract {
     private List<Commitment> commitments;
 
     public String constructPrimaryKey() {
-        return contractNumber.toString() + "|"
+        return globalParticipantId + "|"
+                + contractNumber + "|"
                 + (effectiveFrom == null ? "" : effectiveFrom.getTime()) + "|"
                 + (effectiveUntil == null ? "" : effectiveUntil.getTime());
     }

@@ -67,7 +67,7 @@ public class ContractResource {
 
     private boolean isInvalidContract(Contract contract) {
         return Strings.isNullOrEmpty(contract.getCarrierName())
-                || contract.getContractNumber() == null
+                || contract.getContractNumber() == 0
                 || contract.getEffectiveFrom() == null
                 || contract.getEffectiveUntil() == null
                 || contract.getCommitments().size() == 0;
