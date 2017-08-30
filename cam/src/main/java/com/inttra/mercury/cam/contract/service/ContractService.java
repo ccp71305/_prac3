@@ -6,7 +6,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.cam.model.Contract;
+import com.inttra.mercury.cam.contract.model.Contract;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;

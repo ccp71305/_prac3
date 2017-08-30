@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.model;
+package com.inttra.mercury.cam.contract.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;

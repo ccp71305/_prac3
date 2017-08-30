@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.model;
+package com.inttra.mercury.cam.contract.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;

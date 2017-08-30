@@ -5,7 +5,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.service.ContractService;
-import com.inttra.mercury.cam.model.Contract;
+import com.inttra.mercury.cam.contract.model.Contract;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;

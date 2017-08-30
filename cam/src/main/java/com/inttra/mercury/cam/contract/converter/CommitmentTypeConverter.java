@@ -5,7 +5,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.type.CollectionType;
 import com.fasterxml.jackson.databind.type.TypeFactory;
-import com.inttra.mercury.cam.model.Commitment;
+import com.inttra.mercury.cam.contract.model.Commitment;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
