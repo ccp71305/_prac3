@@ -239,13 +239,13 @@ INSERT INTO `Identifier` (`networkParticipantId`,`type`,`effectiveFrom`,`effecti
 
 /*Data for the table `Module` */
 
-INSERT INTO `module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) VALUES ('BillOfLading','moduleCode','2017-04-20 16:07:44','Admin');
-INSERT INTO `module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) VALUES ('Booking','moduleCode','2017-04-20 16:07:44','Admin');
-INSERT INTO `module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) VALUES ('ContainerAllocationManagement','moduleCode','2017-08-18 00:00:00','Admin');
-INSERT INTO `module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) VALUES ('ContainerEvent','moduleCode','2017-04-20 16:07:44','Admin');
-INSERT INTO `module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) VALUES ('eInvoice','moduleCode','2017-04-20 16:07:44','Admin');
-INSERT INTO `module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) VALUES ('OceanSchedule','moduleCode','2017-04-20 16:07:44','Admin');
-INSERT INTO `module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) VALUES ('ShippingInstruction','moduleCode','2017-04-20 16:07:44','Admin');
+INSERT INTO `Module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) VALUES ('BillOfLading','moduleCode','2017-04-20 16:07:44','Admin');
+INSERT INTO `Module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) VALUES ('Booking','moduleCode','2017-04-20 16:07:44','Admin');
+INSERT INTO `Module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) VALUES ('ContainerAllocationManagement','moduleCode','2017-08-18 00:00:00','Admin');
+INSERT INTO `Module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) VALUES ('ContainerEvent','moduleCode','2017-04-20 16:07:44','Admin');
+INSERT INTO `Module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) VALUES ('eInvoice','moduleCode','2017-04-20 16:07:44','Admin');
+INSERT INTO `Module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) VALUES ('OceanSchedule','moduleCode','2017-04-20 16:07:44','Admin');
+INSERT INTO `Module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) VALUES ('ShippingInstruction','moduleCode','2017-04-20 16:07:44','Admin');
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
