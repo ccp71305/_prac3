@@ -27,8 +27,8 @@ public class ContractService {
     }
 
     public void saveContract(Contract contract, Integer globalParticipantId) {
-        contract.setUniqueId(contract.constructPrimaryKey());
         contract.setGlobalParticipantId(globalParticipantId);
+        contract.setUniqueId(contract.constructPrimaryKey());
         dynamoDBMapper.save(contract);
     }
 
@@ -57,7 +57,7 @@ public class ContractService {
         eav.put(":val1", new AttributeValue().withN(globalParticipantId.toString()));
 
         DynamoDBQueryExpression<Contract> queryExpression = new DynamoDBQueryExpression<Contract>()
-                .withIndexName("globalParticipantId-carrerParticipantId-index")
+                .withIndexName("globalParticipantId-index")
                 .withConsistentRead(false)
                 .withKeyConditionExpression("globalParticipantId = :val1")
                 .withExpressionAttributeValues(eav);

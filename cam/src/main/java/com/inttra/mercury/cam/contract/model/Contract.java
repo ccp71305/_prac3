@@ -30,10 +30,10 @@ public class Contract {
     @DynamoDBHashKey(attributeName = "uniqueId")
     private String uniqueId;
 
-    @DynamoDBIndexHashKey(attributeName="globalParticipantId", globalSecondaryIndexName = "globalParticipantId-carrerParticipantId-index")
+    @DynamoDBIndexHashKey(attributeName="globalParticipantId", globalSecondaryIndexName = "globalParticipantId-index")
     private int globalParticipantId;
 
-    @DynamoDBIndexRangeKey(attributeName = "carrierParticipantId", globalSecondaryIndexName = "globalParticipantId-carrerParticipantId-index")
+    @DynamoDBAttribute(attributeName = "carrierParticipantId")
     private int carrierParticipantId;
 
     @DynamoDBAttribute(attributeName="contractNumber")
