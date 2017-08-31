@@ -140,6 +140,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 .firstName("FirstNameMocked")
                 .surName("LastNameMocked")
                 .loginName("CU2000")
+                .companyId(809056)
                 .build());
     }
 }
