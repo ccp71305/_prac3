@@ -107,19 +107,20 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
             List<TransportLeg> transportLegs = schedule.getLegs();
             TransportLeg departureLeg = null;
             TransportLeg currentLeg = null;
+            TransportLeg arrivalLeg;
             for (TransportLeg transportLeg : transportLegs) {
+                arrivalLeg = currentLeg;
                 currentLeg = transportLeg;
                 if (departureLeg == null) {
-                    departureLeg = handleNewDepartureLeg(currentLeg, transshipmentOnlyLegs,
+                    departureLeg = handleNewDepartureLeg(arrivalLeg, currentLeg, transshipmentOnlyLegs,
                             departureLeg);
                 } else {
-                    departureLeg = handlePriorDepartureLeg(currentLeg, transshipmentOnlyLegs,
+                    departureLeg = handlePriorDepartureLeg(arrivalLeg, currentLeg, transshipmentOnlyLegs,
                             departureLeg);
                 }
             }
-            if (departureLeg != null) {
-                transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, currentLeg));
-            }
+            transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, currentLeg));
+
         }
         return transshipmentOnlyLegs;
     }
@@ -133,14 +134,14 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
      * @param departureLeg
      * @return departureLeg set to the currentLeg if the currentLeg is not a transshipment
      */
-    private TransportLeg handleNewDepartureLeg(TransportLeg currentLeg,
+    private TransportLeg handleNewDepartureLeg(TransportLeg arrivalLeg, TransportLeg currentLeg,
                                                List<TransportLeg> transshipmentOnlyLegs, TransportLeg departureLeg) {
         if (Boolean.parseBoolean(currentLeg.getTransshipmentIndicator())) {
-            transshipmentOnlyLegs.add(departureLeg);
-        } else {
-            departureLeg = currentLeg;
+            if (departureLeg != null && arrivalLeg != null) {
+                transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, arrivalLeg));
+            }
         }
-        return departureLeg;
+        return currentLeg;
     }
 
     /**
@@ -152,25 +153,25 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
      * @param departureLeg
      * @return departureLeg set to null if the leg has been used to create a new transshipment leg
      */
-    private TransportLeg handlePriorDepartureLeg(TransportLeg currentLeg,
+    private TransportLeg handlePriorDepartureLeg(TransportLeg arrivalLeg, TransportLeg currentLeg,
                                                  List<TransportLeg> transshipmentOnlyLegs, TransportLeg departureLeg) {
         if (Boolean.parseBoolean(currentLeg.getTransshipmentIndicator())) {
-            transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, currentLeg));
-            departureLeg = null;
+            transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, arrivalLeg));
+            departureLeg = currentLeg;
         }
         return departureLeg;
     }
 
     private TransportLeg buildTransshipmentLeg(TransportLeg departureLeg, TransportLeg arrivalLeg) {
-        if (!Objects.deepEquals(departureLeg, arrivalLeg)) {
+        if (departureLeg != null && arrivalLeg != null) {
             departureLeg.setArrivalCountry(arrivalLeg.getArrivalCountry());
             departureLeg.setArrivalCityName(arrivalLeg.getArrivalCityName());
             departureLeg.setArrivalSubdivision(arrivalLeg.getArrivalSubdivision());
             departureLeg.setArrivalDate(arrivalLeg.getArrivalDate());
             departureLeg.setArrivalTerminal(arrivalLeg.getArrivalTerminal());
             departureLeg.setArrivalUnloc(arrivalLeg.getArrivalUnloc());
+            departureLeg.setTransshipmentIndicator(Boolean.TRUE.toString());
         }
-        departureLeg.setTransshipmentIndicator(Boolean.TRUE.toString());
         return departureLeg;
     }
 

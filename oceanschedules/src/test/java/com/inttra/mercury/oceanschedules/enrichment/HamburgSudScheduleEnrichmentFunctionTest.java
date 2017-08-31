@@ -339,7 +339,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "findTransshipments",
                 new Class<?>[]{Schedule.class}, schedule);
-        Assert.assertEquals("Expected size = 2 ", 2, result.size());
+        Assert.assertEquals("Expected size = 1 ", 1, result.size());
     }
 
     /**
@@ -398,7 +398,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "findTransshipments",
                 new Class<?>[]{Schedule.class}, schedule);
-        TransportLeg legResult = result.get(0);
+        TransportLeg legResult = result.get(1);
         Assert.assertTrue(legResult.getArrivalCityName().equals("arrivalCityName"));
     }
 
