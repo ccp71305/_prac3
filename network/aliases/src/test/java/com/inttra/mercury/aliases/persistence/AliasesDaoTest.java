@@ -8,8 +8,6 @@ import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
 import org.apache.ibatis.annotations.Delete;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Param;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -18,6 +16,7 @@ import org.junit.experimental.categories.Category;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -31,12 +30,12 @@ public class AliasesDaoTest {
             ServiceName.ALIASES
     );
 
-    private static AliasesMapper persistenceLayer;
+    private static AliasesDao aliasesDao;
     private static TestDataMapper testDataMapper;
 
     @BeforeClass
     public static void before() {
-        persistenceLayer = databaseRule.getInstance(AliasesMapper.class);
+        aliasesDao = databaseRule.getInstance(AliasesDao.class);
         testDataMapper = databaseRule.getInstance(TestDataMapper.class);
     }
 
@@ -47,11 +46,13 @@ public class AliasesDaoTest {
 
     @Test
     public void shouldFindAlias() {
-        testDataMapper.insert(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3, "test alias", 1);
-        testDataMapper.insert(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.PARTICIPANT, 3, "test alias", 1);
+        aliasesDao.insert(new Alias(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3, "test alias", true));
+        aliasesDao.insert(new Alias(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.PARTICIPANT, 3, "test alias", true));
 
-        Alias alias = persistenceLayer.getAlias(OwnerEntityType.PARTICIPANT, 1, "test alias", ReferencedEntityType.LOCATION);
-        assertThat(alias).isNotNull();
+        Optional<Alias> aliasOptional = aliasesDao.getAlias(OwnerEntityType.PARTICIPANT, 1, "test alias", ReferencedEntityType.LOCATION);
+
+        assertThat(aliasOptional).isPresent();
+        Alias alias = aliasOptional.get();
         assertThat(alias.getId()).isGreaterThan(0);
         assertThat(alias.getOwnerType()).isEqualTo(OwnerEntityType.PARTICIPANT);
         assertThat(alias.getOwnerId()).isEqualTo(1);
@@ -63,38 +64,77 @@ public class AliasesDaoTest {
 
     @Test
     public void shouldReturnNullIfAliasNotFound() {
-        Alias alias = persistenceLayer.getAlias(OwnerEntityType.PARTICIPANT, 1, "unknown alias", ReferencedEntityType.LOCATION);
-        assertThat(alias).isNull();
+        Optional<Alias> alias = aliasesDao.getAlias(OwnerEntityType.PARTICIPANT, 1, "unknown alias", ReferencedEntityType.LOCATION);
+        assertThat(alias).isNotPresent();
     }
 
     @Test
     public void shouldSearchAliasesBetweenEntities() {
-        testDataMapper.insert(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3, "test alias", 0);
-        testDataMapper.insert(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3, "another alias", 1);
+        aliasesDao.insert(new Alias(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3, "test alias", false));
+        aliasesDao.insert(new Alias(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3, "another alias", true));
 
-        Alias alias = persistenceLayer.queryPrimaryAliasBetween(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3);
-        assertThat(alias).isNotNull();
-        assertThat(alias.isPrime()).isTrue();
+        Optional<Alias> alias = aliasesDao.getPrimaryAlias(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3);
+        assertThat(alias).isPresent();
+        assertThat(alias.get().isPrime()).isTrue();
     }
 
     @Test
     public void shouldReturnNullIfNoAliasesBetweenFound() {
-        Alias aliases = persistenceLayer.queryPrimaryAliasBetween(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3);
-        assertThat(aliases).isNull();
+        Optional<Alias> aliases = aliasesDao.getPrimaryAlias(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.LOCATION, 3);
+        assertThat(aliases).isNotPresent();
     }
 
+    @Test
+    public void shouldAddNewAlias() {
+        Alias alias = new Alias(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.PARTICIPANT, 2, "The Second", true);
+
+        // when
+        Optional<Alias> newAlias = aliasesDao.insert(alias);
+
+        // then
+        assertThat(newAlias).isPresent();
+        assertThat(newAlias.get().getId()).isGreaterThan(0);
+    }
+
+    @Test
+    public void shouldUpdateAlias() {
+        Alias alias = new Alias(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.PARTICIPANT, 2, "Original Alias", true);
+        aliasesDao.insert(alias);
+        assertThat(alias.getId()).isGreaterThan(0);
+
+        // when
+        alias.setAlias("Updated Alias");
+        alias.setLastModifiedBy("Admin");
+        alias.setPrime(false);
+        aliasesDao.update(alias);
+
+        //then
+        Optional<Alias> updatedAliasOptional = aliasesDao.getAliasById(alias.getId());
+        assertThat(updatedAliasOptional).isPresent();
+        Alias updatedAlias = updatedAliasOptional.get();
+        assertThat(updatedAlias.isPrime()).isFalse();
+        assertThat(updatedAlias.getLastModifiedBy()).isEqualTo("Admin");
+        assertThat(updatedAlias.getAlias()).isEqualTo("Updated Alias");
+    }
+
+    @Test
+    public void shouldDeleteAlias() {
+        Alias newAlias = new Alias(OwnerEntityType.PARTICIPANT, 1, ReferencedEntityType.PARTICIPANT, 2, "Original Alias", true);
+        aliasesDao.insert(newAlias);
+
+        Optional<Alias> alias = aliasesDao.getAliasById(newAlias.getId());
+        assertThat(alias).isPresent();
+
+        // when
+        aliasesDao.delete(alias.get().getId());
+
+        // then
+        alias = aliasesDao.getAliasById(newAlias.getId());
+        assertThat(alias).isNotPresent();
+    }
 
     interface TestDataMapper {
-        @Insert({"INSERT INTO Alias (alias, ownerId, ownerType, refId, refType, prime, lastModifiedDate, lastModifiedBy)",
-                "VALUES (#{alias}, #{ownerId}, #{ownerType}, #{refId}, #{refType}, #{prime}, '2017-08-01 14:15:19', 'Admin')"})
-        void insert(@Param("ownerType") OwnerEntityType ownerType,
-                    @Param("ownerId") int ownerId,
-                    @Param("refType") ReferencedEntityType refType,
-                    @Param("refId") int refId,
-                    @Param("alias") String alias,
-                    @Param("prime") int prime);
-
-        @Delete("DELETE FROM Alias")
+        @Delete("TRUNCATE Alias")
         void purge();
     }
 }
