@@ -11,6 +11,7 @@ import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 public interface AliasesMapper {
     @Results(id = "AliasResult", value = {
@@ -48,11 +49,14 @@ public interface AliasesMapper {
     Alias getAliasById(@Param("id") int id);
 
     @Insert({"INSERT INTO Alias (id, ownerType, ownerId, alias, refType, refId, prime, active, lastModifiedDate, lastModifiedBy)",
-            "VALUES (#{id}, #{ownerType}, #{ownerId}, #{alias}, #{refType}, #{refId}, #{prime}, #{active}, NOW(), #{lastModifiedBy})",
-            "ON DUPLICATE KEY UPDATE alias = #{alias}, prime = #{prime},",
-                "active = #{active}, lastModifiedDate = NOW(), lastModifiedBy = #{lastModifiedBy}"})
+            "VALUES (#{id}, #{ownerType}, #{ownerId}, #{alias}, #{refType}, #{refId}, #{prime}, #{active}, NOW(), #{lastModifiedBy})"})
     @Options(useGeneratedKeys = true, keyProperty = "id")
-    int upsert(Alias alias);
+    int insert(Alias alias);
+
+    @Update({"UPDATE Alias SET alias = #{alias}, prime = #{prime}, active = #{active},",
+                "lastModifiedDate = NOW(), lastModifiedBy = #{lastModifiedBy}",
+            "WHERE id = #{id}"})
+    int update(Alias alias);
 
     @Delete("DELETE FROM Alias WHERE Id = #{id}")
     int delete(int id);

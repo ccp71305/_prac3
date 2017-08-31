@@ -41,7 +41,7 @@ public class Alias {
     @NotNull
     private OwnerEntityType ownerType;
 
-    @Min(0)
+    @Min(1)
     private int ownerId;
 
     /**
@@ -57,7 +57,7 @@ public class Alias {
     @NotNull
     private ReferencedEntityType refType;
 
-    @Min(0)
+    @Min(1)
     private int refId;
 
     /**
