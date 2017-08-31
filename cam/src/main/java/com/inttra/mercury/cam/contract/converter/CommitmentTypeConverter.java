@@ -16,23 +16,27 @@ import java.util.List;
 public class CommitmentTypeConverter implements DynamoDBTypeConverter<String, List<Commitment>> {
     @Override
     public String convert(List<Commitment> commitment) {
-        try {
-            ObjectMapper mapper = new ObjectMapper();
-            return mapper.writeValueAsString(commitment);
-        } catch (JsonProcessingException e) {
-            log.error("Jason convert commitment to string", e);
+        if (commitment != null) {
+            try {
+                ObjectMapper mapper = new ObjectMapper();
+                return mapper.writeValueAsString(commitment);
+            } catch (JsonProcessingException e) {
+                log.error("Jason convert commitment to string", e);
+            }
         }
-        return "";
+        return "[]";
     }
 
     @Override
     public List<Commitment> unconvert(String jsonInString) {
-        try {
-            ObjectMapper mapper = new ObjectMapper();
-            CollectionType collectionType = TypeFactory.defaultInstance().constructCollectionType(List.class, Commitment.class);
-            return mapper.readValue(jsonInString, collectionType);
-        } catch (IOException e) {
-            log.error("Jason convert string to commitment", e);
+        if (jsonInString != null) {
+            try {
+                ObjectMapper mapper = new ObjectMapper();
+                CollectionType collectionType = TypeFactory.defaultInstance().constructCollectionType(List.class, Commitment.class);
+                return mapper.readValue(jsonInString, collectionType);
+            } catch (IOException e) {
+                log.error("Jason convert string to commitment", e);
+            }
         }
         return Collections.emptyList();
     }
