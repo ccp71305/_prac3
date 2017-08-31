@@ -19,18 +19,6 @@ CREATE TABLE `ScheduleCutoffOffset` (
   UNIQUE KEY `CutoffOffset_comp_loc_idx` (`scac`,`unloc`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4018;
 
-/*Table structure for table `ScheduleRecentSearch` */
-
-DROP TABLE IF EXISTS `ScheduleRecentSearch`;
-
-CREATE TABLE `ScheduleRecentSearch` (
-  `userId` int(11) NOT NULL,
-  `searchType` varchar(35) NOT NULL DEFAULT '',
-  `recentSearchJson` mediumtext,
-  `lastModifiedTimestamp` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`userId`,`searchType`)
-) ENGINE=InnoDB;
-
 /*Table structure for table `ScheduleUserData` */
 
 DROP TABLE IF EXISTS `ScheduleUserData`;
