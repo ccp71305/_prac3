@@ -70,6 +70,6 @@ public class ContractResource {
                 || contract.getContractNumber() == 0
                 || contract.getEffectiveFrom() == null
                 || contract.getEffectiveUntil() == null
-                || contract.getCommitments().size() == 0;
+                || contract.getCommitments().isEmpty();
     }
 }
