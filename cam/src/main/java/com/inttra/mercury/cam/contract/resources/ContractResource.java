@@ -38,7 +38,7 @@ public class ContractResource {
         return Response.status(Response.Status.OK).entity(contracts).build();
     }
 
-    @PUT
+    @POST
     @Timed
     @Consumes(MediaType.APPLICATION_JSON)
     public Response save(@Context SecurityContext securityContext, Contract contract) {
@@ -70,6 +70,7 @@ public class ContractResource {
                 || contract.getContractNumber() == 0
                 || contract.getEffectiveFrom() == null
                 || contract.getEffectiveUntil() == null
+                || contract.getCommitments() == null
                 || contract.getCommitments().isEmpty();
     }
 }

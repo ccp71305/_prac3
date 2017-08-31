@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.contract.service;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDeleteExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
+import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -10,6 +11,8 @@ import com.inttra.mercury.cam.contract.model.Contract;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Singleton
 @Slf4j
@@ -59,7 +62,17 @@ public class ContractService {
                 .withKeyConditionExpression("globalParticipantId = :val1")
                 .withExpressionAttributeValues(eav);
 
-        return dynamoDBMapper.query(Contract.class, queryExpression);
+        PaginatedQueryList<Contract> pagedItems = dynamoDBMapper.query(Contract.class, queryExpression);
+        List<Contract> itemIds = pagedItems.stream().collect(Collectors.toList());
+
+        Map<String, List<Object>> contractMap =  dynamoDBMapper.batchLoad(itemIds);
+
+        List<Contract> items = contractMap.values().stream()
+                .flatMap(v -> v.stream())
+                .map(o -> (Contract)o)
+                .collect(Collectors.toList());
+
+        return items;
     }
 
 }

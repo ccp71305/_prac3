@@ -15,7 +15,7 @@ public class Commitment {
     private RateType rateType;
 
     @JsonProperty(value = "mqcsInTEUs")
-    private Integer mqcsInTEUs;
+    private int mqcsInTEUs;
 
     @JsonProperty(value = "accountName")
     private String accountName;
