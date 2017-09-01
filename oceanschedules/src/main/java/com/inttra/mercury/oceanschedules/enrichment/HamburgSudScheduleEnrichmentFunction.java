@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
@@ -60,6 +61,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
         enrichTransportLegsWithGeographyData(scheduleData);
         updateScheduleOriginsAndDepartures(scheduleData);
         convertLegsToTransshipments(scheduleData);
+        setSequenceNumberForLegs(scheduleData);
         setScheduleType(scheduleData);
         applyCutOffOffsetTerminal(scheduleData);
     }
@@ -289,5 +291,19 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
                         .toMap((String key) -> carrierDataMap.get(key).getScacCode(),
                                 (String key) -> carrierDataMap.get(key).getCarrierName()));
         return scacToCarrierNameMapping;
+    }
+
+    private void setSequenceNumberForLegs(List<Schedule> scheduleData) {
+        if (scheduleData != null) {
+            scheduleData.stream().forEach((Schedule schedule) -> {
+                List<TransportLeg> legs = schedule.getLegs();
+                IntStream.range(0, legs.size())
+                        .boxed()
+                        .forEach((Integer index) ->
+                                legs.get(index).setSequence(index+1)
+                        );
+            });
+        }
+
     }
 }
