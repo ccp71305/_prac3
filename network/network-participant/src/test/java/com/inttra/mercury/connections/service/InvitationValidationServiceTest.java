@@ -80,6 +80,28 @@ public class InvitationValidationServiceTest {
     }
 
     @Test
+    public void shouldValidateAliasIfCustomerIsGlobal() {
+        NetworkParticipant client = new NetworkParticipant();
+        client.setId(JAS_GLOBAL_ID);
+        given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID)).willReturn(Optional.of(client));
+        NetworkParticipant branch = new NetworkParticipant();
+        branch.setGlobalParentId(JAS_GLOBAL_ID);
+        given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(branch);
+        given(aliasService.getNetworkParticipantByAlias(JAS_GLOBAL_ID, "ExistingAlias", "token"))
+                .willReturn(Optional.of(new Alias(JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true)));
+
+        //when
+        ParticipantInvitation invitation = new ParticipantInvitation();
+        invitation.setAlias("ExistingAlias");
+        invitation.setGlobalParent(true);
+        invitation.setManagingParticipantId(MANAGING_BRANCH_ID);
+        Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
+
+        //then
+        assertThat(violations).containsOnly("Global patricipant#76098 has already alias ExistingAlias for participant#764356");
+    }
+
+    @Test
     public void shouldValidateGlobalParentExists() {
         NetworkParticipant client = new NetworkParticipant();
         given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID)).willReturn(Optional.of(client));
