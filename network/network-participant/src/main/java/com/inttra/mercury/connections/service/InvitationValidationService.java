@@ -44,7 +44,7 @@ public class InvitationValidationService {
     }
 
     private void validateGlobalParent(ParticipantInvitation invitation, Set<String> violations, String accessToken) {
-        if (invitation.isGlobalParent()) {
+        if (!invitation.isGlobalParent()) {
             NetworkParticipant globalParticipant = networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId());
             if (globalParticipant == null) {
                 violations.add("NetworkParticipant#" + invitation.getGlobalParticipantId() + " does not exist");
