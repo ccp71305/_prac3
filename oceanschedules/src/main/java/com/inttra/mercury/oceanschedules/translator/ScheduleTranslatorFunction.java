@@ -1,43 +1,37 @@
 package com.inttra.mercury.oceanschedules.translator;
 
-import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Function;
 
 /**
- * handles translation of schedule objects based on provided ScheduleTranslator
- * ScheduleTranslator is set based on schedule data source
+ * handles translation of schedule objects based on provided ScheduleTranslator ScheduleTranslator
+ * is set based on schedule data source
  *
  */
-public class ScheduleTranslatorFunction implements Function<List<Map>, List<Schedule>> {
-
-    private final ScheduleTranslator scheduleTranslator;
-
-    public ScheduleTranslatorFunction(ScheduleTranslator scheduleTranslator) {
-        this.scheduleTranslator = scheduleTranslator;
-    }
+public abstract class ScheduleTranslatorFunction implements
+        TranslatorFunction<List<Map<String, Object>>, List<Schedule>> {
 
     /**
-     * this method executes the supplied ScheduleTranslator function in the
-     * constructor on the list of schedule data and returns the inttra canonical
-     * representation
+     * this method executes the supplied ScheduleTranslator function in the constructor on the list
+     * of schedule data and returns the inttra canonical representation
      *
      * @param scheduleDataList
+     * @return
      */
     @Override
-    public List<Schedule> apply(List<Map> scheduleDataList) {
+    public final List<Schedule> translate(List<Map<String, Object>> scheduleDataList) {
         List<Schedule> scheduleList = new ArrayList<>();
         if (null != scheduleDataList) {
             scheduleDataList.stream().parallel()
-                    .map((Map scheduleMap) -> {
+                    .map((Map<String, Object> scheduleMap) -> {
                         Schedule translatedSchedule = extractScheduleTranslation(scheduleMap);
-                        List<Map> transportLegs = scheduleTranslator.getTransportLegs(scheduleMap);
+                        List<Map<String, Object>> transportLegs = getTransportLegs(scheduleMap);
                         applyTransportLegTranslation(translatedSchedule, transportLegs);
                         return translatedSchedule;
                     }).filter(Objects::nonNull)
@@ -48,50 +42,60 @@ public class ScheduleTranslatorFunction implements Function<List<Map>, List<Sche
         return scheduleList;
     }
 
-    private Schedule extractScheduleTranslation(Map scheduleMap) {
-        if (null == scheduleTranslator) {
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.SCHEDULE_TRANSLATOR_NOT_AVAILABLE);
-        }
+    private Schedule extractScheduleTranslation(Map<String, Object> scheduleMap) {
         if (null != scheduleMap) {
             Schedule translatedSchedule = new Schedule();
-            translatedSchedule.setScac(scheduleTranslator.getScac(scheduleMap));
-            translatedSchedule.setCarrierName(scheduleTranslator.getCarrierName(scheduleMap));
-            translatedSchedule.setServiceName(scheduleTranslator.getServiceName(scheduleMap));
-            translatedSchedule.setVesselName(scheduleTranslator.getVesselName(scheduleMap));
-            translatedSchedule.setVoyageNumber(scheduleTranslator.getVoyageNumber(scheduleMap));
-            translatedSchedule.setImoNumber(scheduleTranslator.getImoNumber(scheduleMap));
-            translatedSchedule.setOriginUnloc(scheduleTranslator.getOriginUnloc(scheduleMap));
-            translatedSchedule.setOriginCountry(scheduleTranslator.getOriginCountry(scheduleMap));
-            translatedSchedule.setOriginCityName(scheduleTranslator.getOriginCityName(scheduleMap));
-            translatedSchedule.setOriginSubdivision(scheduleTranslator.getOriginSubdivision(scheduleMap));
-            translatedSchedule.setOriginTerminal(scheduleTranslator.getOriginTerminal(scheduleMap));
-            translatedSchedule.setDestinationUnloc(scheduleTranslator.getDestinationUnloc(scheduleMap));
-            translatedSchedule.setDestinationCountry(scheduleTranslator.getDestinationCountry(scheduleMap));
-            translatedSchedule.setDestinationCityName(scheduleTranslator.getDestinationCityName(scheduleMap));
-            translatedSchedule.setDestinationSubdivision(scheduleTranslator.getDestinationSubdivision(scheduleMap));
-            translatedSchedule.setDestinationTerminal(scheduleTranslator.getDestinationTerminal(scheduleMap));
-            translatedSchedule.setOriginDepartureDate(scheduleTranslator.getOriginDepartureDate(scheduleMap));
-            translatedSchedule.setDestinationArrivalDate(scheduleTranslator.getDestinationArrivalDate(scheduleMap));
-            translatedSchedule.setEstimatedTerminalCutoff(scheduleTranslator.getEstimatedTerminalCutoff(scheduleMap));
-            translatedSchedule.setTerminalCutoff(scheduleTranslator.getTerminalCutoff(scheduleMap));
-            translatedSchedule.setBkCutoff(scheduleTranslator.getBkCutoff(scheduleMap));
-            translatedSchedule.setSiCutoff(scheduleTranslator.getSiCutoff(scheduleMap));
-            translatedSchedule.setHazBkCutoff(scheduleTranslator.getHazBkCutoff(scheduleMap));
-            translatedSchedule.setVgmCutoff(scheduleTranslator.getVgmCutoff(scheduleMap));
-            translatedSchedule.setReeferCutoff(scheduleTranslator.getReeferCutoff(scheduleMap));
-            translatedSchedule.setTotalDuration(scheduleTranslator.getTotalDuration(scheduleMap));
-            translatedSchedule.setScheduleType(scheduleTranslator.getScheduleType(scheduleMap));
+            translatedSchedule.setScac(getScac(scheduleMap));
+            translatedSchedule.setCarrierName(getCarrierName(scheduleMap));
+            translatedSchedule.setServiceName(getServiceName(scheduleMap));
+            translatedSchedule.setVesselName(getVesselName(scheduleMap));
+            translatedSchedule.setVoyageNumber(getVoyageNumber(scheduleMap));
+            translatedSchedule.setImoNumber(getImoNumber(scheduleMap));
+            translatedSchedule.setOriginUnloc(getOriginUnloc(scheduleMap));
+            translatedSchedule.setOriginCountry(getOriginCountry(scheduleMap));
+            translatedSchedule.setOriginCityName(getOriginCityName(scheduleMap));
+            translatedSchedule.setOriginSubdivision(getOriginSubdivision(
+                    scheduleMap));
+            translatedSchedule.setOriginTerminal(getOriginTerminal(scheduleMap));
+            translatedSchedule.setDestinationUnloc(getDestinationUnloc(
+                    scheduleMap));
+            translatedSchedule.setDestinationCountry(getDestinationCountry(
+                    scheduleMap));
+            translatedSchedule.setDestinationCityName(getDestinationCityName(
+                    scheduleMap));
+            translatedSchedule.setDestinationSubdivision(
+                    getDestinationSubdivision(scheduleMap));
+            translatedSchedule.setDestinationTerminal(getDestinationTerminal(
+                    scheduleMap));
+            translatedSchedule.setOriginDepartureDate(getOriginDepartureDate(
+                    scheduleMap));
+            translatedSchedule.setDestinationArrivalDate(
+                    getDestinationArrivalDate(scheduleMap));
+            translatedSchedule.setEstimatedTerminalCutoff(
+                    getEstimatedTerminalCutoff(scheduleMap));
+            translatedSchedule.setTerminalCutoff(getTerminalCutoff(scheduleMap));
+            translatedSchedule.setBkCutoff(getBkCutoff(scheduleMap));
+            translatedSchedule.setSiCutoff(getSiCutoff(scheduleMap));
+            translatedSchedule.setHazBkCutoff(getHazBkCutoff(scheduleMap));
+            translatedSchedule.setVgmCutoff(getVgmCutoff(scheduleMap));
+            translatedSchedule.setReeferCutoff(getReeferCutoff(scheduleMap));
+            translatedSchedule.setTotalDuration(getTotalDuration(scheduleMap));
+            translatedSchedule.setScheduleType(getScheduleType(scheduleMap));
             return translatedSchedule;
         } else {
             return null;
         }
     }
 
-    private void applyTransportLegTranslation(Schedule translatedSchedule, List<Map> transportLegs) {
+    private void applyTransportLegTranslation(Schedule translatedSchedule,
+            List<Map<String, Object>> transportLegs) {
         if (null != translatedSchedule) {
-            TransportLegTranslator transportLegTranslator = scheduleTranslator.getTransportLegTranslator();
-            TransportLegTranslatorFunction transportLegTranslatorFunction = new TransportLegTranslatorFunction(transportLegTranslator);
-            List<TransportLeg> translatedTransportLegs = transportLegTranslatorFunction.apply(transportLegs);
+            TransportLegTranslator transportLegTranslator =
+                    getTransportLegTranslator();
+            TransportLegTranslatorFunction transportLegTranslatorFunction =
+                    new TransportLegTranslatorFunction(transportLegTranslator);
+            List<TransportLeg> translatedTransportLegs = transportLegTranslatorFunction.apply(
+                    transportLegs);
             if (null != translatedTransportLegs) {
                 translatedSchedule.setLegs(translatedTransportLegs);
             } else {
@@ -99,4 +103,118 @@ public class ScheduleTranslatorFunction implements Function<List<Map>, List<Sche
             }
         }
     }
+
+    public String getScac(Map<String, Object> scheduleMap) {
+        return null;
+    }
+
+    public String getCarrierName(Map<String, Object> object) {
+        return null;
+    }
+
+    public String getServiceName(Map<String, Object> object) {
+        return null;
+    }
+
+    public String getVesselName(Map<String, Object> object) {
+        return null;
+    }
+
+    public String getVoyageNumber(Map<String, Object> object) {
+        return null;
+    }
+
+    public String getImoNumber(Map<String, Object> object) {
+        return null;
+    }
+
+    public String getOriginUnloc(Map<String, Object> object) {
+        return null;
+    }
+
+    public String getOriginCountry(Map<String, Object> object) {
+        return null;
+    }
+
+    public String getOriginCityName(Map<String, Object> object) {
+        return null;
+    }
+
+    public String getOriginSubdivision(Map<String, Object> object) {
+        return null;
+    }
+
+    public String getOriginTerminal(Map<String, Object> object) {
+        return null;
+    }
+
+    public String getDestinationUnloc(Map<String, Object> object) {
+        return null;
+    }
+
+    public String getDestinationCountry(Map<String, Object> object) {
+        return null;
+    }
+
+    public String getDestinationSubdivision(Map<String, Object> object) {
+        return null;
+    }
+
+    public String getDestinationCityName(Map<String, Object> object) {
+        return null;
+    }
+
+    public String getDestinationTerminal(Map<String, Object> object) {
+        return null;
+    }
+
+    public ZonedDateTime getOriginDepartureDate(Map<String, Object> object) {
+        return null;
+    }
+
+    public ZonedDateTime getDestinationArrivalDate(Map<String, Object> object) {
+        return null;
+    }
+
+    public ZonedDateTime getEstimatedTerminalCutoff(Map<String, Object> object) {
+        return null;
+    }
+
+    public ZonedDateTime getTerminalCutoff(Map<String, Object> object) {
+        return null;
+    }
+
+    public ZonedDateTime getBkCutoff(Map<String, Object> object) {
+        return null;
+    }
+
+    public ZonedDateTime getSiCutoff(Map<String, Object> object) {
+        return null;
+    }
+
+    public ZonedDateTime getHazBkCutoff(Map<String, Object> object) {
+        return null;
+    }
+
+    public ZonedDateTime getVgmCutoff(Map<String, Object> object) {
+        return null;
+    }
+
+    public ZonedDateTime getReeferCutoff(Map<String, Object> object) {
+        return null;
+    }
+
+    public Integer getTotalDuration(Map<String, Object> object) {
+        return null;
+    }
+
+    public String getScheduleType(Map<String, Object> object) {
+        return null;
+    }
+
+    public List<Map<String, Object>> getTransportLegs(Map<String, Object> object) {
+        return null;
+    }
+
+    public TransportLegTranslator getTransportLegTranslator();
 }
