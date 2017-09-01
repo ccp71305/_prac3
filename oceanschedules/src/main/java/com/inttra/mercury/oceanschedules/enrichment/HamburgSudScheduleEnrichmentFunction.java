@@ -10,17 +10,15 @@ import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
@@ -35,7 +33,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
     private final CutoffOffsetService cutoffOffsetService;
 
     public HamburgSudScheduleEnrichmentFunction(GeographyClient geographyClient,
-                                                CutoffOffsetService cutoffOffsetService) {
+            CutoffOffsetService cutoffOffsetService) {
         this.geographyClient = geographyClient;
         this.cutoffOffsetService = cutoffOffsetService;
     }
@@ -58,11 +56,11 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
         if (serviceDiscoveryConfig != null) {
             setCarrierName(scheduleData, serviceDiscoveryConfig.getCarrierDataMapping());
         }
-        enrichTransportLegsWithGeographyData(scheduleData);
-        updateScheduleOriginsAndDepartures(scheduleData);
         convertLegsToTransshipments(scheduleData);
         setSequenceNumberForLegs(scheduleData);
         setScheduleType(scheduleData);
+        enrichTransportLegsWithGeographyData(scheduleData);
+        updateScheduleOriginsAndDepartures(scheduleData);
         applyCutOffOffsetTerminal(scheduleData);
     }
 
@@ -73,7 +71,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
     }
 
     private void applyTransportLegGeographyEnrichment(List<Schedule> scheduleData,
-                                                      Map<String, Geography> geographyData) {
+            Map<String, Geography> geographyData) {
         scheduleData.stream().forEach((Schedule schedule) -> {
             schedule.getLegs().stream().forEach((TransportLeg leg) -> {
                 if (FunctionUtils.mapContainsKey(geographyData, leg.getDepartureUnloc())) {
@@ -114,10 +112,12 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
                 arrivalLeg = currentLeg;
                 currentLeg = transportLeg;
                 if (departureLeg == null) {
-                    departureLeg = handleNewDepartureLeg(arrivalLeg, currentLeg, transshipmentOnlyLegs,
+                    departureLeg = handleNewDepartureLeg(arrivalLeg, currentLeg,
+                            transshipmentOnlyLegs,
                             departureLeg);
                 } else {
-                    departureLeg = handlePriorDepartureLeg(arrivalLeg, currentLeg, transshipmentOnlyLegs,
+                    departureLeg = handlePriorDepartureLeg(arrivalLeg, currentLeg,
+                            transshipmentOnlyLegs,
                             departureLeg);
                 }
             }
@@ -139,7 +139,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
      * @return departureLeg set to the currentLeg if the currentLeg is not a transshipment
      */
     private TransportLeg handleNewDepartureLeg(TransportLeg arrivalLeg, TransportLeg currentLeg,
-                                               List<TransportLeg> transshipmentOnlyLegs, TransportLeg departureLeg) {
+            List<TransportLeg> transshipmentOnlyLegs, TransportLeg departureLeg) {
         if (Boolean.parseBoolean(currentLeg.getTransshipmentIndicator())) {
             if (departureLeg != null && arrivalLeg != null) {
                 transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, arrivalLeg));
@@ -158,7 +158,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
      * @return departureLeg set to null if the leg has been used to create a new transshipment leg
      */
     private TransportLeg handlePriorDepartureLeg(TransportLeg arrivalLeg, TransportLeg currentLeg,
-                                                 List<TransportLeg> transshipmentOnlyLegs, TransportLeg departureLeg) {
+            List<TransportLeg> transshipmentOnlyLegs, TransportLeg departureLeg) {
         if (Boolean.parseBoolean(currentLeg.getTransshipmentIndicator())) {
             transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, arrivalLeg));
             departureLeg = currentLeg;
@@ -168,9 +168,6 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
 
     private TransportLeg buildTransshipmentLeg(TransportLeg departureLeg, TransportLeg arrivalLeg) {
         if (departureLeg != null && arrivalLeg != null) {
-            departureLeg.setArrivalCountry(arrivalLeg.getArrivalCountry());
-            departureLeg.setArrivalCityName(arrivalLeg.getArrivalCityName());
-            departureLeg.setArrivalSubdivision(arrivalLeg.getArrivalSubdivision());
             departureLeg.setArrivalDate(arrivalLeg.getArrivalDate());
             departureLeg.setArrivalTerminal(arrivalLeg.getArrivalTerminal());
             departureLeg.setArrivalUnloc(arrivalLeg.getArrivalUnloc());
