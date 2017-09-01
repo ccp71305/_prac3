@@ -1,6 +1,5 @@
 package com.inttra.mercury.connections.service;
 
-import com.google.common.collect.ImmutableSet;
 import com.inttra.mercury.connections.model.Alias;
 import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -8,6 +7,7 @@ import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
@@ -30,55 +30,55 @@ public class InvitationValidationService {
      * @return list of constraint violation messages
      */
     public Set<String> validate(int inttraCompanyId, ParticipantInvitation invitation, String accessToken) {
-        ImmutableSet.Builder<String> setBuilder = ImmutableSet.builder();
+        Set<String> violationsSet = new HashSet<>();
 
-        Optional<NetworkParticipant> participantByCompanyId = getParticipantByInttraCompanyId(inttraCompanyId, setBuilder);
+        Optional<NetworkParticipant> participantByCompanyId = getParticipantByInttraCompanyId(inttraCompanyId, violationsSet);
 
-        validateManagingBranch(participantByCompanyId, invitation, setBuilder);
+        validateManagingBranch(participantByCompanyId, invitation, violationsSet);
 
-        validateGlobalParent(invitation, setBuilder, accessToken);
+        validateGlobalParent(invitation, violationsSet, accessToken);
 
         //TODO: validate address here
 
-        return setBuilder.build();
+        return violationsSet;
     }
 
-    private void validateGlobalParent(ParticipantInvitation invitation, ImmutableSet.Builder<String> setBuilder, String accessToken) {
+    private void validateGlobalParent(ParticipantInvitation invitation, Set<String> violations, String accessToken) {
         if (invitation.isGlobalParent()) {
             NetworkParticipant globalParticipant = networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId());
             if (globalParticipant == null) {
-                setBuilder.add("NetworkParticipant#" + invitation.getGlobalParticipantId() + " does not exist");
+                violations.add("NetworkParticipant#" + invitation.getGlobalParticipantId() + " does not exist");
             } else {
                 if (globalParticipant.getGlobalParentId() != null) {
-                    setBuilder.add("NetworkParticipant#" + globalParticipant.getId() + " is not global, it has parent id = " + globalParticipant.getGlobalParentId());
+                    violations.add("NetworkParticipant#" + globalParticipant.getId() + " is not global, it has parent id = " + globalParticipant.getGlobalParentId());
                 }
-                validateAlias(globalParticipant, invitation, setBuilder, accessToken);
+                validateAlias(globalParticipant, invitation, violations, accessToken);
             }
         }
     }
 
-    private void validateAlias(NetworkParticipant globalParticipant, ParticipantInvitation invitation, ImmutableSet.Builder<String> setBuilder, String accessToken) {
+    private void validateAlias(NetworkParticipant globalParticipant, ParticipantInvitation invitation, Set<String> violations, String accessToken) {
         Optional<Alias> optionalAlias = aliasServiceClient.getNetworkParticipantByAlias(globalParticipant.getId(), invitation.getAlias(), accessToken);
         if (optionalAlias.isPresent()) {
-            setBuilder.add("Global patricipant#" + globalParticipant.getId() + " has already alias " + invitation.getAlias() + " for participant#" + optionalAlias.get().getRefId());
+            violations.add("Global patricipant#" + globalParticipant.getId() + " has already alias " + invitation.getAlias() + " for participant#" + optionalAlias.get().getRefId());
         }
     }
 
-    private void validateManagingBranch(Optional<NetworkParticipant> participantByCompanyId, ParticipantInvitation invitation, ImmutableSet.Builder<String> setBuilder) {
+    private void validateManagingBranch(Optional<NetworkParticipant> participantByCompanyId, ParticipantInvitation invitation, Set<String> violations) {
         if (invitation.getManagingParticipantId() > 0) {
             NetworkParticipant managingBranch = networkParticipantService.getNetworkParticipantById(invitation.getManagingParticipantId());
             if (managingBranch == null) {
-                setBuilder.add("NetworkParticipant#" + invitation.getManagingParticipantId() + " does not exist");
+                violations.add("NetworkParticipant#" + invitation.getManagingParticipantId() + " does not exist");
             } else if (participantByCompanyId.isPresent() && !areInSameParticipantsTree(participantByCompanyId.get(), managingBranch)) {
-                setBuilder.add("Cannot set the managing branch. NetworkParticipant#" + participantByCompanyId.get().getId() + " and #" + managingBranch.getId() + " are in different trees");
+                violations.add("Cannot set the managing branch. NetworkParticipant#" + participantByCompanyId.get().getId() + " and #" + managingBranch.getId() + " are in different trees");
             }
         }
     }
 
-    private Optional<NetworkParticipant> getParticipantByInttraCompanyId(int inttraCompanyId, ImmutableSet.Builder<String> setBuilder) {
+    private Optional<NetworkParticipant> getParticipantByInttraCompanyId(int inttraCompanyId, Set<String> violations) {
         Optional<NetworkParticipant> participantByCompanyId = networkParticipantService.findNetworkParticipant(inttraCompanyId);
         if (!participantByCompanyId.isPresent()) {
-            setBuilder.add("NetworkParticipant with identifier inttraCompanyId = " + inttraCompanyId + " does not exist");
+            violations.add("NetworkParticipant with identifier inttraCompanyId = " + inttraCompanyId + " does not exist");
         }
         return participantByCompanyId;
     }
