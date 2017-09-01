@@ -34,14 +34,14 @@ public class AliasServiceClient {
 
     public Optional<Alias> getAliasBetweenNetworkParticipants(final int aliasOwnerId,
                                                               final int aliasRefId,
-                                                              final String auth_token) {
+                                                              final String accessToken) {
         final Invocation.Builder request = jerseyClient.target(resolveAliasServiceDef.getUri())
                 .resolveTemplate("owner", PARTICIPANT)
                 .resolveTemplate("ownerId", aliasOwnerId)
                 .resolveTemplate("refType", PARTICIPANT)
                 .queryParam("refId", aliasRefId)
                 .request(MediaType.APPLICATION_JSON_TYPE)
-                .header(HttpHeaders.AUTHORIZATION, auth_token);
+                .header(HttpHeaders.AUTHORIZATION, accessToken);
 
         try {
             return Optional.ofNullable(request.method(resolveAliasServiceDef.getMethod(), Alias.class));
@@ -53,14 +53,14 @@ public class AliasServiceClient {
 
     public Optional<Alias> getNetworkParticipantByAlias(final int aliasOwnerId,
                                                               final String alias,
-                                                              final String auth_token) {
+                                                              final String accessToken) {
         final Invocation.Builder request = jerseyClient.target(resolveAliasServiceDef.getUri())
                 .resolveTemplate("owner", PARTICIPANT)
                 .resolveTemplate("ownerId", aliasOwnerId)
                 .resolveTemplate("refType", PARTICIPANT)
                 .queryParam("alias", alias)
                 .request(MediaType.APPLICATION_JSON_TYPE)
-                .header(HttpHeaders.AUTHORIZATION, auth_token);
+                .header(HttpHeaders.AUTHORIZATION, accessToken);
 
         try {
             return Optional.ofNullable(request.method(resolveAliasServiceDef.getMethod(), Alias.class));
@@ -71,10 +71,10 @@ public class AliasServiceClient {
     }
 
 
-    public Optional<Alias> create(final Alias alias, final String auth_token) {
+    public Optional<Alias> create(final Alias alias, final String accessToken) {
         final Invocation.Builder request = jerseyClient.target(addAliasServiceDef.getUri())
                 .request(MediaType.APPLICATION_JSON_TYPE)
-                .header(HttpHeaders.AUTHORIZATION, auth_token);
+                .header(HttpHeaders.AUTHORIZATION, accessToken);
 
         try {
             return Optional.ofNullable(request.post(Entity.entity(alias, MediaType.APPLICATION_JSON_TYPE), Alias.class));

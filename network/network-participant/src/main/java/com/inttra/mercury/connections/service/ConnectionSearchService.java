@@ -34,7 +34,7 @@ public class ConnectionSearchService {
     public List<Connection> search(final ConnectionType type,
                                    final String name,
                                    final Integer inttraCompanyId,
-                                   final String auth_token) throws ClientNotFoundException {
+                                   final String accessToken) throws ClientNotFoundException {
         final Optional<NetworkParticipant> clientOptional = networkParticipantService.findNetworkParticipant(inttraCompanyId);
         NetworkParticipant client = clientOptional.orElseThrow(() -> new ClientNotFoundException(inttraCompanyId));
         ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
@@ -47,7 +47,7 @@ public class ConnectionSearchService {
         final Map<Integer, NetworkParticipant> localCache = new HashMap<>();
         return connectionDetailsList.stream()
                 .map(connectionDetails -> toConnection(connectionDetails, localCache))
-                .map(connectionDetails -> updateAliasInformation(connectionDetails, auth_token))
+                .map(connectionDetails -> updateAliasInformation(connectionDetails, accessToken))
                 .collect(Collectors.toList());
     }
 
@@ -64,13 +64,13 @@ public class ConnectionSearchService {
         return localCache.computeIfAbsent(networkParticipantId, networkParticipantService::getNetworkParticipantById);
     }
 
-    private Connection updateAliasInformation(final Connection connection, final String auth_token) {
+    private Connection updateAliasInformation(final Connection connection, final String accessToken) {
         final int globalParticipantId = NetworkParticipantService.getGlobalParentId(connection.getManagingParticipant());
         final int targetParticipantId = connection.getParticipant().getId();
         final Optional<Alias> aliasOpt = aliasServiceClient.getAliasBetweenNetworkParticipants(
                 globalParticipantId,
                 targetParticipantId,
-                auth_token);
+                accessToken);
         aliasOpt.ifPresent(alias -> connection.setAlias(alias.getAlias()));
         return connection;
     }

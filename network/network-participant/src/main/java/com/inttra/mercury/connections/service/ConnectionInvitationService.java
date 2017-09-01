@@ -33,7 +33,7 @@ public class ConnectionInvitationService {
     }
 
     @Transactional
-    public Optional<Connection> invite(Integer inttraCompanyId, ParticipantInvitation invitation, final String auth_token) throws ClientNotFoundException {
+    public Optional<Connection> invite(Integer inttraCompanyId, ParticipantInvitation invitation, final String accessToken) throws ClientNotFoundException {
         Optional<NetworkParticipant> clientByInttraCompanyId = networkParticipantService.findNetworkParticipant(inttraCompanyId);
         if (clientByInttraCompanyId.isPresent()) {
             final NetworkParticipant client = clientByInttraCompanyId.get();
@@ -50,7 +50,7 @@ public class ConnectionInvitationService {
             Optional<Alias> newAlias = Optional.empty();
             if (StringUtils.isNotBlank(invitation.getAlias())) {
                 final Alias alias = new Alias(globalParentId, invitedParticipantId, invitation.getAlias(), true, true);
-                newAlias = aliasServiceClient.create(alias, auth_token);
+                newAlias = aliasServiceClient.create(alias, accessToken);
             }
 
             String alias = newAlias.map(Alias::getAlias).orElse(null);
