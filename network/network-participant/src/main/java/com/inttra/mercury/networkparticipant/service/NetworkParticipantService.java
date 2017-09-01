@@ -10,6 +10,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierT
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 
 import java.util.List;
+import java.util.Optional;
 
 public class NetworkParticipantService {
     private final NetworkParticipantDao networkParticipantDao;
@@ -19,13 +20,13 @@ public class NetworkParticipantService {
         this.networkParticipantDao = networkParticipantDao;
     }
 
-    public NetworkParticipant findNetworkParticipant(final int inttraCompanyId) throws ClientNotFoundException {
+    public Optional<NetworkParticipant> findNetworkParticipant(final int inttraCompanyId) {
         final NetworkParticipant modelParticipant = createNetworkParticipantWithInttraCompanyId(inttraCompanyId);
         final List<NetworkParticipant> results = networkParticipantDao.getNetworkParticipant(modelParticipant);
         if (CollectionUtils.isNullOrEmpty(results)) {
-            throw new ClientNotFoundException(inttraCompanyId);
+            return Optional.empty();
         }
-        return results.get(0);
+        return Optional.of(results.get(0));
     }
 
     private NetworkParticipant createNetworkParticipantWithInttraCompanyId(final Integer inttraCompanyId) {

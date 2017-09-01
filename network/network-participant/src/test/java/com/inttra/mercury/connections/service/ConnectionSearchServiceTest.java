@@ -35,6 +35,7 @@ public class ConnectionSearchServiceTest {
     private static final ConnectionType CONNECTION_TYPE = ConnectionType.CUSTOMER;
     private static final Integer INTTRA_COMPANY_ID = 12345;
     private static final Integer MANAGING_1_ID = 123;
+    private static final Integer MANAGING_1_ID_GLOBAL = 12;
     private static final Integer MANAGING_2_ID = 234;
     private static final Integer CUSTOMER_ID = 789;
     private static final String NAME_PATTERN = "namePattern";
@@ -65,15 +66,15 @@ public class ConnectionSearchServiceTest {
 
         given(connectionsDao.searchConnectionDetails(any())).willReturn(ImmutableList.of(cDetails1, cDetails2));
 
-        managing1 = createClient(MANAGING_1_ID, null);
+        managing1 = createClient(MANAGING_1_ID, MANAGING_1_ID_GLOBAL);
         managing2 = createClient(MANAGING_2_ID, null);
         customer = createClient(CUSTOMER_ID, null);
         given(networkParticipantService.getNetworkParticipantById(MANAGING_1_ID)).willReturn(managing1);
         given(networkParticipantService.getNetworkParticipantById(MANAGING_2_ID)).willReturn(managing2);
         given(networkParticipantService.getNetworkParticipantById(CUSTOMER_ID)).willReturn(customer);
 
-        given(aliasService.getAliasBetweenNetworkParticipants(eq(MANAGING_1_ID), eq(CUSTOMER_ID), anyString()))
-                .willReturn(Optional.of(new Alias(SOME_ALIAS)));
+        given(aliasService.getAliasBetweenNetworkParticipants(eq(MANAGING_1_ID_GLOBAL), eq(CUSTOMER_ID), anyString()))
+                .willReturn(Optional.of(new Alias(MANAGING_1_ID_GLOBAL, CUSTOMER_ID, SOME_ALIAS, true, true)));
         given(aliasService.getAliasBetweenNetworkParticipants(eq(MANAGING_2_ID), eq(CUSTOMER_ID), anyString()))
                 .willReturn(Optional.empty());
     }
@@ -82,7 +83,7 @@ public class ConnectionSearchServiceTest {
     public void shouldPropagateClientNotFoundException() throws Exception {
         // given
         given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID))
-                .willThrow(new ClientNotFoundException());
+                .willReturn(Optional.empty());
 
         // when
         assertThatThrownBy(() -> connectionSearchService.search(
@@ -104,7 +105,7 @@ public class ConnectionSearchServiceTest {
                 NAME_PATTERN);
         final NetworkParticipant client = createClient(MANAGING_1_ID, null);
         given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID))
-                .willReturn(client);
+                .willReturn(Optional.of(client));
 
         // when
         final List<Connection> connections = connectionSearchService.search(
@@ -119,7 +120,7 @@ public class ConnectionSearchServiceTest {
         verify(networkParticipantService).getNetworkParticipantById(MANAGING_2_ID);
         verify(networkParticipantService).getNetworkParticipantById(CUSTOMER_ID);
 
-        verify(aliasService).getAliasBetweenNetworkParticipants(eq(MANAGING_1_ID), eq(CUSTOMER_ID), any());
+        verify(aliasService).getAliasBetweenNetworkParticipants(eq(MANAGING_1_ID_GLOBAL), eq(CUSTOMER_ID), any());
         verify(aliasService).getAliasBetweenNetworkParticipants(eq(MANAGING_2_ID), eq(CUSTOMER_ID), any());
     }
 
@@ -128,7 +129,7 @@ public class ConnectionSearchServiceTest {
         // given
         final NetworkParticipant client = createClient(1, INTTRA_COMPANY_ID);
         given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID))
-                .willReturn(client);
+                .willReturn(Optional.of(client));
 
         // when
         final List<Connection> connections = connectionSearchService.search(
@@ -142,7 +143,7 @@ public class ConnectionSearchServiceTest {
         verify(networkParticipantService).getNetworkParticipantById(MANAGING_2_ID);
         verify(networkParticipantService).getNetworkParticipantById(CUSTOMER_ID);
 
-        verify(aliasService).getAliasBetweenNetworkParticipants(eq(MANAGING_1_ID), eq(CUSTOMER_ID), any());
+        verify(aliasService).getAliasBetweenNetworkParticipants(eq(MANAGING_1_ID_GLOBAL), eq(CUSTOMER_ID), any());
         verify(aliasService).getAliasBetweenNetworkParticipants(eq(MANAGING_2_ID), eq(CUSTOMER_ID), any());
     }
 

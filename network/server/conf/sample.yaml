@@ -61,3 +61,12 @@ serviceDefinitions:
   - name: alias
     method: GET
     uri: http://localhost:8095/network/alias/{owner}/{ownerId}/{refType}
+  - name: alias
+    method: POST
+    uri: http://localhost:8095/network/alias
+  - name: alias
+    method: PUT
+    uri: http://localhost:8095/network/alias/{id}
+  - name: alias
+    method: DELETE
+    uri: http://localhost:8095/network/alias/{id}

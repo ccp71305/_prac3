@@ -54,7 +54,8 @@ public class AliasServiceClientTest {
             if (ownerId.equals(EMPTY_OWNER)) {
                 return null;
             }
-            return new Alias(Stream.of(owner, ownerId, refType, refId).collect(Collectors.joining("-")));
+            String alias = Stream.of(owner, ownerId, refType, refId).collect(Collectors.joining("-"));
+            return new Alias(1, 1, alias, true, true);
         }
     }
 

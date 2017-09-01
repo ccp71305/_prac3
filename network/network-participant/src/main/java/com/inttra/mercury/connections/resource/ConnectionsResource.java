@@ -8,6 +8,8 @@ import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.connections.service.ConnectionInvitationService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
+import com.inttra.mercury.connections.service.InvitationValidationService;
+import com.inttra.mercury.connections.validation.InputValidationException;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -29,6 +31,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Singleton
 @Path("/connections")
@@ -39,11 +42,13 @@ public class ConnectionsResource {
 
     private final ConnectionSearchService connectionSearchService;
     private final ConnectionInvitationService connectionInvitationService;
+    private final InvitationValidationService invitationValidationService;
 
     @Inject
-    public ConnectionsResource(final ConnectionSearchService connectionSearchService, ConnectionInvitationService connectionInvitationService) {
+    public ConnectionsResource(final ConnectionSearchService connectionSearchService, ConnectionInvitationService connectionInvitationService, InvitationValidationService invitationValidationService) {
         this.connectionSearchService = connectionSearchService;
         this.connectionInvitationService = connectionInvitationService;
+        this.invitationValidationService = invitationValidationService;
     }
 
 
@@ -79,7 +84,7 @@ public class ConnectionsResource {
     @POST
     @Timed
     @Path("/invite")
-    public Connection inviteCustomer(@Context SecurityContext securityContext,
+    public Optional<Connection> inviteCustomer(@Context SecurityContext securityContext,
                                      @HeaderParam(HttpHeaders.AUTHORIZATION) String token,
                                      @NotNull @Valid ParticipantInvitation invitation) {
         try {
@@ -87,10 +92,17 @@ public class ConnectionsResource {
             final Integer inttraCompanyId = Optional.ofNullable(user)
                     .map(User::getCompanyId)
                     .orElseThrow(ClientNotFoundException::new);
-
+            validateInvitation(token, invitation, inttraCompanyId);
             return connectionInvitationService.invite(inttraCompanyId, invitation, token);
         } catch (ClientNotFoundException e) {
             throw new NotFoundException(e.getMessage());
+        }
+    }
+
+    private void validateInvitation(String token, ParticipantInvitation invitation, Integer inttraCompanyId) {
+        Set<String> validate = invitationValidationService.validate(inttraCompanyId, invitation, token);
+        if (!validate.isEmpty()) {
+            throw new InputValidationException(validate);
         }
     }
 }

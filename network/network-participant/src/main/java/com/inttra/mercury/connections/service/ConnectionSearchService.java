@@ -35,8 +35,8 @@ public class ConnectionSearchService {
                                    final String name,
                                    final Integer inttraCompanyId,
                                    final String auth_token) throws ClientNotFoundException {
-        final NetworkParticipant client = networkParticipantService.findNetworkParticipant(inttraCompanyId);
-
+        final Optional<NetworkParticipant> clientOptional = networkParticipantService.findNetworkParticipant(inttraCompanyId);
+        NetworkParticipant client = clientOptional.orElseThrow(() -> new ClientNotFoundException(inttraCompanyId));
         ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 type,
                 (client.getGlobalParentId() == null) ? client.getId() : client.getGlobalParentId(),
@@ -65,10 +65,10 @@ public class ConnectionSearchService {
     }
 
     private Connection updateAliasInformation(final Connection connection, final String auth_token) {
-        final int managingParticipantId = connection.getManagingParticipant().getId();
+        final int globalParticipantId = NetworkParticipantService.getGlobalParentId(connection.getManagingParticipant());
         final int targetParticipantId = connection.getParticipant().getId();
         final Optional<Alias> aliasOpt = aliasServiceClient.getAliasBetweenNetworkParticipants(
-                managingParticipantId,
+                globalParticipantId,
                 targetParticipantId,
                 auth_token);
         aliasOpt.ifPresent(alias -> connection.setAlias(alias.getAlias()));
