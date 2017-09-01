@@ -36,7 +36,12 @@ public class InvitationValidationService {
 
         validateManagingBranch(participantByCompanyId, invitation, violationsSet);
 
-        validateGlobalParent(invitation, violationsSet, accessToken);
+        if (invitation.isGlobalParent()) {
+            participantByCompanyId.ifPresent(networkParticipant ->
+                    validateAlias(networkParticipant, invitation, violationsSet, accessToken));
+        } else {
+            validateGlobalParent(invitation, violationsSet, accessToken);
+        }
 
         //TODO: validate address here
 
@@ -44,24 +49,22 @@ public class InvitationValidationService {
     }
 
     private void validateGlobalParent(ParticipantInvitation invitation, Set<String> violations, String accessToken) {
-        if (!invitation.isGlobalParent()) {
-            NetworkParticipant globalParticipant = networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId());
-            if (globalParticipant == null) {
-                violations.add("NetworkParticipant#" + invitation.getGlobalParticipantId() + " does not exist");
-            } else {
-                if (globalParticipant.getGlobalParentId() != null) {
-                    violations.add("NetworkParticipant#" + globalParticipant.getId() + " is not global, it has parent id = " + globalParticipant.getGlobalParentId());
-                }
-                validateAlias(globalParticipant, invitation, violations, accessToken);
+        NetworkParticipant globalParticipant = networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId());
+        if (globalParticipant == null) {
+            violations.add("NetworkParticipant#" + invitation.getGlobalParticipantId() + " does not exist");
+        } else {
+            if (globalParticipant.getGlobalParentId() != null) {
+                violations.add("NetworkParticipant#" + globalParticipant.getId() + " is not global, it has parent id = " + globalParticipant.getGlobalParentId());
             }
+            validateAlias(globalParticipant, invitation, violations, accessToken);
         }
     }
 
-    private void validateAlias(NetworkParticipant globalParticipant, ParticipantInvitation invitation, Set<String> violations, String accessToken) {
-        Optional<Alias> optionalAlias = aliasServiceClient.getNetworkParticipantByAlias(globalParticipant.getId(), invitation.getAlias(), accessToken);
-        if (optionalAlias.isPresent()) {
-            violations.add("Global patricipant#" + globalParticipant.getId() + " has already alias " + invitation.getAlias() + " for participant#" + optionalAlias.get().getRefId());
-        }
+    private void validateAlias(NetworkParticipant participant, ParticipantInvitation invitation, Set<String> violations, String accessToken) {
+        final int globalParentId = getGlobalParentId(participant);
+        Optional<Alias> optionalAlias = aliasServiceClient.getNetworkParticipantByAlias(globalParentId, invitation.getAlias(), accessToken);
+        optionalAlias.ifPresent(alias ->
+                violations.add("Global patricipant#" + participant.getId() + " has already alias " + invitation.getAlias() + " for participant#" + alias.getRefId()));
     }
 
     private void validateManagingBranch(Optional<NetworkParticipant> participantByCompanyId, ParticipantInvitation invitation, Set<String> violations) {
