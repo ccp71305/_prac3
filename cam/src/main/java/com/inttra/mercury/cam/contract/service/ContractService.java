@@ -10,6 +10,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.model.Contract;
 import lombok.extern.slf4j.Slf4j;
 
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -20,19 +21,19 @@ public class ContractService {
 
     private DynamoDBMapper dynamoDBMapper;
 
-
     @Inject
     public ContractService(DynamoDBMapper dynamoDBMapper) {
         this.dynamoDBMapper = dynamoDBMapper;
     }
 
-    public void saveContract(Contract contract, Integer globalParticipantId) {
+    public Contract saveContract(Contract contract, int globalParticipantId) {
         contract.setGlobalParticipantId(globalParticipantId);
         contract.setUniqueId(contract.constructPrimaryKey());
         dynamoDBMapper.save(contract);
+        return contract;
     }
 
-    public void deleteContract(Long contractNumber, Date effectiveFrom, Date effectiveUntil, Integer globalParticipantId) {
+    public void deleteContract(String contractNumber, LocalDate effectiveFrom, LocalDate effectiveUntil, int globalParticipantId) {
         Contract contract = Contract.builder()
                 .contractNumber(contractNumber)
                 .globalParticipantId(globalParticipantId)
@@ -73,6 +74,20 @@ public class ContractService {
                 .collect(Collectors.toList());
 
         return items;
+    }
+
+    public Contract getContractById(String contractNumber, LocalDate effectiveFrom, LocalDate effectiveUntil, int globalParticipantId) {
+
+        Contract contract = Contract.builder()
+                .contractNumber(contractNumber)
+                .effectiveFrom(effectiveFrom)
+                .effectiveUntil(effectiveUntil)
+                .globalParticipantId(globalParticipantId)
+                .build();
+
+        contract.setUniqueId(contract.constructPrimaryKey());
+
+        return dynamoDBMapper.load(contract);
     }
 
 }

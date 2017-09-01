@@ -9,12 +9,14 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.cam.contract.converter.CommitmentTypeConverter;
+import com.inttra.mercury.cam.contract.converter.LocalDateTypeConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
@@ -37,15 +39,17 @@ public class Contract {
     private int carrierParticipantId;
 
     @DynamoDBAttribute(attributeName="contractNumber")
-    private long contractNumber; //TODO : evaluate how long it could be
+    private String contractNumber; //TODO : evaluate how long it could be
 
+    @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
     @DynamoDBAttribute(attributeName="effectiveFrom")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date effectiveFrom;
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate effectiveFrom;
 
+    @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
     @DynamoDBAttribute (attributeName="effectiveUntil")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date effectiveUntil;
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate effectiveUntil;
 
     @DynamoDBAttribute(attributeName="carrierName")
     private String carrierName;
@@ -60,7 +64,7 @@ public class Contract {
     public String constructPrimaryKey() {
         return globalParticipantId + "|"
                 + contractNumber + "|"
-                + (effectiveFrom == null ? "" : effectiveFrom.getTime()) + "|"
-                + (effectiveUntil == null ? "" : effectiveUntil.getTime());
+                + (effectiveFrom == null ? "" : effectiveFrom.toEpochDay()) + "|"
+                + (effectiveUntil == null ? "" : effectiveUntil.toEpochDay());
     }
 }

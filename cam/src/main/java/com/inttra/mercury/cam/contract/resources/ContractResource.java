@@ -4,20 +4,31 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.service.ContractService;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Path("/contract")
 @Slf4j
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
 public class ContractResource {
 
     private ContractService contractService;
@@ -30,44 +41,76 @@ public class ContractResource {
     @GET
     @Path("all")
     @Timed
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getAll(@Context SecurityContext securityContext) {
+    public List<Contract> getAll(@Context SecurityContext securityContext) {
         User user = (User) securityContext.getUserPrincipal();
         //TODO: get global participant id instead of company id
         List<Contract> contracts = contractService.getAllContract(user.getCompanyId());
-        return Response.status(Response.Status.OK).entity(contracts).build();
+        return contracts;
+    }
+
+    @GET
+    @Path("/{contractNumber}")
+    public Contract getById(@Context SecurityContext securityContext,
+                            @PathParam("contractNumber") String contractNumber,
+                            @QueryParam("effectiveFrom") String effectiveFrom,
+                            @QueryParam("effectiveUntil") String effectiveUntil) {
+
+        DateTimeFormatter dtf = DateTimeFormatter.ISO_DATE;
+
+        LocalDate effectiveFromDt = null;
+        if (effectiveFrom != null) {
+            effectiveFromDt = LocalDate.parse(effectiveFrom, dtf);
+        }
+
+        LocalDate effectiveUntilDt = null;
+        if (effectiveUntil != null) {
+            effectiveUntilDt = LocalDate.parse(effectiveUntil);
+        }
+
+        User user = (User) securityContext.getUserPrincipal();
+        return contractService.getContractById(contractNumber, effectiveFromDt, effectiveUntilDt, user.getCompanyId());
     }
 
     @POST
     @Timed
-    @Consumes(MediaType.APPLICATION_JSON)
-    public Response save(@Context SecurityContext securityContext, Contract contract) {
+    public Contract save(@Context SecurityContext securityContext, Contract contract) {
         if (isInvalidContract(contract)) {
-            return Response.status(Response.Status.BAD_REQUEST).build();
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
         User user = (User) securityContext.getUserPrincipal();
         //TODO: get global participant id instead of company id
-        contractService.saveContract(contract, user.getCompanyId());
-        return Response.status(Response.Status.OK).build();
+        return contractService.saveContract(contract, user.getCompanyId());
     }
 
     @DELETE
     @Timed
-    public Response delete(@Context SecurityContext securityContext,
-                           @QueryParam("contractNumber") String contractNumber,
-                           @QueryParam("effectiveFrom") Long effectiveFrom,
-                           @QueryParam("effectiveUntil") Long effectiveUntil) {
+    public void delete(@Context SecurityContext securityContext,
+                       @QueryParam("contractNumber") String contractNumber,
+                       @QueryParam("effectiveFrom") String effectiveFrom,
+                       @QueryParam("effectiveUntil") String effectiveUntil) {
 
         User user = (User) securityContext.getUserPrincipal();
         //TODO: get global participant id instead of company id
-        contractService.deleteContract(Long.valueOf(contractNumber), new Date(effectiveFrom),
-                new Date(effectiveUntil), user.getCompanyId());
-        return Response.status(Response.Status.OK).build();
+
+        DateTimeFormatter dtf = DateTimeFormatter.ISO_DATE;
+
+        LocalDate effectiveFromDt = null;
+        if (effectiveFrom != null) {
+            effectiveFromDt = LocalDate.parse(effectiveFrom, dtf);
+        }
+
+        LocalDate effectiveUntilDt = null;
+        if (effectiveUntil != null) {
+            effectiveUntilDt = LocalDate.parse(effectiveUntil);
+        }
+
+        contractService.deleteContract(contractNumber, effectiveFromDt,
+                effectiveUntilDt, user.getCompanyId());
     }
 
     private boolean isInvalidContract(Contract contract) {
-        return Strings.isNullOrEmpty(contract.getCarrierName())
-                || contract.getContractNumber() == 0
+        return contract.getCarrierParticipantId() <= 0
+                || Strings.isNullOrEmpty(contract.getContractNumber())
                 || contract.getCommitments() == null
                 || contract.getCommitments().isEmpty();
     }
