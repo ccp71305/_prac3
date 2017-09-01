@@ -300,7 +300,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
                 IntStream.range(0, legs.size())
                         .boxed()
                         .forEach((Integer index) ->
-                                legs.get(index).setSequence(index+1)
+                                legs.get(index).setSequence(index + 1)
                         );
             });
         }
