@@ -121,6 +121,8 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
                             departureLeg);
                 }
             }
+            //The transhipment indicator tells us the transhipment occurred on a previous leg so when the for loop exits,
+            // the final leg has not been accounted for yet. Thus we add the leg to the tail of the transportLegs object.
             transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, currentLeg));
 
         }
