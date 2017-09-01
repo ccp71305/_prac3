@@ -34,7 +34,9 @@ public class InvitationValidationServiceTest {
     @Test
     public void shouldValidateInttraCompanyIdParticipantExists() {
         //when
-        Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, new ParticipantInvitation(), "token");
+        ParticipantInvitation invitation = new ParticipantInvitation();
+        invitation.setGlobalParent(true);
+        Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
 
         //then
         assertThat(violations).containsOnly("NetworkParticipant with identifier inttraCompanyId = " + INTTRA_COMPANY_ID + " does not exist");
@@ -48,6 +50,7 @@ public class InvitationValidationServiceTest {
 
         //when
         ParticipantInvitation invitation = new ParticipantInvitation();
+        invitation.setGlobalParent(true);
         invitation.setManagingParticipantId(MANAGING_BRANCH_ID);
         Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
 
@@ -68,6 +71,7 @@ public class InvitationValidationServiceTest {
 
         //when
         ParticipantInvitation invitation = new ParticipantInvitation();
+        invitation.setGlobalParent(true);
         invitation.setManagingParticipantId(MANAGING_BRANCH_ID);
         Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
 
@@ -85,7 +89,6 @@ public class InvitationValidationServiceTest {
         ParticipantInvitation invitation = new ParticipantInvitation();
         invitation.setManagingParticipantId(MANAGING_BRANCH_ID);
         invitation.setGlobalParticipantId(JAS_GLOBAL_ID);
-        invitation.setGlobalParent(true);
         Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
 
         //then
@@ -106,7 +109,6 @@ public class InvitationValidationServiceTest {
         ParticipantInvitation invitation = new ParticipantInvitation();
         invitation.setManagingParticipantId(MANAGING_BRANCH_ID);
         invitation.setGlobalParticipantId(JAS_GLOBAL_ID);
-        invitation.setGlobalParent(true);
         Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
 
         //then
@@ -128,7 +130,6 @@ public class InvitationValidationServiceTest {
         ParticipantInvitation invitation = new ParticipantInvitation();
         invitation.setManagingParticipantId(MANAGING_BRANCH_ID);
         invitation.setGlobalParticipantId(JAS_GLOBAL_ID);
-        invitation.setGlobalParent(true);
         invitation.setAlias("ExistingAlias");
         Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
 
