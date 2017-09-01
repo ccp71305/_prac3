@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.config;
 
+import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.auth.profile.ProfileCredentialsProvider;
 import com.amazonaws.client.builder.AwsClientBuilder;
 import com.amazonaws.regions.Regions;
@@ -17,7 +18,7 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
         // DynamoDB client
         AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
                 .withRegion(Regions.US_EAST_1)
-                .withCredentials(new ProfileCredentialsProvider())
+                .withCredentials(new DefaultAWSCredentialsProviderChain())
                 .build();
 
         // Reuse mapper for ORM as documented in aws
