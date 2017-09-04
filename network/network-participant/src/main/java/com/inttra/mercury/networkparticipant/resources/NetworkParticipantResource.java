@@ -26,6 +26,7 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 
 /**
@@ -70,11 +71,9 @@ public class NetworkParticipantResource {
                                                           @QueryParam("scacCode") String scacCode,
                                                           @QueryParam("networkFunctionCode") String networkFunctionCode,
                                                           @QueryParam("globalParentId") Integer globalParentId) {
-
-        if (Strings.isNullOrEmpty(globalId) && Strings.isNullOrEmpty(name) &&
-                Strings.isNullOrEmpty(name1) && Strings.isNullOrEmpty(name2) && Strings.isNullOrEmpty(status) &&
-                Strings.isNullOrEmpty(inttraCompanyId) && Strings.isNullOrEmpty(carrierId)
-                && Strings.isNullOrEmpty(scacCode) && Strings.isNullOrEmpty(networkFunctionCode) && globalParentId == null) {
+        boolean emptyStringParams = Stream.of(globalId, name, name1, name2, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode)
+                .allMatch(Strings::isNullOrEmpty);
+        if (emptyStringParams && globalParentId == null) {
             return networkParticipantService.getAllNetworkParticipants();
         } else {
             return networkParticipantService.searchNetworkParticipant(globalId, name, name1, name2, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode, globalParentId);
