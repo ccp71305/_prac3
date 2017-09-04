@@ -15,10 +15,9 @@ public class ServiceLocator {
         this.serviceDefinitions = configuration.getServiceDefinitions();
     }
 
-    public Optional<ServiceDefinition> findService(final String serviceName, final String requestMethod) {
+    public Optional<ServiceDefinition> findService(final String serviceName) {
         return serviceDefinitions.stream()
                 .filter(sd -> sd.getName().equals(serviceName))
-                .filter(sd -> sd.getMethod().equalsIgnoreCase(requestMethod))
                 .findAny();
     }
 }

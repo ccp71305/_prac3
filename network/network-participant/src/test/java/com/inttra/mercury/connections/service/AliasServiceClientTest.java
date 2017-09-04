@@ -26,8 +26,6 @@ import static org.mockito.BDDMockito.given;
 @RunWith(MockitoJUnitRunner.class)
 public class AliasServiceClientTest {
 
-    private static final String ALIAS_SERVICE_URL = "/alias/{owner}/{ownerId}/{refType}";
-    private static final String GET_METHOD = "GET";
     private static final String ALIAS_FORMAT = "PARTICIPANT-%d-PARTICIPANT-%d";
     private static final String EMPTY_OWNER = "0";
 
@@ -42,7 +40,7 @@ public class AliasServiceClientTest {
             .build();
 
 
-    @Path("/alias")
+    @Path("/network/alias")
     public static class AliasTestResource {
 
         @GET
@@ -61,8 +59,8 @@ public class AliasServiceClientTest {
 
     @Before
     public void setUp() throws Exception {
-        final ServiceDefinition aliasServiceStub = new ServiceDefinition("alias", GET_METHOD, ALIAS_SERVICE_URL);
-        given(serviceLocator.findService(any(), any())).willReturn(Optional.of(aliasServiceStub));
+        final ServiceDefinition aliasServiceStub = new ServiceDefinition("alias", "");
+        given(serviceLocator.findService(any())).willReturn(Optional.of(aliasServiceStub));
 
         aliasServiceClient = new AliasServiceClient(resources.client(), serviceLocator);
     }

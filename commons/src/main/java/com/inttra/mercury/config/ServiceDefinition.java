@@ -10,7 +10,5 @@ public class ServiceDefinition {
     @NotNull
     private final String name;
     @NotNull
-    private final String method;
-    @NotNull
     private final String uri;
 }
