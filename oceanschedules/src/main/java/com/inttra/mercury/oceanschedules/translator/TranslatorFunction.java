@@ -9,6 +9,5 @@ package com.inttra.mercury.oceanschedules.translator;
 @FunctionalInterface
 public interface TranslatorFunction<T, R> {
 
-    public R translate(T dataList);
-
+    public R translate(T t);
 }

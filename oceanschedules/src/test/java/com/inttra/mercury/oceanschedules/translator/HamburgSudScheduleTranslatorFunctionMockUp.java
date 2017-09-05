@@ -7,6 +7,6 @@ import com.inttra.mercury.MockUpBase;
  * class
  *
  */
-public class HamburgSudScheduleTranslatorMockUp extends MockUpBase {
+public class HamburgSudScheduleTranslatorFunctionMockUp extends MockUpBase {
 
 }

@@ -14,23 +14,23 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Test class for HamburgSudScheduleTranslatorTest
- * 
+ * Test class for HamburgSudScheduleTranslatorFunctionTest
+ *
  */
-public class HamburgSudScheduleTranslatorTest {
-    
-    private HamburgSudScheduleTranslatorMockUp hamburgSudScheduleTranslatorMockUp;
-    private HamburgSudScheduleTranslator hamburgSudScheduleTranslator;
-    
-    public HamburgSudScheduleTranslatorTest() {
+public class HamburgSudScheduleTranslatorFunctionTest {
+
+    private HamburgSudScheduleTranslatorFunctionMockUp hamburgSudScheduleTranslatorMockUp;
+    private HamburgSudScheduleTranslatorFunction hamburgSudScheduleTranslator;
+
+    public HamburgSudScheduleTranslatorFunctionTest() {
     }
-    
+
     @Before
     public void setUp() {
-        hamburgSudScheduleTranslatorMockUp = new HamburgSudScheduleTranslatorMockUp();
-        hamburgSudScheduleTranslator = new HamburgSudScheduleTranslator();
+        hamburgSudScheduleTranslatorMockUp = new HamburgSudScheduleTranslatorFunctionMockUp();
+        hamburgSudScheduleTranslator = new HamburgSudScheduleTranslatorFunction();
     }
-    
+
     /**
      * Test of getScac method, of class HamburgSudScheduleTranslator.
      */
@@ -135,7 +135,7 @@ public class HamburgSudScheduleTranslatorTest {
      * Test of getOriginTerminal method, of class HamburgSudScheduleTranslator.
      */
     @Test
-    public void testGetOriginTerminal(){
+    public void testGetOriginTerminal() {
         System.out.println("getOriginTerminal");
         String originTerminal = hamburgSudScheduleTranslator.getOriginTerminal(null);
         Assert.assertNull("Expected null result ", originTerminal);
@@ -197,7 +197,8 @@ public class HamburgSudScheduleTranslatorTest {
     @Test
     public void testGetOriginDepartureDate() {
         System.out.println("getOriginDepartureDate");
-        ZonedDateTime originDepartureDate = hamburgSudScheduleTranslator.getOriginDepartureDate(null);
+        ZonedDateTime originDepartureDate = hamburgSudScheduleTranslator.
+                getOriginDepartureDate(null);
         Assert.assertNull("Expected null result ", originDepartureDate);
     }
 
@@ -207,7 +208,8 @@ public class HamburgSudScheduleTranslatorTest {
     @Test
     public void testGetDestinationArrivalDate() {
         System.out.println("getDestinationArrivalDate");
-        ZonedDateTime destinationArrivalDate = hamburgSudScheduleTranslator.getDestinationArrivalDate(null);
+        ZonedDateTime destinationArrivalDate = hamburgSudScheduleTranslator.
+                getDestinationArrivalDate(null);
         Assert.assertNull("Expected null result ", destinationArrivalDate);
     }
 
@@ -227,7 +229,8 @@ public class HamburgSudScheduleTranslatorTest {
     @Test
     public void testGetEstimatedTerminalCutoff() {
         System.out.println("getEstiamtedTerminalCutoff");
-        ZonedDateTime estimatedTerminalCutoff = hamburgSudScheduleTranslator.getEstimatedTerminalCutoff(null);
+        ZonedDateTime estimatedTerminalCutoff = hamburgSudScheduleTranslator.
+                getEstimatedTerminalCutoff(null);
         Assert.assertNull("Expected null result ", estimatedTerminalCutoff);
     }
 
@@ -298,7 +301,8 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetScheduleType() {
         System.out.println("getScheduleType");
         String scheduleType = hamburgSudScheduleTranslator.getScheduleType(null);
-        Assert.assertEquals("Expected direct only result ", ScheduleType.DIRECT.getType(), scheduleType);
+        Assert.assertEquals("Expected direct only result ", ScheduleType.DIRECT.getType(),
+                scheduleType);
     }
 
     /**
@@ -308,8 +312,10 @@ public class HamburgSudScheduleTranslatorTest {
     public void testGetTransportLegs() {
         System.out.println("getTransportLegs");
         Map<String, Object> scheduleMap = getScheduleMap();
-        List<Map<String, Object>> expectedLegs = (ArrayList<Map<String, Object>>) scheduleMap.get(HamburgSudScheduleDataResponse.LEG.getAttribute());
-        List<Map<String, Object>> transportLegs = hamburgSudScheduleTranslator.getTransportLegs(scheduleMap);
+        List<Map<String, Object>> expectedLegs = (ArrayList<Map<String, Object>>) scheduleMap.get(
+                HamburgSudScheduleDataResponse.LEG.getAttribute());
+        List<Map<String, Object>> transportLegs = hamburgSudScheduleTranslator.getTransportLegs(
+                scheduleMap);
         Assert.assertEquals("Expected legs to match ", expectedLegs, transportLegs);
     }
 
@@ -319,68 +325,71 @@ public class HamburgSudScheduleTranslatorTest {
     @Test
     public void testGetTransportLegTranslator() {
         System.out.println("getTransportLegTranslator");
-        TransportLegTranslator transportLegTranslator = hamburgSudScheduleTranslator.getTransportLegTranslator();
-        Assert.assertTrue("Expected HamburgSudTransportLegTranslator implementation ", transportLegTranslator instanceof HamburgSudTransportLegTranslator);
+        TransportLegTranslatorFunction transportLegTranslator = hamburgSudScheduleTranslator.
+                getTransportLegTranslatorFunction();
+        Assert.assertTrue("Expected HamburgSudTransportLegTranslator implementation ",
+                transportLegTranslator instanceof HamburgSudTransportLegTranslatorFunction);
     }
-    
-    
+
     public Map<String, Object> getScheduleMap() {
         String scheduleMapString = "[{\n" +
-            "    \"routing\": {\n" +
-            "      \"commercialTransitTime\": 1,\n" +
-            "      \"totalTransitTime\": 2,\n" +
-            "      \"idleTime\": 1\n" +
-            "    },\n" +
-            "    \"leg\": [\n" +
-            "      {\n" +
-            "        \"from\": {\n" +
-            "          \"unlocode\": \"ITGOA\",\n" +
-            "          \"facilityCode\": \"\",\n" +
-            "          \"facilityName\": \"\"\n" +
-            "        },\n" +
-            "        \"to\": {\n" +
-            "          \"unlocode\": \"USSEA\",\n" +
-            "          \"facilityCode\": \"\",\n" +
-            "          \"facilityName\": \"\"\n" +
-            "        },\n" +
-            "        \"transportMode\": \"Liner\",\n" +
-            "        \"isTransshipment\": \"false\",\n" +
-            "        \"duration\": 20,\n" +
-            "        \"cargoCutOffLT\": \"2017-03-09T09:01:00+01:00\",\n" +
-            "        \"cargoCutOffUTC\": \"2017-03-09T08:01:00Z\",\n" +
-            "        \"expectedDepartureLT\": \"2017-03-11T02:19:00+01:00\",\n" +
-            "        \"expectedDepartureUTC\": \"2017-03-11T01:19:00Z\",\n" +
-            "        \"expectedArrivalLT\": \"2017-04-12T17:00:00-07:00\",\n" +
-            "        \"expectedArrivalUTC\": \"2017-04-13T00:00:00Z\",\n" +
-            "        \"cargoAvailabilityLT\": \"2017-04-14T08:00:00-07:00\",\n" +
-            "        \"cargoAvailabilityUTC\": \"2017-04-14T15:00:00Z\",\n" +
-            "        \"vessel\": {\n" +
-            "          \"name\": \"SEASPAN RIO DE JANEIRO\",\n" +
-            "          \"imo\": \"9301847\",\n" +
-            "          \"voyage\": \"709W\"\n" +
-            "        }\n" +
-            "      }\n" +
-            "    ],\n" +
-            "    \"products\": {\n" +
-            "      \"equipmentSize\": [\n" +
-            "        \"20\",\n" +
-            "        \"40\"\n" +
-            "      ],\n" +
-            "      \"equipmentType\": [\n" +
-            "        \"GeneralPurpose\"\n" +
-            "      ],\n" +
-            "      \"tariffCommodities\": [],\n" +
-            "      \"scac\": [\n" +
-            "        \"SUDU\",\n" +
-            "        \"ANRM\"\n" +
-            "      ]\n" +
-            "    }\n" +
-            "  }]";
+                "    \"routing\": {\n" +
+                "      \"commercialTransitTime\": 1,\n" +
+                "      \"totalTransitTime\": 2,\n" +
+                "      \"idleTime\": 1\n" +
+                "    },\n" +
+                "    \"leg\": [\n" +
+                "      {\n" +
+                "        \"from\": {\n" +
+                "          \"unlocode\": \"ITGOA\",\n" +
+                "          \"facilityCode\": \"\",\n" +
+                "          \"facilityName\": \"\"\n" +
+                "        },\n" +
+                "        \"to\": {\n" +
+                "          \"unlocode\": \"USSEA\",\n" +
+                "          \"facilityCode\": \"\",\n" +
+                "          \"facilityName\": \"\"\n" +
+                "        },\n" +
+                "        \"transportMode\": \"Liner\",\n" +
+                "        \"isTransshipment\": \"false\",\n" +
+                "        \"duration\": 20,\n" +
+                "        \"cargoCutOffLT\": \"2017-03-09T09:01:00+01:00\",\n" +
+                "        \"cargoCutOffUTC\": \"2017-03-09T08:01:00Z\",\n" +
+                "        \"expectedDepartureLT\": \"2017-03-11T02:19:00+01:00\",\n" +
+                "        \"expectedDepartureUTC\": \"2017-03-11T01:19:00Z\",\n" +
+                "        \"expectedArrivalLT\": \"2017-04-12T17:00:00-07:00\",\n" +
+                "        \"expectedArrivalUTC\": \"2017-04-13T00:00:00Z\",\n" +
+                "        \"cargoAvailabilityLT\": \"2017-04-14T08:00:00-07:00\",\n" +
+                "        \"cargoAvailabilityUTC\": \"2017-04-14T15:00:00Z\",\n" +
+                "        \"vessel\": {\n" +
+                "          \"name\": \"SEASPAN RIO DE JANEIRO\",\n" +
+                "          \"imo\": \"9301847\",\n" +
+                "          \"voyage\": \"709W\"\n" +
+                "        }\n" +
+                "      }\n" +
+                "    ],\n" +
+                "    \"products\": {\n" +
+                "      \"equipmentSize\": [\n" +
+                "        \"20\",\n" +
+                "        \"40\"\n" +
+                "      ],\n" +
+                "      \"equipmentType\": [\n" +
+                "        \"GeneralPurpose\"\n" +
+                "      ],\n" +
+                "      \"tariffCommodities\": [],\n" +
+                "      \"scac\": [\n" +
+                "        \"SUDU\",\n" +
+                "        \"ANRM\"\n" +
+                "      ]\n" +
+                "    }\n" +
+                "  }]";
         try {
-            List<Map<String, Object>> scheduleList = hamburgSudScheduleTranslatorMockUp.getObjectMapper().readValue(scheduleMapString, List.class);
+            List<Map<String, Object>> scheduleList = hamburgSudScheduleTranslatorMockUp.
+                    getObjectMapper().readValue(scheduleMapString, List.class);
             return scheduleList.get(0);
         } catch (IOException ex) {
-            Logger.getLogger(HamburgSudScheduleTranslatorTest.class.getName()).log(Level.SEVERE, "Initialization error loading sample map");
+            Logger.getLogger(HamburgSudScheduleTranslatorFunctionTest.class.getName()).log(
+                    Level.SEVERE, "Initialization error loading sample map");
         }
         return null;
     }

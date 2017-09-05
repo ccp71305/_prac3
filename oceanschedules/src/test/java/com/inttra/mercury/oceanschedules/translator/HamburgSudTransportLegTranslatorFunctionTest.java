@@ -7,22 +7,20 @@ import org.junit.Test;
 
 /**
  * Test class for HamburgSudTransportLegTranslator
- * 
+ *
  */
-public class HamburgSudTransportLegTranslatorTest {
-    
-    private HamburgSudTransportLegTranslatorMockUp hamburgSudTransportLegTranslatorMockUp;
-    private HamburgSudTransportLegTranslator hamburgSudTransportLegTranslator;
-    
-    public HamburgSudTransportLegTranslatorTest() {
+public class HamburgSudTransportLegTranslatorFunctionTest {
+
+    private HamburgSudTransportLegTranslatorFunction hamburgSudTransportLegTranslator;
+
+    public HamburgSudTransportLegTranslatorFunctionTest() {
     }
-    
+
     @Before
     public void setUp() {
-        hamburgSudTransportLegTranslator = new HamburgSudTransportLegTranslator();
-        hamburgSudTransportLegTranslatorMockUp = new HamburgSudTransportLegTranslatorMockUp();
+        hamburgSudTransportLegTranslator = new HamburgSudTransportLegTranslatorFunction();
     }
-    
+
     /**
      * Test of getSequence method, of class HamburgSudTransportLegTranslator.
      */
@@ -209,7 +207,8 @@ public class HamburgSudTransportLegTranslatorTest {
     @Test
     public void testGetTransshipmentIndicator() {
         System.out.println("getTransshipmentIndicator");
-        String transshipmentIndicator = hamburgSudTransportLegTranslator.getTransshipmentIndicator(null);
+        String transshipmentIndicator = hamburgSudTransportLegTranslator.getTransshipmentIndicator(
+                null);
         Assert.assertNull("Expected null result ", transshipmentIndicator);
     }
 
@@ -222,5 +221,5 @@ public class HamburgSudTransportLegTranslatorTest {
         Integer transitDuration = hamburgSudTransportLegTranslator.getTransitDuration(null);
         Assert.assertNull("Expected null result ", transitDuration);
     }
-    
+
 }

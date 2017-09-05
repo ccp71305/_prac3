@@ -13,9 +13,11 @@ import java.util.Objects;
  * handles translation of schedule objects based on provided ScheduleTranslator ScheduleTranslator
  * is set based on schedule data source
  *
+ * @param <T>
+ * @param <R>
  */
-public abstract class ScheduleTranslatorFunction implements
-        TranslatorFunction<List<Map<String, Object>>, List<Schedule>> {
+public class ScheduleTranslatorFunction implements
+        TranslatorFunction<List<Map>, List<Schedule>> {
 
     /**
      * this method executes the supplied ScheduleTranslator function in the constructor on the list
@@ -25,11 +27,11 @@ public abstract class ScheduleTranslatorFunction implements
      * @return
      */
     @Override
-    public final List<Schedule> translate(List<Map<String, Object>> scheduleDataList) {
+    public final List<Schedule> translate(List<Map> scheduleDataList) {
         List<Schedule> scheduleList = new ArrayList<>();
         if (null != scheduleDataList) {
             scheduleDataList.stream().parallel()
-                    .map((Map<String, Object> scheduleMap) -> {
+                    .map((Map scheduleMap) -> {
                         Schedule translatedSchedule = extractScheduleTranslation(scheduleMap);
                         List<Map<String, Object>> transportLegs = getTransportLegs(scheduleMap);
                         applyTransportLegTranslation(translatedSchedule, transportLegs);
@@ -90,11 +92,9 @@ public abstract class ScheduleTranslatorFunction implements
     private void applyTransportLegTranslation(Schedule translatedSchedule,
             List<Map<String, Object>> transportLegs) {
         if (null != translatedSchedule) {
-            TransportLegTranslator transportLegTranslator =
-                    getTransportLegTranslator();
-            TransportLegTranslatorFunction transportLegTranslatorFunction =
-                    new TransportLegTranslatorFunction(transportLegTranslator);
-            List<TransportLeg> translatedTransportLegs = transportLegTranslatorFunction.apply(
+            TransportLegTranslatorFunction transportLegTranslator =
+                    getTransportLegTranslatorFunction();
+            List<TransportLeg> translatedTransportLegs = transportLegTranslator.translate(
                     transportLegs);
             if (null != translatedTransportLegs) {
                 translatedSchedule.setLegs(translatedTransportLegs);
@@ -104,7 +104,7 @@ public abstract class ScheduleTranslatorFunction implements
         }
     }
 
-    public String getScac(Map<String, Object> scheduleMap) {
+    public String getScac(Map<String, Object> object) {
         return null;
     }
 
@@ -216,5 +216,7 @@ public abstract class ScheduleTranslatorFunction implements
         return null;
     }
 
-    public TransportLegTranslator getTransportLegTranslator();
+    public TransportLegTranslatorFunction getTransportLegTranslatorFunction() {
+        return null;
+    }
 }

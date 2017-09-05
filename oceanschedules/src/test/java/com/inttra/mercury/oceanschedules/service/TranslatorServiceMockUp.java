@@ -1,9 +1,9 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.inttra.mercury.MockUpBase;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.translator.ScheduleTranslatorFunction;
-import com.inttra.mercury.MockUpBase;
 import java.util.List;
 import java.util.Map;
 import mockit.Mock;
@@ -15,12 +15,13 @@ import mockit.MockUp;
  */
 public class TranslatorServiceMockUp extends MockUpBase {
 
-    private final String elasticPayloadExampleJsonFilePath = "src/test/resources/elastic-payload-sample.json";
+    private final String elasticPayloadExampleJsonFilePath =
+            "src/test/resources/elastic-payload-sample.json";
 
     public void initializeTranslateCarrierSchedulesSuccessMockUp() {
         new MockUp<ScheduleTranslatorFunction>() {
             @Mock
-            List<Schedule> apply(List<Map> scheduleDataHits) {
+            List<Schedule> translate(List<Map> scheduleDataHits) {
                 return getDummyScheduleList();
             }
         };
@@ -35,7 +36,7 @@ public class TranslatorServiceMockUp extends MockUpBase {
     public void initializeTranslateCarrierSchedulesNullApplyMockUp() {
         new MockUp<ScheduleTranslatorFunction>() {
             @Mock
-            List<Schedule> apply(List<Map> scheduleDataHits) {
+            List<Schedule> translate(List<Map> scheduleDataHits) {
                 return null;
             }
         };
@@ -50,7 +51,7 @@ public class TranslatorServiceMockUp extends MockUpBase {
     public void initializeTranslateCarrierSchedulesNullExtractMockUp() {
         new MockUp<ScheduleTranslatorFunction>() {
             @Mock
-            List<Schedule> apply(List<Map> scheduleDataHits) {
+            List<Schedule> translate(List<Map> scheduleDataHits) {
                 return getDummyScheduleList();
             }
         };
@@ -65,8 +66,9 @@ public class TranslatorServiceMockUp extends MockUpBase {
     public void initializeTranslateCarrierSchedulesExceptionExtractMockUp() {
         new MockUp<ScheduleTranslatorFunction>() {
             @Mock
-            List<Schedule> apply(List<Map> scheduleDataHits) {
-                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.DATE_CONVERSION_EXCEPTION);
+            List<Schedule> translate(List<Map> scheduleDataHits) {
+                throw new MercuryOSServiceException(
+                        MercuryOSServiceException.MER_OSSVC_EX.DATE_CONVERSION_EXCEPTION);
             }
         };
         new MockUp<TranslatorService>() {

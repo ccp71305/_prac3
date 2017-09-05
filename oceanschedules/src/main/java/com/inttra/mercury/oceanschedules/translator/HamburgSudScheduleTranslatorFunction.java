@@ -1,19 +1,96 @@
 package com.inttra.mercury.oceanschedules.translator;
 
-import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleDataResponse;
+import com.inttra.mercury.oceanschedules.util.ScheduleType;
+import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import lombok.extern.slf4j.Slf4j;
 
 /**
- *
+ * handles data extraction from hamburg sud schedule data
  *
  */
-public class HamburgSudScheduleTranslatorFunction implements
-        TranslatorFunction<List<Map>, List<Schedule>> {
+@Slf4j
+public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunction {
 
+    /**
+     * The scac list in the response is expected to only have a single value because we are
+     * requesting a particular carrier's schedule data
+     *
+     * @param pointToPoint
+     * @return
+     */
     @Override
-    public List<Schedule> translate(List<Map> dataList) {
-
+    public String getScac(Map<String, Object> pointToPoint) {
+        Map<String, Object> products = FunctionUtils.extractMapAttributes().apply(pointToPoint,
+                HamburgSudScheduleDataResponse.PRODUCTS.getAttribute());
+        Set<String> scacSet = FunctionUtils.extractSetOfSingleAttributes().apply(products,
+                HamburgSudScheduleDataResponse.SCAC.getAttribute());
+        if (scacSet != null && scacSet.size() > 0) {
+            return scacSet.iterator().next();
+        } else {
+            return null;
+        }
     }
 
+    @Override
+    public Integer getTotalDuration(Map<String, Object> pointToPoint) {
+        Map<String, Object> routingAttributes = FunctionUtils.extractMapAttributes().apply(
+                pointToPoint, HamburgSudScheduleDataResponse.ROUTING.getAttribute());
+        String commercialTransitTime = FunctionUtils.extractSingleMapAttribute().apply(
+                routingAttributes, HamburgSudScheduleDataResponse.COMMERCIAL_TRANSIT_TIME.
+                        getAttribute());
+        if (commercialTransitTime != null) {
+            return Integer.parseInt(commercialTransitTime);
+        }
+        return null;
+    }
+
+    @Override
+    public String getScheduleType(Map<String, Object> pointToPoint) {
+        List<Map<String, Object>> linerTypeTransportLegs = getTransportLegs(pointToPoint);
+        boolean hasTransshipment = linerTypeTransportLegs.stream().anyMatch((
+                Map<String, Object> linerTypeTransportLeg) -> {
+            String isTransshipmentString = FunctionUtils.extractSingleMapAttribute().apply(
+                    linerTypeTransportLeg, HamburgSudScheduleDataResponse.IS_TRANSSHIPMENT.
+                            getAttribute());
+            boolean isTransshipment = Boolean.parseBoolean(isTransshipmentString);
+            return isTransshipment;
+        });
+        if (hasTransshipment) {
+            return ScheduleType.TRANSSHIPMENT.getType();
+        }
+        return ScheduleType.DIRECT.getType();
+    }
+
+    /**
+     * This method filters and returns only legs marked with "Transport Mode" = "Liner"
+     *
+     * @param pointToPoint
+     * @return
+     */
+    @Override
+    public List<Map<String, Object>> getTransportLegs(Map<String, Object> pointToPoint) {
+        List<Map<String, Object>> transportLegs = FunctionUtils.extractListOfMapAttributes().apply(
+                pointToPoint, HamburgSudScheduleDataResponse.LEG.getAttribute());
+        Iterator transportLegsIterator = transportLegs.iterator();
+        while (transportLegsIterator.hasNext()) {
+            Map<String, Object> transportLeg = (Map<String, Object>) transportLegsIterator.next();
+            String transportMode = FunctionUtils.extractSingleMapAttribute().apply(transportLeg,
+                    HamburgSudScheduleDataResponse.TRANSPORT_MODE.getAttribute());
+            if (!HamburgSudScheduleDataResponse.TRANSPORT_MODE_LINER.getAttribute().equals(
+                    transportMode)) {
+                transportLegsIterator.remove();
+            }
+        }
+        return transportLegs;
+    }
+
+    @Override
+    public TransportLegTranslatorFunction getTransportLegTranslatorFunction() {
+        return new HamburgSudTransportLegTranslatorFunction();
+    }
 }
