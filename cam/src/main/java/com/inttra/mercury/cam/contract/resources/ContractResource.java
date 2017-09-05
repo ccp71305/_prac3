@@ -31,7 +31,7 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 public class ContractResource {
 
-    private ContractService contractService;
+    private final ContractService contractService;
 
     @Inject
     public ContractResource(ContractService contractService) {
@@ -44,8 +44,7 @@ public class ContractResource {
     public List<Contract> getAll(@Context SecurityContext securityContext) {
         User user = (User) securityContext.getUserPrincipal();
         //TODO: get global participant id instead of company id
-        List<Contract> contracts = contractService.getAllContract(user.getCompanyId());
-        return contracts;
+        return contractService.getAllContract(user.getCompanyId());
     }
 
     @GET
