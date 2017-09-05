@@ -11,17 +11,17 @@ import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.OKTAConfig;
 import com.inttra.mercury.config.PartnerDetails;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.db.migration.ServiceName;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import org.assertj.core.util.Strings;
-import org.glassfish.jersey.client.ClientResponse;
 import org.junit.*;
 import org.junit.experimental.categories.Category;
 
 import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
+import javax.ws.rs.client.ClientBuilder;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
@@ -30,6 +30,7 @@ import java.util.HashSet;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+
 @Category(IntegrationTest.class)
 public class OAuthResourceTest {
 
@@ -49,6 +50,11 @@ public class OAuthResourceTest {
 
     private static ApplicationConfiguration applicationConfiguration;
 
+    private static OKTAConfig oktaConfig;
+
+    private static javax.ws.rs.client.Client jerseyClient;
+
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(ClientMapper.class, TokenMapper.class),
@@ -64,13 +70,21 @@ public class OAuthResourceTest {
 
         ptuiAuthenticator = mock(PtuiAuthenticator.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);
+
+        oktaConfig = new OKTAConfig(true, "https://dev-145175-admin.oktapreview.com", "00vL49JFpqlj1ey6uyId2QBEKWVciHDif0eivd7bsH");
+        jerseyClient = ClientBuilder.newClient();
+
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
+        when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails("odex", "/redirect/validate"));
+
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
         when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails(ODEX, "/redirect/validate"));
+
         when(ptuiAuthenticator.authenticate("12345")).thenReturn(User.builder().companyId(1).companyName("Test")
               .emailAddress("a@b.com").firstName("John").surName("Doe").lastAccess("last access").checkLegalAgreement(true).loginName("Tester")
               .activityId("1").primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
 
-        authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator);
+        authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator, jerseyClient);
 
         client = Client.builder().clientId(ODEX).clientName("Test").clientSecret("Secret").clientType("Application")
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
@@ -79,7 +93,7 @@ public class OAuthResourceTest {
 
     @Rule
     public ResourceTestRule resources = ResourceTestRule.builder()
-          .addResource(new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator))
+          .addResource(new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator,jerseyClient))
           .addResource(new TestRedirectResource())
           .build();
 

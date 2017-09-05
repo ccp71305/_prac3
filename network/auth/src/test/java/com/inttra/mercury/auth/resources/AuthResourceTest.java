@@ -11,6 +11,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.OKTAConfig;
 import com.inttra.mercury.config.PartnerDetails;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.db.migration.ServiceName;
@@ -21,6 +22,7 @@ import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
+import javax.ws.rs.client.ClientBuilder;
 import java.util.*;
 
 import static org.junit.Assert.*;
@@ -48,6 +50,10 @@ public class AuthResourceTest {
 
     private static ApplicationConfiguration applicationConfiguration;
 
+    private static OKTAConfig oktaConfig;
+
+    private static javax.ws.rs.client.Client jerseyClient;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(ClientMapper.class, TokenMapper.class),
@@ -63,6 +69,14 @@ public class AuthResourceTest {
 
         ptuiAuthenticator = mock(PtuiAuthenticator.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);
+
+        oktaConfig = new OKTAConfig(true, "https://dev-145175-admin.oktapreview.com", "00vL49JFpqlj1ey6uyId2QBEKWVciHDif0eivd7bsH");
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
+        when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails("odex", "/redirect/validate"));
+        jerseyClient = ClientBuilder.newClient();
+        authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator, jerseyClient);
+        client = Client.builder().clientId("3").clientName("odex").clientSecret("Secret").clientType("Application")
+
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
         when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails(ODEX, "/redirect/validate"));
         authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator);
@@ -73,8 +87,16 @@ public class AuthResourceTest {
     }
 
     @Test
+    public void login() throws Exception {
+        User user = authenticationResource.login("nraghul@gmail.com", "Password-1");
+        assertTrue(!Strings.isNullOrEmpty(user.getSessionId()));
+    }
+
+
+    @Test
     public void authenticate() throws Exception {
-        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials", "");
+        User user = authenticationResource.login("nraghul@gmail.com", "Password-1");
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "session_key", user.getSessionId());
         assertTrue(token != null);
 
         if (token != null) {
@@ -105,7 +127,7 @@ public class AuthResourceTest {
         Token token2 = authenticationResource.authenticate(client.getClientId(), null, "session_key", "12345");
         assertTrue(token2 != null);
 
-                User user = authenticationResource.validateUser(token2.getTokenType() + " " + token2.getAccessToken());
+        User user = authenticationResource.validateUser(token2.getTokenType() + " " + token2.getAccessToken());
         assertTrue(user != null);
         assertEquals("Test", user.getCompanyName());
     }
