@@ -19,7 +19,8 @@ public interface ConnectionsMapper {
     @SelectProvider(type = ConnectionsSQLBuilder.class, method = "buildConnectionsSearchQuery")
     List<ConnectionDetails> search(@Param("globalParentId") final Integer globalParentId,
                                    @Param("connectionType") final String connectionType,
-                                   @Param("namePattern") final String namePattern);
+                                   @Param("namePattern") final String namePattern,
+                                   final boolean onlyGlobalCustomers);
 
     @Insert({"INSERT INTO Connections",
             "(sourceNetworkParticipantId, targetNetworkParticipantId, globalNetworkParticipantId, module,",

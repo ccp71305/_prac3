@@ -87,7 +87,7 @@ public class ConnectionSearchServiceTest {
 
         // when
         assertThatThrownBy(() -> connectionSearchService.search(
-                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, AUTH_TOKEN))
+                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false, AUTH_TOKEN))
                 .isExactlyInstanceOf(ClientNotFoundException.class)
                 .hasMessageStartingWith(ClientNotFoundException.MESSAGE);
 
@@ -102,14 +102,15 @@ public class ConnectionSearchServiceTest {
         final ConnectionsSearchCriteria expectedSearchCriteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
                 MANAGING_1_ID,
-                NAME_PATTERN);
+                NAME_PATTERN,
+                false);
         final NetworkParticipant client = createClient(MANAGING_1_ID, null);
         given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID))
                 .willReturn(Optional.of(client));
 
         // when
         final List<Connection> connections = connectionSearchService.search(
-                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, AUTH_TOKEN);
+                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false, AUTH_TOKEN);
 
         // then
         assertThat(connections).isNotEmpty();
@@ -133,7 +134,7 @@ public class ConnectionSearchServiceTest {
 
         // when
         final List<Connection> connections = connectionSearchService.search(
-                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, AUTH_TOKEN);
+                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false, AUTH_TOKEN);
 
         // then
         assertThat(connections).isNotEmpty();

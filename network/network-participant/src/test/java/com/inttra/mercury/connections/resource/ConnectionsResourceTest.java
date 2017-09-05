@@ -23,6 +23,7 @@ import java.security.Principal;
 import static com.inttra.mercury.connections.model.ConnectionType.CUSTOMER;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.BDDMockito.given;
 
@@ -48,7 +49,7 @@ public class ConnectionsResourceTest {
         // given
 
         // when/then
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, AUTH_TOKEN, null, null))
+        assertThatThrownBy(() -> resource.searchConnections(securityContext, AUTH_TOKEN, null, null, false))
                 .isExactlyInstanceOf(BadRequestException.class)
                 .hasMessage("Connection type not supported");
     }
@@ -56,15 +57,15 @@ public class ConnectionsResourceTest {
     @Test
     public void shouldThrowNotFoundException_whenNoSuchClient() throws Exception {
         // given
-        given(connectionSearchService.search(any(ConnectionType.class), any(), any(), any()))
+        given(connectionSearchService.search(any(ConnectionType.class), any(), any(), anyBoolean(), any()))
                 .willThrow(new ClientNotFoundException())
                 .willThrow(new ClientNotFoundException(12345));
 
         // when/then
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, AUTH_TOKEN, CUSTOMER, null))
+        assertThatThrownBy(() -> resource.searchConnections(securityContext, AUTH_TOKEN, CUSTOMER, null, false))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("Cannot find specific client");
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, AUTH_TOKEN, CUSTOMER, null))
+        assertThatThrownBy(() -> resource.searchConnections(securityContext, AUTH_TOKEN, CUSTOMER, null, false))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("Cannot find specific client: 12345");
     }

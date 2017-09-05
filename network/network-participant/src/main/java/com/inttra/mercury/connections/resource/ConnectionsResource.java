@@ -56,7 +56,8 @@ public class ConnectionsResource {
      * Search for user connections based on multiple criteria.
      *
      * @param type        - find only connections of specified type
-     * @param namePattern - name pattern to filter network participants names (optional)
+     * @param name - name pattern to filter network participants names (optional)
+     * @param onlyGlobalCustomers - search among global customers only (target participant is global)
      * @return list of connections which meet specified search criteria
      * @throws 404 if no result found, 400 if params are invalid
      */
@@ -65,14 +66,15 @@ public class ConnectionsResource {
     public List<Connection> searchConnections(@Context SecurityContext securityContext,
                                               @HeaderParam(HttpHeaders.AUTHORIZATION) String token,
                                               @NotNull @QueryParam("type") final ConnectionType type,
-                                              @QueryParam("name") final String namePattern) {
+                                              @QueryParam("name") final String name,
+                                              @QueryParam("onlyGlobal") boolean onlyGlobalCustomers) {
         if (ConnectionType.CUSTOMER.equals(type)) {
             final User user = (User) securityContext.getUserPrincipal();
             try {
                 final Integer inttraCompanyId = Optional.ofNullable(user)
                         .map(User::getCompanyId)
                         .orElseThrow(ClientNotFoundException::new);
-                return connectionSearchService.search(type, namePattern, inttraCompanyId, token);
+                return connectionSearchService.search(type, name, inttraCompanyId, onlyGlobalCustomers, token);
             } catch (ClientNotFoundException e) {
                 throw new NotFoundException(e.getMessage());
             }
