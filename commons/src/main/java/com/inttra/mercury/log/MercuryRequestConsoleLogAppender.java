@@ -40,7 +40,7 @@ public class MercuryRequestConsoleLogAppender {
      * @param elementLine
      */
     public void appendToBuffer(StringBuilder buffer, String elementName, String elementLine) {
-        buffer.append(elementName).append(" -> ").append(elementLine);
+        buffer.append(elementName).append(" -> ").append(elementLine).append(" ");
     }
 
     /**
