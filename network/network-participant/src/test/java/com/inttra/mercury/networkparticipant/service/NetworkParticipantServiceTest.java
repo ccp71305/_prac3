@@ -45,12 +45,10 @@ public class NetworkParticipantServiceTest {
     }
 
     @Test
-    public void shouldThrowClientNotFoundException() {
+    public void shouldReturnOptionalIfNotFound() {
         given(networkParticipantDao.getNetworkParticipant(any())).willReturn(Collections.emptyList());
 
-        assertThatThrownBy(() -> networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID))
-                .isInstanceOf(ClientNotFoundException.class)
-                .hasMessageContaining(ClientNotFoundException.MESSAGE);
+        assertThat(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID)).isNotPresent();
     }
 
     @Test

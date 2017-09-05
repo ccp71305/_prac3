@@ -1,6 +1,7 @@
-package com.inttra.mercury.cam.model;
+package com.inttra.mercury.cam.contract.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 
 @Data
@@ -9,7 +10,13 @@ import lombok.*;
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Commitment {
+
+    @JsonProperty(value = "rateType")
     private RateType rateType;
-    private Integer mqcsInTEUs;
+
+    @JsonProperty(value = "mqcsInTEUs")
+    private int mqcsInTEUs;
+
+    @JsonProperty(value = "accountName")
     private String accountName;
 }

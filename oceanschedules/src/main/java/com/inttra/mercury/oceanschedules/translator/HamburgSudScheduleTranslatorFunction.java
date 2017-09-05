@@ -76,16 +76,6 @@ public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunc
     public List<Map<String, Object>> getTransportLegs(Map<String, Object> pointToPoint) {
         List<Map<String, Object>> transportLegs = FunctionUtils.extractListOfMapAttributes().apply(
                 pointToPoint, HamburgSudScheduleDataResponse.LEG.getAttribute());
-        Iterator transportLegsIterator = transportLegs.iterator();
-        while (transportLegsIterator.hasNext()) {
-            Map<String, Object> transportLeg = (Map<String, Object>) transportLegsIterator.next();
-            String transportMode = FunctionUtils.extractSingleMapAttribute().apply(transportLeg,
-                    HamburgSudScheduleDataResponse.TRANSPORT_MODE.getAttribute());
-            if (!HamburgSudScheduleDataResponse.TRANSPORT_MODE_LINER.getAttribute().equals(
-                    transportMode)) {
-                transportLegsIterator.remove();
-            }
-        }
         return transportLegs;
     }
 

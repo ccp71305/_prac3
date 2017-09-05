@@ -17,6 +17,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.util.Optional;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
@@ -52,7 +54,7 @@ public class ConnectionInvitationServiceTest {
         loggedInClient.setId(2);
         loggedInClient.setGlobalParentId(1);
         given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID))
-                .willReturn(loggedInClient);
+                .willReturn(Optional.of(loggedInClient));
 
         NetworkParticipant managingParticipant = new NetworkParticipant();
         managingParticipant.setId(1);
@@ -73,7 +75,7 @@ public class ConnectionInvitationServiceTest {
         invitation.setAlias("Nike European Headquarters");
 
         // when
-        Connection connection = connectionInvitationService.invite(INTTRA_COMPANY_ID, invitation, "token");
+        Optional<Connection> connection = connectionInvitationService.invite(INTTRA_COMPANY_ID, invitation, "token");
 
         // then
         verify(connectionsDao).insert(detailsCaptor.capture());
@@ -86,7 +88,8 @@ public class ConnectionInvitationServiceTest {
         assertThat(savedDetails.getType()).isEqualByComparingTo(ConnectionType.CUSTOMER);
         assertThat(savedDetails.isActive()).isTrue();
 
-        assertThat(connection.getManagingParticipant().getId()).isEqualTo(managingParticipant.getId());
-        assertThat(connection.getParticipant().getId()).isEqualTo(invitedParticipant.getId());
+        assertThat(connection).isPresent();
+        assertThat(connection.get().getManagingParticipant().getId()).isEqualTo(managingParticipant.getId());
+        assertThat(connection.get().getParticipant().getId()).isEqualTo(invitedParticipant.getId());
     }
 }

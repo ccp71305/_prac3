@@ -7,17 +7,16 @@ import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
-
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import mockit.Deencapsulation;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
+import org.assertj.core.util.Lists;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -43,13 +42,14 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
     @Before
     public void setUp() {
-        hamburgSudScheduleEnrichmentFunction = new HamburgSudScheduleEnrichmentFunction(geographyClient, cutoffOffsetService);
-        hamburgSudScheduleEnrichmentFunctionMockUp = new HamburgSudScheduleEnrichmentFunctionMockUp();
+        hamburgSudScheduleEnrichmentFunction = new HamburgSudScheduleEnrichmentFunction(
+                geographyClient, cutoffOffsetService);
+        hamburgSudScheduleEnrichmentFunctionMockUp =
+                new HamburgSudScheduleEnrichmentFunctionMockUp();
     }
 
     /**
-     * Test of accept method, of class HamburgSudScheduleEnrichmentFunction.
-     * null
+     * Test of accept method, of class HamburgSudScheduleEnrichmentFunction. null
      */
     @Test
     public void testAcceptNull() {
@@ -61,8 +61,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
     }
 
     /**
-     * Test of updateScheduleOrigin method, of class
-     * HamburgSudScheduleEnrichmentFunction. null
+     * Test of updateScheduleOrigin method, of class HamburgSudScheduleEnrichmentFunction. null
      */
     @Test
     public void testUpdateScheduleOriginNull() {
@@ -75,8 +74,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
     }
 
     /**
-     * Test of updateScheduleOrigin method, of class
-     * HamburgSudScheduleEnrichmentFunction. success
+     * Test of updateScheduleOrigin method, of class HamburgSudScheduleEnrichmentFunction. success
      */
     @Test
     public void testUpdateScheduleOriginSuccess() {
@@ -99,8 +97,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
     }
 
     /**
-     * Test of updateScheduleDestination method, of class
-     * HamburgSudScheduleEnrichmentFunction. null
+     * Test of updateScheduleDestination method, of class HamburgSudScheduleEnrichmentFunction. null
      */
     @Test
     public void testUpdateScheduleDestinationNull() {
@@ -113,8 +110,8 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
     }
 
     /**
-     * Test of updateScheduleDestination method, of class
-     * HamburgSudScheduleEnrichmentFunction. success
+     * Test of updateScheduleDestination method, of class HamburgSudScheduleEnrichmentFunction.
+     * success
      */
     @Test
     public void testUpdateScheduleDestinationSuccess() {
@@ -137,13 +134,14 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
     }
 
     /**
-     * Test of convertLegsToTransshipments method, of class
-     * HamburgSudScheduleEnrichmentFunction null
+     * Test of convertLegsToTransshipments method, of class HamburgSudScheduleEnrichmentFunction
+     * null
      */
     @Test
     public void testConvertLegsToTransshipmentsNull() {
         System.out.println("testConvertLegsToTransshipmentsNull");
-        hamburgSudScheduleEnrichmentFunctionMockUp.initializeConvertLegsToTransshipmentsSuccessMockUp();
+        hamburgSudScheduleEnrichmentFunctionMockUp.
+                initializeConvertLegsToTransshipmentsSuccessMockUp();
         List<Schedule> scheduleData = null;
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "convertLegsToTransshipments",
                 new Class<?>[]{List.class}, scheduleData);
@@ -151,13 +149,14 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
     }
 
     /**
-     * Test of convertLegsToTransshipments method, of class
-     * HamburgSudScheduleEnrichmentFunction empty
+     * Test of convertLegsToTransshipments method, of class HamburgSudScheduleEnrichmentFunction
+     * empty
      */
     @Test
     public void testConvertLegsToTransshipmentsEmpty() {
         System.out.println("testConvertLegsToTransshipmentsEmpty");
-        hamburgSudScheduleEnrichmentFunctionMockUp.initializeConvertLegsToTransshipmentsSuccessMockUp();
+        hamburgSudScheduleEnrichmentFunctionMockUp.
+                initializeConvertLegsToTransshipmentsSuccessMockUp();
         List<Schedule> scheduleData = new ArrayList<>();
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "convertLegsToTransshipments",
                 new Class<?>[]{List.class}, scheduleData);
@@ -165,13 +164,14 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
     }
 
     /**
-     * Test of convertLegsToTransshipments method, of class
-     * HamburgSudScheduleEnrichmentFunction null schedule in list
+     * Test of convertLegsToTransshipments method, of class HamburgSudScheduleEnrichmentFunction
+     * null schedule in list
      */
     @Test
     public void testConvertLegsToTransshipmentsNullScheduleInList() {
         System.out.println("testConvertLegsToTransshipmentsNullScheduleInList");
-        hamburgSudScheduleEnrichmentFunctionMockUp.initializeConvertLegsToTransshipmentsSuccessMockUp();
+        hamburgSudScheduleEnrichmentFunctionMockUp.
+                initializeConvertLegsToTransshipmentsSuccessMockUp();
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = null;
         scheduleData.add(schedule);
@@ -181,22 +181,25 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "convertLegsToTransshipments",
                 new Class<?>[]{List.class}, scheduleData);
-        Assert.assertEquals("Expected no change to scheduleData input ", expectedScheduleData, scheduleData);
+        Assert.assertEquals("Expected no change to scheduleData input ", expectedScheduleData,
+                scheduleData);
     }
 
     /**
-     * Test of convertLegsToTransshipments method, of class
-     * HamburgSudScheduleEnrichmentFunction success
+     * Test of convertLegsToTransshipments method, of class HamburgSudScheduleEnrichmentFunction
+     * success
      */
     @Test
     public void testConvertLegsToTransshipmentsSuccess() {
         System.out.println("testConvertLegsToTransshipmentsSuccess");
-        hamburgSudScheduleEnrichmentFunctionMockUp.initializeConvertLegsToTransshipmentsSuccessMockUp();
+        hamburgSudScheduleEnrichmentFunctionMockUp.
+                initializeConvertLegsToTransshipmentsSuccessMockUp();
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
         scheduleData.add(schedule);
 
-        List<TransportLeg> expectedLegs = hamburgSudScheduleEnrichmentFunctionMockUp.getTransportLegs();
+        List<TransportLeg> expectedLegs = hamburgSudScheduleEnrichmentFunctionMockUp.
+                getTransportLegs();
 
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "convertLegsToTransshipments",
                 new Class<?>[]{List.class}, scheduleData);
@@ -212,15 +215,15 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
     public void testFindTransshipmentsNull() {
         System.out.println("testConvertLegsToTransshipmentsNull");
         Schedule schedule = null;
-        List<TransportLeg> transportLegs = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "findTransshipments",
+        List<TransportLeg> transportLegs = Deencapsulation.invoke(
+                hamburgSudScheduleEnrichmentFunction, "findTransshipments",
                 new Class<?>[]{Schedule.class}, schedule);
         Assert.assertEquals("Expected empty transport leg list ", 0, transportLegs.size());
     }
 
     /**
      * Test of findTransshipments method with handler methods, of class
-     * HamburgSudScheduleEnrichmentFunction success single leg transshipment
-     * indicator false
+     * HamburgSudScheduleEnrichmentFunction success single leg transshipment indicator false
      */
     @Test
     public void testFindTransshipmentsSuccessSingleLegTransIndicatorFalse() {
@@ -233,16 +236,18 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         transportLegs.add(transportLeg);
         schedule.setLegs(transportLegs);
 
-        List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "findTransshipments",
+        List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction,
+                "findTransshipments",
                 new Class<?>[]{Schedule.class}, schedule);
         TransportLeg transshipmentLeg = result.get(0);
-        Assert.assertEquals("Expected single transport leg with ID 1 as new transshipment ", "1", transshipmentLeg.getTransportID());
+        Assert.assertEquals("Expected single transport leg with ID 1 as new transshipment ", "1",
+                transshipmentLeg.getTransportID());
     }
 
     /**
      * Test of findTransshipments method with handler methods, of class
-     * HamburgSudScheduleEnrichmentFunction success single leg transshipment
-     * indicator false, compressed to single transshipment
+     * HamburgSudScheduleEnrichmentFunction success single leg transshipment indicator false,
+     * compressed to single transshipment
      */
     @Test
     public void testFindTransshipmentsSuccessSingleLegTransIndicatorFalseAssertSize() {
@@ -255,15 +260,15 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         transportLegs.add(transportLeg);
         schedule.setLegs(transportLegs);
 
-        List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "findTransshipments",
+        List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction,
+                "findTransshipments",
                 new Class<?>[]{Schedule.class}, schedule);
         Assert.assertEquals("Expected size = 1 ", 1, result.size());
     }
 
     /**
      * Test of findTransshipments method with handler methods, of class
-     * HamburgSudScheduleEnrichmentFunction success multiple leg transshipment
-     * indicator false
+     * HamburgSudScheduleEnrichmentFunction success multiple leg transshipment indicator false
      */
     @Test
     public void testFindTransshipmentsSuccessMultipleLegTransIndicatorFalse() {
@@ -282,16 +287,18 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         schedule.setLegs(transportLegs);
 
-        List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "findTransshipments",
+        List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction,
+                "findTransshipments",
                 new Class<?>[]{Schedule.class}, schedule);
         TransportLeg transshipmentLeg = result.get(0);
-        Assert.assertEquals("Expected single transport leg with ID 1 as new transshipment ", "1", transshipmentLeg.getTransportID());
+        Assert.assertEquals("Expected single transport leg with ID 1 as new transshipment ", "1",
+                transshipmentLeg.getTransportID());
     }
 
     /**
      * Test of findTransshipments method with handler methods, of class
-     * HamburgSudScheduleEnrichmentFunction success multiple leg transshipment
-     * indicator false, compressed to single transshipment
+     * HamburgSudScheduleEnrichmentFunction success multiple leg transshipment indicator false,
+     * compressed to single transshipment
      */
     @Test
     public void testFindTransshipmentsSuccessMultipleLegTransIndicatorFalseAssertSize() {
@@ -310,15 +317,16 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         schedule.setLegs(transportLegs);
 
-        List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "findTransshipments",
+        List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction,
+                "findTransshipments",
                 new Class<?>[]{Schedule.class}, schedule);
         Assert.assertEquals("Expected size = 1 ", 1, result.size());
     }
 
     /**
      * Test of findTransshipments method with handler methods, of class
-     * HamburgSudScheduleEnrichmentFunction success multiple leg transshipment
-     * indicator true on first leg
+     * HamburgSudScheduleEnrichmentFunction success multiple leg transshipment indicator true on
+     * first leg
      */
     @Test
     public void testFindTransshipmentsSuccessMultipleLegTransIndicatorTrueOnFirstAssertSize() {
@@ -337,15 +345,15 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         schedule.setLegs(transportLegs);
 
-        List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "findTransshipments",
+        List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction,
+                "findTransshipments",
                 new Class<?>[]{Schedule.class}, schedule);
-        Assert.assertEquals("Expected size = 2 ", 2, result.size());
+        Assert.assertEquals("Expected size = 1 ", 1, result.size());
     }
 
     /**
      * Test of findTransshipments method with handler methods, of class
-     * HamburgSudScheduleEnrichmentFunction. success multiple leg combined
-     * departureCityName valid
+     * HamburgSudScheduleEnrichmentFunction. success multiple leg combined departureCityName valid
      */
     @Test
     public void testFindTransshipmentsSuccessMultipleLegCombinedDepartureCityNameValid() {
@@ -366,7 +374,8 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         schedule.setLegs(transportLegs);
 
-        List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "findTransshipments",
+        List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction,
+                "findTransshipments",
                 new Class<?>[]{Schedule.class}, schedule);
         TransportLeg legResult = result.get(0);
         Assert.assertTrue(legResult.getDepartureCityName().equals("departureCityName"));
@@ -374,8 +383,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
     /**
      * Test of findTransshipments method with handler methods, of class
-     * HamburgSudScheduleEnrichmentFunction. success multiple leg combined
-     * arrivalCityName valid
+     * HamburgSudScheduleEnrichmentFunction. success multiple leg combined arrivalCityName valid
      */
     @Test
     public void testFindTransshipmentsSuccessMultipleLegCombinedArrivalCityNameValid() {
@@ -396,15 +404,15 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         schedule.setLegs(transportLegs);
 
-        List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "findTransshipments",
+        List<TransportLeg> result = Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction,
+                "findTransshipments",
                 new Class<?>[]{Schedule.class}, schedule);
-        TransportLeg legResult = result.get(0);
+        TransportLeg legResult = result.get(1);
         Assert.assertTrue(legResult.getArrivalCityName().equals("arrivalCityName"));
     }
 
     /**
-     * Test of setScheduleType method, of class
-     * HamburgSudScheduleEnrichmentFunction. success direct
+     * Test of setScheduleType method, of class HamburgSudScheduleEnrichmentFunction. success direct
      */
     @Test
     public void testSetScheduleTypeDirect() {
@@ -419,12 +427,13 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setScheduleType",
                 new Class<?>[]{List.class}, scheduleData);
-        Assert.assertEquals("Expected schedule type direct", scheduleData.get(0).getScheduleType(), ScheduleType.DIRECT.getType());
+        Assert.assertEquals("Expected schedule type direct", scheduleData.get(0).getScheduleType(),
+                ScheduleType.DIRECT.getType());
     }
 
     /**
-     * Test of setScheduleType method, of class
-     * HamburgSudScheduleEnrichmentFunction. success unspecified empty
+     * Test of setScheduleType method, of class HamburgSudScheduleEnrichmentFunction. success
+     * unspecified empty
      */
     @Test
     public void testSetScheduleTypeUnspecifiedEmptyLegs() {
@@ -437,12 +446,13 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setScheduleType",
                 new Class<?>[]{List.class}, scheduleData);
-        Assert.assertEquals("Expected schedule type unspecified", scheduleData.get(0).getScheduleType(), ScheduleType.DIRECT.getType());
+        Assert.assertEquals("Expected schedule type unspecified", scheduleData.get(0).
+                getScheduleType(), ScheduleType.DIRECT.getType());
     }
 
     /**
-     * Test of setScheduleType method, of class
-     * HamburgSudScheduleEnrichmentFunction. success unspecified null
+     * Test of setScheduleType method, of class HamburgSudScheduleEnrichmentFunction. success
+     * unspecified null
      */
     @Test
     public void testSetScheduleTypeUnspecifiedNullLegs() {
@@ -455,12 +465,13 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setScheduleType",
                 new Class<?>[]{List.class}, scheduleData);
-        Assert.assertEquals("Expected schedule type unspecified", scheduleData.get(0).getScheduleType(), ScheduleType.DIRECT.getType());
+        Assert.assertEquals("Expected schedule type unspecified", scheduleData.get(0).
+                getScheduleType(), ScheduleType.DIRECT.getType());
     }
 
     /**
-     * Test of setScheduleType method, of class
-     * HamburgSudScheduleEnrichmentFunction. success transshipment
+     * Test of setScheduleType method, of class HamburgSudScheduleEnrichmentFunction. success
+     * transshipment
      */
     @Test
     public void testSetScheduleTypeSuccessTransshipment() {
@@ -476,7 +487,8 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setScheduleType",
                 new Class<?>[]{List.class}, scheduleData);
-        Assert.assertEquals("Expected schedule type unspecified", scheduleData.get(0).getScheduleType(), ScheduleType.TRANSSHIPMENT.getType());
+        Assert.assertEquals("Expected schedule type unspecified", scheduleData.get(0).
+                getScheduleType(), ScheduleType.TRANSSHIPMENT.getType());
     }
 
     private TransportLeg getDepartureTransportLeg(ZonedDateTime now) {
@@ -513,42 +525,52 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
     }
 
     /**
-     * Tests if the setTerminalCutOffOffset function is called when schedule data is present.
-     * The functionality of setTerminalCutOffOffset is mocked.
+     * Tests if the setTerminalCutOffOffset function is called when schedule data is present. The
+     * functionality of setTerminalCutOffOffset is mocked.
      */
     @Test
     public void testApplyCutOffOffsetTerminalSuccessTerminalCutOff() {
         System.out.println("testApplyCutOffOffsetTerminalSuccessTerminalCutOff");
-        hamburgSudScheduleEnrichmentFunctionMockUp.initializeApplyCutOffOffsetTerminalSuccessMockUp();
+        hamburgSudScheduleEnrichmentFunctionMockUp.
+                initializeApplyCutOffOffsetTerminalSuccessMockUp();
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
         schedule.setScac("scac1");
         schedule.setOriginUnloc("myUnLocCode");
         scheduleData.add(schedule);
 
-        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "applyCutOffOffsetTerminal", new Class<?>[]{List.class}, scheduleData);
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "applyCutOffOffsetTerminal",
+                new Class<?>[]{List.class}, scheduleData);
 
-        Assert.assertEquals("Expected estimatedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
+        Assert.assertEquals("Expected estimatedTerminalCutoff value to be 2016-01-01T00:00:00Z",
+                ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME),
+                schedule.getEstimatedTerminalCutoff());
         //Assert.assertEquals("Expected estimatedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
     }
 
     /**
-     * Tests to make sure no change occurs when Hamburg Sud API already returns Terminal Cut Off Date
+     * Tests to make sure no change occurs when Hamburg Sud API already returns Terminal Cut Off
+     * Date
      */
     @Test
     public void testApplyCutOffOffsetTerminalConsistsTerminalCutOff() {
         System.out.println("testApplyCutOffOffsetTerminalConsistsTerminalCutOff");
-        hamburgSudScheduleEnrichmentFunctionMockUp.initializeApplyCutOffOffsetTerminalSuccessMockUp();
+        hamburgSudScheduleEnrichmentFunctionMockUp.
+                initializeApplyCutOffOffsetTerminalSuccessMockUp();
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
         schedule.setScac("scac1");
         schedule.setOriginUnloc("myUnLocCode");
-        schedule.setTerminalCutoff(ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        schedule.setTerminalCutoff(ZonedDateTime.parse("2016-01-03T00:00:00Z",
+                DateTimeFormatter.ISO_DATE_TIME));
         scheduleData.add(schedule);
 
-        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "applyCutOffOffsetTerminal", new Class<?>[]{List.class}, scheduleData);
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "applyCutOffOffsetTerminal",
+                new Class<?>[]{List.class}, scheduleData);
 
-        Assert.assertEquals("Expected terminalCutoff value to be 2016-01-03T00:00:00Z", ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getTerminalCutoff());
+        Assert.assertEquals("Expected terminalCutoff value to be 2016-01-03T00:00:00Z",
+                ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME),
+                schedule.getTerminalCutoff());
     }
 
     /**
@@ -559,12 +581,17 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         System.out.println("testSetTerminalCutOffOffsetSuccess");
         Schedule schedule = new Schedule();
         CutoffOffset cutoffOffset = new CutoffOffset();
-        schedule.setOriginDepartureDate(ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        schedule.setOriginDepartureDate(ZonedDateTime.parse("2016-01-03T00:00:00Z",
+                DateTimeFormatter.ISO_DATE_TIME));
         cutoffOffset.setTerminalCutoff(2);
 
-        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setEstimatedTerminalCutoffOffset", new Class<?>[]{Schedule.class, CutoffOffset.class}, schedule, cutoffOffset);
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction,
+                "setEstimatedTerminalCutoffOffset", new Class<?>[]{Schedule.class,
+                    CutoffOffset.class}, schedule, cutoffOffset);
 
-        Assert.assertEquals("Expected getEstimatedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
+        Assert.assertEquals("Expected getEstimatedTerminalCutoff value to be 2016-01-01T00:00:00Z",
+                ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME),
+                schedule.getEstimatedTerminalCutoff());
     }
 
     /**
@@ -585,8 +612,30 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         carrierDataMap.put(carrierData.getCarrierId(), carrierData);
         scheduleData.add(schedule);
 
-        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setCarrierName", new Class<?>[]{List.class, Map.class}, scheduleData, carrierDataMap);
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setCarrierName",
+                new Class<?>[]{List.class, Map.class}, scheduleData, carrierDataMap);
 
-        Assert.assertEquals("Expected carrierName in schedule value to be Hamburg Sud", "Hamburg Sud", schedule.getCarrierName());
+        Assert.assertEquals("Expected carrierName in schedule value to be Hamburg Sud",
+                "Hamburg Sud", schedule.getCarrierName());
+    }
+
+    /**
+     * Test of setSequenceNumberForLegs method, of class HamburgSudScheduleEnrichmentFunction
+     * success
+     */
+    @Test
+    public void testSetSequenceNumberForLegs() {
+        System.out.println("testSetSequenceNumberForLegs");
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        List<TransportLeg> transportLegs = Lists.
+                newArrayList(new TransportLeg(), new TransportLeg());
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setSequenceNumberForLegs",
+                new Class<?>[]{List.class}, scheduleData);
+        Integer sequence1 = schedule.getLegs().get(0).getSequence();
+        Integer sequence2 = schedule.getLegs().get(1).getSequence();
+        Assert.assertTrue("Sequence numbers match ", sequence1 == 1 && sequence2 == 2);
     }
 }

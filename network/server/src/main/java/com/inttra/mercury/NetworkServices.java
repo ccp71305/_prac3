@@ -8,6 +8,7 @@ import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.auth.resources.ClientResource;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
+import com.inttra.mercury.connections.validation.InputValidationExceptionMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
@@ -95,6 +96,7 @@ public class NetworkServices {
                 .resourceList(resourceList)
                 .taskList(taskList)
                 .myBatisMapperClasses(myBatisMapperClasses)
+                .exceptionMapper(new InputValidationExceptionMapper())
                 .build();
 
         server.run(args);

@@ -58,9 +58,9 @@ public class OAuthProvider {
         }
     }
 
-    public User getUserInfo(String auth_token) {
+    public User getUserInfo(String accessToken) {
         WebTarget webResource = jerseyClient.target(getUserInfoUri);
-        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("Authorization", auth_token);
+        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("Authorization", accessToken);
         Response response = invocationBuilder.get();
 
         if (response.getStatus() == HTTP_SUCCESS_RETURN_CODE) {

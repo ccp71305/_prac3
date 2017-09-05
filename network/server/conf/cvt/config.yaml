@@ -81,5 +81,4 @@ metrics:
         
 serviceDefinitions:
   - name: alias
-    method: GET
-    uri: https://mercury-api.test.inttra.com/network/alias/{owner}/{ownerId}/{refType}
+    uri: https://mercury-api.test.inttra.com

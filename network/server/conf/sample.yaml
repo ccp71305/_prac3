@@ -59,5 +59,4 @@ txTrackingElasticSearch:
    
 serviceDefinitions:
   - name: alias
-    method: GET
-    uri: http://localhost:8095/network/alias/{owner}/{ownerId}/{refType}
+    uri: http://localhost:8095
