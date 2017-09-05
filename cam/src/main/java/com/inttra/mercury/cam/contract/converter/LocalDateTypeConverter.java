@@ -7,16 +7,16 @@ import java.time.format.DateTimeFormatter;
 
 public class LocalDateTypeConverter implements DynamoDBTypeConverter<String, LocalDate> {
 
+    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ISO_DATE;
+
     @Override
     public String convert(LocalDate localDate) {
-        return (localDate != null)?localDate.toString():null;
+        return (localDate != null) ? dateTimeFormatter.format(localDate) : null;
     }
 
     @Override
     public LocalDate unconvert(String date) {
-        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ISO_DATE;
-
-        return (date != null)?LocalDate.parse(date, dateTimeFormatter):null;
+        return (date != null) ? LocalDate.parse(date, dateTimeFormatter) : null;
     }
 }
 

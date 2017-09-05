@@ -11,15 +11,16 @@ import com.inttra.mercury.cam.contract.model.Contract;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Singleton
 @Slf4j
 public class ContractService {
 
-    private DynamoDBMapper dynamoDBMapper;
+    private final DynamoDBMapper dynamoDBMapper;
 
     @Inject
     public ContractService(DynamoDBMapper dynamoDBMapper) {

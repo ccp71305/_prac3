@@ -14,11 +14,13 @@ import java.util.List;
 
 @Slf4j
 public class CommitmentTypeConverter implements DynamoDBTypeConverter<String, List<Commitment>> {
+    
+    private final ObjectMapper mapper = new ObjectMapper();
+    
     @Override
     public String convert(List<Commitment> commitment) {
         if (commitment != null) {
             try {
-                ObjectMapper mapper = new ObjectMapper();
                 return mapper.writeValueAsString(commitment);
             } catch (JsonProcessingException e) {
                 log.error("Jason convert commitment to string", e);
@@ -31,8 +33,7 @@ public class CommitmentTypeConverter implements DynamoDBTypeConverter<String, Li
     public List<Commitment> unconvert(String jsonInString) {
         if (jsonInString != null) {
             try {
-                ObjectMapper mapper = new ObjectMapper();
-                CollectionType collectionType = TypeFactory.defaultInstance().constructCollectionType(List.class, Commitment.class);
+                final CollectionType collectionType = TypeFactory.defaultInstance().constructCollectionType(List.class, Commitment.class);
                 return mapper.readValue(jsonInString, collectionType);
             } catch (IOException e) {
                 log.error("Jason convert string to commitment", e);
