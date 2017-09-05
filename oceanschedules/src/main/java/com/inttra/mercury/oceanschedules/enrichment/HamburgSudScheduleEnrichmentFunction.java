@@ -58,11 +58,11 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
         if (serviceDiscoveryConfig != null) {
             setCarrierName(scheduleData, serviceDiscoveryConfig.getCarrierDataMapping());
         }
+        enrichTransportLegsWithGeographyData(scheduleData);
+        updateScheduleOriginsAndDepartures(scheduleData);
         convertLegsToTransshipments(scheduleData);
         setSequenceNumberForLegs(scheduleData);
         setScheduleType(scheduleData);
-        enrichTransportLegsWithGeographyData(scheduleData);
-        updateScheduleOriginsAndDepartures(scheduleData);
         applyCutOffOffsetTerminal(scheduleData);
     }
 
