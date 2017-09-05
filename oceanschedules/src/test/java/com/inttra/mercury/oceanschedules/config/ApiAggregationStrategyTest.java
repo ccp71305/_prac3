@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.enrichment.HamburgSudScheduleEnrichment
 import com.inttra.mercury.oceanschedules.request.ApiRequestConfiguratorFunction;
 import com.inttra.mercury.oceanschedules.request.ElasticSearchScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.request.HamburgSudScheduleRequestConfigurator;
+import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.translator.DefaultScheduleTranslator;
 import com.inttra.mercury.oceanschedules.translator.HamburgSudScheduleTranslator;
@@ -15,9 +16,11 @@ import com.inttra.mercury.oceanschedules.translator.ScheduleTranslator;
 import com.inttra.mercury.oceanschedules.translator.ScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.SpecialCharacter;
+
 import java.lang.reflect.Field;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
 import mockit.Mocked;
 import org.junit.Assert;
 import org.junit.Before;
@@ -25,7 +28,6 @@ import org.junit.Test;
 
 /**
  * Test class for ApiAggregationStrategy
- *
  */
 public class ApiAggregationStrategyTest {
 
@@ -35,12 +37,15 @@ public class ApiAggregationStrategyTest {
     @Mocked
     private GeographyClient geographyClient;
 
+    @Mocked
+    private CutoffOffsetService cutoffOffsetService;
+
     public ApiAggregationStrategyTest() {
     }
 
     @Before
     public void setUp() {
-        apiAggregationStrategy = new ApiAggregationStrategy(geographyClient);
+        apiAggregationStrategy = new ApiAggregationStrategy(geographyClient, cutoffOffsetService);
     }
 
     /**

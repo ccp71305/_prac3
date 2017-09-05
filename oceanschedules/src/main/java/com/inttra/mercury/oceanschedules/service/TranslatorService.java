@@ -5,21 +5,23 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.translator.*;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import lombok.extern.slf4j.Slf4j;
 
 /**
  * handles transformation of schedules data from various sources to internal
  * Schedule.class object
- *
  */
 @Slf4j
 @Singleton
@@ -38,8 +40,8 @@ public class TranslatorService {
      * data originated
      *
      * @param serviceDiscoveryConfig the owner of the external resource which
-     * responded with the corresponding schedule data
-     * @param scheduleData returned schedule data from an external resource
+     *                               responded with the corresponding schedule data
+     * @param scheduleData           returned schedule data from an external resource
      * @return a list of translated schedule objects
      */
     public List<Schedule> translateCarrierSchedules(ServiceDiscoveryConfig serviceDiscoveryConfig, List<Map> scheduleData) {
@@ -49,10 +51,10 @@ public class TranslatorService {
             List<Schedule> translatedSchedules;
             if (ResourceOwner.INTTRA.getOwner().equals(apiOwner)) {
                 translatedSchedules = translatorFunction.apply(extractDefaultCarrierScheduleResultHits(scheduleData));
+                replaceCarrierIdWithScacCodes(translatedSchedules, serviceDiscoveryConfig.getCarrierDataMapping());
             } else {
                 translatedSchedules = translatorFunction.apply(scheduleData);
             }
-            replaceCarrierIdWithScacCodes(translatedSchedules, serviceDiscoveryConfig.getScacCodeMapping());
             return translatedSchedules;
         } else {
             log.error("translateCarrierSchedules() -> no translator available to interpret schedule data");
@@ -66,14 +68,14 @@ public class TranslatorService {
      * of scac codes
      *
      * @param scheduleData
-     * @param carrierToScacMapping
+     * @param carrierToCarrierDataMapping
      */
-    private void replaceCarrierIdWithScacCodes(List<Schedule> scheduleData, Map<String, String> carrierToScacMapping) {
-        if (null != scheduleData && null != carrierToScacMapping) {
+    private void replaceCarrierIdWithScacCodes(List<Schedule> scheduleData, Map<String, CarrierData> carrierToCarrierDataMapping) {
+        if (null != scheduleData && null != carrierToCarrierDataMapping) {
             scheduleData.stream().forEach((Schedule schedule) -> {
-                String scacCode = schedule.getScac();
-                if (FunctionUtils.mapContainsKey(carrierToScacMapping, scacCode)) {
-                    schedule.setScac(carrierToScacMapping.get(scacCode));
+                String carrierId = schedule.getScac();
+                if (FunctionUtils.mapContainsKey(carrierToCarrierDataMapping, carrierId)) {
+                    schedule.setScac(carrierToCarrierDataMapping.get(carrierId).getScacCode());
                 }
             });
         }

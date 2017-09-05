@@ -2,6 +2,7 @@ package com.inttra.mercury.networkparticipant.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.*;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
@@ -13,10 +14,13 @@ import org.junit.experimental.categories.Category;
 
 import java.io.IOException;
 import java.text.ParseException;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -37,8 +41,9 @@ public class NetworkParticipantDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-          Collections.singleton(NetworkParticipantMapper.class),
-          Collections.emptyList()
+            Collections.singleton(NetworkParticipantMapper.class),
+            Collections.emptyList(),
+            ServiceName.NETWORK_PARTICIPANT
     );
 
     @AfterClass
@@ -71,9 +76,27 @@ public class NetworkParticipantDaoTest {
         List<NetworkFunction> networkFunctions = new ArrayList<>();
         networkFunctions.add(networkFunction);
 
-        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(NetworkParticipant.builder().name("test").networkFunction(networkFunctions).build());
-        final int networkParticipantId = networkParticipants.get(0).getId();
-        assertEquals(networkParticipant1.getId(), networkParticipantId);
+        NetworkParticipant np = new NetworkParticipant();
+        np.setName("test");
+        np.setNetworkFunction(networkFunctions);
+
+        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(np);
+        NetworkParticipant actualNetworkParticipant = networkParticipants.get(0);
+        assertEquals(networkParticipant1.getId(), actualNetworkParticipant.getId());
+        assertThat(actualNetworkParticipant.isRegistered()).isTrue();
+    }
+
+    @Test
+    public void getNetworkParticipantByNameWildcard() throws Exception {
+        NetworkParticipant networkParticipant1 = addNetworkParticipant("Nike Global");
+
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setName("Nike%");
+        networkParticipant.setName1("Disjunction search by name");
+        networkParticipant.setGlobalParentId(-1);
+        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(networkParticipant);
+        assertThat(networkParticipants).hasSize(1);
+        assertThat(networkParticipants.get(0).getName()).isEqualTo(networkParticipant1.getName());
     }
 
     @Test
@@ -126,16 +149,19 @@ public class NetworkParticipantDaoTest {
 
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier1 = new Identifier<NetworkParticipantIdentifierType>();
         networkParticipantIdentifierTypeIdentifier1.setType(NetworkParticipantIdentifierType.inttraCompanyId);
-        networkParticipantIdentifierTypeIdentifier1.setCreatedBy("Admin");
+        networkParticipantIdentifierTypeIdentifier1.setLastModifiedBy("Admin");
         networkParticipantIdentifierTypeIdentifier1.setValue("Fred");
+        networkParticipantIdentifierTypeIdentifier1.setEffectiveFromUtc(Date.from(Instant.now()));
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier2 = new Identifier<NetworkParticipantIdentifierType>();
         networkParticipantIdentifierTypeIdentifier2.setType(NetworkParticipantIdentifierType.scacCode);
-        networkParticipantIdentifierTypeIdentifier2.setCreatedBy("Admin");
+        networkParticipantIdentifierTypeIdentifier2.setLastModifiedBy("Admin");
         networkParticipantIdentifierTypeIdentifier2.setValue("Fred");
+        networkParticipantIdentifierTypeIdentifier2.setEffectiveFromUtc(Date.from(Instant.now()));
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier3 = new Identifier<NetworkParticipantIdentifierType>();
         networkParticipantIdentifierTypeIdentifier3.setType(NetworkParticipantIdentifierType.carrierId);
-        networkParticipantIdentifierTypeIdentifier3.setCreatedBy("Admin");
+        networkParticipantIdentifierTypeIdentifier3.setLastModifiedBy("Admin");
         networkParticipantIdentifierTypeIdentifier3.setValue("Fred");
+        networkParticipantIdentifierTypeIdentifier3.setEffectiveFromUtc(Date.from(Instant.now()));
 
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
         identifiers.add(networkParticipantIdentifierTypeIdentifier1);
@@ -146,8 +172,14 @@ public class NetworkParticipantDaoTest {
         List<NetworkFunction> networkFunctions = new ArrayList<>();
         networkFunctions.add(networkFunction);
 
-        NetworkParticipant participant = NetworkParticipant.builder().name(name).identifier(identifiers).address(addresses).networkFunction(networkFunctions).build();
-        return participant;
+
+        NetworkParticipant np = new NetworkParticipant();
+        np.setName(name);
+        np.setAddress(addresses);
+        np.setIdentifier(identifiers);
+        np.setNetworkFunction(networkFunctions);
+        np.setRegistered(true);
+        return np;
     }
 
 }

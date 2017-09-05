@@ -18,23 +18,23 @@ import lombok.extern.slf4j.Slf4j;
 public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<String, Object>> {
 
     /**
-     * The scac list in the response is expected to only have a single value
-     * because we are requesting a particular carrier's schedule data
+     * The scac list in the response is expected to only have a single value because we are
+     * requesting a particular carrier's schedule data
      *
      * @param pointToPoint
      * @return
      */
     @Override
     public String getScac(Map<String, Object> pointToPoint) {
-        Map<String, Object> products = FunctionUtils.extractMapAttributes().apply(pointToPoint, HamburgSudScheduleDataResponse.PRODUCTS.getAttribute());
-        Set<String> scacs = FunctionUtils.extractSetOfSingleAttributes().apply(products, HamburgSudScheduleDataResponse.SCAC.getAttribute());
-        if (scacs != null && !scacs.isEmpty()) {
-            if (scacs.size() > 1) {
-                log.debug("Hamburg Sud scacs array contains more than a single value");
-            }
-            return scacs.iterator().next();
+        Map<String, Object> products = FunctionUtils.extractMapAttributes().apply(pointToPoint,
+                HamburgSudScheduleDataResponse.PRODUCTS.getAttribute());
+        Set<String> scacSet = FunctionUtils.extractSetOfSingleAttributes().apply(products,
+                HamburgSudScheduleDataResponse.SCAC.getAttribute());
+        if (scacSet != null && scacSet.size() > 0) {
+            return scacSet.iterator().next();
+        } else {
+            return null;
         }
-        return null;
     }
 
     @Override
@@ -123,6 +123,11 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<Stri
     }
 
     @Override
+    public ZonedDateTime getEstimatedTerminalCutoff(Map<String, Object> pointToPoint) {
+        return null;
+    }
+
+    @Override
     public ZonedDateTime getTerminalCutoff(Map<String, Object> pointToPoint) {
         return null;
     }
@@ -154,8 +159,11 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<Stri
 
     @Override
     public Integer getTotalDuration(Map<String, Object> pointToPoint) {
-        Map<String, Object> routingAttributes = FunctionUtils.extractMapAttributes().apply(pointToPoint, HamburgSudScheduleDataResponse.ROUTING.getAttribute());
-        String commercialTransitTime = FunctionUtils.extractSingleMapAttribute().apply(routingAttributes, HamburgSudScheduleDataResponse.COMMERCIAL_TRANSIT_TIME.getAttribute());
+        Map<String, Object> routingAttributes = FunctionUtils.extractMapAttributes().apply(
+                pointToPoint, HamburgSudScheduleDataResponse.ROUTING.getAttribute());
+        String commercialTransitTime = FunctionUtils.extractSingleMapAttribute().apply(
+                routingAttributes, HamburgSudScheduleDataResponse.COMMERCIAL_TRANSIT_TIME.
+                        getAttribute());
         if (commercialTransitTime != null) {
             return Integer.parseInt(commercialTransitTime);
         }
@@ -165,8 +173,11 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<Stri
     @Override
     public String getScheduleType(Map<String, Object> pointToPoint) {
         List<Map<String, Object>> linerTypeTransportLegs = getTransportLegs(pointToPoint);
-        boolean hasTransshipment = linerTypeTransportLegs.stream().anyMatch((Map<String, Object> linerTypeTransportLeg) -> {
-            String isTransshipmentString = FunctionUtils.extractSingleMapAttribute().apply(linerTypeTransportLeg, HamburgSudScheduleDataResponse.IS_TRANSSHIPMENT.getAttribute());
+        boolean hasTransshipment = linerTypeTransportLegs.stream().anyMatch((
+                Map<String, Object> linerTypeTransportLeg) -> {
+            String isTransshipmentString = FunctionUtils.extractSingleMapAttribute().apply(
+                    linerTypeTransportLeg, HamburgSudScheduleDataResponse.IS_TRANSSHIPMENT.
+                            getAttribute());
             boolean isTransshipment = Boolean.parseBoolean(isTransshipmentString);
             return isTransshipment;
         });
@@ -177,20 +188,22 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<Stri
     }
 
     /**
-     * This method filters and returns only legs marked with "Transport Mode" =
-     * "Liner"
+     * This method filters and returns only legs marked with "Transport Mode" = "Liner"
      *
      * @param pointToPoint
      * @return
      */
     @Override
     public List<Map<String, Object>> getTransportLegs(Map<String, Object> pointToPoint) {
-        List<Map<String, Object>> transportLegs = FunctionUtils.extractListOfMapAttributes().apply(pointToPoint, HamburgSudScheduleDataResponse.LEG.getAttribute());
+        List<Map<String, Object>> transportLegs = FunctionUtils.extractListOfMapAttributes().apply(
+                pointToPoint, HamburgSudScheduleDataResponse.LEG.getAttribute());
         Iterator transportLegsIterator = transportLegs.iterator();
         while (transportLegsIterator.hasNext()) {
             Map<String, Object> transportLeg = (Map<String, Object>) transportLegsIterator.next();
-            String transportMode = FunctionUtils.extractSingleMapAttribute().apply(transportLeg, HamburgSudScheduleDataResponse.TRANSPORT_MODE.getAttribute());
-            if (!HamburgSudScheduleDataResponse.TRANSPORT_MODE_LINER.getAttribute().equals(transportMode)) {
+            String transportMode = FunctionUtils.extractSingleMapAttribute().apply(transportLeg,
+                    HamburgSudScheduleDataResponse.TRANSPORT_MODE.getAttribute());
+            if (!HamburgSudScheduleDataResponse.TRANSPORT_MODE_LINER.getAttribute().equals(
+                    transportMode)) {
                 transportLegsIterator.remove();
             }
         }

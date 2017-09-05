@@ -1,11 +1,19 @@
 package com.inttra.mercury.oceanschedules.rto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.util.List;
 
+/**
+ * <p>JsonIgnoreProperties annotation will ignore any non declared property in JSON.
+ * Very useful when you are adding new property and want it to be compatible with old JSON.
+ * More info at Jackson's website. https://github.com/FasterXML/jackson-annotations</p>
+ *
+ */
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class UserPreference {
 
     @JsonProperty(value = "carrierPreferences")
@@ -33,6 +41,7 @@ public class UserPreference {
     private ViewType defaultViewForSearchResults;
 
     @Data
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class CarrierPreferences {
 
         @JsonProperty(value = "scacs")
@@ -40,6 +49,7 @@ public class UserPreference {
     }
 
     @Data
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class DaysOfWeekPreferences {
 
         @JsonProperty(value = "departureDays")
@@ -53,6 +63,7 @@ public class UserPreference {
     }
 
     @Data
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class PreferenceDays {
         private boolean mondays;
         private boolean tuesdays;

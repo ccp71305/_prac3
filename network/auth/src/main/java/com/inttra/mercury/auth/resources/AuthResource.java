@@ -24,6 +24,13 @@ import javax.ws.rs.*;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.HeaderParam;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriBuilder;
@@ -93,6 +100,10 @@ public class AuthResource {
 
         //TODO: Scope (List of authorizations needed) is not supported yet
 
+        if (grant_type == null) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+
         if (grant_type.equals(CLIENT_CREDENTIALS)) {
             Client client = validateCredentials(client_id, client_secret, CLIENT_CREDENTIALS);
             Token token = generateToken(client, CLIENT_CREDENTIALS,null);
@@ -111,6 +122,12 @@ public class AuthResource {
             } else {
                 user = ptuiAuthenticator.authenticate(code);
             }
+
+            if (code == null) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+
+            User user = ptuiAuthenticator.authenticate(code);
 
             Client client = validateCredentials(client_id, null, SESSION_KEY);
             final ObjectMapper mapper = new ObjectMapper();
@@ -142,7 +159,7 @@ public class AuthResource {
     @GET
     @Timed
     @Path("/sso")
-    public void sso(@HeaderParam("Authorization") String authorization, @QueryParam("partner") String partner) {
+    public String sso(@HeaderParam("referer") String origin, @HeaderParam("Authorization") String authorization, @QueryParam("partner") String partner) {
         if (Strings.isNullOrEmpty(partner)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
@@ -153,10 +170,7 @@ public class AuthResource {
                 Client client = clientDao.getClient(partner);
                 if (null != client && client.getStatus().equals("Active")) {
                     Token oneTimeToken = generateToken(client, SESSION_KEY, token.getUserDetails());
-                    oneTimeToken.setTokenType(TOKEN_TYPE_BEARER);
-                    Response response = Response.seeOther(UriBuilder.fromUri(odexRedirectURL).build()).build();
-                    response.getHeaders().add("Authorization", oneTimeToken.getTokenType() + " " + oneTimeToken.getAccessToken());
-                    throw new WebApplicationException(response);
+                    return "{\"partnerUrl\": \"" + odexRedirectURL + "?authcode=" + oneTimeToken.getAccessToken() + "\"}";
                 } else {
                     throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }

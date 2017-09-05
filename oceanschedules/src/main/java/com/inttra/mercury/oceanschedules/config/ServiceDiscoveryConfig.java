@@ -1,11 +1,12 @@
 package com.inttra.mercury.oceanschedules.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import java.io.Serializable;
+import com.inttra.mercury.oceanschedules.rto.CarrierData;
+import lombok.ToString;
 
+import java.io.Serializable;
 import java.util.Map;
 import java.util.Objects;
-import lombok.ToString;
 
 /**
  * rest contract object holding rest api details. These details are used to
@@ -17,7 +18,6 @@ import lombok.ToString;
 public class ServiceDiscoveryConfig implements Serializable {
 
     private static final long serialVersionUID = 1943L;
-    
     private String type;
     private String owner;
     private String method;
@@ -30,7 +30,7 @@ public class ServiceDiscoveryConfig implements Serializable {
     private Map<String, String> headers;
     private boolean authorizationRequired;
     private Object payload;
-    private Map<String, String> scacCodeMapping;
+    private Map<String, CarrierData> carrierDataMapping;
 
     public String getType() {
         return type;
@@ -130,12 +130,12 @@ public class ServiceDiscoveryConfig implements Serializable {
         this.payload = payload;
     }
 
-    public Map<String, String> getScacCodeMapping() {
-        return scacCodeMapping;
+    public Map<String, CarrierData> getCarrierDataMapping() {
+        return carrierDataMapping;
     }
 
-    public void setScacCodeMapping(Map<String, String> scacCodeMapping) {
-        this.scacCodeMapping = scacCodeMapping;
+    public void setCarrierDataMapping(Map<String, CarrierData> carrierDataMapping) {
+        this.carrierDataMapping = carrierDataMapping;
     }
 
     @Override
@@ -153,7 +153,7 @@ public class ServiceDiscoveryConfig implements Serializable {
         hash = 37 * hash + Objects.hashCode(this.headers);
         hash = 37 * hash + (this.authorizationRequired ? 1 : 0);
         hash = 37 * hash + Objects.hashCode(this.payload);
-        hash = 37 * hash + Objects.hashCode(this.scacCodeMapping);
+        hash = 37 * hash + Objects.hashCode(this.carrierDataMapping);
         return hash;
     }
 
@@ -205,7 +205,7 @@ public class ServiceDiscoveryConfig implements Serializable {
         if (!Objects.equals(this.payload, other.payload)) {
             return false;
         }
-        if (!Objects.equals(this.scacCodeMapping, other.scacCodeMapping)) {
+        if (!Objects.equals(this.carrierDataMapping, other.carrierDataMapping)) {
             return false;
         }
         return true;

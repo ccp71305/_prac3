@@ -1,9 +1,15 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.Geography;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
-import com.inttra.mercury.model.Identifier;
-import org.apache.ibatis.annotations.*;
+import org.apache.ibatis.annotations.One;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.SelectProvider;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -13,11 +19,12 @@ import java.util.List;
  */
 public interface GeographyMapper {
 
-    String GEOGRAPHY_PROJECTION = "select l.id as id, c.standardname as countryName, s.standardName as subdivisionName, " +
-          "l.standardName as locationName, l.statusCode as status, li.value as unLocode " +
-          "from Network.Location l " + "Left Join Network.Country c ON l.countryReferenceId = c.Id " +
+    String GEOGRAPHY_PROJECTION = "select l.id as id, c.standardname as countryName, s.standardName as subdivisionName, l.standardName as locationName, " +
+          "l.statusCode as status, li.value as unLocode from Network.Location l " +
+          "Left Join Network.Country c ON l.countryReferenceId = c.Id " +
           "Left Join Network.Subdivision s ON l.subdivisionReferenceId = s.Id " +
-          "Left Join Network.LocationIdentifier li ON li.locationReferenceId = l.Id and li.type = 'UNLOCODE' and li.effectiveUntil is null";
+          "Left Join Network.LocationIdentifier li ON li.locationReferenceId = l.Id and li.type = 'UNLOCODE' and li.effectiveUntil is null " +
+          "order by locationName, countryName, subdivisionName";
 
     @Select(GEOGRAPHY_PROJECTION + " where l.Id = #{id}")
     @Results(id = "GeographyResult", value = {
@@ -80,12 +87,12 @@ public interface GeographyMapper {
           @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
           @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
     })
-    Identifier<LocationIdentifierType> getIdentifier(int id);
+    GeographyIdentifier<LocationIdentifierType> getIdentifier(int id);
 
     @Select("select i.id, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, " +
             "i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
             "i.lastModifiedBy from LocationIdentifier i where i.id = #{id} ")
     @ResultMap("LocationIdentifierResult")
-    Identifier<LocationIdentifierType> getIdentifierByValueDate(int id);
+    GeographyIdentifier<LocationIdentifierType> getIdentifierByValueDate(int id);
 
 }

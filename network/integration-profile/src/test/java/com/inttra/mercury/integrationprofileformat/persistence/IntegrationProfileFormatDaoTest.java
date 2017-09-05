@@ -2,12 +2,12 @@ package com.inttra.mercury.integrationprofileformat.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
-import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -15,9 +15,15 @@ import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 
 @Category(IntegrationTest.class)
 public class IntegrationProfileFormatDaoTest {
@@ -33,7 +39,8 @@ public class IntegrationProfileFormatDaoTest {
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(IntegrationProfileFormatMapper.class, IntegrationProfileMapper.class),
-            Collections.emptyList()
+            Collections.emptyList(),
+            ServiceName.INTEGRATION_PROFILE
     );
 
     @BeforeClass
@@ -43,7 +50,7 @@ public class IntegrationProfileFormatDaoTest {
         integrationProfileDao = databaseRule.getInstance(IntegrationProfileDao.class);
         integrationProfile = IntegrationProfile.builder().networkParticipantId(1)
                 .name("IP Format Test")
-                .integrationProtocolCode("APISimple")
+                .integrationProtocolCode("apiSimple")
                 .status("Active")
                 .createdDateUtc(new Date())
                 .createdBy("100")
@@ -54,7 +61,7 @@ public class IntegrationProfileFormatDaoTest {
         integrationProfileDao.addIntegrationProfile(integrationProfile);
 
         IntegrationProfileFormatAttribute integrationProfileFormatAttribute = IntegrationProfileFormatAttribute.builder()
-                .code("FTP_ID")
+                .code("ediId")
                 .value("TestInsert")
                 .createdDateUtc(new Date())
                 .createdBy("100")
@@ -77,7 +84,7 @@ public class IntegrationProfileFormatDaoTest {
                 .lastModifiedBy("100").build();
 
         IntegrationProfileFormatAttribute integrationProfileFormatAttribute1 = IntegrationProfileFormatAttribute.builder()
-                .code("FTP_ID")
+                .code("ediId")
                 .value("TestInsert")
                 .createdDateUtc(new Date())
                 .createdBy("100")
@@ -87,7 +94,7 @@ public class IntegrationProfileFormatDaoTest {
 
         IntegrationProfileFormatAttribute integrationProfileFormatAttribute2 = IntegrationProfileFormatAttribute.builder()
                 .integrationProfileFormatAttributeId(7)
-                .code("FTP_ID")
+                .code("ediId")
                 .value("TestInsertUpdate")
                 .createdDateUtc(new Date())
                 .createdBy("100")

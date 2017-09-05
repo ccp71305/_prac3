@@ -31,9 +31,9 @@
       "startTimestamp",
       "endTimestamp",
       "type",
-      "metaData.exitStatus",
-      "metaData.bucket",
-      "metaData.fileName",
+      "eventContent.exitStatus",
+      "eventContent.bucket",
+      "eventContent.fileName",
       "tokens.deliveryFileName"
     ],
     "excludes":[

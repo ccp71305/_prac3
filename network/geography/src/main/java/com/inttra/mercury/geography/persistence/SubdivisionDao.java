@@ -1,6 +1,7 @@
 package com.inttra.mercury.geography.persistence;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
@@ -28,7 +29,7 @@ public class SubdivisionDao {
         mapper.insert(subdivision);
 
         if (subdivision.getIdentifiers() != null) {
-            for (Identifier<SubdivisionIdentifierType> identifier : subdivision.getIdentifiers()) {
+            for (GeographyIdentifier<SubdivisionIdentifierType> identifier : subdivision.getIdentifiers()) {
                 identifier.setParentId(subdivision.getId());
                 mapper.insertIdentifiers(identifier);
             }
@@ -50,7 +51,7 @@ public class SubdivisionDao {
         mapper.update(subdivision);
 
         if (subdivision.getIdentifiers() != null) {
-            for (Identifier<SubdivisionIdentifierType> identifier : subdivision.getIdentifiers()) {
+            for (GeographyIdentifier<SubdivisionIdentifierType> identifier : subdivision.getIdentifiers()) {
                 identifier.setParentId(subdivision.getId());
                 if (identifier.getId() == 0) {
                     mapper.insertIdentifiers(identifier);

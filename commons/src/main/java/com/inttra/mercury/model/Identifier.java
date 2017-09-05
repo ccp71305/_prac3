@@ -25,8 +25,6 @@ public class Identifier<T extends Enum<T>> {
     @JsonIgnore
     private int parentId;
 
-    private int id;
-
     @JsonInclude
     @NotBlank
     @NotEmpty
@@ -45,20 +43,6 @@ public class Identifier<T extends Enum<T>> {
     @NotBlank
     @NotEmpty
     private Date effectiveUntilUtc;
-
-    private String status;
-
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date statusDateUtc;
-
-    @Size(max = 35)
-    private String statusBy;
-
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date createdDateUtc;
-
-    @Size(max = 35)
-    private String createdBy;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedDateUtc;

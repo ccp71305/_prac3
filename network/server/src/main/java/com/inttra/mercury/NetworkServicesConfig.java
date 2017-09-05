@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ElasticSearchServiceConfig;
+import com.inttra.mercury.config.ParameterStore;
 import com.inttra.mercury.txtracking.config.TxTrackingESConfiguration;
 import io.dropwizard.db.DataSourceFactory;
 
@@ -15,11 +16,25 @@ public class NetworkServicesConfig extends ApplicationConfiguration
 
     @Valid
     @NotNull
-    private DataSourceFactory database = new DataSourceFactory();
+    private DataSourceFactory database;
 
     @JsonProperty("database")
     public void setDataSourceFactory(DataSourceFactory factory) {
+        setUpCredentials(factory);
         this.database = factory;
+    }
+
+    /**
+     * Assuming sensitive data is stored in AWS Parameter Store
+     * and client id/password are parameter names (if start with "awsps:").
+     *
+     * Sensitive data is delivered and decrypted at the moment of application start.
+     * Parameter names are replaced with their values single time during Dropwizard configs set-up.
+     */
+    private void setUpCredentials(DataSourceFactory factory) {
+        final ParameterStore parameterStore = new ParameterStore();
+        factory.setUser(parameterStore.fetch(factory.getUser()));
+        factory.setPassword(parameterStore.fetch(factory.getPassword()));
     }
 
     @JsonProperty("database")

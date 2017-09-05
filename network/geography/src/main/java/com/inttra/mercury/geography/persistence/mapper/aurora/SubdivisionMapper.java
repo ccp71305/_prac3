@@ -1,11 +1,19 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
-import com.inttra.mercury.geography.model.LocationIdentifierType;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
-import org.apache.ibatis.annotations.*;
+import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Many;
+import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.SelectProvider;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -57,7 +65,7 @@ public interface SubdivisionMapper {
           @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
           @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
     })
-    Identifier<SubdivisionIdentifierType> getIdentifier(int id);
+    GeographyIdentifier<SubdivisionIdentifierType> getIdentifier(int id);
 
     @Select("select a.id, a.alternativeName as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
           "a.lastModifiedBy from SubdivisionAKA a where a.subdivisionReferenceId = #{id}")
@@ -75,7 +83,7 @@ public interface SubdivisionMapper {
           "VALUES (null, #{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
           "#{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
-    int insertIdentifiers(Identifier<SubdivisionIdentifierType> identifier);
+    int insertIdentifiers(GeographyIdentifier<SubdivisionIdentifierType> identifier);
 
     @Insert("INSERT INTO `Network`.`SubdivisionAKA` (`Id`, `subdivisionReferenceId`, `alternativeName`, `active`, " +
           "`createdBy`, `lastModifiedBy`) " +
@@ -92,7 +100,7 @@ public interface SubdivisionMapper {
           "`effectiveFrom` = #{effectiveFromUtc}, `effectiveUntil` = #{effectiveUntilUtc}, `value` = #{value}, " +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
-    int updateIdentifiers(Identifier<SubdivisionIdentifierType> identifier);
+    int updateIdentifiers(GeographyIdentifier<SubdivisionIdentifierType> identifier);
 
     @Update("UPDATE `Network`.`SubdivisionAKA` SET `alternativeName` = #{value}, `active` = #{active}," +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +

@@ -1,8 +1,10 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.inttra.mercury.oceanschedules.domain.ScheduleCutoffOffset;
 import com.inttra.mercury.oceanschedules.restclient.AuthorizationService;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
+import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
@@ -34,7 +36,7 @@ public class ScheduleServiceTest {
     private ScheduleServiceMockUp scheduleServiceMockUp;
     
     private final Client client;
-    
+
     @Mocked
     private final OceanSchedulesRestExchangeService restExchangeService;
     
@@ -55,6 +57,9 @@ public class ScheduleServiceTest {
     
     @Mocked
     private final GeographyClient geoLocationService;
+
+    @Mocked
+    private CutoffOffsetService cutoffOffsetService;
     
     @Mocked
     private final ApiAggregationStrategy apiAggregationStrategy;
@@ -70,7 +75,7 @@ public class ScheduleServiceTest {
         restExchangeService = new OceanSchedulesRestExchangeService(client, authorizationService);
         networkParticipantService = new NetworkParticipantClient(restExchangeService, serviceLocator);
         geoLocationService = new GeographyClient(restExchangeService, serviceLocator);
-        apiAggregationStrategy = new ApiAggregationStrategy(geoLocationService);
+        apiAggregationStrategy = new ApiAggregationStrategy(geoLocationService, cutoffOffsetService);
         translatorService = new TranslatorService(apiAggregationStrategy);
         enrichmentService = new EnrichmentService(apiAggregationStrategy);
         apiConfigurationService = new CarrierApiBuilderService(networkParticipantService, serviceLocator, apiAggregationStrategy);

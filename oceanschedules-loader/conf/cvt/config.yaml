@@ -1,0 +1,12 @@
+elasticSearchConfig:
+  es_node: search-inttra2-cv-es-osng-7sbn3vk5ele3cg4byl33l7jmsu.us-east-1.es.amazonaws.com
+  es_port: 80
+  es_resource: oceanschedules
+  es_index_alias: oceanschedulesdata
+  es_index_base_name: oceanschedulesdata
+
+s3Config:
+  s3BucketPath: inttra2-cv-osifc
+  s3ObjectName: carrierschedule.tar.gz
+  fileStashLocation: /app/oceanschedules-loader/carrierschedules
+

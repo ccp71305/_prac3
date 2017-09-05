@@ -38,7 +38,7 @@ public class Location {
 
     private String longitude;
 
-    private List<Identifier<LocationIdentifierType>> identifiers;
+    private List<GeographyIdentifier<LocationIdentifierType>> identifiers;
 
     private List<Aka> aka;
 

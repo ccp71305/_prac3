@@ -1,0 +1,42 @@
+package com.inttra.mercury.cam;
+
+import com.google.inject.Module;
+import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.cam.config.ContainerAllocationApplicationInjector;
+import com.inttra.mercury.cam.config.ContainerAllocationConfig;
+import com.inttra.mercury.cam.contract.resources.ContractResource;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class ContainerAllocationApplication {
+
+    /**
+     * Main entry point to the Container Allocation Management Application.
+     *
+     * @param args program argument, passed along as-is to the service.
+     * @throws Exception if something goes wrong.
+     */
+    public static void main(final String[] args) throws Exception {
+
+        // Bring your own Resources!
+        List<Class> resourceList = new ArrayList();
+        resourceList.add(ContractResource.class);
+
+        List<Module> guiceModules = new ArrayList<>();
+        guiceModules.add(new ContainerAllocationApplicationInjector());
+
+
+        /** List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
+        ));**/
+
+        InttraServer<ContainerAllocationConfig> server = InttraServer.<ContainerAllocationConfig>builder()
+                .guiceModules(guiceModules)
+                .configurationClass(ContainerAllocationConfig.class)
+                .resourceList(resourceList)
+                .build();
+
+        server.run(args);
+    }
+
+}

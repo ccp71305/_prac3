@@ -15,8 +15,5 @@ public class GetRootWorkflowsRequest {
     private String interchangeControlNumber;
     private String ediId;
     private String integrationProfileName;
-    private String integrationProfileId;
-    private String format;
-    private String context;
-
+    private String status;
 }

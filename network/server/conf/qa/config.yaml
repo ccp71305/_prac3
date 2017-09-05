@@ -17,9 +17,9 @@ database:
   # the name of the JDBC driver, mysql in our case
   driverClass: com.mysql.jdbc.Driver
   # the username
-  user: network_svc
+  user: awsps:/inttra2/qa/mercuryservices/db/user
   # the password
-  password: network99
+  password: awsps:/inttra2/qa/mercuryservices/db/password
   # the JDBC URL; the database is called Network
   url: jdbc:mysql://qa-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/Network
   # Connection pool Settings
@@ -39,7 +39,7 @@ logging:
 
 partnerDetails:
   partnerName: odex
-  partnerURL: https://odex.co/sso/inttra.do
+  partnerURL: https://testvgm.odex.co/inttra.do
 
 jerseyClient:
   minThreads: 32
@@ -78,3 +78,7 @@ metrics:
         apiKey: 6e7a9baece7a210a6b377b816338620a
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
+        
+serviceDefinitions:
+  - name: alias
+    uri: https://mercury-api.beta.inttra.com

@@ -6,21 +6,23 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.oceanschedulesloader.config.GuiceModule;
 import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.Properties;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  *
  */
 @Slf4j
 public class Bootstrap {
+
     public static void main(String[] args) {
-/*        Properties props = System.getProperties();
+/*
+        Properties props = System.getProperties();
         props.setProperty("aws.accessKeyId", "AKIAIAJKGWHZSRGFKZ7A");
-        props.setProperty("aws.secretKey", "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");*/
+        props.setProperty("aws.secretKey", "LCx26QUwHhOFAvOaf9DmHDTa94OZaHmFWGRsCzMM");
+*/
 
         try {
             Injector injector = Guice.createInjector(new GuiceModule(loadConfig(args[0])));
@@ -36,10 +38,9 @@ public class Bootstrap {
         oceanSchedulesLoader.loadOceanSchedulesData();
     }
 
-    private static OceanSchedulesLoaderConfig loadConfig(String configPath) throws IOException{
+    private static OceanSchedulesLoaderConfig loadConfig(String configPath) throws IOException {
         final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
         return mapper.readValue(new FileReader(configPath), OceanSchedulesLoaderConfig.class);
     }
-
 
 }

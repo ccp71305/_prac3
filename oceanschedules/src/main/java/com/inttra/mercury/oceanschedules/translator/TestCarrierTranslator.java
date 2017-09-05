@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.translator;
 
+import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import lombok.extern.slf4j.Slf4j;
 
@@ -108,6 +109,11 @@ public class TestCarrierTranslator implements ScheduleTranslator<Map<String,Obje
     }
 
     @Override
+    public ZonedDateTime getEstimatedTerminalCutoff(Map<String,Object> scheduleDataHit) {
+        return getDate(scheduleDataHit,"estimatedTerminalCutoff");
+    }
+
+    @Override
     public ZonedDateTime getTerminalCutoff(Map<String,Object> scheduleDataHit) {
         return getDate(scheduleDataHit,"terminalCutoff");
     }
@@ -184,6 +190,6 @@ public class TestCarrierTranslator implements ScheduleTranslator<Map<String,Obje
         if (date == null) {
             return null;
         }
-        return FunctionUtils.convertToCanonicalScheduleDateFormat().apply(date.toString());
+        return FunctionUtils.convertToZonedDateTimeByPattern().apply(date.toString(), TimeAttribute.SCHEDULE_DATE_PATTERN);
     }
 }

@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.translator;
 
+import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 
 import java.time.ZonedDateTime;
@@ -143,7 +144,7 @@ public class TestCarrierTransportLegTranslator implements TransportLegTranslator
         if (date == null) {
             return null;
         }
-        return FunctionUtils.convertToCanonicalScheduleDateFormat().apply(date.toString());
+        return FunctionUtils.convertToZonedDateTimeByPattern().apply(date.toString(), TimeAttribute.SCHEDULE_DATE_PATTERN);
     }
 
 }

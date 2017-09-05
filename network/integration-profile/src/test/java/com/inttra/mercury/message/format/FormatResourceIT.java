@@ -4,6 +4,7 @@ import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.message.model.Format;
 import com.inttra.mercury.message.persistence.FormatMapper;
 import com.inttra.mercury.message.resources.FormatResource;
@@ -37,7 +38,8 @@ public class FormatResourceIT {
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Collections.singleton(FormatMapper.class),
-            Collections.emptyList()
+            Collections.emptyList(),
+            ServiceName.INTEGRATION_PROFILE
     );
 
     static FormatResource instance;

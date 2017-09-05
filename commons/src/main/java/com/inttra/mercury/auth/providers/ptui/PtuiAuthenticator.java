@@ -37,7 +37,6 @@ public class PtuiAuthenticator {
         if (!"Success".equals(authServiceResponse.getStatus())) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
-
         User user = mapUserInfo(authServiceResponse);
         log.debug("User {} {} passed authentication", user.getLoginName(), user.getUserId());
 
@@ -73,6 +72,7 @@ public class PtuiAuthenticator {
     private ResponseContent sendRequest(String sessionKey) {
         Entity requestEntity = Entity.entity(String.format("{\"sessionKey\":\"%s\"}", sessionKey), MediaType.APPLICATION_JSON);
         Invocation.Builder invocationBuilder = jerseyClient.target(ptuiAuthenticationUri).request();
-        return invocationBuilder.post(requestEntity, ResponseContent.class);
+        Response response = invocationBuilder.post(requestEntity);
+        return response.readEntity(ResponseContent.class);
     }
 }

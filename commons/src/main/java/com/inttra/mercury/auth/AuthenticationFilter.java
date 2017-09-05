@@ -45,7 +45,9 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
         // TODO : Change to DynamicFeature or equivalent (Annotation based)
         // TODO: make ui-configuration webservice auth protected
-        if ("/oceanschedules/services/ping".equals(path) || "/network/services/ping".equals(path)
+        if ("/oceanschedules/services/ping".equals(path)
+                || "/network/services/ping".equals(path)
+                || "/cam/services/ping".equals(path)
               || "/network/auth".equals(path) || "/network/auth/validate".equals(path)
               || "OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod())) {
             return;
@@ -138,6 +140,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 .firstName("FirstNameMocked")
                 .surName("LastNameMocked")
                 .loginName("CU2000")
+                .companyId(809056)
                 .build());
     }
 }

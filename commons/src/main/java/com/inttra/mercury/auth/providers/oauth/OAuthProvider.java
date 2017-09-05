@@ -53,19 +53,21 @@ public class OAuthProvider {
             Token token = response.readEntity(Token.class);
             return token;
         } else {
+            response.close();
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
 
-    public User getUserInfo(String auth_token) {
+    public User getUserInfo(String accessToken) {
         WebTarget webResource = jerseyClient.target(getUserInfoUri);
-        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("Authorization", auth_token);
+        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("Authorization", accessToken);
         Response response = invocationBuilder.get();
 
         if (response.getStatus() == HTTP_SUCCESS_RETURN_CODE) {
             User user = response.readEntity(User.class);
             return user;
         } else {
+            response.close();
             log.error("Load User Exception: " + response.getStatus());
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }

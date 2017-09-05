@@ -7,19 +7,20 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
+
 import mockit.Mock;
 import mockit.MockUp;
 
 /**
  * handles initialization of mock ups for the
  * HamburgSudScheduleRequestConfiguratorTest class
- *
  */
 public class HamburgSudScheduleRequestConfiguratorMockUp extends MockUpBase {
 
@@ -29,10 +30,12 @@ public class HamburgSudScheduleRequestConfiguratorMockUp extends MockUpBase {
             Set<String> extractOriginUnlocCodes(Map<String, Object> requestQueryParameters) {
                 return getTestOriginSingleUnlocCodeList();
             }
+
             @Mock
             Set<String> extractDestinationUnlocCodes(Map<String, Object> requestQueryParameters) {
                 return getTestDestinationSingleUnlocCodeList();
             }
+
             @Mock
             Set<ServiceDiscoveryConfig> mapAllQueryParameters(Multimap<String, String> originDestinationPermutations, ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> requestQueryParameters) {
                 return getMappedQueryParams();
@@ -46,7 +49,7 @@ public class HamburgSudScheduleRequestConfiguratorMockUp extends MockUpBase {
             }
         };
     }
-    
+
     public void initializeExtractUnlocCodesSuccessMockUp() {
         new MockUp<HamburgSudScheduleRequestConfigurator>() {
             @Mock
@@ -61,13 +64,13 @@ public class HamburgSudScheduleRequestConfiguratorMockUp extends MockUpBase {
         singleOriginList.add("USEWR");
         return singleOriginList;
     }
-    
+
     private Set<String> getTestDestinationSingleUnlocCodeList() {
         Set<String> singleDestinationList = new HashSet<>();
         singleDestinationList.add("INNSA");
         return singleDestinationList;
     }
-    
+
     private Set<String> getTestOriginMultiUnlocCodeList() {
         Set<String> multiOriginList = new HashSet<>();
         multiOriginList.add("USEWR");
@@ -75,7 +78,7 @@ public class HamburgSudScheduleRequestConfiguratorMockUp extends MockUpBase {
         multiOriginList.add("USPEB");
         return multiOriginList;
     }
-    
+
     private Set<String> getTestDestinationMultiUnlocCodeList() {
         Set<String> multiDestinationList = new HashSet<>();
         multiDestinationList.add("INNSA");
@@ -83,7 +86,7 @@ public class HamburgSudScheduleRequestConfiguratorMockUp extends MockUpBase {
         multiDestinationList.add("INNMB");
         return multiDestinationList;
     }
-    
+
     private Multimap<String, String> getPermutationList() {
         Multimap<String, String> permutations = HashMultimap.create();
         permutations.put("USEWR", "INNSA");
@@ -92,7 +95,7 @@ public class HamburgSudScheduleRequestConfiguratorMockUp extends MockUpBase {
         permutations.put("USUYU", "INNMB");
         return permutations;
     }
-    
+
     private Set<ServiceDiscoveryConfig> getMappedQueryParams() {
         Set<ServiceDiscoveryConfig> serviceDiscoveryConfigs = new HashSet<>();
         ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
@@ -103,7 +106,7 @@ public class HamburgSudScheduleRequestConfiguratorMockUp extends MockUpBase {
         serviceDiscoveryConfigs.add(serviceDiscoveryConfig);
         return serviceDiscoveryConfigs;
     }
-    
+
     public Map<String, Object> getAllRequiredRequestParameters() {
         Map<String, Object> queryParams = new HashMap<>();
         queryParams.put(ScheduleSearchRequiredCriteria.SCACS.getAttribute(), "sudu");

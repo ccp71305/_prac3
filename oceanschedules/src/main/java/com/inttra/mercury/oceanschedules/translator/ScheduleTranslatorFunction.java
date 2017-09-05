@@ -72,6 +72,7 @@ public class ScheduleTranslatorFunction implements Function<List<Map>, List<Sche
             translatedSchedule.setDestinationTerminal(scheduleTranslator.getDestinationTerminal(scheduleMap));
             translatedSchedule.setOriginDepartureDate(scheduleTranslator.getOriginDepartureDate(scheduleMap));
             translatedSchedule.setDestinationArrivalDate(scheduleTranslator.getDestinationArrivalDate(scheduleMap));
+            translatedSchedule.setEstimatedTerminalCutoff(scheduleTranslator.getEstimatedTerminalCutoff(scheduleMap));
             translatedSchedule.setTerminalCutoff(scheduleTranslator.getTerminalCutoff(scheduleMap));
             translatedSchedule.setBkCutoff(scheduleTranslator.getBkCutoff(scheduleMap));
             translatedSchedule.setSiCutoff(scheduleTranslator.getSiCutoff(scheduleMap));

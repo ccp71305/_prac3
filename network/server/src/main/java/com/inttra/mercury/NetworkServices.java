@@ -1,9 +1,14 @@
 package com.inttra.mercury;
 
+import com.inttra.mercury.aliases.persistence.mapper.AliasesMapper;
+import com.inttra.mercury.aliases.resource.AliasesResource;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.auth.resources.ClientResource;
+import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
+import com.inttra.mercury.connections.resource.ConnectionsResource;
+import com.inttra.mercury.connections.validation.InputValidationExceptionMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
@@ -49,44 +54,49 @@ public class NetworkServices {
      */
     public static void main(final String[] args) throws Exception {
         List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
-              IntegrationProfileMapper.class,
-              IntegrationProfileFormatMapper.class,
-              NetworkParticipantMapper.class,
-              CountryMapper.class,
-              SubdivisionMapper.class,
-              LocationMapper.class,
-              GeographyMapper.class,
-              FormatMapper.class,
-              SubscriptionsMapper.class,
-              ClientMapper.class,
-              TokenMapper.class,
-              UIConfigurationMapper.class));
+                IntegrationProfileMapper.class,
+                IntegrationProfileFormatMapper.class,
+                NetworkParticipantMapper.class,
+                CountryMapper.class,
+                SubdivisionMapper.class,
+                LocationMapper.class,
+                GeographyMapper.class,
+                FormatMapper.class,
+                SubscriptionsMapper.class,
+                ClientMapper.class,
+                TokenMapper.class,
+                UIConfigurationMapper.class,
+                AliasesMapper.class,
+                ConnectionsMapper.class));
 
         List<Class> resourceList = new ArrayList<>(Arrays.asList(
-              NetworkParticipantResource.class,
-              CountryResource.class,
-              SubdivisionResource.class,
-              LocationResource.class,
-              GeographyResource.class,
-              FormatResource.class,
-              IntegrationProfileResource.class,
-              IntegrationProfileFormatResource.class,
-              SubscriptionsResource.class,
-              ClientResource.class,
-              AuthResource.class,
-              TxTrackingResource.class,
-              UIConfigurationResource.class));
+                NetworkParticipantResource.class,
+                CountryResource.class,
+                SubdivisionResource.class,
+                LocationResource.class,
+                GeographyResource.class,
+                FormatResource.class,
+                IntegrationProfileResource.class,
+                IntegrationProfileFormatResource.class,
+                SubscriptionsResource.class,
+                ClientResource.class,
+                AuthResource.class,
+                TxTrackingResource.class,
+                UIConfigurationResource.class,
+                AliasesResource.class,
+                ConnectionsResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
-              new CountryMasterDataUpload(),
-              new SubdivisionMasterDataUpload(),
-              new LocationMasterDataUpload()));
+                new CountryMasterDataUpload(),
+                new SubdivisionMasterDataUpload(),
+                new LocationMasterDataUpload()));
 
         InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
                 .configurationClass(NetworkServicesConfig.class)
                 .resourceList(resourceList)
                 .taskList(taskList)
                 .myBatisMapperClasses(myBatisMapperClasses)
+                .exceptionMapper(new InputValidationExceptionMapper())
                 .build();
 
         server.run(args);

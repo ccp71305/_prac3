@@ -2,6 +2,7 @@ package com.inttra.mercury.filters;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerResponseContext;
@@ -16,6 +17,7 @@ import static com.google.common.net.HttpHeaders.*;
  * cache-control
  *
  */
+@Slf4j
 public class CORSCustomFilter implements ContainerResponseFilter {
 
     @Override
@@ -24,6 +26,10 @@ public class CORSCustomFilter implements ContainerResponseFilter {
         String originHeader = requestContext.getHeaderString(HttpHeaderEnum.ORIGIN.getAttribute());
 
         MultivaluedMap<String, Object> headers = responseContext.getHeaders();
+
+        log.info("URL: " + requestContext.getUriInfo().getRequestUri().toString());
+        log.info("Method: " + requestContext.getMethod() + requestContext);
+        log.info("Header Parameters: " + headers);
 
         if ((!Strings.isNullOrEmpty(originHeader)) && originHeader.toLowerCase().matches("(.*).inttra.com")) {
             headers.add(ACCESS_CONTROL_ALLOW_ORIGIN, originHeader);

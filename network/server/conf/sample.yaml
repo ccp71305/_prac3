@@ -16,9 +16,9 @@ server:
 database:
   # the name of the JDBC driver, mysql in our case
   driverClass: com.mysql.jdbc.Driver
-  # the username
-  user: admin
-  # the password
+  # plain text user. Use `awsps:` prefix to use Parameter Store (set up EC2 -> Parameter Store)
+  user:  admin
+  # # plain text password. Use `awsps:` prefix to use Parameter Store (set up EC2 -> Parameter Store)
   password: password
   # the JDBC URL; the database is called Network
   url: jdbc:mysql://network.cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/Network
@@ -35,8 +35,8 @@ logging:
 
 securityResources:
   ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session
-  oauthTokenValidationUri: http://localhost:8080/network/auth/validate
-  userInfoUri: http://localhost:8080/network/auth/validate-user
+  oauthTokenValidationUri: http://localhost:8095/network/auth/validate
+  userInfoUri: http://localhost:8095/network/auth/validate-user
 
 partnerDetails:
   partnerName: odex
@@ -56,3 +56,7 @@ txTrackingElasticSearch:
    endpointUrl: https://search-inttra-dev-es-event-store-cv22udlgjyvkkk53mjbx4yue5m.us-east-1.es.amazonaws.com
    region: us-east-1
    service: es
+   
+serviceDefinitions:
+  - name: alias
+    uri: http://localhost:8095

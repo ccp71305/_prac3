@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.enrichment.EnrichmentFunction;
+import com.inttra.mercury.oceanschedules.enrichment.EnrichmentParameters;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.List;
@@ -30,7 +31,10 @@ public class EnrichmentService {
             String enrichmentFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(apiOwner);
             if (FunctionUtils.mapContainsKey(enrichmentFunctionMap, enrichmentFunctionMapKey)) {
                 EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(enrichmentFunctionMapKey);
-                enrichmentFunction.accept(scheduleData, requestQueryParams);
+                EnrichmentParameters enrichmentParameters = new EnrichmentParameters();
+                enrichmentParameters.setServiceDiscoveryConfig(serviceDiscoveryConfig);
+                enrichmentParameters.setRequestQueryParams(requestQueryParams);
+                enrichmentFunction.accept(scheduleData, enrichmentParameters);
             } else {
                 log.error("enrichScheduleData() -> no function available to enrich schedule data for " + apiOwner);
             }

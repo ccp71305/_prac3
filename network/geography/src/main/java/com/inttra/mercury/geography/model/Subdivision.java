@@ -34,7 +34,7 @@ public class Subdivision {
 
     private String longitude;
 
-    private List<Identifier<SubdivisionIdentifierType>> identifiers;
+    private List<GeographyIdentifier<SubdivisionIdentifierType>> identifiers;
 
     private List<Aka> aka;
 

@@ -24,6 +24,10 @@ public class ApplicationConfiguration extends Configuration {
 
     private PartnerDetails partnerDetails;
 
+    @Valid
+    @JsonProperty
+    private List<ServiceDefinition> serviceDefinitions;
+
     @JsonProperty("jerseyClient")
     public JerseyClientConfiguration getJerseyClientConfiguration() {
         return jerseyClient;
@@ -48,5 +52,13 @@ public class ApplicationConfiguration extends Configuration {
 
     public void setPartnerDetails(PartnerDetails partnerDetails) {
         this.partnerDetails = partnerDetails;
+    }
+
+    public List<ServiceDefinition> getServiceDefinitions() {
+        return serviceDefinitions;
+    }
+
+    public void setServiceDefinitions(final List<ServiceDefinition> serviceDefinitions) {
+        this.serviceDefinitions = serviceDefinitions;
     }
 }

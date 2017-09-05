@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -31,8 +32,9 @@ public class ClientDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-          Collections.singleton(ClientMapper.class),
-          Collections.emptyList()
+            Collections.singleton(ClientMapper.class),
+            Collections.emptyList(),
+            ServiceName.AUTH
     );
 
     @BeforeClass

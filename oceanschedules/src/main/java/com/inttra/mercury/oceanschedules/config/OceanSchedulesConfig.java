@@ -3,18 +3,17 @@ package com.inttra.mercury.oceanschedules.config;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
+import com.inttra.mercury.config.ParameterStore;
 import io.dropwizard.db.DataSourceFactory;
-
-import java.util.Map;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+import java.util.Map;
 
 public class OceanSchedulesConfig extends ApplicationConfiguration implements DatabaseAppConfig {
-
     @Valid
     @NotNull
-    private DataSourceFactory database = new DataSourceFactory();
+    private DataSourceFactory database;
     
     @Valid
     @NotNull
@@ -33,7 +32,21 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
 
     @JsonProperty("database")
     public void setDataSourceFactory(DataSourceFactory factory) {
+        setUpCredentials(factory);
         this.database = factory;
+    }
+
+    /**
+     * Assuming sensitive data is stored in AWS Parameter Store
+     * and client id/password are parameter names.
+     *
+     * Sensitive data is delivered and decrypted at the moment of application start.
+     * Parameter names are replaced with their values single time during Dropwizard configs set-up.
+     */
+    private void setUpCredentials(DataSourceFactory factory) {
+        final ParameterStore parameterStore = new ParameterStore();
+        factory.setUser(parameterStore.fetch(factory.getUser()));
+        factory.setPassword(parameterStore.fetch(factory.getPassword()));
     }
 
     @JsonProperty("apiBehavior")

@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMultimap;
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
@@ -86,7 +87,8 @@ public class CountryMasterDataUpload extends Task{
     public void addNewCountry(String countryName, String ISOAlpha2Code, String ISOAlpha3Code, String ISONumericUNM49) throws IOException, ParseException {
         final Date date = new Date();
 
-        List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
+        List<GeographyIdentifier<CountryIdentifierType>> identifierList =
+                new ArrayList<GeographyIdentifier<CountryIdentifierType>>();
         identifierList.add(createCountryIdentifier(CountryIdentifierType.ISOAlpha2, ISOAlpha2Code));
         identifierList.add(createCountryIdentifier(CountryIdentifierType.ISOAlpha3, ISOAlpha3Code));
         identifierList.add(createCountryIdentifier(CountryIdentifierType.ISONumericUNM49, ISONumericUNM49));
@@ -104,10 +106,10 @@ public class CountryMasterDataUpload extends Task{
         );
     }
 
-    private Identifier<CountryIdentifierType> createCountryIdentifier(CountryIdentifierType code, String value) {
+    private GeographyIdentifier<CountryIdentifierType> createCountryIdentifier(CountryIdentifierType code, String value) {
         final Date date = new Date();
 
-        final Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
+        final GeographyIdentifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new GeographyIdentifier<CountryIdentifierType>();
 
         countryIdentifierTypeIdentifier.setType(code);
         countryIdentifierTypeIdentifier.setValue(value);
