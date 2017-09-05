@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.auth.persistence.TokenDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
@@ -48,6 +49,8 @@ public class AuthResourceTest {
 
     private static PtuiAuthenticator ptuiAuthenticator;
 
+    private static OktaAuthenticator oktaAuthenticator;
+
     private static ApplicationConfiguration applicationConfiguration;
 
     private static OKTAConfig oktaConfig;
@@ -60,7 +63,6 @@ public class AuthResourceTest {
             Collections.emptyList(),
             ServiceName.AUTH
     );
-
     @BeforeClass
     public static void before() {
         clientResource = databaseRule.getInstance(ClientResource.class);
@@ -74,13 +76,9 @@ public class AuthResourceTest {
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
         when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails("odex", "/redirect/validate"));
         jerseyClient = ClientBuilder.newClient();
-        authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator, jerseyClient);
-        client = Client.builder().clientId("3").clientName("odex").clientSecret("Secret").clientType("Application")
+        oktaAuthenticator = databaseRule.getInstance(OktaAuthenticator.class);
 
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
-        when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails(ODEX, "/redirect/validate"));
-        authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator);
-
+        authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator, oktaAuthenticator, jerseyClient);
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret("Secret").clientType("Application")
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);

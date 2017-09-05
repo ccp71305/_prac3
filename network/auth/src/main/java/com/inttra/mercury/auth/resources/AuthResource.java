@@ -127,8 +127,6 @@ public class AuthResource {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
 
-            User user = ptuiAuthenticator.authenticate(code);
-
             Client client = validateCredentials(client_id, null, SESSION_KEY);
             final ObjectMapper mapper = new ObjectMapper();
             String userJson;

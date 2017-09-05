@@ -35,7 +35,8 @@ public class OktaAuthenticator {
     }
 
     public User getOktaUser(@HeaderParam("code") String code) {
-        User user;WebTarget webResource = jerseyClient.target(octaUrl + "/api/v1/sessions/" + code);
+        User user;
+        WebTarget webResource = jerseyClient.target(octaUrl + "/api/v1/sessions/" + code);
         Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE);
         Response response = invocationBuilder.get();
         String Session = response.readEntity(String.class);
