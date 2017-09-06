@@ -1,94 +1,62 @@
 package com.inttra.mercury.cam.contract.service;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDeleteExpression;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
-import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
-import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Singleton
 @Slf4j
 public class ContractService {
 
-    private final DynamoDBMapper dynamoDBMapper;
+    private final ContractDao contractDao;
 
     @Inject
-    public ContractService(DynamoDBMapper dynamoDBMapper) {
-        this.dynamoDBMapper = dynamoDBMapper;
+    public ContractService(final ContractDao contractDao) {
+        this.contractDao = contractDao;
     }
 
-    public Contract saveContract(Contract contract, int globalParticipantId) {
+    public Contract saveContract(final Contract contract, final int globalParticipantId) {
         contract.setGlobalParticipantId(globalParticipantId);
         contract.setUniqueId(contract.constructPrimaryKey());
-        dynamoDBMapper.save(contract);
-        return contract;
+        return contractDao.save(contract);
     }
 
-    public void deleteContract(String contractNumber, LocalDate effectiveFrom, LocalDate effectiveUntil, int globalParticipantId) {
-        Contract contract = Contract.builder()
-                .contractNumber(contractNumber)
-                .globalParticipantId(globalParticipantId)
-                .effectiveFrom(effectiveFrom)
-                .effectiveUntil(effectiveUntil)
-                .build();
-        contract.setUniqueId(contract.constructPrimaryKey());
-
-        Map<String, AttributeValue> eav = new HashMap<>();
-        eav.put(":val2", new AttributeValue().withS(contract.getUniqueId()));
-
-        DynamoDBDeleteExpression deleteExpression = new DynamoDBDeleteExpression()
-                .withConditionExpression("uniqueId = :val2")
-                .withExpressionAttributeValues(eav);
-
-        // Note: Will throw exception if record does not exists
-        dynamoDBMapper.delete(contract, deleteExpression);
+    public void deleteContract(final String contractNumber,
+                               final LocalDate effectiveFrom,
+                               final LocalDate effectiveUntil,
+                               final int globalParticipantId) {
+        final String contractId = createContractId(contractNumber, effectiveFrom, effectiveUntil, globalParticipantId);
+        contractDao.delete(contractId);
     }
 
-    public List<Contract> getAllContract(Integer globalParticipantId) {
-        Map<String, AttributeValue> eav = new HashMap<>();
-        eav.put(":val1", new AttributeValue().withN(globalParticipantId.toString()));
-
-        DynamoDBQueryExpression<Contract> queryExpression = new DynamoDBQueryExpression<Contract>()
-                .withIndexName("globalParticipantId-index")
-                .withConsistentRead(false)
-                .withKeyConditionExpression("globalParticipantId = :val1")
-                .withExpressionAttributeValues(eav);
-
-        PaginatedQueryList<Contract> pagedItems = dynamoDBMapper.query(Contract.class, queryExpression);
-        List<Contract> itemIds = pagedItems.stream().collect(Collectors.toList());
-
-        Map<String, List<Object>> contractMap =  dynamoDBMapper.batchLoad(itemIds);
-
-        List<Contract> items = contractMap.values().stream()
-                .flatMap(v -> v.stream())
-                .map(o -> (Contract)o)
-                .collect(Collectors.toList());
-
-        return items;
+    public List<Contract> getAllContracts(Integer globalParticipantId) {
+        return contractDao.findByGlobalParticipantId(globalParticipantId);
     }
 
-    public Contract getContractById(String contractNumber, LocalDate effectiveFrom, LocalDate effectiveUntil, int globalParticipantId) {
+    public Contract getContractById(final String contractNumber,
+                                    final LocalDate effectiveFrom,
+                                    final LocalDate effectiveUntil,
+                                    final int globalParticipantId) {
+        final String contractId = createContractId(contractNumber, effectiveFrom, effectiveUntil, globalParticipantId);
+        return contractDao.findOne(contractId);
+    }
 
-        Contract contract = Contract.builder()
+    private String createContractId(final String contractNumber,
+                                      final LocalDate effectiveFrom,
+                                      final LocalDate effectiveUntil,
+                                      final int globalParticipantId) {
+        final Contract contract = Contract.builder()
                 .contractNumber(contractNumber)
                 .effectiveFrom(effectiveFrom)
                 .effectiveUntil(effectiveUntil)
                 .globalParticipantId(globalParticipantId)
                 .build();
 
-        contract.setUniqueId(contract.constructPrimaryKey());
-
-        return dynamoDBMapper.load(contract);
+        return contract.constructPrimaryKey();
     }
-
 }
