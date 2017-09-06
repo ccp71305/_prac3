@@ -4,6 +4,7 @@ import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleDataResponse;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import java.io.IOException;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +33,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getScac method, of class HamburgSudScheduleTranslator.
+     * Test of getScac method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetScac() {
@@ -42,7 +43,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getCarrierName method, of class HamburgSudScheduleTranslator.
+     * Test of getCarrierName method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetCarrierName() {
@@ -52,7 +53,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getServiceName method, of class HamburgSudScheduleTranslator.
+     * Test of getServiceName method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetServiceName() {
@@ -62,7 +63,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getVesselName method, of class HamburgSudScheduleTranslator.
+     * Test of getVesselName method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetVesselName() {
@@ -72,7 +73,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getVoyageNumber method, of class HamburgSudScheduleTranslator.
+     * Test of getVoyageNumber method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetVoyageNumber() {
@@ -82,7 +83,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getImoNumber method, of class HamburgSudScheduleTranslator.
+     * Test of getImoNumber method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetImoNumber() {
@@ -92,7 +93,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getOriginUnloc method, of class HamburgSudScheduleTranslator.
+     * Test of getOriginUnloc method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetOriginUnloc() {
@@ -102,7 +103,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getOriginCountry method, of class HamburgSudScheduleTranslator.
+     * Test of getOriginCountry method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetOriginCountry() {
@@ -112,7 +113,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getOriginCityName method, of class HamburgSudScheduleTranslator.
+     * Test of getOriginCityName method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetOriginCityName() {
@@ -122,7 +123,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getOriginSubdivision method, of class HamburgSudScheduleTranslator.
+     * Test of getOriginSubdivision method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetOriginSubdivision() {
@@ -132,7 +133,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getOriginTerminal method, of class HamburgSudScheduleTranslator.
+     * Test of getOriginTerminal method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetOriginTerminal() {
@@ -142,7 +143,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getDestinationUnloc method, of class HamburgSudScheduleTranslator.
+     * Test of getDestinationUnloc method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetDestinationUnloc() {
@@ -152,7 +153,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getDestinationCountry method, of class HamburgSudScheduleTranslator.
+     * Test of getDestinationCountry method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetDestinationCountry() {
@@ -162,7 +163,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getDestinationSubdivision method, of class HamburgSudScheduleTranslator.
+     * Test of getDestinationSubdivision method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetDestinationSubdivision() {
@@ -172,7 +173,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getDestinationCityName method, of class HamburgSudScheduleTranslator.
+     * Test of getDestinationCityName method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetDestinationCityName() {
@@ -182,7 +183,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getDestinationTerminal method, of class HamburgSudScheduleTranslator.
+     * Test of getDestinationTerminal method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetDestinationTerminal() {
@@ -192,7 +193,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getOriginDepartureDate method, of class HamburgSudScheduleTranslator.
+     * Test of getOriginDepartureDate method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetOriginDepartureDate() {
@@ -203,7 +204,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getDestinationArrivalDate method, of class HamburgSudScheduleTranslator.
+     * Test of getDestinationArrivalDate method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetDestinationArrivalDate() {
@@ -214,17 +215,16 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getTerminalCutoff method, of class HamburgSudScheduleTranslator.
+     * Test of getTerminalCutoff method, of class HamburgSudScheduleTranslatorFunction.
      */
-    @Test
-    public void testGetTerminalCutoff() {
-        System.out.println("getTerminalCutoff");
-        ZonedDateTime terminalCutoff = hamburgSudScheduleTranslator.getTerminalCutoff(null);
-        Assert.assertNull("Expected null result ", terminalCutoff);
+    @Test(expected = IndexOutOfBoundsException.class)
+    public void testGetTerminalCutoffNull() throws IndexOutOfBoundsException {
+        System.out.println("getTerminalCutoffNull");
+        hamburgSudScheduleTranslator.getTerminalCutoff(null);
     }
 
     /**
-     * Test of getEstimatedTerminalCutoff method, of class HamburgSudScheduleTranslator.
+     * Test of getEstimatedTerminalCutoff method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetEstimatedTerminalCutoff() {
@@ -235,7 +235,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getBkCutoff method, of class HamburgSudScheduleTranslator.
+     * Test of getBkCutoff method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetBkCutoff() {
@@ -245,7 +245,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getSiCutoff method, of class HamburgSudScheduleTranslator.
+     * Test of getSiCutoff method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetSiCutoff() {
@@ -255,7 +255,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getHazBkCutoff method, of class HamburgSudScheduleTranslator.
+     * Test of getHazBkCutoff method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetHazBkCutoff() {
@@ -265,7 +265,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getVgmCutoff method, of class HamburgSudScheduleTranslator.
+     * Test of getVgmCutoff method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetVgmCutoff() {
@@ -275,7 +275,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getReeferCutoff method, of class HamburgSudScheduleTranslator.
+     * Test of getReeferCutoff method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetReeferCutoff() {
@@ -285,7 +285,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getTotalDuration method, of class HamburgSudScheduleTranslator.
+     * Test of getTotalDuration method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetTotalDuration() {
@@ -295,7 +295,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getScheduleType method, of class HamburgSudScheduleTranslator.
+     * Test of getScheduleType method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetScheduleType() {
@@ -306,7 +306,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getTransportLegs method, of class HamburgSudScheduleTranslator.
+     * Test of getTransportLegs method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetTransportLegs() {
@@ -320,7 +320,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     }
 
     /**
-     * Test of getTransportLegTranslator method, of class HamburgSudScheduleTranslator.
+     * Test of getTransportLegTranslator method, of class HamburgSudScheduleTranslatorFunction.
      */
     @Test
     public void testGetTransportLegTranslator() {
@@ -329,6 +329,17 @@ public class HamburgSudScheduleTranslatorFunctionTest {
                 getTransportLegTranslatorFunction();
         Assert.assertTrue("Expected HamburgSudTransportLegTranslator implementation ",
                 transportLegTranslator instanceof HamburgSudTransportLegTranslatorFunction);
+    }
+
+    /**
+     * Test of getTerminalCutOff method, of class HamburgSudScheduleTranslatorFunction.
+     */
+    @Test
+    public void testGetTerminalCutOffSuccess() {
+        System.out.println("getTerminalCutOffSuccess");
+        Map<String, Object> scheduleMap = getScheduleMap();
+        ZonedDateTime terminalCutOff = hamburgSudScheduleTranslator.getTerminalCutoff(scheduleMap);
+        Assert.assertEquals("Expected Terminal CutOff to be 2017-03-09T08:01:00Z", ZonedDateTime.parse("2017-03-09T08:01:00Z", DateTimeFormatter.ISO_DATE_TIME), terminalCutOff);
     }
 
     public Map<String, Object> getScheduleMap() {

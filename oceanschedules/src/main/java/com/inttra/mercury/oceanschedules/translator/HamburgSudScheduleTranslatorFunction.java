@@ -3,7 +3,8 @@ package com.inttra.mercury.oceanschedules.translator;
 import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleDataResponse;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-import java.util.Iterator;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -11,7 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * handles data extraction from hamburg sud schedule data
- *
  */
 @Slf4j
 public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunction {
@@ -82,5 +82,20 @@ public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunc
     @Override
     public TransportLegTranslatorFunction getTransportLegTranslatorFunction() {
         return new HamburgSudTransportLegTranslatorFunction();
+    }
+
+    @Override
+    public ZonedDateTime getTerminalCutoff(Map<String, Object> pointToPoint) {
+        List<Map<String, Object>> transportLegs = getTransportLegs(pointToPoint);
+        if (transportLegs != null) {
+            Map<String, Object> transportLeg = transportLegs.get(0);
+            String cargoCutOffInUtc = FunctionUtils.extractSingleMapAttribute().apply(
+                    transportLeg, HamburgSudScheduleDataResponse.CARGO_CUTOFF_IN_UTC.getAttribute());
+            if (cargoCutOffInUtc != null) {
+                ZonedDateTime terminalCutOff = ZonedDateTime.parse(cargoCutOffInUtc, DateTimeFormatter.ISO_DATE_TIME);
+                return terminalCutOff;
+            }
+        }
+        return null;
     }
 }
