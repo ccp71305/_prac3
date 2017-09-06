@@ -102,23 +102,6 @@ public class InvitationValidationServiceTest {
     }
 
     @Test
-    public void shouldValidateGlobalParentExists() {
-        NetworkParticipant client = new NetworkParticipant();
-        given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID)).willReturn(Optional.of(client));
-        given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(client);
-
-        //when
-        ParticipantInvitation invitation = new ParticipantInvitation();
-        invitation.setManagingParticipantId(MANAGING_BRANCH_ID);
-        invitation.setGlobalParticipantId(JAS_GLOBAL_ID);
-        Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
-
-        //then
-        assertThat(violations).containsOnly("Global Parent is not set or does not exist for non-headquarter customer");
-    }
-
-
-    @Test
     public void shouldValidateGlobalParentIsGlobal() {
         NetworkParticipant client = new NetworkParticipant();
         given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID)).willReturn(Optional.of(client));
@@ -140,11 +123,9 @@ public class InvitationValidationServiceTest {
     @Test
     public void shouldValidateAliasDoesNotExist() {
         NetworkParticipant client = new NetworkParticipant();
+        client.setGlobalParentId(JAS_GLOBAL_ID);
         given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID)).willReturn(Optional.of(client));
         given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(client);
-        NetworkParticipant global = new NetworkParticipant();
-        global.setId(JAS_GLOBAL_ID);
-        given(networkParticipantService.getNetworkParticipantById(JAS_GLOBAL_ID)).willReturn(global);
         given(aliasService.getNetworkParticipantByAlias(JAS_GLOBAL_ID, "ExistingAlias", "token"))
                 .willReturn(Optional.of(new Alias(JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true)));
 

@@ -34,27 +34,22 @@ public class InvitationValidationService {
 
         Optional<NetworkParticipant> participantByCompanyId = getParticipantByInttraCompanyId(inttraCompanyId, violationsSet);
 
+        participantByCompanyId.ifPresent(networkParticipant ->
+                validateAlias(networkParticipant, invitation, violationsSet, accessToken));
+
         validateManagingBranch(participantByCompanyId, invitation, violationsSet);
 
-        if (invitation.isGlobalParent()) {
-            participantByCompanyId.ifPresent(networkParticipant ->
-                    validateAlias(networkParticipant, invitation, violationsSet, accessToken));
-        } else {
-            validateGlobalParent(invitation, violationsSet, accessToken);
+        if (!invitation.isGlobalParent()) {
+            validateGlobalParent(invitation, violationsSet);
         }
 
         return violationsSet;
     }
 
-    private void validateGlobalParent(ParticipantInvitation invitation, Set<String> violations, String accessToken) {
+    private void validateGlobalParent(ParticipantInvitation invitation, Set<String> violations) {
         NetworkParticipant globalParticipant = networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId());
-        if (globalParticipant == null) {
-            violations.add("Global Parent is not set or does not exist for non-headquarter customer");
-        } else {
-            if (globalParticipant.getGlobalParentId() != null) {
-                violations.add("Chosen Global Parent is not a headquarter");
-            }
-            validateAlias(globalParticipant, invitation, violations, accessToken);
+        if (globalParticipant != null && globalParticipant.getGlobalParentId() != null) {
+            violations.add("Chosen Global Parent is not a headquarter");
         }
     }
 
