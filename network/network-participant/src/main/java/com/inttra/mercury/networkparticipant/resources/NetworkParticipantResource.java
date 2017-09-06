@@ -8,6 +8,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import lombok.extern.java.Log;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
@@ -38,6 +39,7 @@ import java.util.stream.Stream;
 @Consumes(MediaType.APPLICATION_JSON)
 @Log
 public class NetworkParticipantResource {
+    public static final String WILDCARD = "%";
     private final NetworkParticipantService networkParticipantService;
 
     @Inject
@@ -138,6 +140,10 @@ public class NetworkParticipantResource {
         Optional<NetworkParticipant> participantOptional = networkParticipantService.findNetworkParticipant(inttraCompanyId);
         final NetworkParticipant networkParticipant = participantOptional.orElseThrow(NotFoundException::new);
         final int globalParentId = NetworkParticipantService.getGlobalParentId(networkParticipant);
-        return networkParticipantService.searchNetworkParticipant(null, name, name, name, null, null, null, null, null, globalParentId);
+        String namePattern = null;
+        if (StringUtils.isNotBlank(name)) {
+            namePattern = name + WILDCARD;
+        }
+        return networkParticipantService.searchNetworkParticipant(null, namePattern, namePattern, namePattern, null, null, null, null, null, globalParentId);
     }
 }
