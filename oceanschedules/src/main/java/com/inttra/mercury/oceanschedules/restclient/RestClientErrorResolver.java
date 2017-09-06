@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.restclient;
 
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.oceanschedules.exception.MercurySecurityException;
 import com.inttra.mercury.oceanschedules.util.HttpResponseRange;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.Status;
@@ -63,11 +64,11 @@ public class RestClientErrorResolver {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESOURCE_BAD_REQUEST);
         } else if (Status.UNAUTHORIZED.getStatusCode() == httpStatusCode) {
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESOURCE_UNAUTHORIZED);
+            throw new MercurySecurityException(
+                    MercurySecurityException.MER_SEC_EX.MERCURY_RESOURCE_UNAUTHORIZED);
         } else if (Status.FORBIDDEN.getStatusCode() == httpStatusCode) {
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESOURCE_FORBIDDEN);
+            throw new MercurySecurityException(
+                    MercurySecurityException.MER_SEC_EX.MERCURY_RESOURCE_FORBIDDEN);
         } else if (Status.NOT_FOUND.getStatusCode() == httpStatusCode) {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESOURCE_NOT_FOUND);

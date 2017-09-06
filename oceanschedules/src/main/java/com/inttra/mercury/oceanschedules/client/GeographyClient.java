@@ -30,15 +30,15 @@ public class GeographyClient {
     private final ServiceLocator serviceLocator;
 
     @Inject
-    public GeographyClient(OceanSchedulesRestExchangeService restExchangeService, ServiceLocator serviceLocator) {
+    public GeographyClient(OceanSchedulesRestExchangeService restExchangeService,
+            ServiceLocator serviceLocator) {
         this.restExchangeService = restExchangeService;
         this.serviceLocator = serviceLocator;
     }
 
     /**
-     * This method takes a geoLocationPort and exchanges a rest call with the
-     * corresponding Geography service endpoint to get the geographical data
-     * associated with the port
+     * This method takes a geoLocationPort and exchanges a rest call with the corresponding
+     * Geography service endpoint to get the geographical data associated with the port
      *
      * @param geoLocationPort requesting geography data of
      * @return
@@ -59,8 +59,8 @@ public class GeographyClient {
     }
 
     /**
-     * This method will return a map of Geography objects based on the Set of
-     * unLocationCodes provided
+     * This method will return a map of Geography objects based on the Set of unLocationCodes
+     * provided
      *
      * @param unLocationCodes
      * @return
@@ -83,7 +83,8 @@ public class GeographyClient {
     private ServiceDiscoveryConfig prepareRequestConfig(String port) {
         ServiceDiscoveryConfig serviceDiscoveryConfig = serviceLocator.getGeographyResource();
         Map<String, Object> queryParams = new HashMap<>();
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute());
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat(
+                TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute());
         String date = simpleDateFormat.format(new Date());
         queryParams.put("effectiveDate", date);
         serviceDiscoveryConfig.setQueryParams(queryParams);

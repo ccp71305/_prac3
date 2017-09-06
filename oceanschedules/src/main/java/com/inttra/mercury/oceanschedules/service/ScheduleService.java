@@ -1,8 +1,10 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.oceanschedules.exception.MercurySecurityException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
@@ -108,7 +110,8 @@ public class ScheduleService {
                     logScheduleListFutureException(
                             "executeScheduleListFuture() -> asynchronous rest request exception -> ",
                             throwable, serviceDiscoveryApis.get(index));
-                    return handleCarrierResourceCompletionException(index, serviceDiscoveryApis,
+                    return handleCarrierResourceCompletionException(throwable, index,
+                            serviceDiscoveryApis,
                             queryParams, executorService);
                 })
                 .thenApply((List<Map> restResponses) -> {
@@ -126,6 +129,11 @@ public class ScheduleService {
                             translatedScheduleData, queryParams);
                 })
                 .exceptionally((Throwable throwable) -> {
+                    if (throwable.getCause() instanceof MercurySecurityException) {
+                        MercurySecurityException mse = (MercurySecurityException) throwable.
+                                getCause();
+                        throw mse;
+                    }
                     logScheduleListFutureException(
                             "executeScheduleListFuture() -> enrichment exception -> ",
                             throwable, serviceDiscoveryApis.get(index));
@@ -139,7 +147,7 @@ public class ScheduleService {
                 message + serviceDiscoveryConfig.toString(), throwable);
     }
 
-    private List<Map> handleCarrierResourceCompletionException(int index,
+    private List<Map> handleCarrierResourceCompletionException(Throwable throwable, int index,
             List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, Object> queryParams,
             ExecutorService executorService) {
         if (null != serviceDiscoveryApis) {
@@ -151,6 +159,11 @@ public class ScheduleService {
                                 queryParams);
                 serviceDiscoveryApis.set(index, configuredInttraFallbackResource);
                 return handleFallback(configuredInttraFallbackResource, executorService);
+            } else {
+                if (throwable.getCause() instanceof MercuryUuidException) {
+                    MercuryUuidException mue = (MercuryUuidException) throwable.getCause();
+                    throw mue;
+                }
             }
         }
         return null;

@@ -5,6 +5,8 @@ import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.exception.model.ExceptionResponseRTO;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.oceanschedules.exception.MercurySecurityException;
+import com.inttra.mercury.oceanschedules.exception.MercurySecurityException.MER_SEC_EX;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import com.inttra.mercury.resources.util.LanguageMapper;
 import java.util.Locale;
@@ -50,6 +52,10 @@ public class OceanSchedulesExceptionMapper implements ExceptionMapper<Exception>
             MercuryOSRequestException mre = (MercuryOSRequestException) exception.getCause();
             return Response.status(Response.Status.BAD_REQUEST).entity(buildExceptionRTO(mre)).
                     build();
+        } else if (exception instanceof MercurySecurityException) {
+            return securityExceptionResponse((MercurySecurityException) exception);
+        } else if (exception.getCause() instanceof MercurySecurityException) {
+            return securityExceptionResponse((MercurySecurityException) exception.getCause());
         } else {
             if (exception instanceof UnrecognizedPropertyException) {
                 return Response.status(Response.Status.BAD_REQUEST).entity(buildExceptionRTO(
@@ -77,6 +83,17 @@ public class OceanSchedulesExceptionMapper implements ExceptionMapper<Exception>
         }
         return new ExceptionResponseRTO(xRequestIdHeader, String.valueOf(mercuryException.
                 getErrorCode()), mercuryException.getLocalizedMessage(locale));
+    }
+
+    private Response securityExceptionResponse(MercurySecurityException mse) {
+        if (mse.getErrorCode() ==
+                MER_SEC_EX.MERCURY_RESOURCE_UNAUTHORIZED.getErrorCode()) {
+            return Response.status(Response.Status.UNAUTHORIZED).entity(buildExceptionRTO(mse)).
+                    build();
+        } else {
+            return Response.status(Response.Status.FORBIDDEN).entity(buildExceptionRTO(mse)).
+                    build();
+        }
     }
 
 }

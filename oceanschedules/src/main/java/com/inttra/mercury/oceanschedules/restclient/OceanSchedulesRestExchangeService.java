@@ -31,7 +31,6 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-    private static final String SCHEDULE_TYPE = "schedule";
 
     private final Client client;
     private final AuthorizationService authorizationService;
@@ -67,8 +66,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private void applySecurityAuthorizations(ServiceDiscoveryConfig serviceDiscoveryRTO) {
-        if (serviceDiscoveryRTO.getOwner().equals(ResourceOwner.INTTRA.getOwner()) &&
-                serviceDiscoveryRTO.getType().equals(SCHEDULE_TYPE)) {
+        if (serviceDiscoveryRTO.getOwner().equals(ResourceOwner.INTTRA.getOwner())) {
             return;
         }
         ServiceDiscoveryConfig authorizationApi = authorizationService.getAuthorizationApi(
