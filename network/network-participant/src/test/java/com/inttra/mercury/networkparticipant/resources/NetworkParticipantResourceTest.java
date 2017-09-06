@@ -131,7 +131,8 @@ public class NetworkParticipantResourceTest {
         // then
         assertThat(participantsTree).isEmpty();
         verify(networkParticipantService).findNetworkParticipant(inttraCompanyId);
-        verify(networkParticipantService).searchNetworkParticipant(null, name, name, name, null, null, null, null, null, globalParentId);
+        String namePattern = name + "%";
+        verify(networkParticipantService).searchNetworkParticipant(null, namePattern, namePattern, namePattern, null, null, null, null, null, globalParentId);
     }
 
     private NetworkParticipant buildNetworkParticipant(String name) {
