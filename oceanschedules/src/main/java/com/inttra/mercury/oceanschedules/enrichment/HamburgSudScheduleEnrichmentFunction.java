@@ -58,11 +58,11 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
         if (serviceDiscoveryConfig != null) {
             setCarrierName(scheduleData, serviceDiscoveryConfig.getCarrierDataMapping());
         }
-        enrichTransportLegsWithGeographyData(scheduleData);
-        updateScheduleOriginsAndDepartures(scheduleData);
         convertLegsToTransshipments(scheduleData);
         setSequenceNumberForLegs(scheduleData);
+        enrichTransportLegsWithGeographyData(scheduleData);
         setScheduleType(scheduleData);
+        updateScheduleOriginsAndDepartures(scheduleData);
         applyCutOffOffsetTerminal(scheduleData);
     }
 
@@ -195,6 +195,9 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
                         schedule.setScheduleType(ScheduleType.TRANSSHIPMENT.getType());
                     } else {
                         schedule.setScheduleType(ScheduleType.DIRECT.getType());
+                        TransportLeg transportLeg = transportLegs.get(0);
+                        updateScheduleOrigin(schedule, transportLeg);
+                        updateScheduleDestination(schedule, transportLeg);
                         schedule.setLegs(Collections.emptyList());
                     }
                 }
