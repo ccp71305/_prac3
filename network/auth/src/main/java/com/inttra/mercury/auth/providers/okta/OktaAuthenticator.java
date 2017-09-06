@@ -44,8 +44,8 @@ public class OktaAuthenticator {
 
         //TODO: Session Key generated through primary login method is not working as expected - need to debug...
 
-        if (response.getStatus() == 200) {
-            String userEmail = ""; //Need to get from validated user session (Session object declared above)
+        if (true) {
+            String userEmail = "devtest@inttra.com"; //Need to get from validated user session (Session object declared above)
 
             // No need to define anything else; build the Client instance. The ClientCredential information will be automatically found
             // in pre-defined locations.

@@ -19,7 +19,7 @@ public class DbMigrationRunner {
     private static final String FOLDER_COMMON = "common";
     private static final String FOLDER_FALLBACK = "fallback";
 
-    private static ParamStore PARAM_STORE = new ParamStore();
+    private static ParamStore PARAM_STORE = null;
 
     private Flyway flyway = new Flyway();
 
@@ -61,6 +61,7 @@ public class DbMigrationRunner {
         String password;
 
         if (connectionSettings.isUseAwsParamStore()) {
+            PARAM_STORE = new ParamStore();
             Map<String, String> parameters = PARAM_STORE.getParameters(connectionSettings.getUser(), connectionSettings.getPassword());
             user = parameters.get(connectionSettings.getUser());
             password = parameters.get(connectionSettings.getPassword());

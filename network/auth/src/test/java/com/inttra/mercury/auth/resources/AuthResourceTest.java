@@ -63,6 +63,7 @@ public class AuthResourceTest {
             Collections.emptyList(),
             ServiceName.AUTH
     );
+
     @BeforeClass
     public static void before() {
         clientResource = databaseRule.getInstance(ClientResource.class);
@@ -72,11 +73,11 @@ public class AuthResourceTest {
         ptuiAuthenticator = mock(PtuiAuthenticator.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);
 
-        oktaConfig = new OKTAConfig(true, "https://dev-145175-admin.oktapreview.com", "00vL49JFpqlj1ey6uyId2QBEKWVciHDif0eivd7bsH");
+        oktaConfig = new OKTAConfig(true, "https://dev-369520.oktapreview.com", "00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV");
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
         when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails("odex", "/redirect/validate"));
         jerseyClient = ClientBuilder.newClient();
-        oktaAuthenticator = databaseRule.getInstance(OktaAuthenticator.class);
+        oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
 
         authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator, oktaAuthenticator, jerseyClient);
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret("Secret").clientType("Application")
@@ -86,14 +87,14 @@ public class AuthResourceTest {
 
     @Test
     public void login() throws Exception {
-        User user = authenticationResource.login("nraghul@gmail.com", "Password-1");
+        User user = authenticationResource.login("devtest@inttra.com", "Password-1");
         assertTrue(!Strings.isNullOrEmpty(user.getSessionId()));
     }
 
 
     @Test
     public void authenticate() throws Exception {
-        User user = authenticationResource.login("nraghul@gmail.com", "Password-1");
+        User user = authenticationResource.login("devtest@inttra.com", "Password-1");
         Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "session_key", user.getSessionId());
         assertTrue(token != null);
 
