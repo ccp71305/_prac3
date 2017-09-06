@@ -84,8 +84,7 @@ public class OAuthResourceTest {
               .emailAddress("a@b.com").firstName("John").surName("Doe").lastAccess("last access").checkLegalAgreement(true).loginName("Tester")
               .activityId("1").primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
 
-        oktaAuthenticator = databaseRule.getInstance(OktaAuthenticator.class);
-
+        oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
         authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator, oktaAuthenticator, jerseyClient);
 
         client = Client.builder().clientId(ODEX).clientName("Test").clientSecret("Secret").clientType("Application")

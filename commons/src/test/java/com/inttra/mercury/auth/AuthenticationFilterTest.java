@@ -47,7 +47,6 @@ public class AuthenticationFilterTest {
         oktaConfig = mock(OKTAConfig.class);
 
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
-        when(applicationConfiguration.getSecurityResources().getOktaConfig()).thenReturn(new OKTAConfig(true, "https://dev-145175-admin.oktapreview.com", "00vL49JFpqlj1ey6uyId2QBEKWVciHDif0eivd7bsH"));
         this.authenticationFilter = new AuthenticationFilter(mercuryAuthorizer, oAuthProvider, ptuiAuthenticator);
 
         this.mockedRequest = mock(ContainerRequest.class);

@@ -183,7 +183,6 @@ public class AuthResource {
             if (!Strings.isNullOrEmpty(authorization)) {
                 String access_token = authorization.substring(7);
                 Token token = tokenDao.getToken(access_token);
-                System.out.println("Token User:" + token.getUserDetails());
 
                 User user = new ObjectMapper().readValue(token.getUserDetails(), User.class);
 
@@ -231,13 +230,14 @@ public class AuthResource {
               .tokenExpiryType(client.getTokenExpiryType()).tokenTtl(client.getTokenTtl()).tokenType(TOKEN_TYPE_BEARER)
               .accessToken(generateRandomNumberToken(client.getClientId())).tokenGeneratedUtc(new Date())
               .tokenLastAccessUtc(new Date()).userDetails(userDetailsJSON).build();
-        token.setTokenType(TOKEN_TYPE_BEARER);
-        return tokenDao.addToken(token);
+        Token savedToken = tokenDao.addToken(token);
+        savedToken.setTokenType(TOKEN_TYPE_BEARER);
+        return savedToken;
     }
 
     private String generateRandomNumberToken(String clientId) {
         long longToken = Math.abs( random.nextLong() );
-        String random = Long.toString( longToken, 32 );
+        String random = Long.toString( longToken, 16 );
         return ( clientId + ":" + random );
     }
 
