@@ -12,7 +12,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.config.OKTAConfig;
+import com.inttra.mercury.config.OktaConfig;
 import com.inttra.mercury.config.PartnerDetails;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.db.migration.ServiceName;
@@ -53,7 +53,7 @@ public class AuthResourceTest {
 
     private static ApplicationConfiguration applicationConfiguration;
 
-    private static OKTAConfig oktaConfig;
+    private static OktaConfig oktaConfig;
 
     private static javax.ws.rs.client.Client jerseyClient;
 
@@ -73,7 +73,7 @@ public class AuthResourceTest {
         ptuiAuthenticator = mock(PtuiAuthenticator.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);
 
-        oktaConfig = new OKTAConfig(true, "https://dev-369520.oktapreview.com", "00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV");
+        oktaConfig = new OktaConfig(true, "https://dev-369520.oktapreview.com", "00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV");
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
         when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails("odex", "/redirect/validate"));
         jerseyClient = ClientBuilder.newClient();

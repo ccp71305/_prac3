@@ -12,7 +12,7 @@ import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.config.OKTAConfig;
+import com.inttra.mercury.config.OktaConfig;
 import com.inttra.mercury.config.PartnerDetails;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.db.migration.ServiceName;
@@ -53,7 +53,7 @@ public class OAuthResourceTest {
 
     private static ApplicationConfiguration applicationConfiguration;
 
-    private static OKTAConfig oktaConfig;
+    private static OktaConfig oktaConfig;
 
     private static javax.ws.rs.client.Client jerseyClient;
 
@@ -74,7 +74,7 @@ public class OAuthResourceTest {
         ptuiAuthenticator = mock(PtuiAuthenticator.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);
 
-        oktaConfig = new OKTAConfig(true, "https://dev-145175-admin.oktapreview.com", "00vL49JFpqlj1ey6uyId2QBEKWVciHDif0eivd7bsH");
+        oktaConfig = new OktaConfig(true, "https://dev-145175-admin.oktapreview.com", "00vL49JFpqlj1ey6uyId2QBEKWVciHDif0eivd7bsH");
         jerseyClient = ClientBuilder.newClient();
 
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));

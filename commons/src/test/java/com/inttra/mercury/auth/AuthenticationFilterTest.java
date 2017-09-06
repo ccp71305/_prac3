@@ -5,7 +5,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.config.OKTAConfig;
+import com.inttra.mercury.config.OktaConfig;
 import com.inttra.mercury.config.SecurityResources;
 import org.glassfish.jersey.server.ContainerRequest;
 import org.glassfish.jersey.server.internal.routing.UriRoutingContext;
@@ -36,7 +36,7 @@ public class AuthenticationFilterTest {
 
     private PtuiAuthenticator ptuiAuthenticator;
 
-    private static OKTAConfig oktaConfig;
+    private static OktaConfig oktaConfig;
 
     @Before
     public void setup() throws URISyntaxException {
@@ -44,7 +44,7 @@ public class AuthenticationFilterTest {
         this.oAuthProvider = mock(OAuthProvider.class);
         this.applicationConfiguration = mock(ApplicationConfiguration.class);
         this.ptuiAuthenticator = mock(PtuiAuthenticator.class);
-        oktaConfig = mock(OKTAConfig.class);
+        oktaConfig = mock(OktaConfig.class);
 
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
         this.authenticationFilter = new AuthenticationFilter(mercuryAuthorizer, oAuthProvider, ptuiAuthenticator);

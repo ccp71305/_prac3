@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 @AllArgsConstructor
-public class OKTAConfig {
+public class OktaConfig {
     private boolean isOktaEnabled;
     private String oktaUrl;
     private String oktaAccessToken;
