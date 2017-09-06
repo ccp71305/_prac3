@@ -21,7 +21,7 @@ public class TransportLegTranslatorFunction implements
      * @return List of TransportLeg objects
      */
     @Override
-    public List<TransportLeg> translate(List<Map<String, Object>> transportLegs) {
+    public final List<TransportLeg> translate(List<Map<String, Object>> transportLegs) {
         if (null != transportLegs) {
             List<TransportLeg> translatedTransportLegList = new ArrayList<>();
             transportLegs.stream().parallel()

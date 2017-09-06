@@ -37,13 +37,13 @@ public class ContractResourceTest {
         // given
         final Contract contract = Contract.builder().contractNumber("aaa").build();
         final List<Contract> contracts = ImmutableList.of(contract);
-        given(contractService.getAllContract(any())).willReturn(contracts);
+        given(contractService.getAllContracts(any())).willReturn(contracts);
 
         // when
         final List<Contract> all = resource.getAll(securityContext);
 
         // then
-        verify(contractService).getAllContract(eq(COMPANY_ID));
+        verify(contractService).getAllContracts(eq(COMPANY_ID));
         assertThat(all).isNotEmpty().isEqualTo(contracts);
     }
 

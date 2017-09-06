@@ -25,6 +25,10 @@ paths:
           in: query
           name: name
           type: string
+        - description: ' - search among headquarter customers only. Required for Global Parent field for new Customer'
+          in: query
+          name: onlyGlobals
+          type: boolean
       responses:
         '200':
           description: Returns list of connections with managing branch, customer and alias between them

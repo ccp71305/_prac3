@@ -23,9 +23,10 @@ public class ConnectionsDao {
             namePattern = namePattern + "%";
         }
         return connectionsMapper.search(
-                criteria.getInttraCompanyId(),
+                criteria.getGlobalParticipantId(),
                 criteria.getConnectionType().name().toLowerCase(),
-                namePattern);
+                namePattern,
+                criteria.isOnlyGlobalCustomers());
     }
 
     public void insert(ConnectionDetails connectionDetails) {

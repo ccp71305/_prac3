@@ -34,13 +34,15 @@ public class ConnectionSearchService {
     public List<Connection> search(final ConnectionType type,
                                    final String name,
                                    final Integer inttraCompanyId,
+                                   boolean onlyGlobalCustomers,
                                    final String accessToken) throws ClientNotFoundException {
         final Optional<NetworkParticipant> clientOptional = networkParticipantService.findNetworkParticipant(inttraCompanyId);
         NetworkParticipant client = clientOptional.orElseThrow(() -> new ClientNotFoundException(inttraCompanyId));
         ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 type,
                 (client.getGlobalParentId() == null) ? client.getId() : client.getGlobalParentId(),
-                name);
+                name,
+                onlyGlobalCustomers);
 
         final List<ConnectionDetails> connectionDetailsList = connectionsDao.searchConnectionDetails(criteria);
 

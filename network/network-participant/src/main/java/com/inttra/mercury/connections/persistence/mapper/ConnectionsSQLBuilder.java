@@ -8,17 +8,21 @@ public class ConnectionsSQLBuilder {
     
     public String buildConnectionsSearchQuery(@Param("globalParentId") final Integer globalParentId,
                                               @Param("connectionType") final String connectionType,
-                                              @Param("namePattern") final String namePattern) {
+                                              @Param("namePattern") final String namePattern,
+                                              boolean onlyGlobalCustomers) {
         return new SQL() {{
             SELECT("c.sourceNetworkParticipantId, c.targetNetworkParticipantId")
                     .FROM("Connections c");
 
-            if (StringUtils.isNotBlank(namePattern)) {
+            if (StringUtils.isNotBlank(namePattern) || onlyGlobalCustomers) {
                 JOIN("NetworkParticipant n ON n.Id = c.targetNetworkParticipantId");
             }
             WHERE("active = 1 AND type = #{connectionType} AND globalNetworkParticipantId = #{globalParentId}");
             if (StringUtils.isNotBlank(namePattern)) {
                 WHERE("n.name LIKE #{namePattern}");
+            }
+            if (onlyGlobalCustomers) {
+                WHERE("n.globalParentId IS NULL");
             }
         }}.toString();
     }

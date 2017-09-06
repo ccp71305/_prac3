@@ -44,7 +44,7 @@ public class ContractResource {
     public List<Contract> getAll(@Context SecurityContext securityContext) {
         User user = (User) securityContext.getUserPrincipal();
         //TODO: get global participant id instead of company id
-        return contractService.getAllContract(user.getCompanyId());
+        return contractService.getAllContracts(user.getCompanyId());
     }
 
     @GET

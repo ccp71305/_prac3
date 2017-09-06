@@ -7,8 +7,9 @@ public class ConnectionsSearchCriteria {
     
     private final ConnectionType connectionType;
     
-    private final Integer inttraCompanyId;
+    private final Integer globalParticipantId;
     
     private final String namePattern;
-    
+
+    private final boolean onlyGlobalCustomers;
 }
