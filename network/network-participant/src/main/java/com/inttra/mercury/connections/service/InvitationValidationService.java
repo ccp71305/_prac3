@@ -49,10 +49,10 @@ public class InvitationValidationService {
     private void validateGlobalParent(ParticipantInvitation invitation, Set<String> violations, String accessToken) {
         NetworkParticipant globalParticipant = networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId());
         if (globalParticipant == null) {
-            violations.add("Global Parent is not set or doe not exist");
+            violations.add("Global Parent is not set or does not exist for non-headquarter customer");
         } else {
             if (globalParticipant.getGlobalParentId() != null) {
-                violations.add("Global Parent is not a headquarter");
+                violations.add("Chosen Global Parent is not a headquarter");
             }
             validateAlias(globalParticipant, invitation, violations, accessToken);
         }

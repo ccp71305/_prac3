@@ -114,7 +114,7 @@ public class InvitationValidationServiceTest {
         Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
 
         //then
-        assertThat(violations).containsOnly("Global Parent is not set or doe not exist");
+        assertThat(violations).containsOnly("Global Parent is not set or does not exist for non-headquarter customer");
     }
 
 
@@ -134,7 +134,7 @@ public class InvitationValidationServiceTest {
         Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
 
         //then
-        assertThat(violations).containsOnly("Global Parent is not a headquarter");
+        assertThat(violations).containsOnly("Chosen Global Parent is not a headquarter");
     }
 
     @Test
