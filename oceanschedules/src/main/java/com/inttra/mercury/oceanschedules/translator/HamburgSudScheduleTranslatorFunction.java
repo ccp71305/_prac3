@@ -1,13 +1,15 @@
 package com.inttra.mercury.oceanschedules.translator;
 
-import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleDataResponse;
+import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleResponseAttribute;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -26,9 +28,9 @@ public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunc
     @Override
     public String getScac(Map<String, Object> pointToPoint) {
         Map<String, Object> products = FunctionUtils.extractMapAttributes().apply(pointToPoint,
-                HamburgSudScheduleDataResponse.PRODUCTS.getAttribute());
+                HamburgSudScheduleResponseAttribute.PRODUCTS.getAttribute());
         Set<String> scacSet = FunctionUtils.extractSetOfSingleAttributes().apply(products,
-                HamburgSudScheduleDataResponse.SCAC.getAttribute());
+                HamburgSudScheduleResponseAttribute.SCAC.getAttribute());
         if (scacSet != null && scacSet.size() > 0) {
             return scacSet.iterator().next();
         } else {
@@ -39,9 +41,9 @@ public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunc
     @Override
     public Integer getTotalDuration(Map<String, Object> pointToPoint) {
         Map<String, Object> routingAttributes = FunctionUtils.extractMapAttributes().apply(
-                pointToPoint, HamburgSudScheduleDataResponse.ROUTING.getAttribute());
+                pointToPoint, HamburgSudScheduleResponseAttribute.ROUTING.getAttribute());
         String commercialTransitTime = FunctionUtils.extractSingleMapAttribute().apply(
-                routingAttributes, HamburgSudScheduleDataResponse.COMMERCIAL_TRANSIT_TIME.
+                routingAttributes, HamburgSudScheduleResponseAttribute.COMMERCIAL_TRANSIT_TIME.
                         getAttribute());
         if (commercialTransitTime != null) {
             return Integer.parseInt(commercialTransitTime);
@@ -55,7 +57,7 @@ public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunc
         boolean hasTransshipment = linerTypeTransportLegs.stream().anyMatch((
                 Map<String, Object> linerTypeTransportLeg) -> {
             String isTransshipmentString = FunctionUtils.extractSingleMapAttribute().apply(
-                    linerTypeTransportLeg, HamburgSudScheduleDataResponse.IS_TRANSSHIPMENT.
+                    linerTypeTransportLeg, HamburgSudScheduleResponseAttribute.IS_TRANSSHIPMENT.
                             getAttribute());
             boolean isTransshipment = Boolean.parseBoolean(isTransshipmentString);
             return isTransshipment;
@@ -75,7 +77,7 @@ public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunc
     @Override
     public List<Map<String, Object>> getTransportLegs(Map<String, Object> pointToPoint) {
         List<Map<String, Object>> transportLegs = FunctionUtils.extractListOfMapAttributes().apply(
-                pointToPoint, HamburgSudScheduleDataResponse.LEG.getAttribute());
+                pointToPoint, HamburgSudScheduleResponseAttribute.LEG.getAttribute());
         return transportLegs;
     }
 
@@ -90,7 +92,7 @@ public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunc
         if (transportLegs != null) {
             Map<String, Object> transportLeg = transportLegs.get(0);
             String cargoCutOffInUtc = FunctionUtils.extractSingleMapAttribute().apply(
-                    transportLeg, HamburgSudScheduleDataResponse.CARGO_CUTOFF_IN_UTC.getAttribute());
+                    transportLeg, HamburgSudScheduleResponseAttribute.CARGO_CUTOFF_IN_UTC.getAttribute());
             if (cargoCutOffInUtc != null) {
                 ZonedDateTime terminalCutOff = ZonedDateTime.parse(cargoCutOffInUtc, DateTimeFormatter.ISO_DATE_TIME);
                 return terminalCutOff;
