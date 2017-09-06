@@ -1,9 +1,9 @@
 package com.inttra.mercury.oceanschedules.translator;
 
+import com.inttra.mercury.MockUpBase;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
-import com.inttra.mercury.MockUpBase;
 import java.util.List;
 import java.util.Map;
 import mockit.Mock;
@@ -15,7 +15,7 @@ import mockit.MockUp;
  */
 public class ScheduleTranslatorFunctionMockUp extends MockUpBase {
 
-    public ScheduleTranslatorFunction initializeApplySuccessMockUp() {
+    public void initializeApplySuccessMockUp() {
         new MockUp<ScheduleTranslatorFunction>() {
             @Mock
             Schedule extractScheduleTranslation(Map scheduleMap) {
@@ -23,19 +23,18 @@ public class ScheduleTranslatorFunctionMockUp extends MockUpBase {
             }
 
             @Mock
-            void applyTransportLegTranslation(Schedule translatedSchedule, List<Map> transportLegs) {
+            void applyTransportLegTranslation(Schedule translatedSchedule,
+                    List<Map<String, Object>> transportLegs) {
             }
-        };
-        MockUp<ScheduleTranslator> scheduleTranslatorMockUp = new MockUp<ScheduleTranslator>() {
+
             @Mock
             <T> List<T> getTransportLegs(T object) {
                 return getTransportLegListOfMaps();
             }
         };
-        return initializeScheduleTranslatorFunctionType(scheduleTranslatorMockUp.getMockInstance());
     }
 
-    public ScheduleTranslatorFunction initializeApplyExtractNullMockUp() {
+    public void initializeApplyExtractNullMockUp() {
         new MockUp<ScheduleTranslatorFunction>() {
             @Mock
             Schedule extractScheduleTranslation(Map scheduleMap) {
@@ -43,19 +42,18 @@ public class ScheduleTranslatorFunctionMockUp extends MockUpBase {
             }
 
             @Mock
-            void applyTransportLegTranslation(Schedule translatedSchedule, List<Map> transportLegs) {
+            void applyTransportLegTranslation(Schedule translatedSchedule,
+                    List<Map<String, Object>> transportLegs) {
             }
-        };
-        MockUp<ScheduleTranslator> scheduleTranslatorMockUp = new MockUp<ScheduleTranslator>() {
+
             @Mock
-            <T> List<T> getTransportLegs(T object) {
+            List<Map<String, Object>> getTransportLegs(Map<String, Object> object) {
                 return getTransportLegListOfMaps();
             }
         };
-        return initializeScheduleTranslatorFunctionType(scheduleTranslatorMockUp.getMockInstance());
     }
 
-    public ScheduleTranslatorFunction initializeApplyNullTransportLegsMockUp() {
+    public void initializeApplyNullTransportLegsMockUp() {
         new MockUp<ScheduleTranslatorFunction>() {
             @Mock
             Schedule extractScheduleTranslation(Map scheduleMap) {
@@ -63,95 +61,97 @@ public class ScheduleTranslatorFunctionMockUp extends MockUpBase {
             }
 
             @Mock
-            void applyTransportLegTranslation(Schedule translatedSchedule, List<Map> transportLegs) {
+            void applyTransportLegTranslation(Schedule translatedSchedule,
+                    List<Map<String, Object>> transportLegs) {
             }
-        };
-        MockUp<ScheduleTranslator> scheduleTranslatorMockUp = new MockUp<ScheduleTranslator>() {
+
             @Mock
-            <T> List<T> getTransportLegs(T object) {
+            List<Map<String, Object>> getTransportLegs(Map<String, Object> object) {
                 return null;
             }
         };
-        return initializeScheduleTranslatorFunctionType(scheduleTranslatorMockUp.getMockInstance());
     }
 
-    public ScheduleTranslatorFunction initializeApplyExtractExceptionMockUp() {
+    public void initializeApplyExtractExceptionMockUp() {
         new MockUp<ScheduleTranslatorFunction>() {
             @Mock
-            Schedule extractScheduleTranslation(Map scheduleMap) {
-                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION);
+            Schedule extractScheduleTranslation(Map<String, Object> scheduleMap) {
+                throw new MercuryOSServiceException(
+                        MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION);
             }
 
             @Mock
-            void applyTransportLegTranslation(Schedule translatedSchedule, List<Map> transportLegs) {
+            void applyTransportLegTranslation(Schedule translatedSchedule,
+                    List<Map<String, Object>> transportLegs) {
             }
-        };
-        MockUp<ScheduleTranslator> scheduleTranslatorMockUp = new MockUp<ScheduleTranslator>() {
+
             @Mock
-            <T> List<T> getTransportLegs(T object) {
+            List<Map<String, Object>> getTransportLegs(Map<String, Object> object) {
                 return getTransportLegListOfMaps();
             }
         };
-        return initializeScheduleTranslatorFunctionType(scheduleTranslatorMockUp.getMockInstance());
     }
 
-    public ScheduleTranslatorFunction initializeApplyTransportLegsExceptionMockUp() {
+    public void initializeApplyTransportLegsExceptionMockUp() {
         new MockUp<ScheduleTranslatorFunction>() {
             @Mock
-            Schedule extractScheduleTranslation(Map scheduleMap) {
+            Schedule extractScheduleTranslation(Map<String, Object> scheduleMap) {
                 return getDummyScheduleList().get(0);
             }
 
             @Mock
-            void applyTransportLegTranslation(Schedule translatedSchedule, List<Map> transportLegs) {
+            void applyTransportLegTranslation(Schedule translatedSchedule,
+                    List<Map<String, Object>> transportLegs) {
             }
-        };
-        MockUp<ScheduleTranslator> scheduleTranslatorMockUp = new MockUp<ScheduleTranslator>() {
+
             @Mock
-            <T> List<T> getTransportLegs(T object) {
-                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION);
+            List<Map<String, Object>> getTransportLegs(Map<String, Object> object) {
+                throw new MercuryOSServiceException(
+                        MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION);
             }
         };
-        return initializeScheduleTranslatorFunctionType(scheduleTranslatorMockUp.getMockInstance());
     }
 
-    public ScheduleTranslatorFunction initializeExtractScheduleTranslationSuccessMockUp() {
-        MockUp<ScheduleTranslator> scheduleTranslatorMockUp = new MockUp<ScheduleTranslator>() {
+    public void initializeExtractScheduleTranslationSuccessMockUp() {
+        new MockUp<ScheduleTranslatorFunction>() {
             @Mock
-            <T> String getScac(T object) {
+            String getScac(Map<String, Object> object) {
                 return getDummyScheduleList().get(0).getScac();
             }
         };
-        return initializeScheduleTranslatorFunctionType(scheduleTranslatorMockUp.getMockInstance());
     }
 
-    public ScheduleTranslatorFunction initializeExtractScheduleTranslationExceptionMockUp() {
-        MockUp<ScheduleTranslator> scheduleTranslatorMockUp = new MockUp<ScheduleTranslator>() {
+    public void initializeExtractScheduleTranslationExceptionMockUp() {
+        new MockUp<ScheduleTranslatorFunction>() {
             @Mock
-            <T> String getScac(T object) {
-                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION);
+            String getScac(Map<String, Object> object) {
+                throw new MercuryOSServiceException(
+                        MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION);
             }
         };
-        return initializeScheduleTranslatorFunctionType(scheduleTranslatorMockUp.getMockInstance());
     }
 
-    public ScheduleTranslatorFunction initializeApplyTransportLegTranslationSuccessMockUp() {
-        new MockUp<TransportLegTranslatorFunction>() {
+    public void initializeApplyTransportLegTranslationSuccessMockUp() {
+        MockUp<TransportLegTranslatorFunction> translatorFunctionMockUp =
+                new MockUp<TransportLegTranslatorFunction>() {
             @Mock
-            List<TransportLeg> apply(List<Map> transportLegs) {
+            List<TransportLeg> translate(List<Map<String, Object>> transportLegs) {
                 return getDummyTransportLegList();
             }
         };
-        MockUp<ScheduleTranslator> scheduleTranslatorMockUp = new MockUp<ScheduleTranslator>() {
+
+        new MockUp<ScheduleTranslatorFunction>() {
             @Mock
-            <T> String getScac(T object) {
-                throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION);
+            TransportLegTranslatorFunction getTransportLegTranslatorFunction() {
+                return translatorFunctionMockUp.getMockInstance();
+            }
+
+            @Mock
+            String getScac(Map<String, Object> object) {
+                throw new MercuryOSServiceException(
+                        MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION);
             }
         };
-        return initializeScheduleTranslatorFunctionType(scheduleTranslatorMockUp.getMockInstance());
     }
 
-    private ScheduleTranslatorFunction initializeScheduleTranslatorFunctionType(ScheduleTranslator scheduleTranslator) {
-        return new ScheduleTranslatorFunction(scheduleTranslator);
-    }
 }

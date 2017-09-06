@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.translator;
 import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleDataResponse;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-import java.time.ZonedDateTime;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +14,7 @@ import lombok.extern.slf4j.Slf4j;
  *
  */
 @Slf4j
-public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<String, Object>> {
+public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunction {
 
     /**
      * The scac list in the response is expected to only have a single value because we are
@@ -35,126 +34,6 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<Stri
         } else {
             return null;
         }
-    }
-
-    @Override
-    public String getCarrierName(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public String getServiceName(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public String getVesselName(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public String getVoyageNumber(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public String getImoNumber(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public String getOriginUnloc(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public String getOriginCountry(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public String getOriginCityName(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public String getOriginSubdivision(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public String getOriginTerminal(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public String getDestinationUnloc(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public String getDestinationCountry(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public String getDestinationSubdivision(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public String getDestinationCityName(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public String getDestinationTerminal(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public ZonedDateTime getOriginDepartureDate(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public ZonedDateTime getDestinationArrivalDate(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public ZonedDateTime getEstimatedTerminalCutoff(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public ZonedDateTime getTerminalCutoff(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public ZonedDateTime getBkCutoff(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public ZonedDateTime getSiCutoff(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public ZonedDateTime getHazBkCutoff(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public ZonedDateTime getVgmCutoff(Map<String, Object> pointToPoint) {
-        return null;
-    }
-
-    @Override
-    public ZonedDateTime getReeferCutoff(Map<String, Object> pointToPoint) {
-        return null;
     }
 
     @Override
@@ -201,7 +80,7 @@ public class HamburgSudScheduleTranslator implements ScheduleTranslator<Map<Stri
     }
 
     @Override
-    public TransportLegTranslator getTransportLegTranslator() {
-        return new HamburgSudTransportLegTranslator();
+    public TransportLegTranslatorFunction getTransportLegTranslatorFunction() {
+        return new HamburgSudTransportLegTranslatorFunction();
     }
 }
