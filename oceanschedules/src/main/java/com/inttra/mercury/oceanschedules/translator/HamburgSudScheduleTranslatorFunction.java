@@ -3,14 +3,11 @@ package com.inttra.mercury.oceanschedules.translator;
 import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleDataResponse;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import lombok.extern.slf4j.Slf4j;
 
 /**
