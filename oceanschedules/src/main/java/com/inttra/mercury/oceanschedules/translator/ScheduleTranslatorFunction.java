@@ -44,7 +44,7 @@ public class ScheduleTranslatorFunction implements
         return scheduleList;
     }
 
-    private Schedule extractScheduleTranslation(Map<String, Object> scheduleMap) {
+    private Schedule extractScheduleTranslation(Map scheduleMap) {
         if (null != scheduleMap) {
             Schedule translatedSchedule = new Schedule();
             translatedSchedule.setScac(getScac(scheduleMap));
