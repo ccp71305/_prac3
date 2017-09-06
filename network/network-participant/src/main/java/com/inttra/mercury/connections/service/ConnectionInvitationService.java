@@ -39,7 +39,8 @@ public class ConnectionInvitationService {
             final NetworkParticipant client = clientByInttraCompanyId.get();
             final int globalParentId = NetworkParticipantService.getGlobalParentId(client);
 
-            NetworkParticipant invitedParticipant = networkParticipantService.addNetworkParticipant(createParticipant(invitation));
+            NetworkParticipant newParticipant = createParticipant(invitation);
+            NetworkParticipant invitedParticipant = networkParticipantService.addNetworkParticipant(newParticipant);
             final int invitedParticipantId = invitedParticipant.getId();
 
             NetworkParticipant managingParticipant = getManagingParticipant(invitation, client);
@@ -83,8 +84,11 @@ public class ConnectionInvitationService {
 
     private NetworkParticipant createParticipant(ParticipantInvitation invitation) {
         NetworkParticipant invitedParticipant = new NetworkParticipant();
-        if (!invitation.isGlobalParent()) {
-            invitedParticipant.setGlobalParentId(invitation.getGlobalParticipantId());
+        if (!invitation.isGlobalParent() && invitation.getGlobalParticipantId() > 0) {
+            NetworkParticipant globalParent = networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId());
+            if (globalParent != null) {
+                invitedParticipant.setGlobalParentId(invitation.getGlobalParticipantId());
+            }
         }
         invitedParticipant.setAddress(Collections.singletonList(invitation.getAddress()));
         invitedParticipant.setName(invitation.getName());
