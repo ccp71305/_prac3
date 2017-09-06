@@ -54,6 +54,10 @@ securityResources:
   ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://mercury-api.alpha.inttra.com/network/auth/validate
   userInfoUri: https://mercury-api.alpha.inttra.com/network/auth/validate-user
+  oktaConfig:
+    isOktaEnabled: true
+    oktaUrl: https://dev-369520.oktapreview.com
+    oktaAccessToken: 00qObho24ZW2PYaNVUxyLSGhyrjfjzjab9BSGqjV3T
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra-int-es-tx-tracker-dpoim7r77u3gen62ptekcw3tau.us-east-1.es.amazonaws.com/
