@@ -86,16 +86,8 @@ public class AuthResourceTest {
     }
 
     @Test
-    public void login() throws Exception {
-        User user = authenticationResource.login("devtest@inttra.com", "Password-1");
-        assertTrue(!Strings.isNullOrEmpty(user.getSessionId()));
-    }
-
-
-    @Test
     public void authenticate() throws Exception {
-        User user = authenticationResource.login("devtest@inttra.com", "Password-1");
-        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "session_key", user.getSessionId());
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(),"devtest@inttra.com", "Password-1", "password", null);
         assertTrue(token != null);
 
         if (token != null) {
@@ -107,13 +99,13 @@ public class AuthResourceTest {
               .emailAddress("a@b.com").firstName("John").surName("Doe").lastAccess("last access").checkLegalAgreement(true).loginName("Tester")
               .activityId("1").primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
 
-        Token token2 = authenticationResource.authenticate(client.getClientId(), null, "session_key", "12345");
+        Token token2 = authenticationResource.authenticate(client.getClientId(), null, null, null, "session_key", "12345");
         assertTrue(token2 != null);
     }
 
     @Test
     public void validateToken() throws Exception {
-        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials", "");
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), null, null, "client_credentials", "");
         authenticationResource.validateToken(token.getAccessToken());
     }
 
@@ -123,7 +115,7 @@ public class AuthResourceTest {
               .emailAddress("a@b.com").firstName("John").surName("Doe").lastAccess("last access").checkLegalAgreement(true).loginName("Tester")
               .activityId("1").primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
 
-        Token token2 = authenticationResource.authenticate(client.getClientId(), null, "session_key", "12345");
+        Token token2 = authenticationResource.authenticate(client.getClientId(), null, null, null, "session_key", "12345");
         assertTrue(token2 != null);
 
         User user = authenticationResource.validateUser(token2.getTokenType() + " " + token2.getAccessToken());

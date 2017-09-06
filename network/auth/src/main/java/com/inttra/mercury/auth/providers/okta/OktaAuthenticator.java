@@ -34,35 +34,6 @@ public class OktaAuthenticator {
         this.octaAccessToken = applicationConfiguration.getSecurityResources().getOktaConfig().getOktaAccessToken();
     }
 
-    public User getOktaUser(@HeaderParam("code") String code) {
-        User user;
-        WebTarget webResource = jerseyClient.target(octaUrl + "/api/v1/sessions/" + code);
-        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE);
-        Response response = invocationBuilder.get();
-        String Session = response.readEntity(String.class);
-        log.info(Session);
-
-        //TODO: Session Key generated through primary login method is not working as expected - need to debug...
-
-        if (true) {
-            String userEmail = "devtest@inttra.com"; //Need to get from validated user session (Session object declared above)
-
-            // No need to define anything else; build the Client instance. The ClientCredential information will be automatically found
-            // in pre-defined locations.
-            ClientCredentials clientCredentials = new TokenClientCredentials(octaAccessToken);
-            com.okta.sdk.client.Client oktaClient = Clients.builder().setOrgUrl(octaUrl).setClientCredentials(clientCredentials).build();
-
-            com.okta.sdk.resource.user.User oktaUser = oktaClient.getUser(userEmail);
-
-            //TODO: Need to add more parameters as requred in to user object from okta user object
-            user = User.builder().firstName(oktaUser.getProfile().getFirstName())
-                  .surName(oktaUser.getProfile().getLastName()).build();
-        } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        }
-        return user;
-    }
-
     public User loginUser(@HeaderParam("username") String userId, @HeaderParam("password") String password) {
         String request = "{\"username\": \"" + userId + "\", \"password\": \"" + password + "\"}";
         WebTarget webResource = jerseyClient.target(octaUrl + "/api/v1/authn");

@@ -101,7 +101,7 @@ public class OAuthResourceTest {
 
     @Test
     public void OAuthResource() throws IOException {
-        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "session_key", "12345");
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), null, null, "session_key", "12345");
         assertTrue(token != null);
 
         if (token != null) {

@@ -52,6 +52,7 @@ public class AuthResource {
 
     public static final String CLIENT_CREDENTIALS = "client_credentials";
     public static final String SESSION_KEY = "session_key";
+    public static final String PASSWORD = "password";
     public static final String TOKEN_TYPE_BEARER = "Bearer";
     public static final String INACTIVITY_TIMEOUT = "InactivityTimeout";
     public static final String FIXED_TIMEOUT = "FixedTimeout";
@@ -83,11 +84,6 @@ public class AuthResource {
         this.oktaAuthenticator = oktaAuthenticator;
     }
 
-    public User login(@HeaderParam("username") String userId,
-                      @HeaderParam("password") String password){
-        return oktaAuthenticator.loginUser(userId, password);
-    }
-
     /**
      * {@inheritDoc}
      */
@@ -95,6 +91,8 @@ public class AuthResource {
     @Timed
     public Token authenticate(@HeaderParam("client_id") String client_id,
                               @HeaderParam("client_secret") String client_secret,
+                              @HeaderParam("username") String username,
+                              @HeaderParam("password") String password,
                               @HeaderParam("grant_type") String grant_type,
                               @HeaderParam("code") String code){
 
@@ -106,41 +104,37 @@ public class AuthResource {
 
         if (grant_type.equals(CLIENT_CREDENTIALS)) {
             Client client = validateCredentials(client_id, client_secret, CLIENT_CREDENTIALS);
-            Token token = generateToken(client, CLIENT_CREDENTIALS,null);
-            token.setTokenType(TOKEN_TYPE_BEARER);
-            return token;
+            return generateToken(client, CLIENT_CREDENTIALS,null);
         } else if (grant_type.equals(SESSION_KEY)) {
-
-            /*
-             * Note: Creating a new Extension Grant Type Session_Key -> to be retired for password grant when implementing SSO
-             */
-
-            User user = null;
-
-            if (isOktaEnabled) {
-                user = oktaAuthenticator.getOktaUser(code);
-            } else {
-                user = ptuiAuthenticator.authenticate(code);
-            }
-
             if (code == null) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
 
+            User user = ptuiAuthenticator.authenticate(code);
             Client client = validateCredentials(client_id, null, SESSION_KEY);
-            final ObjectMapper mapper = new ObjectMapper();
-            String userJson;
-            try {
-                userJson = mapper.writeValueAsString(user);
-            } catch (JsonProcessingException e) {
-                throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+            return generateToken(client, SESSION_KEY, getUserJson(user));
+        } else if (grant_type.equals(PASSWORD)) {
+            if (Strings.isNullOrEmpty(username) || Strings.isNullOrEmpty(password)) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
-            Token token = generateToken(client, SESSION_KEY, userJson);
-            token.setTokenType(TOKEN_TYPE_BEARER);
-            return token;
+
+            User user = oktaAuthenticator.loginUser(username, password);
+            Client client = validateCredentials(client_id, null, PASSWORD);
+            return generateToken(client, PASSWORD, getUserJson(user));
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
+    }
+
+    private String getUserJson(User user) {
+        final ObjectMapper mapper = new ObjectMapper();
+        String userJson;
+        try {
+            userJson = mapper.writeValueAsString(user);
+        } catch (JsonProcessingException e) {
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
+        return userJson;
     }
 
     @GET
@@ -237,13 +231,13 @@ public class AuthResource {
               .tokenExpiryType(client.getTokenExpiryType()).tokenTtl(client.getTokenTtl()).tokenType(TOKEN_TYPE_BEARER)
               .accessToken(generateRandomNumberToken(client.getClientId())).tokenGeneratedUtc(new Date())
               .tokenLastAccessUtc(new Date()).userDetails(userDetailsJSON).build();
-
+        token.setTokenType(TOKEN_TYPE_BEARER);
         return tokenDao.addToken(token);
     }
 
     private String generateRandomNumberToken(String clientId) {
         long longToken = Math.abs( random.nextLong() );
-        String random = Long.toString( longToken, 16 );
+        String random = Long.toString( longToken, 32 );
         return ( clientId + ":" + random );
     }
 
