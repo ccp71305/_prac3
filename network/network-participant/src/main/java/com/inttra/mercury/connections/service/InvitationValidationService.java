@@ -43,18 +43,16 @@ public class InvitationValidationService {
             validateGlobalParent(invitation, violationsSet, accessToken);
         }
 
-        //TODO: validate address here
-
         return violationsSet;
     }
 
     private void validateGlobalParent(ParticipantInvitation invitation, Set<String> violations, String accessToken) {
         NetworkParticipant globalParticipant = networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId());
         if (globalParticipant == null) {
-            violations.add("NetworkParticipant#" + invitation.getGlobalParticipantId() + " does not exist");
+            violations.add("Global Parent is not set or doe not exist");
         } else {
             if (globalParticipant.getGlobalParentId() != null) {
-                violations.add("NetworkParticipant#" + globalParticipant.getId() + " is not global, it has parent id = " + globalParticipant.getGlobalParentId());
+                violations.add("Global Parent is not a headquarter");
             }
             validateAlias(globalParticipant, invitation, violations, accessToken);
         }
@@ -64,16 +62,16 @@ public class InvitationValidationService {
         final int globalParentId = getGlobalParentId(participant);
         Optional<Alias> optionalAlias = aliasServiceClient.getNetworkParticipantByAlias(globalParentId, invitation.getAlias(), accessToken);
         optionalAlias.ifPresent(alias ->
-                violations.add("Global patricipant#" + participant.getId() + " has already alias " + invitation.getAlias() + " for participant#" + alias.getRefId()));
+                violations.add("Alias is already in use"));
     }
 
     private void validateManagingBranch(Optional<NetworkParticipant> participantByCompanyId, ParticipantInvitation invitation, Set<String> violations) {
         if (invitation.getManagingParticipantId() > 0) {
             NetworkParticipant managingBranch = networkParticipantService.getNetworkParticipantById(invitation.getManagingParticipantId());
             if (managingBranch == null) {
-                violations.add("NetworkParticipant#" + invitation.getManagingParticipantId() + " does not exist");
+                violations.add("Cannot find controlling branch participant");
             } else if (participantByCompanyId.isPresent() && !areInSameParticipantsTree(participantByCompanyId.get(), managingBranch)) {
-                violations.add("Cannot set the managing branch. NetworkParticipant#" + participantByCompanyId.get().getId() + " and #" + managingBranch.getId() + " are in different trees");
+                violations.add("Controlling branch is not in same organization tree as logged-in participant");
             }
         }
     }
@@ -81,7 +79,7 @@ public class InvitationValidationService {
     private Optional<NetworkParticipant> getParticipantByInttraCompanyId(int inttraCompanyId, Set<String> violations) {
         Optional<NetworkParticipant> participantByCompanyId = networkParticipantService.findNetworkParticipant(inttraCompanyId);
         if (!participantByCompanyId.isPresent()) {
-            violations.add("NetworkParticipant with identifier inttraCompanyId = " + inttraCompanyId + " does not exist");
+            violations.add("Logged-in user cannot be identified as participant");
         }
         return participantByCompanyId;
     }

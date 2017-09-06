@@ -22,6 +22,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Category(IntegrationTest.class)
 public class ConnectionsDaoTest {
@@ -93,7 +94,8 @@ public class ConnectionsDaoTest {
         final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
                 otherParticipant.getGlobalParentId(),
-                null);
+                null,
+                false);
 
         // when
         final List<ConnectionDetails> connections = connectionsDao.searchConnectionDetails(criteria);
@@ -113,7 +115,8 @@ public class ConnectionsDaoTest {
         final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
                 globalParticipant.getId(),
-                null);
+                null,
+                false);
 
         // when
         final List<ConnectionDetails> connections = connectionsDao.searchConnectionDetails(criteria);
@@ -136,7 +139,8 @@ public class ConnectionsDaoTest {
         final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
                 globalParticipant.getId(),
-                null);
+                null,
+                false);
 
         // when
         final List<ConnectionDetails> connections = connectionsDao.searchConnectionDetails(criteria);
@@ -158,13 +162,40 @@ public class ConnectionsDaoTest {
         final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
                 otherParticipant.getGlobalParentId(),
-                "customer");
+                "customer",
+                false);
 
         // when
         final List<ConnectionDetails> connections = connectionsDao.searchConnectionDetails(criteria);
 
         // then
         assertThat(connections).isNotEmpty().hasSize(2);
+    }
+
+    @Test
+    public void shouldSearchAmongGlobalCustomersOnly() {
+        // given
+        insert(globalParticipant.getId(), customer.getId(), globalParticipant.getId(),
+                MODULE, CONNECTION_TYPE, true);
+        NetworkParticipant branchCustomer = createNetworkParticipant("Branch Customer");
+        branchCustomer.setGlobalParentId(customer.getId());
+        npMapper.insert(branchCustomer);
+        insert(globalParticipant.getId(), branchCustomer.getId(), globalParticipant.getId(),
+                MODULE, CONNECTION_TYPE, true);
+
+        final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
+                CONNECTION_TYPE,
+                globalParticipant.getId(),
+                null,
+                true);
+
+        // when
+        final List<ConnectionDetails> connections = connectionsDao.searchConnectionDetails(criteria);
+
+        // then
+        assertThat(connections).isNotEmpty().hasSize(1);
+        assertThat(connections.get(0).getTargetNetworkParticipantId())
+                .isEqualTo(customer.getId());
     }
 
     void insert(int sourceNetworkParticipantId,

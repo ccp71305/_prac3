@@ -39,7 +39,7 @@ public class InvitationValidationServiceTest {
         Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
 
         //then
-        assertThat(violations).containsOnly("NetworkParticipant with identifier inttraCompanyId = " + INTTRA_COMPANY_ID + " does not exist");
+        assertThat(violations).containsOnly("Logged-in user cannot be identified as participant");
     }
 
     @Test
@@ -55,7 +55,7 @@ public class InvitationValidationServiceTest {
         Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
 
         //then
-        assertThat(violations).containsOnly("NetworkParticipant#" + MANAGING_BRANCH_ID + " does not exist");
+        assertThat(violations).containsOnly("Cannot find controlling branch participant");
     }
 
     @Test
@@ -76,7 +76,7 @@ public class InvitationValidationServiceTest {
         Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
 
         //then
-        assertThat(violations).containsOnly("Cannot set the managing branch. NetworkParticipant#0 and #" + ANOTHER_COMPANY_ID + " are in different trees");
+        assertThat(violations).containsOnly("Controlling branch is not in same organization tree as logged-in participant");
     }
 
     @Test
@@ -98,7 +98,7 @@ public class InvitationValidationServiceTest {
         Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
 
         //then
-        assertThat(violations).containsOnly("Global patricipant#76098 has already alias ExistingAlias for participant#764356");
+        assertThat(violations).containsOnly("Alias is already in use");
     }
 
     @Test
@@ -114,7 +114,7 @@ public class InvitationValidationServiceTest {
         Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
 
         //then
-        assertThat(violations).containsOnly("NetworkParticipant#" + JAS_GLOBAL_ID + " does not exist");
+        assertThat(violations).containsOnly("Global Parent is not set or doe not exist");
     }
 
 
@@ -134,7 +134,7 @@ public class InvitationValidationServiceTest {
         Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
 
         //then
-        assertThat(violations).containsOnly("NetworkParticipant#0 is not global, it has parent id = 100000");
+        assertThat(violations).containsOnly("Global Parent is not a headquarter");
     }
 
     @Test
@@ -156,6 +156,6 @@ public class InvitationValidationServiceTest {
         Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
 
         //then
-        assertThat(violations).containsOnly("Global patricipant#" + JAS_GLOBAL_ID + " has already alias ExistingAlias for participant#" + ANOTHER_COMPANY_ID);
+        assertThat(violations).containsOnly("Alias is already in use");
     }
 }

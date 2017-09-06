@@ -73,8 +73,8 @@ public interface NetworkParticipantMapper {
     NetworkFunction getFunction(int id);
 
     @Insert({"INSERT INTO NetworkParticipant",
-            "(Id, globalId, name, name1, name2, registered, status, createdBy, lastModifiedBy) " +
-    "VALUES (null, #{globalId}, #{name}, #{name1}, #{name2}, #{registered}, #{status}, #{createdBy}, #{lastModifiedBy})"})
+            "(Id, globalId, name, name1, name2, registered, globalParentId, status, createdBy, lastModifiedBy) " +
+    "VALUES (null, #{globalId}, #{name}, #{name1}, #{name2}, #{registered}, #{globalParentId}, #{status}, #{createdBy}, #{lastModifiedBy})"})
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(NetworkParticipant networkParticipant);
 
@@ -99,7 +99,7 @@ public interface NetworkParticipantMapper {
 
     @Update({"UPDATE NetworkParticipant SET globalId = #{globalId},",
           "name = #{name}, name1 = #{name1}, name2 = #{name2},",
-          "registered = #{registered}, status = #{status},",
+          "registered = #{registered}, globalParentId = #{globalParentId}, status = #{status},",
           "lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy}",
           "WHERE Id = #{id}"})
     int update(NetworkParticipant networkParticipant);
