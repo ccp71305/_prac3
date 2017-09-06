@@ -24,7 +24,7 @@ import org.junit.runner.RunWith;
 @RunWith(JMockit.class)
 public class ElasticSearchScheduleTranslatorFunctionTest {
 
-    private ScheduleTranslatorMockUp scheduleTranslatorMockUp;
+    private ElasticSearchScheduleTranslatorMockUp scheduleTranslatorMockUp;
     private ElasticSearchScheduleTranslatorFunction defaultScheduleTranslator;
     private ObjectMapper objectMapper;
 
@@ -34,7 +34,7 @@ public class ElasticSearchScheduleTranslatorFunctionTest {
     @Before
     public void setUp() {
         defaultScheduleTranslator = new ElasticSearchScheduleTranslatorFunction();
-        scheduleTranslatorMockUp = new ScheduleTranslatorMockUp();
+        scheduleTranslatorMockUp = new ElasticSearchScheduleTranslatorMockUp();
         objectMapper = scheduleTranslatorMockUp.getObjectMapper();
     }
 
