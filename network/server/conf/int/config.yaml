@@ -56,8 +56,8 @@ securityResources:
   userInfoUri: https://mercury-api.alpha.inttra.com/network/auth/validate-user
   oktaConfig:
     isOktaEnabled: true
-    oktaUrl: https://dev-369520.oktapreview.com
-    oktaAccessToken: 00qObho24ZW2PYaNVUxyLSGhyrjfjzjab9BSGqjV3T
+    oktaUrl: awsps:/inttra/int/mercuryservices/securityresources/oktaconfig/oktaurl
+    oktaAccessToken: awsps:/inttra/int/mercuryservices/securityresources/oktaconfig/oktaaccesstoken
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra-int-es-tx-tracker-dpoim7r77u3gen62ptekcw3tau.us-east-1.es.amazonaws.com/
