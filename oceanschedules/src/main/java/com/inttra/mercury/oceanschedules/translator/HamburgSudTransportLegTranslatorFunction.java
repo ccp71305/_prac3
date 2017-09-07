@@ -12,6 +12,7 @@ import java.util.Map;
 /**
  * handles data extraction from hamburg sud transport leg data
  */
+
 public class HamburgSudTransportLegTranslatorFunction extends
         TransportLegTranslatorFunction {
 
@@ -35,9 +36,9 @@ public class HamburgSudTransportLegTranslatorFunction extends
                 HamburgSudScheduleResponseAttribute.VESSEL.getAttribute());
         String vesselName = FunctionUtils.extractSingleMapAttribute().apply(vesselAttributes,
                 HamburgSudScheduleResponseAttribute.NAME.getAttribute());
-        if (vesselName != null && vesselName.isEmpty()) {
+        if (vesselName == null || vesselName.isEmpty()) {
             String transportMode = getTransportType(leg);
-            if (transportMode.equals(HamburgSudScheduleResponseData.TRANSPORT_MODE_FEEDER.getAttribute())) {
+            if (HamburgSudScheduleResponseData.TRANSPORT_MODE_FEEDER.getAttribute().equals(transportMode)) {
                 vesselName = HamburgSudScheduleResponseData.TRANSPORT_NAME_FEEDER.getAttribute();
             }
         }

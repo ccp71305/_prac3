@@ -1,6 +1,11 @@
 package com.inttra.mercury.oceanschedules.translator;
 
+import java.io.IOException;
 import java.time.ZonedDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -12,6 +17,7 @@ import org.junit.Test;
 public class HamburgSudTransportLegTranslatorFunctionTest {
 
     private HamburgSudTransportLegTranslatorFunction hamburgSudTransportLegTranslator;
+    private HamburgSudTransportLegTranslatorFunctionMockUp hamburgSudTransportLegTranslatorFunctionMockUp;
 
     public HamburgSudTransportLegTranslatorFunctionTest() {
     }
@@ -19,6 +25,7 @@ public class HamburgSudTransportLegTranslatorFunctionTest {
     @Before
     public void setUp() {
         hamburgSudTransportLegTranslator = new HamburgSudTransportLegTranslatorFunction();
+        hamburgSudTransportLegTranslatorFunctionMockUp = new HamburgSudTransportLegTranslatorFunctionMockUp();
     }
 
     /**
@@ -65,10 +72,18 @@ public class HamburgSudTransportLegTranslatorFunctionTest {
      * Test of getTranportName method, of class HamburgSudTransportLegTranslator.
      */
     @Test
-    public void testGetTransportName() {
-        System.out.println("getTranportName");
+    public void testGetTransportNameNull() {
+        System.out.println("getTransportName");
         String transportName = hamburgSudTransportLegTranslator.getTransportName(null);
         Assert.assertNull("Expected null result ", transportName);
+    }
+
+    @Test
+    public void testGetTransportNameSuccess() {
+        System.out.println("getTransportName");
+        Map<String, Object> scheduleMap = getScheduleMap();
+        String vesselName = hamburgSudTransportLegTranslator.getTransportName(scheduleMap);
+        Assert.assertEquals("Expected vesselName to be Feeder Vessel", "Feeder Vessel", vesselName);
     }
 
     /**
@@ -220,6 +235,44 @@ public class HamburgSudTransportLegTranslatorFunctionTest {
         System.out.println("getTransitDuration");
         Integer transitDuration = hamburgSudTransportLegTranslator.getTransitDuration(null);
         Assert.assertNull("Expected null result ", transitDuration);
+    }
+
+    public Map<String, Object> getScheduleMap() {
+        String scheduleMapString =
+                "     [\n" +
+                "      {\n" +
+                "        \"from\": {\n" +
+                "          \"unlocode\": \"ITGOA\",\n" +
+                "          \"facilityCode\": \"\",\n" +
+                "          \"facilityName\": \"\"\n" +
+                "        },\n" +
+                "        \"to\": {\n" +
+                "          \"unlocode\": \"USSEA\",\n" +
+                "          \"facilityCode\": \"\",\n" +
+                "          \"facilityName\": \"\"\n" +
+                "        },\n" +
+                "        \"transportMode\": \"Feeder\",\n" +
+                "        \"isTransshipment\": \"false\",\n" +
+                "        \"duration\": 20,\n" +
+                "        \"cargoCutOffLT\": \"2017-03-09T09:01:00+01:00\",\n" +
+                "        \"cargoCutOffUTC\": \"2017-03-09T08:01:00Z\",\n" +
+                "        \"expectedDepartureLT\": \"2017-03-11T02:19:00+01:00\",\n" +
+                "        \"expectedDepartureUTC\": \"2017-03-11T01:19:00Z\",\n" +
+                "        \"expectedArrivalLT\": \"2017-04-12T17:00:00-07:00\",\n" +
+                "        \"expectedArrivalUTC\": \"2017-04-13T00:00:00Z\",\n" +
+                "        \"cargoAvailabilityLT\": \"2017-04-14T08:00:00-07:00\",\n" +
+                "        \"cargoAvailabilityUTC\": \"2017-04-14T15:00:00Z\"\n" +
+                "      }\n" +
+                "    ]\n";
+        try {
+            List<Map<String, Object>> scheduleList = hamburgSudTransportLegTranslatorFunctionMockUp.
+                    getObjectMapper().readValue(scheduleMapString, List.class);
+            return scheduleList.get(0);
+        } catch (IOException ex) {
+            Logger.getLogger(HamburgSudScheduleTranslatorFunctionTest.class.getName()).log(
+                    Level.SEVERE, "Initialization error loading sample map");
+        }
+        return null;
     }
 
 }
