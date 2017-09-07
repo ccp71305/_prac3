@@ -6,15 +6,21 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.Client;
-import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.*;
 import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.auth.persistence.TokenDao;
+import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.okta.sdk.authc.credentials.ClientCredentials;
+import com.okta.sdk.authc.credentials.TokenClientCredentials;
+import com.okta.sdk.client.Clients;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.*;
+import javax.ws.rs.client.Entity;
+import javax.ws.rs.client.Invocation;
+import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
@@ -43,6 +49,7 @@ public class AuthResource {
 
     public static final String CLIENT_CREDENTIALS = "client_credentials";
     public static final String SESSION_KEY = "session_key";
+    public static final String PASSWORD = "password";
     public static final String TOKEN_TYPE_BEARER = "Bearer";
     public static final String INACTIVITY_TIMEOUT = "InactivityTimeout";
     public static final String FIXED_TIMEOUT = "FixedTimeout";
@@ -52,15 +59,26 @@ public class AuthResource {
     private final ClientDao clientDao;
     private final TokenDao tokenDao;
     private final PtuiAuthenticator ptuiAuthenticator;
+    private final OktaAuthenticator oktaAuthenticator;
+
+    private javax.ws.rs.client.Client jerseyClient;
+    private String octaUrl;
+    private String octaAccessToken;
+    private boolean isOktaEnabled;
 
     protected static SecureRandom random = new SecureRandom();
 
     @Inject
-    public AuthResource(ApplicationConfiguration applicationConfiguration, ClientDao clientDao, TokenDao tokenDao, PtuiAuthenticator ptuiAuthenticator) {
+    public AuthResource(ApplicationConfiguration applicationConfiguration, ClientDao clientDao, TokenDao tokenDao, PtuiAuthenticator ptuiAuthenticator, OktaAuthenticator oktaAuthenticator, javax.ws.rs.client.Client jerseyClient) {
         this.clientDao = clientDao;
         this.tokenDao = tokenDao;
         this.ptuiAuthenticator = ptuiAuthenticator;
         this.odexRedirectURL = UriBuilder.fromUri(applicationConfiguration.getPartnerDetails().getPartnerURL()).build();
+        this.jerseyClient = jerseyClient;
+        this.octaUrl = applicationConfiguration.getSecurityResources().getOktaConfig().getOktaUrl();
+        this.isOktaEnabled = applicationConfiguration.getSecurityResources().getOktaConfig().isOktaEnabled();
+        this.octaAccessToken = applicationConfiguration.getSecurityResources().getOktaConfig().getOktaAccessToken();
+        this.oktaAuthenticator = oktaAuthenticator;
     }
 
     /**
@@ -70,6 +88,8 @@ public class AuthResource {
     @Timed
     public Token authenticate(@HeaderParam("client_id") String client_id,
                               @HeaderParam("client_secret") String client_secret,
+                              @HeaderParam("username") String username,
+                              @HeaderParam("password") String password,
                               @HeaderParam("grant_type") String grant_type,
                               @HeaderParam("code") String code){
 
@@ -81,31 +101,35 @@ public class AuthResource {
 
         if (grant_type.equals(CLIENT_CREDENTIALS)) {
             Client client = validateCredentials(client_id, client_secret, CLIENT_CREDENTIALS);
-            Token token = generateToken(client, CLIENT_CREDENTIALS,null);
-            token.setTokenType(TOKEN_TYPE_BEARER);
-            return token;
+            return generateToken(client, CLIENT_CREDENTIALS,null);
         } else if (grant_type.equals(SESSION_KEY)) {
-
-            /*
-             * Note: Creating a new Extension Grant Type Session_Key -> to be retired for password grant when implementing SSO
-             */
-
             if (code == null) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
 
             User user = ptuiAuthenticator.authenticate(code);
             Client client = validateCredentials(client_id, null, SESSION_KEY);
-            final ObjectMapper mapper = new ObjectMapper();
-            String userJson;
-            try {
-                userJson = mapper.writeValueAsString(user);
-            } catch (JsonProcessingException e) {
-                throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+            return generateToken(client, SESSION_KEY, getUserJson(user));
+        } else {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @POST
+    @Timed
+    public Token authenticate(AuthRequest authRequest) {
+        if (authRequest.getGrantType() == null || (!authRequest.getGrantType().equals(PASSWORD))) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+
+        if (authRequest.getGrantType().equals(PASSWORD)) {
+            if (Strings.isNullOrEmpty(authRequest.getUsername()) || Strings.isNullOrEmpty(authRequest.getPassword())) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
-            Token token = generateToken(client, SESSION_KEY, userJson);
-            token.setTokenType(TOKEN_TYPE_BEARER);
-            return token;
+
+            User user = oktaAuthenticator.loginUser(authRequest.getUsername(), authRequest.getPassword());
+            Client client = validateCredentials(authRequest.getClientId(), authRequest.getClientSecret(), PASSWORD);
+            return generateToken(client, PASSWORD, getUserJson(user));
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
@@ -157,7 +181,6 @@ public class AuthResource {
             if (!Strings.isNullOrEmpty(authorization)) {
                 String access_token = authorization.substring(7);
                 Token token = tokenDao.getToken(access_token);
-                System.out.println("Token User:" + token.getUserDetails());
 
                 User user = new ObjectMapper().readValue(token.getUserDetails(), User.class);
 
@@ -185,6 +208,17 @@ public class AuthResource {
               .primaryPhone(user.getPrimaryPhone()).emailAddress(user.getEmailAddress()).build();
     }
 
+    private String getUserJson(User user) {
+        final ObjectMapper mapper = new ObjectMapper();
+        String userJson;
+        try {
+            userJson = mapper.writeValueAsString(user);
+        } catch (JsonProcessingException e) {
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
+        return userJson;
+    }
+
     private Token getToken(@HeaderParam("access_token") String access_token) {
         if (Strings.isNullOrEmpty(access_token)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -205,8 +239,9 @@ public class AuthResource {
               .tokenExpiryType(client.getTokenExpiryType()).tokenTtl(client.getTokenTtl()).tokenType(TOKEN_TYPE_BEARER)
               .accessToken(generateRandomNumberToken(client.getClientId())).tokenGeneratedUtc(new Date())
               .tokenLastAccessUtc(new Date()).userDetails(userDetailsJSON).build();
-
-        return tokenDao.addToken(token);
+        Token savedToken = tokenDao.addToken(token);
+        savedToken.setTokenType(TOKEN_TYPE_BEARER);
+        return savedToken;
     }
 
     private String generateRandomNumberToken(String clientId) {
@@ -215,14 +250,12 @@ public class AuthResource {
         return ( clientId + ":" + random );
     }
 
-    //TODO: UserId Handling (When User Domain is introduced)
-
     private Client validateCredentials(String clientId, String clientSecret, String grantType) {
         Client client = clientDao.getClient(clientId);
 
         if (null == client) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        } else if (grantType.equals(CLIENT_CREDENTIALS)
+        } else if ((grantType.equals(CLIENT_CREDENTIALS) || grantType.equals(PASSWORD))
               && (!Strings.isNullOrEmpty(client.getClientSecret()))
               && !client.getClientSecret().equals(clientSecret)) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);

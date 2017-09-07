@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.OktaConfig;
 import com.inttra.mercury.config.SecurityResources;
 import org.glassfish.jersey.server.ContainerRequest;
 import org.glassfish.jersey.server.internal.routing.UriRoutingContext;
@@ -35,13 +36,17 @@ public class AuthenticationFilterTest {
 
     private PtuiAuthenticator ptuiAuthenticator;
 
+    private static OktaConfig oktaConfig;
+
     @Before
     public void setup() throws URISyntaxException {
         this.mercuryAuthorizer = mock(MercuryAuthorizer.class);
         this.oAuthProvider = mock(OAuthProvider.class);
         this.applicationConfiguration = mock(ApplicationConfiguration.class);
         this.ptuiAuthenticator = mock(PtuiAuthenticator.class);
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
+        oktaConfig = mock(OktaConfig.class);
+
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
         this.authenticationFilter = new AuthenticationFilter(mercuryAuthorizer, oAuthProvider, ptuiAuthenticator);
 
         this.mockedRequest = mock(ContainerRequest.class);
@@ -56,7 +61,7 @@ public class AuthenticationFilterTest {
 
     @Test
     public void testFilterNoToken() throws Exception {
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
         when(mockedRequest.getHeaderString("Authorization")).thenReturn("Bearer ");
         when(mockedRequest.getMethod()).thenReturn("GET");
 
@@ -74,7 +79,7 @@ public class AuthenticationFilterTest {
         Token token = Token.builder().accessToken("ksadhjfvbladsflsdbf").clientId("2").grantType("client_credentials").tokenExpiryType("InactivityTimeout").tokenTtl( 3600)
               .tokenGeneratedUtc(new Date()).tokenLastAccessUtc(new Date()).build();
 
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(true, "uri", "uri", "uri"));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(true, "uri", "uri", "uri", oktaConfig));
         when(oAuthProvider.getToken("TestToken")).thenReturn(token);
         when(oAuthProvider.getUserInfo("TestToken")).thenReturn(User.builder().companyId(1).companyName("Test")
               .emailAddress("a@b.com").firstName("John").surName("Doe").lastAccess("last access").checkLegalAgreement(true).loginName("Tester")
