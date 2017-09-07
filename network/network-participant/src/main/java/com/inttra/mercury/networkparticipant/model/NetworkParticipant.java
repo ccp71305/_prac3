@@ -33,6 +33,8 @@ public class NetworkParticipant {
 
     private boolean registered;
 
+    private boolean headquarter;
+
     private Integer globalParentId;
 
     private List<Address> address;

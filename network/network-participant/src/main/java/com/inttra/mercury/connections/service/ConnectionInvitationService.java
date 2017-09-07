@@ -89,6 +89,7 @@ public class ConnectionInvitationService {
         invitedParticipant.setAddress(Collections.singletonList(invitation.getAddress()));
         invitedParticipant.setName(invitation.getName());
         invitedParticipant.setRegistered(true);
+        invitedParticipant.setHeadquarter(invitation.isGlobalParent());
         return invitedParticipant;
     }
 

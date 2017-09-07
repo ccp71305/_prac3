@@ -11,7 +11,7 @@ import java.util.List;
  */
 public interface NetworkParticipantMapper {
 
-    @Select({"select n.Id, n.globalId, n.name, n.name1, n.name2, n.registered, n.globalParentId, n.status, " +
+    @Select({"select n.Id, n.globalId, n.name, n.name1, n.name2, n.registered, n.headquarter, n.globalParentId, n.status, " +
             "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.Id = #{id}"})
     @Results(id = "NetworkParticipantResult", value = {
             @Result(column = "Id", property = "id", id = true),
@@ -35,8 +35,8 @@ public interface NetworkParticipantMapper {
     })
     NetworkParticipant selectById(int id);
 
-    @Select("select n.Id, n.globalId, n.name, n.name1, n.name2, n.registered, n.globalParentId, n.status, " +
-          "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n")
+    @Select({"select n.Id, n.globalId, n.name, n.name1, n.name2, n.registered, n.headquarter, n.globalParentId, n.status,",
+          "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n"})
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> selectAll();
 
@@ -73,8 +73,8 @@ public interface NetworkParticipantMapper {
     NetworkFunction getFunction(int id);
 
     @Insert({"INSERT INTO NetworkParticipant",
-            "(Id, globalId, name, name1, name2, registered, globalParentId, status, createdBy, lastModifiedBy) " +
-    "VALUES (null, #{globalId}, #{name}, #{name1}, #{name2}, #{registered}, #{globalParentId}, #{status}, #{createdBy}, #{lastModifiedBy})"})
+            "(Id, globalId, name, name1, name2, registered, headquarter, globalParentId, status, createdBy, lastModifiedBy) ",
+    "VALUES (null, #{globalId}, #{name}, #{name1}, #{name2}, #{registered}, #{headquarter}, #{globalParentId}, #{status}, #{createdBy}, #{lastModifiedBy})"})
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(NetworkParticipant networkParticipant);
 
@@ -99,7 +99,7 @@ public interface NetworkParticipantMapper {
 
     @Update({"UPDATE NetworkParticipant SET globalId = #{globalId},",
           "name = #{name}, name1 = #{name1}, name2 = #{name2},",
-          "registered = #{registered}, globalParentId = #{globalParentId}, status = #{status},",
+          "registered = #{registered}, headquarter = #{headquarter}, globalParentId = #{globalParentId}, status = #{status},",
           "lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy}",
           "WHERE Id = #{id}"})
     int update(NetworkParticipant networkParticipant);

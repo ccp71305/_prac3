@@ -22,7 +22,7 @@ public class NetworkParticipantSQLBuilder {
 
         return new SQL() {
             {
-                SELECT("Id, globalId, name, name1, name2, registered, globalParentId, status, " +
+                SELECT("Id, globalId, name, name1, name2, registered,  headquarter, globalParentId, status, " +
                         "createdDate, createdBy, lastModifiedDate, lastModifiedBy ").FROM("Network.NetworkParticipant n");
 
                 if (!Strings.isNullOrEmpty(networkParticipant.getGlobalId())) {
@@ -34,12 +34,11 @@ public class NetworkParticipantSQLBuilder {
                 if (!Strings.isNullOrEmpty(networkParticipant.getStatus())) {
                     WHERE("n.status = #{status}");
                 }
+                if (networkParticipant.isHeadquarter()) {
+                    WHERE("n.headquarter = #{headquarter}");
+                }
                 if (networkParticipant.getGlobalParentId() != null) {
-                    if (networkParticipant.getGlobalParentId() < 0) {
-                        WHERE("n.globalParentId IS NULL");
-                    } else {
-                        WHERE("n.globalParentId = #{globalParentId}");
-                    }
+                    WHERE("n.globalParentId = #{globalParentId}");
                 }
                 if (networkParticipant.getIdentifier() != null && networkParticipant.getIdentifier().size() > 0) {
                     for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {

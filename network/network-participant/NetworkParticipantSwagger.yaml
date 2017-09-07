@@ -101,7 +101,7 @@ paths:
         - format: int32
           in: query
           name: globalParentId
-          description: if less then zero - search is among global parents only.
+          description: search among branches of participant with id = globalParentId.
           type: integer
       responses:
         '200':
@@ -282,6 +282,8 @@ definitions:
       createdDateUtc:
         format: date-time
         type: string
+      headquarter:
+        type: boolean
       globalId:
         type: string
       globalParentId:
