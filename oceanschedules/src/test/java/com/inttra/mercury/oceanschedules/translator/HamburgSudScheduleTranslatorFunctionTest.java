@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.translator;
 
-import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleDataResponse;
+import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleResponseAttribute;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import java.io.IOException;
 import java.time.ZonedDateTime;
@@ -313,7 +313,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
         System.out.println("getTransportLegs");
         Map<String, Object> scheduleMap = getScheduleMap();
         List<Map<String, Object>> expectedLegs = (ArrayList<Map<String, Object>>) scheduleMap.get(
-                HamburgSudScheduleDataResponse.LEG.getAttribute());
+                HamburgSudScheduleResponseAttribute.LEG.getAttribute());
         List<Map<String, Object>> transportLegs = hamburgSudScheduleTranslator.getTransportLegs(
                 scheduleMap);
         Assert.assertEquals("Expected legs to match ", expectedLegs, transportLegs);
