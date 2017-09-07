@@ -135,17 +135,6 @@ public class AuthResource {
         }
     }
 
-    private String getUserJson(User user) {
-        final ObjectMapper mapper = new ObjectMapper();
-        String userJson;
-        try {
-            userJson = mapper.writeValueAsString(user);
-        } catch (JsonProcessingException e) {
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
-        }
-        return userJson;
-    }
-
     @GET
     @Timed
     @Path("/validate")
@@ -217,6 +206,17 @@ public class AuthResource {
     private User mapOdexUserResponse(User user) {
         return User.builder().companyId(user.getCompanyId()).firstName(user.getFirstName()).surName(user.getSurName())
               .primaryPhone(user.getPrimaryPhone()).emailAddress(user.getEmailAddress()).build();
+    }
+
+    private String getUserJson(User user) {
+        final ObjectMapper mapper = new ObjectMapper();
+        String userJson;
+        try {
+            userJson = mapper.writeValueAsString(user);
+        } catch (JsonProcessingException e) {
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
+        return userJson;
     }
 
     private Token getToken(@HeaderParam("access_token") String access_token) {
