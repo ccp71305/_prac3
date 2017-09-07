@@ -49,6 +49,7 @@ public class OktaAuthenticator {
                   .sessionId(oktaSession.getSessionToken()).build();
             return user;
         } else {
+            response.close();
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }

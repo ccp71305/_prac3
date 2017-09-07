@@ -29,7 +29,9 @@ public class User implements Principal {
     private String lastAccess;
     private Set<String> roles;
 
-    public User(Integer userId, String firstName, String surName, String companyName, Integer companyId, String loginName, String primaryPhone, String emailAddress, String activityId, Boolean newUser, Boolean checkLegalAgreement, String sessionId, String lastAccess, Set<String> roles) {
+    public User(Integer userId, String firstName, String surName, String companyName, Integer companyId,
+                String loginName, String primaryPhone, String emailAddress, String activityId, Boolean newUser,
+                Boolean checkLegalAgreement, String sessionId, String lastAccess, Set<String> roles) {
         this.userId = userId;
         this.firstName = firstName;
         this.surName = surName;

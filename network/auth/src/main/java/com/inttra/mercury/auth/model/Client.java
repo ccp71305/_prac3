@@ -48,7 +48,9 @@ public class Client {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedByDateUtc;
 
-    public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType, int tokenTtl, String status, String createdBy, Date createdDateUtc, String lastModifiedBy, Date lastModifiedByDateUtc) {
+    public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType,
+                  int tokenTtl, String status, String createdBy, Date createdDateUtc,
+                  String lastModifiedBy, Date lastModifiedByDateUtc) {
         this.clientName = clientName;
         this.clientId = clientId;
         this.clientSecret = clientSecret;

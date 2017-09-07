@@ -6,10 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.Client;
-import com.inttra.mercury.auth.model.OktaSession;
-import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.*;
 import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.auth.persistence.TokenDao;
 import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
@@ -113,13 +110,25 @@ public class AuthResource {
             User user = ptuiAuthenticator.authenticate(code);
             Client client = validateCredentials(client_id, null, SESSION_KEY);
             return generateToken(client, SESSION_KEY, getUserJson(user));
-        } else if (grant_type.equals(PASSWORD)) {
-            if (Strings.isNullOrEmpty(username) || Strings.isNullOrEmpty(password)) {
+        } else {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @POST
+    @Timed
+    public Token authenticate(AuthRequest authRequest) {
+        if (authRequest.getGrant_type() == null || (!authRequest.getGrant_type().equals(PASSWORD))) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+
+        if (authRequest.getGrant_type().equals(PASSWORD)) {
+            if (Strings.isNullOrEmpty(authRequest.getUsername()) || Strings.isNullOrEmpty(authRequest.getPassword())) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
 
-            User user = oktaAuthenticator.loginUser(username, password);
-            Client client = validateCredentials(client_id, null, PASSWORD);
+            User user = oktaAuthenticator.loginUser(authRequest.getUsername(), authRequest.getPassword());
+            Client client = validateCredentials(authRequest.getClientId(), authRequest.getClientSecret(), PASSWORD);
             return generateToken(client, PASSWORD, getUserJson(user));
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -241,14 +250,12 @@ public class AuthResource {
         return ( clientId + ":" + random );
     }
 
-    //TODO: UserId Handling (When User Domain is introduced)
-
     private Client validateCredentials(String clientId, String clientSecret, String grantType) {
         Client client = clientDao.getClient(clientId);
 
         if (null == client) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        } else if (grantType.equals(CLIENT_CREDENTIALS)
+        } else if ((grantType.equals(CLIENT_CREDENTIALS) || grantType.equals(PASSWORD))
               && (!Strings.isNullOrEmpty(client.getClientSecret()))
               && !client.getClientSecret().equals(clientSecret)) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
