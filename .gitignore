@@ -12,6 +12,7 @@ local.yaml
 /oceanschedules/mvnw.cmd
 /oceanschedules/.mvn/
 /oceanschedules/nb-configuration.xml
+/cam/native-libs/
 /.mvn/
 /mvnw
 /mvnw.cmd
