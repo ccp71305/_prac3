@@ -47,8 +47,8 @@ public class NetworkParticipantService {
         return networkParticipantDao.getNetworkParticipantById(networkParticipantId);
     }
 
-    public NetworkParticipant addNetworkParticipant(NetworkParticipant invitedParticipant) {
-        return networkParticipantDao.addNetworkParticipant(invitedParticipant);
+    public NetworkParticipant addNetworkParticipant(NetworkParticipant participant) {
+        return networkParticipantDao.addNetworkParticipant(participant);
     }
 
     public List<NetworkParticipant> searchNetworkParticipant(String globalId, String name, String name1, String name2, String status, String inttraCompanyId, String carrierId, String scacCode, String networkFunctionCode, Integer globalParentId) {
@@ -59,8 +59,8 @@ public class NetworkParticipantService {
         return networkParticipantDao.getAllNetworkParticipants();
     }
 
-    public NetworkParticipant upsertNetworkParticipant(NetworkParticipant networkParticipant) {
-        return networkParticipantDao.upsertNetworkParticipant(networkParticipant);
+    public NetworkParticipant upsertNetworkParticipant(NetworkParticipant participant) {
+        return networkParticipantDao.upsertNetworkParticipant(participant);
     }
 
     public static int getGlobalParentId(NetworkParticipant participant) {

@@ -87,16 +87,21 @@ public class NetworkParticipantDaoTest {
     }
 
     @Test
-    public void getNetworkParticipantByNameWildcard() throws Exception {
-        NetworkParticipant networkParticipant1 = addNetworkParticipant("Nike Global");
+    public void getHeadquarterNetworkParticipantByNameWildcard() throws Exception {
+        NetworkParticipant participant = buildNetworkParticipant("Nike Global");
+        participant.setHeadquarter(true);
+        final NetworkParticipant networkParticipant = persistenceLayer.addNetworkParticipant(participant);
+        npIds.add(networkParticipant.getId());
 
-        NetworkParticipant networkParticipant = new NetworkParticipant();
-        networkParticipant.setName("Nike%");
-        networkParticipant.setName1("Disjunction search by name");
-        networkParticipant.setGlobalParentId(-1);
-        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(networkParticipant);
+        NetworkParticipant searchBy = new NetworkParticipant();
+        searchBy.setName("Nike%");
+        searchBy.setName1("Disjunction search by name");
+        searchBy.setHeadquarter(true);
+        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(searchBy);
         assertThat(networkParticipants).hasSize(1);
-        assertThat(networkParticipants.get(0).getName()).isEqualTo(networkParticipant1.getName());
+        NetworkParticipant matchingParticipant = networkParticipants.get(0);
+        assertThat(matchingParticipant.getName()).isEqualTo(participant.getName());
+        assertThat(matchingParticipant.isHeadquarter()).isTrue();
     }
 
     @Test
