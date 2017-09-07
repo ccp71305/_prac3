@@ -62,9 +62,6 @@ public class AuthResource {
     private final OktaAuthenticator oktaAuthenticator;
 
     private javax.ws.rs.client.Client jerseyClient;
-    private String octaUrl;
-    private String octaAccessToken;
-    private boolean isOktaEnabled;
 
     protected static SecureRandom random = new SecureRandom();
 
@@ -75,9 +72,6 @@ public class AuthResource {
         this.ptuiAuthenticator = ptuiAuthenticator;
         this.odexRedirectURL = UriBuilder.fromUri(applicationConfiguration.getPartnerDetails().getPartnerURL()).build();
         this.jerseyClient = jerseyClient;
-        this.octaUrl = applicationConfiguration.getSecurityResources().getOktaConfig().getOktaUrl();
-        this.isOktaEnabled = applicationConfiguration.getSecurityResources().getOktaConfig().isOktaEnabled();
-        this.octaAccessToken = applicationConfiguration.getSecurityResources().getOktaConfig().getOktaAccessToken();
         this.oktaAuthenticator = oktaAuthenticator;
     }
 
