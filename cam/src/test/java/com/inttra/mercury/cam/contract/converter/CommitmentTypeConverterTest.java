@@ -10,7 +10,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class CommitmentTypeConvertTest {
+public class CommitmentTypeConverterTest {
 
     private final CommitmentTypeConverter commitmentTypeConverter = new CommitmentTypeConverter();
 

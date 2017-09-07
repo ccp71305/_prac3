@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
+import io.dropwizard.jersey.jsr310.LocalDateParam;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.Consumes;
@@ -22,8 +23,8 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 
 @Path("/contract")
 @Slf4j
@@ -42,7 +43,7 @@ public class ContractResource {
     @Path("all")
     @Timed
     public List<Contract> getAll(@Context SecurityContext securityContext) {
-        User user = (User) securityContext.getUserPrincipal();
+        final User user = (User) securityContext.getUserPrincipal();
         //TODO: get global participant id instead of company id
         return contractService.getAllContracts(user.getCompanyId());
     }
@@ -51,22 +52,11 @@ public class ContractResource {
     @Path("/{contractNumber}")
     public Contract getById(@Context SecurityContext securityContext,
                             @PathParam("contractNumber") String contractNumber,
-                            @QueryParam("effectiveFrom") String effectiveFrom,
-                            @QueryParam("effectiveUntil") String effectiveUntil) {
-
-        DateTimeFormatter dtf = DateTimeFormatter.ISO_DATE;
-
-        LocalDate effectiveFromDt = null;
-        if (effectiveFrom != null) {
-            effectiveFromDt = LocalDate.parse(effectiveFrom, dtf);
-        }
-
-        LocalDate effectiveUntilDt = null;
-        if (effectiveUntil != null) {
-            effectiveUntilDt = LocalDate.parse(effectiveUntil);
-        }
-
-        User user = (User) securityContext.getUserPrincipal();
+                            @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
+                            @QueryParam("effectiveUntil") Optional<LocalDateParam> effectiveUntil) {
+        final User user = (User) securityContext.getUserPrincipal();
+        final LocalDate effectiveFromDt = effectiveFrom.map(LocalDateParam::get).orElse(null);
+        final LocalDate effectiveUntilDt = effectiveUntil.map(LocalDateParam::get).orElse(null);
         return contractService.getContractById(contractNumber, effectiveFromDt, effectiveUntilDt, user.getCompanyId());
     }
 
@@ -76,7 +66,7 @@ public class ContractResource {
         if (isInvalidContract(contract)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-        User user = (User) securityContext.getUserPrincipal();
+        final User user = (User) securityContext.getUserPrincipal();
         //TODO: get global participant id instead of company id
         return contractService.saveContract(contract, user.getCompanyId());
     }
@@ -85,26 +75,15 @@ public class ContractResource {
     @Timed
     public void delete(@Context SecurityContext securityContext,
                        @QueryParam("contractNumber") String contractNumber,
-                       @QueryParam("effectiveFrom") String effectiveFrom,
-                       @QueryParam("effectiveUntil") String effectiveUntil) {
+                       @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
+                       @QueryParam("effectiveUntil") Optional<LocalDateParam> effectiveUntil) {
 
-        User user = (User) securityContext.getUserPrincipal();
+        final User user = (User) securityContext.getUserPrincipal();
         //TODO: get global participant id instead of company id
+        final LocalDate effectiveFromDt = effectiveFrom.map(LocalDateParam::get).orElse(null);
+        final LocalDate effectiveUntilDt = effectiveUntil.map(LocalDateParam::get).orElse(null);
 
-        DateTimeFormatter dtf = DateTimeFormatter.ISO_DATE;
-
-        LocalDate effectiveFromDt = null;
-        if (effectiveFrom != null) {
-            effectiveFromDt = LocalDate.parse(effectiveFrom, dtf);
-        }
-
-        LocalDate effectiveUntilDt = null;
-        if (effectiveUntil != null) {
-            effectiveUntilDt = LocalDate.parse(effectiveUntil);
-        }
-
-        contractService.deleteContract(contractNumber, effectiveFromDt,
-                effectiveUntilDt, user.getCompanyId());
+        contractService.deleteContract(contractNumber, effectiveFromDt, effectiveUntilDt, user.getCompanyId());
     }
 
     private boolean isInvalidContract(Contract contract) {
