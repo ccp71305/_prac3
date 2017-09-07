@@ -17,6 +17,9 @@ public class SecurityResources {
 
     private OktaConfig oktaConfig;
 
+    public SecurityResources() {
+    }
+
     public SecurityResources(boolean securityContextMocked, String ptuiAuthenticationUri, String oauthTokenValidationUri, String userInfoUri, OktaConfig oktaConfig) {
         this.securityContextMocked = securityContextMocked;
         this.ptuiAuthenticationUri = ptuiAuthenticationUri;
