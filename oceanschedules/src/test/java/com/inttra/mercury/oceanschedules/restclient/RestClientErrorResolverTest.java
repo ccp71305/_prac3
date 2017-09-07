@@ -267,7 +267,7 @@ public class RestClientErrorResolverTest {
         try {
             Deencapsulation.invoke(restClientErrorResolver, "handleClientError",
                     Response.Status.UNAUTHORIZED.getStatusCode());
-        } catch (MercuryOSServiceException mse) {
+        } catch (MercurySecurityException mse) {
             errorCode = mse.getErrorCode();
         }
         Assert.assertEquals("Expected exception type ",
@@ -285,7 +285,7 @@ public class RestClientErrorResolverTest {
         try {
             Deencapsulation.invoke(restClientErrorResolver, "handleClientError",
                     Response.Status.FORBIDDEN.getStatusCode());
-        } catch (MercuryOSServiceException mse) {
+        } catch (MercurySecurityException mse) {
             errorCode = mse.getErrorCode();
         }
         Assert.assertEquals("Expected exception type ",

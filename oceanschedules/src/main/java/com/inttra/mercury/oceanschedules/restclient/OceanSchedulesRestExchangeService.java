@@ -4,9 +4,14 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.oceanschedules.exception.MercurySecurityException.MER_SEC_EX;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
+import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.ws.rs.HttpMethod;
@@ -25,12 +30,15 @@ import lombok.extern.slf4j.Slf4j;
  *
  */
 @Slf4j
+@Singleton
 public class OceanSchedulesRestExchangeService implements RestExchangeService {
 
     private final RestClientErrorResolver restClientErrorResolver = new RestClientErrorResolver();
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private final Map<String, ResourceOwner> resourceOwnerLocks = new HashMap<>();
+    private static final int RETRY_COUNT = 2;
 
     private final Client client;
     private final AuthorizationService authorizationService;
@@ -41,6 +49,9 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         this.authorizationService = authorizationService;
         client.register(authorizationService.getElasticSearchAuthorizationFilter());
         this.client = client;
+        for (ResourceOwner owner : ResourceOwner.values()) {
+            resourceOwnerLocks.put(owner.getOwner(), owner);
+        }
     }
 
     /**
@@ -59,29 +70,61 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
         }
-        if (serviceDiscoveryRTO.isAuthorizationRequired()) {
-            applySecurityAuthorizations(serviceDiscoveryRTO);
+        return doPerformRestRequestWithRetry(serviceDiscoveryRTO, responseClass, RETRY_COUNT);
+    }
+
+    private <T> List<T> doPerformRestRequestWithRetry(ServiceDiscoveryConfig serviceDiscoveryRTO,
+            Class<T> responseClass, int retryCount) {
+        MercuryUuidException lastException = null;
+        for (int r = 0; r < retryCount; r++) {
+            try {
+                if (serviceDiscoveryRTO.isAuthorizationRequired()) {
+                    applySecurityAuthorizations(serviceDiscoveryRTO);
+                }
+                return doPerformRestRequest(serviceDiscoveryRTO, responseClass);
+            } catch (MercuryUuidException mue) {
+                lastException = mue;
+                if (mue.getErrorCode() == MER_SEC_EX.MERCURY_RESOURCE_UNAUTHORIZED.getErrorCode()) {
+                    authorizationService.invalidateOwnerCredentials(serviceDiscoveryRTO.getOwner());
+                }
+            }
         }
-        return doPerformRestRequest(serviceDiscoveryRTO, responseClass);
+        if (lastException != null) {
+            throw lastException;
+        }
+        throw new MercuryOSServiceException(
+                MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
     }
 
     private void applySecurityAuthorizations(ServiceDiscoveryConfig serviceDiscoveryRTO) {
-        if (serviceDiscoveryRTO.getOwner().equals(ResourceOwner.INTTRA.getOwner())) {
+        if (authorizationService.applyCachedAuthorization(serviceDiscoveryRTO)) {
             return;
         }
-        ServiceDiscoveryConfig authorizationApi = authorizationService.getAuthorizationApi(
-                serviceDiscoveryRTO.getOwner());
-        if (authorizationApi != null) {
-            List<Response> authorizationResponse = doPerformRestRequest(authorizationApi,
-                    Response.class);
-            authorizationService.applyAuthorizationToRequest(serviceDiscoveryRTO,
-                    authorizationResponse.get(0), OBJECT_MAPPER);
-        } else {
-            log.error("Failed to add required authorizations for api call -> " +
-                    serviceDiscoveryRTO.toString());
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_FAILURE_TO_ADD_AUTHORIZATIONS);
+        synchronized (getLockByResourceOwner(serviceDiscoveryRTO.getOwner())) {
+            if (authorizationService.applyCachedAuthorization(serviceDiscoveryRTO)) {
+                return;
+            }
+            ServiceDiscoveryConfig authorizationApi = authorizationService.getAuthorizationApi(
+                    serviceDiscoveryRTO.getOwner());
+            if (authorizationApi != null) {
+                List<Response> authorizationResponse = doPerformRestRequest(authorizationApi,
+                        Response.class);
+                authorizationService.applyAuthorizationToRequest(serviceDiscoveryRTO,
+                        authorizationResponse.get(0), OBJECT_MAPPER);
+            } else {
+                log.error("Failed to add required authorizations for api call -> " +
+                        serviceDiscoveryRTO.toString());
+                throw new MercuryOSServiceException(
+                        MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_FAILURE_TO_ADD_AUTHORIZATIONS);
+            }
         }
+    }
+
+    private ResourceOwner getLockByResourceOwner(String owner) {
+        if (FunctionUtils.mapContainsKey(resourceOwnerLocks, owner)) {
+            return resourceOwnerLocks.get(owner);
+        }
+        return resourceOwnerLocks.get(ResourceOwner.UNKNOWN.getOwner());
     }
 
     private <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO,

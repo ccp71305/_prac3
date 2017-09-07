@@ -8,11 +8,10 @@ import com.inttra.mercury.oceanschedules.rto.InttraAuthorization;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
-
-import javax.ws.rs.core.Response;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import javax.ws.rs.core.Response;
 
 /**
  * This class manages authorization request configurations for external carrier requests as well as
@@ -21,6 +20,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  */
 public class AuthorizationService {
+
+    private static final String SCHEDULE_TYPE = "schedule";
     private final ServiceLocator serviceLocator;
 
     /*
@@ -49,6 +50,18 @@ public class AuthorizationService {
         return null;
     }
 
+    public boolean applyCachedAuthorization(ServiceDiscoveryConfig serviceDiscoveryConfig) {
+        if (serviceDiscoveryConfig.getOwner().equals(ResourceOwner.INTTRA.getOwner()) &&
+                serviceDiscoveryConfig.getType().equals(SCHEDULE_TYPE)) {
+            String authToken = AUTH_CACHE.get(ResourceOwner.INTTRA.getOwner());
+            if (authToken != null) {
+                addAuthorizationToHeaders(serviceDiscoveryConfig, authToken);
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Using an authorization response, this method determined how to extract and apply those
      * authorizations to a secure rest api request. This is handled here because carriers as well as
@@ -63,11 +76,12 @@ public class AuthorizationService {
      */
     public void applyAuthorizationToRequest(ServiceDiscoveryConfig serviceDiscoveryConfig,
             Response authorizationResponse, ObjectMapper objectMapper) {
-        if (ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryConfig.getOwner())) {
+        String owner = serviceDiscoveryConfig.getOwner();
+        if (ResourceOwner.INTTRA.getOwner().equals(owner)) {
             InttraAuthorization inttraAuthorization = getInttraAuthorization(objectMapper,
                     authorizationResponse);
             String authorizationHeader = buildInttraAuthorizationHeader(inttraAuthorization);
-            AUTH_CACHE.put(ResourceOwner.INTTRA.getOwner(), authorizationHeader);
+            AUTH_CACHE.put(owner, authorizationHeader);
             addAuthorizationToHeaders(serviceDiscoveryConfig, authorizationHeader);
         }
     }
@@ -100,5 +114,9 @@ public class AuthorizationService {
             Response authorizationResponse) {
         return RestClientResponseResolver.mapResponseEntity(objectMapper, authorizationResponse,
                 InttraAuthorization.class).get(0);
+    }
+
+    public void invalidateOwnerCredentials(String owner) {
+        AUTH_CACHE.remove(owner);
     }
 }
