@@ -34,13 +34,14 @@ import static org.mockito.Mockito.verifyZeroInteractions;
 public class ConnectionSearchServiceTest {
     private static final ConnectionType CONNECTION_TYPE = ConnectionType.CUSTOMER;
     private static final Integer INTTRA_COMPANY_ID = 12345;
-    private static final Integer MANAGING_1_ID = 123;
-    private static final Integer MANAGING_1_ID_GLOBAL = 12;
-    private static final Integer MANAGING_2_ID = 234;
-    private static final Integer CUSTOMER_ID = 789;
+    private static final Integer MANAGING_1_ID = 100;
+    private static final Integer MANAGING_1_ID_GLOBAL = 10;
+    private static final Integer MANAGING_2_ID = 200;
+    private static final Integer CUSTOMER_ID = 700;
     private static final String NAME_PATTERN = "namePattern";
     private static final String AUTH_TOKEN = "Bearer userToken";
     private static final String SOME_ALIAS = "someAlias";
+    private static final int CUSTOMER_GLOBAL_PARENT_ID = 70;
 
     @Mock
     private ConnectionsDao connectionsDao;
@@ -57,7 +58,7 @@ public class ConnectionSearchServiceTest {
 
     private ConnectionDetails cDetails1, cDetails2;
 
-    private NetworkParticipant managing1, managing2, customer;
+    private NetworkParticipant managing1, managing2, customer, customerParent;
 
     @Before
     public void setUp() throws Exception {
@@ -68,10 +69,12 @@ public class ConnectionSearchServiceTest {
 
         managing1 = createClient(MANAGING_1_ID, MANAGING_1_ID_GLOBAL);
         managing2 = createClient(MANAGING_2_ID, null);
-        customer = createClient(CUSTOMER_ID, null);
+        customer = createClient(CUSTOMER_ID, CUSTOMER_GLOBAL_PARENT_ID);
+        customerParent = createClient(CUSTOMER_GLOBAL_PARENT_ID, null);
         given(networkParticipantService.getNetworkParticipantById(MANAGING_1_ID)).willReturn(managing1);
         given(networkParticipantService.getNetworkParticipantById(MANAGING_2_ID)).willReturn(managing2);
         given(networkParticipantService.getNetworkParticipantById(CUSTOMER_ID)).willReturn(customer);
+        given(networkParticipantService.getNetworkParticipantById(CUSTOMER_GLOBAL_PARENT_ID)).willReturn(customerParent);
 
         given(aliasService.getAliasBetweenNetworkParticipants(eq(MANAGING_1_ID_GLOBAL), eq(CUSTOMER_ID), anyString()))
                 .willReturn(Optional.of(new Alias(MANAGING_1_ID_GLOBAL, CUSTOMER_ID, SOME_ALIAS, true, true)));
@@ -120,10 +123,12 @@ public class ConnectionSearchServiceTest {
         verify(networkParticipantService).getNetworkParticipantById(MANAGING_1_ID);
         verify(networkParticipantService).getNetworkParticipantById(MANAGING_2_ID);
         verify(networkParticipantService).getNetworkParticipantById(CUSTOMER_ID);
+        verify(networkParticipantService).getNetworkParticipantById(CUSTOMER_GLOBAL_PARENT_ID);
 
         verify(aliasService).getAliasBetweenNetworkParticipants(eq(MANAGING_1_ID_GLOBAL), eq(CUSTOMER_ID), any());
         verify(aliasService).getAliasBetweenNetworkParticipants(eq(MANAGING_2_ID), eq(CUSTOMER_ID), any());
     }
+
 
     @Test
     public void shouldSearchWithGlobalParentId() throws Exception {
@@ -143,6 +148,7 @@ public class ConnectionSearchServiceTest {
         verify(networkParticipantService).getNetworkParticipantById(MANAGING_1_ID);
         verify(networkParticipantService).getNetworkParticipantById(MANAGING_2_ID);
         verify(networkParticipantService).getNetworkParticipantById(CUSTOMER_ID);
+        verify(networkParticipantService).getNetworkParticipantById(CUSTOMER_GLOBAL_PARENT_ID);
 
         verify(aliasService).getAliasBetweenNetworkParticipants(eq(MANAGING_1_ID_GLOBAL), eq(CUSTOMER_ID), any());
         verify(aliasService).getAliasBetweenNetworkParticipants(eq(MANAGING_2_ID), eq(CUSTOMER_ID), any());

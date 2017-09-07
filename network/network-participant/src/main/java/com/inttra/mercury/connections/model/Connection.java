@@ -21,4 +21,6 @@ public class Connection {
 
     @NotNull
     private NetworkParticipant participant;
+
+    private NetworkParticipant parentParticipant;
 }

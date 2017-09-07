@@ -57,7 +57,11 @@ public class ConnectionSearchService {
                                     final Map<Integer, NetworkParticipant> localCache) {
         final Connection connection = new Connection();
         connection.setManagingParticipant(fromCache(localCache, connectionDetails.getSourceNetworkParticipantId()));
-        connection.setParticipant(fromCache(localCache, connectionDetails.getTargetNetworkParticipantId()));
+        NetworkParticipant refParticipant = fromCache(localCache, connectionDetails.getTargetNetworkParticipantId());
+        connection.setParticipant(refParticipant);
+        if (refParticipant.getGlobalParentId() != null) {
+            connection.setParentParticipant(fromCache(localCache, refParticipant.getGlobalParentId()));
+        }
         return connection;
     }
 
