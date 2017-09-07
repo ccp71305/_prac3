@@ -37,25 +37,27 @@ public class ConnectionInvitationService {
         Optional<NetworkParticipant> clientByInttraCompanyId = networkParticipantService.findNetworkParticipant(inttraCompanyId);
         if (clientByInttraCompanyId.isPresent()) {
             final NetworkParticipant client = clientByInttraCompanyId.get();
-            final int globalParentId = NetworkParticipantService.getGlobalParentId(client);
+            final int clientParentId = NetworkParticipantService.getGlobalParentId(client);
 
-            NetworkParticipant newParticipant = createParticipant(invitation);
+            final NetworkParticipant newParticipant = createParticipant(invitation);
+            Optional<NetworkParticipant> newParticipantsGlobalParent = getNewParticipantsGlobalParent(invitation);
+            newParticipantsGlobalParent.ifPresent(parent -> newParticipant.setGlobalParentId(parent.getId()));
             NetworkParticipant invitedParticipant = networkParticipantService.addNetworkParticipant(newParticipant);
             final int invitedParticipantId = invitedParticipant.getId();
 
             NetworkParticipant managingParticipant = getManagingParticipant(invitation, client);
             final int managingParticipantId = managingParticipant.getId();
 
-            saveConnectionDetails(globalParentId, managingParticipantId, invitedParticipantId);
+            saveConnectionDetails(clientParentId, managingParticipantId, invitedParticipantId);
 
             Optional<Alias> newAlias = Optional.empty();
             if (StringUtils.isNotBlank(invitation.getAlias())) {
-                final Alias alias = new Alias(globalParentId, invitedParticipantId, invitation.getAlias(), true, true);
+                final Alias alias = new Alias(clientParentId, invitedParticipantId, invitation.getAlias(), true, true);
                 newAlias = aliasServiceClient.create(alias, accessToken);
             }
 
             String alias = newAlias.map(Alias::getAlias).orElse(null);
-            return Optional.of(new Connection(managingParticipant, alias, invitedParticipant));
+            return Optional.of(new Connection(managingParticipant, alias, invitedParticipant, newParticipantsGlobalParent.orElse(null)));
         }
         return Optional.empty();
     }
@@ -84,15 +86,17 @@ public class ConnectionInvitationService {
 
     private NetworkParticipant createParticipant(ParticipantInvitation invitation) {
         NetworkParticipant invitedParticipant = new NetworkParticipant();
-        if (!invitation.isGlobalParent() && invitation.getGlobalParticipantId() > 0) {
-            NetworkParticipant globalParent = networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId());
-            if (globalParent != null) {
-                invitedParticipant.setGlobalParentId(invitation.getGlobalParticipantId());
-            }
-        }
         invitedParticipant.setAddress(Collections.singletonList(invitation.getAddress()));
         invitedParticipant.setName(invitation.getName());
         invitedParticipant.setRegistered(true);
         return invitedParticipant;
+    }
+
+    private Optional<NetworkParticipant> getNewParticipantsGlobalParent(ParticipantInvitation invitation) {
+        if (!invitation.isGlobalParent() && invitation.getGlobalParticipantId() > 0) {
+            NetworkParticipant globalParent = networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId());
+            return Optional.ofNullable(globalParent);
+        }
+        return Optional.empty();
     }
 }
