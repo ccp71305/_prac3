@@ -1,5 +1,6 @@
 package com.inttra.mercury.auth.resources;
 
+import com.inttra.mercury.auth.model.AuthRequest;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.auth.persistence.TokenDao;
@@ -87,7 +88,7 @@ public class AuthResourceTest {
 
     @Test
     public void authenticate() throws Exception {
-        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(),"devtest@inttra.com", "Password-1", "password", null);
+        Token token = authenticationResource.authenticate(AuthRequest.builder().clientId(client.getClientId()).clientSecret(client.getClientSecret()).username("devtest@inttra.com").password("Password-1").grantType("password").build());
         assertTrue(token != null);
 
         if (token != null) {

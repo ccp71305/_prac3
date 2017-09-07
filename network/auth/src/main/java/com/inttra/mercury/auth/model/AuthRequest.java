@@ -17,7 +17,7 @@ public class AuthRequest {
     String password;
 
     @JsonProperty("grant_type")
-    String grant_type;
+    String grantType;
 
     @JsonProperty("client_id")
     private String clientId;
@@ -25,4 +25,11 @@ public class AuthRequest {
     @JsonProperty("client_secret")
     private String clientSecret;
 
+    public AuthRequest(String username, String password, String grantType, String clientId, String clientSecret) {
+        this.username = username;
+        this.password = password;
+        this.grantType = grantType;
+        this.clientId = clientId;
+        this.clientSecret = clientSecret;
+    }
 }

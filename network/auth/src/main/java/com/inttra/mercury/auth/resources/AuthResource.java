@@ -118,11 +118,11 @@ public class AuthResource {
     @POST
     @Timed
     public Token authenticate(AuthRequest authRequest) {
-        if (authRequest.getGrant_type() == null || (!authRequest.getGrant_type().equals(PASSWORD))) {
+        if (authRequest.getGrantType() == null || (!authRequest.getGrantType().equals(PASSWORD))) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
 
-        if (authRequest.getGrant_type().equals(PASSWORD)) {
+        if (authRequest.getGrantType().equals(PASSWORD)) {
             if (Strings.isNullOrEmpty(authRequest.getUsername()) || Strings.isNullOrEmpty(authRequest.getPassword())) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
