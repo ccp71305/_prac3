@@ -20,7 +20,7 @@ public class ParticipantInvitation {
     private Address address;
 
     /**
-     * Is headquarter
+     * true if new Participant is parent itself
      */
     private boolean globalParent;
 
@@ -29,9 +29,6 @@ public class ParticipantInvitation {
      */
     private int globalParticipantId;
 
-    /**
-     * Controlling branch
-     */
     private int managingParticipantId;
 
     @ValidationMethod(message = "city may not be blank")
