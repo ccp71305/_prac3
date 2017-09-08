@@ -32,4 +32,7 @@ public class AuthRequest {
         this.clientId = clientId;
         this.clientSecret = clientSecret;
     }
+
+    public AuthRequest() {
+    }
 }
