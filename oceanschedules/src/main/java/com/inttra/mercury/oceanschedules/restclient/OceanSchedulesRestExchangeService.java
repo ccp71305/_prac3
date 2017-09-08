@@ -37,7 +37,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-    private final Map<String, ResourceOwner> resourceOwnerLocks = new HashMap<>();
+    private final Map<String, ResourceOwner> authRequestOwnerLocks = new HashMap<>();
     private static final int RETRY_COUNT = 1;
 
     private final Client client;
@@ -50,7 +50,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         client.register(authorizationService.getElasticSearchAuthorizationFilter());
         this.client = client;
         for (ResourceOwner owner : ResourceOwner.values()) {
-            resourceOwnerLocks.put(owner.getOwner(), owner);
+            authRequestOwnerLocks.put(owner.getOwner(), owner);
         }
     }
 
@@ -85,7 +85,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             } catch (MercuryUuidException mue) {
                 lastException = mue;
                 if (mue.getErrorCode() == MER_SEC_EX.MERCURY_RESOURCE_UNAUTHORIZED.getErrorCode()) {
-                    authorizationService.invalidateOwnerCredentials(serviceDiscoveryRTO.getOwner());
+                    authorizationService.invalidateOwnerCredentials(serviceDiscoveryRTO);
                 }
             }
         }
@@ -100,16 +100,17 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         if (authorizationService.applyCachedAuthorization(serviceDiscoveryRTO)) {
             return;
         }
-        synchronized (getLockByResourceOwner(serviceDiscoveryRTO.getOwner())) {
+        String owner = serviceDiscoveryRTO.getOwner();
+        synchronized (getAuthRequestLockByResourceOwner(owner)) {
             if (authorizationService.applyCachedAuthorization(serviceDiscoveryRTO)) {
                 return;
             }
             ServiceDiscoveryConfig authorizationApi = authorizationService.getAuthorizationApi(
-                    serviceDiscoveryRTO.getOwner());
+                    owner);
             if (authorizationApi != null) {
                 List<Response> authorizationResponse = doPerformRestRequest(authorizationApi,
                         Response.class);
-                authorizationService.applyAuthorizationToRequest(serviceDiscoveryRTO,
+                authorizationService.applyAndStoreNewAuthorization(serviceDiscoveryRTO,
                         authorizationResponse.get(0), OBJECT_MAPPER);
             } else {
                 log.error("Failed to add required authorizations for api call -> " +
@@ -120,11 +121,11 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         }
     }
 
-    private ResourceOwner getLockByResourceOwner(String owner) {
-        if (FunctionUtils.mapContainsKey(resourceOwnerLocks, owner)) {
-            return resourceOwnerLocks.get(owner);
+    private ResourceOwner getAuthRequestLockByResourceOwner(String owner) {
+        if (FunctionUtils.mapContainsKey(authRequestOwnerLocks, owner)) {
+            return authRequestOwnerLocks.get(owner);
         }
-        return resourceOwnerLocks.get(ResourceOwner.UNKNOWN.getOwner());
+        return authRequestOwnerLocks.get(ResourceOwner.UNKNOWN.getOwner());
     }
 
     private <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO,

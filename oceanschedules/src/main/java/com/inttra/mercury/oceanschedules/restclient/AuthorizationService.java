@@ -2,16 +2,19 @@ package com.inttra.mercury.oceanschedules.restclient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.controller.ElasticSearchAuthorizationFilter;
 import com.inttra.mercury.oceanschedules.rto.InttraAuthorization;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
+import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.ws.rs.core.Response;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * This class manages authorization request configurations for external carrier requests as well as
@@ -19,9 +22,12 @@ import javax.ws.rs.core.Response;
  * required authorization api if necessary and inject credentials into the object.
  *
  */
+@Singleton
+@Slf4j
 public class AuthorizationService {
 
     private static final String SCHEDULE_TYPE = "schedule";
+    private static final String AUTHORIZATION_HEADER = HttpHeaderEnum.AUTHORIZATION.getAttribute();
     private final ServiceLocator serviceLocator;
 
     /*
@@ -33,6 +39,14 @@ public class AuthorizationService {
     @Inject
     public AuthorizationService(ServiceLocator serviceLocator) {
         this.serviceLocator = serviceLocator;
+    }
+
+    public ElasticSearchAuthorizationFilter getElasticSearchAuthorizationFilter() {
+        ElasticSearchAuthorizationFilter elasticSearchAuthorizationFilter =
+                new ElasticSearchAuthorizationFilter();
+        elasticSearchAuthorizationFilter.setInttraScheduleResource(serviceLocator.
+                getInttraScheduleResource());
+        return elasticSearchAuthorizationFilter;
     }
 
     /**
@@ -50,12 +64,19 @@ public class AuthorizationService {
         return null;
     }
 
+    /**
+     * If found in the auth cache, this method will appropriately add the authorizations to the
+     * ServiceDiscoveryConfig object based on the requirements of the request owner
+     *
+     * @param serviceDiscoveryConfig
+     * @return
+     */
     public boolean applyCachedAuthorization(ServiceDiscoveryConfig serviceDiscoveryConfig) {
-        if (serviceDiscoveryConfig.getOwner().equals(ResourceOwner.INTTRA.getOwner()) &&
+        if (ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryConfig.getOwner()) &&
                 !serviceDiscoveryConfig.getType().equals(SCHEDULE_TYPE)) {
             String authToken = AUTH_CACHE.get(ResourceOwner.INTTRA.getOwner());
             if (authToken != null) {
-                addAuthorizationToHeaders(serviceDiscoveryConfig, authToken);
+                addAuthorizationHeader(serviceDiscoveryConfig, authToken);
                 return true;
             }
         }
@@ -74,7 +95,7 @@ public class AuthorizationService {
      * @param objectMapper pre-configured object mapper to be used in extracting authorizations from
      * the authorizationResponse, ie. header, payload
      */
-    public void applyAuthorizationToRequest(ServiceDiscoveryConfig serviceDiscoveryConfig,
+    public void applyAndStoreNewAuthorization(ServiceDiscoveryConfig serviceDiscoveryConfig,
             Response authorizationResponse, ObjectMapper objectMapper) {
         String owner = serviceDiscoveryConfig.getOwner();
         if (ResourceOwner.INTTRA.getOwner().equals(owner)) {
@@ -82,16 +103,19 @@ public class AuthorizationService {
                     authorizationResponse);
             String authorizationHeader = buildInttraAuthorizationHeader(inttraAuthorization);
             AUTH_CACHE.put(owner, authorizationHeader);
-            addAuthorizationToHeaders(serviceDiscoveryConfig, authorizationHeader);
+            addAuthorizationHeader(serviceDiscoveryConfig, authorizationHeader);
         }
     }
 
-    public ElasticSearchAuthorizationFilter getElasticSearchAuthorizationFilter() {
-        ElasticSearchAuthorizationFilter elasticSearchAuthorizationFilter =
-                new ElasticSearchAuthorizationFilter();
-        elasticSearchAuthorizationFilter.setInttraScheduleResource(serviceLocator.
-                getInttraScheduleResource());
-        return elasticSearchAuthorizationFilter;
+    /**
+     * This method removes, found to be invalid, credentials from the auth cache previously used in
+     * a ServiceDiscoveryConfig request
+     *
+     * @param serviceDiscoveryConfig
+     */
+    public void invalidateOwnerCredentials(ServiceDiscoveryConfig serviceDiscoveryConfig) {
+        String owner = serviceDiscoveryConfig.getOwner();
+        AUTH_CACHE.remove(owner, extractOwnerCredentials(serviceDiscoveryConfig));
     }
 
     private String buildInttraAuthorizationHeader(InttraAuthorization inttraAuthorization) {
@@ -100,7 +124,7 @@ public class AuthorizationService {
         return authorizationHeader;
     }
 
-    private void addAuthorizationToHeaders(ServiceDiscoveryConfig serviceDiscoveryConfig,
+    private void addAuthorizationHeader(ServiceDiscoveryConfig serviceDiscoveryConfig,
             String authorizationHeader) {
         Map<String, String> headers = serviceDiscoveryConfig.getHeaders();
         if (headers == null) {
@@ -108,6 +132,17 @@ public class AuthorizationService {
         }
         headers.put(HttpHeaderEnum.AUTHORIZATION.getAttribute(), authorizationHeader);
         serviceDiscoveryConfig.setHeaders(headers);
+    }
+
+    private String extractOwnerCredentials(ServiceDiscoveryConfig serviceDiscoveryConfig) {
+        if (ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryConfig.getOwner())) {
+            Map<String, String> headers = serviceDiscoveryConfig.getHeaders();
+            if (FunctionUtils.mapContainsKey(headers, AUTHORIZATION_HEADER)) {
+                return headers.get(AUTHORIZATION_HEADER);
+
+            }
+        }
+        return null;
     }
 
     private InttraAuthorization getInttraAuthorization(ObjectMapper objectMapper,
