@@ -75,7 +75,6 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
 
     private <T> List<T> doPerformRestRequestWithRetry(ServiceDiscoveryConfig serviceDiscoveryRTO,
             Class<T> responseClass) {
-        MercuryUuidException lastException = null;
         for (int r = 0; r <= RETRY_COUNT; r++) {
             try {
                 if (serviceDiscoveryRTO.isAuthorizationRequired()) {
@@ -83,14 +82,13 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
                 }
                 return doPerformRestRequest(serviceDiscoveryRTO, responseClass);
             } catch (MercuryUuidException mue) {
-                lastException = mue;
                 if (mue.getErrorCode() == MER_SEC_EX.MERCURY_RESOURCE_UNAUTHORIZED.getErrorCode()) {
                     authorizationService.invalidateOwnerCredentials(serviceDiscoveryRTO);
                 }
+                if (r == RETRY_COUNT) {
+                    throw mue;
+                }
             }
-        }
-        if (lastException != null) {
-            throw lastException;
         }
         throw new MercuryOSServiceException(
                 MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
