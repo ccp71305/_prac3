@@ -139,7 +139,6 @@ public class AuthorizationService {
             Map<String, String> headers = serviceDiscoveryConfig.getHeaders();
             if (FunctionUtils.mapContainsKey(headers, AUTHORIZATION_HEADER)) {
                 return headers.get(AUTHORIZATION_HEADER);
-
             }
         }
         return null;

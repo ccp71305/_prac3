@@ -76,7 +76,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     private <T> List<T> doPerformRestRequestWithRetry(ServiceDiscoveryConfig serviceDiscoveryRTO,
             Class<T> responseClass) {
         MercuryUuidException lastException = null;
-        for (int r = 0; r < RETRY_COUNT; r++) {
+        for (int r = 0; r <= RETRY_COUNT; r++) {
             try {
                 if (serviceDiscoveryRTO.isAuthorizationRequired()) {
                     applySecurityAuthorizations(serviceDiscoveryRTO);
