@@ -36,12 +36,12 @@ public class OktaConfig {
     }
 
     public void setOktaUrl(String oktaUrl) {
-        parameterStore.fetch(oktaUrl);
+        oktaUrl = parameterStore.fetch(oktaUrl);
         this.oktaUrl = oktaUrl;
     }
 
     public void setOktaAccessToken(String oktaAccessToken) {
-        parameterStore.fetch(oktaAccessToken);
+        oktaAccessToken = parameterStore.fetch(oktaAccessToken);
         this.oktaAccessToken = oktaAccessToken;
     }
 
