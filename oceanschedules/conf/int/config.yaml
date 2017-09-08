@@ -66,10 +66,10 @@ jerseyClient:
   gzipEnabled: true
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
-  timeout: 10s
+  timeout: 5s
+  connectionTimeout: 2s
   gzipEnabled: false
   gzipEnabledForRequests: false
-  retries: 1
   
 securityResources:
   securityContextMocked: true
@@ -120,7 +120,7 @@ serviceDiscovery:
         endDate:
       headers:
       payload:
-      authorizationRequired: true
+      authorizationRequired: false
     - type: geography
       owner: inttra
       method: GET

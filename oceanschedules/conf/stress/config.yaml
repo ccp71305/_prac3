@@ -120,7 +120,7 @@ serviceDiscovery:
         endDate:
       headers:
       payload:
-      authorizationRequired: true
+      authorizationRequired: false
     - type: geography
       owner: inttra
       method: GET

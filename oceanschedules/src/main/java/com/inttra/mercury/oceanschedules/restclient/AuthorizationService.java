@@ -52,7 +52,7 @@ public class AuthorizationService {
 
     public boolean applyCachedAuthorization(ServiceDiscoveryConfig serviceDiscoveryConfig) {
         if (serviceDiscoveryConfig.getOwner().equals(ResourceOwner.INTTRA.getOwner()) &&
-                serviceDiscoveryConfig.getType().equals(SCHEDULE_TYPE)) {
+                !serviceDiscoveryConfig.getType().equals(SCHEDULE_TYPE)) {
             String authToken = AUTH_CACHE.get(ResourceOwner.INTTRA.getOwner());
             if (authToken != null) {
                 addAuthorizationToHeaders(serviceDiscoveryConfig, authToken);
