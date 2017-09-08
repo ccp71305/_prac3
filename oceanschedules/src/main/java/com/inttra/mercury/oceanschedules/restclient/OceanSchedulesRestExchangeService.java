@@ -38,7 +38,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     private final Map<String, ResourceOwner> resourceOwnerLocks = new HashMap<>();
-    private static final int RETRY_COUNT = 2;
+    private static final int RETRY_COUNT = 1;
 
     private final Client client;
     private final AuthorizationService authorizationService;
@@ -70,13 +70,13 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
         }
-        return doPerformRestRequestWithRetry(serviceDiscoveryRTO, responseClass, RETRY_COUNT);
+        return doPerformRestRequestWithRetry(serviceDiscoveryRTO, responseClass);
     }
 
     private <T> List<T> doPerformRestRequestWithRetry(ServiceDiscoveryConfig serviceDiscoveryRTO,
-            Class<T> responseClass, int retryCount) {
+            Class<T> responseClass) {
         MercuryUuidException lastException = null;
-        for (int r = 0; r < retryCount; r++) {
+        for (int r = 0; r < RETRY_COUNT; r++) {
             try {
                 if (serviceDiscoveryRTO.isAuthorizationRequired()) {
                     applySecurityAuthorizations(serviceDiscoveryRTO);
