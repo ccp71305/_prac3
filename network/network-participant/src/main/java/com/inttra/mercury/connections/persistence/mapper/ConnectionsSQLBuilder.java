@@ -22,7 +22,7 @@ public class ConnectionsSQLBuilder {
                 WHERE("n.name LIKE #{namePattern}");
             }
             if (onlyGlobalCustomers) {
-                WHERE("n.globalParentId IS NULL");
+                WHERE("n.headquarter = 1 AND n.globalParentId IS NULL");
             }
         }}.toString();
     }
