@@ -239,6 +239,10 @@ definitions:
       managingParticipant:
         $ref: '#/definitions/NetworkParticipant'
       participant:
+        description: referenced participant
+        $ref: '#/definitions/NetworkParticipant'
+      parentParticipant:
+        description:  parent of referenced participant if exists
         $ref: '#/definitions/NetworkParticipant'
     required:
       - managingParticipant

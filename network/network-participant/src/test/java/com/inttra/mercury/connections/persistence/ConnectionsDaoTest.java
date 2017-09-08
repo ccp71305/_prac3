@@ -177,9 +177,13 @@ public class ConnectionsDaoTest {
         // given
         insert(globalParticipant.getId(), customer.getId(), globalParticipant.getId(),
                 MODULE, CONNECTION_TYPE, true);
+
+        customer.setHeadquarter(true);
+        npMapper.update(customer);
         NetworkParticipant branchCustomer = createNetworkParticipant("Branch Customer");
         branchCustomer.setGlobalParentId(customer.getId());
         npMapper.insert(branchCustomer);
+
         insert(globalParticipant.getId(), branchCustomer.getId(), globalParticipant.getId(),
                 MODULE, CONNECTION_TYPE, true);
 
