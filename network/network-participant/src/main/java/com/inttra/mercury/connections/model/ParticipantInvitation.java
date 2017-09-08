@@ -4,17 +4,34 @@ import com.inttra.mercury.networkparticipant.model.Address;
 import io.dropwizard.validation.ValidationMethod;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.validator.constraints.NotEmpty;
+
+import javax.validation.Valid;
+import javax.validation.constraints.Size;
 
 @Data
 public class ParticipantInvitation {
-    @NotEmpty
+    @Size(min=1, max = 80)
     private String name;
-    @NotEmpty
+
+    @Size(min=1, max = 35)
     private String alias;
+
+    @Valid
     private Address address;
+
+    /**
+     * Is headquarter
+     */
     private boolean globalParent;
+
+    /**
+     * Global Parent of new Participant
+     */
     private int globalParticipantId;
+
+    /**
+     * Controlling branch
+     */
     private int managingParticipantId;
 
     @ValidationMethod(message = "city may not be blank")
