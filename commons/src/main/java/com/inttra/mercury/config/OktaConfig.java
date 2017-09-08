@@ -4,7 +4,6 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class OktaConfig {
-    private boolean isOktaEnabled;
     private String oktaUrl;
     private String oktaAccessToken;
 
@@ -12,7 +11,6 @@ public class OktaConfig {
 
     public OktaConfig(boolean isOktaEnabled, String oktaUrl, String oktaAccessToken) {
         initializeParameterStore();
-        this.isOktaEnabled = isOktaEnabled;
         this.oktaUrl = oktaUrl;
         this.oktaAccessToken = oktaAccessToken;
     }
@@ -29,21 +27,12 @@ public class OktaConfig {
         }
     }
 
-
-    public boolean isOktaEnabled() {
-        return this.isOktaEnabled;
-    }
-
     public String getOktaUrl() {
         return this.oktaUrl;
     }
 
     public String getOktaAccessToken() {
         return this.oktaAccessToken;
-    }
-
-    public void setOktaEnabled(boolean isOktaEnabled) {
-        this.isOktaEnabled = isOktaEnabled;
     }
 
     public void setOktaUrl(String oktaUrl) {

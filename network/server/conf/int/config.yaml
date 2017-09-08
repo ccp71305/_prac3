@@ -55,7 +55,6 @@ securityResources:
   oauthTokenValidationUri: https://mercury-api.alpha.inttra.com/network/auth/validate
   userInfoUri: https://mercury-api.alpha.inttra.com/network/auth/validate-user
   oktaConfig:
-    isOktaEnabled: true
     oktaUrl: awsps:/inttra/int/mercuryservices/securityresources/oktaconfig/oktaurl
     oktaAccessToken: awsps:/inttra/int/mercuryservices/securityresources/oktaconfig/oktaaccesstoken
 
