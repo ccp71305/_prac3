@@ -42,8 +42,8 @@ public class Address {
     @Size(max = 35)
     private String street3;
 
-    @Size(max = 35)
-    private String street4;
+    @Size(max = 17)
+    private String postalCode;
 
     @Size(max = 35)
     private String city;

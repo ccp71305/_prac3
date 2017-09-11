@@ -200,10 +200,13 @@ definitions:
     properties:
       city:
         type: string
+        maxLength: 35
       country:
         type: string
+        maxLength: 35
       geoLocationId:
         type: string
+        maxLength: 35
       id:
         format: int32
         type: integer
@@ -214,24 +217,33 @@ definitions:
         type: string
       latitude:
         type: string
+        maxLength: 35
       longitude:
         type: string
+        maxLength: 35
       street1:
         type: string
+        maxLength: 35
       street2:
         type: string
+        maxLength: 35
       street3:
         type: string
-      street4:
+        maxLength: 35
+      postalCode:
         type: string
+        maxLength: 17
       subdivision:
         type: string
+        maxLength: 35
       type:
         enum:
           - Primary
         type: string
+        maxLength: 35
       url:
         type: string
+        maxLength: 256
   Connection:
     properties:
       alias:
@@ -283,6 +295,7 @@ definitions:
         type: array
       createdBy:
         type: string
+        maxLength: 35
       createdDateUtc:
         format: date-time
         type: string
@@ -290,6 +303,7 @@ definitions:
         type: boolean
       globalId:
         type: string
+        maxLength: 35
       globalParentId:
         format: int32
         type: integer
@@ -300,15 +314,19 @@ definitions:
         type: string
       lastModifiedBy:
         type: string
+        maxLength: 35
       lastModifiedDateUtc:
         format: date-time
         type: string
       name:
         type: string
+        maxLength: 80
       name1:
         type: string
+        maxLength: 35
       name2:
         type: string
+        maxLength: 35
       networkFunction:
         items:
           $ref: '#/definitions/NetworkFunction'
@@ -317,6 +335,7 @@ definitions:
         type: boolean
       status:
         type: string
+        maxLength: 35
   ParticipantInvitation:
     properties:
       address:
