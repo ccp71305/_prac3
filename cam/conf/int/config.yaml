@@ -33,6 +33,14 @@ securityResources:
   ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://mercury-api.alpha.inttra.com/network/auth/validate
   userInfoUri: https://mercury-api.alpha.inttra.com/network/auth/validate-user
+  
+serviceDefinitions:
+  - name: auth
+    uri: https://mercury-api.alpha.inttra.com
+    clientId: AppianWaySvcs
+    clientSecret: UltraSecretKey
+  - name: network-participant
+    uri: https://mercury-api.alpha.inttra.com
 
 metrics:
   frequency: 5 second                       # Default is 1 second.

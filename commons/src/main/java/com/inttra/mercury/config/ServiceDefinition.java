@@ -11,4 +11,8 @@ public class ServiceDefinition {
     private final String name;
     @NotNull
     private final String uri;
+    
+    private String clientId;
+    
+    private String clientSecret;
 }

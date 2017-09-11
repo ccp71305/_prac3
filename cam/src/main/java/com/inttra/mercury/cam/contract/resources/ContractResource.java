@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.exceptions.NetworkParticipantNotFound;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
@@ -44,7 +45,6 @@ public class ContractResource {
     @Timed
     public List<Contract> getAll(@Context SecurityContext securityContext) {
         final User user = (User) securityContext.getUserPrincipal();
-        //TODO: get global participant id instead of company id
         return contractService.getAllContracts(user.getCompanyId());
     }
 
@@ -67,8 +67,11 @@ public class ContractResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
         final User user = (User) securityContext.getUserPrincipal();
-        //TODO: get global participant id instead of company id
-        return contractService.saveContract(contract, user.getCompanyId());
+        try {
+            return contractService.saveContract(contract, user.getCompanyId());
+        } catch (NetworkParticipantNotFound networkParticipantNotFound) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
     }
 
     @DELETE
@@ -79,11 +82,14 @@ public class ContractResource {
                        @QueryParam("effectiveUntil") Optional<LocalDateParam> effectiveUntil) {
 
         final User user = (User) securityContext.getUserPrincipal();
-        //TODO: get global participant id instead of company id
         final LocalDate effectiveFromDt = effectiveFrom.map(LocalDateParam::get).orElse(null);
         final LocalDate effectiveUntilDt = effectiveUntil.map(LocalDateParam::get).orElse(null);
 
-        contractService.deleteContract(contractNumber, effectiveFromDt, effectiveUntilDt, user.getCompanyId());
+        try {
+            contractService.deleteContract(contractNumber, effectiveFromDt, effectiveUntilDt, user.getCompanyId());
+        } catch (NetworkParticipantNotFound networkParticipantNotFound) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
     }
 
     private boolean isInvalidContract(Contract contract) {
