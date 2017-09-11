@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.exceptions.NetworkParticipantNotFound;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
@@ -69,7 +70,7 @@ public class ContractResource {
         final User user = (User) securityContext.getUserPrincipal();
         try {
             return contractService.saveContract(contract, user.getCompanyId());
-        } catch (NetworkParticipantNotFound networkParticipantNotFound) {
+        } catch (NetworkParticipantNotFound | ContractAlreadyExistsException ex) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
     }

@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.contract.service;
 
+import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.exceptions.NetworkParticipantNotFound;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.model.NetworkParticipant;
@@ -25,6 +26,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.only;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.verifyZeroInteractions;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -65,22 +67,44 @@ public class ContractServiceTest {
     }
 
     @Test
-    public void saveContract_shouldEnrichContractWithSomeData() throws NetworkParticipantNotFound {
+    public void saveContract_shouldThrowException_whenContractAlreadyExists() {
+        // given
+        final Contract contractToSave = Contract.builder().contractNumber(CONTRACT_NUMBER).build();
+        final String expectedUniqueId = Contract.builder()
+                .contractNumber(CONTRACT_NUMBER)
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                .build()
+                .constructPrimaryKey();
+        given(contractDao.findOne(expectedUniqueId)).willReturn(new Contract());
+
+        // when / the
+        assertThatThrownBy(() -> contractService.saveContract(contractToSave, EXISTING_INTTRA_COMPANY_ID))
+                .isExactlyInstanceOf(ContractAlreadyExistsException.class)
+                .hasMessageStartingWith(ContractAlreadyExistsException.MESSAGE);
+        verify(contractDao, only()).findOne(expectedUniqueId);
+    }
+
+    @Test
+    public void saveContract_shouldEnrichContractWithSomeData() throws Exception {
         // given
         final Contract contractToSave = Contract.builder().contractNumber(CONTRACT_NUMBER).build();
         final Contract expectedContract = Contract.builder()
                 .contractNumber(CONTRACT_NUMBER)
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                 .build();
-        expectedContract.setUniqueId(expectedContract.constructPrimaryKey());
+        final String expectedUniqueId = expectedContract.constructPrimaryKey();
+        expectedContract.setUniqueId(expectedUniqueId);
+        given(contractDao.findOne(expectedUniqueId)).willReturn(null);
         given(contractDao.save(any())).will(returnFirstArgument());
+        verifyNoMoreInteractions(contractDao);
 
         // when
         final Contract contract = contractService.saveContract(contractToSave, EXISTING_INTTRA_COMPANY_ID);
 
         // then
         assertThat(contract).isEqualTo(expectedContract);
-        verify(contractDao, only()).save(expectedContract);
+        verify(contractDao).findOne(expectedUniqueId);
+        verify(contractDao).save(expectedContract);
     }
 
     @Test
@@ -136,7 +160,7 @@ public class ContractServiceTest {
         assertThat(result).isNull();
         verifyZeroInteractions(contractDao);
     }
-    
+
     @Test
     public void getContractById_shouldQueryDaoWithProperId() {
         // given

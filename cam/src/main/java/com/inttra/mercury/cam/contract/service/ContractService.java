@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.contract.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.exceptions.NetworkParticipantNotFound;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.model.NetworkParticipant;
@@ -28,10 +29,16 @@ public class ContractService {
     }
 
     public Contract saveContract(final Contract contract,
-                                 final Integer inttraCompanyId) throws NetworkParticipantNotFound {
+                                 final Integer inttraCompanyId) throws NetworkParticipantNotFound, ContractAlreadyExistsException {
+
         final Integer globalParticipantId = getGlobalParticipantId(inttraCompanyId);
         contract.setGlobalParticipantId(globalParticipantId);
-        contract.setUniqueId(contract.constructPrimaryKey());
+        final String uniqueId = contract.constructPrimaryKey();
+        contract.setUniqueId(uniqueId);
+
+        if (contractDao.findOne(uniqueId) != null) {
+            throw new ContractAlreadyExistsException(uniqueId);
+        }
         return contractDao.save(contract);
     }
 
