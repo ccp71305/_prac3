@@ -639,6 +639,10 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         Assert.assertTrue("Sequence numbers match ", sequence1 == 1 && sequence2 == 2);
     }
 
+    /**
+     * Test of setTransitDurationForLegs method, of class HamburgSudScheduleEnrichmentFunction
+     * success
+     */
     @Test
     public void testSetTransitDurationForLegs() {
         System.out.println("testSetTransitDurationForLegs");
