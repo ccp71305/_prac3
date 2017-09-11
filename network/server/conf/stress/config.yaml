@@ -28,12 +28,12 @@ database:
   maxSize: 35
 
 logging:
-  level: ERROR
+  level: DEBUG
   loggers:
     "org.eclipse.jetty":
-      level: ERROR
+      level: DEBUG
     "org.apache.http":
-      level: ERROR
+      level: DEBUG
     "org.coursera.metrics.datadog.transport":
       level: ERROR
 
