@@ -19,13 +19,13 @@ import java.util.List;
 public class ContractService {
 
     private final ContractDao contractDao;
-    private final NetworkParticipantServiceClient npClient;
+    private final NetworkParticipantServiceClient networkParticipantServiceClient;
 
     @Inject
     public ContractService(final ContractDao contractDao,
-                           final NetworkParticipantServiceClient npClient) {
+                           final NetworkParticipantServiceClient networkParticipantServiceClient) {
         this.contractDao = contractDao;
-        this.npClient = npClient;
+        this.networkParticipantServiceClient = networkParticipantServiceClient;
     }
 
     public Contract saveContract(final Contract contract,
@@ -90,7 +90,8 @@ public class ContractService {
     }
 
     private Integer getGlobalParticipantId(final Integer inttraCompanyId) throws NetworkParticipantNotFound {
-        final NetworkParticipant networkParticipant = npClient.getNetworkParticipantByInttraCompanyId(inttraCompanyId)
+        final NetworkParticipant networkParticipant = networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(
+                inttraCompanyId)
                 .orElseThrow(() -> new NetworkParticipantNotFound(inttraCompanyId));
         final Integer globalParentId = networkParticipant.getGlobalParentId();
         return globalParentId != null ? globalParentId : networkParticipant.getId();
