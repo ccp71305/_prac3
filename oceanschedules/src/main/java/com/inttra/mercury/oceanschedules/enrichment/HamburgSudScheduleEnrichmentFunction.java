@@ -10,7 +10,6 @@ import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -20,7 +19,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
@@ -323,6 +321,6 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
     }
 
     private int setDayDifference(TransportLeg leg) {
-            return (int) (ChronoUnit.DAYS.between(leg.getDepartureDate(), leg.getArrivalDate()) + 1);
+        return (int) (ChronoUnit.DAYS.between(leg.getDepartureDate(), leg.getArrivalDate()) + 1);
     }
 }
