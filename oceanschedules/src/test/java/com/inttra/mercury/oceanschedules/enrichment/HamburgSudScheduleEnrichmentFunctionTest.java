@@ -587,7 +587,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction,
                 "setEstimatedTerminalCutoffOffset", new Class<?>[]{Schedule.class,
-                    CutoffOffset.class}, schedule, cutoffOffset);
+                        CutoffOffset.class}, schedule, cutoffOffset);
 
         Assert.assertEquals("Expected getEstimatedTerminalCutoff value to be 2016-01-01T00:00:00Z",
                 ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME),
@@ -637,5 +637,65 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         Integer sequence1 = schedule.getLegs().get(0).getSequence();
         Integer sequence2 = schedule.getLegs().get(1).getSequence();
         Assert.assertTrue("Sequence numbers match ", sequence1 == 1 && sequence2 == 2);
+    }
+
+    /**
+     * Test of setTransitDurationForLegs method, of class HamburgSudScheduleEnrichmentFunction
+     * success
+     */
+    @Test
+    public void testSetTransitDurationForLegsDifferentDays() {
+        System.out.println("testSetTransitDurationForLegsDifferentDays");
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        TransportLeg transportLeg1 = new TransportLeg();
+        transportLeg1.setArrivalDate(ZonedDateTime.parse("2016-01-10T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        transportLeg1.setDepartureDate(ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        List<TransportLeg> transportLegs = Lists.newArrayList(transportLeg1);
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setTransitDurationForLegs",
+                new Class<?>[]{List.class}, scheduleData);
+        Assert.assertEquals("Expected Transit Duration to be 10", 10, (int) transportLeg1.getTransitDuration());
+    }
+
+    /**
+     * Test of setTransitDurationForLegs method, of class HamburgSudScheduleEnrichmentFunction
+     * success
+     */
+    @Test
+    public void testSetTransitDurationForLegsSameDay() {
+        System.out.println("testSetTransitDurationForLegsSameDay");
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        TransportLeg transportLeg1 = new TransportLeg();
+        transportLeg1.setArrivalDate(ZonedDateTime.parse("2016-01-01T00:00:01Z", DateTimeFormatter.ISO_DATE_TIME));
+        transportLeg1.setDepartureDate(ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        List<TransportLeg> transportLegs = Lists.newArrayList(transportLeg1);
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setTransitDurationForLegs",
+                new Class<?>[]{List.class}, scheduleData);
+        Assert.assertEquals("Expected Transit Duration to be 1", 1, (int) transportLeg1.getTransitDuration());
+    }
+
+    /**
+     * Test of setTransitDurationForLegs method, of class HamburgSudScheduleEnrichmentFunction
+     * success
+     */
+    @Test
+    public void testSetTransitDurationForLegsSameDayFarthest() {
+        System.out.println("testSetTransitDurationForLegsSameDayFarthest");
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        TransportLeg transportLeg1 = new TransportLeg();
+        transportLeg1.setArrivalDate(ZonedDateTime.parse("2016-01-01T23:59:59Z", DateTimeFormatter.ISO_DATE_TIME));
+        transportLeg1.setDepartureDate(ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        List<TransportLeg> transportLegs = Lists.newArrayList(transportLeg1);
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setTransitDurationForLegs",
+                new Class<?>[]{List.class}, scheduleData);
+        Assert.assertEquals("Expected Transit Duration to be 1", 1, (int) transportLeg1.getTransitDuration());
     }
 }
