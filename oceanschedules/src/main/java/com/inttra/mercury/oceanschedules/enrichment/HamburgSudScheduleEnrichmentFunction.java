@@ -315,9 +315,11 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
             for (Schedule schedule : scheduleData) {
                 if (schedule != null) {
                     List<TransportLeg> legs = schedule.getLegs();
-                    for (TransportLeg leg : legs) {
-                        if (leg != null && leg.getArrivalDate() != null && leg.getDepartureDate() != null) {
-                            leg.setTransitDuration(setDayDifference(leg));
+                    if (legs != null) {
+                        for (TransportLeg leg : legs) {
+                            if (leg != null && leg.getArrivalDate() != null && leg.getDepartureDate() != null) {
+                                leg.setTransitDuration(setDayDifference(leg));
+                            }
                         }
                     }
                 }
