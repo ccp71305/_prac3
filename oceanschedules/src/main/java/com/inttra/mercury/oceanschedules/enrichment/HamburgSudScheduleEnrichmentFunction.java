@@ -11,6 +11,7 @@ import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -19,7 +20,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
@@ -64,6 +64,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
         setScheduleType(scheduleData);
         updateScheduleOriginsAndDepartures(scheduleData);
         applyCutOffOffsetTerminal(scheduleData);
+        setTransitDurationForLegs(scheduleData);
     }
 
     private void enrichTransportLegsWithGeographyData(List<Schedule> scheduleData) {
@@ -307,5 +308,21 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
                 }
             }
         }
+    }
+
+    private void setTransitDurationForLegs(List<Schedule> scheduleData) {
+        if (scheduleData != null) {
+            for (Schedule schedule : scheduleData) {
+                List<TransportLeg> legs = schedule.getLegs();
+                for (TransportLeg leg : legs) {
+                    if (leg.getArrivalDate() != null && leg.getDepartureDate() != null)
+                        leg.setTransitDuration(setDayDifference(leg));
+                }
+            }
+        }
+    }
+
+    private int setDayDifference(TransportLeg leg) {
+            return (int) (ChronoUnit.DAYS.between(leg.getDepartureDate(), leg.getArrivalDate()) + 1);
     }
 }

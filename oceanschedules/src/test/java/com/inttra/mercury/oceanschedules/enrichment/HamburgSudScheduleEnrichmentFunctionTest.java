@@ -7,12 +7,14 @@ import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
+
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import mockit.Deencapsulation;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -587,7 +589,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction,
                 "setEstimatedTerminalCutoffOffset", new Class<?>[]{Schedule.class,
-                    CutoffOffset.class}, schedule, cutoffOffset);
+                        CutoffOffset.class}, schedule, cutoffOffset);
 
         Assert.assertEquals("Expected getEstimatedTerminalCutoff value to be 2016-01-01T00:00:00Z",
                 ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME),
@@ -637,5 +639,21 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         Integer sequence1 = schedule.getLegs().get(0).getSequence();
         Integer sequence2 = schedule.getLegs().get(1).getSequence();
         Assert.assertTrue("Sequence numbers match ", sequence1 == 1 && sequence2 == 2);
+    }
+
+    @Test
+    public void testSetTransitDurationForLegs() {
+        System.out.println("testSetTransitDurationForLegs");
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        TransportLeg transportLeg1 = new TransportLeg();
+        transportLeg1.setArrivalDate(ZonedDateTime.parse("2016-01-10T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        transportLeg1.setDepartureDate(ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        List<TransportLeg> transportLegs = Lists.newArrayList(transportLeg1);
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setTransitDurationForLegs",
+                new Class<?>[]{List.class}, scheduleData);
+        Assert.assertEquals("Expected Transit Duration to be 10", 10, (int) transportLeg1.getTransitDuration());
     }
 }

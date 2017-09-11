@@ -113,14 +113,4 @@ public class HamburgSudTransportLegTranslatorFunction extends
         return FunctionUtils.extractSingleMapAttribute().apply(leg,
                 HamburgSudScheduleResponseAttribute.IS_TRANSSHIPMENT.getAttribute());
     }
-
-    @Override
-    public Integer getTransitDuration(Map<String, Object> leg) {
-        String duration = FunctionUtils.extractSingleMapAttribute().apply(leg,
-                HamburgSudScheduleResponseAttribute.DURATION_IN_DAYS.getAttribute());
-        if (duration != null) {
-            return Integer.parseInt(duration);
-        }
-        return null;
-    }
 }
