@@ -1,0 +1,5 @@
+ALTER TABLE `Address`
+	DROP COLUMN `street4`;
+
+ALTER TABLE `Address`
+    ADD COLUMN `postalCode` VARCHAR(17) NULL DEFAULT NULL AFTER `street3`;

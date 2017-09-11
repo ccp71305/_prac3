@@ -45,7 +45,7 @@ public interface NetworkParticipantMapper {
     List<NetworkParticipant> select(NetworkParticipant networkParticipant);
 
     @Select("select a.Id as id, a.NetworkParticipantId as networkParticipantId, a.type as type, " +
-          "a.street1 as street1, a.street2 as street2, a.street3 as street3, a.street4 as street4," +
+          "a.street1 as street1, a.street2 as street2, a.street3 as street3, a.postalCode as postalCode," +
           "a.city as city, a.subdivision as subdivision, a.country as country, a.latitude as latitude, " +
           "a.longitude as longitude, a.geoLocationId as geoLocationId, a.url as url, " +
             "a.lastModifiedDate as lastModifiedDateUtc, a.lastModifiedBy as lastModifiedBy from Address a " +
@@ -78,10 +78,10 @@ public interface NetworkParticipantMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(NetworkParticipant networkParticipant);
 
-    @Insert("INSERT INTO Address (Id, networkParticipantId, type, street1, street2, street3, street4, " +
+    @Insert("INSERT INTO Address (Id, networkParticipantId, type, street1, street2, street3, postalCode, " +
           "city, subdivision, country, latitude, longitude, geoLocationId, url, " +
           "lastModifiedBy) " +
-          "VALUES (null, #{networkParticipantId, jdbcType=INTEGER}, #{type}, #{street1}, #{street2}, #{street3}, #{street4}, #{city}, #{subdivision}, #{country}, " +
+          "VALUES (null, #{networkParticipantId, jdbcType=INTEGER}, #{type}, #{street1}, #{street2}, #{street3}, #{postalCode}, #{city}, #{subdivision}, #{country}, " +
           "#{latitude}, #{longitude}, #{geoLocationId}, #{url}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertAddress(Address address);
@@ -105,7 +105,7 @@ public interface NetworkParticipantMapper {
     int update(NetworkParticipant networkParticipant);
 
     @Update("UPDATE Address SET Id = #{id}, NetworkParticipantId = #{networkParticipantId}, type = #{type}, " +
-          "street1 = #{street1}, street2 = #{street2}, street3 = #{street3}, street4 = #{street4}, " +
+          "street1 = #{street1}, street2 = #{street2}, street3 = #{street3}, postalCode = #{postalCode}, " +
           "city = #{city}, subdivision = #{subdivision}, country = #{country}, latitude = #{latitude}, longitude = #{longitude}, " +
           "geoLocationId = #{geoLocationId}, url = #{url}, lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy} " +
           "WHERE Id = #{id}")
