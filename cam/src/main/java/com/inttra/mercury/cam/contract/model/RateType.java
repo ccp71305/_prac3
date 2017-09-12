@@ -1,5 +1,5 @@
 package com.inttra.mercury.cam.contract.model;
 
 public enum RateType {
-    FAK
+    FAK, NAC
 }
