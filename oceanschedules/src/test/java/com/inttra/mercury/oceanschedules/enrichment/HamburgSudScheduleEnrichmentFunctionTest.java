@@ -7,12 +7,14 @@ import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
+
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import mockit.Deencapsulation;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -704,8 +706,8 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
      * success
      */
     @Test
-    public void testSetTransshipmentIndicatorForFirstLegToFalse() {
-        System.out.println("testSetTransshipmentIndicatorForFirstLegToFalse");
+    public void testSetTransshipmentIndicatorForFirstLegToFalseFlagTrue() {
+        System.out.println("testSetTransshipmentIndicatorForFirstLegToFalseFlagTrue");
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
         TransportLeg transportLeg1 = new TransportLeg();
@@ -717,6 +719,25 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setTransshipmentIndicatorForFirstLegToFalse",
                 new Class<?>[]{List.class}, scheduleData);
         Assert.assertFalse("Expected Transshipment Indicator to be false", transportLeg1.getTransshipmentIndicator());
+    }
 
+    /**
+     * Test of setTransshipmentIndicatorForFirstLegToFalse method, of class HamburgSudScheduleEnrichmentFunction
+     * success
+     */
+    @Test
+    public void testSetTransshipmentIndicatorForFirstLegToFalseFlagFalse() {
+        System.out.println("testSetTransshipmentIndicatorForFirstLegToFalseFlagFalse");
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        TransportLeg transportLeg1 = new TransportLeg();
+        transportLeg1.setTransshipmentIndicator(Boolean.FALSE);
+        TransportLeg transportLeg2 = new TransportLeg();
+        List<TransportLeg> transportLegs = Lists.newArrayList(transportLeg1, transportLeg2);
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setTransshipmentIndicatorForFirstLegToFalse",
+                new Class<?>[]{List.class}, scheduleData);
+        Assert.assertFalse("Expected Transshipment Indicator to be false", transportLeg1.getTransshipmentIndicator());
     }
 }
