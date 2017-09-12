@@ -38,6 +38,7 @@ securityResources:
 serviceDefinitions:
   - name: auth
     uri: http://localhost:8095
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: AppianWaySvcs
     clientSecret: UltraSecretKey
   - name: network-participant

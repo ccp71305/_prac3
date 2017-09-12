@@ -13,6 +13,7 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.CustomConfigurationFactoryFactory;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ElasticSearchServiceConfig;
+import com.inttra.mercury.config.ConfigProcessingServerCommand;
 import com.inttra.mercury.database.AuroraDataSourceProvider;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
@@ -24,6 +25,7 @@ import com.inttra.mercury.health.AppHealthCheck;
 import com.inttra.mercury.health.DatabaseHealthCheck;
 import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.Application;
+import io.dropwizard.cli.CheckCommand;
 import io.dropwizard.client.JerseyClientBuilder;
 import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Bootstrap;
@@ -87,9 +89,14 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
     @Override
     public void initialize(Bootstrap<T> bootstrap) {
-        bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory(
+        bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory<>(
                 configurationClass));
         super.initialize(bootstrap);
+    }
+
+    protected void addDefaultCommands(Bootstrap<T> bootstrap) {
+        bootstrap.addCommand(new ConfigProcessingServerCommand<>(this));
+        bootstrap.addCommand(new CheckCommand<>(this));
     }
 
     /**
