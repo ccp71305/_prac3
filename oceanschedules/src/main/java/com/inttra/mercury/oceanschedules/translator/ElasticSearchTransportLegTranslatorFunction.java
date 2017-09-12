@@ -100,7 +100,7 @@ public class ElasticSearchTransportLegTranslatorFunction extends TransportLegTra
     }
 
     @Override
-    public String getTransshipmentIndicator(Map leg) {
+    public Boolean getTransshipmentIndicator(Map leg) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 

@@ -589,7 +589,7 @@ public class TestCarrierService {
         leg1.setArrivalCountry("VIETNAM");
         leg1.setArrivalTerminal("PORT-E0F");
         leg1.setArrivalDate(startDate.plusDays(duration - 1));
-        leg1.setTransshipmentIndicator("Y");
+        leg1.setTransshipmentIndicator(true);
         leg1.setTransitDuration(duration);
         legs.add(leg1);
 
@@ -700,7 +700,7 @@ public class TestCarrierService {
         leg1.setArrivalCountry("JAPAN");
         leg1.setArrivalTerminal("PORT-E16");
         leg1.setArrivalDate(startDate.plusDays(duration - 1));
-        leg1.setTransshipmentIndicator("Y");
+        leg1.setTransshipmentIndicator(true);
         leg1.setTransitDuration(duration);
         legs.add(leg1);
 
@@ -811,7 +811,7 @@ public class TestCarrierService {
         leg1.setArrivalCountry("CHINA");
         leg1.setArrivalTerminal("PORT-C95");
         leg1.setArrivalDate(startDate.plusDays(duration - 1));
-        leg1.setTransshipmentIndicator("Y");
+        leg1.setTransshipmentIndicator(true);
         leg1.setTransitDuration(duration);
         legs.add(leg1);
 
@@ -922,7 +922,7 @@ public class TestCarrierService {
         leg1.setArrivalCountry("CHINA");
         leg1.setArrivalTerminal("PORT-B94");
         leg1.setArrivalDate(startDate.plusDays(duration - 1));
-        leg1.setTransshipmentIndicator("Y");
+        leg1.setTransshipmentIndicator(true);
         leg1.setTransitDuration(duration);
         legs.add(leg1);
 
