@@ -7,12 +7,14 @@ import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
+
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import mockit.Deencapsulation;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -232,7 +234,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         List<TransportLeg> transportLegs = new ArrayList<>();
         TransportLeg transportLeg = new TransportLeg();
         transportLeg.setTransportID("1");
-        transportLeg.setTransshipmentIndicator(Boolean.FALSE.toString());
+        transportLeg.setTransshipmentIndicator(Boolean.FALSE);
         transportLegs.add(transportLeg);
         schedule.setLegs(transportLegs);
 
@@ -256,7 +258,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         List<TransportLeg> transportLegs = new ArrayList<>();
         TransportLeg transportLeg = new TransportLeg();
         transportLeg.setTransportID("1");
-        transportLeg.setTransshipmentIndicator(Boolean.FALSE.toString());
+        transportLeg.setTransshipmentIndicator(Boolean.FALSE);
         transportLegs.add(transportLeg);
         schedule.setLegs(transportLegs);
 
@@ -277,12 +279,12 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         List<TransportLeg> transportLegs = new ArrayList<>();
         TransportLeg transportLeg = new TransportLeg();
         transportLeg.setTransportID("1");
-        transportLeg.setTransshipmentIndicator(Boolean.FALSE.toString());
+        transportLeg.setTransshipmentIndicator(Boolean.FALSE);
         transportLegs.add(transportLeg);
 
         TransportLeg transportLeg2 = new TransportLeg();
         transportLeg2.setTransportID("2");
-        transportLeg2.setTransshipmentIndicator(Boolean.FALSE.toString());
+        transportLeg2.setTransshipmentIndicator(Boolean.FALSE);
         transportLegs.add(transportLeg2);
 
         schedule.setLegs(transportLegs);
@@ -307,12 +309,12 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         List<TransportLeg> transportLegs = new ArrayList<>();
         TransportLeg transportLeg = new TransportLeg();
         transportLeg.setTransportID("1");
-        transportLeg.setTransshipmentIndicator(Boolean.FALSE.toString());
+        transportLeg.setTransshipmentIndicator(Boolean.FALSE);
         transportLegs.add(transportLeg);
 
         TransportLeg transportLeg2 = new TransportLeg();
         transportLeg2.setTransportID("2");
-        transportLeg2.setTransshipmentIndicator(Boolean.FALSE.toString());
+        transportLeg2.setTransshipmentIndicator(Boolean.FALSE);
         transportLegs.add(transportLeg2);
 
         schedule.setLegs(transportLegs);
@@ -335,12 +337,12 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         List<TransportLeg> transportLegs = new ArrayList<>();
         TransportLeg transportLeg = new TransportLeg();
         transportLeg.setTransportID("1");
-        transportLeg.setTransshipmentIndicator(Boolean.TRUE.toString());
+        transportLeg.setTransshipmentIndicator(Boolean.TRUE);
         transportLegs.add(transportLeg);
 
         TransportLeg transportLeg2 = new TransportLeg();
         transportLeg2.setTransportID("2");
-        transportLeg2.setTransshipmentIndicator(Boolean.FALSE.toString());
+        transportLeg2.setTransshipmentIndicator(Boolean.FALSE);
         transportLegs.add(transportLeg2);
 
         schedule.setLegs(transportLegs);
@@ -363,13 +365,13 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         TransportLeg transportLeg = new TransportLeg();
         transportLeg.setTransportID("1");
         transportLeg.setDepartureCityName("departureCityName");
-        transportLeg.setTransshipmentIndicator(Boolean.FALSE.toString());
+        transportLeg.setTransshipmentIndicator(Boolean.FALSE);
         transportLegs.add(transportLeg);
 
         TransportLeg transportLeg2 = new TransportLeg();
         transportLeg2.setTransportID("2");
         transportLeg2.setArrivalCityName("arrivalCityName");
-        transportLeg2.setTransshipmentIndicator(Boolean.TRUE.toString());
+        transportLeg2.setTransshipmentIndicator(Boolean.TRUE);
         transportLegs.add(transportLeg2);
 
         schedule.setLegs(transportLegs);
@@ -393,13 +395,13 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         TransportLeg transportLeg = new TransportLeg();
         transportLeg.setTransportID("1");
         transportLeg.setDepartureCityName("departureCityName");
-        transportLeg.setTransshipmentIndicator(Boolean.FALSE.toString());
+        transportLeg.setTransshipmentIndicator(Boolean.FALSE);
         transportLegs.add(transportLeg);
 
         TransportLeg transportLeg2 = new TransportLeg();
         transportLeg2.setTransportID("2");
         transportLeg2.setArrivalCityName("arrivalCityName");
-        transportLeg2.setTransshipmentIndicator(Boolean.TRUE.toString());
+        transportLeg2.setTransshipmentIndicator(Boolean.TRUE);
         transportLegs.add(transportLeg2);
 
         schedule.setLegs(transportLegs);
@@ -697,5 +699,45 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setTransitDurationForLegs",
                 new Class<?>[]{List.class}, scheduleData);
         Assert.assertEquals("Expected Transit Duration to be 1", 1, (int) transportLeg1.getTransitDuration());
+    }
+
+    /**
+     * Test of setTransshipmentIndicatorForFirstLegToFalse method, of class HamburgSudScheduleEnrichmentFunction
+     * success
+     */
+    @Test
+    public void testSetTransshipmentIndicatorForFirstLegToFalseFlagTrue() {
+        System.out.println("testSetTransshipmentIndicatorForFirstLegToFalseFlagTrue");
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        TransportLeg transportLeg1 = new TransportLeg();
+        transportLeg1.setTransshipmentIndicator(Boolean.TRUE);
+        TransportLeg transportLeg2 = new TransportLeg();
+        List<TransportLeg> transportLegs = Lists.newArrayList(transportLeg1, transportLeg2);
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setTransshipmentIndicatorForFirstLegToFalse",
+                new Class<?>[]{List.class}, scheduleData);
+        Assert.assertFalse("Expected Transshipment Indicator to be false", transportLeg1.getTransshipmentIndicator());
+    }
+
+    /**
+     * Test of setTransshipmentIndicatorForFirstLegToFalse method, of class HamburgSudScheduleEnrichmentFunction
+     * success
+     */
+    @Test
+    public void testSetTransshipmentIndicatorForFirstLegToFalseFlagFalse() {
+        System.out.println("testSetTransshipmentIndicatorForFirstLegToFalseFlagFalse");
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        TransportLeg transportLeg1 = new TransportLeg();
+        transportLeg1.setTransshipmentIndicator(Boolean.FALSE);
+        TransportLeg transportLeg2 = new TransportLeg();
+        List<TransportLeg> transportLegs = Lists.newArrayList(transportLeg1, transportLeg2);
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setTransshipmentIndicatorForFirstLegToFalse",
+                new Class<?>[]{List.class}, scheduleData);
+        Assert.assertFalse("Expected Transshipment Indicator to be false", transportLeg1.getTransshipmentIndicator());
     }
 }

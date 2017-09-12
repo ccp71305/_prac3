@@ -65,6 +65,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
         updateScheduleOriginsAndDepartures(scheduleData);
         applyCutOffOffsetTerminal(scheduleData);
         setTransitDurationForLegs(scheduleData);
+        setTransshipmentIndicatorForFirstLegToFalse(scheduleData);
     }
 
     private void enrichTransportLegsWithGeographyData(List<Schedule> scheduleData) {
@@ -143,7 +144,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
      */
     private TransportLeg handleNewDepartureLeg(TransportLeg arrivalLeg, TransportLeg currentLeg,
                                                List<TransportLeg> transshipmentOnlyLegs, TransportLeg departureLeg) {
-        if (Boolean.parseBoolean(currentLeg.getTransshipmentIndicator())) {
+        if (currentLeg.getTransshipmentIndicator()) {
             if (departureLeg != null && arrivalLeg != null) {
                 transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, arrivalLeg));
             }
@@ -162,7 +163,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
      */
     private TransportLeg handlePriorDepartureLeg(TransportLeg arrivalLeg, TransportLeg currentLeg,
                                                  List<TransportLeg> transshipmentOnlyLegs, TransportLeg departureLeg) {
-        if (Boolean.parseBoolean(currentLeg.getTransshipmentIndicator())) {
+        if (currentLeg.getTransshipmentIndicator()) {
             transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, arrivalLeg));
             departureLeg = currentLeg;
         }
@@ -174,7 +175,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
             departureLeg.setArrivalDate(arrivalLeg.getArrivalDate());
             departureLeg.setArrivalTerminal(arrivalLeg.getArrivalTerminal());
             departureLeg.setArrivalUnloc(arrivalLeg.getArrivalUnloc());
-            departureLeg.setTransshipmentIndicator(Boolean.TRUE.toString());
+            departureLeg.setTransshipmentIndicator(Boolean.TRUE);
         }
         return departureLeg;
     }
@@ -329,5 +330,21 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
 
     private int setDayDifference(TransportLeg leg) {
         return (int) (ChronoUnit.DAYS.between(leg.getDepartureDate(), leg.getArrivalDate()) + 1);
+    }
+
+    private void setTransshipmentIndicatorForFirstLegToFalse(List<Schedule> scheduleData) {
+        if (scheduleData != null) {
+            for (Schedule schedule : scheduleData) {
+                if (schedule != null) {
+                    List<TransportLeg> transportLegs = schedule.getLegs();
+                    if (transportLegs != null && !transportLegs.isEmpty()) {
+                        TransportLeg transportLeg = transportLegs.get(0);
+                        if (transportLeg != null) {
+                            transportLeg.setTransshipmentIndicator(Boolean.FALSE);
+                        }
+                    }
+                }
+            }
+        }
     }
 }

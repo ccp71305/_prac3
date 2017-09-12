@@ -147,8 +147,8 @@ public class TransportLegTranslatorFunction implements
         return null;
     }
 
-    public String getTransshipmentIndicator(Map<String, Object> object) {
-        return null;
+    public Boolean getTransshipmentIndicator(Map<String, Object> object) {
+        return false;
     }
 
     public Integer getTransitDuration(Map<String, Object> object) {

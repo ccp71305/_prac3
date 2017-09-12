@@ -222,9 +222,9 @@ public class HamburgSudTransportLegTranslatorFunctionTest {
     @Test
     public void testGetTransshipmentIndicator() {
         System.out.println("getTransshipmentIndicator");
-        String transshipmentIndicator = hamburgSudTransportLegTranslator.getTransshipmentIndicator(
+        Boolean transshipmentIndicator = hamburgSudTransportLegTranslator.getTransshipmentIndicator(
                 null);
-        Assert.assertNull("Expected null result ", transshipmentIndicator);
+        Assert.assertFalse("Expected false result ", transshipmentIndicator);
     }
 
     /**

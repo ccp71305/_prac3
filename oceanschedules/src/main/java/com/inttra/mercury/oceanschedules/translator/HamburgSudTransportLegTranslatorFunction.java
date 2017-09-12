@@ -109,8 +109,9 @@ public class HamburgSudTransportLegTranslatorFunction extends
     }
 
     @Override
-    public String getTransshipmentIndicator(Map<String, Object> leg) {
-        return FunctionUtils.extractSingleMapAttribute().apply(leg,
+    public Boolean getTransshipmentIndicator(Map<String, Object> leg) {
+        String isTransshipment = FunctionUtils.extractSingleMapAttribute().apply(leg,
                 HamburgSudScheduleResponseAttribute.IS_TRANSSHIPMENT.getAttribute());
+        return (isTransshipment != null && isTransshipment.equals(Boolean.TRUE.toString()));
     }
 }
