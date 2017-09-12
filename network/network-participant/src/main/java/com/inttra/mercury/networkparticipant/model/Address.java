@@ -33,13 +33,13 @@ public class Address {
 
     private AddressType type;
 
-    @Size(max = 35)
+    @Size(max = 40)
     private String street1;
 
-    @Size(max = 35)
+    @Size(max = 40)
     private String street2;
 
-    @Size(max = 35)
+    @Size(max = 40)
     private String street3;
 
     @Size(max = 17)
