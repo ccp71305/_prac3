@@ -4,15 +4,18 @@ import com.inttra.mercury.networkparticipant.model.Address;
 import io.dropwizard.validation.ValidationMethod;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
+import org.hibernate.validator.constraints.NotBlank;
 
 import javax.validation.Valid;
 import javax.validation.constraints.Size;
 
 @Data
 public class ParticipantInvitation {
+    @NotBlank
     @Size(min=1, max = 80)
     private String name;
 
+    @NotBlank
     @Size(min=1, max = 35)
     private String alias;
 
