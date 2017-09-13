@@ -20,7 +20,7 @@ public class SearchIndexTest {
     public void shouldFindRelevantResults() {
         List<Entity> found = searchIndex.search("ABC", 20);
         assertThat(found).isNotEmpty().hasSize(2);
-        assertThat(found).startsWith(searchObjects.get(0), searchObjects.get(1));
+        assertThat(found).containsExactly(searchObjects.get(0), searchObjects.get(1));
     }
 
     @Test

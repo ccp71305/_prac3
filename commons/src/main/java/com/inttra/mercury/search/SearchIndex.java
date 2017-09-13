@@ -1,26 +1,21 @@
 package com.inttra.mercury.search;
 
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class SearchIndex<T extends Searchable> {
-    private final String[] searchStrings;
     private final Map<String, T> searchStringToObject;
 
     public SearchIndex(List<T> searchObjects) {
         searchStringToObject = searchObjects.stream()
                 .collect(Collectors.toMap(Searchable::getSearchString, Function.identity()));
-        searchStrings = searchStringToObject.keySet().toArray(new String[0]);
-        Arrays.sort(searchStrings);
     }
 
     public List<T> search(String searchBy, int maxResults) {
-        return Stream.of(searchStrings)
+        return searchStringToObject.keySet().stream()
                 .filter(searchStringKey -> searchStringKey.contains(searchBy))
                 .sorted(new RelevancyComparator(searchBy))
                 .limit(maxResults)

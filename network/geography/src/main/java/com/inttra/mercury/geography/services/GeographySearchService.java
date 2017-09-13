@@ -1,14 +1,15 @@
 package com.inttra.mercury.geography.services;
 
+import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.search.SearchIndex;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 @Slf4j
 @Singleton
@@ -17,8 +18,6 @@ public class GeographySearchService {
     public static final int MAX_RESULTS = 20;
 
     private final GeographyDao geographyDao;
-    private final AtomicBoolean isInitialized = new AtomicBoolean();
-
     private SearchIndex<Geography> allGeoIndex;
     private SearchIndex<Geography> waterPortsIndex;
 
@@ -29,15 +28,14 @@ public class GeographySearchService {
     }
 
     public List<Geography> search(String input, String function) {
-        if (!isInitialized.get()) {
-            throw new RuntimeException("Geo Search Service is not yet ready for use");
-        }
+        // pipe added to search from the beginning of the word, Geography specific
         final String searchBy = "|" + input.toUpperCase();
-        if (WATER_PORT_FUNCTION.equals(function)) {
-            return waterPortsIndex.search(searchBy, MAX_RESULTS);
-        } else {
+        if (StringUtils.isBlank(function)) {
             return allGeoIndex.search(searchBy, MAX_RESULTS);
+        } else if (WATER_PORT_FUNCTION.equals(function)) {
+            return waterPortsIndex.search(searchBy, MAX_RESULTS);
         }
+        return ImmutableList.of();
     }
 
     private void initIndexes() {
@@ -54,7 +52,6 @@ public class GeographySearchService {
             log.info("Done indexing water ports");
 
             log.info("Done search index preparation in " + (System.currentTimeMillis() - start) + " ms");
-            isInitialized.compareAndSet(false, true);
         } catch (Exception e) {
             log.error("Exception: ", e);
         }
