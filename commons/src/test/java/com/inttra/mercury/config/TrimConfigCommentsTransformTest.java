@@ -1,5 +1,6 @@
 package com.inttra.mercury.config;
 
+import org.junit.Before;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -12,10 +13,11 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class TrimConfigCommentsTransformTest {
-    private final String dirtyConfig;
-    private final String clearConfig;
+    private String dirtyConfig;
+    private String clearConfig;
 
-    public TrimConfigCommentsTransformTest() throws IOException, URISyntaxException {
+    @Before
+    public void setUp() throws IOException, URISyntaxException {
         dirtyConfig = getContent("config/dirtyConfig.yaml");
         clearConfig = getContent("config/clearConfig.yaml");
     }
