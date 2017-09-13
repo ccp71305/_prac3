@@ -1,0 +1,62 @@
+server:
+  type: default
+  rootPath: /cam
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+securityResources:
+  ptuiAuthenticationUri: https://www.beta.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://mercury-api.beta.inttra.com/network/auth/validate
+  userInfoUri: https://mercury-api.beta.inttra.com/network/auth/validate-user
+
+serviceDefinitions:
+  - name: auth
+    uri: https://mercury-api.beta.inttra.com
+    clientId: CAM_APP
+    clientSecret: ${awsps:/inttra2/qa/cam/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://mercury-api.beta.inttra.com
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - cam-beta                          # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      #excludes:                             # Optional. Defaults to (none).
+      prefix: inttra.beta.cam               # Optional. Defaults to (none).
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds
