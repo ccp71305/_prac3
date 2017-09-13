@@ -76,6 +76,7 @@ public class NetworkParticipantResource {
         boolean emptyStringParams = Stream.of(globalId, name, name1, name2, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode)
                 .allMatch(Strings::isNullOrEmpty);
         if (emptyStringParams && globalParentId == null) {
+            // Note: Get All would filter Network Participants with "Active" status
             return networkParticipantService.getAllNetworkParticipants();
         } else {
             return networkParticipantService.searchNetworkParticipant(globalId, name, name1, name2, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode, globalParentId);
