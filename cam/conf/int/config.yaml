@@ -37,8 +37,8 @@ securityResources:
 serviceDefinitions:
   - name: auth
     uri: https://mercury-api.alpha.inttra.com
-    clientId: AppianWaySvcs
-    clientSecret: UltraSecretKey
+    clientId: ${awsps:/inttra/int/cam/mercuryservices/authclientid}
+    clientSecret: ${awsps:/inttra/int/cam/mercuryservices/authclientsecret}
   - name: network-participant
     uri: https://mercury-api.alpha.inttra.com
 

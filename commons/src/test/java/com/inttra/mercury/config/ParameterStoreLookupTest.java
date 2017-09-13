@@ -14,26 +14,15 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
 
-public class ParameterStoreTest {
-    private ParameterStore parameterStore;
+public class ParameterStoreLookupTest {
+    private ParameterStoreLookup parameterStoreLookup;
     private AWSSimpleSystemsManagement ssmClient;
 
     @Before
     public void setUp() {
         ssmClient = mock(AWSSimpleSystemsManagement.class);
-        parameterStore = new ParameterStore(ssmClient);
-    }
-
-    @Test
-    public void shouldCallbackWithTheSameValueIfNoPrefix() {
-        // when
-        String barePassword = parameterStore.fetch("barePassword");
-
-        // then
-        assertThat(barePassword).isEqualTo("barePassword");
-        verifyNoMoreInteractions(ssmClient);
+        parameterStoreLookup = new ParameterStoreLookup(ssmClient);
     }
 
     @Test
@@ -52,7 +41,7 @@ public class ParameterStoreTest {
                             .withValue("secret")));
 
         // when
-        String parameterValue = parameterStore.fetch(ParameterStore.PARAMETER_PREFIX + parameterKey);
+        String parameterValue = parameterStoreLookup.lookup(parameterKey);
         assertThat(parameterValue).isEqualTo("secret");
 
         // then
@@ -65,7 +54,7 @@ public class ParameterStoreTest {
                 .willReturn(new GetParametersResult().withInvalidParameters("/invalid/param"));
 
         // then
-        assertThatThrownBy(() -> parameterStore.fetch(ParameterStore.PARAMETER_PREFIX + "/invalid/param"))
+        assertThatThrownBy(() -> parameterStoreLookup.lookup("/invalid/param"))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessage("Invalid parameters requested from AWS Parameter Store: [/invalid/param]");
 

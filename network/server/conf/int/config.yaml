@@ -17,9 +17,9 @@ database:
   # the name of the JDBC driver, mysql in our case
   driverClass: com.mysql.jdbc.Driver
   # the username
-  user: awsps:/inttra/int/mercuryservices/db/user
+  user: ${awsps:/inttra/int/mercuryservices/db/user}
   # the password
-  password: awsps:/inttra/int/mercuryservices/db/password
+  password: ${awsps:/inttra/int/mercuryservices/db/password}
   # the JDBC URL; the database is called Network
   url: jdbc:mysql://int-network-db-cluster.cluster-cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/Network
   # Connection pool Settings
@@ -55,8 +55,8 @@ securityResources:
   oauthTokenValidationUri: https://mercury-api.alpha.inttra.com/network/auth/validate
   userInfoUri: https://mercury-api.alpha.inttra.com/network/auth/validate-user
   oktaConfig:
-    oktaUrl: awsps:/inttra/int/mercuryservices/securityresources/oktaconfig/oktaurl
-    oktaAccessToken: awsps:/inttra/int/mercuryservices/securityresources/oktaconfig/oktaaccesstoken
+    oktaUrl: ${awsps:/inttra/int/mercuryservices/securityresources/oktaconfig/oktaurl}
+    oktaAccessToken: ${awsps:/inttra/int/mercuryservices/securityresources/oktaconfig/oktaaccesstoken}
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra-int-es-tx-tracker-dpoim7r77u3gen62ptekcw3tau.us-east-1.es.amazonaws.com/

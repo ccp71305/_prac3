@@ -17,9 +17,9 @@ database:
   # the name of the JDBC driver, mysql in our case
   driverClass: com.mysql.jdbc.Driver
   # the username
-  user: awsps:/inttra2/stress/mercuryservices/db/user
+  user: ${awsps:/inttra2/stress/mercuryservices/db/user}
   # the password
-  password: awsps:/inttra2/stress/mercuryservices/db/password
+  password: ${awsps:/inttra2/stress/mercuryservices/db/password}
   # the JDBC URL; the database is called Network
   url: jdbc:mysql://st-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/Network
   # Connection pool Settings

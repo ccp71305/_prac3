@@ -6,6 +6,7 @@ import com.amazonaws.services.simplesystemsmanagement.model.GetParametersRequest
 import com.amazonaws.services.simplesystemsmanagement.model.GetParametersResult;
 import com.amazonaws.services.simplesystemsmanagement.model.Parameter;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.text.StrLookup;
 
 import java.util.List;
 
@@ -18,28 +19,26 @@ import java.util.List;
  * <p>
  * If parameter is not prefixed, it is considered as plain-text.
  */
-public class ParameterStore {
-    public static final String PARAMETER_PREFIX = "awsps:";
+public class ParameterStoreLookup extends StrLookup<String> {
     private final AWSSimpleSystemsManagement ssmClient;
 
-    public ParameterStore() {
+    public ParameterStoreLookup() {
         this.ssmClient = AWSSimpleSystemsManagementClientBuilder.defaultClient();
     }
 
-    public ParameterStore(AWSSimpleSystemsManagement ssmClient) {
+    public ParameterStoreLookup(AWSSimpleSystemsManagement ssmClient) {
         this.ssmClient = ssmClient;
     }
 
     /**
      * @param parameterName - If parameter starts with PARAMETER_PREFIX then parameter value passed to back.
-     *                        Otherwise returned parameterName
+     *                      Otherwise returned parameterName
      */
-    public String fetch(String parameterName) {
-        if (StringUtils.isBlank(parameterName) || !parameterName.startsWith(PARAMETER_PREFIX)) {
-            return parameterName;
+    public String lookup(String parameterName) {
+        if (StringUtils.isBlank(parameterName)) {
+            throw new RuntimeException("AWS Parameter Store managed variable cannot be blank");
         }
-        final String parameterKey = parameterName.substring(PARAMETER_PREFIX.length());
-        List<Parameter> parameters = fetchParameters(parameterKey);
+        List<Parameter> parameters = fetchParameters(parameterName);
         return parameters.stream()
                 .findFirst().map(Parameter::getValue)
                 .orElseThrow(() -> new RuntimeException("AWS Parameter Store didn't return any value"));
@@ -50,9 +49,14 @@ public class ParameterStore {
                 .withNames(parameterKey)
                 .withWithDecryption(true);
         GetParametersResult parametersResult = ssmClient.getParameters(parametersRequest);
-        if (!parametersResult.getInvalidParameters().isEmpty()) {
-            throw new RuntimeException("Invalid parameters requested from AWS Parameter Store: " + parametersResult.getInvalidParameters());
-        }
+        validateResult(parametersResult);
         return parametersResult.getParameters();
+    }
+
+    private void validateResult(GetParametersResult parametersResult) {
+        List<String> invalidParameters = parametersResult.getInvalidParameters();
+        if (invalidParameters != null && !invalidParameters.isEmpty()) {
+            throw new RuntimeException("Invalid parameters requested from AWS Parameter Store: " + invalidParameters);
+        }
     }
 }

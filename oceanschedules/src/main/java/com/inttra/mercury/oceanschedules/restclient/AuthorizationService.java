@@ -2,7 +2,6 @@ package com.inttra.mercury.oceanschedules.restclient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
-import com.inttra.mercury.config.ParameterStore;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.controller.ElasticSearchAuthorizationFilter;
 import com.inttra.mercury.oceanschedules.rto.InttraAuthorization;
@@ -22,9 +21,6 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  */
 public class AuthorizationService {
-    private static final String CLIENT_ID = "client_id";
-    private static final String CLIENT_SECRET = "client_secret";
-
     private final ServiceLocator serviceLocator;
 
     /*
@@ -48,9 +44,7 @@ public class AuthorizationService {
      */
     public ServiceDiscoveryConfig getAuthorizationApi(String owner) {
         if (ResourceOwner.INTTRA.getOwner().equals(owner)) {
-            final ServiceDiscoveryConfig oAuthResource = serviceLocator.getInttraOAuthResource();
-            setUpCredentials(oAuthResource.getHeaders());
-            return oAuthResource;
+            return serviceLocator.getInttraOAuthResource();
         }
         return null;
     }
@@ -106,21 +100,5 @@ public class AuthorizationService {
             Response authorizationResponse) {
         return RestClientResponseResolver.mapResponseEntity(objectMapper, authorizationResponse,
                 InttraAuthorization.class).get(0);
-    }
-
-
-    /**
-     * Assuming sensitive data is stored in AWS Parameter Store
-     * and client id/password are parameter names (if start with "awsps:").
-     *
-     * Sensitive data is delivered and decrypted at the moment of application start.
-     * Parameter names are replaced with their values once are built.
-     */
-    private void setUpCredentials(Map<String, String> headers) {
-        if (headers != null && headers.containsKey(CLIENT_ID) &&  headers.containsKey(CLIENT_SECRET)) {
-            final ParameterStore parameterStore = new ParameterStore();
-            headers.put(CLIENT_ID, parameterStore.fetch(headers.get(CLIENT_ID)));
-            headers.put(CLIENT_SECRET, parameterStore.fetch(headers.get(CLIENT_SECRET)));
-        }
     }
 }
