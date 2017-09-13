@@ -27,7 +27,6 @@ public class GeographyClient {
 
     private final OceanSchedulesRestExchangeService restExchangeService;
     // TODO: optimize later
-    private final static Map<String, Geography> SIMPLE_CACHE = new ConcurrentHashMap<>();
     private final ServiceLocator serviceLocator;
 
     @Inject
@@ -45,9 +44,6 @@ public class GeographyClient {
      * @return
      */
     public Optional<Geography> getGeoLocationDataByCode(String geoLocationPort) {
-        if (FunctionUtils.mapContainsKey(GeographyClient.SIMPLE_CACHE, geoLocationPort)) {
-            return Optional.of(GeographyClient.SIMPLE_CACHE.get(geoLocationPort));
-        }
         ServiceDiscoveryConfig serviceDiscoveryConfig = prepareRequestConfig(geoLocationPort);
         List<Geography> response = Collections.emptyList();
         try {
@@ -56,7 +52,6 @@ public class GeographyClient {
             log.error("Exception when fetch geo data", e);
         }
         if (null != response && !response.isEmpty()) {
-            storeGeographyInSimpleCache(geoLocationPort, response);
             return Optional.of(response.get(0));
         } else {
             return Optional.empty();
@@ -83,13 +78,6 @@ public class GeographyClient {
             return unLocationCodeMap;
         }
         return null;
-    }
-
-    private void storeGeographyInSimpleCache(String geoLocationPort, List<Geography> response) {
-        Geography geo = response.get(0);
-        if (null != geo) {
-            SIMPLE_CACHE.put(geoLocationPort, geo);
-        }
     }
 
     private ServiceDiscoveryConfig prepareRequestConfig(String port) {
