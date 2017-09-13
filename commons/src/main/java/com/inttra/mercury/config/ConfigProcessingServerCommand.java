@@ -24,7 +24,8 @@ public class ConfigProcessingServerCommand<T extends Configuration> extends Serv
     }
 
     private ConfigurationSourceProvider getConfigTransformer(ConfigurationSourceProvider configProvider) {
-        ParameterStoreConfigTransform transformationFunction = new ParameterStoreConfigTransform(new ParameterStoreLookup());
-        return new ChainingConfigTransformer(configProvider, transformationFunction);
+        final ParameterStoreConfigTransform parameterStoreConfigTransform = new ParameterStoreConfigTransform(new ParameterStoreLookup());
+        final TrimConfigCommentsTransform trimConfigCommentsTransform = new TrimConfigCommentsTransform();
+        return new ChainingConfigTransformer(configProvider, trimConfigCommentsTransform.andThen(parameterStoreConfigTransform));
     }
 }
