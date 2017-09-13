@@ -2,29 +2,36 @@ package com.inttra.mercury.config;
 
 import org.junit.Test;
 
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.stream.Collectors;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class TrimConfigCommentsTransformTest {
-    private final String config = "" +
-            "database:\n" +
-            "  # the name of the JDBC driver, mysql in our case\n" +
-            "  driverClass: com.mysql.jdbc.Driver\n" +
-            "  # plain text user. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)\n" +
-            "  user:  admin\n" +
-            "  # # plain text password. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)\n" +
-            "  password: #$%^#$";
+    private final String dirtyConfig;
+    private final String clearConfig;
+
+    public TrimConfigCommentsTransformTest() throws IOException, URISyntaxException {
+        dirtyConfig = getContent("config/dirtyConfig.yaml");
+        clearConfig = getContent("config/clearConfig.yaml");
+    }
+
+    private String getContent(String file) throws URISyntaxException, IOException {
+        URI fileLocation = this.getClass().getClassLoader().getResource(file).toURI();
+        return Files.lines(Paths.get(fileLocation))
+                .collect(Collectors.joining(TrimConfigCommentsTransform.LINE_SEPARATOR));
+    }
 
     @Test
     public void shouldClearComments() {
         //when
-        String clearConfig = new TrimConfigCommentsTransform().apply(config);
+        String clearedConfig = new TrimConfigCommentsTransform().apply(dirtyConfig);
 
         //then
-        assertThat(clearConfig).contains("#"); // in password
-        assertThat(clearConfig).isEqualTo("" +
-                "database:\n" +
-                "  driverClass: com.mysql.jdbc.Driver\n" +
-                "  user:  admin\n" +
-                "  password: #$%^#$");
+        assertThat(clearedConfig).isEqualTo(clearConfig);
     }
 }
