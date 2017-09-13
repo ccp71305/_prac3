@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.contract.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.exceptions.NetworkParticipantNotFound;
 import com.inttra.mercury.cam.contract.model.Contract;
@@ -35,11 +36,36 @@ public class ContractService {
         contract.setGlobalParticipantId(globalParticipantId);
         final String uniqueId = contract.constructPrimaryKey();
         contract.setUniqueId(uniqueId);
+        contract.setVersion(0);
 
         if (contractDao.findOne(uniqueId) != null) {
             throw new ContractAlreadyExistsException(uniqueId);
         }
         return contractDao.save(contract);
+    }
+
+    public Contract updateContract(final Contract contract,
+                                   final Integer inttraCompanyId) throws NetworkParticipantNotFound, CannotEditContractException {
+        final Integer globalParticipantId = getGlobalParticipantId(inttraCompanyId);
+        contract.setGlobalParticipantId(globalParticipantId);
+        contract.setUniqueId(contract.constructPrimaryKey());
+        return validateContractVersionAndSaveIt(contract);
+    }
+
+    private synchronized Contract validateContractVersionAndSaveIt(final Contract contract) throws CannotEditContractException {
+        final String uniqueId = contract.getUniqueId();
+        final Contract contractFromDatabase = contractDao.findOne(uniqueId);
+        if (contractFromDatabase == null) {
+            throw new CannotEditContractException("Cannot find contract with id:" + uniqueId);
+        }
+        final int dbVersion = contractFromDatabase.getVersion();
+        final int previousVersion = contract.getVersion();
+        if (previousVersion != dbVersion) {
+            throw new CannotEditContractException("Required contract with version: " + dbVersion + ". Found version: " + previousVersion);
+        }
+        contract.setVersion(previousVersion + 1);
+        contractDao.save(contract);
+        return contract;
     }
 
     public void deleteContract(final String contractNumber,

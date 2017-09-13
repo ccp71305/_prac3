@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.exceptions.NetworkParticipantNotFound;
 import com.inttra.mercury.cam.contract.model.Contract;
@@ -15,6 +16,7 @@ import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -71,6 +73,20 @@ public class ContractResource {
         try {
             return contractService.saveContract(contract, user.getCompanyId());
         } catch (NetworkParticipantNotFound | ContractAlreadyExistsException ex) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @PUT
+    @Timed
+    public Contract update(@Context SecurityContext securityContext, Contract contract) {
+        if (isInvalidContract(contract)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+        final User user = (User) securityContext.getUserPrincipal();
+        try {
+            return contractService.updateContract(contract, user.getCompanyId());
+        } catch (NetworkParticipantNotFound | CannotEditContractException  ex) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
     }

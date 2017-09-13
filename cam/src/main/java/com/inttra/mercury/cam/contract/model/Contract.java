@@ -3,7 +3,6 @@ package com.inttra.mercury.cam.contract.model;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -17,7 +16,6 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
-import java.util.Date;
 import java.util.List;
 
 @Data
@@ -27,7 +25,7 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true, value = {"globalParticipantId", "uniqueId"})
 @EqualsAndHashCode(of ={"globalParticipantId", "contractNumber", "effectiveFrom", "effectiveUntil"})
 @DynamoDBTable(tableName="CAM_CONTRACT")
-public class Contract {
+public class Contract implements VersionAware {
 
     @DynamoDBHashKey(attributeName = "uniqueId")
     private String uniqueId;
@@ -61,6 +59,9 @@ public class Contract {
     @DynamoDBAttribute(attributeName="commitments")
     private List<Commitment> commitments;
 
+    @DynamoDBAttribute
+    private int version;
+    
     public String constructPrimaryKey() {
         return globalParticipantId + "|"
                 + contractNumber + "|"
