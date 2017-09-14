@@ -2,6 +2,7 @@ package com.inttra.mercury.geography.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.search.Searchable;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -36,6 +37,8 @@ public class Geography implements Searchable {
     private String unLocode;
 
     private List<GeographyIdentifier<LocationIdentifierType>> identifiers;
+
+    private List<Aka> aka;
 
     @JsonIgnore
     public String getSearchString() {

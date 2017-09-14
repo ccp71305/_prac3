@@ -165,13 +165,13 @@ public class GeographyDaoTest {
         final String locationCode1 = names[0].substring(0, 2).toUpperCase();
         final String locationCode2 = names[0].substring(2, 4).toUpperCase();
 
-        Geography geography = persistenceLayer
+        List<Geography> geography = persistenceLayer
                 .getByLocationCode(locationCode1, null);
 
         /**
          * Search By Location Code when only one exists.
          */
-        assertEquals(names[0], geography.getLocationName());
+        assertEquals(names[0], geography.get(0).getLocationName());
 
         Date start = Date.from(LocalDate.of(2012, 1, 12)
                 .atStartOfDay(ZoneId.systemDefault()).toInstant());
@@ -179,7 +179,7 @@ public class GeographyDaoTest {
                 .atStartOfDay(ZoneId.systemDefault()).toInstant());
 
         GeographyIdentifier<LocationIdentifierType> identifier = GeographyIdentifier.<LocationIdentifierType>builder()
-                .parentId(geography.getLocationId())
+                .parentId(geography.get(0).getLocationId())
                 .type(LocationIdentifierType.UNLOCODE)
                 .value(locationCode2)
                 .effectiveFromUtc(start)
@@ -192,7 +192,7 @@ public class GeographyDaoTest {
          */
         geography = persistenceLayer
                 .getByLocationCode(locationCode1, null);
-        assertEquals(names[0], geography.getLocationName());
+        assertEquals(names[0], geography.get(0).getLocationName());
 
         /**
          * Start Date is inclusive
@@ -200,10 +200,10 @@ public class GeographyDaoTest {
         geography = persistenceLayer
                 .getByLocationCode(locationCode2,
                         LocalDate.from(start.toInstant().atZone(ZoneId.systemDefault())));
-        assertEquals(names[0], geography.getLocationName());
-        assertEquals(1, geography.getIdentifiers().size());
+        assertEquals(names[0], geography.get(0).getLocationName());
+        assertEquals(1, geography.get(0).getIdentifiers().size());
 
-        for (GeographyIdentifier<LocationIdentifierType> ident : geography.getIdentifiers()) {
+        for (GeographyIdentifier<LocationIdentifierType> ident : geography.get(0).getIdentifiers()) {
             assertEquals(locationCode2, ident.getValue());
             assertEquals(start, ident.getEffectiveFromUtc());
             assertEquals(end, ident.getEffectiveUntilUtc());
@@ -214,10 +214,10 @@ public class GeographyDaoTest {
          */
         geography = persistenceLayer
                 .getByLocationCode(locationCode2, LocalDate.from(end.toInstant().atZone(ZoneId.systemDefault())).minusDays(1));
-        assertEquals(names[0], geography.getLocationName());
-        assertEquals(1, geography.getIdentifiers().size());
+        assertEquals(names[0], geography.get(0).getLocationName());
+        assertEquals(1, geography.get(0).getIdentifiers().size());
 
-        for (GeographyIdentifier<LocationIdentifierType> ident : geography.getIdentifiers()) {
+        for (GeographyIdentifier<LocationIdentifierType> ident : geography.get(0).getIdentifiers()) {
             assertEquals(locationCode2, ident.getValue());
             assertEquals(start, ident.getEffectiveFromUtc());
             assertEquals(end, ident.getEffectiveUntilUtc());
@@ -228,7 +228,7 @@ public class GeographyDaoTest {
          */
         geography = persistenceLayer
                 .getByLocationCode(locationCode2, LocalDate.from(end.toInstant().atZone(ZoneId.systemDefault())));
-        assertNull(geography);
+        assertEquals(0, geography.size());
 
 
         /**
@@ -236,11 +236,11 @@ public class GeographyDaoTest {
          */
         geography = persistenceLayer
                 .getByLocationCode(locationCode2, LocalDate.from(end.toInstant().atZone(ZoneId.systemDefault()).plusDays(1)));
-        assertNull(geography);
+        assertEquals(0, geography.size());
 
         geography = persistenceLayer
                 .getByLocationCode(locationCode2, LocalDate.from(start.toInstant().atZone(ZoneId.systemDefault()).minusDays(1)));
-        assertNull(geography);
+        assertEquals(0, geography.size());
     }
 
     @Test

@@ -21,7 +21,7 @@ public class GeographyDao {
         return mapper.selectByFunction(function);
     }
 
-    public Geography getByLocationCode(String locationCode, LocalDate effectiveDate) throws IOException {
+    public List<Geography> getByLocationCode(String locationCode, LocalDate effectiveDate) throws IOException {
         return mapper.selectByLocationCode(locationCode, effectiveDate);
     }
 

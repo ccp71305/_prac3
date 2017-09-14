@@ -3,13 +3,8 @@ package com.inttra.mercury.geography.persistence.mapper.aurora;
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
-import org.apache.ibatis.annotations.One;
-import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.ResultMap;
-import org.apache.ibatis.annotations.Results;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.SelectProvider;
+import com.inttra.mercury.model.Aka;
+import org.apache.ibatis.annotations.*;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -31,10 +26,12 @@ public interface GeographyMapper {
             @Result(column = "locationName", property = "locationName"),
             @Result(column = "subdivisionName", property = "subdivisionName"),
             @Result(column = "countryName", property = "countryName"),
-            @Result(column = "id", property = "identifiers", javaType = List.class,
-                    one = @One(select = "getIdentifier"))
+            @Result(column = "identifierId", property = "identifiers", javaType = List.class,
+                    many = @Many(select = "getIdentifier")),
+            @Result(column = "id", property = "aka", javaType = List.class,
+                many = @Many(select = "getAka"))
     })
-    Geography selectById(int id);
+    List<Geography> selectById(int id);
 
     @Select(GEOGRAPHY_PROJECTION)
     @Results(id = "GeographyResults", value = {
@@ -42,7 +39,11 @@ public interface GeographyMapper {
           @Result(column = "locationName", property = "locationName"),
           @Result(column = "subdivisionName", property = "subdivisionName"),
           @Result(column = "countryName", property = "countryName"),
-          @Result(column = "unLocode", property = "unLocode")
+          @Result(column = "unLocode", property = "unLocode"),
+          @Result(column = "id", property = "identifiers", javaType = List.class,
+                many = @Many(select = "getIdentifier")),
+          @Result(column = "id", property = "aka", javaType = List.class,
+                many = @Many(select = "getAka"))
     })
     List<Geography> selectAll();
 
@@ -53,9 +54,11 @@ public interface GeographyMapper {
             @Result(column = "subdivisionName", property = "subdivisionName"),
             @Result(column = "countryName", property = "countryName"),
             @Result(column = "identifierId", property = "identifiers", javaType = List.class,
-                    one = @One(select = "getIdentifierByValueDate"))
+                many = @Many(select = "getIdentifierByValueDate")),
+            @Result(column = "id", property = "aka", javaType = List.class,
+                many = @Many(select = "getAka"))
     })
-    Geography selectByLocationCode(String locationCode, LocalDate effectiveDate);
+    List<Geography> selectByLocationCode(String locationCode, LocalDate effectiveDate);
 
     @SelectProvider(type = GeographySqlBuilder.class, method = "buildLocationCodesQuery")
     @Results(value = {
@@ -64,7 +67,9 @@ public interface GeographyMapper {
             @Result(column = "subdivisionName", property = "subdivisionName"),
             @Result(column = "countryName", property = "countryName"),
             @Result(column = "identifierId", property = "identifiers", javaType = List.class,
-                    one = @One(select = "getIdentifierByValueDate"))
+                many = @Many(select = "getIdentifierByValueDate")),
+            @Result(column = "id", property = "aka", javaType = List.class,
+                many = @Many(select = "getAka"))
     })
     List<Geography> selectByLocationCodes(@Param("locationCodes") List<String> locationCodes);
 
@@ -74,8 +79,7 @@ public interface GeographyMapper {
 
     @Select("select i.id, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, " +
             "i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
-          "i.lastModifiedBy from LocationIdentifier i where i.locationReferenceId = #{id} " +
-            "and i.effectiveUntil is null ")
+          "i.lastModifiedBy from LocationIdentifier i where i.locationReferenceId = #{id} ")
     @Results(id="LocationIdentifierResult", value = {
           @Result(column = "Id", property = "id", id = true),
           @Result(column = "type", property = "type", javaType = LocationIdentifierType.class),
@@ -87,6 +91,10 @@ public interface GeographyMapper {
           @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
     })
     GeographyIdentifier<LocationIdentifierType> getIdentifier(int id);
+
+    @Select("select a.id, a.alternativeName as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
+          "a.lastModifiedBy from LocationAKA a where a.locationReferenceId = #{id}")
+    List<Aka> getAka(int id);
 
     @Select("select i.id, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, " +
             "i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +

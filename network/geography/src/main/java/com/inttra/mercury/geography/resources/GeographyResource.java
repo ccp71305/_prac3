@@ -65,7 +65,7 @@ public class GeographyResource {
     @GET
     @Path("/{code}")
     @Timed
-    public Geography getByLocationCode(@PathParam("code") String code,
+    public List<Geography> getByLocationCode(@PathParam("code") String code,
                                        @QueryParam("effectiveDate") String dateString) {
         try {
             if (Strings.isNullOrEmpty(code)) {
@@ -77,7 +77,7 @@ public class GeographyResource {
                 Date date = new SimpleDateFormat(DATE_FORMAT).parse(dateString);
                 localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
             }
-            Geography geography = persistenceLayer.getByLocationCode(code, localDate);
+            List<Geography> geography = persistenceLayer.getByLocationCode(code, localDate);
             if (geography != null) {
                 updateUnLocode(geography);
             }
