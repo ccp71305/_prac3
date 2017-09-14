@@ -177,12 +177,12 @@ public class NetworkParticipantDaoTest {
         List<NetworkFunction> networkFunctions = new ArrayList<>();
         networkFunctions.add(networkFunction);
 
-
         NetworkParticipant np = new NetworkParticipant();
         np.setName(name);
         np.setAddress(addresses);
         np.setIdentifier(identifiers);
         np.setNetworkFunction(networkFunctions);
+        np.setStatus("Active");
         np.setRegistered(true);
         return np;
     }
