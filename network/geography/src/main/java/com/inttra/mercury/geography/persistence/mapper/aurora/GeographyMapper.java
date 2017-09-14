@@ -23,8 +23,7 @@ public interface GeographyMapper {
           "l.statusCode as status, li.value as unLocode from Network.Location l " +
           "Left Join Network.Country c ON l.countryReferenceId = c.Id " +
           "Left Join Network.Subdivision s ON l.subdivisionReferenceId = s.Id " +
-          "Left Join Network.LocationIdentifier li ON li.locationReferenceId = l.Id and li.type = 'UNLOCODE' and li.effectiveUntil is null " +
-          "order by locationName, countryName, subdivisionName";
+          "Left Join Network.LocationIdentifier li ON li.locationReferenceId = l.Id and li.type = 'UNLOCODE' and li.effectiveUntil is null";
 
     @Select(GEOGRAPHY_PROJECTION + " where l.Id = #{id}")
     @Results(id = "GeographyResult", value = {
@@ -95,4 +94,8 @@ public interface GeographyMapper {
     @ResultMap("LocationIdentifierResult")
     GeographyIdentifier<LocationIdentifierType> getIdentifierByValueDate(int id);
 
+    @Select(GEOGRAPHY_PROJECTION +
+            " Left Join Network.LocationFunction lf ON lf.locationReferenceId = l.Id WHERE lf.functionCode = #{function}")
+    @ResultMap("GeographyResults")
+    List<Geography> selectByFunction(String function);
 }

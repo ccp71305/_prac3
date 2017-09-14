@@ -1,6 +1,8 @@
 package com.inttra.mercury.geography.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.inttra.mercury.search.Searchable;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,11 +19,11 @@ import java.util.regex.Pattern;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class Geography {
+public class Geography implements Searchable {
 
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)
-    private static final Pattern p = Pattern.compile("\\s");
+    private static final Pattern WHITE_SPACE_CHARS = Pattern.compile("\\s");
 
     private int locationId;
 
@@ -35,10 +37,11 @@ public class Geography {
 
     private List<GeographyIdentifier<LocationIdentifierType>> identifiers;
 
-    public String searchString() {
+    @JsonIgnore
+    public String getSearchString() {
         String result = "|" + this.unLocode + "|" + this.locationName + "|" + this.countryName + "|" + this.subdivisionName;
-        String resultString = result + "|" + p.matcher(result).replaceAll("|");
-        return resultString;
+        String resultString = result + "|" + WHITE_SPACE_CHARS.matcher(result).replaceAll("|");
+        return resultString.toUpperCase();
     }
 
 }

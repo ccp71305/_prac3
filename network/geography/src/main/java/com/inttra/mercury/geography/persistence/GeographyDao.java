@@ -8,9 +8,6 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * {@inheritDoc}
- */
 public class GeographyDao {
 
     @Inject
@@ -18,6 +15,10 @@ public class GeographyDao {
 
     public List<Geography> getAll() throws IOException {
         return mapper.selectAll();
+    }
+
+    public List<Geography> getByFunction(String function) {
+        return mapper.selectByFunction(function);
     }
 
     public Geography getByLocationCode(String locationCode, LocalDate effectiveDate) throws IOException {
