@@ -45,13 +45,13 @@ public class Address {
     @Size(max = 17)
     private String postalCode;
 
-    @Size(max = 35)
+    @Size(max = 256)
     private String city;
 
-    @Size(max = 35)
+    @Size(max = 70)
     private String subdivision;
 
-    @Size(max = 35)
+    @Size(max = 70)
     private String country;
 
     private String latitude;
