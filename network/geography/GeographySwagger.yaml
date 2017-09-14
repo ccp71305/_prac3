@@ -171,6 +171,11 @@ paths:
         - in: query
           name: input
           type: string
+          required: true
+        - in: query
+          name: function
+          type: string
+          description: "supported value is `waterport` for search among the water ports"
       responses:
         '200':
           description: Returns Geography if input matches name/code
