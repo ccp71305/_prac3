@@ -40,6 +40,8 @@ logging:
       level: INFO
     "org.coursera.metrics.datadog.transport":
       level: INFO
+    "com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper":
+      level: ERROR
 
 jerseyClient:
   minThreads: 32
