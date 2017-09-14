@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 public class NetworkParticipantService {
+    public static final String STATUS_ACTIVE = "Active";
     private final NetworkParticipantDao networkParticipantDao;
 
     @Inject
@@ -37,7 +38,7 @@ public class NetworkParticipantService {
 
     private NetworkParticipant createNetworkParticipantWithInttraCompanyId(final Integer inttraCompanyId) {
         final NetworkParticipant modelParticipant = new NetworkParticipant();
-        modelParticipant.setStatus("Active");
+        modelParticipant.setStatus(STATUS_ACTIVE);
         final Identifier<NetworkParticipantIdentifierType> tIdentifier = new Identifier<>();
         tIdentifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
         tIdentifier.setValue(String.valueOf(inttraCompanyId));
@@ -50,10 +51,8 @@ public class NetworkParticipantService {
     }
 
     public NetworkParticipant addNetworkParticipant(NetworkParticipant participant) {
-        // Default Status to Active if Status is not given
-        // Note: Did not make DB column 'Active' by default as use case may want to create participants with 'Pending' status
         if (Strings.isNullOrEmpty(participant.getStatus())) {
-            participant.setStatus("Active");
+            participant.setStatus(STATUS_ACTIVE);
         }
         return networkParticipantDao.addNetworkParticipant(participant);
     }
@@ -62,15 +61,11 @@ public class NetworkParticipantService {
         return networkParticipantDao.getNetworkParticipant(buildNetworkParticipant(globalId, name, name1, name2, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode, globalParentId));
     }
 
-    public List<NetworkParticipant> getAllNetworkParticipants() {
-        return networkParticipantDao.getAllNetworkParticipants();
+    public List<NetworkParticipant> getAllActiveNetworkParticipants() {
+        return networkParticipantDao.getAllActiveNetworkParticipants();
     }
 
     public NetworkParticipant upsertNetworkParticipant(NetworkParticipant participant) {
-        // Default Status to Active if Status is not given
-        if (Strings.isNullOrEmpty(participant.getStatus())) {
-            participant.setStatus("Active");
-        }
         return networkParticipantDao.upsertNetworkParticipant(participant);
     }
 
@@ -116,11 +111,8 @@ public class NetworkParticipantService {
             }
         }
 
-        // Logic to default Status to Active in all the selects + Introduce All as an option for status
         if (Strings.isNullOrEmpty(status)) {
-            status = "Active";
-        } else if (status.equals("All")) {
-            status = null;
+            status = STATUS_ACTIVE;
         }
 
         NetworkParticipant networkParticipant = new NetworkParticipant();
