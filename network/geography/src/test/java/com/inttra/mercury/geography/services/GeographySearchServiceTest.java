@@ -27,7 +27,7 @@ public class GeographySearchServiceTest {
                 new Geography(2, "Location2", "Sub", "Country", "UNLOC", null),
                 new Geography(3, "Location3", "Sub", "Country", "UNLOC", null)
         ));
-        given(geographyDao.getByFunction(GeographySearchService.WATER_PORT_FUNCTION)).willReturn(Arrays.asList(
+        given(geographyDao.getByFunction(GeographySearchService.SEAPORT_FUNCTION)).willReturn(Arrays.asList(
                 new Geography(10, "WaterPort1", "Sub", "Country", "UNLOC", null),
                 new Geography(20, "WaterPort2", "Sub", "Country", "UNLOC", null)
         ));
@@ -38,25 +38,24 @@ public class GeographySearchServiceTest {
     public void shouldInitIndexes() throws Exception {
         // when created
         verify(geographyDao).getAll();
-        verify(geographyDao).getByFunction(GeographySearchService.WATER_PORT_FUNCTION);
+        verify(geographyDao).getByFunction(GeographySearchService.SEAPORT_FUNCTION);
     }
 
     @Test
     public void shouldPerformSearchWithNoFunction() throws IOException {
         //when
-        List<Geography> geographies = geographySearchService.search("Location", null);
+        List<Geography> geographies = geographySearchService.search("Location", false);
 
         //then
         assertThat(geographies).isNotEmpty().hasSize(3);
     }
 
     @Test
-    public void shouldPerformSearchByWaterPorts() throws IOException {
+    public void shouldPerformSearchBySeaports() throws IOException {
         //when
-        List<Geography> geographies = geographySearchService.search("Water", GeographySearchService.WATER_PORT_FUNCTION);
+        List<Geography> geographies = geographySearchService.search("Water", true);
 
         //then
         assertThat(geographies).isNotEmpty().hasSize(2);
     }
-
 }

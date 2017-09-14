@@ -92,7 +92,7 @@ public class GeographyDaoTest {
 
         names = new String[]{"King's Landing", "Dorne", "Winterfell", "Eyrie",
                 "Harrenhall", "Storm's End", "Highgarden"};
-        Map<String, String> nameToFunction = ImmutableMap.of("Dorne", "waterport");
+        Map<String, String> nameToFunction = ImmutableMap.of("Dorne", "seaport");
 
         List<Location> locs = Arrays.stream(names).map(name ->
                 Location.builder()
@@ -278,11 +278,11 @@ public class GeographyDaoTest {
     public void shouldGetGeographyByLocationFunction() {
         //given set up in @Before
         //when
-        List<Geography> waterports = persistenceLayer.getByFunction("waterport");
+        List<Geography> seaport = persistenceLayer.getByFunction("seaport");
 
         //then
-        assertThat(waterports).isNotEmpty().hasSize(1);
-        assertThat(waterports.get(0).getLocationName()).isEqualTo("Dorne");
+        assertThat(seaport).isNotEmpty().hasSize(1);
+        assertThat(seaport.get(0).getLocationName()).isEqualTo("Dorne");
     }
 
     private String getValidCode(int index) {
