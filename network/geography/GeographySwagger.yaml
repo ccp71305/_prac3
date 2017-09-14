@@ -173,9 +173,9 @@ paths:
           type: string
           required: true
         - in: query
-          name: function
-          type: string
-          description: "supported value is `waterport` for search among the water ports"
+          name: seaports
+          type: boolean
+          description: "flag if search among seaports only"
       responses:
         '200':
           description: Returns Geography if input matches name/code

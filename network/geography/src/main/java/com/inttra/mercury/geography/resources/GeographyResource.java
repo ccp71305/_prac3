@@ -113,9 +113,9 @@ public class GeographyResource {
     @GET
     @Path("/search")
     @Timed
-    public List<Geography> search(@QueryParam("input") String input, @QueryParam("function") String function) {
+    public List<Geography> search(@QueryParam("input") String input, @QueryParam("seaports") boolean seaportsOnly) {
         if (!Strings.isNullOrEmpty(input)) {
-            return geographySearchService.search(input, function);
+            return geographySearchService.search(input, seaportsOnly);
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
