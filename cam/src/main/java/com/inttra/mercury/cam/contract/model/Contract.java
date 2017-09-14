@@ -2,20 +2,26 @@ package com.inttra.mercury.cam.contract.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.cam.contract.converter.CommitmentTypeConverter;
 import com.inttra.mercury.cam.contract.converter.LocalDateTypeConverter;
+import io.dropwizard.validation.ValidationMethod;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import org.hibernate.validator.constraints.NotEmpty;
 
+import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Data
@@ -23,49 +29,96 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true, value = {"globalParticipantId", "uniqueId"})
-@EqualsAndHashCode(of ={"globalParticipantId", "contractNumber", "effectiveFrom", "effectiveUntil"})
-@DynamoDBTable(tableName="CAM_CONTRACT")
+@EqualsAndHashCode(of = {"globalParticipantId", "contractNumber", "effectiveFrom", "effectiveUntil"})
+@DynamoDBTable(tableName = "CAM_CONTRACT")
 public class Contract implements VersionAware {
 
     @DynamoDBHashKey(attributeName = "uniqueId")
     private String uniqueId;
 
-    @DynamoDBIndexHashKey(attributeName="globalParticipantId", globalSecondaryIndexName = "globalParticipantId-index")
+    @DynamoDBIndexHashKey(attributeName = "globalParticipantId", globalSecondaryIndexName = "globalParticipantId-index")
     private int globalParticipantId;
 
+    @NotNull
     @DynamoDBAttribute(attributeName = "carrierParticipantId")
-    private int carrierParticipantId;
+    private Integer carrierParticipantId;
 
-    @DynamoDBAttribute(attributeName="contractNumber")
+    @NotEmpty
+    @DynamoDBAttribute(attributeName = "contractNumber")
     private String contractNumber; //TODO : evaluate how long it could be
 
     @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
-    @DynamoDBAttribute(attributeName="effectiveFrom")
+    @DynamoDBAttribute(attributeName = "effectiveFrom")
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate effectiveFrom;
 
     @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
-    @DynamoDBAttribute (attributeName="effectiveUntil")
+    @DynamoDBAttribute(attributeName = "effectiveUntil")
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate effectiveUntil;
 
-    @DynamoDBAttribute(attributeName="carrierName")
+    @DynamoDBAttribute(attributeName = "carrierName")
     private String carrierName;
 
-    @DynamoDBAttribute(attributeName="comments")
+    @DynamoDBAttribute(attributeName = "comments")
     private String comments;
 
+    @NotEmpty
     @DynamoDBTypeConverted(converter = CommitmentTypeConverter.class)
-    @DynamoDBAttribute(attributeName="commitments")
+    @DynamoDBAttribute(attributeName = "commitments")
     private List<Commitment> commitments;
 
     @DynamoDBAttribute
     private int version;
-    
+
     public String constructPrimaryKey() {
         return globalParticipantId + "|"
                 + contractNumber + "|"
                 + (effectiveFrom == null ? "" : effectiveFrom.toEpochDay()) + "|"
                 + (effectiveUntil == null ? "" : effectiveUntil.toEpochDay());
+    }
+
+    @ValidationMethod(message = "Incorrect effectiveFrom date. Should be in (-2 years, +3 years) range.")
+    @JsonIgnore
+    @DynamoDBIgnore
+    public boolean isEffectiveFromValid() {
+        if (effectiveFrom != null) {
+            final LocalDate now = LocalDate.now();
+            return effectiveFrom.isAfter(now.minus(2, ChronoUnit.YEARS))
+                    && effectiveFrom.isBefore(now.plus(3, ChronoUnit.YEARS));
+        }
+        return true;
+    }
+
+    @ValidationMethod(message = "Incorrect effectiveUntil date. Should be in (effectiveFrom, +3 years) range.")
+    @JsonIgnore
+    @DynamoDBIgnore
+    public boolean isEffectiveUntilValid() {
+        if (effectiveFrom != null && effectiveUntil != null) {
+            final LocalDate now = LocalDate.now();
+            return effectiveUntil.isAfter(effectiveFrom) && effectiveUntil.isBefore(now.plus(3, ChronoUnit.YEARS));
+        }
+        return true;
+    }
+
+    @ValidationMethod(message = "Both effectiveFrom and effectiveUntil dates must be present or none of them.")
+    @JsonIgnore
+    @DynamoDBIgnore
+    public boolean isEffectiveDateFromAndUntilPresent() {
+        return (effectiveFrom != null) == (effectiveUntil != null);
+    }
+
+    @ValidationMethod(message = "Contract could contain only one commitment with type FAK")
+    @JsonIgnore
+    @DynamoDBIgnore
+    public boolean isCommitmentListValid() {
+        if (commitments != null && !commitments.isEmpty()) {
+            final long fakTypeCount = commitments.stream()
+                    .map(Commitment::getRateType)
+                    .filter(rateType -> RateType.FAK == rateType)
+                    .count();
+            return fakTypeCount <= 1;
+        }
+        return true;
     }
 }

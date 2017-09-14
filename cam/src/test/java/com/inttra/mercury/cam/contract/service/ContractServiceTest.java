@@ -2,7 +2,7 @@ package com.inttra.mercury.cam.contract.service;
 
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
-import com.inttra.mercury.cam.contract.exceptions.NetworkParticipantNotFound;
+import com.inttra.mercury.cam.contract.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.model.NetworkParticipant;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
@@ -62,8 +62,8 @@ public class ContractServiceTest {
     public void saveContract_shouldThrowException_whenNPClientNotFound() {
         // when / then
         assertThatThrownBy(() -> contractService.saveContract(null, NON_EXISTING_INTTRA_COMPANY_ID))
-                .isExactlyInstanceOf(NetworkParticipantNotFound.class)
-                .hasMessage(NetworkParticipantNotFound.MESSAGE + NON_EXISTING_INTTRA_COMPANY_ID);
+                .isExactlyInstanceOf(NetworkParticipantNotFoundException.class)
+                .hasMessage(NetworkParticipantNotFoundException.MESSAGE + NON_EXISTING_INTTRA_COMPANY_ID);
         verifyZeroInteractions(contractDao);
     }
 
@@ -166,16 +166,16 @@ public class ContractServiceTest {
 
 
     @Test
-    public void deleteContract_shouldThrowException_whenNPClientNotFound() throws NetworkParticipantNotFound {
+    public void deleteContract_shouldThrowException_whenNPClientNotFound() throws NetworkParticipantNotFoundException {
         // when / then
         assertThatThrownBy(() -> contractService.deleteContract(null, null, null, NON_EXISTING_INTTRA_COMPANY_ID))
-                .isExactlyInstanceOf(NetworkParticipantNotFound.class)
-                .hasMessage(NetworkParticipantNotFound.MESSAGE + NON_EXISTING_INTTRA_COMPANY_ID);
+                .isExactlyInstanceOf(NetworkParticipantNotFoundException.class)
+                .hasMessage(NetworkParticipantNotFoundException.MESSAGE + NON_EXISTING_INTTRA_COMPANY_ID);
         verifyZeroInteractions(contractDao);
     }
 
     @Test
-    public void deleteContract_shouldDeleteContractWithProperId() throws NetworkParticipantNotFound {
+    public void deleteContract_shouldDeleteContractWithProperId() throws NetworkParticipantNotFoundException {
         // given
         final String expectedId = getExpectedUniqueId();
 

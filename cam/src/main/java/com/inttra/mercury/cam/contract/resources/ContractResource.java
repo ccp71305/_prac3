@@ -1,17 +1,17 @@
 package com.inttra.mercury.cam.contract.resources;
 
 import com.codahale.metrics.annotation.Timed;
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
-import com.inttra.mercury.cam.contract.exceptions.NetworkParticipantNotFound;
+import com.inttra.mercury.cam.contract.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.validation.Valid;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -65,29 +65,23 @@ public class ContractResource {
 
     @POST
     @Timed
-    public Contract save(@Context SecurityContext securityContext, Contract contract) {
-        if (isInvalidContract(contract)) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
+    public Contract save(@Context SecurityContext securityContext, @Valid Contract contract) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
             return contractService.saveContract(contract, user.getCompanyId());
-        } catch (NetworkParticipantNotFound | ContractAlreadyExistsException ex) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        } catch (NetworkParticipantNotFoundException | ContractAlreadyExistsException ex) {
+            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         }
     }
 
     @PUT
     @Timed
-    public Contract update(@Context SecurityContext securityContext, Contract contract) {
-        if (isInvalidContract(contract)) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
+    public Contract update(@Context SecurityContext securityContext, @Valid Contract contract) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
             return contractService.updateContract(contract, user.getCompanyId());
-        } catch (NetworkParticipantNotFound | CannotEditContractException  ex) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        } catch (NetworkParticipantNotFoundException | CannotEditContractException ex) {
+            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         }
     }
 
@@ -104,15 +98,8 @@ public class ContractResource {
 
         try {
             contractService.deleteContract(contractNumber, effectiveFromDt, effectiveUntilDt, user.getCompanyId());
-        } catch (NetworkParticipantNotFound networkParticipantNotFound) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        } catch (NetworkParticipantNotFoundException ex) {
+            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         }
-    }
-
-    private boolean isInvalidContract(Contract contract) {
-        return contract.getCarrierParticipantId() <= 0
-                || Strings.isNullOrEmpty(contract.getContractNumber())
-                || contract.getCommitments() == null
-                || contract.getCommitments().isEmpty();
     }
 }
