@@ -103,9 +103,9 @@ public interface GeographyMapper {
 
     @Select("select i.id, i.locationReferenceId, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, " +
           "i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
-          "i.lastModifiedBy from LocationIdentifier i where i.type = 'UNLOCODE' and i.effectiveUntil is not null")
+          "i.lastModifiedBy from LocationIdentifier i where i.type = 'UNLOCODE' ")
     @ResultMap("LocationIdentifierResult")
-    List<GeographyIdentifier<LocationIdentifierType>> getAllDatedIdentifiers();
+    List<GeographyIdentifier<LocationIdentifierType>> getAllIdentifiers();
 
     @Select("select a.id, a.locationReferenceId as parentId, a.alternativeName as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
           "a.lastModifiedBy from LocationAKA a where a.locationReferenceId = #{id}")
