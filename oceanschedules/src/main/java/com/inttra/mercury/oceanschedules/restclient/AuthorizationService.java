@@ -149,8 +149,4 @@ public class AuthorizationService {
         return RestClientResponseResolver.mapResponseEntity(objectMapper, authorizationResponse,
                 InttraAuthorization.class).get(0);
     }
-
-    public void invalidateOwnerCredentials(String owner) {
-        AUTH_CACHE.remove(owner);
-    }
 }
