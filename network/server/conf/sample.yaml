@@ -33,6 +33,8 @@ logging:
   loggers:
     "org.eclipse.jetty":
       level: INFO
+    "com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper":
+      level: ERROR
 
 securityResources:
   ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session
