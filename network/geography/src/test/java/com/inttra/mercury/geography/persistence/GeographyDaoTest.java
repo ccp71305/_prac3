@@ -141,6 +141,7 @@ public class GeographyDaoTest {
     public static void after() {
         locations.forEach((k, v) -> {
             locMapper.deleteIdentifiers(k);
+            locMapper.deleteAka(k);
             locMapper.deleteLocationFunction(k);
             locMapper.delete(k);
         });
@@ -166,6 +167,7 @@ public class GeographyDaoTest {
             assertEquals(testSubDiv.getStandardName(), geo.getSubdivisionName());
             assertEquals(testCountry.getStandardName(), geo.getCountryName());
             assertEquals(loc.getIdentifiers().size(), geo.getIdentifiers().size());
+            System.out.println(geo.getIdentifiers());
             assertEquals(loc.getIdentifiers().get(0).getValue(), geo.getIdentifiers().get(0).getValue());
             assertEquals(loc.getAka().size(), geo.getAka().size());
             assertEquals(loc.getAka().get(0).getValue(), geo.getAka().get(0).getValue());
@@ -199,6 +201,10 @@ public class GeographyDaoTest {
                 .effectiveUntilUtc(end)
                 .build();
         locMapper.insertIdentifiers(identifier);
+
+        Location location = locations.get(geography.get(0).getLocationId());
+        List<GeographyIdentifier<LocationIdentifierType>> idList = Arrays.asList(location.getIdentifiers().get(0), identifier);
+        location.setIdentifiers(idList);
 
         /**
          * Search for latest when more than one locationcode exists
@@ -254,6 +260,8 @@ public class GeographyDaoTest {
         geography = persistenceLayer
                 .getByLocationCode(locationCode2, LocalDate.from(start.toInstant().atZone(ZoneId.systemDefault()).minusDays(1)));
         assertEquals(0, geography.size());
+
+
     }
 
     @Test
