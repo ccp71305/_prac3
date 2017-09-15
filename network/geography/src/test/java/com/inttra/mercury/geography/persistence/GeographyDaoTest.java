@@ -107,7 +107,8 @@ public class GeographyDaoTest {
                                         .effectiveFromUtc(new Date())
                                         .effectiveUntilUtc(null)
                                         .build())
-                        ).aka(Arrays.asList(Aka.builder()
+                        ).aka(Arrays.asList(
+                                Aka.builder()
                                         .value(name.substring(0, 2).toUpperCase())
                                         .status("Active")
                                         .build()))
@@ -123,6 +124,10 @@ public class GeographyDaoTest {
             for (GeographyIdentifier<LocationIdentifierType> identifier : loc.getIdentifiers()) {
                 identifier.setParentId(loc.getId());
                 locMapper.insertIdentifiers(identifier);
+            }
+            for (Aka aka : loc.getAka()) {
+                aka.setParentId(loc.getId());
+                locMapper.insertAka(aka);
             }
             for (LocationFunction function : loc.getFunctions()) {
                 function.setLocationReferenceId(loc.getId());
@@ -160,8 +165,10 @@ public class GeographyDaoTest {
             assertEquals(loc.getStandardName(), geo.getLocationName());
             assertEquals(testSubDiv.getStandardName(), geo.getSubdivisionName());
             assertEquals(testCountry.getStandardName(), geo.getCountryName());
-            assertEquals(1, loc.getIdentifiers().size());
-            assertEquals(1, loc.getAka().size());
+            assertEquals(loc.getIdentifiers().size(), geo.getIdentifiers().size());
+            assertEquals(loc.getIdentifiers().get(0).getValue(), geo.getIdentifiers().get(0).getValue());
+            assertEquals(loc.getAka().size(), geo.getAka().size());
+            assertEquals(loc.getAka().get(0).getValue(), geo.getAka().get(0).getValue());
         });
     }
 
