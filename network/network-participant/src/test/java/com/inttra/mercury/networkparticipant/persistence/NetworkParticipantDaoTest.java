@@ -106,11 +106,11 @@ public class NetworkParticipantDaoTest {
 
     @Test
     public void getAllNetworkParticipants() throws Exception {
-        final List<NetworkParticipant> networkParticipants = persistenceLayer.getAllNetworkParticipants();
+        final List<NetworkParticipant> networkParticipants = persistenceLayer.getAllActiveNetworkParticipants();
 
         NetworkParticipant networkParticipant1 = addNetworkParticipant("Sample Corporation");
 
-        final List<NetworkParticipant> networkParticipants1 = persistenceLayer.getAllNetworkParticipants();
+        final List<NetworkParticipant> networkParticipants1 = persistenceLayer.getAllActiveNetworkParticipants();
         assertEquals(networkParticipants.size()+1, networkParticipants1.size());
     }
 
@@ -177,12 +177,12 @@ public class NetworkParticipantDaoTest {
         List<NetworkFunction> networkFunctions = new ArrayList<>();
         networkFunctions.add(networkFunction);
 
-
         NetworkParticipant np = new NetworkParticipant();
         np.setName(name);
         np.setAddress(addresses);
         np.setIdentifier(identifiers);
         np.setNetworkFunction(networkFunctions);
+        np.setStatus("Active");
         np.setRegistered(true);
         return np;
     }

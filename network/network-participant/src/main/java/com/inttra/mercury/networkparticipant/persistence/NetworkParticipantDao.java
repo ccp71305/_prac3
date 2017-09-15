@@ -35,8 +35,8 @@ public class NetworkParticipantDao {
         return mapper.selectById(id);
     }
 
-    public List<NetworkParticipant> getAllNetworkParticipants() {
-        return mapper.selectAll();
+    public List<NetworkParticipant> getAllActiveNetworkParticipants() {
+        return mapper.selectAllActiveParticipants();
     }
 
     public List<NetworkParticipant> getNetworkParticipant(NetworkParticipant networkParticipant) {

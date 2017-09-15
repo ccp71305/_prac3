@@ -36,9 +36,9 @@ public interface NetworkParticipantMapper {
     NetworkParticipant selectById(int id);
 
     @Select({"select n.Id, n.globalId, n.name, n.name1, n.name2, n.registered, n.headquarter, n.globalParentId, n.status,",
-          "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n"})
+          "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.status = 'Active'"})
     @ResultMap("NetworkParticipantResult")
-    List<NetworkParticipant> selectAll();
+    List<NetworkParticipant> selectAllActiveParticipants();
 
     @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantSearchQuery")
     @ResultMap("NetworkParticipantResult")

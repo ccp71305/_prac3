@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 public class NetworkParticipantService {
+    public static final String STATUS_ACTIVE = "Active";
     private final NetworkParticipantDao networkParticipantDao;
 
     @Inject
@@ -26,6 +27,7 @@ public class NetworkParticipantService {
     }
 
     public Optional<NetworkParticipant> findNetworkParticipant(final int inttraCompanyId) {
+        // Find filters/ searches on only 'Active' Participants
         final NetworkParticipant modelParticipant = createNetworkParticipantWithInttraCompanyId(inttraCompanyId);
         final List<NetworkParticipant> results = networkParticipantDao.getNetworkParticipant(modelParticipant);
         if (CollectionUtils.isNullOrEmpty(results)) {
@@ -36,6 +38,7 @@ public class NetworkParticipantService {
 
     private NetworkParticipant createNetworkParticipantWithInttraCompanyId(final Integer inttraCompanyId) {
         final NetworkParticipant modelParticipant = new NetworkParticipant();
+        modelParticipant.setStatus(STATUS_ACTIVE);
         final Identifier<NetworkParticipantIdentifierType> tIdentifier = new Identifier<>();
         tIdentifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
         tIdentifier.setValue(String.valueOf(inttraCompanyId));
@@ -48,6 +51,9 @@ public class NetworkParticipantService {
     }
 
     public NetworkParticipant addNetworkParticipant(NetworkParticipant participant) {
+        if (Strings.isNullOrEmpty(participant.getStatus())) {
+            participant.setStatus(STATUS_ACTIVE);
+        }
         return networkParticipantDao.addNetworkParticipant(participant);
     }
 
@@ -55,8 +61,8 @@ public class NetworkParticipantService {
         return networkParticipantDao.getNetworkParticipant(buildNetworkParticipant(globalId, name, name1, name2, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode, globalParentId));
     }
 
-    public List<NetworkParticipant> getAllNetworkParticipants() {
-        return networkParticipantDao.getAllNetworkParticipants();
+    public List<NetworkParticipant> getAllActiveNetworkParticipants() {
+        return networkParticipantDao.getAllActiveNetworkParticipants();
     }
 
     public NetworkParticipant upsertNetworkParticipant(NetworkParticipant participant) {
@@ -105,6 +111,9 @@ public class NetworkParticipantService {
             }
         }
 
+        if (Strings.isNullOrEmpty(status)) {
+            status = STATUS_ACTIVE;
+        }
 
         NetworkParticipant networkParticipant = new NetworkParticipant();
         networkParticipant.setGlobalId(globalId);
