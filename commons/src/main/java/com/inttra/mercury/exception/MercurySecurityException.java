@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.exception;
+package com.inttra.mercury.exception;
 
 import com.inttra.mercury.exception.MercuryUuidException;
 import java.util.HashMap;

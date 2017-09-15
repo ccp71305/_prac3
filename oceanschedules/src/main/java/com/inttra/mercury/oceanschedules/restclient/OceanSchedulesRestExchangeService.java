@@ -6,9 +6,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.exception.MercuryUuidException;
+import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.exception.MercurySecurityException.MER_SEC_EX;
+import com.inttra.mercury.exception.MercurySecurityException.MER_SEC_EX;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.HashMap;
@@ -38,20 +39,21 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     private final Map<String, ResourceOwner> authRequestOwnerLocks = new HashMap<>();
-    private static final int RETRY_COUNT = 1;
+    private final int RETRY_COUNT;
 
     private final Client client;
     private final AuthorizationService authorizationService;
 
     @Inject
     public OceanSchedulesRestExchangeService(Client client,
-            AuthorizationService authorizationService) {
+            AuthorizationService authorizationService, OceanSchedulesConfig oceanSchedulesConfig) {
         this.authorizationService = authorizationService;
         client.register(authorizationService.getElasticSearchAuthorizationFilter());
         this.client = client;
         for (ResourceOwner owner : ResourceOwner.values()) {
             authRequestOwnerLocks.put(owner.getOwner(), owner);
         }
+        RETRY_COUNT = oceanSchedulesConfig.getApiBehavior().getRestClientRetryCount();
     }
 
     /**

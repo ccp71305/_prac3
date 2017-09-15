@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.restclient;
 
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.exception.MercurySecurityException;
+import com.inttra.mercury.exception.MercurySecurityException;
 import javax.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
 import mockit.Deencapsulation;

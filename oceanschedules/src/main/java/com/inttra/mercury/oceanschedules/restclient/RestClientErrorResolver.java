@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.restclient;
 
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.exception.MercurySecurityException;
+import com.inttra.mercury.exception.MercurySecurityException;
 import com.inttra.mercury.oceanschedules.util.HttpResponseRange;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.Status;
