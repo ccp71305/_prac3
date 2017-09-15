@@ -1,0 +1,3 @@
+update	Network.IntegrationProfileFormat set transformerName = 'IFTSTA_D99B_IN_V1' , lastmodifiedDate = '2017-09-13 12:00:00' where	integrationProfileId = 2 and	formatId = 51;
+update	Network.IntegrationProfileFormat set transformerName = 'T315_4010_OUT_V1' , lastmodifiedDate = '2017-09-13 12:00:00' where	integrationProfileId = 3 and	formatId = 48;
+update	Network.IntegrationProfileFormat set transformerName = 'STATUS_XML_OUT_V1' , lastmodifiedDate = '2017-09-13 12:00:00' where	integrationProfileId = 4 and	formatId = 53;
