@@ -16,6 +16,7 @@ import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
+import com.inttra.mercury.model.Aka;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -106,7 +107,10 @@ public class GeographyDaoTest {
                                         .effectiveFromUtc(new Date())
                                         .effectiveUntilUtc(null)
                                         .build())
-                        )
+                        ).aka(Arrays.asList(Aka.builder()
+                                        .value(name.substring(0, 2).toUpperCase())
+                                        .status("Active")
+                                        .build()))
                         .functions(Arrays.asList(LocationFunction.builder()
                                 .functionCode(nameToFunction.getOrDefault(name, "road"))
                                 .active(true)
@@ -156,6 +160,8 @@ public class GeographyDaoTest {
             assertEquals(loc.getStandardName(), geo.getLocationName());
             assertEquals(testSubDiv.getStandardName(), geo.getSubdivisionName());
             assertEquals(testCountry.getStandardName(), geo.getCountryName());
+            assertEquals(1, loc.getIdentifiers().size());
+            assertEquals(1, loc.getAka().size());
         });
     }
 
