@@ -87,8 +87,9 @@ public class ContractResource {
 
     @DELETE
     @Timed
-    public void delete(@Context SecurityContext securityContext,
-                       @QueryParam("contractNumber") String contractNumber,
+    @Path("/{contractNumber}")
+    public void deleteById(@Context SecurityContext securityContext,
+                       @PathParam("contractNumber") String contractNumber,
                        @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
                        @QueryParam("effectiveUntil") Optional<LocalDateParam> effectiveUntil) {
 
