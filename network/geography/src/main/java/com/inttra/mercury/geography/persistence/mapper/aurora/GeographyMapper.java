@@ -40,10 +40,6 @@ public interface GeographyMapper {
           @Result(column = "subdivisionName", property = "subdivisionName"),
           @Result(column = "countryName", property = "countryName"),
           @Result(column = "unLocode", property = "unLocode"),
-          @Result(column = "id", property = "identifiers", javaType = List.class,
-                many = @Many(select = "getIdentifier")),
-          @Result(column = "id", property = "aka", javaType = List.class,
-                many = @Many(select = "getAka"))
     })
     List<Geography> selectAll();
 
@@ -77,11 +73,12 @@ public interface GeographyMapper {
     @ResultMap("GeographyResult")
     List<Geography> select(String standardName, String status, String unlocode, String alternativeName);
 
-    @Select("select i.id, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, " +
+    @Select("select i.id, i.locationReferenceId, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, " +
             "i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
           "i.lastModifiedBy from LocationIdentifier i where i.locationReferenceId = #{id} ")
     @Results(id="LocationIdentifierResult", value = {
           @Result(column = "Id", property = "id", id = true),
+          @Result(column = "locationReferenceId", property = "parentId", id = true),
           @Result(column = "type", property = "type", javaType = LocationIdentifierType.class),
           @Result(column = "effectiveFrom", property = "effectiveFromUtc"),
           @Result(column = "effectiveUntil", property = "effectiveUntilUtc"),
@@ -92,15 +89,25 @@ public interface GeographyMapper {
     })
     GeographyIdentifier<LocationIdentifierType> getIdentifier(int id);
 
-    @Select("select a.id, a.alternativeName as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
-          "a.lastModifiedBy from LocationAKA a where a.locationReferenceId = #{id}")
-    List<Aka> getAka(int id);
-
-    @Select("select i.id, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, " +
+    @Select("select i.id, i.locationReferenceId, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, " +
             "i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
             "i.lastModifiedBy from LocationIdentifier i where i.id = #{id} ")
     @ResultMap("LocationIdentifierResult")
     GeographyIdentifier<LocationIdentifierType> getIdentifierByValueDate(int id);
+
+    @Select("select i.id, i.locationReferenceId, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, " +
+          "i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
+          "i.lastModifiedBy from LocationIdentifier i where i.type = 'UNLOCODE' and i.effectiveUntil is not null")
+    @ResultMap("LocationIdentifierResult")
+    List<GeographyIdentifier<LocationIdentifierType>> getAllDatedIdentifiers();
+
+    @Select("select a.id, a.locationReferenceId as parentId, a.alternativeName as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
+          "a.lastModifiedBy from LocationAKA a where a.locationReferenceId = #{id}")
+    List<Aka> getAka(int id);
+
+    @Select("select a.id, a.locationReferenceId as parentId, a.alternativeName as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
+          "a.lastModifiedBy from LocationAKA a")
+    List<Aka> getAllAka();
 
     @Select(GEOGRAPHY_PROJECTION +
             " Left Join Network.LocationFunction lf ON lf.locationReferenceId = l.Id WHERE lf.functionCode = #{function}")

@@ -42,7 +42,7 @@ public class Geography implements Searchable {
 
     @JsonIgnore
     public String getSearchString() {
-        String result = "|" + this.unLocode + "|" + this.locationName + "|" + this.countryName + "|" + this.subdivisionName;
+        String result = "|" + this.locationId + "|" + this.unLocode + "|" + this.locationName + "|" + this.countryName + "|" + this.subdivisionName;
         String resultString = result + "|" + WHITE_SPACE_CHARS.matcher(result).replaceAll("|");
         return resultString.toUpperCase();
     }

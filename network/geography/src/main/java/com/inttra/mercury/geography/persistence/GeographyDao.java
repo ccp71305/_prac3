@@ -2,7 +2,10 @@ package com.inttra.mercury.geography.persistence;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Geography;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
+import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
+import com.inttra.mercury.model.Aka;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -15,6 +18,14 @@ public class GeographyDao {
 
     public List<Geography> getAll() throws IOException {
         return mapper.selectAll();
+    }
+
+    public List<GeographyIdentifier<LocationIdentifierType>> getAllDatedIdentifiers() throws IOException {
+        return mapper.getAllDatedIdentifiers();
+    }
+
+    public List<Aka> getAllAKA() throws IOException {
+        return mapper.getAllAka();
     }
 
     public List<Geography> getByFunction(String function) {

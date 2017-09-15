@@ -33,10 +33,6 @@ public class GeographySearchServiceTest {
         ));
         geographySearchService = new GeographySearchService(geographyDao);
 
-        while (!geographySearchService.cacheLoaded.get()) {
-            // Wait till cache is loaded
-        }
-
     }
 
     @Test
