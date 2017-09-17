@@ -7,11 +7,16 @@ import com.amazonaws.regions.Regions;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.google.inject.AbstractModule;
 import com.google.inject.Binder;
+import lombok.AllArgsConstructor;
 
+@AllArgsConstructor
 public class ContainerAllocationApplicationInjector extends AbstractModule {
+
+    private ContainerAllocationConfig config;
 
     @Override
     protected void configure() {
@@ -21,10 +26,20 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
                 .withCredentials(new DefaultAWSCredentialsProviderChain())
                 .build();
 
-        // Reuse mapper for ORM as documented in aws
-        DynamoDBMapper mapper = new DynamoDBMapper(client);
+        final String prefix = config.getDynamoDBPrefix();
 
+        DynamoDBMapperConfig.Builder builder = DynamoDBMapperConfig.builder();
+        builder.setObjectTableNameResolver((o, c) -> prefix + o.getClass().getName().toLowerCase());
+
+        DynamoDBMapperConfig dynamoDBMapperConfig = builder.build();
+
+        // Reuse mapper for ORM as documented in aws
+        DynamoDBMapper mapper = new DynamoDBMapper(client, dynamoDBMapperConfig);
         this.bind(AmazonDynamoDB.class).toInstance(client);
         this.bind(DynamoDBMapper.class).toInstance(mapper);
+    }
+
+    public static ContainerAllocationApplicationInjector generator(ContainerAllocationConfig config) {
+        return new ContainerAllocationApplicationInjector(config);
     }
 }
