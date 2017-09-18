@@ -4,11 +4,10 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
-import com.inttra.mercury.cam.contract.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.model.NetworkParticipant;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
-import com.inttra.mercury.cam.contract.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
@@ -32,7 +31,7 @@ public class ContractService {
     public Contract saveContract(final Contract contract,
                                  final Integer inttraCompanyId) throws NetworkParticipantNotFoundException, ContractAlreadyExistsException {
 
-        final Integer globalParticipantId = getGlobalParticipantId(inttraCompanyId);
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         contract.setGlobalParticipantId(globalParticipantId);
         final String uniqueId = contract.constructPrimaryKey();
         contract.setUniqueId(uniqueId);
@@ -46,7 +45,7 @@ public class ContractService {
 
     public Contract updateContract(final Contract contract,
                                    final Integer inttraCompanyId) throws NetworkParticipantNotFoundException, CannotEditContractException {
-        final Integer globalParticipantId = getGlobalParticipantId(inttraCompanyId);
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         contract.setGlobalParticipantId(globalParticipantId);
         contract.setUniqueId(contract.constructPrimaryKey());
         return validateContractVersionAndSaveIt(contract);
@@ -72,7 +71,7 @@ public class ContractService {
                                final LocalDate effectiveFrom,
                                final LocalDate effectiveUntil,
                                final Integer inttraCompanyId) throws NetworkParticipantNotFoundException {
-        final Integer globalParticipantId = getGlobalParticipantId(inttraCompanyId);
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         final String contractId = createContractId(contractNumber, effectiveFrom, effectiveUntil, globalParticipantId);
         contractDao.delete(contractId);
     }
@@ -80,7 +79,7 @@ public class ContractService {
     public List<Contract> getAllContracts(final Integer inttraCompanyId) {
         final Integer globalParticipantId;
         try {
-            globalParticipantId = getGlobalParticipantId(inttraCompanyId);
+            globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         } catch (NetworkParticipantNotFoundException networkParticipantNotFound) {
             return Collections.emptyList();
         }
@@ -93,7 +92,7 @@ public class ContractService {
                                     final Integer inttraCompanyId) {
         final Integer globalParticipantId;
         try {
-            globalParticipantId = getGlobalParticipantId(inttraCompanyId);
+            globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         } catch (NetworkParticipantNotFoundException networkParticipantNotFound) {
             return null;
         }
@@ -113,13 +112,5 @@ public class ContractService {
                 .build();
 
         return contract.constructPrimaryKey();
-    }
-
-    private Integer getGlobalParticipantId(final Integer inttraCompanyId) throws NetworkParticipantNotFoundException {
-        final NetworkParticipant networkParticipant = networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(
-                inttraCompanyId)
-                .orElseThrow(() -> new NetworkParticipantNotFoundException(inttraCompanyId));
-        final Integer globalParentId = networkParticipant.getGlobalParentId();
-        return globalParentId != null ? globalParentId : networkParticipant.getId();
     }
 }

@@ -5,7 +5,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.rules.LocalDynamoDBCreationRule;
+import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;

@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.contract.repository;
+package com.inttra.mercury.cam.core.repository;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
@@ -7,7 +7,7 @@ import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.contract.model.TestEntity;
-import com.inttra.mercury.cam.contract.rules.LocalDynamoDBCreationRule;
+import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
