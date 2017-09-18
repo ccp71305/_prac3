@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.contract.service;
 
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
@@ -35,7 +36,6 @@ public class ContractService {
         contract.setGlobalParticipantId(globalParticipantId);
         final String uniqueId = contract.constructPrimaryKey();
         contract.setUniqueId(uniqueId);
-        contract.setVersion(0);
 
         if (contractDao.findOne(uniqueId) != null) {
             throw new ContractAlreadyExistsException(uniqueId);
@@ -51,20 +51,17 @@ public class ContractService {
         return validateContractVersionAndSaveIt(contract);
     }
 
-    private synchronized Contract validateContractVersionAndSaveIt(final Contract contract) throws CannotEditContractException {
+    private Contract validateContractVersionAndSaveIt(final Contract contract) throws CannotEditContractException {
         final String uniqueId = contract.getUniqueId();
-        final Contract contractFromDatabase = contractDao.findOne(uniqueId);
-        if (contractFromDatabase == null) {
+        final Contract contractFromDB = contractDao.findOne(uniqueId);
+        if (contractFromDB == null) {
             throw new CannotEditContractException("Cannot find contract with id:" + uniqueId);
         }
-        final Integer dbVersion = contractFromDatabase.getVersion();
-        final Integer previousVersion = contract.getVersion();
-        if (previousVersion != dbVersion) {
-            throw new CannotEditContractException("Required contract with version: " + dbVersion + ". Found version: " + previousVersion);
+        try {
+            return contractDao.save(contract);
+        } catch (ConditionalCheckFailedException ex) {
+            throw new CannotEditContractException("Required contract with version: " + contractFromDB.getVersion() + ". Found version: " + contract.getVersion());
         }
-        contract.setVersion(previousVersion + 1);
-        contractDao.save(contract);
-        return contract;
     }
 
     public void deleteContract(final String contractNumber,

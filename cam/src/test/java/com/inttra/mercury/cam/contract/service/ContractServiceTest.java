@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.contract.service;
 
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
@@ -10,7 +11,6 @@ import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceCli
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
@@ -103,7 +103,6 @@ public class ContractServiceTest {
 
         // then
         assertThat(contract).isEqualTo(expectedContract);
-        assertThat(contract.getVersion()).isEqualTo(0);
         verify(contractDao).findOne(expectedUniqueId);
         verify(contractDao).save(expectedContract);
     }
@@ -121,48 +120,40 @@ public class ContractServiceTest {
         verify(contractDao, only()).findOne(eq(contract.getUniqueId()));
     }
 
-
     @Test
     public void updateContract_shouldThrowException_whenContractModifiedSimultaneously() throws Exception {
         // given
         final Contract contractFromDB = createTestContract();
         final Contract contractToUpdate = createTestContract();
         given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(contractFromDB);
+        final String exceptionMessage = "Opt lock";
+        given(contractDao.save(any())).willThrow(new ConditionalCheckFailedException(exceptionMessage));
 
         // when / then
-        contractToUpdate.setVersion(10);
         assertThatThrownBy(() -> contractService.updateContract(contractToUpdate, EXISTING_INTTRA_COMPANY_ID))
                 .isExactlyInstanceOf(CannotEditContractException.class)
-                .hasMessage("Required contract with version: null. Found version: 10");
-        verify(contractDao, only()).findOne(eq(contractToUpdate.getUniqueId()));
+                .hasMessageStartingWith("Required contract with version:");
+        verify(contractDao).findOne(eq(contractToUpdate.getUniqueId()));
+        verify(contractDao).save(eq(contractToUpdate));
     }
 
     @Test
-    public void updateContract_shouldUpdateContract_andIncrementVersion() throws Exception {
+    public void updateContract_shouldUpdateContract() throws Exception {
         // given
-        final int initialVersion = 3;
         final Contract contractFromDB = createTestContract();
-        contractFromDB.setVersion(initialVersion);
         final Contract contractToUpdate = createTestContract();
-        contractToUpdate.setVersion(initialVersion);
         given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(contractFromDB);
-
+        given(contractDao.save(any())).willReturn(contractFromDB);
 
         // when
         final Contract updatedContract = contractService.updateContract(contractToUpdate, EXISTING_INTTRA_COMPANY_ID);
 
         // then
-        final ArgumentCaptor<Contract> captor = ArgumentCaptor.forClass(Contract.class);
-        final int expectedVersion =initialVersion + 1;
         assertThat(updatedContract).isNotNull();
-        assertThat(updatedContract.getVersion()).isEqualTo(expectedVersion);
         verify(contractDao).findOne(contractToUpdate.getUniqueId());
-        verify(contractDao).save(captor.capture());
+        verify(contractDao).save(eq(contractFromDB));
         verifyNoMoreInteractions(contractDao);
-
-        assertThat(captor.getValue().getVersion()).isEqualTo(expectedVersion);
     }
-
 
     @Test
     public void deleteContract_shouldThrowException_whenNPClientNotFound() throws NetworkParticipantNotFoundException {

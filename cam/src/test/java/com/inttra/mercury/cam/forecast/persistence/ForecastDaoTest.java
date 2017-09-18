@@ -14,6 +14,7 @@ import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
 import com.inttra.mercury.cam.forecast.model.Seaport;
 import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -40,6 +41,11 @@ public class ForecastDaoTest {
     public void setUp() throws Exception {
         createTable();
         prepareData();
+    }
+
+    @After
+    public void tearDown() throws Exception {
+        tableMapper.deleteTableIfExists();
     }
 
     private void prepareData() {
