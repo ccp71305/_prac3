@@ -12,6 +12,7 @@ import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.google.inject.AbstractModule;
 import com.google.inject.Binder;
 import lombok.AllArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 
 @AllArgsConstructor
 public class ContainerAllocationApplicationInjector extends AbstractModule {
@@ -26,7 +27,7 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
                 .withCredentials(new DefaultAWSCredentialsProviderChain())
                 .build();
 
-        final String prefix = config.getDynamoDBPrefix();
+        final String prefix = (config.getDynamoDBPrefix() != null) ? config.getDynamoDBPrefix() : "";
 
         DynamoDBMapperConfig.Builder builder = DynamoDBMapperConfig.builder();
         builder.setTableNameResolver((cl, c) -> prefix + cl.getSimpleName().toLowerCase());
