@@ -29,7 +29,8 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
         final String prefix = config.getDynamoDBPrefix();
 
         DynamoDBMapperConfig.Builder builder = DynamoDBMapperConfig.builder();
-        builder.setObjectTableNameResolver((o, c) -> prefix + o.getClass().getName().toLowerCase());
+        builder.setTableNameResolver((cl, c) -> prefix + cl.getSimpleName().toLowerCase());
+        builder.setObjectTableNameResolver((o, c) -> prefix + o.getClass().getSimpleName().toLowerCase());
 
         DynamoDBMapperConfig dynamoDBMapperConfig = builder.build();
 

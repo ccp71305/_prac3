@@ -42,6 +42,8 @@ serviceDefinitions:
   - name: network-participant
     uri: https://mercury-api.alpha.inttra.com
 
+dynamoDBPrefix: inttra_int_cfast_
+
 metrics:
   frequency: 5 second                       # Default is 1 second.
   reporters:
