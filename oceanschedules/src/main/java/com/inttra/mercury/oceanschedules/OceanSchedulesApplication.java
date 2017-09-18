@@ -41,7 +41,7 @@ public class OceanSchedulesApplication {
 
         InttraServer<OceanSchedulesConfig> server = InttraServer.<OceanSchedulesConfig>builder()
                 .configurationClass(OceanSchedulesConfig.class)
-                .resourceList(resourceList)
+                .resources(resourceList)
                 .myBatisMapperClasses(myBatisMapperClasses)
                 .exceptionMapper(new OceanSchedulesExceptionMapper())
                 .build();
