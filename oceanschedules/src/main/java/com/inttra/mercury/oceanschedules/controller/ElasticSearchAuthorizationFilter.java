@@ -34,7 +34,8 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
 
     @Override
     public void filter(ClientRequestContext crc) throws IOException {
-        if (crc.getUri().getHost().equals(inttraScheduleResourceDomain)) {
+        if (crc.getUri().getHost().equals(inttraScheduleResourceDomain) && inttraScheduleResource.
+                isAuthorizationRequired()) {
             try {
                 addSignedHeadersToRequest(crc);
             } catch (UnsupportedEncodingException | URISyntaxException ex) {
