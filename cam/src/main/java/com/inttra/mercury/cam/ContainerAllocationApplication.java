@@ -4,8 +4,11 @@ import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.cam.config.ContainerAllocationApplicationInjector;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
+import com.inttra.mercury.cam.config.DynamoTableComand;
+import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.resources.ContractResource;
 import com.inttra.mercury.cam.core.resource.ContainerTypeResource;
+import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.resources.ForecastResource;
 
 import java.util.ArrayList;
@@ -28,10 +31,12 @@ public class ContainerAllocationApplication {
         resourceList.add(ForecastResource.class);
         resourceList.add(ContainerTypeResource.class);
 
+
         InttraServer<ContainerAllocationConfig> server = InttraServer.<ContainerAllocationConfig>builder()
                 .moduleGenerator(ContainerAllocationApplicationInjector::generator)
+                .command(new DynamoTableComand())
                 .configurationClass(ContainerAllocationConfig.class)
-                .resourceList(resourceList)
+                .resources(resourceList)
                 .build();
 
         server.run(args);

@@ -11,6 +11,7 @@ import com.google.inject.Module;
 import com.inttra.mercury.auth.AuthenticationFilter;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.ConfigProcessingServerCommand;
+import com.inttra.mercury.config.ConfigurationFunction;
 import com.inttra.mercury.config.CustomConfigurationFactoryFactory;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ElasticSearchServiceConfig;
@@ -27,6 +28,7 @@ import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.Application;
 import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.cli.CheckCommand;
+import io.dropwizard.cli.Command;
 import io.dropwizard.client.JerseyClientBuilder;
 import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Bootstrap;
@@ -48,7 +50,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 /**
  * Inttra Server
@@ -64,8 +65,9 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
     private List<Module> guiceModules;
     private List<ConfigurationFunction<T, Module>> moduleGenerators;
-    private List<Class> resourceList;
-    private List<Task> taskList;
+    private List<Class> resources;
+    private List<Command> commands;
+    private List<Task> tasks;
     private HashMap<String, Class<? extends HealthCheck>> healthCheckMap;
     private List<Class<?>> myBatisMapperClasses;
     private Class<T> configurationClass;
@@ -79,15 +81,20 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     }
 
     @Builder
-    public InttraServer(List<Module> guiceModules, @Singular List<ConfigurationFunction<T, Module>> moduleGenerators,
-                        List<Class> resourceList, List<Task> taskList,
+    public InttraServer(@Singular List<Module> guiceModules,
+                        @Singular List<ConfigurationFunction<T, Module>> moduleGenerators,
+                        @Singular List<Class> resources,
+                        @Singular List<Command> commands,
+                        @Singular List<Task> tasks,
                         HashMap<String, Class<? extends HealthCheck>> healthCheckMap,
-                        List<Class<?>> myBatisMapperClasses, Class<T> configurationClass,
+                        @Singular List<Class<?>> myBatisMapperClasses,
+                        Class<T> configurationClass,
                         ExceptionMapper exceptionMapper) {
         this.guiceModules = guiceModules;
         this.moduleGenerators = moduleGenerators;
-        this.resourceList = resourceList;
-        this.taskList = taskList;
+        this.resources = resources;
+        this.commands = commands;
+        this.tasks = tasks;
         this.healthCheckMap = healthCheckMap;
         this.myBatisMapperClasses = myBatisMapperClasses;
         this.configurationClass = configurationClass;
@@ -101,9 +108,13 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         super.initialize(bootstrap);
     }
 
+    @Override
     protected void addDefaultCommands(Bootstrap<T> bootstrap) {
         bootstrap.addCommand(new ConfigProcessingServerCommand<>(this));
         bootstrap.addCommand(new CheckCommand<>(this));
+        if (commands != null) {
+            commands.forEach(bootstrap::addCommand);
+        }
     }
 
     /**
@@ -125,9 +136,9 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         registerJerseyClient();
         registerFilters();
         registerExceptions();
-        registerResources(resourceList);
+        registerResources(resources);
         registerHealthChecks(healthCheckMap);
-        registerTasks(taskList);
+        registerTasks(tasks);
     }
 
     private void configureDependencyInjection(T configuration, Environment environment) {
@@ -223,11 +234,6 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
                 environment.admin().addTask(task1);
             }
         }
-    }
-
-    @FunctionalInterface
-    public interface ConfigurationFunction<T extends ApplicationConfiguration, Module> extends Function<T, Module> {
-
     }
 
     private class ApplicationConfigurationInjector<T extends ApplicationConfiguration> extends AbstractModule {
