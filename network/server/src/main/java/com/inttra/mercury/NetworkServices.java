@@ -93,8 +93,8 @@ public class NetworkServices {
 
         InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
                 .configurationClass(NetworkServicesConfig.class)
-                .resourceList(resourceList)
-                .taskList(taskList)
+                .resources(resourceList)
+                .tasks(taskList)
                 .myBatisMapperClasses(myBatisMapperClasses)
                 .exceptionMapper(new InputValidationExceptionMapper())
                 .build();
