@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.contract.service.external;
+package com.inttra.mercury.cam.core.service.external;
 
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -17,7 +17,7 @@ import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.Optional;
 
-import static com.inttra.mercury.cam.contract.service.external.AuthClient.GET_TOKEN_PATH;
+import static com.inttra.mercury.cam.core.service.external.AuthClient.GET_TOKEN_PATH;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;

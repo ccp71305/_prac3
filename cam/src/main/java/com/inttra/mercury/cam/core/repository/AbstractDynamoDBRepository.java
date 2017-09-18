@@ -1,5 +1,6 @@
-package com.inttra.mercury.cam.contract.repository;
+package com.inttra.mercury.cam.core.repository;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
@@ -25,6 +26,17 @@ public abstract class AbstractDynamoDBRepository<T, K> implements DynamoDBReposi
     public T save(final T entity) {
         tableMapper.save(entity);
         return entity;
+    }
+
+    @Override
+    public List<T> saveAll(final List<T> entities) {
+        List<DynamoDBMapper.FailedBatch> failedBatches = tableMapper.batchSave(entities);
+
+        //TODO: apply retry and error handling
+        for (DynamoDBMapper.FailedBatch batch : failedBatches) {
+            log.error("Failed to saving items: " + batch.getException());
+        }
+        return entities;
     }
 
     @Override

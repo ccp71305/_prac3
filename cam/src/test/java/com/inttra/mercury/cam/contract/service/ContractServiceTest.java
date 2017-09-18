@@ -2,11 +2,11 @@ package com.inttra.mercury.cam.contract.service;
 
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
-import com.inttra.mercury.cam.contract.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
-import com.inttra.mercury.cam.contract.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -51,11 +51,10 @@ public class ContractServiceTest {
 
     @Before
     public void setUp() throws Exception {
-        given(npClient.getNetworkParticipantByInttraCompanyId(eq(NON_EXISTING_INTTRA_COMPANY_ID)))
-                .willReturn(Optional.empty());
-        final NetworkParticipant networkParticipant = createParticipant(GLOBAL_PARTICIPANT_ID);
-        given(npClient.getNetworkParticipantByInttraCompanyId(eq(EXISTING_INTTRA_COMPANY_ID)))
-                .willReturn(Optional.of(networkParticipant));
+        given(npClient.getGlobalParticipantId(eq(NON_EXISTING_INTTRA_COMPANY_ID)))
+                .willThrow(new NetworkParticipantNotFoundException(NON_EXISTING_INTTRA_COMPANY_ID));
+        given(npClient.getGlobalParticipantId(eq(EXISTING_INTTRA_COMPANY_ID)))
+                .willReturn(GLOBAL_PARTICIPANT_ID);
     }
 
     @Test
@@ -134,7 +133,7 @@ public class ContractServiceTest {
         contractToUpdate.setVersion(10);
         assertThatThrownBy(() -> contractService.updateContract(contractToUpdate, EXISTING_INTTRA_COMPANY_ID))
                 .isExactlyInstanceOf(CannotEditContractException.class)
-                .hasMessage("Required contract with version: 0. Found version: 10");
+                .hasMessage("Required contract with version: null. Found version: 10");
         verify(contractDao, only()).findOne(eq(contractToUpdate.getUniqueId()));
     }
 

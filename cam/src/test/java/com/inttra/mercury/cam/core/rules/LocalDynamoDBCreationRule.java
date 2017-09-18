@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.contract.rules;
+package com.inttra.mercury.cam.core.rules;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.local.embedded.DynamoDBEmbedded;

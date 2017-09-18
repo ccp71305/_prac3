@@ -1,9 +1,10 @@
-package com.inttra.mercury.cam.contract.service.external;
+package com.inttra.mercury.cam.core.service.external;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.cam.contract.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
 import lombok.extern.slf4j.Slf4j;
@@ -56,5 +57,13 @@ public class NetworkParticipantServiceClient {
             log.error("Cannot get networkParticipant with inttraCompanyId: " + inttraCompanyId, ex);
             return Optional.empty();
         }
+    }
+
+    public Integer getGlobalParticipantId(final Integer inttraCompanyId) throws NetworkParticipantNotFoundException {
+        final NetworkParticipant networkParticipant = getNetworkParticipantByInttraCompanyId(
+                inttraCompanyId)
+                .orElseThrow(() -> new NetworkParticipantNotFoundException(inttraCompanyId));
+        final Integer globalParentId = networkParticipant.getGlobalParentId();
+        return globalParentId != null ? globalParentId : networkParticipant.getId();
     }
 }

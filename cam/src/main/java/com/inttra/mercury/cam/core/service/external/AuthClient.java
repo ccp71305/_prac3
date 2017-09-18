@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.contract.service.external;
+package com.inttra.mercury.cam.core.service.external;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;

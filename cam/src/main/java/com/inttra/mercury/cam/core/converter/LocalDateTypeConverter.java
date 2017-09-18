@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.contract.converter;
+package com.inttra.mercury.cam.core.converter;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
 

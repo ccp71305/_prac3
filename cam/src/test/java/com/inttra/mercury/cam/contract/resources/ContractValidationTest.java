@@ -3,7 +3,7 @@ package com.inttra.mercury.cam.contract.resources;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.model.RateType;
+import com.inttra.mercury.cam.core.model.RateType;
 import lombok.Data;
 import org.junit.Test;
 

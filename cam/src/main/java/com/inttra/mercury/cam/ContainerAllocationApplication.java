@@ -5,6 +5,8 @@ import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.cam.config.ContainerAllocationApplicationInjector;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
 import com.inttra.mercury.cam.contract.resources.ContractResource;
+import com.inttra.mercury.cam.core.resource.ContainerTypeResource;
+import com.inttra.mercury.cam.forecast.resources.ForecastResource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +24,8 @@ public class ContainerAllocationApplication {
         // Bring your own Resources!
         List<Class> resourceList = new ArrayList();
         resourceList.add(ContractResource.class);
+        resourceList.add(ForecastResource.class);
+        resourceList.add(ContainerTypeResource.class);
 
         List<Module> guiceModules = new ArrayList<>();
         guiceModules.add(new ContainerAllocationApplicationInjector());
