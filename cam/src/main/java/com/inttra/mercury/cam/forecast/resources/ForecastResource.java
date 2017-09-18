@@ -61,7 +61,7 @@ public class ForecastResource {
         try {
             return forecastService.save(user.getCompanyId(), multiForecast.toSingleWeekForecasts());
         } catch (NetworkParticipantNotFoundException e) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }
     }
 }
