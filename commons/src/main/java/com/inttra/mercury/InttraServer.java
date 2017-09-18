@@ -25,6 +25,7 @@ import com.inttra.mercury.health.AppHealthCheck;
 import com.inttra.mercury.health.DatabaseHealthCheck;
 import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.Application;
+import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.cli.CheckCommand;
 import io.dropwizard.client.JerseyClientBuilder;
 import io.dropwizard.servlets.tasks.Task;
@@ -95,8 +96,8 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
     @Override
     public void initialize(Bootstrap<T> bootstrap) {
-        bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory<>(
-                configurationClass));
+        bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory<>(configurationClass));
+        bootstrap.addBundle(new AssetsBundle("/auth/login", "/auth/login", "login.html"));
         super.initialize(bootstrap);
     }
 

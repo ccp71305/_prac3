@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-us">
+<head>
+
+    <title>Example Okta Sign-In Widget</title>
+
+    <!-- Core widget js and css -->
+
+    <link href="/auth/login/css/okta-sign-in.min.css" type="text/css" rel="stylesheet">
+    <link href="https://ok1static.oktacdn.com/assets/js/sdk/okta-signin-widget/1.13.0/css/okta-theme.css" type="text/css" rel="stylesheet">
+    <script src="/auth/login/js/okta-sign-in.min.js"></script>
+</head>
+<body>
+<!-- Render the login widget here -->
+<div id="okta-login-container"></div>
+
+<!-- Script to init the widget -->
+<script>
+    var orgUrl = 'https://dev-369520.oktapreview.com';
+    var redirectUrl = 'http://localhost:8080/oktasample/HelloOkta';
+    var oktaSignIn = new OktaSignIn({baseUrl: orgUrl});
+
+    oktaSignIn.renderEl(
+        { el: '#okta-login-container' },
+        function (res) {
+            if (res.status === 'SUCCESS') { res.session.setCookieAndRedirect(redirectUrl); }
+        }
+    );
+
+    function UserLogin() {
+        var xhttp = new XMLHttpRequest();
+        xhttp.open("POST", "http://localhost:8089/network/auth", false);
+        xhttp.setRequestHeader("Content-type", "application/json");
+        xhttp.send("{\"client_id\":\"CAM_APP\",\"client_secret\":\"UltraSecretKey\",\"grant_type\":\"password\",\"username\":\"devtest@inttra.com\",\"password\":\"Password-1\"}");
+        var response = JSON.parse(xhttp.responseText);
+    }
+</script>
+<button type="submit" onclick="UserLogin()">Login</button>
+</body>
+</html>
