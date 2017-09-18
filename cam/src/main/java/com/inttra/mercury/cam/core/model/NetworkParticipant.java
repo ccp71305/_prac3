@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.contract.model;
+package com.inttra.mercury.cam.core.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;

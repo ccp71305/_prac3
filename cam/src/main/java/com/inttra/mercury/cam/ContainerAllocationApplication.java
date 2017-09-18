@@ -5,9 +5,12 @@ import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.cam.config.ContainerAllocationApplicationInjector;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
 import com.inttra.mercury.cam.contract.resources.ContractResource;
+import com.inttra.mercury.cam.core.resource.ContainerTypeResource;
+import com.inttra.mercury.cam.forecast.resources.ForecastResource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 public class ContainerAllocationApplication {
 
@@ -22,21 +25,15 @@ public class ContainerAllocationApplication {
         // Bring your own Resources!
         List<Class> resourceList = new ArrayList();
         resourceList.add(ContractResource.class);
-
-        List<Module> guiceModules = new ArrayList<>();
-        guiceModules.add(new ContainerAllocationApplicationInjector());
-
-
-        /** List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
-        ));**/
+        resourceList.add(ForecastResource.class);
+        resourceList.add(ContainerTypeResource.class);
 
         InttraServer<ContainerAllocationConfig> server = InttraServer.<ContainerAllocationConfig>builder()
-                .guiceModules(guiceModules)
+                .moduleGenerator(ContainerAllocationApplicationInjector::generator)
                 .configurationClass(ContainerAllocationConfig.class)
                 .resourceList(resourceList)
                 .build();
 
         server.run(args);
     }
-
 }

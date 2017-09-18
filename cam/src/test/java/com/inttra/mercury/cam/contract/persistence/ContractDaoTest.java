@@ -2,10 +2,12 @@ package com.inttra.mercury.cam.contract.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.rules.LocalDynamoDBCreationRule;
+import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -13,6 +15,7 @@ import org.junit.Test;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class ContractDaoTest {
 
@@ -33,6 +36,11 @@ public class ContractDaoTest {
         prepareData();
     }
 
+    @After
+    public void tearDown() throws Exception {
+        tableMapper.deleteTableIfExists();
+    }
+
     private void createTable() {
         tableMapper.createTableIfNotExists(new ProvisionedThroughput(3L, 3L));
     }
@@ -41,7 +49,9 @@ public class ContractDaoTest {
         c1 = createContract(12, "#123");
         c2 = createContract(13, "#234");
         c3 = createContract(14, "#345");
-        tableMapper.batchSave(ImmutableList.of(c1, c2, c3));
+        tableMapper.save(c1);
+        tableMapper.save(c2);
+        tableMapper.save(c3);
     }
 
     @Test
@@ -51,6 +61,40 @@ public class ContractDaoTest {
 
         // then
         assertThat(all).isNotEmpty().hasSize(1).containsOnly(c2);
+    }
+
+    @Test
+    public void saveNewObject_shouldAssignInitialVersionValue() {
+        // given
+        final Contract contractToSave = createContract(15, "#999");
+
+        // when
+        contractDao.save(contractToSave);
+
+        // then
+        final Contract contractFromDB = tableMapper.load(contractToSave.getUniqueId());
+        assertThat(contractFromDB.getVersion()).isEqualTo(1);
+    }
+
+    @Test
+    public void updateObject_shouldThrowException_ifOptimisticLockViolated() {
+        // given
+        c1.setVersion(10);
+
+        // when / then
+        assertThatThrownBy(() -> contractDao.save(c1))
+                .isExactlyInstanceOf(ConditionalCheckFailedException.class);
+    }
+    
+    @Test
+    public void updateObject_shouldBeSuccessful_andUpdateVersion() {
+
+        // when / then
+        final Contract savedContract = contractDao.save(c1);
+        
+        // then
+        assertThat(savedContract).isNotNull();
+        assertThat(savedContract.getVersion()).isEqualTo(2);
     }
 
     private Contract createContract(int globalParticipantId, String contractNumber) {

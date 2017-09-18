@@ -1,8 +1,8 @@
-package com.inttra.mercury.cam.contract.service.external;
+package com.inttra.mercury.cam.core.service.external;
 
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.cam.contract.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
 import org.junit.Before;

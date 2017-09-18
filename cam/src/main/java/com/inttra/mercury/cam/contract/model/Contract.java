@@ -6,11 +6,14 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.cam.contract.converter.CommitmentTypeConverter;
-import com.inttra.mercury.cam.contract.converter.LocalDateTypeConverter;
+import com.inttra.mercury.cam.core.converter.LocalDateTypeConverter;
+import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.model.VersionAware;
 import io.dropwizard.validation.ValidationMethod;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -68,8 +71,8 @@ public class Contract implements VersionAware {
     @DynamoDBAttribute(attributeName = "commitments")
     private List<Commitment> commitments;
 
-    @DynamoDBAttribute
-    private int version;
+    @DynamoDBVersionAttribute
+    private Integer version;
 
     public String constructPrimaryKey() {
         return globalParticipantId + "|"

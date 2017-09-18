@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.contract.exceptions;
+package com.inttra.mercury.cam.core.exceptions;
 
 public class NetworkParticipantNotFoundException extends Exception {
 
