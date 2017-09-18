@@ -75,7 +75,8 @@ public class AuthorizationService {
      * ServiceDiscoveryConfig object based on the requirements of the request owner
      *
      * @param serviceDiscoveryConfig
-     * @return
+     * @return true if the cached authorization was applied to the serviceDiscoveryConfig, and false
+     * if the there is no cached authorization available
      */
     public boolean applyCachedAuthorization(ServiceDiscoveryConfig serviceDiscoveryConfig) {
         if (ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryConfig.getOwner()) &&
