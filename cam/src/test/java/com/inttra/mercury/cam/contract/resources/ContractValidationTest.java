@@ -3,29 +3,20 @@ package com.inttra.mercury.cam.contract.resources;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.core.ValidationTestBase;
 import com.inttra.mercury.cam.core.model.RateType;
-import lombok.Data;
 import org.junit.Test;
 
 import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class ContractValidationTest {
-
-    private static final String MAY_NOT_BE_EMPTY = "may not be empty";
-    private static final String MAY_NOT_BE_NULL = "may not be null";
-
-    private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
-
+public class ContractValidationTest extends ValidationTestBase<Contract> {
     private Contract contractToValidate = createValidContract();
 
     @Test
@@ -221,29 +212,5 @@ public class ContractValidationTest {
                 .comments("some comment")
                 .commitments(ImmutableList.of(commitment))
                 .build();
-    }
-
-    private List<ValidationError> convertToValidationErrors(final Set<ConstraintViolation<Contract>> validationResults) {
-        return validationResults.stream()
-                .map(this::toValidationError)
-                .collect(Collectors.toList());
-    }
-
-    private ValidationError toValidationError(final ConstraintViolation<Contract> violation) {
-        return new ValidationError(violation.getPropertyPath().toString(), violation.getMessage());
-    }
-
-    private ValidationError emptyError(final String property) {
-        return new ValidationError(property, MAY_NOT_BE_EMPTY);
-    }
-
-    private ValidationError nullError(final String property) {
-        return new ValidationError(property, MAY_NOT_BE_NULL);
-    }
-
-    @Data
-    private class ValidationError {
-        private final String propertyPath;
-        private final String message;
     }
 }
