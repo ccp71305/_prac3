@@ -11,12 +11,21 @@ public class AllocationPreference {
     @DynamoDBTypeConvertedEnum
     private RateType rateType;
 
+    /**
+     * Carrier Participant Id. Required
+     */
     private int carrierParticipantId;
     private String carrierName;
 
-    private String contractId; //TODO: change to int once unique int id implemented
+    /**
+     * Contract unique Id. Required
+     */
+    private String contractId;
     private String contractNumber;
 
+    /**
+     * Carrier Service Id. Required
+     */
     private int serviceId;
     private String serviceName;
 }
