@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.auth.resources.ClientResource;
+import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.connections.validation.InputValidationExceptionMapper;
@@ -67,7 +68,8 @@ public class NetworkServices {
                 TokenMapper.class,
                 UIConfigurationMapper.class,
                 AliasesMapper.class,
-                ConnectionsMapper.class));
+                ConnectionsMapper.class,
+                CarrierServiceMapper.class));
 
         List<Class> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
