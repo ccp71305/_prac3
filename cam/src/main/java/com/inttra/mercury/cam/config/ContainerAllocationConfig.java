@@ -13,6 +13,6 @@ public class ContainerAllocationConfig extends ApplicationConfiguration {
     @Valid
     @Getter
     @Setter
-    private String DynamoDBPrefix;
+    private String dynamoDBPrefix;
 
 }

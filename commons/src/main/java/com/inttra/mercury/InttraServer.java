@@ -44,8 +44,6 @@ import javax.ws.rs.ext.ExceptionMapper;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,16 +58,16 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     public static final String HEALTH_CHECK_BASIC_FUNCTIONALITY = "Basic functionality";
     public static final String DATABASE_HEALTH_CHECK = "Database Health Check";
 
-    private Injector injector = null;
-    private Environment environment = null;
+    private Injector injector;
+    private Environment environment;
 
-    private List<Module> guiceModules = null;
+    private List<Module> guiceModules;
     private List<ConfigurationFunction<T, Module>> moduleGenerators;
-    private List<Class> resourceList = null;
-    private List<Task> taskList = null;
-    private HashMap<String, Class<? extends HealthCheck>> healthCheckMap = null;
-    private List<Class<?>> myBatisMapperClasses = null;
-    private Class<T> configurationClass = null;
+    private List<Class> resourceList;
+    private List<Task> taskList;
+    private HashMap<String, Class<? extends HealthCheck>> healthCheckMap;
+    private List<Class<?>> myBatisMapperClasses;
+    private Class<T> configurationClass;
     private ExceptionMapper exceptionMapper;
 
     /**
@@ -102,12 +100,10 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         super.initialize(bootstrap);
     }
 
-/*
     protected void addDefaultCommands(Bootstrap<T> bootstrap) {
         bootstrap.addCommand(new ConfigProcessingServerCommand<>(this));
         bootstrap.addCommand(new CheckCommand<>(this));
     }
-*/
 
     /**
      * Starts the instance of the service.
