@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.config;
 import lombok.Data;
 
 /**
- * configuration class holding specific behavior or each api
+ * configuration class holding specific behavior for each api
  *
  */
 @Data
