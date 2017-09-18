@@ -59,14 +59,9 @@ public final class YearAndWeek {
     }
 
     public static boolean isValid(int yearAndWeek) {
-        if (Integer.toString(yearAndWeek).length() != SIX_DIGITS_SIZE) {
-            return false;
-        }
         try {
-            final int week = yearAndWeek % BASE;
-            final int year = yearAndWeek / BASE;
-            checkValidValue(week, year);
-        } catch (DateTimeException e) {
+            of(Integer.toString(yearAndWeek));
+        } catch (DateTimeException | InvalidWeekAndYearException e) {
             return false;
         }
         return true;

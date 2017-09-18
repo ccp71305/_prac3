@@ -4,6 +4,7 @@ import lombok.Data;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -14,6 +15,7 @@ public class MultiForecast {
     private List<WeeklyQuantity> forecasts;
 
     @Valid
+    @NotNull
     private ForecastDetails details;
 
     public List<Forecast> toSingleWeekForecasts() {
