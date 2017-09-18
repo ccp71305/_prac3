@@ -120,9 +120,9 @@ public class AuthorizationService {
      *
      * @param serviceDiscoveryConfig
      */
-    public void invalidateOwnerCredentials(ServiceDiscoveryConfig serviceDiscoveryConfig) {
+    public void invalidateCachedOwnerAuthorization(ServiceDiscoveryConfig serviceDiscoveryConfig) {
         String owner = serviceDiscoveryConfig.getOwner();
-        AUTH_CACHE.remove(owner, extractOwnerCredentials(serviceDiscoveryConfig));
+        AUTH_CACHE.remove(owner, extractCachedOwnerAuthorization(serviceDiscoveryConfig));
     }
 
     private String buildInttraAuthorizationHeader(InttraAuthorization inttraAuthorization) {
@@ -141,7 +141,7 @@ public class AuthorizationService {
         serviceDiscoveryConfig.setHeaders(headers);
     }
 
-    private String extractOwnerCredentials(ServiceDiscoveryConfig serviceDiscoveryConfig) {
+    private String extractCachedOwnerAuthorization(ServiceDiscoveryConfig serviceDiscoveryConfig) {
         if (ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryConfig.getOwner())) {
             Map<String, String> headers = serviceDiscoveryConfig.getHeaders();
             if (FunctionUtils.mapContainsKey(headers, AUTHORIZATION_HEADER)) {

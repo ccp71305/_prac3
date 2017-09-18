@@ -85,7 +85,11 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
                 return doPerformRestRequest(serviceDiscoveryRTO, responseClass);
             } catch (MercuryUuidException mue) {
                 if (mue.getErrorCode() == MER_SEC_EX.MERCURY_RESOURCE_UNAUTHORIZED.getErrorCode()) {
-                    authorizationService.invalidateOwnerCredentials(serviceDiscoveryRTO);
+                    if (r < retryCount) {
+                        log.warn("Resource unauthorized using cached authorization. Invalidating " +
+                                "current owner authorization");
+                    }
+                    authorizationService.invalidateCachedOwnerAuthorization(serviceDiscoveryRTO);
                 }
                 if (r == retryCount) {
                     throw mue;
