@@ -81,13 +81,13 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     }
 
     @Builder
-    public InttraServer(@Singular List<Module> guiceModules,
+    public InttraServer(List<Module> guiceModules,
                         @Singular List<ConfigurationFunction<T, Module>> moduleGenerators,
                         @Singular List<Class> resources,
                         @Singular List<Command> commands,
                         @Singular List<Task> tasks,
                         HashMap<String, Class<? extends HealthCheck>> healthCheckMap,
-                        @Singular List<Class<?>> myBatisMapperClasses,
+                        List<Class<?>> myBatisMapperClasses,
                         Class<T> configurationClass,
                         ExceptionMapper exceptionMapper) {
         this.guiceModules = guiceModules;
@@ -104,7 +104,6 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     @Override
     public void initialize(Bootstrap<T> bootstrap) {
         bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory<>(configurationClass));
-        bootstrap.addBundle(new AssetsBundle("/auth/login", "/auth/login", "login.html"));
         super.initialize(bootstrap);
     }
 
