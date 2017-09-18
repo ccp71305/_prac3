@@ -84,7 +84,7 @@ public class ScheduleServiceTest {
     @Before
     public void setUp() {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
-        scheduleService = new ScheduleService(restExchangeService, apiConfigurationService, serviceLocator, translatorService, enrichmentService);
+        scheduleService = new ScheduleService(restExchangeService, apiConfigurationService, serviceLocator, translatorService, enrichmentService,geoLocationService);
     }
     
     /**

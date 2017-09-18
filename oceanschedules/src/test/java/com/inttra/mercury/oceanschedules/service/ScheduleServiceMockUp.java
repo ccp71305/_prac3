@@ -1,6 +1,8 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
+import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
@@ -8,10 +10,8 @@ import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.MockUpBase;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.function.Function;
@@ -55,6 +55,33 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return getCarrierDataList();
             }
         };
+        new MockUp<ScheduleService>() {
+            @Mock
+            void addAlternateSearchPorts(Map<String, Object> queryParams,
+                                         Geography geography,
+                                         String locationType) {
+                return;
+            }
+        };
+        new MockUp<ScheduleService>() {
+            @Mock
+            void addOriginNearbyPorts(Map<String, Object> queryParams, String requestedOrigin){
+                return;
+            }
+        };
+        new MockUp<ScheduleService>() {
+            @Mock
+            void addDestinationNearbyPorts(Map<String, Object> queryParams, String requestedDestination){
+                return;
+            }
+        };
+        new MockUp<GeographyClient>() {
+            @Mock
+            Optional<Geography> getGeoLocationDataByCode(String geoLocationPort){
+                return Optional.of(new Geography());
+            }
+        };
+
     }
 
     public void initializeGetSchedulesGetApiServicesExceptionMockUp() {
@@ -85,6 +112,32 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return serviceDiscoveryConfig;
             }
         };
+        new MockUp<ScheduleService>() {
+            @Mock
+            void addAlternateSearchPorts(Map<String, Object> queryParams,
+                                         Geography geography,
+                                         String locationType) {
+                return;
+            }
+        };
+        new MockUp<ScheduleService>() {
+            @Mock
+            void addOriginNearbyPorts(Map<String, Object> queryParams, String requestedOrigin){
+                return;
+            }
+        };
+        new MockUp<ScheduleService>() {
+            @Mock
+            void addDestinationNearbyPorts(Map<String, Object> queryParams, String requestedDestination){
+                return;
+            }
+        };
+        new MockUp<GeographyClient>() {
+            @Mock
+            Optional<Geography> getGeoLocationDataByCode(String geoLocationPort){
+                return Optional.of(new Geography());
+            }
+        };
     }
 
     public void initializeGetSchedulesAggregateCarrierSchedulesExceptionMockUp() {
@@ -104,6 +157,32 @@ public class ScheduleServiceMockUp extends MockUpBase {
             @Mock
             Map<String, Object> resolveAllQueryParameters(MultivaluedMap<String, String> filterMap) {
                 return populateDummyQueryParams();
+            }
+        };
+        new MockUp<ScheduleService>() {
+            @Mock
+            void addAlternateSearchPorts(Map<String, Object> queryParams,
+                                         Geography geography,
+                                         String locationType) {
+                return;
+            }
+        };
+        new MockUp<ScheduleService>() {
+            @Mock
+            void addOriginNearbyPorts(Map<String, Object> queryParams, String requestedOrigin){
+                return;
+            }
+        };
+        new MockUp<ScheduleService>() {
+            @Mock
+            void addDestinationNearbyPorts(Map<String, Object> queryParams, String requestedDestination){
+                return;
+            }
+        };
+        new MockUp<GeographyClient>() {
+            @Mock
+            Optional<Geography> getGeoLocationDataByCode(String geoLocationPort){
+                return Optional.of(new Geography());
             }
         };
     }

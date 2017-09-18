@@ -1,18 +1,21 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.model.Aka;
+import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierType;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -36,16 +39,19 @@ public class ScheduleService {
     private final TranslatorService translatorService;
     private final EnrichmentService enrichmentService;
     protected ServiceLocator serviceLocator;
+    private final GeographyClient geographyClient;
 
     @Inject
     public ScheduleService(OceanSchedulesRestExchangeService restExchangeService,
             CarrierApiBuilderService apiBuilderService, ServiceLocator serviceLocator,
-            TranslatorService translatorService, EnrichmentService enrichmentService) {
+            TranslatorService translatorService, EnrichmentService enrichmentService,
+            GeographyClient geographyClient) {
         this.restExchangeService = restExchangeService;
         this.apiBuilderService = apiBuilderService;
         this.serviceLocator = serviceLocator;
         this.translatorService = translatorService;
         this.enrichmentService = enrichmentService;
+        this.geographyClient = geographyClient;
     }
 
     /**
@@ -56,7 +62,15 @@ public class ScheduleService {
      */
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
         Map<String, Object> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
-        addRequestedNearbyPorts(queryParams);
+
+        Geography oriingGeography = geographyClient.getGeoLocationDataByCode((String)queryParams.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute())).get();
+        Geography destinationGeography = geographyClient.getGeoLocationDataByCode((String)queryParams.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())).get();
+
+        addAlternateSearchPorts(queryParams, oriingGeography, ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute());
+        addAlternateSearchPorts(queryParams, destinationGeography, ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute());
+
+        addOriginNearbyPorts(queryParams, oriingGeography.getUnLocode());
+        addDestinationNearbyPorts(queryParams, destinationGeography.getUnLocode());
         final List<ServiceDiscoveryConfig> serviceDiscoveryApis = apiBuilderService.getApiServices(
                 queryParams);
         if (null != serviceDiscoveryApis && !serviceDiscoveryApis.isEmpty()) {
@@ -173,19 +187,47 @@ public class ScheduleService {
                 }).join();
     }
 
-    private void addRequestedNearbyPorts(Map<String, Object> queryParams) {
+    private void addOriginNearbyPorts(Map<String, Object> queryParams, String requestedOrigin) {
         if (ScheduleSearchHelper.isIncludingNearbyOriginPorts(queryParams)) {
             log.info("request includes nearby origin ports.");
-            queryParams.put(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(),
-                    serviceLocator.getNearbyPorts(queryParams.get(
-                            ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute()).toString()));
-        }
-        if (ScheduleSearchHelper.isIncludingNearbyDestinationPorts(queryParams)) {
-            log.info("request includes nearby destination ports.");
-            queryParams.put(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(),
-                    serviceLocator.getNearbyPorts(queryParams.get(
-                            ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute()).
-                            toString()));
+            addRequestedNearbyPorts(queryParams, ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), requestedOrigin);
         }
     }
+
+    private void addDestinationNearbyPorts(Map<String, Object> queryParams, String requestedDestination) {
+        if (ScheduleSearchHelper.isIncludingNearbyDestinationPorts(queryParams)) {
+            log.info("request includes nearby destination ports.");
+            addRequestedNearbyPorts(queryParams, ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(), requestedDestination);
+        }
+    }
+
+    private void addRequestedNearbyPorts(Map<String, Object> queryParams,
+                                         String locationType,
+                                         String requestLocation) {
+        HashSet<String> unlocs = new HashSet<>();
+        unlocs.addAll( Arrays.asList(((String)queryParams.get(locationType)).split(",",-1) ));
+        unlocs.addAll( Arrays.asList(serviceLocator.getNearbyPorts(requestLocation).split(",",-1) ));
+        queryParams.put(locationType,unlocs.stream()
+                .collect(Collectors.joining(",")));
+    }
+
+    private void addAlternateSearchPorts(Map<String, Object> queryParams,
+                                         Geography geography,
+                                         String locationType) {
+        if (queryParams == null || geography == null || locationType == null || locationType.isEmpty()) {
+            log.debug("One of the input values are null when they shouldn;t be: %,%,%", queryParams, geography, locationType);
+            return;
+        }
+        HashSet<String> unlocs = new HashSet<>();
+        unlocs.add((String) queryParams.get(locationType));
+        for (Identifier<LocationIdentifierType> identifier : geography.getIdentifiers()) {
+            unlocs.add(identifier.getValue());
+        }
+        for (Aka aka : geography.getAka()) {
+            unlocs.add(aka.getValue());
+        }
+        queryParams.put(locationType,unlocs.stream()
+                .collect(Collectors.joining(",")));
+    }
+
 }
