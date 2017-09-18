@@ -37,6 +37,10 @@ public class YearAndWeekTest {
     public void shouldFailIfWeekIsOutOfRange() {
         assertThatThrownBy(() -> YearAndWeek.of("199955"))
                 .isInstanceOf(DateTimeException.class);
+        assertThat(YearAndWeek.isValid(199955)).isFalse();
+        assertThat(YearAndWeek.isValid(199952)).isTrue();
+        assertThat(YearAndWeek.isValid(2000100)).isFalse();
+        assertThat(YearAndWeek.isValid(1980)).isFalse();
     }
 
     @Test

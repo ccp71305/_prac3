@@ -4,6 +4,7 @@ import lombok.Getter;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 @Getter
 public class ContainerType {
@@ -69,5 +70,11 @@ public class ContainerType {
 
     private double calculateTeu(int length) {
         return length / TEU_LENGTH;
+    }
+
+    public static Optional<ContainerType> of(String containerTypeCode) {
+        return ALL.stream()
+                .filter(containerType -> containerType.getCode().equals(containerTypeCode))
+                .findFirst();
     }
 }

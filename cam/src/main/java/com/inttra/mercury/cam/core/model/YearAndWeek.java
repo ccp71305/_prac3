@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.core.model;
 
 import lombok.Getter;
 
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.Year;
 import java.time.temporal.WeekFields;
@@ -15,6 +16,7 @@ public final class YearAndWeek {
     public static final String REGEXP = "^[0-9]{6}$";
     public static final Pattern PATTERN = Pattern.compile(REGEXP);
     private static final int BASE = 100;
+    public static final int SIX_DIGITS_SIZE = 6;
 
     private final int week;
     private final int year;
@@ -54,6 +56,15 @@ public final class YearAndWeek {
 
     public int toInt() {
         return year * BASE + week;
+    }
+
+    public static boolean isValid(int yearAndWeek) {
+        try {
+            of(Integer.toString(yearAndWeek));
+        } catch (DateTimeException | InvalidWeekAndYearException e) {
+            return false;
+        }
+        return true;
     }
 
     public static class InvalidWeekAndYearException extends RuntimeException {

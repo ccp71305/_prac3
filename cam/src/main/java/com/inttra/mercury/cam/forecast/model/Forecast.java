@@ -23,10 +23,15 @@ public class Forecast implements VersionAware {
     @DynamoDBIndexHashKey(attributeName = "globalParticipantId", globalSecondaryIndexName = "globalParticipantId-index")
     private int globalParticipantId;
 
-
+    /**
+     * Represents year and week in format YYYYWW, e.g 201701, 201752
+     */
     @DynamoDBIndexRangeKey(globalSecondaryIndexName = "globalParticipantId-index")
     private int yearAndWeek;
 
+    /**
+     * Count of containers of type details.containerType (does not mean TEU)
+     */
     @DynamoDBAttribute
     private int quantity;
 
