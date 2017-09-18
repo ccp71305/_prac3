@@ -57,8 +57,8 @@ public class ContractService {
         if (contractFromDatabase == null) {
             throw new CannotEditContractException("Cannot find contract with id:" + uniqueId);
         }
-        final int dbVersion = contractFromDatabase.getVersion();
-        final int previousVersion = contract.getVersion();
+        final Integer dbVersion = contractFromDatabase.getVersion();
+        final Integer previousVersion = contract.getVersion();
         if (previousVersion != dbVersion) {
             throw new CannotEditContractException("Required contract with version: " + dbVersion + ". Found version: " + previousVersion);
         }

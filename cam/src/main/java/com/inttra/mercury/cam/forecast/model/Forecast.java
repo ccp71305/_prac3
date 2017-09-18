@@ -37,5 +37,5 @@ public class Forecast implements VersionAware {
     private Audit audit;
 
     @DynamoDBVersionAttribute
-    private int version;
+    private Integer version;
 }

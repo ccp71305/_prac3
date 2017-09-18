@@ -56,6 +56,7 @@ public class ContainerType {
         this.description = description;
         this.reefer = reefer;
         this.equivalentToCode = equivalentToCode;
+        this.teu = String.format("%.2f", calculateTeu(length));
     }
 
     private final String code;
@@ -64,8 +65,9 @@ public class ContainerType {
     private final String description;
     private final int reefer;
     private final String equivalentToCode;
+    private final String teu;
 
-    public String getTeu() {
-        return String.format("%.2f", length / TEU_LENGTH);
+    private double calculateTeu(int length) {
+        return length / TEU_LENGTH;
     }
 }

@@ -2,5 +2,5 @@ package com.inttra.mercury.cam.core.model;
 
 public interface VersionAware {
     
-    int getVersion();
+    Integer getVersion();
 }

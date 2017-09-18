@@ -71,7 +71,7 @@ public class Contract implements VersionAware {
     private List<Commitment> commitments;
 
     @DynamoDBAttribute
-    private int version;
+    private Integer version;
 
     public String constructPrimaryKey() {
         return globalParticipantId + "|"

@@ -41,8 +41,8 @@ public class YearAndWeekTest {
 
     @Test
     public void shouldKeepFormatWhenToString() {
-        assertThat(new YearAndWeek(2017, 0).toString())
-                .isEqualTo("201700");
+        assertThat(new YearAndWeek(2017, 1).toString())
+                .isEqualTo("201701");
         assertThat(new YearAndWeek(2017, 10).toString())
                 .isEqualTo("201710");
         assertThat(new YearAndWeek(2017, 52).toString())
@@ -51,8 +51,8 @@ public class YearAndWeekTest {
 
     @Test
     public void shouldRepresentCorrectInt() {
-        assertThat(new YearAndWeek(2017, 0).toInt())
-                .isEqualTo(201700);
+        assertThat(new YearAndWeek(2017, 1).toInt())
+                .isEqualTo(201701);
         assertThat(new YearAndWeek(2017, 10).toInt())
                 .isEqualTo(201710);
         assertThat(new YearAndWeek(2017, 52).toInt())

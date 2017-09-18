@@ -3,9 +3,9 @@ package com.inttra.mercury.cam.forecast.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
-import com.inttra.mercury.cam.forecast.model.MultiForecast;
-import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.forecast.model.Forecast;
+import com.inttra.mercury.cam.forecast.model.MultiForecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.NotBlank;
@@ -19,8 +19,10 @@ import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Optional;
@@ -43,15 +45,25 @@ public class ForecastResource {
                                        @Pattern(regexp = YearAndWeek.REGEXP) @NotBlank @QueryParam("from") String from,
                                        @Pattern(regexp = YearAndWeek.REGEXP) @QueryParam("to") String to) throws NetworkParticipantNotFoundException {
         final User user = (User) securityContext.getUserPrincipal();
-        return forecastService.find(user.getCompanyId(), YearAndWeek.of(from));
+        try {
+            return forecastService.find(user.getCompanyId(), YearAndWeek.of(from));
+        } catch (Exception e) {
+            log.error("Failed to retrieve forecasts", e);
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
     }
 
 
     @POST
     @Timed
     @Path("/save")
-    public Optional<List<Forecast>> addForecasts(@Context SecurityContext securityContext, @Valid MultiForecast multiForecast) throws NetworkParticipantNotFoundException {
+    public Optional<List<Forecast>> saveForecasts(@Context SecurityContext securityContext, @Valid MultiForecast multiForecast) throws NetworkParticipantNotFoundException {
         final User user = (User) securityContext.getUserPrincipal();
-        return forecastService.save(user.getCompanyId(), multiForecast.toSingleWeekForecasts());
+        try {
+            return forecastService.save(user.getCompanyId(), multiForecast.toSingleWeekForecasts());
+        } catch (Exception e) {
+            log.error("Failed to save forecasts", e);
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
     }
 }

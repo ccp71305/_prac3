@@ -133,7 +133,7 @@ public class ContractServiceTest {
         contractToUpdate.setVersion(10);
         assertThatThrownBy(() -> contractService.updateContract(contractToUpdate, EXISTING_INTTRA_COMPANY_ID))
                 .isExactlyInstanceOf(CannotEditContractException.class)
-                .hasMessage("Required contract with version: 0. Found version: 10");
+                .hasMessage("Required contract with version: null. Found version: 10");
         verify(contractDao, only()).findOne(eq(contractToUpdate.getUniqueId()));
     }
 
