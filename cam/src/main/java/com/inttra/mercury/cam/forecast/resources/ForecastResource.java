@@ -47,9 +47,8 @@ public class ForecastResource {
         final User user = (User) securityContext.getUserPrincipal();
         try {
             return forecastService.find(user.getCompanyId(), YearAndWeek.of(from));
-        } catch (Exception e) {
-            log.error("Failed to retrieve forecasts", e);
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        } catch (NetworkParticipantNotFoundException e) {
+            throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }
     }
 
@@ -61,9 +60,8 @@ public class ForecastResource {
         final User user = (User) securityContext.getUserPrincipal();
         try {
             return forecastService.save(user.getCompanyId(), multiForecast.toSingleWeekForecasts());
-        } catch (Exception e) {
-            log.error("Failed to save forecasts", e);
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        } catch (NetworkParticipantNotFoundException e) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
     }
 }
