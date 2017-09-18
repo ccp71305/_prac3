@@ -41,6 +41,12 @@ public class AuthorizationService {
         this.serviceLocator = serviceLocator;
     }
 
+    /**
+     * Builds an ElasticSearchAuthorizationFilter, holding the elastic search service discovery
+     * config, to be added to a jersey rest client implementation
+     *
+     * @return
+     */
     public ElasticSearchAuthorizationFilter getElasticSearchAuthorizationFilter() {
         ElasticSearchAuthorizationFilter elasticSearchAuthorizationFilter =
                 new ElasticSearchAuthorizationFilter();
