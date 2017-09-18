@@ -5,11 +5,11 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.exception.MercurySecurityException.MER_SEC_EX;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.exception.MercurySecurityException.MER_SEC_EX;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.HashMap;
@@ -39,7 +39,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     private final Map<String, ResourceOwner> authRequestOwnerLocks = new HashMap<>();
-    private final int RETRY_COUNT;
+    private final int retryCount;
 
     private final Client client;
     private final AuthorizationService authorizationService;
@@ -53,7 +53,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         for (ResourceOwner owner : ResourceOwner.values()) {
             authRequestOwnerLocks.put(owner.getOwner(), owner);
         }
-        RETRY_COUNT = oceanSchedulesConfig.getApiBehavior().getRestClientRetryCount();
+        retryCount = oceanSchedulesConfig.getApiBehavior().getRestClientRetryCount();
     }
 
     /**
@@ -77,7 +77,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
 
     private <T> List<T> doPerformRestRequestWithRetry(ServiceDiscoveryConfig serviceDiscoveryRTO,
             Class<T> responseClass) {
-        for (int r = 0; r <= RETRY_COUNT; r++) {
+        for (int r = 0; r <= retryCount; r++) {
             try {
                 if (serviceDiscoveryRTO.isAuthorizationRequired()) {
                     applySecurityAuthorizations(serviceDiscoveryRTO);
@@ -87,7 +87,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
                 if (mue.getErrorCode() == MER_SEC_EX.MERCURY_RESOURCE_UNAUTHORIZED.getErrorCode()) {
                     authorizationService.invalidateOwnerCredentials(serviceDiscoveryRTO);
                 }
-                if (r == RETRY_COUNT) {
+                if (r == retryCount) {
                     throw mue;
                 }
             }
