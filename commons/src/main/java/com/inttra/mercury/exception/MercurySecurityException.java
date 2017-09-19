@@ -1,8 +1,6 @@
 package com.inttra.mercury.exception;
 
-import com.inttra.mercury.exception.MercuryUuidException;
-import java.util.HashMap;
-import java.util.Map;
+import com.google.common.collect.ImmutableMap;
 import java.util.UUID;
 
 /**
@@ -19,7 +17,7 @@ public class MercurySecurityException extends MercuryUuidException {
 
         private final int errorCode;
         private final String errorMessage;
-        private static Map<String, String> mapError;
+        private static ImmutableMap<String, String> mapError;
 
         private MER_SEC_EX(int code, String message) {
             this.errorCode = code;
@@ -46,10 +44,12 @@ public class MercurySecurityException extends MercuryUuidException {
         }
 
         private static void initializeMap() {
-            mapError = new HashMap<>();
+            ImmutableMap.Builder<String, String> builder =
+                    new ImmutableMap.Builder<>();
             for (MER_SEC_EX s : MER_SEC_EX.values()) {
-                mapError.put(Integer.toString(s.errorCode), s.errorMessage);
+                builder.put(Integer.toString(s.errorCode), s.errorMessage);
             }
+            mapError = builder.build();
         }
     }
 
