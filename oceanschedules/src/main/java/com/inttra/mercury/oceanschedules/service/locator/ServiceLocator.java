@@ -6,6 +6,8 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -118,6 +120,19 @@ public class ServiceLocator {
         } else {
             return unLocationCodePort;
         }
+    }
+
+    public HashSet<String> getNearbyPortsAsSet(String unLocationCodePort) {
+        HashSet<String> unlocs = new HashSet();
+        if (FunctionUtils.mapContainsKey(unlocCodeToPortGroupMapping, unLocationCodePort)) {
+            String portGroup = unlocCodeToPortGroupMapping.get(unLocationCodePort);
+            for (String unloc : unlocCodeToPortGroupMapping.keySet()) {
+                if (portGroup.equalsIgnoreCase(unlocCodeToPortGroupMapping.get(unloc))) {
+                    unlocs.add(unloc);
+                }
+            }
+        }
+        return unlocs;
     }
 
     public int getMaxInttraScheduleQueryResultSize() {

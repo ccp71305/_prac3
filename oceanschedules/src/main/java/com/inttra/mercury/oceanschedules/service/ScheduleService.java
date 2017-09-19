@@ -1,13 +1,13 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.rto.geography.Aka;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierType;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
@@ -63,20 +63,73 @@ public class ScheduleService {
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
         Map<String, Object> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
 
-        Geography oriingGeography = geographyClient.getGeoLocationDataByCode((String)queryParams.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute())).get();
-        Geography destinationGeography = geographyClient.getGeoLocationDataByCode((String)queryParams.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())).get();
+        Geography originGeography =  getSearchPortAsGeogrpahy(queryParams,ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute());
+        addSearchLocations(queryParams, originGeography,ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute() );
 
-        addAlternateSearchPorts(queryParams, oriingGeography, ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute());
-        addAlternateSearchPorts(queryParams, destinationGeography, ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute());
+        Geography destinationGeography =  getSearchPortAsGeogrpahy(queryParams,ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute());
+        addSearchLocations(queryParams, destinationGeography,ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute() );
 
-        addOriginNearbyPorts(queryParams, oriingGeography.getUnLocode());
-        addDestinationNearbyPorts(queryParams, destinationGeography.getUnLocode());
         final List<ServiceDiscoveryConfig> serviceDiscoveryApis = apiBuilderService.getApiServices(
                 queryParams);
         if (null != serviceDiscoveryApis && !serviceDiscoveryApis.isEmpty()) {
             return aggregateCarrierSchedules(serviceDiscoveryApis, queryParams);
         }
         return null;
+    }
+
+    /**
+     * This method will retrieve a Geography object matching the requested unlocation code (from queryParams)
+     * If unlocation code is not found, a Geography object will be created, setting unlocation code only
+     * @param queryParams
+     * @param searchPortType
+     * @return
+     */
+    private Geography getSearchPortAsGeogrpahy(Map<String, Object> queryParams, String searchPortType) {
+        final String port = (String)queryParams.get(searchPortType);
+        return  geographyClient.getGeoLocationDataByCode(port).orElseGet(()->{
+            Geography g = new Geography();
+            g.setUnLocode(port);
+            return g;
+        });
+    }
+
+    /**
+     * This function will replace the requested un location code with a comma separated list
+     * of unlocation codes, which will contain:
+     * 1. The requested un location code
+     * 2. Previously used un location codes
+     * 3. AKA un location codes
+     * 4. Nearby ports
+     * @param geography
+     * @param searchPortType
+     */
+    private void addSearchLocations(Map<String, Object> queryParams,
+                                    Geography geography,
+                                    String searchPortType) {
+        HashSet<String> unlocs = new HashSet<>();
+        // 1. Add request un location code
+        unlocs.add(geography.getUnLocode());
+
+        // 2. Add previous un location codes
+        if (geography.getIdentifiers() != null ) {
+            for (Identifier<LocationIdentifierType> identifier : geography.getIdentifiers()) {
+                unlocs.add(identifier.getValue());
+            }
+        }
+
+        // 3. Add AKA un loation codes
+        if (geography.getAka() != null) {
+            for (Aka aka : geography.getAka()) {
+                unlocs.add(aka.getValue());
+            }
+        }
+
+        // 4. Add nearby ports (if any)
+        unlocs.addAll(serviceLocator.getNearbyPortsAsSet(geography.getUnLocode()));
+
+        // Convert set to comma separated list
+        queryParams.put(searchPortType,
+                unlocs.stream().collect(Collectors.joining(",")));
     }
 
     /**
@@ -186,48 +239,4 @@ public class ScheduleService {
                             MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE);
                 }).join();
     }
-
-    private void addOriginNearbyPorts(Map<String, Object> queryParams, String requestedOrigin) {
-        if (ScheduleSearchHelper.isIncludingNearbyOriginPorts(queryParams)) {
-            log.info("request includes nearby origin ports.");
-            addRequestedNearbyPorts(queryParams, ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), requestedOrigin);
-        }
-    }
-
-    private void addDestinationNearbyPorts(Map<String, Object> queryParams, String requestedDestination) {
-        if (ScheduleSearchHelper.isIncludingNearbyDestinationPorts(queryParams)) {
-            log.info("request includes nearby destination ports.");
-            addRequestedNearbyPorts(queryParams, ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(), requestedDestination);
-        }
-    }
-
-    private void addRequestedNearbyPorts(Map<String, Object> queryParams,
-                                         String locationType,
-                                         String requestLocation) {
-        HashSet<String> unlocs = new HashSet<>();
-        unlocs.addAll( Arrays.asList(((String)queryParams.get(locationType)).split(",",-1) ));
-        unlocs.addAll( Arrays.asList(serviceLocator.getNearbyPorts(requestLocation).split(",",-1) ));
-        queryParams.put(locationType,unlocs.stream()
-                .collect(Collectors.joining(",")));
-    }
-
-    private void addAlternateSearchPorts(Map<String, Object> queryParams,
-                                         Geography geography,
-                                         String locationType) {
-        if (queryParams == null || geography == null || locationType == null || locationType.isEmpty()) {
-            log.debug("One of the input values are null when they shouldn;t be: %,%,%", queryParams, geography, locationType);
-            return;
-        }
-        HashSet<String> unlocs = new HashSet<>();
-        unlocs.add((String) queryParams.get(locationType));
-        for (Identifier<LocationIdentifierType> identifier : geography.getIdentifiers()) {
-            unlocs.add(identifier.getValue());
-        }
-        for (Aka aka : geography.getAka()) {
-            unlocs.add(aka.getValue());
-        }
-        queryParams.put(locationType,unlocs.stream()
-                .collect(Collectors.joining(",")));
-    }
-
 }

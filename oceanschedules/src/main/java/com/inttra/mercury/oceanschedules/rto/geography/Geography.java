@@ -1,9 +1,7 @@
 package com.inttra.mercury.oceanschedules.rto.geography;
 
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import lombok.Data;
 
