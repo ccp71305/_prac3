@@ -22,7 +22,7 @@ public class ContainerAllocationApplication {
     public static void main(final String[] args) throws Exception {
 
         // Bring your own Resources!
-        List<Class> resourceList = new ArrayList<>();
+        List<Class<?>> resourceList = new ArrayList<>();
         resourceList.add(ContractResource.class);
         resourceList.add(ForecastResource.class);
         resourceList.add(ContainerTypeResource.class);

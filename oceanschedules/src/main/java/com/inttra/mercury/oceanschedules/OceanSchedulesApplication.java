@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules;
 
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.controller.OceanSchedulesExceptionMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleCutoffOffsetMapper;
@@ -24,7 +25,7 @@ public class OceanSchedulesApplication {
      */
     public static void main(final String[] args) throws Exception {
 
-        List<Class> resourceList = new ArrayList<>();
+        List<Class<?>> resourceList = new ArrayList<>();
         resourceList.add(ScheduleResource.class);
         resourceList.add(RecentSearchResource.class);
         resourceList.add(VesselDetailsResource.class);
@@ -42,7 +43,9 @@ public class OceanSchedulesApplication {
         InttraServer<OceanSchedulesConfig> server = InttraServer.<OceanSchedulesConfig>builder()
                 .configurationClass(OceanSchedulesConfig.class)
                 .resources(resourceList)
-                .myBatisMapperClasses(myBatisMapperClasses)
+                .moduleGenerator(
+                        (c, e) -> (new MyBatisConfigModule<OceanSchedulesConfig>(c, e, myBatisMapperClasses))
+                )
                 .exceptionMapper(new OceanSchedulesExceptionMapper())
                 .build();
 

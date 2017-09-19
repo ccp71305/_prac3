@@ -11,6 +11,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.google.inject.AbstractModule;
 import com.google.inject.Binder;
+import io.dropwizard.setup.Environment;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 
@@ -41,7 +42,7 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
         this.bind(DynamoDBMapper.class).toInstance(mapper);
     }
 
-    public static ContainerAllocationApplicationInjector generator(ContainerAllocationConfig config) {
+    public static ContainerAllocationApplicationInjector generator(ContainerAllocationConfig config, Environment environment) {
         return new ContainerAllocationApplicationInjector(config);
     }
 }
