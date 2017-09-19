@@ -1,10 +1,9 @@
 package com.inttra.mercury.oceanschedules.exception;
 
+import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -32,7 +31,15 @@ public class MercuryOSRequestException extends MercuryUuidException {
 
         private final int errorCode;
         private final String errorMessage;
-        private static Map<String, String> mapError;
+        private static final ImmutableMap<String, String> mapError;
+
+        static {
+            ImmutableMap.Builder<String, String> builder = new ImmutableMap.Builder<>();
+            for (MER_OSREQ_EX s : MER_OSREQ_EX.values()) {
+                builder.put(Integer.toString(s.errorCode), s.errorMessage);
+            }
+            mapError = builder.build();
+        }
 
         private MER_OSREQ_EX(int code, String message) {
             this.errorCode = code;
@@ -49,20 +56,10 @@ public class MercuryOSRequestException extends MercuryUuidException {
 
         public static String getErrorMessage(int errorCode) {
             String code = Integer.toString(errorCode);
-            if (mapError == null) {
-                initializeMap();
-            }
             if (mapError.containsKey(code)) {
                 return mapError.get(code);
             }
             return null;
-        }
-
-        private static void initializeMap() {
-            mapError = new HashMap<>();
-            for (MER_OSREQ_EX s : MER_OSREQ_EX.values()) {
-                mapError.put(Integer.toString(s.errorCode), s.errorMessage);
-            }
         }
     }
 
