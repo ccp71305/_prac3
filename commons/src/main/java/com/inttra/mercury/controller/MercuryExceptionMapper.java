@@ -109,7 +109,7 @@ public class MercuryExceptionMapper implements ExceptionMapper<Exception> {
                 new MercuryUuidException(0, exception.getClass().getSimpleName()))).build();
     }
 
-    public final ExceptionResponseRTO buildExceptionRTO(MercuryUuidException mercuryException) {
+    protected final ExceptionResponseRTO buildExceptionRTO(Exception exception) {
         String languageHeader = httpServletRequest.getHeader(HttpHeaderEnum.ACCEPT_LANGUAGE.
                 getAttribute());
         Locale locale = Locale.ENGLISH;
@@ -124,8 +124,12 @@ public class MercuryExceptionMapper implements ExceptionMapper<Exception> {
         if (xRequestIdHeader == null) {
             xRequestIdHeader = UUID.randomUUID().toString();
         }
-        return new ExceptionResponseRTO(xRequestIdHeader, String.valueOf(mercuryException.
-                getErrorCode()), mercuryException.getLocalizedMessage(locale));
+        if (exception instanceof MercuryUuidException) {
+            MercuryUuidException mercuryException = (MercuryUuidException) exception;
+            return new ExceptionResponseRTO(xRequestIdHeader, String.valueOf(mercuryException.
+                    getErrorCode()), mercuryException.getLocalizedMessage(locale));
+        } else {
+            return new ExceptionResponseRTO(xRequestIdHeader, "0", exception.getMessage());
+        }
     }
-
 }
