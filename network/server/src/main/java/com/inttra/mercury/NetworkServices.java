@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.auth.resources.ClientResource;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
+import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.connections.validation.InputValidationExceptionMapper;
@@ -86,7 +87,8 @@ public class NetworkServices {
                 TxTrackingResource.class,
                 UIConfigurationResource.class,
                 AliasesResource.class,
-                ConnectionsResource.class));
+                ConnectionsResource.class,
+                CarrierServiceResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
