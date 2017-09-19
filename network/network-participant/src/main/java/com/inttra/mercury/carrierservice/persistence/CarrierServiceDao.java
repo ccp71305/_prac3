@@ -3,8 +3,10 @@ package com.inttra.mercury.carrierservice.persistence;
 import com.inttra.mercury.carrierservice.model.CarrierService;
 
 import javax.inject.Inject;
+import javax.inject.Singleton;
 import java.util.List;
 
+@Singleton
 public class CarrierServiceDao {
     private final CarrierServiceMapper carrierServiceMapper;
 
@@ -13,7 +15,11 @@ public class CarrierServiceDao {
         this.carrierServiceMapper = carrierServiceMapper;
     }
 
-    public List<CarrierService> getCarrierServices(int participantId) {
-        return carrierServiceMapper.getCarrierServices(participantId);
+    public List<CarrierService> getCarrierServices(int inttraCompanyId) {
+        return carrierServiceMapper.getCarrierServices(inttraCompanyId);
+    }
+
+    public CarrierService getServiceById(int id) {
+        return carrierServiceMapper.getServiceById(id);
     }
 }

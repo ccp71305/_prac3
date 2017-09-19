@@ -195,6 +195,56 @@ paths:
       tags:
         - reference_participants
       description: Update operation
+  /carrier/service:
+    get:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - type: integer
+          name: companyid
+          in: query
+          required: true
+          description: '- inttra identifier for carrier (not participant id)'
+        - type: integer
+          name: discharge
+          in: query
+          description: '- Location Id of sea port of discharge'
+        - type: integer
+          name: load
+          in: query
+          description: '- Location Id of sea port of load'
+      responses:
+        '200':
+          description: OK
+          headers: {}
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/CarrierService'
+      tags:
+        - carrier_service
+  '/carrier/service/{serviceId}':
+    get:
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - type: integer
+          name: serviceId
+          in: path
+          required: true
+          description: '- unique id of carrier service'
+      responses:
+        '200':
+          description: OK
+          headers: {}
+          schema:
+            $ref: '#/definitions/CarrierService'
+      tags:
+        - carrier_service
 definitions:
   Address:
     properties:
@@ -355,7 +405,37 @@ definitions:
         description: Id of Network Participant which manages new customer (Network Participant)
       name:
         type: string
+  CarrierService:
+    properties:
+      id:
+        type: integer
+      inttraCompanyId:
+        type: integer
+      name:
+        type: string
+      ports:
+        type: array
+        items:
+          $ref: '#/definitions/ServicePort'
+  ServicePort:
+    properties:
+      direction:
+        type: string
+        enum:
+          - E
+          - N
+          - R
+          - S
+          - W
+      locationId:
+        type: integer
+      portOrder:
+        type: integer
+      serviceId:
+        type: integer
+      transitTime:
+        type: integer
 tags:
   - name: connections
   - name: reference_participants
-
+  - name: carrier_service
