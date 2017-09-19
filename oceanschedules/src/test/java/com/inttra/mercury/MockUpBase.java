@@ -54,6 +54,7 @@ public class MockUpBase {
     private ApiBehavior initializeApiBehavior() {
         ApiBehavior apiBehavior = new ApiBehavior();
         apiBehavior.setMaxScheduleQueryResultSize(100);
+        apiBehavior.setRestClientRetryCount(1);
         return apiBehavior;
     }
 

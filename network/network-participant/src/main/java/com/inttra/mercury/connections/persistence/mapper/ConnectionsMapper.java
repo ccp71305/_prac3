@@ -1,6 +1,5 @@
 package com.inttra.mercury.connections.persistence.mapper;
 
-import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionDetails;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;

@@ -1,0 +1,137 @@
+package com.inttra.mercury.cam.forecast.persistence;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
+import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
+import com.inttra.mercury.cam.core.model.Audit;
+import com.inttra.mercury.cam.core.model.ContainerType;
+import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
+import com.inttra.mercury.cam.forecast.model.AllocationPreference;
+import com.inttra.mercury.cam.forecast.model.Forecast;
+import com.inttra.mercury.cam.forecast.model.ForecastDetails;
+import com.inttra.mercury.cam.forecast.model.MultiForecast;
+import com.inttra.mercury.cam.forecast.model.Seaport;
+import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.ClassRule;
+import org.junit.Test;
+
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+public class ForecastDaoTest {
+    @ClassRule
+    public static final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
+    public static final int GLOBAL_PARTICIPANT_ID = 123;
+
+    private DynamoDBMapper mapper = new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
+    private DynamoDBTableMapper<Forecast, String, ?> tableMapper = mapper.newTableMapper(Forecast.class);
+    private ForecastDao forecastDao = new ForecastDao(mapper);
+
+    private List<Forecast> forecasts;
+
+    @Before
+    public void setUp() throws Exception {
+        createTable();
+        prepareData();
+    }
+
+    @After
+    public void tearDown() throws Exception {
+        tableMapper.deleteTableIfExists();
+    }
+
+    private void prepareData() {
+        ForecastDetails details = new ForecastDetails();
+        details.setPortOfLoad(new Seaport(123213, "USGNS"));
+        details.setPorOfDischarge(new Seaport(435323, "CNNNG"));
+
+        MultiForecast multiForecast = new MultiForecast();
+        multiForecast.setDetails(details);
+        multiForecast.setForecasts(Arrays.asList(
+                new WeeklyQuantity(new YearAndWeek(2017, 35).toInt(), 10),
+                new WeeklyQuantity(new YearAndWeek(2017, 36).toInt(), 20),
+                new WeeklyQuantity(new YearAndWeek(2017, 37).toInt(), 30),
+                new WeeklyQuantity(new YearAndWeek(2017, 38).toInt(), 40),
+                new WeeklyQuantity(new YearAndWeek(2017, 39).toInt(), 50)
+        ));
+        forecasts = multiForecast.toSingleWeekForecasts();
+        forecasts.forEach(forecast -> forecast.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID));
+    }
+
+    private void createTable() {
+        tableMapper.createTableIfNotExists(new ProvisionedThroughput(3L, 3L));
+    }
+
+    @Test
+    public void shouldRetrieveForecastsForGivenDateAndParticipant() {
+        //given
+        tableMapper.batchSave(forecasts);
+
+        // when
+        List<Forecast> forecasts = forecastDao.findForecasts(GLOBAL_PARTICIPANT_ID, new YearAndWeek(2017, 38));
+
+        // then
+        assertThat(forecasts).hasSize(1);
+        Forecast forecast = forecasts.get(0);
+        assertThat(forecast.getYearAndWeek()).isEqualTo(new YearAndWeek(2017, 38).toInt());
+        assertThat(forecast.getQuantity()).isEqualTo(40);
+    }
+
+    @Test
+    public void shouldSaveForecasts() {
+        // given
+        Forecast forecast1 = createForecast(201701, 200);
+        Forecast forecast2 = createForecast(201701, 300);
+
+        // when
+        forecastDao.saveAll(Arrays.asList(forecast1, forecast2));
+
+        // then
+        assertThat(forecast1.getUniqueId()).isNotBlank();
+        assertThat(forecast2.getUniqueId()).isNotBlank();
+
+        Forecast loaded1 = tableMapper.load(forecast1.getUniqueId());
+        assertThat(loaded1).isEqualTo(forecast1);
+
+        Forecast loaded2 = tableMapper.load(forecast2.getUniqueId());
+        assertThat(loaded2).isEqualTo(forecast2);
+    }
+
+    private Forecast createForecast(int yearAndWeek, int quantity) {
+        Forecast forecast = new Forecast();
+        forecast.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID);
+        forecast.setYearAndWeek(yearAndWeek);
+        forecast.setQuantity(quantity);
+        Audit audit = new Audit();
+        audit.setCreatedBy("Admin");
+        audit.setCreatedDateUtc(LocalDate.now());
+        audit.setLastModifiedBy("Admin");
+        audit.setLastModifiedDateUtc(LocalDate.now());
+        forecast.setAudit(audit);
+        ForecastDetails details = new ForecastDetails();
+        details.setCustomerParticipantId(18);
+        details.setPortOfLoad(new Seaport(1234324, "USNGG"));
+        details.setPorOfDischarge(new Seaport(12335465, "CNNNG"));
+        details.setComments("No comments.");
+        details.setContainerType("P5G0");
+        AllocationPreference allocationPreference = new AllocationPreference();
+        allocationPreference.setCarrierName("MSCU");
+        allocationPreference.setCarrierParticipantId(125);
+        allocationPreference.setContractId("1584657|2017-12-30|2017-12-31");
+        allocationPreference.setContractNumber("1584657");
+        allocationPreference.setRateType(RateType.FAK);
+        allocationPreference.setServiceId(1);
+        allocationPreference.setServiceName("A3C ANL");
+        details.setAllocationPreferences(Collections.singletonList(allocationPreference));
+        forecast.setDetails(details);
+        return forecast;
+    }
+}

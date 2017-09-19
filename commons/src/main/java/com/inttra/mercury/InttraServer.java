@@ -10,10 +10,11 @@ import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.inttra.mercury.auth.AuthenticationFilter;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.ConfigProcessingServerCommand;
+import com.inttra.mercury.config.ConfigurationFunction;
 import com.inttra.mercury.config.CustomConfigurationFactoryFactory;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ElasticSearchServiceConfig;
-import com.inttra.mercury.config.ConfigProcessingServerCommand;
 import com.inttra.mercury.database.AuroraDataSourceProvider;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
@@ -25,26 +26,30 @@ import com.inttra.mercury.health.AppHealthCheck;
 import com.inttra.mercury.health.DatabaseHealthCheck;
 import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.Application;
+import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.cli.CheckCommand;
+import io.dropwizard.cli.Command;
 import io.dropwizard.client.JerseyClientBuilder;
 import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
 import io.searchbox.client.JestClient;
+import lombok.Builder;
+import lombok.Singular;
+import lombok.extern.slf4j.Slf4j;
+import org.eclipse.jetty.servlets.DoSFilter;
+import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
+import vc.inreach.aws.request.AWSSigner;
+import vc.inreach.aws.request.AWSSigningRequestInterceptor;
+
+import javax.ws.rs.client.Client;
+import javax.ws.rs.ext.ExceptionMapper;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import javax.ws.rs.client.Client;
-import javax.ws.rs.ext.ExceptionMapper;
-import lombok.Builder;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.jetty.servlets.DoSFilter;
-import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
-import vc.inreach.aws.request.AWSSigner;
-import vc.inreach.aws.request.AWSSigningRequestInterceptor;
 
 /**
  * Inttra Server
@@ -55,15 +60,17 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     public static final String HEALTH_CHECK_BASIC_FUNCTIONALITY = "Basic functionality";
     public static final String DATABASE_HEALTH_CHECK = "Database Health Check";
 
-    private Injector injector = null;
-    private Environment environment = null;
+    private Injector injector;
+    private Environment environment;
 
-    protected List<Module> guiceModules = null;
-    protected List<Class> resourceList = null;
-    protected List<Task> taskList = null;
-    protected HashMap<String, Class<? extends HealthCheck>> healthCheckMap = null;
-    protected List<Class<?>> myBatisMapperClasses = null;
-    private Class<T> configurationClass = null;
+    private List<Module> guiceModules;
+    private List<ConfigurationFunction<T, Module>> moduleGenerators;
+    private List<Class> resources;
+    private List<Command> commands;
+    private List<Task> tasks;
+    private HashMap<String, Class<? extends HealthCheck>> healthCheckMap;
+    private List<Class<?>> myBatisMapperClasses;
+    private Class<T> configurationClass;
     private ExceptionMapper exceptionMapper;
 
     /**
@@ -74,13 +81,20 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     }
 
     @Builder
-    public InttraServer(List<Module> guiceModules, List<Class> resourceList, List<Task> taskList,
-            HashMap<String, Class<? extends HealthCheck>> healthCheckMap,
-            List<Class<?>> myBatisMapperClasses, Class configurationClass,
-            ExceptionMapper exceptionMapper) {
+    public InttraServer(List<Module> guiceModules,
+                        @Singular List<ConfigurationFunction<T, Module>> moduleGenerators,
+                        @Singular List<Class> resources,
+                        @Singular List<Command> commands,
+                        @Singular List<Task> tasks,
+                        HashMap<String, Class<? extends HealthCheck>> healthCheckMap,
+                        List<Class<?>> myBatisMapperClasses,
+                        Class<T> configurationClass,
+                        ExceptionMapper exceptionMapper) {
         this.guiceModules = guiceModules;
-        this.resourceList = resourceList;
-        this.taskList = taskList;
+        this.moduleGenerators = moduleGenerators;
+        this.resources = resources;
+        this.commands = commands;
+        this.tasks = tasks;
         this.healthCheckMap = healthCheckMap;
         this.myBatisMapperClasses = myBatisMapperClasses;
         this.configurationClass = configurationClass;
@@ -89,21 +103,24 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
     @Override
     public void initialize(Bootstrap<T> bootstrap) {
-        bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory<>(
-                configurationClass));
+        bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory<>(configurationClass));
         super.initialize(bootstrap);
     }
 
+    @Override
     protected void addDefaultCommands(Bootstrap<T> bootstrap) {
         bootstrap.addCommand(new ConfigProcessingServerCommand<>(this));
         bootstrap.addCommand(new CheckCommand<>(this));
+        if (commands != null) {
+            commands.forEach(bootstrap::addCommand);
+        }
     }
 
     /**
      * Starts the instance of the service.
      *
      * @param configuration Unused.
-     * @param environment Operating environment in which the jersey web service is registered.
+     * @param environment   Operating environment in which the jersey web service is registered.
      * @throws Exception if something goes wrong.
      */
     @Override
@@ -114,19 +131,23 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         // TODO make this less brittle.
         configureDependencyInjection(configuration, environment);
         registerGuiceModules(guiceModules);
-
         configureSecurity(environment);
         registerJerseyClient();
         registerFilters();
         registerExceptions();
-        registerResources(resourceList);
+        registerResources(resources);
         registerHealthChecks(healthCheckMap);
-        registerTasks(taskList);
+        registerTasks(tasks);
     }
 
     private void configureDependencyInjection(T configuration, Environment environment) {
         if (guiceModules == null) {
             guiceModules = new ArrayList<>();
+        }
+
+        for (ConfigurationFunction<T, Module> moduleFunction : moduleGenerators) {
+            Module m = moduleFunction.apply(configuration);
+            guiceModules.add(m);
         }
 
         if (configuration instanceof DatabaseAppConfig) {

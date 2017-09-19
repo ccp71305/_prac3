@@ -40,7 +40,8 @@ public class OceanSchedulesRestExchangeServiceTest {
         restClientMockUpHelper = new OceanSchedulesRestExchangeServiceMockUp(client);
         serviceLocator = new ServiceLocator(restClientMockUpHelper.getConfig());
         authorizationService = new AuthorizationService(serviceLocator);
-        restExchangeService = new OceanSchedulesRestExchangeService(client, authorizationService);
+        restExchangeService = new OceanSchedulesRestExchangeService(client, authorizationService,
+                restClientMockUpHelper.getConfig());
     }
 
     /**

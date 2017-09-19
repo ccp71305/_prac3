@@ -2,7 +2,7 @@ package com.inttra.mercury.cam.contract.converter;
 
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.contract.model.Commitment;
-import com.inttra.mercury.cam.contract.model.RateType;
+import com.inttra.mercury.cam.core.model.RateType;
 import org.junit.Test;
 
 import java.util.ArrayList;
