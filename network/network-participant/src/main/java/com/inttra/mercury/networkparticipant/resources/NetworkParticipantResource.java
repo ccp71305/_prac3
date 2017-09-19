@@ -30,9 +30,6 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 
-/**
- * {@inheritDoc}
- */
 @Singleton
 @Path("/reference/participants")
 @Produces(MediaType.APPLICATION_JSON)
@@ -47,10 +44,6 @@ public class NetworkParticipantResource {
         this.networkParticipantService = networkParticipantService;
     }
 
-
-    /**
-     * {@inheritDoc}
-     */
     @GET
     @Timed
     @Path("/{id}")
@@ -58,9 +51,6 @@ public class NetworkParticipantResource {
         return networkParticipantService.getNetworkParticipantById(id);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @GET
     @Timed
     public List<NetworkParticipant> getNetworkParticipant(@QueryParam("globalId") String globalId,
@@ -82,22 +72,12 @@ public class NetworkParticipantResource {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@see https://stormpath.com/blog/put-or-post}
-     */
     @POST
     @Timed
     public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) {
         return networkParticipantService.addNetworkParticipant(networkParticipant);
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@see https://stormpath.com/blog/put-or-post}
-     */
     @PUT
     @Path("/{id}")
     @Timed
@@ -110,11 +90,6 @@ public class NetworkParticipantResource {
 
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@see https://stormpath.com/blog/put-or-post}
-     */
     @DELETE
     @Path("/{id}")
     @Timed
