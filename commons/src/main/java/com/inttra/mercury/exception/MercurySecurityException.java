@@ -19,6 +19,14 @@ public class MercurySecurityException extends MercuryUuidException {
         private final String errorMessage;
         private static final ImmutableMap<String, String> mapError;
 
+        static {
+            ImmutableMap.Builder<String, String> builder = new ImmutableMap.Builder<>();
+            for (MER_SEC_EX s : MER_SEC_EX.values()) {
+                builder.put(Integer.toString(s.errorCode), s.errorMessage);
+            }
+            mapError = builder.build();
+        }
+
         private MER_SEC_EX(int code, String message) {
             this.errorCode = code;
             this.errorMessage = message;
@@ -38,15 +46,6 @@ public class MercurySecurityException extends MercuryUuidException {
                 return mapError.get(code);
             }
             return null;
-        }
-
-        static {
-            ImmutableMap.Builder<String, String> builder =
-                    new ImmutableMap.Builder<>();
-            for (MER_SEC_EX s : MER_SEC_EX.values()) {
-                builder.put(Integer.toString(s.errorCode), s.errorMessage);
-            }
-            mapError = builder.build();
         }
     }
 
