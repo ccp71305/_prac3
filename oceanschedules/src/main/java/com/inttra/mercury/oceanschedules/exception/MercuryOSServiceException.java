@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * This exception holds messages which will be mapped to 500 level rest responses
+ * This exception holds messages which will be mapped to 500 http responses
  *
  */
 public class MercuryOSServiceException extends MercuryUuidException {
@@ -41,8 +41,6 @@ public class MercuryOSServiceException extends MercuryUuidException {
         //rest client response client request errors
         REST_CLIENT_RESOURCE_UNKNOWN_ERROR(3399, "Rest client resource unknown error."),
         REST_CLIENT_RESOURCE_BAD_REQUEST(3400, "Rest client request failure."),
-        REST_CLIENT_RESOURCE_UNAUTHORIZED(3401, "Rest client resource unauthorized."),
-        REST_CLIENT_RESOURCE_FORBIDDEN(3403, "Rest client resource forbidden."),
         REST_CLIENT_RESOURCE_NOT_FOUND(3404, "Rest client resource not found."),
         REST_CLIENT_RESOURCE_UNSUPPORTED_MEDIA_TYPE(3415,
                 "Rest client resource unsupported media type."),

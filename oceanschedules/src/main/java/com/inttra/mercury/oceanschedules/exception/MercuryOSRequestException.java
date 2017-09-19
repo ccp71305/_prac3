@@ -1,15 +1,14 @@
 package com.inttra.mercury.oceanschedules.exception;
 
 import com.inttra.mercury.exception.MercuryUuidException;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
 /**
- * This exception holds messages which will be mapped to 400 level rest
- * responses
+ * This exception holds messages which will be mapped to 400 http responses
  *
  */
 public class MercuryOSRequestException extends MercuryUuidException {
@@ -18,16 +17,19 @@ public class MercuryOSRequestException extends MercuryUuidException {
 
         //generic bad request
         GENERIC_BAD_REQUEST(4000, "Bad request."),
-        
         INVALID_REQUEST_PAYLOAD(4100, "Invalid request payload."),
-        
         MISSING_REQUIRED_QUERY_PARAM(4400, "Missing required query param."),
-        
         INVALID_SEARCH_DATE_FORMAT(4410, "Invalid search date format."),
-        INVALID_SEARCH_DATE_TYPE(4411, "Invalid parameter searchDateType. Must be one of [" + SearchDateType.ByDepartureDate.name() + ", " + SearchDateType.ByArrivalDate.name() + "]"),
-        INVALID_NEARBY_ORIGIN_PORTS_PARAM_FORMAT(4412, "Invalid parameter format for " + ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute() + ". Must be 'true' or 'false'."),
-        INVALID_NEARBY_DESTINATION_PORTS_PARAM_FORMAT(4413, "Invalid parameter format for " + ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute() + ". Must be 'true' or 'false'.");
-        
+        INVALID_SEARCH_DATE_TYPE(4411, "Invalid parameter searchDateType. Must be one of [" +
+                SearchDateType.ByDepartureDate.name() + ", " + SearchDateType.ByArrivalDate.name() +
+                "]"),
+        INVALID_NEARBY_ORIGIN_PORTS_PARAM_FORMAT(4412, "Invalid parameter format for " +
+                ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute() +
+                ". Must be 'true' or 'false'."),
+        INVALID_NEARBY_DESTINATION_PORTS_PARAM_FORMAT(4413, "Invalid parameter format for " +
+                ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute() +
+                ". Must be 'true' or 'false'.");
+
         private final int errorCode;
         private final String errorMessage;
         private static Map<String, String> mapError;
@@ -66,16 +68,17 @@ public class MercuryOSRequestException extends MercuryUuidException {
 
     public MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX merReqEx) {
         super();
-        if(null == merReqEx) {
+        if (null == merReqEx) {
             merReqEx = MER_OSREQ_EX.GENERIC_BAD_REQUEST;
         }
         this.errorCode = merReqEx.getErrorCode();
         this.errorMessage = merReqEx.getErrorMessage();
     }
-    
-    public MercuryOSRequestException(UUID interruptionId, MercuryOSRequestException.MER_OSREQ_EX merReqEx) {
+
+    public MercuryOSRequestException(UUID interruptionId,
+            MercuryOSRequestException.MER_OSREQ_EX merReqEx) {
         super(interruptionId);
-        if(null == merReqEx) {
+        if (null == merReqEx) {
             merReqEx = MER_OSREQ_EX.GENERIC_BAD_REQUEST;
         }
         this.errorCode = merReqEx.getErrorCode();

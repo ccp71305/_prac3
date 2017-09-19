@@ -29,6 +29,7 @@ database:
 
 apiBehavior:
   maxScheduleQueryResultSize: 500
+  restClientRetryCount: 1
 
 logging:
   level: DEBUG

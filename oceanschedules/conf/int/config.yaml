@@ -29,6 +29,7 @@ database:
 
 apiBehavior:
   maxScheduleQueryResultSize: 500
+  restClientRetryCount: 1
 
 logging:
   level: DEBUG
@@ -66,10 +67,10 @@ jerseyClient:
   gzipEnabled: true
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
-  timeout: 10s
+  timeout: 5s
+  connectionTimeout: 2s
   gzipEnabled: false
   gzipEnabledForRequests: false
-  retries: 1
   
 securityResources:
   securityContextMocked: true
