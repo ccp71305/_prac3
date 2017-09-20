@@ -59,9 +59,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         weeklyQuantity.setQuantity(10);
         weeklyQuantity.setYearAndWeek(201710);
         multiForecast.setForecasts(Collections.singletonList(weeklyQuantity));
-        ForecastDetails details = new ForecastDetails();
-        details.setContainerType("ABC");
-        multiForecast.setDetails(details);
+        multiForecast.setDetails(new ForecastDetails());
 
         //when
         Set<ConstraintViolation<MultiForecast>> validationResults = validator.validate(multiForecast);
@@ -70,7 +68,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         assertThat(validationResults).isNotEmpty().hasSize(4);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
-        assertThat(validationErrors).contains(new ValidationError("details.containerTypeValid", "Invalid container type"));
+        assertThat(validationErrors).contains(emptyError("details.containerType"));
         assertThat(validationErrors).contains(new ValidationError("details.customerParticipantId", MIN_1_VIOLATION));
         assertThat(validationErrors).contains(nullError("details.portOfLoad"));
         assertThat(validationErrors).contains(nullError("details.porOfDischarge"));
