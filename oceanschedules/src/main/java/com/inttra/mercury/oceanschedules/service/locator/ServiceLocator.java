@@ -3,10 +3,8 @@ package com.inttra.mercury.oceanschedules.service.locator;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.rto.CarrierData;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
+import com.inttra.mercury.oceanschedules.util.ResourceType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -19,10 +17,10 @@ import java.util.stream.Collectors;
  */
 public class ServiceLocator {
 
-    public static final String SCHEDULE = "schedule";
-    private static final String GEOGRAPHY = "geography-by-code";
-    private static final String CARRIER_DATA = "carrier-data";
-    private static final String INTTRA_OAUTH = "inttra-oauth";
+    public static final String SCHEDULE = ResourceType.SCHEDULE.getType();
+    private static final String GEOGRAPHY = ResourceType.GEOGRAPHY_BY_CODE.getType();
+    private static final String CARRIER_DATA = ResourceType.CARRIER_DATA.getType();
+    private static final String INTTRA_OAUTH = ResourceType.INTTRA_OAUTH.getType();
     private final List<ServiceDiscoveryConfig> inttraResources;
     private final List<ServiceDiscoveryConfig> allCarrierResources;
     private final Map<String, String> unlocCodeToPortGroupMapping;
@@ -38,43 +36,45 @@ public class ServiceLocator {
 
     public ServiceDiscoveryConfig getGeographyResource() {
         return inttraResources.stream()
-                .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> GEOGRAPHY.equals(serviceDiscoveryConfig.getType()))
+                .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> GEOGRAPHY.equals(
+                        serviceDiscoveryConfig.getType()))
                 .map(this::buildNewServiceDiscoveryConfig).findFirst().orElse(null);
     }
 
     /**
      * extracts the inttra elastic-search schedule data resource configuration
      *
-     * @return a ServiceDiscoveryConfig object containing the inttra
-     * elastic-search schedule data configuration
+     * @return a ServiceDiscoveryConfig object containing the inttra elastic-search schedule data
+     * configuration
      */
     public ServiceDiscoveryConfig getInttraScheduleResource() {
         return inttraResources.stream()
-                .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> SCHEDULE.equals(serviceDiscoveryConfig.getType()))
+                .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> SCHEDULE.equals(
+                        serviceDiscoveryConfig.getType()))
                 .map(this::buildNewServiceDiscoveryConfig).findFirst().orElse(null);
     }
 
     /**
      * extracts the inttra carrier data resource configuration
      *
-     * @return a ServiceDiscoveryConfig object containing the inttra carrier
-     * data configuration
+     * @return a ServiceDiscoveryConfig object containing the inttra carrier data configuration
      */
     public ServiceDiscoveryConfig getCarrierDataResource() {
         return inttraResources.stream()
-                .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> CARRIER_DATA.equals(serviceDiscoveryConfig.getType()))
+                .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> CARRIER_DATA.equals(
+                        serviceDiscoveryConfig.getType()))
                 .map(this::buildNewServiceDiscoveryConfig).findFirst().orElse(null);
     }
 
     /**
      * extracts the inttra oauth resource configuration
      *
-     * @return a ServiceDiscoveryConfig object containing the inttra oauth data
-     * configuration
+     * @return a ServiceDiscoveryConfig object containing the inttra oauth data configuration
      */
     public ServiceDiscoveryConfig getInttraOAuthResource() {
         return inttraResources.stream()
-                .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> INTTRA_OAUTH.equals(serviceDiscoveryConfig.getType()))
+                .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> INTTRA_OAUTH.equals(
+                        serviceDiscoveryConfig.getType()))
                 .map(this::buildNewServiceDiscoveryConfig).findFirst().orElse(null);
     }
 
@@ -86,15 +86,19 @@ public class ServiceLocator {
         Map<String, ServiceDiscoveryConfig> allCarrierResourcesMap = null;
         if (null != allCarrierResources) {
             allCarrierResourcesMap = allCarrierResources.stream()
-                    .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> null != serviceDiscoveryConfig.getOwner())
+                    .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> null !=
+                            serviceDiscoveryConfig.getOwner())
                     .map(this::buildNewServiceDiscoveryConfig)
-                    .collect(Collectors.toMap((ServiceDiscoveryConfig serviceDiscoveryConfig) -> serviceDiscoveryConfig.getOwner(),
-                            (ServiceDiscoveryConfig serviceDiscoveryConfig) -> serviceDiscoveryConfig));
+                    .collect(Collectors.toMap((ServiceDiscoveryConfig serviceDiscoveryConfig) ->
+                            serviceDiscoveryConfig.getOwner(),
+                            (ServiceDiscoveryConfig serviceDiscoveryConfig) ->
+                            serviceDiscoveryConfig));
         }
         return allCarrierResourcesMap;
     }
 
-    private ServiceDiscoveryConfig buildNewServiceDiscoveryConfig(ServiceDiscoveryConfig fromServiceDiscoveryConfig) {
+    private ServiceDiscoveryConfig buildNewServiceDiscoveryConfig(
+            ServiceDiscoveryConfig fromServiceDiscoveryConfig) {
         ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
         serviceDiscoveryConfig.setType(fromServiceDiscoveryConfig.getType());
         serviceDiscoveryConfig.setOwner(fromServiceDiscoveryConfig.getOwner());
@@ -107,7 +111,8 @@ public class ServiceLocator {
         serviceDiscoveryConfig.setPayload(fromServiceDiscoveryConfig.getPayload());
         serviceDiscoveryConfig.setQueryParams(fromServiceDiscoveryConfig.getQueryParams());
         serviceDiscoveryConfig.setHeaders(fromServiceDiscoveryConfig.getHeaders());
-        serviceDiscoveryConfig.setAuthorizationRequired(fromServiceDiscoveryConfig.isAuthorizationRequired());
+        serviceDiscoveryConfig.setAuthorizationRequired(fromServiceDiscoveryConfig.
+                isAuthorizationRequired());
         return serviceDiscoveryConfig;
     }
 
@@ -115,8 +120,8 @@ public class ServiceLocator {
         if (FunctionUtils.mapContainsKey(unlocCodeToPortGroupMapping, unLocationCodePort)) {
             String portGroup = unlocCodeToPortGroupMapping.get(unLocationCodePort);
             return unlocCodeToPortGroupMapping.keySet().stream()
-                    .filter((String key) -> portGroup.equals(unlocCodeToPortGroupMapping.get(key)))
-                    .collect(Collectors.joining(","));
+                    .filter((String key) -> portGroup.equals(unlocCodeToPortGroupMapping.get(key))).
+                    collect(Collectors.joining(","));
         } else {
             return unLocationCodePort;
         }

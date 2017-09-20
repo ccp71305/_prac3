@@ -11,6 +11,7 @@ import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
+import com.inttra.mercury.oceanschedules.util.ResourceType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.util.HashMap;
 import java.util.List;
@@ -34,6 +35,7 @@ import lombok.extern.slf4j.Slf4j;
 @Singleton
 public class OceanSchedulesRestExchangeService implements RestExchangeService {
 
+    private static final String SCHEDULE_TYPE = ResourceType.SCHEDULE.getType();
     private final RestClientErrorResolver restClientErrorResolver = new RestClientErrorResolver();
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
@@ -79,7 +81,8 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             Class<T> responseClass) {
         for (int r = 0; r <= retryCount; r++) {
             try {
-                if (serviceDiscoveryRTO.isAuthorizationRequired()) {
+                if (serviceDiscoveryRTO.isAuthorizationRequired() && !SCHEDULE_TYPE.equals(
+                        serviceDiscoveryRTO.getType())) {
                     applySecurityAuthorizations(serviceDiscoveryRTO);
                 }
                 return doPerformRestRequest(serviceDiscoveryRTO, responseClass);

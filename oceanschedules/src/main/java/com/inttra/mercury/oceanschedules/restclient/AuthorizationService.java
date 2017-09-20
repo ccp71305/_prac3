@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.controller.ElasticSearchAuthorizationFi
 import com.inttra.mercury.oceanschedules.rto.InttraAuthorization;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
+import com.inttra.mercury.oceanschedules.util.ResourceType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import java.util.HashMap;
@@ -26,7 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class AuthorizationService {
 
-    private static final String SCHEDULE_TYPE = "schedule";
+    private static final String SCHEDULE_TYPE = ResourceType.SCHEDULE.getType();
     private static final String AUTHORIZATION_HEADER = HttpHeaderEnum.AUTHORIZATION.getAttribute();
     private final ServiceLocator serviceLocator;
 
