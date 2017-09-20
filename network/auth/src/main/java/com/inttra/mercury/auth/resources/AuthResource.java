@@ -12,15 +12,9 @@ import com.inttra.mercury.auth.persistence.TokenDao;
 import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
-import com.okta.sdk.authc.credentials.ClientCredentials;
-import com.okta.sdk.authc.credentials.TokenClientCredentials;
-import com.okta.sdk.client.Clients;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;
-import javax.ws.rs.client.Entity;
-import javax.ws.rs.client.Invocation;
-import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
@@ -127,6 +121,17 @@ public class AuthResource {
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
+    }
+
+    @GET
+    @Timed
+    @Path("/generateToken")
+    public Token exchangeTokenForSessionToken(@QueryParam("client_id") String clientId,
+                                              @QueryParam("sessionToken") String sessionToken,
+                                              @QueryParam("redirectUrl") String redirectUrl) {
+        User user = oktaAuthenticator.validateSessionToken(sessionToken);
+        Client client = validateCredentials(clientId, null, SESSION_KEY);
+        return generateToken(client, PASSWORD, getUserJson(user));
     }
 
     @GET

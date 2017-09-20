@@ -17,24 +17,36 @@
 <!-- Script to init the widget -->
 <script>
     var orgUrl = 'https://dev-369520.oktapreview.com';
-    var redirectUrl = 'http://localhost:8080/oktasample/HelloOkta';
-    var oktaSignIn = new OktaSignIn({baseUrl: orgUrl});
+
+    var url = new URL(window.location.href );
+    var redirect_url = url.searchParams.get("redirect_url");
+
+    var oktaSignIn = new OktaSignIn({baseUrl: orgUrl,
+       features: {
+            rememberMe: true,
+            autoPush: true,
+            multiOptionalFactorEnroll: true,
+            smsRecovery: true,
+            callRecovery: false,
+            selfServiceUnlock: true,
+        }
+    });
 
     oktaSignIn.renderEl(
         { el: '#okta-login-container' },
         function (res) {
-            if (res.status === 'SUCCESS') { res.session.setCookieAndRedirect(redirectUrl); }
+            if (res.status === 'SUCCESS') {
+                var tokenUrl =  "http://develop.inttra.com/network/auth/generateToken" + "?client_id=CAM_APP&sessionToken=" + res.session.token;
+                fetch(tokenUrl)
+                    .then(function(data) {
+                        console.log(data)
+                       // window.location.href = redirect_url;
+                    }).catch(function(error) {
+                        console.log("Failure")
+                    });
+            }
         }
     );
-
-    function UserLogin() {
-        var xhttp = new XMLHttpRequest();
-        xhttp.open("POST", "http://localhost:8089/network/auth", false);
-        xhttp.setRequestHeader("Content-type", "application/json");
-        xhttp.send("{\"client_id\":\"CAM_APP\",\"client_secret\":\"UltraSecretKey\",\"grant_type\":\"password\",\"username\":\"devtest@inttra.com\",\"password\":\"Password-1\"}");
-        var response = JSON.parse(xhttp.responseText);
-    }
 </script>
-<button type="submit" onclick="UserLogin()">Login</button>
 </body>
 </html>
