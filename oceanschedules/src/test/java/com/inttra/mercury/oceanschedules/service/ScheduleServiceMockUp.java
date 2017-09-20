@@ -60,7 +60,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
         };
         new MockUp<ScheduleService>() {
             @Mock
-            Geography getSearchPortAsGeogrpahy(Map<String, Object> queryParams, String searchPortType) {
+            Geography getSearchPortAsGeography(Map<String, Object> queryParams, String searchPortType) {
                 return new Geography();
             }
         };
@@ -105,7 +105,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
         };
         new MockUp<ScheduleService>() {
             @Mock
-            Geography getSearchPortAsGeogrpahy(Map<String, Object> queryParams, String searchPortType) {
+            Geography getSearchPortAsGeography(Map<String, Object> queryParams, String searchPortType) {
                 return new Geography();
             }
         };
@@ -140,7 +140,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
         };
         new MockUp<ScheduleService>() {
             @Mock
-            Geography getSearchPortAsGeogrpahy(Map<String, Object> queryParams, String searchPortType) {
+            Geography getSearchPortAsGeography(Map<String, Object> queryParams, String searchPortType) {
                 return new Geography();
             }
         };

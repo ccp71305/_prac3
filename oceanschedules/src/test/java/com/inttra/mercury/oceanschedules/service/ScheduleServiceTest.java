@@ -223,7 +223,7 @@ public class ScheduleServiceTest {
         HashMap<String, String> queryParam = new HashMap();
         queryParam.put(searchPortType, "someOriginPort");
         return Deencapsulation.invoke(scheduleService,
-                "getSearchPortAsGeogrpahy",
+                "getSearchPortAsGeography",
                 new Class<?>[] {Map.class, String.class},
                 queryParam,
                 searchPortType
@@ -231,7 +231,7 @@ public class ScheduleServiceTest {
     }
 
     /**
-     * Test of getSearchPortAsGeogrpahy method, of class ScheduleService.
+     * Test of getSearchPortAsGeography method, of class ScheduleService.
      *  With a valid UNLOC Code
      */
     @Test
@@ -243,7 +243,7 @@ public class ScheduleServiceTest {
 
 
     /**
-     * Test of getSearchPortAsGeogrpahy method, of class ScheduleService.
+     * Test of getSearchPortAsGeography method, of class ScheduleService.
      *  With a INVALID UNLOC Code - UNLOC is the same, location name is null
      */
     @Test
