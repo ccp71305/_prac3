@@ -11,6 +11,7 @@ import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.connections.validation.InputValidationExceptionMapper;
+import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
@@ -28,6 +29,7 @@ import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.Int
 import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
 import com.inttra.mercury.message.persistence.FormatMapper;
 import com.inttra.mercury.message.resources.FormatResource;
+import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
@@ -72,7 +74,7 @@ public class NetworkServices {
                 ConnectionsMapper.class,
                 CarrierServiceMapper.class));
 
-        List<Class> resourceList = new ArrayList<>(Arrays.asList(
+        List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
                 CountryResource.class,
                 SubdivisionResource.class,
@@ -99,7 +101,10 @@ public class NetworkServices {
                 .configurationClass(NetworkServicesConfig.class)
                 .resources(resourceList)
                 .tasks(taskList)
-                .myBatisMapperClasses(myBatisMapperClasses)
+                .moduleGenerator(JestModule::generator)
+                .moduleGenerator(
+                        (c, e) -> (new MyBatisConfigModule<NetworkServicesConfig>(c, e, myBatisMapperClasses))
+                )
                 .exceptionMapper(new InputValidationExceptionMapper())
                 .build();
 
