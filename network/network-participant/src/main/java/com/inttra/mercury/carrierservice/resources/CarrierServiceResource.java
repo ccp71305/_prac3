@@ -6,6 +6,7 @@ import com.inttra.mercury.carrierservice.model.CarrierService;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceDao;
 
 import javax.inject.Inject;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -37,7 +38,7 @@ public class CarrierServiceResource {
     @Timed
     public List<CarrierService> getServices(@QueryParam("load") int loadLocationId,
                                             @QueryParam("discharge") int dischargeLocationId,
-                                            @QueryParam("companyid") int inttraCompanyId) {
+                                            @NotNull @QueryParam("companyid") Integer inttraCompanyId) {
         return carrierServiceDao.getCarrierServices(inttraCompanyId);
     }
 
