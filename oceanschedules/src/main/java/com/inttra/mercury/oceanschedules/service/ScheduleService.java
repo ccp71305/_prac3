@@ -15,6 +15,7 @@ import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierType;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchLocationCodeGroups;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 
 import java.util.Collections;
@@ -130,9 +131,12 @@ public class ScheduleService {
                 unlocs.add(aka.getValue());
             }
         }
+        queryParams.put(ScheduleSearchLocationCodeGroups.ALTERNATE.getAttribute(),unlocs);
 
         // 4. Add nearby ports (if any)
-        unlocs.addAll(serviceLocator.getNearbyPortsAsSet(geography.getUnLocode()));
+        Set<String> nearbyPorts = serviceLocator.getNearbyPortsAsSet(geography.getUnLocode());
+        queryParams.put(ScheduleSearchLocationCodeGroups.NEARBY.getAttribute(),nearbyPorts);
+        unlocs.addAll(nearbyPorts);
 
         // Convert set to comma separated list
         queryParams.put(searchPortType,
