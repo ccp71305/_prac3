@@ -15,7 +15,7 @@ import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierType;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchLocationCodeGroups;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchEnrichmentFields;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 
 import java.util.Collections;
@@ -72,9 +72,11 @@ public class ScheduleService {
         Map<String, Object> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
 
         Geography originGeography =  getSearchPortAsGeography(queryParams,ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute());
+        queryParams.put(ScheduleSearchEnrichmentFields.ORIGIN_GEOGRAPHY.getAttribute(), originGeography);
         addSearchLocations(queryParams, originGeography,ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute() );
 
         Geography destinationGeography =  getSearchPortAsGeography(queryParams,ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute());
+        queryParams.put(ScheduleSearchEnrichmentFields.DESTINATION_GEOGRAPHY.getAttribute(), destinationGeography);
         addSearchLocations(queryParams, destinationGeography,ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute() );
 
         final List<ServiceDiscoveryConfig> serviceDiscoveryApis = apiBuilderService.getApiServices(
@@ -131,11 +133,11 @@ public class ScheduleService {
                 unlocs.add(aka.getValue());
             }
         }
-        queryParams.put(ScheduleSearchLocationCodeGroups.ALTERNATE.getAttribute(),unlocs);
+        queryParams.put(ScheduleSearchEnrichmentFields.ALTERNATE_UNLOC_LIST.getAttribute(),unlocs);
 
         // 4. Add nearby ports (if any)
         Set<String> nearbyPorts = serviceLocator.getNearbyPortsAsSet(geography.getUnLocode());
-        queryParams.put(ScheduleSearchLocationCodeGroups.NEARBY.getAttribute(),nearbyPorts);
+        queryParams.put(ScheduleSearchEnrichmentFields.NEARBY_UNLOC_LIST.getAttribute(),nearbyPorts);
         unlocs.addAll(nearbyPorts);
 
         // Convert set to comma separated list

@@ -1,16 +1,20 @@
 package com.inttra.mercury.oceanschedules.util;
 
 /**
- * Enumerates field names to be added to query parameters for Schedule Service
- * Identifies lists of location codes
+ * Enumerates field names to be used by the enrichment process
+ * Field names for location groups - (nearby and alternate)
+ * Field names for resolved Geography objects (origin and destination)
  */
-public enum ScheduleSearchLocationCodeGroups {
-    NEARBY("nearbyPortsList"),
-    ALTERNATE("alternateCodesList");
+public enum ScheduleSearchEnrichmentFields {
+    NEARBY_UNLOC_LIST("nearbyPortsList"),
+    ALTERNATE_UNLOC_LIST("alternateCodesList"),
+    ORIGIN_GEOGRAPHY("originGeography"),
+    DESTINATION_GEOGRAPHY("destinationGeography")
+    ;
 
     private final String attribute;
 
-    private ScheduleSearchLocationCodeGroups(String attribute) {
+    private ScheduleSearchEnrichmentFields(String attribute) {
         this.attribute = attribute;
     }
 
