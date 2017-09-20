@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.rto.geography;
 
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.model.Identifier;
@@ -32,10 +31,11 @@ public class Geography {
     @JsonIgnore
     private List<Identifier<LocationIdentifierType>> identifiers;
 
+    @JsonProperty(value="aka")
+    private List<Aka> aka;
+
 }
-enum LocationIdentifierType {
-    UNLOCODE
-}
+
 
 enum CountryIdentifierType {
     ISOAlpha2,
