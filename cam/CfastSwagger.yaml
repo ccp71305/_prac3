@@ -139,7 +139,7 @@ paths:
         - type: string
           name: to
           in: query
-          required: false
+          required: true
       responses:
         '200':
           description: OK

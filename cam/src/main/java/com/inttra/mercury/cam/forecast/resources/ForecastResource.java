@@ -45,12 +45,9 @@ public class ForecastResource {
     @Timed
     public Map<Integer, List<Forecast>> getForecasts(@Context SecurityContext securityContext,
                                                @Pattern(regexp = YearAndWeek.REGEXP) @NotBlank @QueryParam("from") String from,
-                                               @Pattern(regexp = YearAndWeek.REGEXP) @QueryParam("to") String to) throws NetworkParticipantNotFoundException {
+                                               @Pattern(regexp = YearAndWeek.REGEXP) @NotBlank @QueryParam("to") String to) throws NetworkParticipantNotFoundException {
         final User user = (User) securityContext.getUserPrincipal();
         try {
-            if (to == null) {
-                to = from;
-            }
             List<Forecast> forecasts = forecastService.find(user.getCompanyId(), YearAndWeek.of(from), YearAndWeek.of(to));
             return forecasts.stream().collect(Collectors.groupingBy(Forecast::getYearAndWeek));
         } catch (NetworkParticipantNotFoundException e) {
