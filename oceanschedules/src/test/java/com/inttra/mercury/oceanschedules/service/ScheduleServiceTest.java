@@ -236,7 +236,6 @@ public class ScheduleServiceTest {
      */
     @Test
     public void testGetSearchPortAsGeogrpahyValidUnLoc() {
-        System.out.println("testGetSearchPortAsGeogrpahyValidUnLoc");
         Geography result = getOriginLocAsGeography(true);
         Assert.assertEquals("Expected to find someOriginPort as Geography UNLoc ", "someOriginPort", result.getUnLocode());
         Assert.assertEquals("Expected to find 1 as Geography LocationID ", 1, result.getLocationId());
@@ -249,7 +248,6 @@ public class ScheduleServiceTest {
      */
     @Test
     public void testGetSearchPortAsGeogrpahyInvalidUnLoc() {
-        System.out.println("testGetSearchPortAsGeogrpahyInvalidUnLoc");
         Geography result = getOriginLocAsGeography(false);
         Assert.assertEquals("Expected to find someOriginPort as Geography UNLoc ", "someOriginPort", result.getUnLocode());
         Assert.assertNull("Expected to find NULL as Geography location name ", result.getLocationName());
@@ -261,7 +259,6 @@ public class ScheduleServiceTest {
      */
     @Test
     public void testAddSearchLocationsValidUnloc() {
-        System.out.println("testAddSearchLocationsValidUnloc");
         Geography geography = getOriginLocAsGeography(true);
         String searchPortType = ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute();
         HashMap<String, String> queryParam = new HashMap();
@@ -283,7 +280,6 @@ public class ScheduleServiceTest {
      */
     @Test
     public void testAddSearchLocationsInvalidUnloc() {
-        System.out.println("testAddSearchLocationsInvalidUnloc");
         Geography geography = getOriginLocAsGeography(false);
         String searchPortType = ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute();
         HashMap<String, String> queryParam = new HashMap();

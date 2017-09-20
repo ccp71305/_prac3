@@ -17,7 +17,12 @@ import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -65,10 +70,10 @@ public class ScheduleService {
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
         Map<String, Object> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
 
-        Geography originGeography =  getSearchPortAsGeogrpahy(queryParams,ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute());
+        Geography originGeography =  getSearchPortAsGeography(queryParams,ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute());
         addSearchLocations(queryParams, originGeography,ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute() );
 
-        Geography destinationGeography =  getSearchPortAsGeogrpahy(queryParams,ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute());
+        Geography destinationGeography =  getSearchPortAsGeography(queryParams,ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute());
         addSearchLocations(queryParams, destinationGeography,ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute() );
 
         final List<ServiceDiscoveryConfig> serviceDiscoveryApis = apiBuilderService.getApiServices(
@@ -86,12 +91,12 @@ public class ScheduleService {
      * @param searchPortType
      * @return
      */
-    private Geography getSearchPortAsGeogrpahy(Map<String, Object> queryParams, String searchPortType) {
+    private Geography getSearchPortAsGeography(Map<String, Object> queryParams, String searchPortType) {
         final String port = (String)queryParams.get(searchPortType);
         return  geographyClient.getGeoLocationDataByCode(port).orElseGet(()->{
-            Geography g = new Geography();
-            g.setUnLocode(port);
-            return g;
+            Geography geography = new Geography();
+            geography.setUnLocode(port);
+            return geography;
         });
     }
 
@@ -108,7 +113,7 @@ public class ScheduleService {
     private void addSearchLocations(Map<String, Object> queryParams,
                                     Geography geography,
                                     String searchPortType) {
-        HashSet<String> unlocs = new HashSet<>();
+        Set<String> unlocs = new HashSet<>();
         // 1. Add request un location code
         unlocs.add(geography.getUnLocode());
 

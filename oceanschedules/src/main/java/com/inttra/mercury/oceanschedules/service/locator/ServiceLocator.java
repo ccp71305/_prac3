@@ -122,8 +122,8 @@ public class ServiceLocator {
         }
     }
 
-    public HashSet<String> getNearbyPortsAsSet(String unLocationCodePort) {
-        HashSet<String> unlocs = new HashSet();
+    public Set<String> getNearbyPortsAsSet(String unLocationCodePort) {
+        Set<String> unlocs = new HashSet();
         if (FunctionUtils.mapContainsKey(unlocCodeToPortGroupMapping, unLocationCodePort)) {
             String portGroup = unlocCodeToPortGroupMapping.get(unLocationCodePort);
             for (String unloc : unlocCodeToPortGroupMapping.keySet()) {
