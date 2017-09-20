@@ -139,15 +139,13 @@ paths:
         - type: string
           name: to
           in: query
-          required: true
+          required: false
       responses:
         '200':
           description: OK
           headers: {}
           schema:
-            type: array
-            items:
-              $ref: '#/definitions/Forecast'
+            $ref: '#/definitions/WeekForecasts'
         '400':
           description: Bad Request
           headers: {}
@@ -269,6 +267,28 @@ definitions:
         type: integer
       yearAndWeek:
         type: integer
+
+  WeekForecasts:
+    type: object
+    additionalProperties:
+      $ref: '#/definitions/Forecast'
+    example:
+      {
+        "201735": [
+          {
+            "forecast data": "forecast data"
+          },
+          {
+            "forecast data": "forecast data"
+          }
+        ],
+      "201736": [
+          {
+            "forecast data": "forecast data"
+          }
+        ]
+      }
+
   ForecastDetails:
     properties:
       allocationPreferences:

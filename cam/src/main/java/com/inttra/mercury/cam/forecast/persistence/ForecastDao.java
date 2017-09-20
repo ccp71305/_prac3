@@ -19,15 +19,16 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
         super(dynamoDBMapper.newTableMapper(Forecast.class));
     }
 
-    public List<Forecast> findForecasts(int globalParticipantId, YearAndWeek yearAndWeek) {
+    public List<Forecast> findForecasts(int globalParticipantId, YearAndWeek from, YearAndWeek to) {
         final Map<String, AttributeValue> eav = new HashMap<>();
-        eav.put(":val1", new AttributeValue().withN(Integer.toString(globalParticipantId)));
-        eav.put(":val2", new AttributeValue().withN(yearAndWeek.toString()));
+        eav.put(":participantId", new AttributeValue().withN(Integer.toString(globalParticipantId)));
+        eav.put(":from", new AttributeValue().withN(from.toString()));
+        eav.put(":to", new AttributeValue().withN(to.toString()));
 
         final DynamoDBQueryExpression<Forecast> queryExpression = new DynamoDBQueryExpression<Forecast>()
                 .withIndexName("globalParticipantId-index")
                 .withConsistentRead(false)
-                .withKeyConditionExpression("globalParticipantId = :val1 and yearAndWeek = :val2")
+                .withKeyConditionExpression("globalParticipantId = :participantId and yearAndWeek between :from and :to")
                 .withExpressionAttributeValues(eav);
 
         final List<Forecast> itemsToGet = query(queryExpression);
@@ -35,4 +36,5 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
         //TODO: move to upper class?
         return tableMapper.batchLoad(itemsToGet);
     }
+
 }

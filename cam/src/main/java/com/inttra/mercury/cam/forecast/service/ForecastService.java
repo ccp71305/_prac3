@@ -23,9 +23,9 @@ public class ForecastService {
         this.networkParticipantServiceClient = networkParticipantServiceClient;
     }
 
-    public List<Forecast> find(int inttraCompanyId, YearAndWeek yearAndWeek) throws NetworkParticipantNotFoundException {
+    public List<Forecast> find(int inttraCompanyId, YearAndWeek from, YearAndWeek to) throws NetworkParticipantNotFoundException {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-        return forecastDao.findForecasts(globalParticipantId, yearAndWeek);
+        return forecastDao.findForecasts(globalParticipantId, from, to);
     }
 
     public Optional<List<Forecast>> save(int inttraCompanyId, List<Forecast> forecasts) throws NetworkParticipantNotFoundException {

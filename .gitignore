@@ -17,3 +17,5 @@ local.yaml
 /mvnw
 /mvnw.cmd
 /commons/nbproject/
+/db-migration/src/main/resources/local.connection.properties
+/db-migration/src/main/resources/dev.connection.properties
