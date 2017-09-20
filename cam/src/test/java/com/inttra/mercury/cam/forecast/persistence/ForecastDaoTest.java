@@ -4,7 +4,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.inttra.mercury.cam.core.model.Audit;
-import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
@@ -22,6 +21,7 @@ import org.junit.Test;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -76,13 +76,33 @@ public class ForecastDaoTest {
         tableMapper.batchSave(forecasts);
 
         // when
-        List<Forecast> forecasts = forecastDao.findForecasts(GLOBAL_PARTICIPANT_ID, new YearAndWeek(2017, 38));
+        List<Forecast> forecasts = forecastDao.findForecasts(GLOBAL_PARTICIPANT_ID, new YearAndWeek(2017, 38), new YearAndWeek(2017, 38));
 
         // then
         assertThat(forecasts).hasSize(1);
         Forecast forecast = forecasts.get(0);
         assertThat(forecast.getYearAndWeek()).isEqualTo(new YearAndWeek(2017, 38).toInt());
         assertThat(forecast.getQuantity()).isEqualTo(40);
+    }
+
+    @Test
+    public void shouldRetrieveForecastsForGivenDateRangeAndParticipant() {
+        //given
+        tableMapper.batchSave(forecasts);
+
+        YearAndWeek from = new YearAndWeek(2017, 37);
+        YearAndWeek to = new YearAndWeek(2017, 39);
+
+        // when
+        List<Forecast> forecasts = forecastDao.findForecasts(GLOBAL_PARTICIPANT_ID, from, to);
+
+        // then
+        assertThat(forecasts).hasSize(3);
+
+        forecasts.sort(Comparator.comparingInt(Forecast::getYearAndWeek));
+
+        assertThat(forecasts.get(0).getYearAndWeek()).isEqualTo(from.toInt());
+        assertThat(forecasts.get(2).getYearAndWeek()).isEqualTo(to.toInt());
     }
 
     @Test

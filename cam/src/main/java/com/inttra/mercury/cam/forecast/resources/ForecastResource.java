@@ -25,7 +25,9 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Path("/forecast")
 @Slf4j
@@ -41,17 +43,17 @@ public class ForecastResource {
 
     @GET
     @Timed
-    public List<Forecast> getForecasts(@Context SecurityContext securityContext,
-                                       @Pattern(regexp = YearAndWeek.REGEXP) @NotBlank @QueryParam("from") String from,
-                                       @Pattern(regexp = YearAndWeek.REGEXP) @QueryParam("to") String to) throws NetworkParticipantNotFoundException {
+    public Map<Integer, List<Forecast>> getForecasts(@Context SecurityContext securityContext,
+                                               @Pattern(regexp = YearAndWeek.REGEXP) @NotBlank @QueryParam("from") String from,
+                                               @Pattern(regexp = YearAndWeek.REGEXP) @NotBlank @QueryParam("to") String to) throws NetworkParticipantNotFoundException {
         final User user = (User) securityContext.getUserPrincipal();
         try {
-            return forecastService.find(user.getCompanyId(), YearAndWeek.of(from));
+            List<Forecast> forecasts = forecastService.find(user.getCompanyId(), YearAndWeek.of(from), YearAndWeek.of(to));
+            return forecasts.stream().collect(Collectors.groupingBy(Forecast::getYearAndWeek));
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }
     }
-
 
     @POST
     @Timed

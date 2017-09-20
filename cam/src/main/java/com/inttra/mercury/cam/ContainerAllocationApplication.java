@@ -1,19 +1,15 @@
 package com.inttra.mercury.cam;
 
-import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.cam.config.ContainerAllocationApplicationInjector;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
 import com.inttra.mercury.cam.config.DynamoTableComand;
-import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.resources.ContractResource;
 import com.inttra.mercury.cam.core.resource.ContainerTypeResource;
-import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.resources.ForecastResource;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 
 public class ContainerAllocationApplication {
 
@@ -26,7 +22,7 @@ public class ContainerAllocationApplication {
     public static void main(final String[] args) throws Exception {
 
         // Bring your own Resources!
-        List<Class> resourceList = new ArrayList();
+        List<Class> resourceList = new ArrayList<>();
         resourceList.add(ContractResource.class);
         resourceList.add(ForecastResource.class);
         resourceList.add(ContainerTypeResource.class);
