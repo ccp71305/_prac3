@@ -12,6 +12,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.cam.contract.converter.CommitmentTypeConverter;
 import com.inttra.mercury.cam.core.converter.LocalDateTypeConverter;
+import com.inttra.mercury.cam.core.model.Audit;
+import com.inttra.mercury.cam.core.model.Auditable;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.VersionAware;
 import io.dropwizard.validation.ValidationMethod;
@@ -34,7 +36,7 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true, value = {"globalParticipantId", "uniqueId"})
 @EqualsAndHashCode(of = {"globalParticipantId", "contractNumber", "effectiveFrom", "effectiveUntil"})
 @DynamoDBTable(tableName = "CAM_CONTRACT")
-public class Contract implements VersionAware {
+public class Contract implements VersionAware, Auditable {
 
     @DynamoDBHashKey(attributeName = "uniqueId")
     private String uniqueId;
@@ -65,6 +67,9 @@ public class Contract implements VersionAware {
 
     @DynamoDBAttribute(attributeName = "comments")
     private String comments;
+    
+    @DynamoDBAttribute
+    private Audit audit;
 
     @NotEmpty
     @DynamoDBTypeConverted(converter = CommitmentTypeConverter.class)

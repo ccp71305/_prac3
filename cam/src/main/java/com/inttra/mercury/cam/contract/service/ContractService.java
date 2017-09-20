@@ -3,15 +3,20 @@ package com.inttra.mercury.cam.contract.service;
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
+import com.inttra.mercury.cam.core.model.Audit;
+import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.util.Collections;
 import java.util.List;
 
@@ -20,22 +25,26 @@ import java.util.List;
 public class ContractService {
 
     private final ContractDao contractDao;
+    private final AuditService auditService;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
 
     @Inject
     public ContractService(final ContractDao contractDao,
+                           final AuditService auditService,
                            final NetworkParticipantServiceClient networkParticipantServiceClient) {
         this.contractDao = contractDao;
+        this.auditService = auditService;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
     }
 
     public Contract saveContract(final Contract contract,
-                                 final Integer inttraCompanyId) throws NetworkParticipantNotFoundException, ContractAlreadyExistsException {
+                                 final User user) throws NetworkParticipantNotFoundException, ContractAlreadyExistsException {
 
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
         contract.setGlobalParticipantId(globalParticipantId);
         final String uniqueId = contract.constructPrimaryKey();
         contract.setUniqueId(uniqueId);
+        contract.setAudit(auditService.generateAudit(contract, user));
 
         if (contractDao.findOne(uniqueId) != null) {
             throw new ContractAlreadyExistsException(uniqueId);
@@ -44,19 +53,21 @@ public class ContractService {
     }
 
     public Contract updateContract(final Contract contract,
-                                   final Integer inttraCompanyId) throws NetworkParticipantNotFoundException, CannotEditContractException {
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
+                                   final User user) throws NetworkParticipantNotFoundException, CannotEditContractException {
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
         contract.setGlobalParticipantId(globalParticipantId);
         contract.setUniqueId(contract.constructPrimaryKey());
-        return validateContractVersionAndSaveIt(contract);
+        return validateContractVersionAndSaveIt(contract, user);
     }
 
-    private Contract validateContractVersionAndSaveIt(final Contract contract) throws CannotEditContractException {
+    private Contract validateContractVersionAndSaveIt(final Contract contract,
+                                                      final User user) throws CannotEditContractException {
         final String uniqueId = contract.getUniqueId();
         final Contract contractFromDB = contractDao.findOne(uniqueId);
         if (contractFromDB == null) {
             throw new CannotEditContractException("Cannot find contract with id:" + uniqueId);
         }
+        contract.setAudit(auditService.generateAudit(contractFromDB, user));
         try {
             return contractDao.save(contract);
         } catch (ConditionalCheckFailedException ex) {

@@ -110,11 +110,12 @@ public class ForecastDaoTest {
         forecast.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID);
         forecast.setYearAndWeek(yearAndWeek);
         forecast.setQuantity(quantity);
-        Audit audit = new Audit();
-        audit.setCreatedBy("Admin");
-        audit.setCreatedDateUtc(LocalDate.now());
-        audit.setLastModifiedBy("Admin");
-        audit.setLastModifiedDateUtc(LocalDate.now());
+        final Audit audit = Audit.builder()
+                .createdBy("Admin")
+                .createdDateUtc(LocalDate.now())
+                .lastModifiedBy("Admin")
+                .lastModifiedDateUtc(LocalDate.now())
+                .build();
         forecast.setAudit(audit);
         ForecastDetails details = new ForecastDetails();
         details.setCustomerParticipantId(18);

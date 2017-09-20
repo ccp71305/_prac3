@@ -68,7 +68,7 @@ public class ContractResource {
     public Contract save(@Context SecurityContext securityContext, @Valid Contract contract) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
-            return contractService.saveContract(contract, user.getCompanyId());
+            return contractService.saveContract(contract, user);
         } catch (NetworkParticipantNotFoundException | ContractAlreadyExistsException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         }
@@ -79,7 +79,7 @@ public class ContractResource {
     public Contract update(@Context SecurityContext securityContext, @Valid Contract contract) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
-            return contractService.updateContract(contract, user.getCompanyId());
+            return contractService.updateContract(contract, user);
         } catch (NetworkParticipantNotFoundException | CannotEditContractException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         }
