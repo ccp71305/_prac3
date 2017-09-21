@@ -46,9 +46,11 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         // TODO : Change to DynamicFeature or equivalent (Annotation based)
         // TODO: make ui-configuration webservice auth protected
         if ("/oceanschedules/services/ping".equals(path)
-                || "/network/services/ping".equals(path)
-                || "/cam/services/ping".equals(path)
-              || "/network/auth".equals(path) || "/network/auth/validate".equals(path)
+              || "/network/services/ping".equals(path)
+              || "/cam/services/ping".equals(path)
+              || "/network/auth".equals(path)
+              || "/network/auth/validate".equals(path)
+              || "/network/auth/generateToken".equals(path)
               || "OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod())) {
             return;
         } else if ("/network/ui-configuration".equals(path)) {

@@ -126,7 +126,7 @@ public class AuthResource {
     @GET
     @Timed
     @Path("/generateToken")
-    public Token exchangeTokenForSessionToken(@QueryParam("client_id") String clientId,
+    public Token exchangeOktaSessionTokenForNetworkToken(@QueryParam("client_id") String clientId,
                                               @QueryParam("sessionToken") String sessionToken,
                                               @QueryParam("redirectUrl") String redirectUrl) {
         User user = oktaAuthenticator.validateSessionToken(sessionToken);

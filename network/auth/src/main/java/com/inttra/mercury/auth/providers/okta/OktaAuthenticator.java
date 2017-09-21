@@ -40,19 +40,11 @@ public class OktaAuthenticator {
     }
 
     public User loginUser(@HeaderParam("username") String userId, @HeaderParam("password") String password) {
-        String request = "{\"username\": \"" + userId + "\", \"password\": \"" + password + "\"}";
-        WebTarget webResource = jerseyClient.target(octaUrl + API_AUTHN);
-
-        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE);
-        Response response = invocationBuilder.post(Entity.json(request));
+        String authRequest = "{\"username\": \"" + userId + "\", \"password\": \"" + password + "\"}";
+        Response response = getResponse(authRequest, octaUrl + API_AUTHN);
 
         if (response.getStatus() == 200) {
-            OktaSession oktaSession = response.readEntity(OktaSession.class);
-            log.info(oktaSession.toString());
-            User user = User.builder().firstName(oktaSession.get_embedded().getUser().getProfile().getFirstName())
-                  .surName(oktaSession.get_embedded().getUser().getProfile().getLastName())
-                  .sessionId(oktaSession.getSessionToken()).build();
-            return user;
+            return buildUserFromOktaSession(response);
         } else {
             response.close();
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
@@ -60,28 +52,42 @@ public class OktaAuthenticator {
     }
 
     public User validateSessionToken(String sessionToken) {
-        String request = "{\"sessionToken\": \"" + sessionToken + "\"}";
-        System.out.println(request);
-        WebTarget webResource = jerseyClient.target(octaUrl + API_SESSIONS);
-
-        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE);
-        Response response = invocationBuilder.post(Entity.json(request));
+        String validateOktaSessionTokenRequest = "{\"sessionToken\": \"" + sessionToken + "\"}";
+        Response response = getResponse(validateOktaSessionTokenRequest, octaUrl + API_SESSIONS);
 
         if (response.getStatus() == 200) {
-            OktaSession oktaSession = response.readEntity(OktaSession.class);
-
-            ClientCredentials clientCredentials = new TokenClientCredentials(octaAccessToken);
-            Client client = Clients.builder().setOrgUrl(octaUrl).setClientCredentials(clientCredentials).build();
-
-            com.okta.sdk.resource.user.User oktaUser = client.getUser(oktaSession.getUserId());
-
-            User user = User.builder().firstName(oktaUser.getProfile().getFirstName())
-                  .surName(oktaUser.getProfile().getLastName())
-                  .sessionId(oktaSession.getSessionToken()).build();
-            return user;
+            return getUserFromOkta(response.readEntity(OktaSession.class));
         } else {
             response.close();
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
+
+    private User getUserFromOkta(OktaSession oktaSession) {
+        ClientCredentials clientCredentials = new TokenClientCredentials(octaAccessToken);
+        Client client = Clients.builder().setOrgUrl(octaUrl).setClientCredentials(clientCredentials).build();
+
+        com.okta.sdk.resource.user.User oktaUser = client.getUser(oktaSession.getUserId());
+
+        User user = User.builder().firstName(oktaUser.getProfile().getFirstName())
+              .surName(oktaUser.getProfile().getLastName())
+              .sessionId(oktaSession.getSessionToken()).build();
+        return user;
+    }
+
+    private Response getResponse(String request, String url) {
+        WebTarget webResource = jerseyClient.target(url);
+        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE);
+        return invocationBuilder.post(Entity.json(request));
+    }
+
+    private User buildUserFromOktaSession(Response response) {
+        OktaSession oktaSession = response.readEntity(OktaSession.class);
+        log.info(oktaSession.toString());
+        User user = User.builder().firstName(oktaSession.get_embedded().getUser().getProfile().getFirstName())
+              .surName(oktaSession.get_embedded().getUser().getProfile().getLastName())
+              .sessionId(oktaSession.getSessionToken()).build();
+        return user;
+    }
+
 }
