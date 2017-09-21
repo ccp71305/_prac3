@@ -18,7 +18,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.mockito.internal.util.collections.Sets;
 
 /**
- *
+ * This class maps all exceptions to their proper http response codes. All default functionality is
+ * baked into this class allowing for extension and overriding its methods for custom
+ * implementations. This mapper will align all exception responses across mercury services.
  *
  */
 @Provider
@@ -28,6 +30,10 @@ public class MercuryExceptionMapper implements ExceptionMapper<Exception> {
     @Context
     private HttpServletRequest httpServletRequest;
 
+    /**
+     * This method should not be changed as it calls all necessary methods from this class. New
+     * exception types can be handled by each application by overriding other methods in this class
+     */
     @Override
     public final Response toResponse(Exception exception) {
         log.error("Logging in MercuryExceptionMapper:");
@@ -63,9 +69,6 @@ public class MercuryExceptionMapper implements ExceptionMapper<Exception> {
     /**
      * This method can be overridden to handle application defined mercury request exceptions
      * (non-security related http 400 level) that extend the MercuryUuidException class
-     *
-     * @param exception
-     * @return
      */
     public Response handleMercuryRequestException(MercuryUuidException exception) {
         return null;
@@ -74,14 +77,15 @@ public class MercuryExceptionMapper implements ExceptionMapper<Exception> {
     /**
      * This method can be overridden to handle application defined mercury request exceptions (http
      * 500 level) that extend the MercuryUuidException class
-     *
-     * @param exception
-     * @return
      */
     public Response handleMercuryServiceException(MercuryUuidException exception) {
         return null;
     }
 
+    /**
+     * This method can be overridden to handle application defined mercury security exceptions (http
+     * 401 and 403 level) that extend the MercuryUuidException class.
+     */
     public Response handleMercurySecurityException(MercuryUuidException exception) {
         return null;
     }
@@ -91,9 +95,6 @@ public class MercuryExceptionMapper implements ExceptionMapper<Exception> {
      * a MercuryUuidException. If this method is overridden, the implementation should subsequently
      * call the buildExceptionRTO() method in this class to conform to the unified payload object
      * which should be returned from all mercury services applications
-     *
-     * @param exception
-     * @return
      */
     public Response handleApplicationException(Exception exception) {
         return null;
@@ -135,7 +136,7 @@ public class MercuryExceptionMapper implements ExceptionMapper<Exception> {
         String languageHeader = httpServletRequest.getHeader(HttpHeaderEnum.ACCEPT_LANGUAGE.
                 getAttribute());
         Locale locale = Locale.ENGLISH;
-        if (null != languageHeader) {
+        if (languageHeader != null) {
             Locale headerLocale = LanguageMapper.getLocale(languageHeader);
             if (null != headerLocale) {
                 locale = headerLocale;
