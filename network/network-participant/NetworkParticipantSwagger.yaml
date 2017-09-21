@@ -2,7 +2,11 @@ swagger: '2.0'
 info:
   version: '1.0'
   title: Network Participant & Connections API
+
+host: mercury-api.alpha.inttra.com
 basePath: /network
+schemes:
+  - https
 paths:
   /connections:
     get:
@@ -245,6 +249,23 @@ paths:
             $ref: '#/definitions/CarrierService'
       tags:
         - carrier_service
+  /containertype/all:
+      get:
+        consumes:
+          - application/json
+        produces:
+          - application/json
+        parameters: []
+        responses:
+          '200':
+            description: OK
+            headers: {}
+            schema:
+              type: array
+              items:
+                $ref: '#/definitions/ContainerType'
+        tags:
+          - misc
 definitions:
   Address:
     properties:
@@ -435,7 +456,24 @@ definitions:
         type: integer
       transitTime:
         type: integer
+  ContainerType:
+    properties:
+      code:
+        type: string
+      description:
+        type: string
+      equivalentToCode:
+        type: string
+      height:
+        type: number
+      length:
+        type: integer
+      reefer:
+        type: integer
+      teu:
+        type: string
 tags:
   - name: connections
   - name: reference_participants
   - name: carrier_service
+  - name: misc

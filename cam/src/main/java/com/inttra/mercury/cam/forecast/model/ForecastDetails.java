@@ -40,11 +40,4 @@ public class ForecastDetails {
 
     @DynamoDBAttribute(attributeName = "allocationPreferences")
     private List<AllocationPreference> allocationPreferences;
-
-    @DynamoDBIgnore
-    @JsonIgnore
-    @ValidationMethod(message = "Invalid container type")
-    public boolean isContainerTypeValid() {
-        return ContainerType.of(containerType).isPresent();
-    }
 }

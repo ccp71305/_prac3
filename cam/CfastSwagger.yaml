@@ -3,25 +3,10 @@ info:
   version: '1.0'
   title: container-allocation-management
 host: mercury-api.alpha.inttra.com
-basePath: /
+basePath: /cam
 schemes:
-  - http
+  - https
 paths:
-  /containertype/all:
-    get:
-      consumes:
-        - application/json
-      produces:
-        - application/json
-      parameters: []
-      responses:
-        '200':
-          description: OK
-          headers: {}
-          schema:
-            type: array
-            items:
-              $ref: '#/definitions/ContainerType'
   /contract:
     put:
       consumes:
@@ -211,22 +196,6 @@ definitions:
         enum:
           - FAK
           - NAC
-  ContainerType:
-    properties:
-      code:
-        type: string
-      description:
-        type: string
-      equivalentToCode:
-        type: string
-      height:
-        type: number
-      length:
-        type: integer
-      reefer:
-        type: integer
-      teu:
-        type: string
   Contract:
     properties:
       carrierName:
