@@ -162,4 +162,15 @@ public class ScheduleSearchHelper {
             }
         }
     }
+
+    public static <T> T getQueryParameterValue(Map<String, Object> queryParams, String key, Class<T> parameterClass) {
+        if (queryParams == null || key == null || parameterClass == null) {
+            return null;
+        }
+        try {
+            return parameterClass.cast(queryParams.get(key));
+        } catch(ClassCastException e) {
+            return null;
+        }
+    }
 }

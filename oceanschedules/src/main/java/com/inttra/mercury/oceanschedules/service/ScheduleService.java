@@ -5,6 +5,7 @@ import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.enrichment.EnrichmentHelper;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.exception.MercurySecurityException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
@@ -95,7 +96,7 @@ public class ScheduleService {
      * @return
      */
     private Geography getSearchPortAsGeography(Map<String, Object> queryParams, String searchPortType) {
-        final String port = (String)queryParams.get(searchPortType);
+        final String port = ScheduleSearchHelper.getQueryParameterValue (queryParams, searchPortType, String.class);
         return  geographyClient.getGeoLocationDataByCode(port).orElseGet(()->{
             Geography geography = new Geography();
             geography.setUnLocode(port);
@@ -107,9 +108,8 @@ public class ScheduleService {
      * This function will replace the requested un location code with a comma separated list
      * of unlocation codes, which will contain:
      * 1. The requested un location code
-     * 2. Previously used un location codes
-     * 3. AKA un location codes
-     * 4. Nearby ports
+     * 2. Previously used un location codes and AKA un location codes
+     * 3. Nearby ports
      * @param geography
      * @param searchPortType
      */
@@ -121,23 +121,10 @@ public class ScheduleService {
         unlocs.add(geography.getUnLocode());
 
         // 2. Add previous un location codes
-        if (geography.getIdentifiers() != null ) {
-            for (Identifier<LocationIdentifierType> identifier : geography.getIdentifiers()) {
-                unlocs.add(identifier.getValue());
-            }
-        }
+        unlocs.addAll(geography.getIdentifiersAndAKA());
 
-        // 3. Add AKA un loation codes
-        if (geography.getAka() != null) {
-            for (Aka aka : geography.getAka()) {
-                unlocs.add(aka.getValue());
-            }
-        }
-        queryParams.put(ScheduleSearchEnrichmentFields.ALTERNATE_UNLOC_LIST.getAttribute(),unlocs);
-
-        // 4. Add nearby ports (if any)
+        // 3. Add nearby ports (if any)
         Set<String> nearbyPorts = serviceLocator.getNearbyPortsAsSet(geography.getUnLocode());
-        queryParams.put(ScheduleSearchEnrichmentFields.NEARBY_UNLOC_LIST.getAttribute(),nearbyPorts);
         unlocs.addAll(nearbyPorts);
 
         // Convert set to comma separated list

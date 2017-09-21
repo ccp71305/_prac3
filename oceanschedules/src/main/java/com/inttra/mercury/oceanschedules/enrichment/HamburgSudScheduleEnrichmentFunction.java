@@ -60,7 +60,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
         }
         convertLegsToTransshipments(scheduleData);
         setSequenceNumberForLegs(scheduleData);
-        enrichTransportLegsWithGeographyData(scheduleData);
+        enrichTransportLegsWithGeographyData(scheduleData,enrichmentParameters);
         setScheduleType(scheduleData);
         updateScheduleOriginsAndDepartures(scheduleData);
         applyCutOffOffsetTerminal(scheduleData);
@@ -68,9 +68,9 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
         setTransshipmentIndicatorForFirstLegToFalse(scheduleData);
     }
 
-    private void enrichTransportLegsWithGeographyData(List<Schedule> scheduleData) {
+    private void enrichTransportLegsWithGeographyData(List<Schedule> scheduleData, EnrichmentParameters enrichmentParameters) {
         Set<String> unLocCodes = EnrichmentHelper.extractTransportLegUnLocCodes(scheduleData);
-        Map<String, Geography> geographyData = geographyClient.buildGeographyMap(unLocCodes);
+        Map<String, Geography> geographyData = EnrichmentHelper.setAlternateUnloc(geographyClient.buildGeographyMap(unLocCodes), enrichmentParameters.getRequestQueryParams());
         applyTransportLegGeographyEnrichment(scheduleData, geographyData);
     }
 

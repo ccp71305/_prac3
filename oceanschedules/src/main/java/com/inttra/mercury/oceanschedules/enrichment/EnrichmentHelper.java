@@ -3,8 +3,12 @@ package com.inttra.mercury.oceanschedules.enrichment;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchEnrichmentFields;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
+
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -76,5 +80,22 @@ public class EnrichmentHelper {
         transportLeg.setArrivalCountry(geography.getCountryName());
         transportLeg.setArrivalCityName(geography.getLocationName());
         transportLeg.setArrivalSubdivision(geography.getSubdivisionName());
+    }
+
+    public static Map<String, Geography> setAlternateUnloc(Map<String, Geography> source, Map<String, Object> requestQueryParams) {
+        if (requestQueryParams != null && source != null) {
+            updateMapWithAlternateGeography(source, ScheduleSearchHelper.getQueryParameterValue(requestQueryParams, ScheduleSearchEnrichmentFields.ORIGIN_GEOGRAPHY.getAttribute(), Geography.class));
+            updateMapWithAlternateGeography(source, ScheduleSearchHelper.getQueryParameterValue(requestQueryParams, ScheduleSearchEnrichmentFields.DESTINATION_GEOGRAPHY.getAttribute(), Geography.class));
+        }
+        return source;
+    }
+
+    private static void updateMapWithAlternateGeography(Map<String, Geography> source, Geography geography) {
+        if (geography != null) {
+            Set<String> alternateUnlocs = geography.getIdentifiersAndAKA();
+            for (String unloc : alternateUnlocs) {
+                source.put(unloc, geography);
+            }
+        }
     }
 }
