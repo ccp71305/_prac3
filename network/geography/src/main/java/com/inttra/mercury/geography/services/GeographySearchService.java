@@ -22,7 +22,7 @@ public class GeographySearchService {
     @Inject
     public GeographySearchService(GeographyDao geographyDao) {
         this.geographyDao = geographyDao;
-//        initIndexes();
+        initIndexes();
     }
 
     public List<Geography> search(String input, boolean seaportsOnly) {
