@@ -15,6 +15,7 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 import javax.ws.rs.ext.Provider;
 import lombok.extern.slf4j.Slf4j;
+import org.mockito.internal.util.collections.Sets;
 
 /**
  *
@@ -148,9 +149,10 @@ public class MercuryExceptionMapper implements ExceptionMapper<Exception> {
         if (exception instanceof MercuryUuidException) {
             MercuryUuidException mercuryException = (MercuryUuidException) exception;
             return new ExceptionResponseRTO(xRequestIdHeader, String.valueOf(mercuryException.
-                    getErrorCode()), mercuryException.getLocalizedMessage(locale));
+                    getErrorCode()), Sets.newSet(mercuryException.getLocalizedMessage(locale)));
         } else {
-            return new ExceptionResponseRTO(xRequestIdHeader, "0", exception.getMessage());
+            return new ExceptionResponseRTO(xRequestIdHeader, "0", Sets.newSet(exception.
+                    getMessage()));
         }
     }
 }

@@ -1,4 +1,4 @@
-package com.inttra.mercury.connections.validation;
+package com.inttra.mercury.exception;
 
 import java.util.Set;
 

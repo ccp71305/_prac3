@@ -1,5 +1,7 @@
 package com.inttra.mercury.exception.model;
 
+import java.util.Set;
+
 /**
  * rest contract object for exception responses
  *
@@ -8,12 +10,12 @@ public class ExceptionResponseRTO {
 
     private final String uuid;
     private final String errorCode;
-    private final String errorMessage;
+    private final Set<String> errorMessages;
 
-    public ExceptionResponseRTO(String uuid, String errorCode, String errorMessage) {
+    public ExceptionResponseRTO(String uuid, String errorCode, Set<String> errorMessage) {
         this.uuid = uuid;
         this.errorCode = errorCode;
-        this.errorMessage = errorMessage;
+        this.errorMessages = errorMessage;
     }
 
     public String getUuid() {
@@ -24,8 +26,8 @@ public class ExceptionResponseRTO {
         return errorCode;
     }
 
-    public String getErrorMessage() {
-        return errorMessage;
+    public Set<String> getErrorMessages() {
+        return errorMessages;
     }
 
 }

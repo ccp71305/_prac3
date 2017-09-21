@@ -13,8 +13,8 @@ import com.inttra.mercury.configurationservice.persistence.aurora.UIConfiguratio
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
-import com.inttra.mercury.connections.validation.InputValidationExceptionMapper;
 import com.inttra.mercury.containertype.ContainerTypeResource;
+import com.inttra.mercury.controller.NetworkServicesExceptionMapper;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
@@ -42,14 +42,12 @@ import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.servlets.tasks.Task;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 /**
- * Represents a DropWizard web service that operates on
- * {@link NetworkParticipant} resources.
+ * Represents a DropWizard web service that operates on {@link NetworkParticipant} resources.
  */
 public class NetworkServices {
 
@@ -108,10 +106,10 @@ public class NetworkServices {
                 .tasks(taskList)
                 .moduleGenerator(JestModule::generator)
                 .moduleGenerator(
-                        (c, e) -> (new MyBatisConfigModule<NetworkServicesConfig>(c, e, myBatisMapperClasses))
+                        (c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
                 )
-                .bundle(new AssetsBundle("/auth/login", "/login", "login.html"))
-                .exceptionMapper(new InputValidationExceptionMapper())
+                .myBatisMapperClasses(myBatisMapperClasses)
+                .exceptionMapper(new NetworkServicesExceptionMapper())
                 .build();
 
         server.run(args);
