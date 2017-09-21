@@ -1,0 +1,46 @@
+ {
+    "family": "${TSK_FAMILY}",
+    "taskRoleArn": "${AWS_ROLE}",
+    "volumes": [],
+    "containerDefinitions": [
+        {
+            "name": "${SERVICE}-Container",
+            "environment": [
+                            {
+                              "name": "s3_key",
+                              "value": "${S3_CONFIG_KEY}"
+                            }
+			],
+            "mountPoints": [],
+            "image": "081020446316.dkr.ecr.us-east-1.amazonaws.com/centos:base7-jdk8-s3-init",
+             "command": [
+                          "init-s3.sh"
+            ],
+            "cpu": 0,
+            "memory": 1024,
+		    "portMappings": [
+                {
+                    "containerPort": 8080,
+                    "hostPort": 0,
+                    "protocol": "tcp"
+                },
+                {
+                    "containerPort": 8081,
+                    "hostPort": 0,
+                    "protocol": "tcp"
+                }
+            ],
+            "essential": true,
+            "volumesFrom": [],
+			"logConfiguration": {
+			   "logDriver": "awslogs",
+			   "options": {
+			     "awslogs-group": "inttra2-ecs-logs",
+				 "awslogs-region": "us-east-1",
+				 "awslogs-stream-prefix": "${TASK_NAME}"
+			   }
+			}
+        }
+    ]
+ }
+
