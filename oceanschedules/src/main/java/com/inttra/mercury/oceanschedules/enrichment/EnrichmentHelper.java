@@ -82,6 +82,15 @@ public class EnrichmentHelper {
         transportLeg.setArrivalSubdivision(geography.getSubdivisionName());
     }
 
+
+    /**
+     * This function will overwrite the mapped value for unloc codes
+     * that match the Origin and Destination alternate location codes
+     *
+     * @param source : Map of unloc code to a Geography object
+     * @param requestQueryParams: Requested parameter list containing the origin/destination Geography objects
+     * @return
+     */
     public static Map<String, Geography> setAlternateUnloc(Map<String, Geography> source, Map<String, Object> requestQueryParams) {
         if (requestQueryParams != null && source != null) {
             updateMapWithAlternateGeography(source, ScheduleSearchHelper.getQueryParameterValue(requestQueryParams, ScheduleSearchEnrichmentFields.ORIGIN_GEOGRAPHY.getAttribute(), Geography.class));
@@ -90,6 +99,13 @@ public class EnrichmentHelper {
         return source;
     }
 
+    /**
+     * For each alternate location code in the given Geography object
+     * add or replace the mapped value for that location code to the given Geography object
+     *
+     * @param source: Map of unloc codes to a Geography object
+     * @param geography: Overriding Geography object
+     */
     private static void updateMapWithAlternateGeography(Map<String, Geography> source, Geography geography) {
         if (geography != null) {
             Set<String> alternateUnlocs = geography.getIdentifiersAndAKA();

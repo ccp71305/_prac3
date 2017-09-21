@@ -86,8 +86,8 @@ public class ScheduleSearchHelperTest {
         String v1 = ScheduleSearchHelper.getQueryParameterValue(requestQueryParams,k1,String.class );
         Geography v2 = ScheduleSearchHelper.getQueryParameterValue(requestQueryParams,k2,Geography.class );
 
-        assertEquals("Value 1 shoudl be a String Object", v1.getClass(), String.class);
-        assertEquals("Value 2 shoudl be a Geogrpahy", v2.getClass(), Geography.class);
+        assertEquals("Value 1 should be a String Object", v1.getClass(), String.class);
+        assertEquals("Value 2 should be a Geography", v2.getClass(), Geography.class);
     }
 
     @Test
