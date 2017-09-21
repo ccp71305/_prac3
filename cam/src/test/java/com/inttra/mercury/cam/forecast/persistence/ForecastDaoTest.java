@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class ForecastDaoTest {
     @ClassRule
     public static final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
-    public static final int GLOBAL_PARTICIPANT_ID = 123;
+    private static final int GLOBAL_PARTICIPANT_ID = 123;
 
     private DynamoDBMapper mapper = new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
     private DynamoDBTableMapper<Forecast, String, ?> tableMapper = mapper.newTableMapper(Forecast.class);
@@ -51,7 +51,7 @@ public class ForecastDaoTest {
     private void prepareData() {
         ForecastDetails details = new ForecastDetails();
         details.setPortOfLoad(new Seaport(123213, "USGNS"));
-        details.setPorOfDischarge(new Seaport(435323, "CNNNG"));
+        details.setPortOfDischarge(new Seaport(435323, "CNNNG"));
 
         MultiForecast multiForecast = new MultiForecast();
         multiForecast.setDetails(details);
@@ -140,7 +140,7 @@ public class ForecastDaoTest {
         ForecastDetails details = new ForecastDetails();
         details.setCustomerParticipantId(18);
         details.setPortOfLoad(new Seaport(1234324, "USNGG"));
-        details.setPorOfDischarge(new Seaport(12335465, "CNNNG"));
+        details.setPortOfDischarge(new Seaport(12335465, "CNNNG"));
         details.setComments("No comments.");
         details.setContainerType("P5G0");
         AllocationPreference allocationPreference = new AllocationPreference();
