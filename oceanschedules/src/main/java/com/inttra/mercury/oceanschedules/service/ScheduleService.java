@@ -17,6 +17,7 @@ import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchEnrichmentFields;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 
 import java.util.Collections;
@@ -74,11 +75,11 @@ public class ScheduleService {
 
         Geography originGeography =  getSearchPortAsGeography(queryParams,ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute());
         queryParams.put(ScheduleSearchEnrichmentFields.ORIGIN_GEOGRAPHY.getAttribute(), originGeography);
-        addSearchLocations(queryParams, originGeography,ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute() );
+        addSearchLocations(queryParams, originGeography,ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute() );
 
         Geography destinationGeography =  getSearchPortAsGeography(queryParams,ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute());
         queryParams.put(ScheduleSearchEnrichmentFields.DESTINATION_GEOGRAPHY.getAttribute(), destinationGeography);
-        addSearchLocations(queryParams, destinationGeography,ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute() );
+        addSearchLocations(queryParams, destinationGeography,ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(), ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute() );
 
         final List<ServiceDiscoveryConfig> serviceDiscoveryApis = apiBuilderService.getApiServices(
                 queryParams);
@@ -115,7 +116,8 @@ public class ScheduleService {
      */
     private void addSearchLocations(Map<String, Object> queryParams,
                                     Geography geography,
-                                    String searchPortType) {
+                                    String searchPortType,
+                                    String includeNearbyType) {
         Set<String> unlocs = new HashSet<>();
         // 1. Add request un location code
         unlocs.add(geography.getUnLocode());
@@ -123,9 +125,14 @@ public class ScheduleService {
         // 2. Add previous un location codes
         unlocs.addAll(geography.getIdentifiersAndAKA());
 
-        // 3. Add nearby ports (if any)
-        Set<String> nearbyPorts = serviceLocator.getNearbyPortsAsSet(geography.getUnLocode());
-        unlocs.addAll(nearbyPorts);
+        // 3. Add nearby ports (if any and if requested)
+        Boolean includeNearby = Boolean.parseBoolean(ScheduleSearchHelper.getQueryParameterValue(queryParams, includeNearbyType, String.class));
+        if (includeNearby) {
+            log.info("request includes nearby ports. for {}", searchPortType );
+            Set<String> nearbyPorts = serviceLocator.getNearbyPortsAsSet(geography.getUnLocode());
+            unlocs.addAll(nearbyPorts);
+        }
+
 
         // Convert set to comma separated list
         queryParams.put(searchPortType,

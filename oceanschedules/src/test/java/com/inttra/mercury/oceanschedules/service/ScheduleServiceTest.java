@@ -22,6 +22,7 @@ import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import mockit.Deencapsulation;
 import mockit.Mocked;
@@ -261,14 +262,17 @@ public class ScheduleServiceTest {
     public void testAddSearchLocationsValidUnloc() {
         Geography geography = getOriginLocAsGeography(true);
         String searchPortType = ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute();
+        String nearbyPort = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute();
         HashMap<String, String> queryParam = new HashMap();
         queryParam.put(searchPortType, "someOriginPort");
+        queryParam.put(nearbyPort, "true");
         Deencapsulation.invoke(scheduleService,
                 "addSearchLocations",
-                new Class<?>[] {Map.class, Geography.class, String.class},
+                new Class<?>[] {Map.class, Geography.class, String.class, String.class},
                 queryParam,
                 geography,
-                searchPortType
+                searchPortType,
+                nearbyPort
         );
         String[] codes = queryParam.get(searchPortType).split(",",-1);
         Assert.assertEquals("Expected to find 3 codes ", 3, codes.length);
@@ -282,14 +286,16 @@ public class ScheduleServiceTest {
     public void testAddSearchLocationsInvalidUnloc() {
         Geography geography = getOriginLocAsGeography(false);
         String searchPortType = ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute();
+        String nearbyPort = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute();
         HashMap<String, String> queryParam = new HashMap();
         queryParam.put(searchPortType, "someOriginPort");
         Deencapsulation.invoke(scheduleService,
                 "addSearchLocations",
-                new Class<?>[] {Map.class, Geography.class, String.class},
+                new Class<?>[] {Map.class, Geography.class, String.class, String.class},
                 queryParam,
                 geography,
-                searchPortType
+                searchPortType,
+                nearbyPort
         );
         String[] codes = queryParam.get(searchPortType).split(",",-1);
         Assert.assertEquals("Expected to find 1 codes ", 1, codes.length);
