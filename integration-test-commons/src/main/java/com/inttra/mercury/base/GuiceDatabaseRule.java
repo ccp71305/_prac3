@@ -58,7 +58,7 @@ public class GuiceDatabaseRule extends ExternalResource {
     }
 
     private void startEmbeddedServer() throws IOException {
-        PORT = getRandomNumberInRange(1000, 9999);
+        PORT = getRandomNumberInRange(49152, 65535);
         JDBC_URL = "jdbc:mysql://localhost:" + PORT + "/Network";
 
         if (testConfiguration == null || testConfiguration.isEmbedded()) {
