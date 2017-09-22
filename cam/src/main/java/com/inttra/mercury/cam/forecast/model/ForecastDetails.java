@@ -58,16 +58,16 @@ public class ForecastDetails {
 
     @DynamoDBIgnore
     @JsonIgnore
-    @ValidationMethod(message = "Contract or carrier missing for one of NEC allocation preferences")
-    public boolean isNECAllocationPreferenceValid() {
+    @ValidationMethod(message = "Contract or carrier missing for one of NAC allocation preferences")
+    public boolean isNACAllocationPreferenceValid() {
         if (allocationPreferences != null) {
-            for (AllocationPreference ap : allocationPreferences) {
-                if (RateType.NAC.equals(ap.getRateType())) {
-                    if (ap.getCarrierParticipantId() < 1 || StringUtils.isBlank(ap.getContractId())) {
-                        return false;
-                    }
-                }
-            }
+            final Predicate<AllocationPreference> isNACType = ap -> RateType.NAC.equals(ap.getRateType());
+            final Predicate<AllocationPreference> noParticipant = ap -> ap.getCarrierParticipantId() < 1;
+            final Predicate<AllocationPreference> noContract = ap -> StringUtils.isBlank(ap.getContractId());
+            final boolean invalidEntryFound = allocationPreferences.stream()
+                    .filter(isNACType)
+                    .anyMatch(ap -> noParticipant.test(ap) || noContract.test(ap));
+            return !invalidEntryFound;
         }
         return true;
     }

@@ -7,6 +7,7 @@ import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
 import com.inttra.mercury.cam.forecast.model.Seaport;
 import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
+import org.junit.Before;
 import org.junit.Test;
 
 import javax.validation.ConstraintViolation;
@@ -20,10 +21,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
     private static final String YEAR_AND_WEEK_IS_INVALID = "yearAndWeek is invalid. Required format is YYYYWW, e.g. 201735";
     private static final String SAME_PORTS_ERROR = "Port of Load and Port of Discharge cannot be same";
-    private static final String INVALID_NAC_ALLOCATION_PREFERENCE = "Contract or carrier missing for one of NEC allocation preferences";
+    private static final String INVALID_NAC_ALLOCATION_PREFERENCE = "Contract or carrier missing for one of NAC allocation preferences";
     private static final String FAK_WITHOUT_CARRIER_MESSAGE = "Allocation preference FAK without carrier should be the last preference.";
 
-    private final MultiForecast multiForecast = createValidMultiForecast();
+    private MultiForecast multiForecast;
+
+    @Before
+    public void setUp() throws Exception {
+        multiForecast = createValidMultiForecast();
+    }
 
     @Test
     public void multiForecast_shouldBeValid() {
@@ -140,7 +146,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         assertThat(validationResults).isNotEmpty().hasSize(1);
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors).contains(new ValidationError(
-                "details.NECAllocationPreferenceValid",
+                "details.NACAllocationPreferenceValid",
                 INVALID_NAC_ALLOCATION_PREFERENCE));
     }
 
