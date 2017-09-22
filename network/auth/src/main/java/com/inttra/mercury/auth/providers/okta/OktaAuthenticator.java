@@ -66,7 +66,6 @@ public class OktaAuthenticator {
     private User getUserFromOkta(OktaSession oktaSession) {
         ClientCredentials clientCredentials = new TokenClientCredentials(octaAccessToken);
         Client client = Clients.builder().setOrgUrl(octaUrl).setClientCredentials(clientCredentials).build();
-
         com.okta.sdk.resource.user.User oktaUser = client.getUser(oktaSession.getUserId());
 
         User user = User.builder().firstName(oktaUser.getProfile().getFirstName())
@@ -83,7 +82,6 @@ public class OktaAuthenticator {
 
     private User buildUserFromOktaSession(Response response) {
         OktaSession oktaSession = response.readEntity(OktaSession.class);
-        log.info(oktaSession.toString());
         User user = User.builder().firstName(oktaSession.get_embedded().getUser().getProfile().getFirstName())
               .surName(oktaSession.get_embedded().getUser().getProfile().getLastName())
               .sessionId(oktaSession.getSessionToken()).build();
