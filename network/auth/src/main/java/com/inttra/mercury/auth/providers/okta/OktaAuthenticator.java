@@ -69,7 +69,7 @@ public class OktaAuthenticator {
         com.okta.sdk.resource.user.User oktaUser = client.getUser(oktaSession.getUserId());
 
         User user = User.builder().firstName(oktaUser.getProfile().getFirstName())
-              .surName(oktaUser.getProfile().getLastName())
+              .surName(oktaUser.getProfile().getLastName()).companyId(1000).userId(802287)
               .sessionId(oktaSession.getSessionToken()).build();
         return user;
     }
