@@ -33,7 +33,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@JsonIgnoreProperties(ignoreUnknown = true, value = {"globalParticipantId", "uniqueId"})
+@JsonIgnoreProperties(ignoreUnknown = true, value = {"globalParticipantId"})
 @EqualsAndHashCode(of = {"globalParticipantId", "contractNumber", "effectiveFrom", "effectiveUntil"})
 @DynamoDBTable(tableName = "CAM_CONTRACT")
 public class Contract implements VersionAware, Auditable {
@@ -67,7 +67,7 @@ public class Contract implements VersionAware, Auditable {
 
     @DynamoDBAttribute(attributeName = "comments")
     private String comments;
-    
+
     @DynamoDBAttribute
     private Audit audit;
 
