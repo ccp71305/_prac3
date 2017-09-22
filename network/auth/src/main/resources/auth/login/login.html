@@ -44,7 +44,7 @@
         {el: '#okta-login-container'},
         function (res) {
             if (res.status === 'SUCCESS') {
-                var tokenUrl = "https://mercury-api." + window.location.hostname + "/network/auth/generateToken" + "?client_id=CAM_APP&sessionToken=" + res.session.token;
+                var tokenUrl = "https://mercury-api." + window.location.hostname + "/network/auth/token" + "?client_id=CAM_APP&sessionToken=" + res.session.token;
                 var xhr = new XMLHttpRequest();
                 xhr.open('GET', tokenUrl, true);
 

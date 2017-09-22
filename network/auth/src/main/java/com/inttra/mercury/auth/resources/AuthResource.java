@@ -125,7 +125,7 @@ public class AuthResource {
 
     @GET
     @Timed
-    @Path("/generateToken")
+    @Path("/token")
     public Token exchangeOktaSessionTokenForNetworkToken(@QueryParam("client_id") String clientId,
                                               @QueryParam("sessionToken") String sessionToken,
                                               @QueryParam("redirectUrl") String redirectUrl) {

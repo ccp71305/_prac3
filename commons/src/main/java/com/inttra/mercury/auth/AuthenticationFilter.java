@@ -50,7 +50,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
               || "/cam/services/ping".equals(path)
               || "/network/auth".equals(path)
               || "/network/auth/validate".equals(path)
-              || "/network/auth/generateToken".equals(path)
+              || "/network/auth/token".equals(path)
               || "OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod())) {
             return;
         } else if ("/network/ui-configuration".equals(path)) {
