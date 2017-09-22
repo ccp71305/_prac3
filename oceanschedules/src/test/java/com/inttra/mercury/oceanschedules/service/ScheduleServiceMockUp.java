@@ -163,11 +163,14 @@ public class ScheduleServiceMockUp extends MockUpBase {
         };
     }
 
-    public void initializeGetSearchPortAsGeogrpahyValidMockUp() {
+    public void initializeGetSearchPortAsGeographyValidMockUp() {
         new MockUp<ServiceLocator>() {
             @Mock
             HashSet<String> getNearbyPortsAsSet(String unLocationCodePort) {
-                return new HashSet<>();
+                HashSet<String> nearbyPorts = new HashSet<>();
+                nearbyPorts.add("Port 1");
+                nearbyPorts.add("Port 2");
+                return nearbyPorts;
             }
         };
         new MockUp<GeographyClient>() {
@@ -187,7 +190,28 @@ public class ScheduleServiceMockUp extends MockUpBase {
         };
     }
 
-    public void initializeGetSearchPortAsGeogrpahyInvalidMockUp() {
+    public void initializeDuplicatePortsForNearbyPortsAsSet() {
+        new MockUp<ServiceLocator>() {
+            @Mock
+            HashSet<String> getNearbyPortsAsSet(String unLocationCodePort) {
+                HashSet<String> nearbyPorts = new HashSet<>();
+                nearbyPorts.add("Port 1");
+                nearbyPorts.add("someOriginPort");
+                return nearbyPorts;
+            }
+        };
+    }
+
+    public void initializeNoPortsForNearbyPortsAsSet() {
+        new MockUp<ServiceLocator>() {
+            @Mock
+            HashSet<String> getNearbyPortsAsSet(String unLocationCodePort) {
+                return new HashSet<>();
+            }
+        };
+    }
+
+    public void initializeGetSearchPortAsGeographyInvalidMockUp() {
         new MockUp<ServiceLocator>() {
             @Mock
             HashSet<String> getNearbyPortsAsSet(String unLocationCodePort) {
