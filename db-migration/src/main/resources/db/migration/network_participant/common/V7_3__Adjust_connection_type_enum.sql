@@ -1,0 +1,1 @@
+ALTER TABLE Connections MODIFY type ENUM('customer', 'carrier') NOT NULL;

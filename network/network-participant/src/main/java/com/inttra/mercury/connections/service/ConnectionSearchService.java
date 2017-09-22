@@ -17,6 +17,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static org.apache.commons.lang3.ObjectUtils.firstNonNull;
+
 public class ConnectionSearchService {
     private final ConnectionsDao connectionsDao;
     private final NetworkParticipantService networkParticipantService;
@@ -34,13 +36,13 @@ public class ConnectionSearchService {
     public List<Connection> search(final ConnectionType type,
                                    final String name,
                                    final Integer inttraCompanyId,
-                                   boolean onlyGlobalCustomers,
+                                   final boolean onlyGlobalCustomers,
                                    final String accessToken) throws ClientNotFoundException {
         final Optional<NetworkParticipant> clientOptional = networkParticipantService.findNetworkParticipant(inttraCompanyId);
         NetworkParticipant client = clientOptional.orElseThrow(() -> new ClientNotFoundException(inttraCompanyId));
         ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 type,
-                (client.getGlobalParentId() == null) ? client.getId() : client.getGlobalParentId(),
+                firstNonNull(client.getGlobalParentId(), client.getId()),
                 name,
                 onlyGlobalCustomers);
 

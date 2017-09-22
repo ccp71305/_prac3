@@ -16,7 +16,6 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
-import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
@@ -55,8 +54,8 @@ public class ConnectionsResource {
     /**
      * Search for user connections based on multiple criteria.
      *
-     * @param type        - find only connections of specified type
-     * @param name - name pattern to filter network participants names (optional)
+     * @param type                - find only connections of specified type
+     * @param name                - name pattern to filter network participants names (optional)
      * @param onlyGlobalCustomers - search among global customers only (target participant is global)
      * @return list of connections which meet specified search criteria
      * @throws 404 if no result found, 400 if params are invalid
@@ -68,27 +67,25 @@ public class ConnectionsResource {
                                               @NotNull @QueryParam("type") final ConnectionType type,
                                               @QueryParam("name") final String name,
                                               @QueryParam("onlyGlobal") boolean onlyGlobalCustomers) {
-        if (ConnectionType.CUSTOMER.equals(type)) {
-            final User user = (User) securityContext.getUserPrincipal();
-            try {
-                final Integer inttraCompanyId = Optional.ofNullable(user)
-                        .map(User::getCompanyId)
-                        .orElseThrow(ClientNotFoundException::new);
-                return connectionSearchService.search(type, name, inttraCompanyId, onlyGlobalCustomers, token);
-            } catch (ClientNotFoundException e) {
-                throw new NotFoundException(e.getMessage());
-            }
-        } else {
-            throw new BadRequestException("Connection type not supported");
+
+        final User user = (User) securityContext.getUserPrincipal();
+        try {
+            final Integer inttraCompanyId = Optional.ofNullable(user)
+                    .map(User::getCompanyId)
+                    .orElseThrow(ClientNotFoundException::new);
+            return connectionSearchService.search(type, name, inttraCompanyId, onlyGlobalCustomers, token);
+        } catch (ClientNotFoundException e) {
+            throw new NotFoundException(e.getMessage());
         }
+
     }
 
     @POST
     @Timed
     @Path("/invite")
     public Optional<Connection> inviteCustomer(@Context SecurityContext securityContext,
-                                     @HeaderParam(HttpHeaders.AUTHORIZATION) String token,
-                                     @NotNull @Valid ParticipantInvitation invitation) {
+                                               @HeaderParam(HttpHeaders.AUTHORIZATION) String token,
+                                               @NotNull @Valid ParticipantInvitation invitation) {
         try {
             final User user = (User) securityContext.getUserPrincipal();
             final Integer inttraCompanyId = Optional.ofNullable(user)
