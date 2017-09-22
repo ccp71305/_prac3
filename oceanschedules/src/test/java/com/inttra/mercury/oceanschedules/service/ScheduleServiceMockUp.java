@@ -167,7 +167,10 @@ public class ScheduleServiceMockUp extends MockUpBase {
         new MockUp<ServiceLocator>() {
             @Mock
             HashSet<String> getNearbyPortsAsSet(String unLocationCodePort) {
-                return new HashSet<>();
+                HashSet<String> nearbyPorts = new HashSet<>();
+                nearbyPorts.add("Port 1");
+                nearbyPorts.add("Port 2");
+                return nearbyPorts;
             }
         };
         new MockUp<GeographyClient>() {

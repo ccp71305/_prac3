@@ -256,10 +256,34 @@ public class ScheduleServiceTest {
 
     /**
      * Test of addSearchLocations method, of class ScheduleService.
-     *  With Valid UN LOC code
+     *  With Valid UN LOC code, with nearby ports false
      */
     @Test
     public void testAddSearchLocationsValidUnloc() {
+        Geography geography = getOriginLocAsGeography(true);
+        String searchPortType = ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute();
+        String nearbyPort = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute();
+        HashMap<String, String> queryParam = new HashMap();
+        queryParam.put(searchPortType, "someOriginPort");
+        queryParam.put(nearbyPort, "false");
+        Deencapsulation.invoke(scheduleService,
+                "addSearchLocations",
+                new Class<?>[] {Map.class, Geography.class, String.class, String.class},
+                queryParam,
+                geography,
+                searchPortType,
+                nearbyPort
+        );
+        String[] codes = queryParam.get(searchPortType).split(",",-1);
+        Assert.assertEquals("Expected to find 3 codes ", 3, codes.length);
+    }
+
+    /**
+     * Test of addSearchLocations method, of class ScheduleService.
+     *  With Valid UN LOC code and Nearby Ports
+     */
+    @Test
+    public void testAddSearchLocationsValidUnlocWithNearbyPorts() {
         Geography geography = getOriginLocAsGeography(true);
         String searchPortType = ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute();
         String nearbyPort = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute();
@@ -275,7 +299,7 @@ public class ScheduleServiceTest {
                 nearbyPort
         );
         String[] codes = queryParam.get(searchPortType).split(",",-1);
-        Assert.assertEquals("Expected to find 3 codes ", 3, codes.length);
+        Assert.assertEquals("Expected to find 5 codes ", 5, codes.length);
     }
 
     /**
