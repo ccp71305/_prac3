@@ -1,18 +1,28 @@
 package com.inttra.mercury.auth.model;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public final class OktaSession {
+    private final String id;
+    private final String login;
+    private final String userId;
     public final String expiresAt;
     public final String status;
     public final String sessionToken;
     public final _embedded _embedded;
 
     @JsonCreator
-    public OktaSession(@JsonProperty("expiresAt") String expiresAt, @JsonProperty("status") String status, @JsonProperty("sessionToken") String sessionToken, @JsonProperty("_embedded") _embedded _embedded){
+    public OktaSession(@JsonProperty("id") String id, @JsonProperty("login") String login, @JsonProperty("userId") String userId,
+          @JsonProperty("expiresAt") String expiresAt, @JsonProperty("status") String status,
+          @JsonProperty("sessionToken") String sessionToken, @JsonProperty("_embedded") _embedded _embedded){
+        this.id = id;
+        this.login = login;
+        this.userId = userId;
         this.expiresAt = expiresAt;
         this.status = status;
         this.sessionToken = sessionToken;
