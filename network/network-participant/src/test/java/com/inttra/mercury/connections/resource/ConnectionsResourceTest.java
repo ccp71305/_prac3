@@ -15,7 +15,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import javax.ws.rs.BadRequestException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
@@ -43,16 +42,6 @@ public class ConnectionsResourceTest {
 
     @InjectMocks
     private ConnectionsResource resource;
-
-    @Test
-    public void shouldThrowBadRequestException_forUnsupportedConnectionType() {
-        // given
-
-        // when/then
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, AUTH_TOKEN, null, null, false))
-                .isExactlyInstanceOf(BadRequestException.class)
-                .hasMessage("Connection type not supported");
-    }
 
     @Test
     public void shouldThrowNotFoundException_whenNoSuchClient() throws Exception {
