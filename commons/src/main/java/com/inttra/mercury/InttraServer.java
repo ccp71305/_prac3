@@ -18,6 +18,7 @@ import com.inttra.mercury.module.JerseyClientModule;
 import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.Application;
 import io.dropwizard.Configuration;
+import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.cli.CheckCommand;
 import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
@@ -56,9 +57,9 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     private List<Command> commands;
     private List<Task> tasks;
     private HashMap<String, Class<? extends HealthCheck>> healthCheckMap;
-    private List<Class<?>> myBatisMapperClasses;
     private Class<T> configurationClass;
     private ExceptionMapper exceptionMapper;
+    private AssetsBundle assetsBundle;
 
     /**
      * For Testing, Dropwizard Apprule requires a default constructor.
@@ -74,23 +75,26 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
                         @Singular List<Command> commands,
                         @Singular List<Task> tasks,
                         HashMap<String, Class<? extends HealthCheck>> healthCheckMap,
-                        List<Class<?>> myBatisMapperClasses,
                         Class<T> configurationClass,
-                        ExceptionMapper exceptionMapper) {
+                        ExceptionMapper exceptionMapper,
+                        AssetsBundle bundle ) {
         this.guiceModules = guiceModules;
         this.moduleGenerators = moduleGenerators;
         this.resources = resources;
         this.commands = commands;
         this.tasks = tasks;
         this.healthCheckMap = healthCheckMap;
-        this.myBatisMapperClasses = myBatisMapperClasses;
         this.configurationClass = configurationClass;
         this.exceptionMapper = exceptionMapper;
+        this.assetsBundle = bundle;
     }
 
     @Override
     public void initialize(Bootstrap<T> bootstrap) {
         bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory<>(configurationClass));
+        if (assetsBundle != null) {
+            bootstrap.addBundle(assetsBundle);
+        }
         super.initialize(bootstrap);
     }
 
