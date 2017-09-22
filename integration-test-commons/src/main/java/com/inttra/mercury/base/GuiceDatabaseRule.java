@@ -58,35 +58,30 @@ public class GuiceDatabaseRule extends ExternalResource {
     }
 
     private void startEmbeddedServer() throws IOException {
-        try {
-            if (testConfiguration == null || testConfiguration.isEmbedded()) {
-                PORT = getRandomNumberInRange(49152, 65535);
-                JDBC_URL = "jdbc:mysql://localhost:" + PORT + "/Network";
+        if (testConfiguration == null || testConfiguration.isEmbedded()) {
+            PORT = getRandomNumberInRange(49152, 65535);
+            JDBC_URL = "jdbc:mysql://localhost:" + PORT + "/Network";
 
-                MysqldConfig config = aMysqldConfig(v5_7_latest)
-                        .withPort(PORT)
-                        .withUser(LOGIN, PASSWORD)
-                        .withTimeout(1, TimeUnit.MINUTES)
-                        .build();
+            MysqldConfig config = aMysqldConfig(v5_7_latest)
+                    .withPort(PORT)
+                    .withUser(LOGIN, PASSWORD)
+                    .withTimeout(1, TimeUnit.MINUTES)
+                    .build();
 
-                mysqld = anEmbeddedMysql(config)
-                        .addSchema("Network")
-                        .start();
-            }
-
-            //No config file, go with default embedded.
-            testConfiguration = new TestConfiguration();
-            testConfiguration.setEmbedded(true);
-            DataSourceFactory factory = new DataSourceFactory();
-            testConfiguration.setDataSourceFactory(factory);
-            factory.setDriverClass("com.mysql.jdbc.Driver");
-            factory.setUrl(JDBC_URL);
-            factory.setUser(LOGIN);
-            factory.setPassword(PASSWORD);
-        } catch (Exception e) {
-            e.printStackTrace();
-            startEmbeddedServer();
+            mysqld = anEmbeddedMysql(config)
+                    .addSchema("Network")
+                    .start();
         }
+
+        //No config file, go with default embedded.
+        testConfiguration = new TestConfiguration();
+        testConfiguration.setEmbedded(true);
+        DataSourceFactory factory = new DataSourceFactory();
+        testConfiguration.setDataSourceFactory(factory);
+        factory.setDriverClass("com.mysql.jdbc.Driver");
+        factory.setUrl(JDBC_URL);
+        factory.setUser(LOGIN);
+        factory.setPassword(PASSWORD);
     }
 
     public GuiceDatabaseRule(Collection<Class<?>> mappers, Collection<Module> modules) {
