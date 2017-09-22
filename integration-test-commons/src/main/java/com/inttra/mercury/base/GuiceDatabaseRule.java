@@ -24,11 +24,7 @@ import org.mybatis.guice.datasource.helper.JdbcHelper;
 import javax.sql.DataSource;
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 import static com.wix.mysql.EmbeddedMysql.anEmbeddedMysql;
@@ -42,8 +38,8 @@ public class GuiceDatabaseRule extends ExternalResource {
     private final List<String> services;
     private static TestConfiguration testConfiguration;
 
-    private static final int PORT = 3306;
-    private static final String JDBC_URL = "jdbc:mysql://localhost:" + PORT + "/Network";
+    private static int PORT = 3306;
+    private static String JDBC_URL = "";
     private static final String LOGIN = "admin";
     private static final String PASSWORD = "password";
 
@@ -63,6 +59,9 @@ public class GuiceDatabaseRule extends ExternalResource {
 
     private void startEmbeddedServer() throws IOException {
         if (testConfiguration == null || testConfiguration.isEmbedded()) {
+            PORT = getRandomNumberInRange(49152, 65535);
+            JDBC_URL = "jdbc:mysql://localhost:" + PORT + "/Network";
+
             MysqldConfig config = aMysqldConfig(v5_7_latest)
                     .withPort(PORT)
                     .withUser(LOGIN, PASSWORD)
@@ -129,6 +128,15 @@ public class GuiceDatabaseRule extends ExternalResource {
 
     public <T> T getInstance(Class<T> type) {
         return injector.getInstance(type);
+    }
+
+    private static int getRandomNumberInRange(int min, int max) {
+        if (min >= max) {
+            throw new IllegalArgumentException("max must be greater than min");
+        }
+
+        Random r = new Random();
+        return r.nextInt((max - min) + 1) + min;
     }
 }
 
