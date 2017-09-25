@@ -9,11 +9,13 @@ import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.contract.model.TestEntity;
 import com.inttra.mercury.cam.core.exceptions.BatchSaveFailedException;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -45,6 +47,11 @@ public class AbstractDynamoDBRepositoryTest {
     public void setUp() throws Exception {
         createTable();
         prepareData();
+    }
+
+    @After
+    public void tearDown() throws Exception {
+        tableMapper.deleteTableIfExists();
     }
 
     private void createTable() {
@@ -124,5 +131,31 @@ public class AbstractDynamoDBRepositoryTest {
         //when/then
         assertThatThrownBy(() -> dao.saveAll(noHashKeyEntities))
                 .isInstanceOf(BatchSaveFailedException.class);
+    }
+
+    @Test
+    public void shouldAssignInitialVersionValue() {
+        //given
+        TestEntity testEntity = new TestEntity("abc", 12, "#123");
+
+        // when
+        dao.save(testEntity);
+
+        // then
+        final TestEntity testEntityFromDB = tableMapper.load(testEntity.getId());
+        assertThat(testEntityFromDB.getVersion()).isEqualTo(1);
+    }
+
+    @Test
+    public void shouldAssignInitialVersionValueForBatchSave() {
+        //given
+        TestEntity testEntity = new TestEntity("xyz", 12, "#123");
+
+        // when
+        dao.saveAll(Collections.singletonList(testEntity));
+
+        // then
+        final TestEntity testEntityFromDB = tableMapper.load(testEntity.getId());
+        assertThat(testEntityFromDB.getVersion()).isEqualTo(1);
     }
 }

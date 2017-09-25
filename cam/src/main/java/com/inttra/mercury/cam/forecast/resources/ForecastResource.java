@@ -26,7 +26,6 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Path("/forecast")
@@ -63,10 +62,10 @@ public class ForecastResource {
     @POST
     @Timed
     @Path("/save")
-    public Optional<List<Forecast>> saveForecasts(@Context SecurityContext securityContext, @Valid MultiForecast multiForecast) throws NetworkParticipantNotFoundException {
+    public List<Forecast> saveForecasts(@Context SecurityContext securityContext, @Valid MultiForecast multiForecast) throws NetworkParticipantNotFoundException {
         final User user = (User) securityContext.getUserPrincipal();
         try {
-            return forecastService.save(user.getCompanyId(), multiForecast.toSingleWeekForecasts());
+            return forecastService.save(user, multiForecast.toSingleWeekForecasts());
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }
