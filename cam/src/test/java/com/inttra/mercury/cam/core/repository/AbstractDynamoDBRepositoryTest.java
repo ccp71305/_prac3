@@ -9,7 +9,6 @@ import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.contract.model.TestEntity;
 import com.inttra.mercury.cam.core.exceptions.BatchSaveFailedException;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
-import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -49,13 +48,9 @@ public class AbstractDynamoDBRepositoryTest {
         prepareData();
     }
 
-    @After
-    public void tearDown() throws Exception {
-        tableMapper.deleteTableIfExists();
-    }
-
     private void createTable() {
-        tableMapper.createTableIfNotExists(new ProvisionedThroughput(3L, 3L));
+        tableMapper.deleteTableIfExists();
+        tableMapper.createTable(new ProvisionedThroughput(3L, 3L));
     }
 
     private void prepareData() {
