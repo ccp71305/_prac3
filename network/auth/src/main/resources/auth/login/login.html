@@ -27,6 +27,7 @@
 
     var url = new URL(window.location.href);
     var redirect_url = url.searchParams.get("redirect_url");
+    var redirect_url_fragment = url.searchParams.get("fragment");
 
     var oktaSignIn = new OktaSignIn({
         baseUrl: orgUrl,
@@ -44,14 +45,16 @@
         {el: '#okta-login-container'},
         function (res) {
             if (res.status === 'SUCCESS') {
-                var tokenUrl = "https://" + window.location.hostname + "/network/auth/token" + "?client_id=CAM_APP&sessionToken=" + res.session.token;
+                var tokenUrl = "http://" + window.location.hostname + "/network/auth/token" + "?client_id=CAM_APP&sessionToken=" + res.session.token;
                 var xhr = new XMLHttpRequest();
                 xhr.open('GET', tokenUrl, true);
 
                 xhr.onreadystatechange = function () {
                     if (xhr.readyState == XMLHttpRequest.DONE && this.status == 200) {
                         var token = JSON.parse(xhr.responseText);
-                        window.location = redirect_url + "?token=" + token.access_token;
+                        window.location.href = redirect_url;
+                        window.location.hash = redirect_url_fragment;
+                        window.location.search = "?token=" + token.access_token;
                     } else if (xhr.readyState == XMLHttpRequest.DONE && this.status != 200) {
                         var para = document.createElement("p");
                         para.setAttribute('style', 'padding-left: 40px');
