@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.core.repository;
 
+import com.amazonaws.AmazonServiceException;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
@@ -7,6 +8,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedList;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedScanList;
+import com.inttra.mercury.cam.core.exceptions.BatchSaveFailedException;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -32,10 +34,21 @@ public abstract class AbstractDynamoDBRepository<T, K> implements DynamoDBReposi
     public List<T> saveAll(final List<T> entities) {
         List<DynamoDBMapper.FailedBatch> failedBatches = tableMapper.batchSave(entities);
 
-        //TODO: apply retry and error handling
-        for (DynamoDBMapper.FailedBatch batch : failedBatches) {
-            log.error("Failed to saving items: " + batch.getException());
+        /**
+         * Splitting to 25-items chunks and retry is already inside of default implementation of DynamoDBMapper.
+         * Failed items are guaranteed to fail again on attempt to save them (hash/key invalid,
+         * size limit, insufficient provisioned throughput, duplicates in the batch, etc.)
+         * Best action to start with is to log and throw an exception.
+         */
+        if (!failedBatches.isEmpty()) {
+            for (DynamoDBMapper.FailedBatch batch : failedBatches) {
+                log.error("Failed to save items: " + batch.getException());
+                log.error("Unable to save " + batch.getUnprocessedItems());
+
+            }
+            throw new BatchSaveFailedException(failedBatches);
         }
+
         return entities;
     }
 
@@ -53,7 +66,12 @@ public abstract class AbstractDynamoDBRepository<T, K> implements DynamoDBReposi
     @Override
     public List<T> query(final DynamoDBQueryExpression<T> queryExpression) {
         final PaginatedQueryList<T> queryResult = tableMapper.query(queryExpression);
-        return fetchAllResults(queryResult);
+        List<T> results = fetchAllResults(queryResult);
+        if (queryExpression.getIndexName() != null) {
+            // for index-based queries no data may be returned except keys
+            return tableMapper.batchLoad(results);
+        }
+        return results;
     }
 
     @Override
