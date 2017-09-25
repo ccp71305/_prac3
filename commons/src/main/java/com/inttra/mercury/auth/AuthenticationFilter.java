@@ -19,6 +19,7 @@ import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
+import java.util.Optional;
 
 @Singleton
 @PreMatching
@@ -86,9 +87,9 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
     private void loadUserInfo(ContainerRequestContext containerRequestContext, String authToken, Token token, String path) {
         try {
-            if (token.getGrantType().equals(SESSION_KEY) && !("/network/auth/validate-user".equals(path))) {
-                User user = oAuthProvider.getUserInfo(authToken);
-                containerRequestContext.setSecurityContext(createSecurityContext(user));
+            if (!("/network/auth/validate-user".equals(path))) {
+                Optional<User> user = Optional.of(oAuthProvider.getUserInfo(authToken));
+                user.ifPresent(u -> containerRequestContext.setSecurityContext(createSecurityContext(u)));
             }
         } catch (Throwable e) {
             // TODO : remove the exception handling and mock up security context
