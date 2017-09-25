@@ -14,7 +14,7 @@ import java.util.List;
 public class CarrierService {
     private int id;
     private String name;
-    private int inttraCompanyId;
+    private int carrierParticipantId;
 
     private List<ServicePort> ports;
 }

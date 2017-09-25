@@ -31,15 +31,15 @@ public class CarrierServiceResource {
     /**
      * @param loadLocationId - Location Id of sea port of load
      * @param dischargeLocationId - Location Id of sea port of discharge
-     * @param inttraCompanyId - inttra identifier for carrier (not participant id)
+     * @param carrierParticipantId - participant id of a carrier
      * @return list of carrier services without ports list
      */
     @GET
     @Timed
     public List<CarrierService> getServices(@QueryParam("load") int loadLocationId,
                                             @QueryParam("discharge") int dischargeLocationId,
-                                            @NotNull @QueryParam("companyid") Integer inttraCompanyId) {
-        return carrierServiceDao.getCarrierServices(inttraCompanyId);
+                                            @NotNull @QueryParam("id") Integer carrierParticipantId) {
+        return carrierServiceDao.getCarrierServices(carrierParticipantId);
     }
 
     /**

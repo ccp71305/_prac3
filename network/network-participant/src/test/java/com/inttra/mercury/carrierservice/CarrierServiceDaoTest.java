@@ -24,8 +24,8 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class CarrierServiceDaoTest {
-    public static final int INTTRA_COMPANY_ID_1 = 100000000;
-    public static final int INTTRA_COMPANY_ID_2 = 200000000;
+    public static final int CARRIER_PARTICIPANT_ID_1 = 100000000;
+    public static final int CARRIER_PARTICIPANT_ID_2 = 200000000;
     public static final int SERVICE_ID_1 = 999999998;
     public static final int SERVICE_ID_2 = 999999999;
     public static final String CARRIER_SERVICE_1 = "Carrier Service #1";
@@ -52,9 +52,9 @@ public class CarrierServiceDaoTest {
 
     @Before
     public void setUp() {
-        CarrierService carrierService1 = new CarrierService(SERVICE_ID_1, CARRIER_SERVICE_1, INTTRA_COMPANY_ID_1,
+        CarrierService carrierService1 = new CarrierService(SERVICE_ID_1, CARRIER_SERVICE_1, CARRIER_PARTICIPANT_ID_1,
                 Arrays.asList(servicePort1, servicePort2));
-        CarrierService carrierService2 = new CarrierService(SERVICE_ID_2, CARRIER_SERVICE_2, INTTRA_COMPANY_ID_2,
+        CarrierService carrierService2 = new CarrierService(SERVICE_ID_2, CARRIER_SERVICE_2, CARRIER_PARTICIPANT_ID_2,
                 Collections.singletonList(servicePort1));
         testDataMapper.insert(carrierService1);
         testDataMapper.insert(carrierService2);
@@ -66,14 +66,14 @@ public class CarrierServiceDaoTest {
     public void tearDown() {
         testDataMapper.deletePort(SERVICE_ID_1);
         testDataMapper.deletePort(SERVICE_ID_2);
-        testDataMapper.delete(INTTRA_COMPANY_ID_1);
-        testDataMapper.delete(INTTRA_COMPANY_ID_2);
+        testDataMapper.delete(CARRIER_PARTICIPANT_ID_1);
+        testDataMapper.delete(CARRIER_PARTICIPANT_ID_2);
     }
 
     @Test
-    public void shouldFindServicesByCarrierInttraCompanyId() {
+    public void shouldFindServicesByCarrierNetworkParticipantId() {
         // when
-        List<CarrierService> carrierServices = carrierServiceDao.getCarrierServices(INTTRA_COMPANY_ID_1);
+        List<CarrierService> carrierServices = carrierServiceDao.getCarrierServices(CARRIER_PARTICIPANT_ID_1);
 
         // then
         assertThat(carrierServices).isNotEmpty().hasSize(1);
@@ -97,15 +97,15 @@ public class CarrierServiceDaoTest {
     }
 
     interface TestDataMapper {
-        @Insert({"INSERT INTO CarrierService (id, name, inttraCompanyId) VALUES (#{id}, #{name}, #{inttraCompanyId})"})
+        @Insert({"INSERT INTO CarrierService (id, name, carrierParticipantId) VALUES (#{id}, #{name}, #{carrierParticipantId})"})
         void insert(CarrierService service);
 
         @Insert({"INSERT INTO CarrierServicePort (serviceId, locationId, direction, portOrder, transitTime)",
                 "VALUES (#{serviceId}, #{locationId}, #{direction}, #{portOrder}, #{transitTime})"})
         void insertPort(ServicePort servicePort);
 
-        @Delete("DELETE FROM CarrierService WHERE inttraCompanyId = #{inttraCompanyId}")
-        void delete(@Param("inttraCompanyId") int inttraCompanyId);
+        @Delete("DELETE FROM CarrierService WHERE carrierParticipantId = #{carrierParticipantId}")
+        void delete(@Param("carrierParticipantId") int carrierParticipantId);
 
         @Delete("DELETE FROM CarrierServicePort WHERE serviceId = #{serviceId}")
         void deletePort(@Param("serviceId") int serviceId);

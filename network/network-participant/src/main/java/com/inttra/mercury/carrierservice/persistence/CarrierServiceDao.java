@@ -15,8 +15,8 @@ public class CarrierServiceDao {
         this.carrierServiceMapper = carrierServiceMapper;
     }
 
-    public List<CarrierService> getCarrierServices(int inttraCompanyId) {
-        return carrierServiceMapper.getCarrierServices(inttraCompanyId);
+    public List<CarrierService> getCarrierServices(int carrierParticipantId) {
+        return carrierServiceMapper.getCarrierServices(carrierParticipantId);
     }
 
     public CarrierService getServiceById(int id) {
