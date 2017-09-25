@@ -13,6 +13,7 @@ import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.forecast.model.Forecast;
+import com.inttra.mercury.cam.supply.model.Supply;
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
@@ -43,6 +44,7 @@ public class DynamoTableComand extends ConfiguredCommand<ContainerAllocationConf
         List<Class> models = new ArrayList();
         models.add(Forecast.class);
         models.add(Contract.class);
+        models.add(Supply.class);
 
         // DynamoDB client
         AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
