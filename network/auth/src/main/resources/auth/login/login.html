@@ -52,9 +52,7 @@
                 xhr.onreadystatechange = function () {
                     if (xhr.readyState == XMLHttpRequest.DONE && this.status == 200) {
                         var token = JSON.parse(xhr.responseText);
-                        window.location.href = redirect_url;
-                        window.location.hash = redirect_url_fragment;
-                        window.location.search = "?token=" + token.access_token;
+                        window.location = redirect_url + "?token=" + token.access_token + "#"  + redirect_url_fragment;
                     } else if (xhr.readyState == XMLHttpRequest.DONE && this.status != 200) {
                         var para = document.createElement("p");
                         para.setAttribute('style', 'padding-left: 40px');
