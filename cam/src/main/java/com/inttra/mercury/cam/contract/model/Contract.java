@@ -10,7 +10,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.cam.contract.converter.CommitmentTypeConverter;
 import com.inttra.mercury.cam.core.converter.LocalDateTypeConverter;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
@@ -72,7 +71,6 @@ public class Contract implements VersionAware, Auditable {
     private Audit audit;
 
     @NotEmpty
-    @DynamoDBTypeConverted(converter = CommitmentTypeConverter.class)
     @DynamoDBAttribute(attributeName = "commitments")
     private List<Commitment> commitments;
 

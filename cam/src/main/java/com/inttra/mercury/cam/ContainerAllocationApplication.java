@@ -6,6 +6,7 @@ import com.inttra.mercury.cam.config.ContainerAllocationConfig;
 import com.inttra.mercury.cam.config.DynamoTableComand;
 import com.inttra.mercury.cam.contract.resources.ContractResource;
 import com.inttra.mercury.cam.forecast.resources.ForecastResource;
+import com.inttra.mercury.cam.supply.resources.SupplyResource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,7 @@ public class ContainerAllocationApplication {
         List<Class<?>> resourceList = new ArrayList<>();
         resourceList.add(ContractResource.class);
         resourceList.add(ForecastResource.class);
+        resourceList.add(SupplyResource.class);
 
         InttraServer<ContainerAllocationConfig> server = InttraServer.<ContainerAllocationConfig>builder()
                 .moduleGenerator(ContainerAllocationApplicationInjector::generator)

@@ -7,14 +7,17 @@ import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.contract.model.TestEntity;
+import com.inttra.mercury.cam.core.exceptions.BatchSaveFailedException;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class AbstractDynamoDBRepositoryTest {
 
@@ -113,5 +116,13 @@ public class AbstractDynamoDBRepositoryTest {
         assertThat(dao.findAll()).isNotEmpty().hasSize(2).doesNotContain(te2);
     }
 
+    @Test
+    public void shouldFailSaveBatch() {
+        // given
+        List<TestEntity> noHashKeyEntities = Arrays.asList(new TestEntity(), new TestEntity());
 
+        //when/then
+        assertThatThrownBy(() -> dao.saveAll(noHashKeyEntities))
+                .isInstanceOf(BatchSaveFailedException.class);
+    }
 }

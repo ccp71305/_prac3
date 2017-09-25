@@ -32,9 +32,6 @@ public class ContractDao extends AbstractDynamoDBRepository<Contract, String> {
                 .withKeyConditionExpression("globalParticipantId = :val1")
                 .withExpressionAttributeValues(eav);
 
-        final List<Contract> itemsToGet = query(queryExpression);
-        
-        // because global secondary index does not return all attributes it's required to fetch entries once again
-        return tableMapper.batchLoad(itemsToGet);
+        return query(queryExpression);
     }
 }

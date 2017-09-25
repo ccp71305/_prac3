@@ -31,10 +31,6 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
                 .withKeyConditionExpression("globalParticipantId = :participantId and yearAndWeek between :from and :to")
                 .withExpressionAttributeValues(eav);
 
-        final List<Forecast> itemsToGet = query(queryExpression);
-
-        //TODO: move to upper class?
-        return tableMapper.batchLoad(itemsToGet);
+        return query(queryExpression);
     }
-
 }

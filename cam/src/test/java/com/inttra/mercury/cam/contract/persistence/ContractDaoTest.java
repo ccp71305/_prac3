@@ -5,13 +5,16 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.google.common.collect.ImmutableList;
+import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -98,10 +101,13 @@ public class ContractDaoTest {
     }
 
     private Contract createContract(int globalParticipantId, String contractNumber) {
+        ArrayList<Commitment> commitments = new ArrayList<>();
+        commitments.add(new Commitment(RateType.FAK, 1, "accountName"));
         final Contract contract = Contract.builder()
                 .globalParticipantId(globalParticipantId)
                 .contractNumber(contractNumber)
                 .carrierName("Carrier-" + contractNumber)
+                .commitments(commitments)
                 .build();
         contract.setUniqueId(contract.constructPrimaryKey());
         return contract;

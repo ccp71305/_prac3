@@ -14,6 +14,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 import javax.validation.Valid;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -39,6 +40,11 @@ public class ForecastDetails {
      */
     @NotBlank
     private String containerType;
+
+    /**
+     * Comments should have a limit as DDB record is limited in size
+     */
+    @Size(max = 1024)
     private String comments;
 
     @Valid

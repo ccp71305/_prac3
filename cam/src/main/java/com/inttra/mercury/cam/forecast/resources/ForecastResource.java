@@ -46,9 +46,14 @@ public class ForecastResource {
     public Map<Integer, List<Forecast>> getForecasts(@Context SecurityContext securityContext,
                                                @Pattern(regexp = YearAndWeek.REGEXP) @NotBlank @QueryParam("from") String from,
                                                @Pattern(regexp = YearAndWeek.REGEXP) @NotBlank @QueryParam("to") String to) throws NetworkParticipantNotFoundException {
+        final YearAndWeek rangeStart = YearAndWeek.of(from);
+        final YearAndWeek rangeEnd = YearAndWeek.of(to);
+        if (rangeStart.toInt() > rangeEnd.toInt()) {
+            throw new WebApplicationException("Range bounds are invalid, from is greater then to.", Response.Status.BAD_REQUEST);
+        }
         final User user = (User) securityContext.getUserPrincipal();
         try {
-            List<Forecast> forecasts = forecastService.find(user.getCompanyId(), YearAndWeek.of(from), YearAndWeek.of(to));
+            List<Forecast> forecasts = forecastService.find(user.getCompanyId(), rangeStart, rangeEnd);
             return forecasts.stream().collect(Collectors.groupingBy(Forecast::getYearAndWeek));
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
