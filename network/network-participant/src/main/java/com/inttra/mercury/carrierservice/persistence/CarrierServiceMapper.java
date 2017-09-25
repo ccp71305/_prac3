@@ -15,19 +15,19 @@ public interface CarrierServiceMapper {
     @Results(id = "CarrierServiceBasicResult", value = {
             @Result(property = "id", column = "id"),
             @Result(property = "name", column = "name"),
-            @Result(property = "inttraCompanyId", column = "inttraCompanyId")
+            @Result(property = "carrierParticipantId", column = "carrierParticipantId")
     })
-    @Select("SELECT id, name, inttraCompanyId  FROM CarrierService WHERE inttraCompanyId = #{inttraCompanyId}")
-    List<CarrierService> getCarrierServices(@Param("inttraCompanyId") final int inttraCompanyId);
+    @Select("SELECT id, name, carrierParticipantId  FROM CarrierService WHERE carrierParticipantId = #{carrierParticipantId}")
+    List<CarrierService> getCarrierServices(@Param("carrierParticipantId") final int carrierParticipantId);
 
     @Results(id = "CarrierServiceFullResult", value = {
             @Result(property = "id", column = "id"),
             @Result(property = "name", column = "name"),
-            @Result(property = "inttraCompanyId", column = "inttraCompanyId"),
+            @Result(property = "carrierParticipantId", column = "carrierParticipantId"),
             @Result(property = "ports", column = "id", javaType = List.class,
                     many = @Many(select = "getServicePorts"))
     })
-    @Select("SELECT id, name, inttraCompanyId FROM CarrierService WHERE id = #{id}")
+    @Select("SELECT id, name, carrierParticipantId FROM CarrierService WHERE id = #{id}")
     CarrierService getServiceById(@Param("id") int id);
 
     @Select({"SELECT serviceId, locationId, direction, portOrder, transitTime",
