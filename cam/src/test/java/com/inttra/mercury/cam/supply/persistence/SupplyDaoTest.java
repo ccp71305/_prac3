@@ -16,7 +16,6 @@ import org.junit.Test;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.Arrays;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -46,7 +45,7 @@ public class SupplyDaoTest {
 
         //then
         assertThat(supply.getUniqueId()).isNotNull();
-        Supply supplyFromDb = supplyDao.findOne(supply.getUniqueId());
+        Supply supplyFromDb = tableMapper.load(supply.getUniqueId());
         assertThat(supplyFromDb).isEqualTo(supply);
     }
 
@@ -55,7 +54,8 @@ public class SupplyDaoTest {
         //given
         Supply supply1 = createSupply();
         Supply supply2 = createSupply();
-        supplyDao.saveAll(Arrays.asList(supply1, supply2));
+        tableMapper.save(supply1);
+        tableMapper.save(supply2);
 
         //when
         List<Supply> supplies = supplyDao.findSupplies(GLOBAL_PARTICIPANT_ID, YEAR_AND_WEEK, YEAR_AND_WEEK);

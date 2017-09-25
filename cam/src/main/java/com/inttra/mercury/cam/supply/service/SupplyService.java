@@ -1,37 +1,41 @@
 package com.inttra.mercury.cam.supply.service;
 
-import com.google.common.collect.ImmutableList;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
-import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.List;
-import java.util.Optional;
 
 @Singleton
 public class SupplyService {
     private final SupplyDao supplyDao;
+    private final AuditService auditService;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
 
     @Inject
-    public SupplyService(SupplyDao supplyDao, NetworkParticipantServiceClient networkParticipantServiceClient) {
+    public SupplyService(SupplyDao supplyDao, AuditService auditService, NetworkParticipantServiceClient networkParticipantServiceClient) {
         this.supplyDao = supplyDao;
+        this.auditService = auditService;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
     }
 
     public List<Supply> find(Integer inttraCompanyId, YearAndWeek from, YearAndWeek to) throws NetworkParticipantNotFoundException {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-        // not yet implemented
-        return ImmutableList.of();
+        return supplyDao.findSupplies(globalParticipantId, from, to);
     }
 
-    public Optional<List<Supply>> save(Integer inttraCompanyId, List<Supply> supplies) throws NetworkParticipantNotFoundException {
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-        supplies.forEach(f -> f.setGlobalParticipantId(globalParticipantId));
-        return Optional.of(supplyDao.saveAll(supplies));
+    public List<Supply> save(User user, List<Supply> supplies) throws NetworkParticipantNotFoundException {
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
+        supplies.forEach(supply -> {
+            supply.setGlobalParticipantId(globalParticipantId);
+            supply.setAudit(auditService.generateAudit(supply, user));
+        });
+        return supplyDao.saveAll(supplies);
     }
 }

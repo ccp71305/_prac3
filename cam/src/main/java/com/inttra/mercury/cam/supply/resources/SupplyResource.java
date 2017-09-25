@@ -4,9 +4,9 @@ import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
-import com.inttra.mercury.cam.supply.service.SupplyService;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.service.SupplyService;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.NotBlank;
 
@@ -26,7 +26,6 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Path("/supply")
@@ -63,10 +62,10 @@ public class SupplyResource {
     @POST
     @Timed
     @Path("/save")
-    public Optional<List<Supply>> saveSupplies(@Context SecurityContext securityContext, @Valid MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
+    public List<Supply> saveSupplies(@Context SecurityContext securityContext, @Valid MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
         final User user = (User) securityContext.getUserPrincipal();
         try {
-            return supplyService.save(user.getCompanyId(), multiSupply.toSupplies());
+            return supplyService.save(user, multiSupply.toSupplies());
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }

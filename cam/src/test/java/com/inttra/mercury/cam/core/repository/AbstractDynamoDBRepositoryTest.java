@@ -14,6 +14,7 @@ import org.junit.ClassRule;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -48,7 +49,8 @@ public class AbstractDynamoDBRepositoryTest {
     }
 
     private void createTable() {
-        tableMapper.createTableIfNotExists(new ProvisionedThroughput(3L, 3L));
+        tableMapper.deleteTableIfExists();
+        tableMapper.createTable(new ProvisionedThroughput(3L, 3L));
     }
 
     private void prepareData() {
@@ -124,5 +126,31 @@ public class AbstractDynamoDBRepositoryTest {
         //when/then
         assertThatThrownBy(() -> dao.saveAll(noHashKeyEntities))
                 .isInstanceOf(BatchSaveFailedException.class);
+    }
+
+    @Test
+    public void shouldAssignInitialVersionValue() {
+        //given
+        TestEntity testEntity = new TestEntity("abc", 12, "#123");
+
+        // when
+        dao.save(testEntity);
+
+        // then
+        final TestEntity testEntityFromDB = tableMapper.load(testEntity.getId());
+        assertThat(testEntityFromDB.getVersion()).isEqualTo(1);
+    }
+
+    @Test
+    public void shouldAssignInitialVersionValueForBatchSave() {
+        //given
+        TestEntity testEntity = new TestEntity("xyz", 12, "#123");
+
+        // when
+        dao.saveAll(Collections.singletonList(testEntity));
+
+        // then
+        final TestEntity testEntityFromDB = tableMapper.load(testEntity.getId());
+        assertThat(testEntityFromDB.getVersion()).isEqualTo(1);
     }
 }

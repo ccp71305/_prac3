@@ -1,6 +1,5 @@
 package com.inttra.mercury.cam.core.repository;
 
-import com.amazonaws.AmazonServiceException;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
@@ -9,6 +8,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedList;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedScanList;
 import com.inttra.mercury.cam.core.exceptions.BatchSaveFailedException;
+import com.inttra.mercury.cam.core.model.Versioned;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Slf4j
-public abstract class AbstractDynamoDBRepository<T, K> implements DynamoDBRepository<T, K> {
+public abstract class AbstractDynamoDBRepository<T extends Versioned, K> implements DynamoDBRepository<T, K> {
 
     protected final DynamoDBTableMapper<T, K, ?> tableMapper;
 
@@ -32,6 +32,9 @@ public abstract class AbstractDynamoDBRepository<T, K> implements DynamoDBReposi
 
     @Override
     public List<T> saveAll(final List<T> entities) {
+        // batch saveAll does not set version automatically
+        entities.forEach(each -> each.setVersion(1));
+
         List<DynamoDBMapper.FailedBatch> failedBatches = tableMapper.batchSave(entities);
 
         /**
@@ -44,7 +47,6 @@ public abstract class AbstractDynamoDBRepository<T, K> implements DynamoDBReposi
             for (DynamoDBMapper.FailedBatch batch : failedBatches) {
                 log.error("Failed to save items: " + batch.getException());
                 log.error("Unable to save " + batch.getUnprocessedItems());
-
             }
             throw new BatchSaveFailedException(failedBatches);
         }

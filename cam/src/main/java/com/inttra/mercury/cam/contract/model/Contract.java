@@ -14,7 +14,7 @@ import com.inttra.mercury.cam.core.converter.LocalDateTypeConverter;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
 import com.inttra.mercury.cam.core.model.RateType;
-import com.inttra.mercury.cam.core.model.VersionAware;
+import com.inttra.mercury.cam.core.model.Versioned;
 import io.dropwizard.validation.ValidationMethod;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -35,7 +35,7 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true, value = {"globalParticipantId"})
 @EqualsAndHashCode(of = {"globalParticipantId", "contractNumber", "effectiveFrom", "effectiveUntil"})
 @DynamoDBTable(tableName = "CAM_CONTRACT")
-public class Contract implements VersionAware, Auditable {
+public class Contract implements Versioned, Auditable {
 
     @DynamoDBHashKey(attributeName = "uniqueId")
     private String uniqueId;
