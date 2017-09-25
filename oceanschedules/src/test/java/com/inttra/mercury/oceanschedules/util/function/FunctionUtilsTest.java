@@ -66,7 +66,7 @@ public class FunctionUtilsTest {
         System.out.println("testCalculateScheduleTransitDurationNullTimes");
         ZonedDateTime dateBegin = null;
         ZonedDateTime dateEnd = null;
-        Integer scheduleTransitDuration = FunctionUtils.calculateScheduleTransitDuration().apply(
+        Integer scheduleTransitDuration = FunctionUtils.calculateTransitDuration().apply(
                 dateBegin, dateEnd);
         Assert.assertEquals("Expected duration is null", null, scheduleTransitDuration);
     }
@@ -79,7 +79,7 @@ public class FunctionUtilsTest {
         System.out.println("testCalculateScheduleTransitDurationSameTimes");
         ZonedDateTime dateBegin = ZonedDateTime.now();
         ZonedDateTime dateEnd = dateBegin;
-        Integer scheduleTransitDuration = FunctionUtils.calculateScheduleTransitDuration().apply(
+        Integer scheduleTransitDuration = FunctionUtils.calculateTransitDuration().apply(
                 dateBegin, dateEnd);
         Assert.assertEquals("Expected duration = 0 + 1", new Integer(1), scheduleTransitDuration);
     }
@@ -92,7 +92,7 @@ public class FunctionUtilsTest {
         System.out.println("testCalculateScheduleTransitDurationSuccess");
         ZonedDateTime dateBegin = ZonedDateTime.now();
         ZonedDateTime dateEnd = dateBegin.plusDays(3);
-        Integer scheduleTransitDuration = FunctionUtils.calculateScheduleTransitDuration().apply(
+        Integer scheduleTransitDuration = FunctionUtils.calculateTransitDuration().apply(
                 dateBegin, dateEnd);
         Assert.assertEquals("Expected duration = 3 + 1", new Integer(4), scheduleTransitDuration);
     }

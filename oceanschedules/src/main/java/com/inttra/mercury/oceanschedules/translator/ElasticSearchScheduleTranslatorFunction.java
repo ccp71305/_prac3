@@ -90,7 +90,7 @@ public class ElasticSearchScheduleTranslatorFunction extends ScheduleTranslatorF
 
     @Override
     public Integer getTotalDuration(Map scheduleDataHit) {
-        return FunctionUtils.calculateScheduleTransitDuration().apply(getOriginDepartureDate(
+        return FunctionUtils.calculateTransitDuration().apply(getOriginDepartureDate(
                 scheduleDataHit), getDestinationArrivalDate(scheduleDataHit));
     }
 
