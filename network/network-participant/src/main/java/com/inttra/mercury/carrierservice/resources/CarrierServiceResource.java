@@ -38,7 +38,7 @@ public class CarrierServiceResource {
     @Timed
     public List<CarrierService> getServices(@QueryParam("load") int loadLocationId,
                                             @QueryParam("discharge") int dischargeLocationId,
-                                            @NotNull @QueryParam("id") Integer carrierParticipantId) {
+                                            @NotNull @QueryParam("participantid") Integer carrierParticipantId) {
         return carrierServiceDao.getCarrierServices(carrierParticipantId);
     }
 
