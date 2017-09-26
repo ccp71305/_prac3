@@ -20,3 +20,4 @@ local.yaml
 /db-migration/src/main/resources/local.connection.properties
 /db-migration/src/main/resources/dev.connection.properties
 /network/server/nbactions.xml
+/oceanschedules-loader/nbactions.xml
