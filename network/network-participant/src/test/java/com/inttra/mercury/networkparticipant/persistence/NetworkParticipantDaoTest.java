@@ -77,6 +77,7 @@ public class NetworkParticipantDaoTest {
     public void getNetworkParticipantsByIds() throws Exception {
         NetworkParticipant networkParticipant1 = addNetworkParticipant("Sample Corporation1");
         NetworkParticipant networkParticipant2 = addNetworkParticipant("Sample Corporation2");
+        addNetworkParticipant("Sample Corporation3");
 
         final List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipants(asList(networkParticipant1.getId(), networkParticipant2.getId()));
         assertThat(networkParticipants).hasSize(2);
