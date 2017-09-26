@@ -8,10 +8,8 @@ import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeSe
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.util.CarrierDataField;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -20,6 +18,7 @@ import java.util.stream.Collectors;
  */
 public class NetworkParticipantClient {
 
+    public final static String NETWORK_FUNCTION_CODE = "networkFunctionCode";
     private final OceanSchedulesRestExchangeService restExchangeService;
     private final ServiceLocator serviceLocator;
 
@@ -43,8 +42,16 @@ public class NetworkParticipantClient {
         if (inttraCarrierDataResourceConfig == null) {
             throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED);
         }
-        List<Map> carrierDataMap = restExchangeService.exchange(inttraCarrierDataResourceConfig, Map.class);
-        List<CarrierData> carrierData = buildCarrierData(carrierDataMap);
+        if (inttraCarrierDataResourceConfig.getQueryParams() == null ) {
+            inttraCarrierDataResourceConfig.setQueryParams(new HashMap<String,Object>());
+        }
+        List<CarrierData> carrierData = new ArrayList<>();
+        for (CarrierNetworkFunctionCode carrierNetworkFunctionCode: CarrierNetworkFunctionCode.values() ) {
+            inttraCarrierDataResourceConfig.getQueryParams().put(NETWORK_FUNCTION_CODE, carrierNetworkFunctionCode.getAttribute());
+            List<Map> carrierDataMap = restExchangeService.exchange(inttraCarrierDataResourceConfig, Map.class);
+            carrierData.addAll( buildCarrierData(carrierDataMap) );
+        }
+
         if (null != carrierData && !carrierData.isEmpty()) {
             return carrierData;
         } else {
