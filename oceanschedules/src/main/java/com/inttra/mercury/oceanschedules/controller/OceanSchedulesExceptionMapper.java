@@ -8,7 +8,6 @@ import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import java.util.Optional;
 import javax.ws.rs.core.Response;
-import javax.ws.rs.ext.ExceptionMapper;
 import javax.ws.rs.ext.Provider;
 import lombok.extern.slf4j.Slf4j;
 
@@ -19,7 +18,7 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Provider
 @Slf4j
-public class OceanSchedulesExceptionMapper implements ExceptionMapper<Exception> {
+public class OceanSchedulesExceptionMapper extends MercuryExceptionMapper {
 
     /**
      * This method handles exceptions that will map to a 400. If not found, it should return a null

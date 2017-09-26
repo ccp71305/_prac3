@@ -18,24 +18,23 @@ import com.inttra.mercury.module.JerseyClientModule;
 import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.Application;
 import io.dropwizard.Configuration;
-import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.cli.CheckCommand;
 import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
-import lombok.Builder;
-import lombok.Singular;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.jetty.servlets.DoSFilter;
-import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
-import javax.ws.rs.client.Client;
-import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
+import javax.ws.rs.client.Client;
+import javax.ws.rs.ext.ExceptionMapper;
+import lombok.Builder;
+import lombok.Singular;
+import lombok.extern.slf4j.Slf4j;
+import org.eclipse.jetty.servlets.DoSFilter;
+import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
 
 /**
  * Inttra Server
@@ -58,7 +57,6 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     private HashMap<String, Class<? extends HealthCheck>> healthCheckMap;
     private Class<T> configurationClass;
     private ExceptionMapper exceptionMapper;
-    private AssetsBundle assetsBundle;
 
     /**
      * For Testing, Dropwizard Apprule requires a default constructor.
@@ -85,7 +83,6 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         this.healthCheckMap = healthCheckMap;
         this.configurationClass = configurationClass;
         this.exceptionMapper = exceptionMapper;
-        this.assetsBundle = bundle;
     }
 
     @Override
