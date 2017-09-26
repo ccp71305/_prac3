@@ -27,7 +27,7 @@ public class NetworkParticipantClientTest {
 
     private NetworkParticipantClient carrierDataService;
 
-    private List<Map> carrierResponseList;
+    private List<Map> carrierDataResponseList;
 
     @Mocked
     private OceanSchedulesRestExchangeService restExchangeService;
@@ -41,7 +41,7 @@ public class NetworkParticipantClientTest {
     @Before
     public void setUp() {
         carrierDataService = new NetworkParticipantClient(restExchangeService, serviceLocator);
-        carrierResponseList = new ArrayList<>();
+        carrierDataResponseList = new ArrayList<>();
         loadCarrierData();
     }
 
@@ -299,7 +299,7 @@ public class NetworkParticipantClientTest {
         carrierDataServiceMockUp.initializeBuildCarrierDataSuccessMockUp();
         List<CarrierData> result = Deencapsulation.invoke(carrierDataService, "buildCarrierData",
                 new Class<?>[]{List.class},
-                carrierResponseList);
+                carrierDataResponseList);
         Assert.assertEquals("Expected result carrierId = myCarrierId ", "myCarrierId",
                 result.get(0).getCarrierId());
     }
@@ -343,7 +343,7 @@ public class NetworkParticipantClientTest {
         carrierDataServiceMockUp.initializeBuildCarrierDataMapNullCarrierDataMockUp();
         List<CarrierData> result = Deencapsulation.invoke(carrierDataService, "buildCarrierData",
                 new Class<?>[]{List.class},
-                carrierResponseList);
+                carrierDataResponseList);
         Assert.assertEquals("Expected result size = 0 ", 0, result.size());
     }
 
@@ -388,7 +388,7 @@ public class NetworkParticipantClientTest {
         try {
             Deencapsulation.invoke(carrierDataService, "buildCarrierData",
                     new Class<?>[]{List.class},
-                    carrierResponseList);
+                    carrierDataResponseList);
         } catch (MercuryOSServiceException ex) {
             errorCode = ex.getErrorCode();
         }
@@ -504,7 +504,7 @@ public class NetworkParticipantClientTest {
         System.out.println("testMapCarrierDataSuccess");
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
                 new Class<?>[]{Map.class},
-                carrierResponseList.get(0));
+                carrierDataResponseList.get(0));
         Assert.assertEquals("Expected result with carrierId = 3", "3", result.getCarrierId());
     }
 
@@ -580,9 +580,9 @@ public class NetworkParticipantClientTest {
         try {
             Map<String, Object> carrierDataResponseMap = carrierDataServiceMockUp.getObjectMapper().
                     readValue(responseJsonString, Map.class);
-            carrierResponseList.add(carrierDataResponseMap);
+            carrierDataResponseList.add(carrierDataResponseMap);
         } catch (IOException ex) {
-            throw new RuntimeException("Test VO initialization error.");
+            throw new RuntimeException("Test initialization error.");
         }
 
     }
