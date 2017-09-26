@@ -2,9 +2,11 @@ package com.inttra.mercury.oceanschedules.controller;
 
 import com.inttra.mercury.controller.MercuryExceptionMapper;
 import com.inttra.mercury.exception.MercurySecurityException;
+import com.inttra.mercury.exception.MercurySecurityException.MER_SEC_EX;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import java.util.Optional;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 import javax.ws.rs.ext.Provider;
@@ -22,11 +24,9 @@ public class OceanSchedulesExceptionMapper implements ExceptionMapper<Exception>
     /**
      * This method handles exceptions that will map to a 400. If not found, it should return a null
      *
-     * @param exception
-     * @return
      */
     @Override
-    public Response handleMercuryRequestException(MercuryUuidException exception) {
+    public Optional<Response> handleMercuryRequestException(MercuryUuidException exception) {
         MercuryOSRequestException mre = null;
         if (exception instanceof MercuryOSRequestException) {
             mre = (MercuryOSRequestException) exception;
@@ -36,18 +36,16 @@ public class OceanSchedulesExceptionMapper implements ExceptionMapper<Exception>
         if (mre == null) {
             return null;
         }
-        return Response.status(Response.Status.BAD_REQUEST).entity(
-                buildExceptionRTO(mre)).build();
+        return Optional.ofNullable(Response.status(Response.Status.BAD_REQUEST).entity(
+                buildExceptionResponse(mre)).build());
     }
 
     /**
      * This method handles exceptions that will map to a 500. If not found, it should return a null
      *
-     * @param exception
-     * @return
      */
     @Override
-    public Response handleMercuryServiceException(MercuryUuidException exception) {
+    public Optional<Response> handleMercuryServiceException(MercuryUuidException exception) {
         MercuryOSServiceException mse = null;
         if (exception instanceof MercuryOSServiceException) {
             mse = (MercuryOSServiceException) exception;
@@ -58,19 +56,17 @@ public class OceanSchedulesExceptionMapper implements ExceptionMapper<Exception>
         if (mse == null) {
             return null;
         }
-        return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(
-                buildExceptionRTO(mse)).build();
+        return Optional.ofNullable(Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(
+                buildExceptionResponse(mse)).build());
     }
 
     /**
      * This method handles exceptions that will map to a 401 or 403. If not found, it should return
      * a null
      *
-     * @param exception
-     * @return
      */
     @Override
-    public Response handleMercurySecurityException(MercuryUuidException exception) {
+    public Optional<Response> handleMercurySecurityException(MercuryUuidException exception) {
         MercurySecurityException mse = null;
         if (exception instanceof MercurySecurityException) {
             mse = (MercurySecurityException) exception;
@@ -81,13 +77,13 @@ public class OceanSchedulesExceptionMapper implements ExceptionMapper<Exception>
         if (mse == null) {
             return null;
         }
-        if (mse.getErrorCode() == MercurySecurityException.MER_SEC_EX.MERCURY_RESOURCE_UNAUTHORIZED.
+        if (mse.getErrorCode() == MER_SEC_EX.MERCURY_RESOURCE_UNAUTHORIZED.
                 getErrorCode()) {
-            return Response.status(Response.Status.UNAUTHORIZED).entity(
-                    buildExceptionRTO(mse)).build();
+            return Optional.ofNullable(Response.status(Response.Status.UNAUTHORIZED).entity(
+                    buildExceptionResponse(mse)).build());
         } else {
-            return Response.status(Response.Status.FORBIDDEN).entity(
-                    buildExceptionRTO(mse)).build();
+            return Optional.ofNullable(Response.status(Response.Status.FORBIDDEN).entity(
+                    buildExceptionResponse(mse)).build());
         }
     }
 }

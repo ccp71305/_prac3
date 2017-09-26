@@ -2,7 +2,7 @@ package com.inttra.mercury.controller;
 
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.inttra.mercury.exception.MercuryUuidException;
-import com.inttra.mercury.exception.model.ExceptionResponseRTO;
+import com.inttra.mercury.exception.model.ExceptionResponse;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import com.inttra.mercury.resources.util.LanguageMapper;
 import java.util.Locale;
@@ -38,29 +38,22 @@ public class MercuryExceptionMapper implements ExceptionMapper<Exception> {
     public final Response toResponse(Exception exception) {
         log.error("Logging in MercuryExceptionMapper:");
         log.error("mercuryException -> ", exception);
-
         Optional<Response> optionalResponse;
         if (exception instanceof MercuryUuidException) {
-            if ((optionalResponse = Optional.ofNullable(handleMercuryRequestException(
-                    (MercuryUuidException) exception))).isPresent()) {
-                return optionalResponse.get();
-            } else if ((optionalResponse = Optional.ofNullable(handleMercuryServiceException(
-                    (MercuryUuidException) exception))).isPresent()) {
-                return optionalResponse.get();
-            } else if ((optionalResponse = Optional.ofNullable(handleMercurySecurityException(
-                    (MercuryUuidException) exception))).isPresent()) {
+            MercuryUuidException mue = (MercuryUuidException) exception;
+            if ((optionalResponse = handleMercuryRequestException(mue)).isPresent() ||
+                    (optionalResponse = handleMercuryServiceException(mue)).isPresent() ||
+                    (optionalResponse = handleMercurySecurityException(mue)).isPresent()) {
                 return optionalResponse.get();
             }
         } else if (exception instanceof WebApplicationException) {
-            if ((optionalResponse = Optional.ofNullable(handleWebApplicationException(
-                    (WebApplicationException) exception))).isPresent()) {
+            WebApplicationException wae = (WebApplicationException) exception;
+            if ((optionalResponse = handleWebApplicationException(wae)).isPresent()) {
                 return optionalResponse.get();
             }
-        } else if ((optionalResponse = Optional.ofNullable(handleApplicationException(
-                exception))).isPresent()) {
+        } else if ((optionalResponse = handleApplicationException(exception)).isPresent()) {
             return optionalResponse.get();
-        } else if ((optionalResponse = Optional.ofNullable(handleUnrecognizedPropertyException(
-                exception))).isPresent()) {
+        } else if ((optionalResponse = handleUnrecognizedPropertyException(exception)).isPresent()) {
             return optionalResponse.get();
         }
         return handleUnknownExceptionType(exception);
@@ -70,7 +63,7 @@ public class MercuryExceptionMapper implements ExceptionMapper<Exception> {
      * This method can be overridden to handle application defined mercury request exceptions
      * (non-security related http 400 level) that extend the MercuryUuidException class
      */
-    public Response handleMercuryRequestException(MercuryUuidException exception) {
+    public Optional<Response> handleMercuryRequestException(MercuryUuidException exception) {
         return null;
     }
 
@@ -78,7 +71,7 @@ public class MercuryExceptionMapper implements ExceptionMapper<Exception> {
      * This method can be overridden to handle application defined mercury request exceptions (http
      * 500 level) that extend the MercuryUuidException class
      */
-    public Response handleMercuryServiceException(MercuryUuidException exception) {
+    public Optional<Response> handleMercuryServiceException(MercuryUuidException exception) {
         return null;
     }
 
@@ -86,53 +79,56 @@ public class MercuryExceptionMapper implements ExceptionMapper<Exception> {
      * This method can be overridden to handle application defined mercury security exceptions (http
      * 401 and 403 level) that extend the MercuryUuidException class.
      */
-    public Response handleMercurySecurityException(MercuryUuidException exception) {
+    public Optional<Response> handleMercurySecurityException(MercuryUuidException exception) {
         return null;
     }
 
     /**
      * This method can be overridden to handle custom exceptions defined by applications outside of
      * a MercuryUuidException. If this method is overridden, the implementation should subsequently
-     * call the buildExceptionRTO() method in this class to conform to the unified payload object
-     * which should be returned from all mercury services applications
+     * call the buildExceptionResponse() method in this class to conform to the unified payload
+     * object which should be returned from all mercury services applications
      */
-    public Response handleApplicationException(Exception exception) {
+    public Optional<Response> handleApplicationException(Exception exception) {
         return null;
     }
 
-    private Response handleUnrecognizedPropertyException(Exception exception) {
+    private Optional<Response> handleUnrecognizedPropertyException(Exception exception) {
         if (exception instanceof UnrecognizedPropertyException) {
-            return Response.status(Response.Status.BAD_REQUEST).entity(
-                    buildExceptionRTO(
-                            new MercuryUuidException(0, "Invalid request payload"))).build();
+            return Optional.ofNullable(Response.status(Response.Status.BAD_REQUEST).entity(
+                    buildExceptionResponse(new MercuryUuidException(0, "Invalid request payload")))
+                    .build());
         }
         return null;
     }
 
     private Response handleUnknownExceptionType(Exception exception) {
-        return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(buildExceptionRTO(
-                new MercuryUuidException(0, exception.getClass().getSimpleName()))).build();
+        return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(
+                buildExceptionResponse(new MercuryUuidException(0, exception.getClass()
+                        .getSimpleName()))).build();
     }
 
-    private Response handleWebApplicationException(WebApplicationException webApplicationException) {
+    private Optional<Response> handleWebApplicationException(
+            WebApplicationException webApplicationException) {
+        Response response = null;
         int status = webApplicationException.getResponse().getStatus();
         if (status == Response.Status.UNAUTHORIZED.getStatusCode()) {
-            return Response.status(Response.Status.UNAUTHORIZED).entity(
-                    buildExceptionRTO(webApplicationException)).build();
+            response = Response.status(Response.Status.UNAUTHORIZED).entity(
+                    buildExceptionResponse(webApplicationException)).build();
         } else if (status == Response.Status.FORBIDDEN.getStatusCode()) {
-            return Response.status(Response.Status.FORBIDDEN).entity(
-                    buildExceptionRTO(webApplicationException)).build();
+            response = Response.status(Response.Status.FORBIDDEN).entity(
+                    buildExceptionResponse(webApplicationException)).build();
         } else if (status == Response.Status.BAD_REQUEST.getStatusCode()) {
-            return Response.status(Response.Status.BAD_REQUEST).entity(
-                    buildExceptionRTO(webApplicationException)).build();
+            response = Response.status(Response.Status.BAD_REQUEST).entity(
+                    buildExceptionResponse(webApplicationException)).build();
         } else if (status == Response.Status.INTERNAL_SERVER_ERROR.getStatusCode()) {
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(
-                    buildExceptionRTO(webApplicationException)).build();
+            response = Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(
+                    buildExceptionResponse(webApplicationException)).build();
         }
-        return null;
+        return Optional.ofNullable(response);
     }
 
-    protected final ExceptionResponseRTO buildExceptionRTO(Exception exception) {
+    protected final ExceptionResponse buildExceptionResponse(Exception exception) {
         String languageHeader = httpServletRequest.getHeader(HttpHeaderEnum.ACCEPT_LANGUAGE.
                 getAttribute());
         Locale locale = Locale.ENGLISH;
@@ -149,10 +145,10 @@ public class MercuryExceptionMapper implements ExceptionMapper<Exception> {
         }
         if (exception instanceof MercuryUuidException) {
             MercuryUuidException mercuryException = (MercuryUuidException) exception;
-            return new ExceptionResponseRTO(xRequestIdHeader, String.valueOf(mercuryException.
+            return new ExceptionResponse(xRequestIdHeader, String.valueOf(mercuryException.
                     getErrorCode()), Sets.newSet(mercuryException.getLocalizedMessage(locale)));
         } else {
-            return new ExceptionResponseRTO(xRequestIdHeader, "0", Sets.newSet(exception.
+            return new ExceptionResponse(xRequestIdHeader, "0", Sets.newSet(exception.
                     getMessage()));
         }
     }

@@ -6,13 +6,13 @@ import java.util.Set;
  * rest contract object for exception responses
  *
  */
-public class ExceptionResponseRTO {
+public class ExceptionResponse {
 
     private final String uuid;
     private final String errorCode;
     private final Set<String> errorMessages;
 
-    public ExceptionResponseRTO(String uuid, String errorCode, Set<String> errorMessage) {
+    public ExceptionResponse(String uuid, String errorCode, Set<String> errorMessage) {
         this.uuid = uuid;
         this.errorCode = errorCode;
         this.errorMessages = errorMessage;

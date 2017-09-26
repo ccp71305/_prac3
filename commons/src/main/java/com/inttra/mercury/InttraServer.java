@@ -9,7 +9,6 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.ConfigProcessingServerCommand;
 import com.inttra.mercury.config.CustomConfigurationFactoryFactory;
 import com.inttra.mercury.config.DatabaseAppConfig;
-import com.inttra.mercury.controller.MercuryExceptionMapper;
 import com.inttra.mercury.filters.CORSCustomFilter;
 import com.inttra.mercury.filters.MercuryRequestLoggingFilter;
 import com.inttra.mercury.health.AppHealthCheck;
@@ -170,9 +169,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     }
 
     private void registerExceptions() {
-        if (exceptionMapper == null) {
-            environment.jersey().register(new MercuryExceptionMapper());
-        } else {
+        if (exceptionMapper != null) {
             environment.jersey().register(exceptionMapper);
         }
     }
