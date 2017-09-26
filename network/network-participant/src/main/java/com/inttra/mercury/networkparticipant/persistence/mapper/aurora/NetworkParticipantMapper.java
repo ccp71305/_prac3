@@ -1,8 +1,21 @@
 package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
 
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.networkparticipant.model.*;
-import org.apache.ibatis.annotations.*;
+import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Many;
+import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.SelectProvider;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -34,6 +47,8 @@ public interface NetworkParticipantMapper {
                     many = @Many(select = "getFunction"))
     })
     NetworkParticipant selectById(int id);
+
+    List<NetworkParticipant> selectByIds(List<Integer> ids);
 
     @Select({"select n.Id, n.globalId, n.name, n.name1, n.name2, n.registered, n.headquarter, n.globalParentId, n.status,",
           "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.status = 'Active'"})

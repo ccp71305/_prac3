@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper">
+
+    <resultMap type="com.inttra.mercury.networkparticipant.model.NetworkParticipant" id="networkParticipantsResultMap">
+        <id property="id" column="np_id"/>
+        <result property="globalId" column="np_global_id"/>
+        <result property="name" column="np_name"/>
+        <result property="name1" column="np_name_1"/>
+        <result property="name2" column="np_name_2"/>
+        <result property="registered" column="np_registered"/>
+        <result property="headquarter" column="np_headquarter"/>
+        <result property="globalParentId" column="np_global_parent_id"/>
+        <result property="status" column="np_status"/>
+        <result property="createdDateUtc" column="np_created_date"/>
+        <result property="createdBy" column="np_created_by"/>
+        <result property="lastModifiedDateUtc" column="np_last_modified_date"/>
+        <result property="lastModifiedBy" column="np_last_modified_by"/>
+
+        <collection property="address" resultMap="addressResultMap"/>
+        <collection property="networkFunction" resultMap="networkFunctionResultMap"/>
+        <collection property="identifier" resultMap="identifierResultMap"/>
+    </resultMap>
+
+    <resultMap id="addressResultMap" type="com.inttra.mercury.networkparticipant.model.Address">
+        <id property="id" column="a_id"/>
+        <result property="networkParticipantId" column="np_id"/>
+        <result property="type" column="a_type"/>
+        <result property="street1" column="a_street_1"/>
+        <result property="street2" column="a_street_2"/>
+        <result property="street3" column="a_street_3"/>
+        <result property="postalCode" column="a_post_code"/>
+        <result property="city" column="a_city"/>
+        <result property="subdivision" column="a_subdivision"/>
+        <result property="country" column="a_latitude"/>
+        <result property="longitude" column="a_longitude"/>
+        <result property="geoLocationId" column="a_geo_location_id"/>
+        <result property="url" column="a_url"/>
+        <result property="lastModifiedDateUtc" column="a_last_modified_date"/>
+        <result property="lastModifiedBy" column="a_last_modified_by"/>
+    </resultMap>
+
+    <resultMap id="networkFunctionResultMap" type="com.inttra.mercury.networkparticipant.model.NetworkFunction">
+        <result property="networkParticipantId" column="np_id"/>
+        <result property="type" column="f_type"/>
+        <result property="functionCode" column="f_function_code"/>
+        <result property="active" column="f_active"/>
+        <result property="lastModifiedDateUtc" column="f_last_modified_date"/>
+        <result property="lastModifiedBy" column="f_last_modified_by"/>
+    </resultMap>
+
+    <resultMap id="identifierResultMap" type="com.inttra.mercury.model.Identifier">
+        <result property="parentId" column="np_id"/>
+        <result property="type" column="i_type"
+                javaType="com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType"/>
+        <result property="value" column="i_value"/>
+        <result property="effectiveFromUtc" column="i_effective_from"/>
+        <result property="lastModifiedDateUtc" column="i_last_modified_date"/>
+        <result property="lastModifiedBy" column="i_last_modified_by"/>
+        <result property="effectiveUntilUtc" column="i_effective_until"/>
+    </resultMap>
+
+    <select id="selectByIds" parameterType="list" resultMap="networkParticipantsResultMap" resultType="list">
+        SELECT
+        np.Id AS np_id,
+        np.globalId AS np_global_id,
+        np.name AS np_name,
+        np.name1 AS np_name_1,
+        np.name2 AS np_name_2,
+        np.registered AS np_registered,
+        np.headquarter AS np_headquarter,
+        np.globalParentId AS np_global_parent_id,
+        np.status AS np_status,
+        np.createdDate AS np_created_date,
+        np.createdBy AS np_created_by,
+        np.lastModifiedDate AS np_last_modified_date,
+        np.lastModifiedBy AS np_last_modified_by,
+
+        a.Id AS a_id,
+        a.lastModifiedBy AS a_last_modified_by,
+        a.lastModifiedDate AS a_last_modified_date,
+        a.type AS a_type,
+        a.city AS a_city,
+        a.country AS a_country,
+        a.geoLocationId AS a_geo_location_id,
+        a.latitude AS a_latitude,
+        a.longitude AS a_longitute,
+        a.postalCode AS a_post_code,
+        a.street1 AS a_street_1,
+        a.street2 AS a_street_2,
+        a.street3 AS a_street_3,
+        a.subdivision AS a_subdivision,
+        a.url AS a_url,
+
+        i.type AS i_type,
+        i.lastModifiedDate AS i_last_modified_date,
+        i.lastModifiedBy AS i_last_modified_by,
+        i.effectiveFrom AS i_effective_from,
+        i.effectiveUntil AS i_effective_until,
+        i.value AS i_value,
+
+        f.lastModifiedBy AS f_last_modified_by,
+        f.lastModifiedDate AS f_last_modified_date,
+        f.active AS f_active,
+        f.functionCode AS f_function_code
+
+        FROM NetworkParticipant np
+
+        LEFT OUTER JOIN Address a ON a.NetworkParticipantId = np.Id
+        LEFT OUTER JOIN Identifier i ON i.NetworkParticipantId = np.Id
+        LEFT OUTER JOIN NetworkFunction f ON f.networkParticipantId = np.Id
+
+        WHERE np.Id IN
+        <foreach item="item" index="index" collection="list"
+                 open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+</mapper>

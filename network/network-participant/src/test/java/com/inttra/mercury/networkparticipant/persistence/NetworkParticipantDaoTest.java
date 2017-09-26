@@ -4,7 +4,11 @@ import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.networkparticipant.model.*;
+import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -20,6 +24,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
+import static com.google.common.primitives.Ints.asList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -66,6 +71,18 @@ public class NetworkParticipantDaoTest {
         final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipantById(networkParticipant1.getId());
         final int networkParticipantId = networkParticipant.getId();
         assertEquals(networkParticipant1.getId(), networkParticipantId);
+    }
+
+    @Test
+    public void getNetworkParticipantsByIds() throws Exception {
+        NetworkParticipant networkParticipant1 = addNetworkParticipant("Sample Corporation1");
+        NetworkParticipant networkParticipant2 = addNetworkParticipant("Sample Corporation2");
+
+        final List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipants(asList(networkParticipant1.getId(), networkParticipant2.getId()));
+        assertThat(networkParticipants).hasSize(2);
+
+        assertThat(networkParticipants.get(0).getId()).isEqualTo(networkParticipant1.getId());
+        assertThat(networkParticipants.get(1).getId()).isEqualTo(networkParticipant2.getId());
     }
 
     @Test
@@ -125,9 +142,6 @@ public class NetworkParticipantDaoTest {
         npIds.add(networkParticipant.getId());
 
         assertTrue(networkParticipant.getId() != 0);
-/*        System.out.println(participant.getIdentifier().get(0).getType());
-        System.out.println(participant.getIdentifier().get(1).getType());
-        System.out.println(participant.getIdentifier().get(2).getType());*/
         return participant;
     }
 
@@ -152,7 +166,7 @@ public class NetworkParticipantDaoTest {
         List<Address> addresses = new ArrayList<>();
         addresses.add(address);
 
-        Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier1 = new Identifier<NetworkParticipantIdentifierType>();
+        Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier1 = new Identifier<>();
         networkParticipantIdentifierTypeIdentifier1.setType(NetworkParticipantIdentifierType.inttraCompanyId);
         networkParticipantIdentifierTypeIdentifier1.setLastModifiedBy("Admin");
         networkParticipantIdentifierTypeIdentifier1.setValue("Fred");
