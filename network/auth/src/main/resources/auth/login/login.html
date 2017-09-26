@@ -27,7 +27,6 @@
 
     var url = new URL(window.location.href);
     var redirect_url = url.searchParams.get("redirect_url");
-    var redirect_url_fragment = url.searchParams.get("fragment");
 
     var oktaSignIn = new OktaSignIn({
         baseUrl: orgUrl,
@@ -52,7 +51,8 @@
                 xhr.onreadystatechange = function () {
                     if (xhr.readyState == XMLHttpRequest.DONE && this.status == 200) {
                         var token = JSON.parse(xhr.responseText);
-                        window.location = redirect_url + "?token=" + token.access_token + "&fragment=" + redirect_url_fragment;
+                        redirect_url = window.atob(redirect_url);
+                        window.location = redirect_url + "?token=" + token.access_token;
                     } else if (xhr.readyState == XMLHttpRequest.DONE && this.status != 200) {
                         var para = document.createElement("p");
                         para.setAttribute('style', 'padding-left: 40px');
