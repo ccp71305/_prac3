@@ -4,9 +4,13 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.cam.core.model.RateType;
 import io.dropwizard.validation.ValidationMethod;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotBlank;
 import org.hibernate.validator.constraints.NotEmpty;
@@ -19,7 +23,11 @@ import java.util.List;
 import java.util.function.Predicate;
 
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @DynamoDBDocument
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ForecastDetails {
     /**
      * Customer participant id chosen from connections. Required
@@ -68,11 +76,11 @@ public class ForecastDetails {
     public boolean isNACAllocationPreferenceValid() {
         if (allocationPreferences != null) {
             final Predicate<AllocationPreference> isNACType = ap -> RateType.NAC.equals(ap.getRateType());
-            final Predicate<AllocationPreference> noParticipant = ap -> ap.getCarrierParticipantId() < 1;
+            final Predicate<AllocationPreference> noParticipant = ap -> ap.getCarrierParticipantId() == null;
             final Predicate<AllocationPreference> noContract = ap -> StringUtils.isBlank(ap.getContractId());
             final boolean invalidEntryFound = allocationPreferences.stream()
                     .filter(isNACType)
-                    .anyMatch(ap -> noParticipant.test(ap) || noContract.test(ap));
+                    .anyMatch(ap -> noParticipant.or(noContract).test(ap));
             return !invalidEntryFound;
         }
         return true;
@@ -83,7 +91,7 @@ public class ForecastDetails {
     @ValidationMethod(message = "Allocation preference FAK without carrier should be the last preference.")
     public boolean isFAKAllocationPreferenceWithoutCarrierLastOne() {
         if (allocationPreferences != null) {
-            final Predicate<AllocationPreference> fakAllocationWithNoCarrier = ap -> RateType.FAK.equals(ap.getRateType()) && (ap.getCarrierParticipantId() < 1);
+            final Predicate<AllocationPreference> fakAllocationWithNoCarrier = ap -> RateType.FAK.equals(ap.getRateType()) && (ap.getCarrierParticipantId() == null);
             final Predicate<Integer> notLastElement = index -> index < allocationPreferences.size();
             
             int index = 0;

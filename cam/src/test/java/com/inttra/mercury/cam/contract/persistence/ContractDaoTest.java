@@ -67,6 +67,16 @@ public class ContractDaoTest {
     }
 
     @Test
+    public void shouldFindOnlyContractsWithGivenIds() {
+        // when
+        final List<Contract> all = contractDao.findByIds(ImmutableList.of("12|#123||", "14|#345||"));
+
+        // then
+        assertThat(all).isNotEmpty().hasSize(2).containsOnly(c1, c3);
+    }
+
+
+    @Test
     public void saveNewObject_shouldAssignInitialVersionValue() {
         // given
         final Contract contractToSave = createContract(15, "#999");
@@ -88,13 +98,13 @@ public class ContractDaoTest {
         assertThatThrownBy(() -> contractDao.save(c1))
                 .isExactlyInstanceOf(ConditionalCheckFailedException.class);
     }
-    
+
     @Test
     public void updateObject_shouldBeSuccessful_andUpdateVersion() {
 
         // when / then
         final Contract savedContract = contractDao.save(c1);
-        
+
         // then
         assertThat(savedContract).isNotNull();
         assertThat(savedContract.getVersion()).isEqualTo(2);

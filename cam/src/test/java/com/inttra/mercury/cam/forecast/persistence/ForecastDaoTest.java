@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.forecast.persistence;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
+import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
@@ -20,7 +21,6 @@ import org.junit.Test;
 
 import java.time.LocalDate;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -76,7 +76,10 @@ public class ForecastDaoTest {
         tableMapper.batchSave(forecasts);
 
         // when
-        List<Forecast> forecasts = forecastDao.findForecasts(GLOBAL_PARTICIPANT_ID, new YearAndWeek(2017, 38), new YearAndWeek(2017, 38));
+        List<Forecast> forecasts = forecastDao.findForecasts(
+                GLOBAL_PARTICIPANT_ID,
+                new YearAndWeek(2017, 38),
+                new YearAndWeek(2017, 38));
 
         // then
         assertThat(forecasts).hasSize(1);
@@ -126,33 +129,34 @@ public class ForecastDaoTest {
     }
 
     private Forecast createForecast(int yearAndWeek, int quantity) {
-        Forecast forecast = new Forecast();
+        final Forecast forecast = new Forecast();
         forecast.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID);
         forecast.setYearAndWeek(yearAndWeek);
         forecast.setQuantity(quantity);
-        final Audit audit = Audit.builder()
-                .createdBy("Admin")
-                .createdDateUtc(LocalDate.now())
-                .lastModifiedBy("Admin")
-                .lastModifiedDateUtc(LocalDate.now())
+        forecast.setAudit(Audit.builder()
+                                  .createdBy("Admin")
+                                  .createdDateUtc(LocalDate.now())
+                                  .lastModifiedBy("Admin")
+                                  .lastModifiedDateUtc(LocalDate.now())
+                                  .build());
+
+        final AllocationPreference allocationPreference = AllocationPreference.builder()
+                .carrierName("MSCU")
+                .carrierParticipantId(125)
+                .contractId("1584657|2017-12-30|2017-12-31")
+                .contractNumber("1584657")
+                .rateType(RateType.FAK)
+                .serviceId(1)
+                .serviceName("A3C ANL")
                 .build();
-        forecast.setAudit(audit);
-        ForecastDetails details = new ForecastDetails();
-        details.setCustomerParticipantId(18);
-        details.setPortOfLoad(new Seaport(1234324, "USNGG"));
-        details.setPortOfDischarge(new Seaport(12335465, "CNNNG"));
-        details.setComments("No comments.");
-        details.setContainerType("P5G0");
-        AllocationPreference allocationPreference = new AllocationPreference();
-        allocationPreference.setCarrierName("MSCU");
-        allocationPreference.setCarrierParticipantId(125);
-        allocationPreference.setContractId("1584657|2017-12-30|2017-12-31");
-        allocationPreference.setContractNumber("1584657");
-        allocationPreference.setRateType(RateType.FAK);
-        allocationPreference.setServiceId(1);
-        allocationPreference.setServiceName("A3C ANL");
-        details.setAllocationPreferences(Collections.singletonList(allocationPreference));
-        forecast.setDetails(details);
+        forecast.setDetails(ForecastDetails.builder()
+                                    .customerParticipantId(18)
+                                    .portOfLoad(new Seaport(1234324, "USNGG"))
+                                    .portOfDischarge(new Seaport(12335465, "CNNNG"))
+                                    .comments("No comments.")
+                                    .containerType("P5G0")
+                                    .allocationPreferences(ImmutableList.of(allocationPreference))
+                                    .build());
         return forecast;
     }
 }

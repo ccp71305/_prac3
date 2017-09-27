@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.forecast.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -11,6 +12,7 @@ import javax.validation.constraints.Min;
 @AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBDocument
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class Seaport {
     /**
      * Required field of seaport location id

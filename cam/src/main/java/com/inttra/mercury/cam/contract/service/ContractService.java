@@ -107,6 +107,10 @@ public class ContractService {
         final String contractId = createContractId(contractNumber, effectiveFrom, effectiveUntil, globalParticipantId);
         return contractDao.findOne(contractId);
     }
+    
+    public List<Contract> getContractsByIds(final List<String> contractIds){
+        return contractDao.findByIds(contractIds);
+    }
 
     private String createContractId(final String contractNumber,
                                     final LocalDate effectiveFrom,

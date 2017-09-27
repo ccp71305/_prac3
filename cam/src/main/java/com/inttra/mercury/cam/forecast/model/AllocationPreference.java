@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.forecast.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.cam.core.model.RateType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -15,6 +16,7 @@ import javax.validation.constraints.NotNull;
 @AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBDocument
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class AllocationPreference {
     
     @NotNull
@@ -24,7 +26,7 @@ public class AllocationPreference {
     /**
      * Carrier Participant Id. Required
      */
-    private int carrierParticipantId;
+    private Integer carrierParticipantId;
     private String carrierName;
 
     /**
@@ -36,6 +38,6 @@ public class AllocationPreference {
     /**
      * Carrier Service Id. Required
      */
-    private int serviceId;
+    private Integer serviceId;
     private String serviceName;
 }

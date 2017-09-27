@@ -12,6 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Singleton
@@ -33,5 +35,13 @@ public class ContractDao extends AbstractDynamoDBRepository<Contract, String> {
                 .withExpressionAttributeValues(eav);
 
         return query(queryExpression);
+    }
+    
+    public List<Contract> findByIds(final List<String> contractIds) {
+        final List<Contract> itemsToGet = contractIds.stream()
+                .filter(Objects::nonNull)
+                .map(id -> Contract.builder().uniqueId(id).build())
+                .collect(Collectors.toList());
+        return tableMapper.batchLoad(itemsToGet);
     }
 }

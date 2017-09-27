@@ -84,6 +84,14 @@ public class Contract implements Versioned, Auditable {
                 + (effectiveUntil == null ? "" : effectiveUntil.toEpochDay());
     }
 
+    @JsonIgnore
+    @DynamoDBIgnore
+    public boolean isActive(){
+        final LocalDate now = LocalDate.now();
+        return (effectiveFrom == null && effectiveUntil == null) 
+                || !((now.isBefore(effectiveFrom) || now.isAfter(effectiveUntil)));
+    }
+    
     @ValidationMethod(message = "Incorrect effectiveFrom date. Should be in (-2 years, +3 years) range.")
     @JsonIgnore
     @DynamoDBIgnore

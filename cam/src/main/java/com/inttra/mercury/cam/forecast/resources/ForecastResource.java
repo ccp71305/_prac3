@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
@@ -65,6 +66,8 @@ public class ForecastResource {
             return forecastService.save(user, multiForecast.toSingleWeekForecasts());
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
+        } catch (ValidationException e) {
+            throw new WebApplicationException(e.getMessage(),Response.Status.BAD_REQUEST);
         }
     }
 }

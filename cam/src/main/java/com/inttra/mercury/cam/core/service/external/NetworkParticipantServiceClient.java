@@ -23,6 +23,7 @@ public class NetworkParticipantServiceClient {
 
     private static final String SERVICE_NAME = "network-participant";
     private static final String GET_NP_PATH = "/network/reference/participants";
+    private static final String GET_NP_BY_ID_PATH = "/network/reference/participants/{networkParticipantId}";
 
     private final Client jerseyClient;
     private final String npServiceUrl;
@@ -55,6 +56,22 @@ public class NetworkParticipantServiceClient {
             return Optional.empty();
         } catch (Exception ex) {
             log.error("Cannot get networkParticipant with inttraCompanyId: " + inttraCompanyId, ex);
+            return Optional.empty();
+        }
+    }
+
+    public Optional<NetworkParticipant> getNetworkParticipantById(final Integer networkParticipantId) {
+        final Token token = authClient.getToken();
+        final Invocation.Builder request = jerseyClient.target(npServiceUrl + GET_NP_BY_ID_PATH)
+                .resolveTemplate("networkParticipantId", networkParticipantId)
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
+
+        try {
+            final NetworkParticipant networkParticipant = request.get(NetworkParticipant.class);
+            return Optional.of(networkParticipant);
+        } catch (Exception ex) {
+            log.error("Cannot get networkParticipant with id: " + networkParticipantId, ex);
             return Optional.empty();
         }
     }

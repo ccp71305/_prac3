@@ -2,11 +2,15 @@ package com.inttra.mercury.cam.forecast.service;
 
 
 import com.inttra.mercury.auth.model.User;
+import com.google.common.base.Preconditions;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.forecast.model.Forecast;
+import com.inttra.mercury.cam.forecast.model.ForecastDetails;
+import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 
 import javax.inject.Inject;
@@ -18,25 +22,50 @@ public class ForecastService {
     private final ForecastDao forecastDao;
     private final AuditService auditService;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
+    private final ForecastExternalDataReceiver forecastExternalDataReceiver;
+    private final ForecastExternalDataValidator forecastExternalDataValidator;
+    private final ForecastEnricher forecastEnricher;
 
     @Inject
-    public ForecastService(ForecastDao forecastDao, AuditService auditService, NetworkParticipantServiceClient networkParticipantServiceClient) {
+    public ForecastService(final ForecastDao forecastDao,
+                           final AuditService auditService,
+                           final NetworkParticipantServiceClient networkParticipantServiceClient,
+                           final ForecastExternalDataReceiver forecastExternalDataReceiver,
+                           final ForecastExternalDataValidator forecastExternalDataValidator,
+                           final ForecastEnricher forecastEnricher) {
         this.forecastDao = forecastDao;
         this.auditService = auditService;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
+        this.forecastExternalDataReceiver = forecastExternalDataReceiver;
+        this.forecastExternalDataValidator = forecastExternalDataValidator;
+        this.forecastEnricher = forecastEnricher;
     }
 
-    public List<Forecast> find(int inttraCompanyId, YearAndWeek from, YearAndWeek to) throws NetworkParticipantNotFoundException {
+    public List<Forecast> find(final int inttraCompanyId,
+                               final YearAndWeek from,
+                               final YearAndWeek to) throws NetworkParticipantNotFoundException {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         return forecastDao.findForecasts(globalParticipantId, from, to);
     }
 
-    public List<Forecast> save(User user, List<Forecast> forecasts) throws NetworkParticipantNotFoundException {
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
-        forecasts.forEach(forecast -> {
-            forecast.setGlobalParticipantId(globalParticipantId);
-            forecast.setAudit(auditService.generateAudit(forecast, user));
+    public List<Forecast> save(final User user,
+                               final List<Forecast> forecasts) throws NetworkParticipantNotFoundException, ValidationException {
+        final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(forecasts, user.getCompanyId());
+        forecasts.forEach(f -> {
+            forecastEnricher.enrichWithExternalData(f, externalData);
+            auditService.generateAudit(f, user);
         });
         return forecastDao.saveAll(forecasts);
+    }
+
+    private ForecastExternalData getForecastExternalDataAndValidateIt(final List<Forecast> forecasts,
+                                                                      final int inttraCompanyId) throws ValidationException, NetworkParticipantNotFoundException {
+        Preconditions.checkArgument(!forecasts.isEmpty());
+        final ForecastDetails forecastDetails = forecasts.get(0).getDetails();
+        final ForecastExternalData externalData = forecastExternalDataReceiver.getForecastExternalData(
+                forecastDetails,
+                inttraCompanyId);
+        forecastExternalDataValidator.validate(forecastDetails, externalData);
+        return externalData;
     }
 }
