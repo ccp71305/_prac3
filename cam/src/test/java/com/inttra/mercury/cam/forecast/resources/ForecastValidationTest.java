@@ -69,7 +69,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors).contains(new ValidationError(
-                "forecasts[0].yearAndWeekValid",
+                "forecasts[0].yearAndWeek",
                 YEAR_AND_WEEK_IS_INVALID));
         assertThat(validationErrors).contains(new ValidationError("forecasts[0].quantity", MIN_1_VIOLATION));
     }

@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.core;
 
+import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import lombok.Data;
 
 import javax.validation.ConstraintViolation;
@@ -9,11 +10,12 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+
 public abstract class ValidationTestBase<T> {
     private static final String MAY_NOT_BE_EMPTY = "may not be empty";
     public static final String MAY_NOT_BE_NULL = "may not be null";
     public static final String MIN_1_VIOLATION = "must be greater than or equal to 1";
-    public static final String YEAR_AND_WEEK_IS_INVALID = "yearAndWeek is invalid. Required format is YYYYWW, e.g. 201735";
+    public static final String YEAR_AND_WEEK_IS_INVALID = ValidYearAndWeek.INVALID_MESSAGE;
 
     protected final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
