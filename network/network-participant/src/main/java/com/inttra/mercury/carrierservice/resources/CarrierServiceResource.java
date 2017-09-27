@@ -43,9 +43,8 @@ public class CarrierServiceResource {
     }
 
     /**
-     *
      * @param serviceId - unique id of carrier service
-     * @return list of carrier services with ports list
+     * @return single service with ports list
      */
     @GET
     @Timed
