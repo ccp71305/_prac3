@@ -59,8 +59,8 @@ public class ForecastServiceTest {
         // given
         final int inttraCompanyId = 12;
         final Integer globalParticipantId = 101;
-        final YearAndWeek from = YearAndWeek.of("201701");
-        final YearAndWeek to = YearAndWeek.of("201705");
+        final YearAndWeek from = YearAndWeek.valueOf(201701);
+        final YearAndWeek to = YearAndWeek.valueOf(201705);
         given(networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId))
                 .willReturn(globalParticipantId);
 
@@ -81,8 +81,8 @@ public class ForecastServiceTest {
         // when
         assertThatThrownBy(() -> forecastService.find(
                 inttraCompanyId,
-                YearAndWeek.of("201701"),
-                YearAndWeek.of("201705")))
+                YearAndWeek.valueOf(201701),
+                YearAndWeek.valueOf(201705)))
                 .isExactlyInstanceOf(NetworkParticipantNotFoundException.class);
 
         // then

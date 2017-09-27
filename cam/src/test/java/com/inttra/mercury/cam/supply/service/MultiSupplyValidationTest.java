@@ -89,12 +89,11 @@ public class MultiSupplyValidationTest extends ValidationTestBase<MultiSupply> {
         Set<ConstraintViolation<MultiSupply>> constraintViolations = validator.validate(multiSupply);
 
         //then
-        assertThat(constraintViolations).isNotEmpty().hasSize(4);
+        assertThat(constraintViolations).isNotEmpty().hasSize(3);
         final List<ValidationError> validationErrors = convertToValidationErrors(constraintViolations);
         assertThat(validationErrors).contains(nullError("supplies[0].rateType"));
-        assertThat(validationErrors).contains(nullError("supplies[0].yearAndWeek"));
         assertThat(validationErrors).contains(new ValidationError(
-                "supplies[0].yearAndWeekValid",
+                "supplies[0].yearAndWeek",
                 YEAR_AND_WEEK_IS_INVALID));
         assertThat(validationErrors).contains(new ValidationError("supplies[0].teuQuantity", MIN_1_VIOLATION));
     }

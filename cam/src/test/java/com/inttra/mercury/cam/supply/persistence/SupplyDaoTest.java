@@ -24,7 +24,7 @@ public class SupplyDaoTest {
     @ClassRule
     public static final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
     public static final int GLOBAL_PARTICIPANT_ID = 1;
-    public static final YearAndWeek YEAR_AND_WEEK = YearAndWeek.of("201735");
+    public static final YearAndWeek YEAR_AND_WEEK = YearAndWeek.valueOf(201735);
 
     private DynamoDBMapper mapper = new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
     private DynamoDBTableMapper<Supply, String, ?> tableMapper = mapper.newTableMapper(Supply.class);

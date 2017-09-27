@@ -11,31 +11,31 @@ public class YearAndWeekTest {
 
     @Test
     public void shouldAcceptCorrectValues() {
-        YearAndWeek smallYearAndWeek = YearAndWeek.of("201700");
+        YearAndWeek smallYearAndWeek = YearAndWeek.valueOf(201700);
         assertThat(smallYearAndWeek.getYear()).isEqualTo(2017);
         assertThat(smallYearAndWeek.getWeek()).isEqualTo(0);
 
 
-        YearAndWeek yearAndWeek = YearAndWeek.of("201735");
+        YearAndWeek yearAndWeek = YearAndWeek.valueOf(201735);
         assertThat(yearAndWeek.getYear()).isEqualTo(2017);
         assertThat(yearAndWeek.getWeek()).isEqualTo(35);
     }
 
     @Test
     public void shouldFailIfInputIncorrect() {
-        assertThatThrownBy(() -> YearAndWeek.of("incorrect!"))
+        assertThatThrownBy(() -> YearAndWeek.valueOf(null))
                 .isInstanceOf(YearAndWeek.InvalidWeekAndYearException.class);
 
-        assertThatThrownBy(() -> YearAndWeek.of("20171"))
+        assertThatThrownBy(() -> YearAndWeek.valueOf(20171))
                 .isInstanceOf(YearAndWeek.InvalidWeekAndYearException.class);
 
-        assertThatThrownBy(() -> YearAndWeek.of("2017123"))
+        assertThatThrownBy(() -> YearAndWeek.valueOf(2017123))
                 .isInstanceOf(YearAndWeek.InvalidWeekAndYearException.class);
     }
 
     @Test
     public void shouldFailIfWeekIsOutOfRange() {
-        assertThatThrownBy(() -> YearAndWeek.of("199955"))
+        assertThatThrownBy(() -> YearAndWeek.valueOf(199955))
                 .isInstanceOf(DateTimeException.class);
         assertThat(YearAndWeek.isValid(199955)).isFalse();
         assertThat(YearAndWeek.isValid(199952)).isTrue();

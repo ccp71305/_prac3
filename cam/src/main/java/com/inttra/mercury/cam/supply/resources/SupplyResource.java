@@ -4,15 +4,14 @@ import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.service.SupplyService;
 import lombok.extern.slf4j.Slf4j;
-import org.hibernate.validator.constraints.NotBlank;
 
 import javax.inject.Inject;
 import javax.validation.Valid;
-import javax.validation.constraints.Pattern;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -25,8 +24,6 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Path("/supply")
 @Slf4j
@@ -42,18 +39,15 @@ public class SupplyResource {
 
     @GET
     @Timed
-    public Map<Integer, List<Supply>> getSupplies(@Context SecurityContext securityContext,
-                                                  @Pattern(regexp = YearAndWeek.REGEXP) @NotBlank @QueryParam("from") String from,
-                                                  @Pattern(regexp = YearAndWeek.REGEXP) @NotBlank @QueryParam("to") String to) throws NetworkParticipantNotFoundException {
-        final YearAndWeek rangeStart = YearAndWeek.of(from);
-        final YearAndWeek rangeEnd = YearAndWeek.of(to);
-        if (rangeStart.toInt() > rangeEnd.toInt()) {
+    public List<Supply> getSupplies(@Context SecurityContext securityContext,
+                                    @ValidYearAndWeek @QueryParam("from") Integer from,
+                                    @ValidYearAndWeek @QueryParam("to") Integer to) throws NetworkParticipantNotFoundException {
+        if (from > to) {
             throw new WebApplicationException("Range bounds are invalid, from is greater then to.", Response.Status.BAD_REQUEST);
         }
         final User user = (User) securityContext.getUserPrincipal();
         try {
-            List<Supply> supplies = supplyService.find(user.getCompanyId(), rangeStart, rangeEnd);
-            return supplies.stream().collect(Collectors.groupingBy(Supply::getYearAndWeek));
+            return supplyService.find(user.getCompanyId(), YearAndWeek.valueOf(from), YearAndWeek.valueOf(to));
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }

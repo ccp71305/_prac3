@@ -4,16 +4,15 @@ import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import lombok.extern.slf4j.Slf4j;
-import org.hibernate.validator.constraints.NotBlank;
 
 import javax.inject.Inject;
 import javax.validation.Valid;
-import javax.validation.constraints.Pattern;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -42,16 +41,14 @@ public class ForecastResource {
     @GET
     @Timed
     public List<Forecast> getForecasts(@Context SecurityContext securityContext,
-                                       @Pattern(regexp = YearAndWeek.REGEXP) @NotBlank @QueryParam("from") String from,
-                                       @Pattern(regexp = YearAndWeek.REGEXP) @NotBlank @QueryParam("to") String to) throws NetworkParticipantNotFoundException {
-        final YearAndWeek rangeStart = YearAndWeek.of(from);
-        final YearAndWeek rangeEnd = YearAndWeek.of(to);
-        if (rangeStart.toInt() > rangeEnd.toInt()) {
+                                       @ValidYearAndWeek @QueryParam("from") Integer from,
+                                       @ValidYearAndWeek @QueryParam("to") Integer to) throws NetworkParticipantNotFoundException {
+        if (from > to) {
             throw new WebApplicationException("Range bounds are invalid, from is greater then to.", Response.Status.BAD_REQUEST);
         }
         final User user = (User) securityContext.getUserPrincipal();
         try {
-            return forecastService.find(user.getCompanyId(), rangeStart, rangeEnd);
+            return forecastService.find(user.getCompanyId(), YearAndWeek.valueOf(from), YearAndWeek.valueOf(to));
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }

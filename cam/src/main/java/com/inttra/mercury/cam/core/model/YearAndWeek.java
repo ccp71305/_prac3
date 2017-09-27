@@ -27,12 +27,11 @@ public final class YearAndWeek {
         this.year = year;
     }
 
-    public static YearAndWeek of(String yearAndWeekStr) {
-        if (!PATTERN.matcher(yearAndWeekStr).matches()) {
+    public static YearAndWeek valueOf(Integer yearAndWeek) {
+        if (yearAndWeek == null || !PATTERN.matcher(String.valueOf(yearAndWeek)).matches()) {
             throw new InvalidWeekAndYearException();
         }
 
-        final int yearAndWeek = Integer.parseInt(yearAndWeekStr);
         final int week = yearAndWeek % BASE;
         final int year = yearAndWeek / BASE;
         checkValidValue(week, year);
@@ -58,9 +57,9 @@ public final class YearAndWeek {
         return year * BASE + week;
     }
 
-    public static boolean isValid(int yearAndWeek) {
+    public static boolean isValid(Integer yearAndWeek) {
         try {
-            of(Integer.toString(yearAndWeek));
+            valueOf(yearAndWeek);
         } catch (DateTimeException | InvalidWeekAndYearException e) {
             return false;
         }

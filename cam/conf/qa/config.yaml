@@ -41,6 +41,8 @@ serviceDefinitions:
     clientSecret: ${awsps:/inttra2/qa/cam/mercuryservices/authclientsecret}
   - name: network-participant
     uri: https://mercury-api.beta.inttra.com
+  - name: geography
+    uri: https://mercury-api.beta.inttra.com
 
 dynamoDBPrefix: inttra2_qa_cfast_
 
