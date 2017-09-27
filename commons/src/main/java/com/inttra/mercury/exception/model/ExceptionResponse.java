@@ -9,10 +9,10 @@ import java.util.Set;
 public class ExceptionResponse {
 
     private final String uuid;
-    private final String errorCode;
+    private final int errorCode;
     private final Set<String> errorMessages;
 
-    public ExceptionResponse(String uuid, String errorCode, Set<String> errorMessage) {
+    public ExceptionResponse(String uuid, int errorCode, Set<String> errorMessage) {
         this.uuid = uuid;
         this.errorCode = errorCode;
         this.errorMessages = errorMessage;
@@ -22,7 +22,7 @@ public class ExceptionResponse {
         return uuid;
     }
 
-    public String getErrorCode() {
+    public int getErrorCode() {
         return errorCode;
     }
 

@@ -1,0 +1,32 @@
+package com.inttra.mercury.oceanschedules.controller;
+
+import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
+import com.google.common.collect.Sets;
+import com.inttra.mercury.exception.model.ExceptionResponse;
+import javax.servlet.http.HttpServletRequest;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.ext.ExceptionMapper;
+import javax.ws.rs.ext.Provider;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * This class maps all UnrecognizedPropertyExceptions to an http 400 response code.
+ *
+ */
+@Provider
+@Slf4j
+public class UnrecognizedPropertyExceptionMapper implements
+        ExceptionMapper<UnrecognizedPropertyException> {
+
+    @Context
+    private HttpServletRequest httpServletRequest;
+
+    @Override
+    public Response toResponse(UnrecognizedPropertyException exception) {
+        String requestId = ExceptionMapperHelper.extractRequestId(httpServletRequest);
+        return Response.status(Response.Status.BAD_REQUEST).entity(
+                new ExceptionResponse(requestId, 0, Sets.newHashSet(exception.getClass()
+                        .getSimpleName()))).build();
+    }
+}

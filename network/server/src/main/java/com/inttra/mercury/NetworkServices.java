@@ -1,5 +1,6 @@
 package com.inttra.mercury;
 
+import com.google.common.collect.Lists;
 import com.inttra.mercury.aliases.persistence.mapper.AliasesMapper;
 import com.inttra.mercury.aliases.resource.AliasesResource;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
@@ -15,7 +16,7 @@ import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.containertype.ContainerTypeResource;
 import com.inttra.mercury.database.MyBatisConfigModule;
-import com.inttra.mercury.exception.NetworkServicesExceptionMapper;
+import com.inttra.mercury.exception.InputValidationExceptionMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
@@ -108,7 +109,7 @@ public class NetworkServices {
                         (c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
                 )
                 .myBatisMapperClasses(myBatisMapperClasses)
-                .exceptionMapper(new NetworkServicesExceptionMapper())
+                .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))
                 .build();
 
         server.run(args);

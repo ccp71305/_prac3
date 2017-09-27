@@ -9,6 +9,8 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.ConfigProcessingServerCommand;
 import com.inttra.mercury.config.CustomConfigurationFactoryFactory;
 import com.inttra.mercury.config.DatabaseAppConfig;
+import com.inttra.mercury.controller.MercuryUncheckedExceptionMapper;
+import com.inttra.mercury.controller.MercuryWebApplicationExceptionMapper;
 import com.inttra.mercury.filters.CORSCustomFilter;
 import com.inttra.mercury.filters.MercuryRequestLoggingFilter;
 import com.inttra.mercury.health.AppHealthCheck;
@@ -56,7 +58,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     private List<Task> tasks;
     private HashMap<String, Class<? extends HealthCheck>> healthCheckMap;
     private Class<T> configurationClass;
-    private ExceptionMapper exceptionMapper;
+    private List<ExceptionMapper> exceptionMappers;
 
     /**
      * For Testing, Dropwizard Apprule requires a default constructor.
@@ -74,7 +76,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
             HashMap<String, Class<? extends HealthCheck>> healthCheckMap,
             List<Class<?>> myBatisMapperClasses,
             Class<T> configurationClass,
-            ExceptionMapper exceptionMapper) {
+            List<ExceptionMapper> exceptionMappers) {
         this.guiceModules = guiceModules;
         this.moduleGenerators = moduleGenerators;
         this.resources = resources;
@@ -82,7 +84,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         this.tasks = tasks;
         this.healthCheckMap = healthCheckMap;
         this.configurationClass = configurationClass;
-        this.exceptionMapper = exceptionMapper;
+        this.exceptionMappers = exceptionMappers;
     }
 
     @Override
@@ -166,8 +168,12 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     }
 
     private void registerExceptions() {
-        if (exceptionMapper != null) {
-            environment.jersey().register(exceptionMapper);
+        environment.jersey().register(new MercuryUncheckedExceptionMapper());
+        environment.jersey().register(new MercuryWebApplicationExceptionMapper());
+        if (exceptionMappers != null) {
+            for (ExceptionMapper exceptionMapper : exceptionMappers) {
+                environment.jersey().register(exceptionMapper);
+            }
         }
     }
 
