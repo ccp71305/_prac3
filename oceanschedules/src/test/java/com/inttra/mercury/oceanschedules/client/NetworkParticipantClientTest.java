@@ -510,6 +510,16 @@ public class NetworkParticipantClientTest {
 
     /**
      * Test of getAllCarrierData method, of class NetworkParticipantClient. success
+     * The static variable NETWORK_FUNCTION_CODE was added to NetworkParticipantClient class
+     * to ensure any call to the Network Participant API has a networkFunctionCode query parameter.
+     * The values for this parameter are provided by the CarrierNetworkFunctionCode enum
+     * (instead of using the hard coded value in the YAML configuration file).
+     *
+     * When getAllCarrierData() is invoked, it should make a call to the Network Participant API
+     * with each value in the CarrierNetworkFunctionCode enum (namely Carrier_VO and Carrier_NVO).
+     * By mocking the Network Participant API response, I can test that the getAllCarrierData() is making
+     * two calls one for Carrier_VO and the other for Carrier_NVO.
+     * Since each response will contain only one carrier, then there should be a total of two carriers.
      */
     @Test
     public void testGetAllCarrierDataSuccess() {
