@@ -1,7 +1,8 @@
-package com.inttra.mercury.controller;
+package com.inttra.mercury.exception;
 
 import com.google.common.collect.ImmutableList;
-import com.inttra.mercury.exception.InputValidationException;
+import com.inttra.mercury.connections.exceptions.InputValidationException;
+import com.inttra.mercury.controller.MercuryExceptionMapper;
 import io.dropwizard.jersey.validation.ValidationErrorMessage;
 import java.util.Optional;
 import javax.ws.rs.core.Response;

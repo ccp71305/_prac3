@@ -14,8 +14,8 @@ import com.inttra.mercury.configurationservice.resources.UIConfigurationResource
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.containertype.ContainerTypeResource;
-import com.inttra.mercury.controller.NetworkServicesExceptionMapper;
 import com.inttra.mercury.database.MyBatisConfigModule;
+import com.inttra.mercury.exception.NetworkServicesExceptionMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
@@ -40,7 +40,6 @@ import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResourc
 import com.inttra.mercury.subscriptions.persistence.mapper.SubscriptionsMapper;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
-import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.servlets.tasks.Task;
 import java.util.ArrayList;
 import java.util.Arrays;
