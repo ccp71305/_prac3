@@ -46,15 +46,15 @@ public class ConnectionsResourceTest {
     @Test
     public void shouldThrowNotFoundException_whenNoSuchClient() throws Exception {
         // given
-        given(connectionSearchService.search(any(ConnectionType.class), any(), any(), anyBoolean(), any()))
+        given(connectionSearchService.search(any(ConnectionType.class), any(), anyInt(), anyBoolean()))
                 .willThrow(new ClientNotFoundException())
                 .willThrow(new ClientNotFoundException(12345));
 
         // when/then
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, AUTH_TOKEN, CUSTOMER, null, false))
+        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, null, false))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("Cannot find specific client");
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, AUTH_TOKEN, CUSTOMER, null, false))
+        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, null, false))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("Cannot find specific client: 12345");
     }

@@ -1,8 +1,10 @@
 package com.inttra.mercury.connections.service;
 
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.alias.model.Alias;
+import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
-import com.inttra.mercury.connections.model.Alias;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionDetails;
 import com.inttra.mercury.connections.model.ConnectionType;
@@ -14,30 +16,35 @@ import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
+import static java.util.function.Function.identity;
+import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
 import static org.apache.commons.lang3.ObjectUtils.firstNonNull;
 
+@Singleton
 public class ConnectionSearchService {
     private final ConnectionsDao connectionsDao;
     private final NetworkParticipantService networkParticipantService;
-    private final AliasServiceClient aliasServiceClient;
+    private final ParticipantAliasService aliasService;
 
     @Inject
     public ConnectionSearchService(final ConnectionsDao connectionsDao,
                                    final NetworkParticipantService networkParticipantService,
-                                   final AliasServiceClient aliasServiceClient) {
+                                   final ParticipantAliasService aliasService) {
         this.connectionsDao = connectionsDao;
         this.networkParticipantService = networkParticipantService;
-        this.aliasServiceClient = aliasServiceClient;
+        this.aliasService = aliasService;
     }
 
     public List<Connection> search(final ConnectionType type,
                                    final String name,
                                    final Integer inttraCompanyId,
-                                   final boolean onlyGlobalCustomers,
-                                   final String accessToken) throws ClientNotFoundException {
+                                   final boolean onlyGlobalCustomers) throws ClientNotFoundException {
         final Optional<NetworkParticipant> clientOptional = networkParticipantService.findNetworkParticipant(inttraCompanyId);
         NetworkParticipant client = clientOptional.orElseThrow(() -> new ClientNotFoundException(inttraCompanyId));
         ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
@@ -48,38 +55,61 @@ public class ConnectionSearchService {
 
         final List<ConnectionDetails> connectionDetailsList = connectionsDao.searchConnectionDetails(criteria);
 
-        final Map<Integer, NetworkParticipant> localCache = new HashMap<>();
+        Map<Integer, NetworkParticipant> firstLevelParticipants = loadParticipants(connectionDetailsList);
+        Map<Integer, NetworkParticipant> nestedParticipants = loadNestedParticipants(connectionDetailsList, firstLevelParticipants);
+
+        Map<Integer, NetworkParticipant> loadedParticipants = new HashMap<>();
+        loadedParticipants.putAll(firstLevelParticipants);
+        loadedParticipants.putAll(nestedParticipants);
+
         return connectionDetailsList.stream()
-                .map(connectionDetails -> toConnection(connectionDetails, localCache))
-                .map(connectionDetails -> updateAliasInformation(connectionDetails, accessToken))
-                .collect(Collectors.toList());
+                .map(connectionDetails -> toConnection(connectionDetails, loadedParticipants))
+                .map(this::enrichAliasInformation)
+                .collect(toList());
+    }
+
+    private Map<Integer, NetworkParticipant> loadNestedParticipants(List<ConnectionDetails> connectionDetailsList, Map<Integer, NetworkParticipant> firstLevelParticipants) {
+        List<Integer> targetParticipantGlobalParentIds = gatherTargetParticipantsGlobalParentIds(connectionDetailsList, firstLevelParticipants);
+        return networkParticipantService.getNetworkParticipants(targetParticipantGlobalParentIds).stream().collect(toMap(NetworkParticipant::getId, identity()));
+    }
+
+    private Map<Integer, NetworkParticipant> loadParticipants(List<ConnectionDetails> connectionDetailsList) {
+        List<Integer> participantIds = gatherNetworkParticipantIds(connectionDetailsList);
+        return networkParticipantService.getNetworkParticipants(participantIds).stream().collect(toMap(NetworkParticipant::getId, identity()));
     }
 
     private Connection toConnection(final ConnectionDetails connectionDetails,
-                                    final Map<Integer, NetworkParticipant> localCache) {
+                                    final Map<Integer, NetworkParticipant> participants) {
         final Connection connection = new Connection();
-        connection.setManagingParticipant(fromCache(localCache, connectionDetails.getSourceNetworkParticipantId()));
-        NetworkParticipant refParticipant = fromCache(localCache, connectionDetails.getTargetNetworkParticipantId());
+        connection.setManagingParticipant(participants.get(connectionDetails.getSourceNetworkParticipantId()));
+        NetworkParticipant refParticipant = participants.get(connectionDetails.getTargetNetworkParticipantId());
         connection.setParticipant(refParticipant);
         if (refParticipant.getGlobalParentId() != null) {
-            connection.setParentParticipant(fromCache(localCache, refParticipant.getGlobalParentId()));
+            connection.setParentParticipant(participants.get(refParticipant.getGlobalParentId()));
         }
         return connection;
     }
 
-    private NetworkParticipant fromCache(final Map<Integer, NetworkParticipant> localCache,
-                                         final Integer networkParticipantId) {
-        return localCache.computeIfAbsent(networkParticipantId, networkParticipantService::getNetworkParticipantById);
-    }
-
-    private Connection updateAliasInformation(final Connection connection, final String accessToken) {
+    private Connection enrichAliasInformation(final Connection connection) {
         final int globalParticipantId = NetworkParticipantService.getGlobalParentId(connection.getManagingParticipant());
         final int targetParticipantId = connection.getParticipant().getId();
-        final Optional<Alias> aliasOpt = aliasServiceClient.getAliasBetweenNetworkParticipants(
-                globalParticipantId,
-                targetParticipantId,
-                accessToken);
+        final Optional<Alias> aliasOpt = aliasService.getAliasBetweenParticipants(globalParticipantId, targetParticipantId);
         aliasOpt.ifPresent(alias -> connection.setAlias(alias.getAlias()));
         return connection;
+    }
+
+    private List<Integer> gatherNetworkParticipantIds(List<ConnectionDetails> connectionDetailsList) {
+        return connectionDetailsList.stream()
+                .flatMap(c -> Stream.of(c.getSourceNetworkParticipantId(), c.getTargetNetworkParticipantId()))
+                .distinct()
+                .collect(toList());
+    }
+
+    private List<Integer> gatherTargetParticipantsGlobalParentIds(List<ConnectionDetails> connectionDetails, Map<Integer, NetworkParticipant> loadedParticipants) {
+        return connectionDetails.stream()
+                .map(connection -> loadedParticipants.get(connection.getTargetNetworkParticipantId()).getGlobalParentId())
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
     }
 }

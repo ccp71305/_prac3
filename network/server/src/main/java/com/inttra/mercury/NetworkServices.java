@@ -1,7 +1,9 @@
 package com.inttra.mercury;
 
-import com.inttra.mercury.aliases.persistence.mapper.AliasesMapper;
-import com.inttra.mercury.aliases.resource.AliasesResource;
+import com.inttra.mercury.alias.persistence.LocationAliasMapper;
+import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
+import com.inttra.mercury.alias.resource.LocationAliasResource;
+import com.inttra.mercury.alias.resource.ParticipantAliasResource;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.resources.AuthResource;
@@ -72,7 +74,8 @@ public class NetworkServices {
                 ClientMapper.class,
                 TokenMapper.class,
                 UIConfigurationMapper.class,
-                AliasesMapper.class,
+                LocationAliasMapper.class,
+                ParticipantAliasMapper.class,
                 ConnectionsMapper.class,
                 CarrierServiceMapper.class));
 
@@ -90,7 +93,8 @@ public class NetworkServices {
                 AuthResource.class,
                 TxTrackingResource.class,
                 UIConfigurationResource.class,
-                AliasesResource.class,
+                LocationAliasResource.class,
+                ParticipantAliasResource.class,
                 ConnectionsResource.class,
                 CarrierServiceResource.class,
                 ContainerTypeResource.class));

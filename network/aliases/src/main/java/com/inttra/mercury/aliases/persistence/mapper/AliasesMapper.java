@@ -13,6 +13,7 @@ import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+@Deprecated
 public interface AliasesMapper {
     @Results(id = "AliasResult", value = {
             @Result(column = "id", property = "id", id = true),

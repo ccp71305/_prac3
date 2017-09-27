@@ -7,7 +7,7 @@ import com.inttra.mercury.aliases.model.ReferencedEntityType;
 import com.inttra.mercury.aliases.persistence.mapper.AliasesMapper;
 
 import java.util.Optional;
-
+@Deprecated
 public class AliasesDao {
     private final AliasesMapper mapper;
 

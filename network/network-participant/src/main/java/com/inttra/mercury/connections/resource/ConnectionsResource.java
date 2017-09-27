@@ -63,7 +63,6 @@ public class ConnectionsResource {
     @GET
     @Timed
     public List<Connection> searchConnections(@Context SecurityContext securityContext,
-                                              @HeaderParam(HttpHeaders.AUTHORIZATION) String token,
                                               @NotNull @QueryParam("type") final ConnectionType type,
                                               @QueryParam("name") final String name,
                                               @QueryParam("onlyGlobal") boolean onlyGlobalCustomers) {
@@ -73,7 +72,7 @@ public class ConnectionsResource {
             final Integer inttraCompanyId = Optional.ofNullable(user)
                     .map(User::getCompanyId)
                     .orElseThrow(ClientNotFoundException::new);
-            return connectionSearchService.search(type, name, inttraCompanyId, onlyGlobalCustomers, token);
+            return connectionSearchService.search(type, name, inttraCompanyId, onlyGlobalCustomers);
         } catch (ClientNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
