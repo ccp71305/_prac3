@@ -95,6 +95,10 @@ public class GeographyDaoTest {
                 "Harrenhall", "Storm's End", "Highgarden"};
         Map<String, String> nameToFunction = ImmutableMap.of("Dorne", "seaport");
 
+        String epochString = "1";
+        long epoch = Long.parseLong( epochString );
+        Date epochDate = new Date( epoch * 1000 );
+
         List<Location> locs = Arrays.stream(names).map(name ->
                 Location.builder()
                         .standardName(name)
@@ -106,7 +110,12 @@ public class GeographyDaoTest {
                                         .value(name.substring(0, 2).toUpperCase())
                                         .effectiveFromUtc(new Date())
                                         .effectiveUntilUtc(null)
-                                        .build())
+                                        .build(), GeographyIdentifier.<LocationIdentifierType>builder()
+                                    .type(LocationIdentifierType.UNLOCODE)
+                                    .value(name.substring(1, 2).toUpperCase())
+                                    .effectiveFromUtc(epochDate)
+                                    .effectiveUntilUtc(null)
+                                    .build())
                         ).aka(Arrays.asList(
                                 Aka.builder()
                                         .value(name.substring(0, 2).toUpperCase())

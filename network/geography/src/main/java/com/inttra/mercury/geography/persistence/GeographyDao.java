@@ -3,6 +3,7 @@ package com.inttra.mercury.geography.persistence;
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
+import com.inttra.mercury.geography.model.LocationIdentifierAssociation;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.model.Aka;
@@ -27,12 +28,18 @@ public class GeographyDao {
         Map<Integer, List<Aka>> geographyAKAMap =
               getAllAKA().stream().collect(Collectors.groupingBy(geographyAKA -> geographyAKA.getParentId()));
 
+        Map<Integer, List<LocationIdentifierAssociation>> geoLocIdentAssocMap =
+              getAllLocationIdentifierAssociation().stream().collect(Collectors.groupingBy(geoLocIdentAssoc -> geoLocIdentAssoc.getParentId()));
+
         geographyList.stream().forEach(geography -> {
             if (geographyIdentifierMap.containsKey(geography.getLocationId())) {
                 geography.setIdentifiers(geographyIdentifierMap.get(geography.getLocationId()));
             }
             if (geographyAKAMap.containsKey(geography.getLocationId())) {
                 geography.setAka(geographyAKAMap.get(geography.getLocationId()));
+            }
+            if (geoLocIdentAssocMap.containsKey(geography.getLocationId())) {
+                geography.setIdentifierAssociations(geoLocIdentAssocMap.get(geography.getLocationId()));
             }
         });
 
@@ -45,6 +52,10 @@ public class GeographyDao {
 
     public List<Aka> getAllAKA() throws IOException {
         return mapper.getAllAka();
+    }
+
+    public List<LocationIdentifierAssociation> getAllLocationIdentifierAssociation() throws IOException {
+        return mapper.getAllLocationIdentifierAssociation();
     }
 
     public List<Geography> getByFunction(String function) {

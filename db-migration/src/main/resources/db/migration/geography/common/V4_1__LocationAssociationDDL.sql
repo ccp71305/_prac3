@@ -12,8 +12,7 @@ CREATE TABLE IF NOT EXISTS `LocationIdentifierAssociation` (
   KEY `locationReferenceId` (`locationReferenceId`),
   KEY `type` (`type`),
   KEY `value` (`value`),
-  CONSTRAINT `LocationIdentifierAssociation_ibfk_1` FOREIGN KEY (`locationReferenceId`) REFERENCES `Location` (`Id`),
-  CONSTRAINT `LocationIdentifierAssociation_ibfk_2` FOREIGN KEY (`type`) REFERENCES `LocationIdentifierType` (`locationIdentifierType`)
+  CONSTRAINT `LocationIdentifierAssociation_ibfk_1` FOREIGN KEY (`locationReferenceId`) REFERENCES `Location` (`Id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1286308 DEFAULT CHARSET=utf8mb4
 
 
