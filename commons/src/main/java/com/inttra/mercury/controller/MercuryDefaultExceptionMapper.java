@@ -13,7 +13,7 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Provider
 @Slf4j
-public class MercuryUncheckedExceptionMapper implements ExceptionMapper<Exception> {
+public class MercuryDefaultExceptionMapper implements ExceptionMapper<Exception> {
 
     /**
      * This method builds the ExceptionResponse for all mercury unchecked exception
