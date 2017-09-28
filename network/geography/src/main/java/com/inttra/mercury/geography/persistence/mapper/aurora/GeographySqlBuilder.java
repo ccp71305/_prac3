@@ -17,18 +17,13 @@ public class GeographySqlBuilder {
     public String buildLocationCodeQuery(final String locationCode, final LocalDate effectiveDate) {
         String sql = new SQL() {{
             SELECT("l.id, c.standardname as countryName, s.standardName as subdivisionName, li.id as identifierId, " +
-                    "l.standardName as locationName, l.statusCode as status, max(li.effectiveFrom)")
+                    "l.standardName as locationName, l.statusCode as status")
                     .FROM("Location l")
                     .LEFT_OUTER_JOIN("Network.Country c on  c.Id = l.countryReferenceId",
                             "Subdivision s on s.Id = l.subdivisionReferenceId",
                             "LocationIdentifier li on li.locationReferenceId  = l.id")
-                    .WHERE(" li.value = '" + locationCode + "'")
-                    .WHERE( " li.type = '" + LocationIdentifierType.UNLOCODE + "'");
-            if (effectiveDate != null) {
-                WHERE(" date(li.effectiveFrom) <= date('" + effectiveDate + "') and  IFNULL(li.effectiveUntil, now()) > date('" + effectiveDate + "')");
-            }
-
-            GROUP_BY("li.value", "l.id");
+                    .JOIN("select id, value, max(effectiveFrom) from LocationIdentifier " +
+                          "WHERE value = '" + locationCode + "'" + " AND  type = '" + LocationIdentifierType.UNLOCODE + "' group by value) li2 ON li2.id = li.id)");
         }}.toString();
         System.out.println(sql);
         return sql;
@@ -42,13 +37,15 @@ public class GeographySqlBuilder {
 
         final String sql = new SQL() {{
             SELECT("l.id, c.standardname as countryName, s.standardName as subdivisionName, li.id as identifierId, " +
-                    "l.standardName as locationName, l.statusCode as status, max(li.effectiveFrom)")
+                    "l.standardName as locationName, l.statusCode as status")
                     .FROM("Location l")
                     .LEFT_OUTER_JOIN("Network.Country c on  c.Id = l.countryReferenceId",
                             "Subdivision s on s.Id = l.subdivisionReferenceId",
                             "LocationIdentifier li on li.locationReferenceId  = l.id")
-                    .WHERE(" li.value in " + locationCodesAsString + "")
-                    .WHERE( " li.type = '" + LocationIdentifierType.UNLOCODE + "'").GROUP_BY("li.value", "l.id");
+                    .JOIN("(select locationReferenceId, value, max(effectiveFrom) " +
+                          "from LocationIdentifier WHERE value in " + locationCodesAsString + " " +
+                          "AND  type = '" + LocationIdentifierType.UNLOCODE + "' " +
+                          "group by value, locationReferenceId)li2 ON li2.locationReferenceId = l.id");
         }}.toString();
         System.out.println(sql);
         return sql;

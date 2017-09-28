@@ -22,11 +22,10 @@ import java.util.List;
 public interface GeographyMapper {
 
     String GEOGRAPHY_PROJECTION = "select l.id as id, c.standardname as countryName, s.standardName as subdivisionName, l.standardName as locationName, " +
-          "l.statusCode as status, li.value as unLocode, max(li.effectiveFrom) from Network.Location l " +
+          "l.statusCode as status, li.value as unLocode from Network.Location l " +
           "Left Join Network.Country c ON l.countryReferenceId = c.Id " +
           "Left Join Network.Subdivision s ON l.subdivisionReferenceId = s.Id " +
-          "Left Join Network.LocationIdentifier li ON li.locationReferenceId = l.Id and li.type = 'UNLOCODE' and li.effectiveUntil is null" +
-          "group by li.value, l.id";
+          "Left Join Network.LocationIdentifier li ON li.locationReferenceId = l.Id and li.type = 'UNLOCODE' and li.effectiveUntil is null";
 
     @Select(GEOGRAPHY_PROJECTION + " where l.Id = #{id}")
     @Results(id = "GeographyResult", value = {
