@@ -11,6 +11,7 @@ import com.inttra.mercury.connections.service.ConnectionInvitationService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import javax.inject.Inject;
@@ -30,6 +31,7 @@ import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.validator.constraints.NotEmpty;
 
 @Singleton
 @Path("/connections")
@@ -44,8 +46,8 @@ public class ConnectionsResource {
 
     @Inject
     public ConnectionsResource(final ConnectionSearchService connectionSearchService,
-            ConnectionInvitationService connectionInvitationService,
-            InvitationValidationService invitationValidationService) {
+            final ConnectionInvitationService connectionInvitationService,
+            final InvitationValidationService invitationValidationService) {
         this.connectionSearchService = connectionSearchService;
         this.connectionInvitationService = connectionInvitationService;
         this.invitationValidationService = invitationValidationService;
@@ -79,7 +81,17 @@ public class ConnectionsResource {
         } catch (ClientNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
+    }
 
+    @GET
+    @Timed
+    @Path("verify")
+    public Map<Integer, Boolean> verifyConnection(
+            @NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
+            @NotNull @QueryParam("type") ConnectionType type,
+            @NotEmpty @QueryParam("targetId") List<Integer> idsToVerify) {
+        return connectionSearchService.
+                verifyConnectionBetweenParticipants(globalParticipantId, type, idsToVerify);
     }
 
     @POST

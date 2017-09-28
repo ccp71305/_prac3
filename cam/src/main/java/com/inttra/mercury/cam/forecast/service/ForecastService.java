@@ -53,7 +53,7 @@ public class ForecastService {
         final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(forecasts, user.getCompanyId());
         forecasts.forEach(f -> {
             forecastEnricher.enrichWithExternalData(f, externalData);
-            auditService.generateAudit(f, user);
+            f.setAudit(auditService.generateAudit(f, user));
         });
         return forecastDao.saveAll(forecasts);
     }

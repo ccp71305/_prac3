@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static org.apache.commons.lang3.ObjectUtils.firstNonNull;
@@ -38,7 +39,8 @@ public class ConnectionSearchService {
                                    final Integer inttraCompanyId,
                                    final boolean onlyGlobalCustomers,
                                    final String accessToken) throws ClientNotFoundException {
-        final Optional<NetworkParticipant> clientOptional = networkParticipantService.findNetworkParticipant(inttraCompanyId);
+        final Optional<NetworkParticipant> clientOptional = networkParticipantService.findNetworkParticipant(
+                inttraCompanyId);
         NetworkParticipant client = clientOptional.orElseThrow(() -> new ClientNotFoundException(inttraCompanyId));
         ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 type,
@@ -53,6 +55,24 @@ public class ConnectionSearchService {
                 .map(connectionDetails -> toConnection(connectionDetails, localCache))
                 .map(connectionDetails -> updateAliasInformation(connectionDetails, accessToken))
                 .collect(Collectors.toList());
+    }
+
+    public Map<Integer, Boolean> verifyConnectionBetweenParticipants(final Integer globalParticipantId,
+                                                                     final ConnectionType type,
+                                                                     final List<Integer> idsToVerify) {
+        final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
+                type,
+                globalParticipantId,
+                null,
+                false
+        );
+        final List<ConnectionDetails> connectionDetails = connectionsDao.searchConnectionDetails(criteria);
+        final List<Integer> connectedEntities = connectionDetails.stream()
+                .map(ConnectionDetails::getTargetNetworkParticipantId)
+                .collect(Collectors.toList());
+
+        return idsToVerify.stream()
+                .collect(Collectors.toMap(Function.identity(), connectedEntities::contains));
     }
 
     private Connection toConnection(final ConnectionDetails connectionDetails,
