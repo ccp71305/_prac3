@@ -68,7 +68,8 @@ public class NetworkParticipantResourceTest {
     public void getNetworkParticipant() throws Exception {
         NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Get Test"));
         npIds.add(networkParticipant.getId());
-        List<NetworkParticipant> participants = instance.getNetworkParticipant(null, networkParticipant.getName(), null, null, null, null, null, null, null, null);
+        List<NetworkParticipant> participants = instance.getNetworkParticipant(null, networkParticipant.getName(),
+                null, null, null, null, null, null, true);
         NetworkParticipant actualNetworkParticipant = participants.get(0);
         assertEquals(networkParticipant.getId(), actualNetworkParticipant.getId());
         assertEquals(networkParticipant.getName(), actualNetworkParticipant.getName());
@@ -78,7 +79,8 @@ public class NetworkParticipantResourceTest {
     public void getAllNetworkParticipant() throws Exception {
         NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Jeff Corporation"));
         npIds.add(networkParticipant.getId());
-        List<NetworkParticipant> allNetworkParticipants = instance.getNetworkParticipant(null, null, null, null, null, null, null, null, null, null);
+        List<NetworkParticipant> allNetworkParticipants = instance.getNetworkParticipant(null, null, null,
+                null, null, null, null, null, true);
         assertTrue(allNetworkParticipants.size() > 0);
     }
 
@@ -117,7 +119,8 @@ public class NetworkParticipantResourceTest {
         networkParticipant.setGlobalParentId(globalParentId);
         given(networkParticipantService.findNetworkParticipant(inttraCompanyId))
                 .willReturn(Optional.of(networkParticipant));
-        given(networkParticipantService.searchNetworkParticipant(null, name, name, name, null, null, null, null, null, globalParentId))
+        given(networkParticipantService.searchNetworkParticipant(null, name, null, null,
+                null, null, null, globalParentId, true))
                 .willReturn(new ArrayList<>());
         SecurityContext securityContext = mock(SecurityContext.class);
         final User user = new User();
@@ -132,7 +135,8 @@ public class NetworkParticipantResourceTest {
         assertThat(participantsTree).isEmpty();
         verify(networkParticipantService).findNetworkParticipant(inttraCompanyId);
         String namePattern = name + "%";
-        verify(networkParticipantService).searchNetworkParticipant(null, namePattern, namePattern, namePattern, null, null, null, null, null, globalParentId);
+        verify(networkParticipantService).searchNetworkParticipant(null, namePattern, null,
+                null, null, null, null, globalParentId, true);
     }
 
     private NetworkParticipant buildNetworkParticipant(String name) {

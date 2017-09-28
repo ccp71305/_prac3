@@ -51,13 +51,16 @@ public interface NetworkParticipantMapper {
     List<NetworkParticipant> selectByIds(List<Integer> ids);
 
     @Select({"select n.Id, n.globalId, n.name, n.name1, n.name2, n.registered, n.headquarter, n.globalParentId, n.status,",
-          "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.status = 'Active'"})
+          "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.status = 'Active' and n.registered = 1"})
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> selectAllActiveParticipants();
 
     @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantSearchQuery")
     @ResultMap("NetworkParticipantResult")
-    List<NetworkParticipant> select(NetworkParticipant networkParticipant);
+    List<NetworkParticipant> select(String globalId, String name, String status,
+                                    List<Identifier<NetworkParticipantIdentifierType>> identifiers,
+                                    List<NetworkFunction> networkFunctions,
+                                    Integer globalParentId, boolean includeUnregistered);
 
     @Select("select a.Id as id, a.NetworkParticipantId as networkParticipantId, a.type as type, " +
           "a.street1 as street1, a.street2 as street2, a.street3 as street3, a.postalCode as postalCode," +

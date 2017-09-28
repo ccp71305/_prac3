@@ -43,8 +43,11 @@ public class NetworkParticipantDao {
         return mapper.selectAllActiveParticipants();
     }
 
-    public List<NetworkParticipant> getNetworkParticipant(NetworkParticipant networkParticipant) {
-        return mapper.select(networkParticipant);
+    public List<NetworkParticipant> getNetworkParticipant(String globalId, String name, String status,
+                                                          List<Identifier<NetworkParticipantIdentifierType>> identifiers,
+                                                          List<NetworkFunction> functions, Integer globalParentId,
+                                                          boolean includeUnregistered) {
+        return mapper.select(globalId, name, status, identifiers, functions, globalParentId, includeUnregistered);
     }
 
     /**
