@@ -21,12 +21,12 @@ public class ParticipantAliasRepository {
     }
 
     public Optional<Alias> find(OwnerEntityType ownerType, int ownerId, String alias) {
-        Alias result = mapper.find(ownerType, ownerId, alias);
+        Alias result = mapper.findByAliasName(ownerType, ownerId, alias);
         return Optional.ofNullable(result);
     }
 
     public Optional<Alias> find(OwnerEntityType ownerType, int ownerId, int refId) {
-        Alias result = mapper.find(ownerType, ownerId, refId);
+        Alias result = mapper.findByReferencedId(ownerType, ownerId, refId);
         return Optional.ofNullable(result);
     }
 

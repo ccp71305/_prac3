@@ -32,7 +32,7 @@ public interface LocationAliasMapper {
             "ownerId = #{ownerId} AND " +
             "alias = #{alias} AND " +
             "refType = '" + LOCATION + "'"})
-    Alias find(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("alias") String alias);
+    Alias findByAliasName(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("alias") String alias);
 
     @ResultMap("AliasResult")
     @Select({"SELECT id, ownerType, ownerId, alias, refType, refId, prime, active, lastModifiedDate, lastModifiedBy " +
@@ -43,7 +43,7 @@ public interface LocationAliasMapper {
             "refType = '" + LOCATION + "' AND " +
             "refId = #{refId}",
             "ORDER BY prime DESC LIMIT 1"})
-    Alias find(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("refId") int refId);
+    Alias findByReferencedId(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("refId") int refId);
 
     @ResultMap("AliasResult")
     @Select({"SELECT id, ownerType, ownerId, alias, refType, refId, prime,",
