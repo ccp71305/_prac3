@@ -26,7 +26,7 @@ public interface LocationAliasMapper {
             @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
     })
     @Select({"SELECT id, ownerType, ownerId, alias, refType, refId, prime, active, lastModifiedDate, lastModifiedBy " +
-            "FROM Alias" +
+            "FROM Alias " +
             "WHERE " +
             "ownerType = #{ownerType} AND " +
             "ownerId = #{ownerId} AND " +
@@ -36,27 +36,27 @@ public interface LocationAliasMapper {
 
     @ResultMap("AliasResult")
     @Select({"SELECT id, ownerType, ownerId, alias, refType, refId, prime, active, lastModifiedDate, lastModifiedBy " +
-            "FROM Alias" +
+            "FROM Alias " +
             "WHERE " +
             "ownerType = #{ownerType} AND " +
             "ownerId  = #{ownerId} AND " +
             "refType = '" + LOCATION + "' AND " +
-            "refId = #{refId}",
+            "refId = #{refId} ",
             "ORDER BY prime DESC LIMIT 1"})
     Alias findByReferencedId(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("refId") int refId);
 
     @ResultMap("AliasResult")
-    @Select({"SELECT id, ownerType, ownerId, alias, refType, refId, prime,",
-            "active, lastModifiedDate, lastModifiedBy",
+    @Select({"SELECT id, ownerType, ownerId, alias, refType, refId, prime, ",
+            "active, lastModifiedDate, lastModifiedBy ",
             "FROM Alias WHERE id = #{id}"})
     Alias getAliasById(@Param("id") int id);
 
-    @Insert({"INSERT INTO Alias (id, ownerType, ownerId, alias, refType, refId, prime, active, lastModifiedDate, lastModifiedBy)",
+    @Insert({"INSERT INTO Alias (id, ownerType, ownerId, alias, refType, refId, prime, active, lastModifiedDate, lastModifiedBy) ",
             "VALUES (#{id}, #{ownerType}, #{ownerId}, #{alias}, '" + LOCATION + "', #{refId}, #{prime}, #{active}, NOW(), #{lastModifiedBy})"})
     @Options(useGeneratedKeys = true)
     int create(Alias alias);
 
-    @Update({"UPDATE Alias SET alias = #{alias}, prime = #{prime}, active = #{active},",
+    @Update({"UPDATE Alias SET alias = #{alias}, prime = #{prime}, active = #{active}, ",
             "lastModifiedDate = NOW(), lastModifiedBy = #{lastModifiedBy}",
             "WHERE id = #{id}"})
     int update(Alias alias);

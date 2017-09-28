@@ -24,7 +24,7 @@
 
     <resultMap id="addressResultMap" type="com.inttra.mercury.networkparticipant.model.Address">
         <id property="id" column="a_id"/>
-        <result property="networkParticipantId" column="np_id"/>
+        <result property="networkParticipantId" column="a_np_id"/>
         <result property="type" column="a_type"/>
         <result property="street1" column="a_street_1"/>
         <result property="street2" column="a_street_2"/>
@@ -41,7 +41,7 @@
     </resultMap>
 
     <resultMap id="networkFunctionResultMap" type="com.inttra.mercury.networkparticipant.model.NetworkFunction">
-        <result property="networkParticipantId" column="np_id"/>
+        <result property="networkParticipantId" column="f_np_id"/>
         <result property="type" column="f_type"/>
         <result property="functionCode" column="f_function_code"/>
         <result property="active" column="f_active"/>
@@ -50,7 +50,7 @@
     </resultMap>
 
     <resultMap id="identifierResultMap" type="com.inttra.mercury.model.Identifier">
-        <result property="parentId" column="np_id"/>
+        <result property="parentId" column="i_np_id"/>
         <result property="type" column="i_type"
                 javaType="com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType"/>
         <result property="value" column="i_value"/>
@@ -77,6 +77,7 @@
         np.lastModifiedBy AS np_last_modified_by,
 
         a.Id AS a_id,
+        a.NetworkParticipantId AS a_np_id,
         a.lastModifiedBy AS a_last_modified_by,
         a.lastModifiedDate AS a_last_modified_date,
         a.type AS a_type,
@@ -92,6 +93,7 @@
         a.subdivision AS a_subdivision,
         a.url AS a_url,
 
+        i.NetworkParticipantId AS i_np_id,
         i.type AS i_type,
         i.lastModifiedDate AS i_last_modified_date,
         i.lastModifiedBy AS i_last_modified_by,
@@ -99,6 +101,7 @@
         i.effectiveUntil AS i_effective_until,
         i.value AS i_value,
 
+        f.networkParticipantId AS f_np_id,
         f.lastModifiedBy AS f_last_modified_by,
         f.lastModifiedDate AS f_last_modified_date,
         f.active AS f_active,

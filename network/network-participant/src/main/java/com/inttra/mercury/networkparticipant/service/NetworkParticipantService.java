@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 
 public class NetworkParticipantService {
@@ -58,6 +59,9 @@ public class NetworkParticipantService {
     }
 
     public List<NetworkParticipant> getNetworkParticipants(List<Integer> networkParticipantIds) {
+        if (networkParticipantIds.isEmpty()) {
+            return emptyList();
+        }
         return networkParticipantDao.getNetworkParticipants(networkParticipantIds);
     }
 
