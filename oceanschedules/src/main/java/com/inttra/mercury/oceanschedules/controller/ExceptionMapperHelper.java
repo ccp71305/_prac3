@@ -2,9 +2,10 @@ package com.inttra.mercury.oceanschedules.controller;
 
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import com.inttra.mercury.resources.util.LanguageMapper;
+
+import javax.servlet.http.HttpServletRequest;
 import java.util.Locale;
 import java.util.UUID;
-import javax.servlet.http.HttpServletRequest;
 
 /**
  * Helper methods for common ExceptionMapper logic

@@ -11,11 +11,15 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import static java.util.Collections.emptyList;
+import static java.util.Collections.singletonList;
 
 public class NetworkParticipantService {
     public static final String STATUS_ACTIVE = "Active";
@@ -47,7 +51,18 @@ public class NetworkParticipantService {
     }
 
     public NetworkParticipant getNetworkParticipantById(Integer networkParticipantId) {
-        return networkParticipantDao.getNetworkParticipantById(networkParticipantId);
+        List<NetworkParticipant> networkParticipants = networkParticipantDao.getNetworkParticipants(singletonList(networkParticipantId));
+        if (networkParticipants.size() < 1) {
+            throw new NotFoundException("No network participant for given id: " + networkParticipantId);
+        }
+        return networkParticipants.get(0);
+    }
+
+    public List<NetworkParticipant> getNetworkParticipants(List<Integer> networkParticipantIds) {
+        if (networkParticipantIds.isEmpty()) {
+            return emptyList();
+        }
+        return networkParticipantDao.getNetworkParticipants(networkParticipantIds);
     }
 
     public NetworkParticipant addNetworkParticipant(NetworkParticipant participant) {

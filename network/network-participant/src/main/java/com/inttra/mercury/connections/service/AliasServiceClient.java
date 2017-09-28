@@ -14,6 +14,7 @@ import javax.ws.rs.core.MediaType;
 import java.util.Optional;
 
 @Slf4j
+@Deprecated
 public class AliasServiceClient {
 
     private static final String SERVICE_NAME = "alias";

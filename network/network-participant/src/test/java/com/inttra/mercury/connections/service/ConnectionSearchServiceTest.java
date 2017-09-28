@@ -1,8 +1,11 @@
 package com.inttra.mercury.connections.service;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import com.inttra.mercury.alias.model.Alias;
+import com.inttra.mercury.alias.model.OwnerEntityType;
+import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
-import com.inttra.mercury.connections.model.Alias;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionDetails;
 import com.inttra.mercury.connections.model.ConnectionType;
@@ -13,6 +16,8 @@ import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
@@ -23,12 +28,14 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyZeroInteractions;
 
@@ -41,47 +48,37 @@ public class ConnectionSearchServiceTest {
     private static final Integer MANAGING_2_ID = 200;
     private static final Integer CUSTOMER_ID = 700;
     private static final String NAME_PATTERN = "namePattern";
-    private static final String AUTH_TOKEN = "Bearer userToken";
     private static final String SOME_ALIAS = "someAlias";
     private static final int CUSTOMER_GLOBAL_PARENT_ID = 70;
 
     @Mock
     private ConnectionsDao connectionsDao;
-
     @Mock
     private NetworkParticipantService networkParticipantService;
-
     @Mock
-    private AliasServiceClient aliasService;
-
+    private ParticipantAliasService aliasServiceMock;
+    @Captor
+    private ArgumentCaptor<List<Integer>> listCaptor;
     @InjectMocks
     private ConnectionSearchService connectionSearchService;
 
-
-    private ConnectionDetails cDetails1, cDetails2;
-
-    private NetworkParticipant managing1, managing2, customer, customerParent;
+    private Map<Integer, NetworkParticipant> participantsStore = ImmutableMap.<Integer, NetworkParticipant>builder()
+            .put(MANAGING_1_ID, createClient(MANAGING_1_ID, MANAGING_1_ID_GLOBAL))
+            .put(MANAGING_2_ID, createClient(MANAGING_2_ID, null))
+            .put(CUSTOMER_ID, createClient(CUSTOMER_ID, CUSTOMER_GLOBAL_PARENT_ID))
+            .put(CUSTOMER_GLOBAL_PARENT_ID, createClient(CUSTOMER_GLOBAL_PARENT_ID, null))
+            .build();
 
     @Before
     public void setUp() throws Exception {
-        cDetails1 = new ConnectionDetails(MANAGING_1_ID, CUSTOMER_ID);
-        cDetails2 = new ConnectionDetails(MANAGING_2_ID, CUSTOMER_ID);
 
-        given(connectionsDao.searchConnectionDetails(any())).willReturn(ImmutableList.of(cDetails1, cDetails2));
+        given(connectionsDao.searchConnectionDetails(any()))
+                .willReturn(ImmutableList.of(
+                        new ConnectionDetails(MANAGING_1_ID, CUSTOMER_ID),
+                        new ConnectionDetails(MANAGING_2_ID, CUSTOMER_ID)));
 
-        managing1 = createClient(MANAGING_1_ID, MANAGING_1_ID_GLOBAL);
-        managing2 = createClient(MANAGING_2_ID, null);
-        customer = createClient(CUSTOMER_ID, CUSTOMER_GLOBAL_PARENT_ID);
-        customerParent = createClient(CUSTOMER_GLOBAL_PARENT_ID, null);
-        given(networkParticipantService.getNetworkParticipantById(MANAGING_1_ID)).willReturn(managing1);
-        given(networkParticipantService.getNetworkParticipantById(MANAGING_2_ID)).willReturn(managing2);
-        given(networkParticipantService.getNetworkParticipantById(CUSTOMER_ID)).willReturn(customer);
-        given(networkParticipantService.getNetworkParticipantById(CUSTOMER_GLOBAL_PARENT_ID)).willReturn(customerParent);
-
-        given(aliasService.getAliasBetweenNetworkParticipants(eq(MANAGING_1_ID_GLOBAL), eq(CUSTOMER_ID), anyString()))
-                .willReturn(Optional.of(new Alias(MANAGING_1_ID_GLOBAL, CUSTOMER_ID, SOME_ALIAS, true, true)));
-        given(aliasService.getAliasBetweenNetworkParticipants(eq(MANAGING_2_ID), eq(CUSTOMER_ID), anyString()))
-                .willReturn(Optional.empty());
+        initNetworkParticipantServiceMock();
+        initAliasServiceMock();
     }
 
     @Test
@@ -92,13 +89,13 @@ public class ConnectionSearchServiceTest {
 
         // when
         assertThatThrownBy(() -> connectionSearchService.search(
-                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false, AUTH_TOKEN))
+                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false))
                 .isExactlyInstanceOf(ClientNotFoundException.class)
                 .hasMessageStartingWith(ClientNotFoundException.MESSAGE);
 
         // then
         verifyZeroInteractions(connectionsDao);
-        verifyZeroInteractions(aliasService);
+        verifyZeroInteractions(aliasServiceMock);
     }
 
     @Test
@@ -115,20 +112,20 @@ public class ConnectionSearchServiceTest {
 
         // when
         final List<Connection> connections = connectionSearchService.search(
-                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false, AUTH_TOKEN);
+                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false);
 
         // then
         assertThat(connections).isNotEmpty();
         assertAliases(connections);
 
         verify(connectionsDao).searchConnectionDetails(eq(expectedSearchCriteria));
-        verify(networkParticipantService).getNetworkParticipantById(MANAGING_1_ID);
-        verify(networkParticipantService).getNetworkParticipantById(MANAGING_2_ID);
-        verify(networkParticipantService).getNetworkParticipantById(CUSTOMER_ID);
-        verify(networkParticipantService).getNetworkParticipantById(CUSTOMER_GLOBAL_PARENT_ID);
+        verify(networkParticipantService, times(2)).getNetworkParticipants(listCaptor.capture());
 
-        verify(aliasService).getAliasBetweenNetworkParticipants(eq(MANAGING_1_ID_GLOBAL), eq(CUSTOMER_ID), any());
-        verify(aliasService).getAliasBetweenNetworkParticipants(eq(MANAGING_2_ID), eq(CUSTOMER_ID), any());
+        assertThat(listCaptor.getAllValues().get(0)).containsExactlyInAnyOrder(MANAGING_1_ID, MANAGING_2_ID, CUSTOMER_ID);
+        assertThat(listCaptor.getAllValues().get(1)).containsExactly(CUSTOMER_GLOBAL_PARENT_ID);
+
+        verify(aliasServiceMock).getAliasBetweenParticipants(eq(MANAGING_1_ID_GLOBAL), eq(CUSTOMER_ID));
+        verify(aliasServiceMock).getAliasBetweenParticipants(eq(MANAGING_2_ID), eq(CUSTOMER_ID));
     }
 
     @Test
@@ -166,19 +163,19 @@ public class ConnectionSearchServiceTest {
 
         // when
         final List<Connection> connections = connectionSearchService.search(
-                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false, AUTH_TOKEN);
+                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false);
 
         // then
         assertThat(connections).isNotEmpty();
         assertAliases(connections);
 
-        verify(networkParticipantService).getNetworkParticipantById(MANAGING_1_ID);
-        verify(networkParticipantService).getNetworkParticipantById(MANAGING_2_ID);
-        verify(networkParticipantService).getNetworkParticipantById(CUSTOMER_ID);
-        verify(networkParticipantService).getNetworkParticipantById(CUSTOMER_GLOBAL_PARENT_ID);
+        verify(networkParticipantService, times(2)).getNetworkParticipants(listCaptor.capture());
 
-        verify(aliasService).getAliasBetweenNetworkParticipants(eq(MANAGING_1_ID_GLOBAL), eq(CUSTOMER_ID), any());
-        verify(aliasService).getAliasBetweenNetworkParticipants(eq(MANAGING_2_ID), eq(CUSTOMER_ID), any());
+        assertThat(listCaptor.getAllValues().get(0)).containsExactlyInAnyOrder(MANAGING_1_ID, MANAGING_2_ID, CUSTOMER_ID);
+        assertThat(listCaptor.getAllValues().get(1)).containsExactly(CUSTOMER_GLOBAL_PARENT_ID);
+
+        verify(aliasServiceMock).getAliasBetweenParticipants(eq(MANAGING_1_ID_GLOBAL), eq(CUSTOMER_ID));
+        verify(aliasServiceMock).getAliasBetweenParticipants(eq(MANAGING_2_ID), eq(CUSTOMER_ID));
     }
 
     private NetworkParticipant createClient(final int id, final Integer globalParentId) {
@@ -189,7 +186,21 @@ public class ConnectionSearchServiceTest {
     }
 
     private void assertAliases(final List<Connection> connections) {
-        final List<String> aliases = connections.stream().map(Connection::getAlias).collect(Collectors.toList());
+        final List<String> aliases = connections.stream().map(Connection::getAlias).collect(toList());
         assertThat(aliases).containsExactlyInAnyOrder(SOME_ALIAS, null);
+    }
+
+    private void initNetworkParticipantServiceMock() {
+        given(networkParticipantService.getNetworkParticipants(anyList()))
+                .willAnswer(invocation -> ((List<Integer>) invocation.getArgument(0)).stream()
+                        .map(participantsStore::get)
+                        .collect(toList()));
+    }
+
+    private void initAliasServiceMock() {
+        given(aliasServiceMock.getAliasBetweenParticipants(eq(MANAGING_1_ID_GLOBAL), eq(CUSTOMER_ID)))
+                .willReturn(Optional.of(new Alias(OwnerEntityType.PARTICIPANT, MANAGING_1_ID_GLOBAL, CUSTOMER_ID, SOME_ALIAS, true, true)));
+        given(aliasServiceMock.getAliasBetweenParticipants(eq(MANAGING_2_ID), eq(CUSTOMER_ID)))
+                .willReturn(Optional.empty());
     }
 }

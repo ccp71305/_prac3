@@ -2,12 +2,13 @@ package com.inttra.mercury.controller;
 
 import com.google.common.collect.Sets;
 import com.inttra.mercury.exception.model.ExceptionResponse;
-import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
+
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 import javax.ws.rs.ext.Provider;
-import lombok.extern.slf4j.Slf4j;
+import java.util.UUID;
 
 /**
  * This class maps WebApplicationException to the proper http response codes

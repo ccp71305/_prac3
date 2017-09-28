@@ -11,6 +11,7 @@ import javax.inject.Singleton;
 import java.util.Optional;
 
 @Singleton
+@Deprecated
 public class AliasesService {
     private final AliasesDao aliasesDao;
 

@@ -1,8 +1,10 @@
 package com.inttra.mercury;
 
 import com.google.common.collect.Lists;
-import com.inttra.mercury.aliases.persistence.mapper.AliasesMapper;
-import com.inttra.mercury.aliases.resource.AliasesResource;
+import com.inttra.mercury.alias.persistence.LocationAliasMapper;
+import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
+import com.inttra.mercury.alias.resource.LocationAliasResource;
+import com.inttra.mercury.alias.resource.ParticipantAliasResource;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.resources.AuthResource;
@@ -42,12 +44,14 @@ import com.inttra.mercury.subscriptions.persistence.mapper.SubscriptionsMapper;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import io.dropwizard.servlets.tasks.Task;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 /**
- * Represents a DropWizard web service that operates on {@link NetworkParticipant} resources.
+ * Represents a DropWizard web service that operates on
+ * {@link NetworkParticipant} resources.
  */
 public class NetworkServices {
 
@@ -71,7 +75,8 @@ public class NetworkServices {
                 ClientMapper.class,
                 TokenMapper.class,
                 UIConfigurationMapper.class,
-                AliasesMapper.class,
+                LocationAliasMapper.class,
+                ParticipantAliasMapper.class,
                 ConnectionsMapper.class,
                 CarrierServiceMapper.class));
 
@@ -89,7 +94,8 @@ public class NetworkServices {
                 AuthResource.class,
                 TxTrackingResource.class,
                 UIConfigurationResource.class,
-                AliasesResource.class,
+                LocationAliasResource.class,
+                ParticipantAliasResource.class,
                 ConnectionsResource.class,
                 CarrierServiceResource.class,
                 ContainerTypeResource.class,

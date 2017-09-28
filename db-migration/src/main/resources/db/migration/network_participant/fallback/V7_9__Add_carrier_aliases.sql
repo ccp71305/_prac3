@@ -1,0 +1,2 @@
+INSERT INTO Alias (ownerType, ownerId, alias, refType, refId, prime, active, lastModifiedDate, lastModifiedBy) VALUES ('PARTICIPANT', 119, 'random carrier''s alias', 'PARTICIPANT', 120, 1, 1, '2017-09-04 08:33:28', null);
+INSERT INTO Alias (ownerType, ownerId, alias, refType, refId, prime, active, lastModifiedDate, lastModifiedBy) VALUES ('PARTICIPANT', 119, 'another random carrier''s alias', 'PARTICIPANT', 124, 1, 1, '2017-09-04 08:33:28', null);
