@@ -83,10 +83,11 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         final Set<ConstraintViolation<MultiForecast>> validationResults = validator.validate(multiForecast);
 
         //then
-        assertThat(validationResults).isNotEmpty().hasSize(5);
+        assertThat(validationResults).isNotEmpty().hasSize(6);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors).contains(new ValidationError("details.customerParticipantId", MIN_1_VIOLATION));
+        assertThat(validationErrors).contains(nullError("details.customerName"));
         assertThat(validationErrors).contains(nullError("details.portOfLoad"));
         assertThat(validationErrors).contains(nullError("details.portOfDischarge"));
         assertThat(validationErrors).contains(emptyError("details.containerType"));
@@ -188,6 +189,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         final ForecastDetails details = new ForecastDetails();
         details.setCustomerParticipantId(100);
         details.setContainerType("42R1");
+        details.setCustomerName("Nike Global");
         details.setPortOfLoad(new Seaport(1, null));
         details.setPortOfDischarge(new Seaport(2, null));
 
