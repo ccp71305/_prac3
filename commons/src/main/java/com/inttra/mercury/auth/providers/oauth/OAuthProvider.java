@@ -22,6 +22,8 @@ import java.util.Date;
 public class OAuthProvider {
 
     public static final int HTTP_SUCCESS_RETURN_CODE = 200;
+    public static final int HTTP_NO_CONTENT_RETURN_CODE = 204;
+
     private Client jerseyClient;
 
     private final String oauthTokenValidationUri;
@@ -64,12 +66,11 @@ public class OAuthProvider {
         Response response = invocationBuilder.get();
 
         if (response.getStatus() == HTTP_SUCCESS_RETURN_CODE) {
-            User user = response.readEntity(User.class);
-            return user;
+            return response.readEntity(User.class);
         } else {
             response.close();
             log.error("Load User Exception: " + response.getStatus());
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+            return null;
         }
     }
 
