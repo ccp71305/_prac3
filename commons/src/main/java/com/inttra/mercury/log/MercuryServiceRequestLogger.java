@@ -25,8 +25,7 @@ public class MercuryServiceRequestLogger extends MercuryRequestConsoleLogAppende
      */
     public void logRequest(ContainerRequestContext containerRequestContext) {
         if (containerRequestContext != null) {
-            StringBuilder buffer = initializeBuffer(MercuryServiceRequestLogger.class.
-                    getSimpleName());
+            StringBuilder buffer = initializeBuffer("Mercury Client Request");
             extractRequestAttributesToBuffer(buffer, containerRequestContext);
             extractRequestHeadersToBuffer(buffer, containerRequestContext.getHeaders());
             try {
@@ -46,8 +45,7 @@ public class MercuryServiceRequestLogger extends MercuryRequestConsoleLogAppende
      */
     public void logResponse(ContainerResponseContext containerResponseContext) {
         if (containerResponseContext != null) {
-            StringBuilder buffer = initializeBuffer(MercuryServiceRequestLogger.class.
-                    getSimpleName());
+            StringBuilder buffer = initializeBuffer("Mercury Client Response");
             extractResponseAttributesToBuffer(buffer, containerResponseContext);
             extractResponseHeadersToBuffer(buffer, containerResponseContext.getHeaders());
             extractResponsePayloadToBuffer(buffer, containerResponseContext.getEntity());

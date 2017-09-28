@@ -25,8 +25,7 @@ public class JerseyClientRequestLogger extends MercuryRequestConsoleLogAppender 
      */
     public void logRequest(ClientRequestContext clientRequestContext) {
         if (clientRequestContext != null) {
-            StringBuilder buffer = initializeBuffer(JerseyClientRequestLogger.class.
-                    getSimpleName());
+            StringBuilder buffer = initializeBuffer("Jersey Client Request");
             extractRequestAttributesToBuffer(buffer, clientRequestContext);
             extractRequestHeadersToBuffer(buffer, clientRequestContext.getHeaders());
             extractRequestPayloadToBuffer(buffer, clientRequestContext.getEntity());
@@ -42,8 +41,7 @@ public class JerseyClientRequestLogger extends MercuryRequestConsoleLogAppender 
      */
     public void logResponse(ClientResponseContext clientResponseContext) {
         if (clientResponseContext != null) {
-            StringBuilder buffer = initializeBuffer(JerseyClientRequestLogger.class.
-                    getSimpleName());
+            StringBuilder buffer = initializeBuffer("Jersey Client Response");
             extractResponseAttributesToBuffer(buffer, clientResponseContext);
             extractResponseHeadersToBuffer(buffer, clientResponseContext.getHeaders());
             try {
