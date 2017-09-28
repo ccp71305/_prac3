@@ -1,6 +1,7 @@
 package com.inttra.mercury.carrierservice.persistence;
 
 import com.inttra.mercury.carrierservice.model.CarrierService;
+import com.inttra.mercury.carrierservice.model.Continent;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -22,4 +23,9 @@ public class CarrierServiceDao {
     public CarrierService getServiceById(int id) {
         return carrierServiceMapper.getServiceById(id);
     }
+
+    public List<CarrierService> getCarrierServicesByTradeLane(int carrierParticipantId, Continent from, Continent to) {
+        return carrierServiceMapper.getServicesByTradeLane(carrierParticipantId, from, to);
+    }
+
 }

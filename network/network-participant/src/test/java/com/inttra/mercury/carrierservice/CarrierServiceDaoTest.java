@@ -2,16 +2,14 @@ package com.inttra.mercury.carrierservice;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.carrierservice.model.CarrierService;
+import com.inttra.mercury.carrierservice.model.Continent;
 import com.inttra.mercury.carrierservice.model.Direction;
 import com.inttra.mercury.carrierservice.model.ServicePort;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceDao;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
 import com.inttra.mercury.db.migration.ServiceName;
-import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
-import org.junit.After;
-import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -24,12 +22,12 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class CarrierServiceDaoTest {
-    public static final int CARRIER_PARTICIPANT_ID_1 = 100000000;
-    public static final int CARRIER_PARTICIPANT_ID_2 = 200000000;
-    public static final int SERVICE_ID_1 = 999999998;
-    public static final int SERVICE_ID_2 = 999999999;
-    public static final String CARRIER_SERVICE_1 = "Carrier Service #1";
-    public static final String CARRIER_SERVICE_2 = "Carrier Service #2";
+    private static final int AFRICA_TO_ASIA_CARRIER = 100000000;
+    private static final int ASIA_TO_AFRICA_CARRIER = 200000000;
+    private static final int AFRICA_ASIA_ID_1 = 999999998;
+    private static final int ASIA_AFRICA_ID_2 = 999999999;
+    private static final String AF_AS_SERVICE = "Africa To Asia Express #1";
+    private static final String AS_AF_SERVICE = "Asia To Africa Express #2";
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(CarrierServiceMapper.class, TestDataMapper.class),
@@ -38,76 +36,88 @@ public class CarrierServiceDaoTest {
     );
 
     private static CarrierServiceDao carrierServiceDao;
-    private static TestDataMapper testDataMapper;
 
     // test ports
-    private final ServicePort servicePort1 = new ServicePort(SERVICE_ID_1, 1234, Direction.E, 1, 1);
-    private final ServicePort servicePort2 = new ServicePort(SERVICE_ID_1, 1234, Direction.W, 2, 1);
+    private final static ServicePort servicePortFromAfrica = new ServicePort(AFRICA_ASIA_ID_1, 1, 1234, Direction.E, 1, 1, Continent.AF);
+    private final static ServicePort servicePortToAsia = new ServicePort(AFRICA_ASIA_ID_1, 2,2234, Direction.W, 2, 1, Continent.AS);
+
+    private final static ServicePort servicePortFromAsia = new ServicePort(ASIA_AFRICA_ID_2, 2,2234, Direction.W, 1, 1, Continent.AS);
+    private final static ServicePort servicePortToAfrica = new ServicePort(ASIA_AFRICA_ID_2, 1, 1234, Direction.E, 2, 1, Continent.AF);
 
     @BeforeClass
     public static void before() {
         carrierServiceDao = databaseRule.getInstance(CarrierServiceDao.class);
-        testDataMapper = databaseRule.getInstance(TestDataMapper.class);
-    }
+        TestDataMapper testDataMapper = databaseRule.getInstance(TestDataMapper.class);
 
-    @Before
-    public void setUp() {
-        CarrierService carrierService1 = new CarrierService(SERVICE_ID_1, CARRIER_SERVICE_1, CARRIER_PARTICIPANT_ID_1,
-                Arrays.asList(servicePort1, servicePort2));
-        CarrierService carrierService2 = new CarrierService(SERVICE_ID_2, CARRIER_SERVICE_2, CARRIER_PARTICIPANT_ID_2,
-                Collections.singletonList(servicePort1));
+        testDataMapper.setupCountryToContinent(1, Continent.AF);
+        testDataMapper.setupCountryToContinent(2, Continent.AS);
+        CarrierService carrierService1 = new CarrierService(AFRICA_ASIA_ID_1, AF_AS_SERVICE, AFRICA_TO_ASIA_CARRIER,
+                Arrays.asList(servicePortFromAfrica, servicePortToAsia));
+        CarrierService carrierService2 = new CarrierService(ASIA_AFRICA_ID_2, AS_AF_SERVICE, ASIA_TO_AFRICA_CARRIER,
+                Arrays.asList(servicePortFromAsia, servicePortToAfrica));
         testDataMapper.insert(carrierService1);
         testDataMapper.insert(carrierService2);
-        testDataMapper.insertPort(servicePort1);
-        testDataMapper.insertPort(servicePort2);
-    }
-
-    @After
-    public void tearDown() {
-        testDataMapper.deletePort(SERVICE_ID_1);
-        testDataMapper.deletePort(SERVICE_ID_2);
-        testDataMapper.delete(CARRIER_PARTICIPANT_ID_1);
-        testDataMapper.delete(CARRIER_PARTICIPANT_ID_2);
+        testDataMapper.insertPort(servicePortFromAfrica);
+        testDataMapper.insertPort(servicePortToAsia);
+        testDataMapper.insertPort(servicePortFromAsia);
+        testDataMapper.insertPort(servicePortToAfrica);
     }
 
     @Test
     public void shouldFindServicesByCarrierNetworkParticipantId() {
         // when
-        List<CarrierService> carrierServices = carrierServiceDao.getCarrierServices(CARRIER_PARTICIPANT_ID_1);
+        List<CarrierService> carrierServices = carrierServiceDao.getCarrierServices(AFRICA_TO_ASIA_CARRIER);
 
         // then
         assertThat(carrierServices).isNotEmpty().hasSize(1);
         List<String> serviceNames = carrierServices.stream()
                 .map(CarrierService::getName)
                 .collect(Collectors.toList());
-        assertThat(serviceNames).containsExactly(CARRIER_SERVICE_1);
+        assertThat(serviceNames).containsExactly(AF_AS_SERVICE);
     }
 
     @Test
     public void testGetServiceById() {
         //when
-        CarrierService serviceById = carrierServiceDao.getServiceById(SERVICE_ID_1);
+        CarrierService serviceById = carrierServiceDao.getServiceById(AFRICA_ASIA_ID_1);
 
         //then
         assertThat(serviceById).isNotNull();
-        assertThat(serviceById.getId()).isEqualTo(SERVICE_ID_1);
-        assertThat(serviceById.getName()).isEqualTo(CARRIER_SERVICE_1);
+        assertThat(serviceById.getId()).isEqualTo(AFRICA_ASIA_ID_1);
+        assertThat(serviceById.getName()).isEqualTo(AF_AS_SERVICE);
         assertThat(serviceById.getPorts())
-                .containsExactly(servicePort1, servicePort2);
+                .containsExactly(servicePortFromAfrica, servicePortToAsia);
+    }
+
+    @Test
+    public void shouldSearchServiceByTradeLane() {
+        //when
+        List<CarrierService> africaToAsiaServices = carrierServiceDao.getCarrierServicesByTradeLane(AFRICA_TO_ASIA_CARRIER, Continent.AF, Continent.AS);
+        List<CarrierService> asiaToAfricaServices = carrierServiceDao.getCarrierServicesByTradeLane(ASIA_TO_AFRICA_CARRIER, Continent.AS, Continent.AF);
+
+        //then
+        assertThat(africaToAsiaServices).hasSize(1);
+        CarrierService africaToAsiaService = africaToAsiaServices.get(0);
+        assertThat(africaToAsiaService.getId()).isEqualTo(AFRICA_ASIA_ID_1);
+        assertThat(africaToAsiaService.getName()).isEqualTo(AF_AS_SERVICE);
+        assertThat(africaToAsiaService.getCarrierParticipantId()).isEqualTo(AFRICA_TO_ASIA_CARRIER);
+
+        assertThat(asiaToAfricaServices).hasSize(1);
+        CarrierService asiaToAfricaService = asiaToAfricaServices.get(0);
+        assertThat(asiaToAfricaService.getId()).isEqualTo(ASIA_AFRICA_ID_2);
+        assertThat(asiaToAfricaService.getName()).isEqualTo(AS_AF_SERVICE);
+        assertThat(asiaToAfricaService.getCarrierParticipantId()).isEqualTo(ASIA_TO_AFRICA_CARRIER);
     }
 
     interface TestDataMapper {
+        @Insert({"INSERT INTO CountryContinents (countryId, continentCode) VALUES (#{countryId}, #{continentCode})"})
+        void setupCountryToContinent(@Param("countryId") int countryId, @Param("continentCode") Continent continent);
+
         @Insert({"INSERT INTO CarrierService (id, name, carrierParticipantId) VALUES (#{id}, #{name}, #{carrierParticipantId})"})
         void insert(CarrierService service);
 
-        @Insert({"INSERT INTO CarrierServicePort (serviceId, locationId, direction, portOrder, transitTime)",
-                "VALUES (#{serviceId}, #{locationId}, #{direction}, #{portOrder}, #{transitTime})"})
+        @Insert({"INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime)",
+                "VALUES (#{serviceId}, #{countryId}, #{locationId}, #{direction}, #{portOrder}, #{transitTime})"})
         void insertPort(ServicePort servicePort);
-
-        @Delete("DELETE FROM CarrierService WHERE carrierParticipantId = #{carrierParticipantId}")
-        void delete(@Param("carrierParticipantId") int carrierParticipantId);
-
-        @Delete("DELETE FROM CarrierServicePort WHERE serviceId = #{serviceId}")
-        void deletePort(@Param("serviceId") int serviceId);
     }
 }
