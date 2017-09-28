@@ -23,14 +23,10 @@ public class MercuryWebApplicationExceptionMapper implements
         int status = exception.getResponse().getStatus();
         ExceptionResponse exceptionResponse = new ExceptionResponse(UUID.randomUUID().toString(), 0,
                 Sets.newHashSet(exception.getMessage()));
-        if (status == Response.Status.UNAUTHORIZED.getStatusCode()) {
-            return Response.status(Response.Status.UNAUTHORIZED).entity(
-                    exceptionResponse).build();
-        } else if (status == Response.Status.FORBIDDEN.getStatusCode()) {
-            return Response.status(Response.Status.FORBIDDEN).entity(
-                    exceptionResponse).build();
-        } else if (status == Response.Status.BAD_REQUEST.getStatusCode()) {
-            return Response.status(Response.Status.BAD_REQUEST).entity(
+        if (status == Response.Status.UNAUTHORIZED.getStatusCode() ||
+                status == Response.Status.FORBIDDEN.getStatusCode() ||
+                status == Response.Status.BAD_REQUEST.getStatusCode()) {
+            return Response.status(status).entity(
                     exceptionResponse).build();
         } else {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(
