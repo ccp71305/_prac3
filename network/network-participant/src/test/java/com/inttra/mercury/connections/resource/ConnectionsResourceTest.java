@@ -5,24 +5,25 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.exceptions.InputValidationException;
 import com.inttra.mercury.connections.model.ConnectionType;
-import static com.inttra.mercury.connections.model.ConnectionType.CUSTOMER;
 import com.inttra.mercury.connections.model.ParticipantInvitation;
-import com.inttra.mercury.connections.service.ConnectionInvitationService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
-import java.security.Principal;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.SecurityContext;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
+
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.core.SecurityContext;
+import java.security.Principal;
+
+import static com.inttra.mercury.connections.model.ConnectionType.CUSTOMER;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.BDDMockito.given;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ConnectionsResourceTest {

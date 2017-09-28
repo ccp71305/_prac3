@@ -1,8 +1,8 @@
 package com.inttra.mercury.cam.forecast.service;
 
 
-import com.inttra.mercury.auth.model.User;
 import com.google.common.base.Preconditions;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;

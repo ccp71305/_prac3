@@ -3,10 +3,11 @@ package com.inttra.mercury.exception;
 import com.google.common.collect.ImmutableSet;
 import com.inttra.mercury.connections.exceptions.InputValidationException;
 import com.inttra.mercury.exception.model.ExceptionResponse;
-import java.util.UUID;
+
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 import javax.ws.rs.ext.Provider;
+import java.util.UUID;
 
 /**
  * Used for proper validation exception response mapping.

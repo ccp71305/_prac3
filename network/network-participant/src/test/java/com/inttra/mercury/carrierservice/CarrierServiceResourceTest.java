@@ -9,7 +9,6 @@ import org.junit.Test;
 
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.Response;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.stream.Collectors;

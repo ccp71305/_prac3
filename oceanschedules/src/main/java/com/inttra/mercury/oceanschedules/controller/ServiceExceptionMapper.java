@@ -3,13 +3,14 @@ package com.inttra.mercury.oceanschedules.controller;
 import com.google.common.collect.Sets;
 import com.inttra.mercury.exception.model.ExceptionResponse;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import java.util.Locale;
+import lombok.extern.slf4j.Slf4j;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 import javax.ws.rs.ext.Provider;
-import lombok.extern.slf4j.Slf4j;
+import java.util.Locale;
 
 /**
  * This class maps OceanSchedulesServiceException to an http 500 response code.
