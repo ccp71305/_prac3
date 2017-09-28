@@ -3,16 +3,17 @@ package com.inttra.mercury.connections.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
+import com.inttra.mercury.connections.exceptions.InputValidationException;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.connections.service.ConnectionInvitationService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
-import com.inttra.mercury.connections.validation.InputValidationException;
-import lombok.extern.slf4j.Slf4j;
-import org.hibernate.validator.constraints.NotEmpty;
-
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.validation.Valid;
@@ -29,10 +30,8 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+import lombok.extern.slf4j.Slf4j;
+import org.hibernate.validator.constraints.NotEmpty;
 
 @Singleton
 @Path("/connections")
@@ -47,58 +46,60 @@ public class ConnectionsResource {
 
     @Inject
     public ConnectionsResource(final ConnectionSearchService connectionSearchService,
-                               final ConnectionInvitationService connectionInvitationService,
-                               final InvitationValidationService invitationValidationService) {
+            final ConnectionInvitationService connectionInvitationService,
+            final InvitationValidationService invitationValidationService) {
         this.connectionSearchService = connectionSearchService;
         this.connectionInvitationService = connectionInvitationService;
         this.invitationValidationService = invitationValidationService;
     }
 
-
     /**
      * Search for user connections based on multiple criteria.
      *
-     * @param type                - find only connections of specified type
-     * @param name                - name pattern to filter network participants names (optional)
-     * @param onlyGlobalCustomers - search among global customers only (target participant is global)
+     * @param type - find only connections of specified type
+     * @param name - name pattern to filter network participants names (optional)
+     * @param onlyGlobalCustomers - search among global customers only (target participant is
+     * global)
      * @return list of connections which meet specified search criteria
      * @throws 404 if no result found, 400 if params are invalid
      */
     @GET
     @Timed
     public List<Connection> searchConnections(@Context SecurityContext securityContext,
-                                              @HeaderParam(HttpHeaders.AUTHORIZATION) String token,
-                                              @NotNull @QueryParam("type") final ConnectionType type,
-                                              @QueryParam("name") final String name,
-                                              @QueryParam("onlyGlobal") boolean onlyGlobalCustomers) {
+            @HeaderParam(HttpHeaders.AUTHORIZATION) String token,
+            @NotNull @QueryParam("type") final ConnectionType type,
+            @QueryParam("name") final String name,
+            @QueryParam("onlyGlobal") boolean onlyGlobalCustomers) {
 
         final User user = (User) securityContext.getUserPrincipal();
         try {
             final Integer inttraCompanyId = Optional.ofNullable(user)
                     .map(User::getCompanyId)
                     .orElseThrow(ClientNotFoundException::new);
-            return connectionSearchService.search(type, name, inttraCompanyId, onlyGlobalCustomers, token);
+            return connectionSearchService.search(type, name, inttraCompanyId, onlyGlobalCustomers,
+                    token);
         } catch (ClientNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
     }
 
-
     @GET
     @Timed
     @Path("verify")
-    public Map<Integer, Boolean> verifyConnection(@NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
-                                                  @NotNull @QueryParam("type") ConnectionType type,
-                                                  @NotEmpty @QueryParam("targetId") List<Integer> idsToVerify) {
-        return connectionSearchService.verifyConnectionBetweenParticipants(globalParticipantId, type, idsToVerify);
+    public Map<Integer, Boolean> verifyConnection(
+            @NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
+            @NotNull @QueryParam("type") ConnectionType type,
+            @NotEmpty @QueryParam("targetId") List<Integer> idsToVerify) {
+        return connectionSearchService.
+                verifyConnectionBetweenParticipants(globalParticipantId, type, idsToVerify);
     }
 
     @POST
     @Timed
     @Path("/invite")
     public Optional<Connection> inviteCustomer(@Context SecurityContext securityContext,
-                                               @HeaderParam(HttpHeaders.AUTHORIZATION) String token,
-                                               @NotNull @Valid ParticipantInvitation invitation) {
+            @HeaderParam(HttpHeaders.AUTHORIZATION) String token,
+            @NotNull @Valid ParticipantInvitation invitation) {
         try {
             final User user = (User) securityContext.getUserPrincipal();
             final Integer inttraCompanyId = Optional.ofNullable(user)
@@ -111,11 +112,12 @@ public class ConnectionsResource {
         }
     }
 
-    private void validateInvitation(String token, ParticipantInvitation invitation, Integer inttraCompanyId) {
-        Set<String> validate = invitationValidationService.validate(inttraCompanyId, invitation, token);
+    private void validateInvitation(String token, ParticipantInvitation invitation,
+            Integer inttraCompanyId) {
+        Set<String> validate = invitationValidationService.validate(inttraCompanyId, invitation,
+                token);
         if (!validate.isEmpty()) {
             throw new InputValidationException(validate);
         }
     }
 }
-

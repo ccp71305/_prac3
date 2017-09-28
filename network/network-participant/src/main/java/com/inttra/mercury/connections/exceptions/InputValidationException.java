@@ -1,8 +1,9 @@
-package com.inttra.mercury.connections.validation;
+package com.inttra.mercury.connections.exceptions;
 
 import java.util.Set;
 
 public class InputValidationException extends RuntimeException {
+
     private final Set<String> violations;
 
     public InputValidationException(Set<String> violations) {
