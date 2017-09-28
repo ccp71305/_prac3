@@ -20,10 +20,9 @@ import java.util.Date;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Alias {
 
-    public Alias(OwnerEntityType ownerType, int ownerId, ReferencedEntityType refType, int refId, String alias, boolean prime, boolean active) {
+    public Alias(OwnerEntityType ownerType, int ownerId, int refId, String alias, boolean prime, boolean active) {
         this.ownerType = ownerType;
         this.ownerId = ownerId;
-        this.refType = refType;
         this.refId = refId;
         this.alias = alias;
         this.prime = prime;
@@ -50,12 +49,6 @@ public class Alias {
     @Size(min=1, max = 35)
     @NotEmpty
     private String alias;
-
-    /**
-     * Referenced entity represented by type & id
-     */
-    @NotNull
-    private ReferencedEntityType refType;
 
     @Min(1)
     private int refId;

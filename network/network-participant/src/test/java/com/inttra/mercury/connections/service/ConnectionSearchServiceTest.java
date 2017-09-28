@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
-import com.inttra.mercury.alias.model.ReferencedEntityType;
 import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.model.Connection;
@@ -173,7 +172,7 @@ public class ConnectionSearchServiceTest {
 
     private void initAliasServiceMock() {
         given(aliasServiceMock.getAliasBetweenParticipants(eq(MANAGING_1_ID_GLOBAL), eq(CUSTOMER_ID)))
-                .willReturn(Optional.of(new Alias(OwnerEntityType.PARTICIPANT, MANAGING_1_ID_GLOBAL, ReferencedEntityType.PARTICIPANT, CUSTOMER_ID, SOME_ALIAS, true, true)));
+                .willReturn(Optional.of(new Alias(OwnerEntityType.PARTICIPANT, MANAGING_1_ID_GLOBAL, CUSTOMER_ID, SOME_ALIAS, true, true)));
         given(aliasServiceMock.getAliasBetweenParticipants(eq(MANAGING_2_ID), eq(CUSTOMER_ID)))
                 .willReturn(Optional.empty());
     }

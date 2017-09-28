@@ -4,7 +4,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
-import com.inttra.mercury.alias.model.ReferencedEntityType;
 
 import java.util.Optional;
 
@@ -21,13 +20,13 @@ public class LocationAliasRepository {
         return Optional.ofNullable(mapper.getAliasById(id));
     }
 
-    public Optional<Alias> find(OwnerEntityType ownerType, int ownerId, String alias, ReferencedEntityType refType) {
-        Alias result = mapper.find(ownerType, ownerId, alias, refType);
+    public Optional<Alias> find(OwnerEntityType ownerType, int ownerId, String alias) {
+        Alias result = mapper.find(ownerType, ownerId, alias);
         return Optional.ofNullable(result);
     }
 
-    public Optional<Alias> find(OwnerEntityType ownerType, int ownerId, ReferencedEntityType refType, int refId) {
-        Alias result = mapper.find(ownerType, ownerId, refType, refId);
+    public Optional<Alias> find(OwnerEntityType ownerType, int ownerId, int refId) {
+        Alias result = mapper.find(ownerType, ownerId, refId);
         return Optional.ofNullable(result);
     }
 

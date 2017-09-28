@@ -2,7 +2,6 @@ package com.inttra.mercury.alias.persistence;
 
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
-import com.inttra.mercury.alias.model.ReferencedEntityType;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
@@ -15,10 +14,11 @@ import org.apache.ibatis.annotations.Update;
 
 public interface LocationAliasMapper {
 
+    String LOCATION = "LOCATION";
+
     @Results(id = "AliasResult", value = {
             @Result(column = "id", property = "id", id = true),
             @Result(column = "ownerId", property = "ownerId"),
-            @Result(column = "refType", property = "refType", javaType = ReferencedEntityType.class),
             @Result(column = "refId", property = "refId"),
             @Result(column = "prime", property = "prime", javaType = Boolean.class),
             @Result(column = "active", property = "active", javaType = Boolean.class),
@@ -31,8 +31,8 @@ public interface LocationAliasMapper {
             "ownerType = #{ownerType} AND " +
             "ownerId = #{ownerId} AND " +
             "alias = #{alias} AND " +
-            "refType = #{refType}"})
-    Alias find(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("alias") String alias, @Param("refType") ReferencedEntityType refType);
+            "refType = '" + LOCATION + "'"})
+    Alias find(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("alias") String alias);
 
     @ResultMap("AliasResult")
     @Select({"SELECT id, ownerType, ownerId, alias, refType, refId, prime, active, lastModifiedDate, lastModifiedBy " +
@@ -40,10 +40,10 @@ public interface LocationAliasMapper {
             "WHERE " +
             "ownerType = #{ownerType} AND " +
             "ownerId  = #{ownerId} AND " +
-            "refType = #{refType} AND " +
+            "refType = '" + LOCATION + "' AND " +
             "refId = #{refId}",
             "ORDER BY prime DESC LIMIT 1"})
-    Alias find(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("refType") ReferencedEntityType refType, @Param("refId") int refId);
+    Alias find(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("refId") int refId);
 
     @ResultMap("AliasResult")
     @Select({"SELECT id, ownerType, ownerId, alias, refType, refId, prime,",
@@ -52,7 +52,7 @@ public interface LocationAliasMapper {
     Alias getAliasById(@Param("id") int id);
 
     @Insert({"INSERT INTO Alias (id, ownerType, ownerId, alias, refType, refId, prime, active, lastModifiedDate, lastModifiedBy)",
-            "VALUES (#{id}, #{ownerType}, #{ownerId}, #{alias}, #{refType}, #{refId}, #{prime}, #{active}, NOW(), #{lastModifiedBy})"})
+            "VALUES (#{id}, #{ownerType}, #{ownerId}, #{alias}, '" + LOCATION + "', #{refId}, #{prime}, #{active}, NOW(), #{lastModifiedBy})"})
     @Options(useGeneratedKeys = true)
     int create(Alias alias);
 

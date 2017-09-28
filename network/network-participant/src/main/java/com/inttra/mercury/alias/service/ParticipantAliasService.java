@@ -3,7 +3,6 @@ package com.inttra.mercury.alias.service;
 import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
-import com.inttra.mercury.alias.model.ReferencedEntityType;
 import com.inttra.mercury.alias.persistence.ParticipantAliasRepository;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -19,16 +18,16 @@ public class ParticipantAliasService {
         this.aliasRepository = aliasRepository;
     }
 
-    public Optional<Alias> getAlias(OwnerEntityType ownerType, int ownerId, String alias, ReferencedEntityType refType) {
-        return aliasRepository.find(ownerType, ownerId, alias, refType);
+    public Optional<Alias> getAlias(OwnerEntityType ownerType, int ownerId, String alias) {
+        return aliasRepository.find(ownerType, ownerId, alias);
     }
 
     public Optional<Alias> getAliasBetweenParticipants(int ownerId, int refId) {
-        return getAlias(OwnerEntityType.PARTICIPANT, ownerId, ReferencedEntityType.PARTICIPANT, refId);
+        return getAlias(OwnerEntityType.PARTICIPANT, ownerId, refId);
     }
 
-    public Optional<Alias> getAlias(OwnerEntityType ownerType, int ownerId, ReferencedEntityType refType, int refId) {
-        return aliasRepository.find(ownerType, ownerId, refType, refId);
+    public Optional<Alias> getAlias(OwnerEntityType ownerType, int ownerId, int refId) {
+        return aliasRepository.find(ownerType, ownerId, refId);
     }
 
     @Transactional
@@ -46,7 +45,7 @@ public class ParticipantAliasService {
 
     private void ensureSinglePrime(Alias updatedAlias) {
         if (updatedAlias.isPrime()) {
-            final Optional<Alias> primeAlias = aliasRepository.find(updatedAlias.getOwnerType(), updatedAlias.getOwnerId(), updatedAlias.getRefType(), updatedAlias.getRefId());
+            final Optional<Alias> primeAlias = aliasRepository.find(updatedAlias.getOwnerType(), updatedAlias.getOwnerId(), updatedAlias.getRefId());
             primeAlias.filter(existingAlias -> areNotSame(updatedAlias, existingAlias))
                     .ifPresent(this::removePrimaryFlag);
         }
