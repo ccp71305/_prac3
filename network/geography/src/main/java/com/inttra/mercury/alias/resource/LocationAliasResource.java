@@ -6,11 +6,9 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.service.LocationAliasService;
-import org.apache.commons.lang3.StringUtils;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
-import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -26,7 +24,7 @@ import javax.ws.rs.core.Response;
 import java.util.Optional;
 
 @Singleton
-@Path("/geography/aliases")
+@Path("/geography")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class LocationAliasResource {
@@ -39,19 +37,20 @@ public class LocationAliasResource {
     }
 
     @GET
+    @Path("/{locationId}/aliases")
     @Timed
-    public Alias findAlias(@NotNull @QueryParam("participant") Integer participantId,
-                           @QueryParam("alias") String alias,
-                           @QueryParam("refId") Integer refId) {
+    public Alias findAlias(@PathParam("locationId") Integer locationId,
+                           @NotNull @QueryParam("ownerId") Integer ownerId) {
+        Optional<Alias> resolvedAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, locationId);
+        return resolvedAlias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
+    }
 
-        Optional<Alias> resolvedAlias;
-        if (StringUtils.isNotBlank(alias)) {
-            resolvedAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, participantId, alias);
-        } else if (refId != null) {
-            resolvedAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, participantId, refId);
-        } else {
-            throw new BadRequestException("Whether 'alias' or 'refId' query param is required");
-        }
+    @GET
+    @Path("/aliases/{alias}")
+    @Timed
+    public Alias findAlias(@NotNull @PathParam("alias") String alias,
+                           @QueryParam("participantId") Integer ownerId) {
+        Optional<Alias> resolvedAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
         return resolvedAlias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
     }
 
@@ -63,7 +62,7 @@ public class LocationAliasResource {
     }
 
     @PUT
-    @Path("/{id}")
+    @Path("/aliases/{id}")
     @Timed
     public Alias updateAlias(@Valid Alias changedAlias, @PathParam("id") int aliasId) {
         changedAlias.setId(aliasId);
@@ -72,7 +71,7 @@ public class LocationAliasResource {
     }
 
     @DELETE
-    @Path("/{id}")
+    @Path("/aliases/{id}")
     @Timed
     public void updateAlias(@PathParam("id") int aliasId) {
         aliasService.delete(aliasId);
