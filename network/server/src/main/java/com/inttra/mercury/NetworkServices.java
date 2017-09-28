@@ -43,6 +43,7 @@ import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResourc
 import com.inttra.mercury.subscriptions.persistence.mapper.SubscriptionsMapper;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
+import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.servlets.tasks.Task;
 
 import java.util.ArrayList;
@@ -114,7 +115,7 @@ public class NetworkServices {
                 .moduleGenerator(
                         (c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
                 )
-                .myBatisMapperClasses(myBatisMapperClasses)
+                .bundle(new AssetsBundle("/auth/login", "/login", "login.html"))
                 .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))
                 .build();
 

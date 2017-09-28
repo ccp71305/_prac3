@@ -20,6 +20,7 @@ import com.inttra.mercury.module.JerseyClientModule;
 import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.Application;
 import io.dropwizard.Configuration;
+import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.cli.CheckCommand;
 import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
@@ -60,6 +61,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     private HashMap<String, Class<? extends HealthCheck>> healthCheckMap;
     private Class<T> configurationClass;
     private List<ExceptionMapper> exceptionMappers;
+    private AssetsBundle assetsBundle;
 
     /**
      * For Testing, Dropwizard Apprule requires a default constructor.
@@ -75,9 +77,9 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
             @Singular List<Command> commands,
             @Singular List<Task> tasks,
             HashMap<String, Class<? extends HealthCheck>> healthCheckMap,
-            List<Class<?>> myBatisMapperClasses,
             Class<T> configurationClass,
-            List<ExceptionMapper> exceptionMappers) {
+            List<ExceptionMapper> exceptionMappers,
+            AssetsBundle bundle ) {
         this.guiceModules = guiceModules;
         this.moduleGenerators = moduleGenerators;
         this.resources = resources;
@@ -86,12 +88,16 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         this.healthCheckMap = healthCheckMap;
         this.configurationClass = configurationClass;
         this.exceptionMappers = exceptionMappers;
+        this.assetsBundle = bundle;
     }
 
     @Override
     public void initialize(Bootstrap<T> bootstrap) {
         bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory<>(
                 configurationClass));
+        if (assetsBundle != null) {
+            bootstrap.addBundle(assetsBundle);
+        }
         super.initialize(bootstrap);
     }
 
