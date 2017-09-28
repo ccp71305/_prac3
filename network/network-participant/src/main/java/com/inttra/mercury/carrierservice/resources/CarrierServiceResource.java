@@ -3,10 +3,12 @@ package com.inttra.mercury.carrierservice.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Singleton;
 import com.inttra.mercury.carrierservice.model.CarrierService;
+import com.inttra.mercury.carrierservice.model.TradeLane;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceDao;
 
 import javax.inject.Inject;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -29,8 +31,8 @@ public class CarrierServiceResource {
     }
 
     /**
-     * @param loadLocationId - Location Id of sea port of load
-     * @param dischargeLocationId - Location Id of sea port of discharge
+     * @param loadLocationId       - Location Id of sea port of load
+     * @param dischargeLocationId  - Location Id of sea port of discharge
      * @param carrierParticipantId - participant id of a carrier
      * @return list of carrier services without ports list
      */
@@ -38,8 +40,16 @@ public class CarrierServiceResource {
     @Timed
     public List<CarrierService> getServices(@QueryParam("load") int loadLocationId,
                                             @QueryParam("discharge") int dischargeLocationId,
-                                            @NotNull @QueryParam("participantid") Integer carrierParticipantId) {
-        return carrierServiceDao.getCarrierServices(carrierParticipantId);
+                                            @NotNull @QueryParam("participantid") Integer carrierParticipantId,
+                                            @Pattern(regexp = TradeLane.PATTERN,
+                                                    message = TradeLane.VALIDATION_MESSAGE)
+                                            @QueryParam("tradelane") String tradeLane) {
+        if (tradeLane == null) {
+            return carrierServiceDao.getCarrierServices(carrierParticipantId);
+        } else {
+            return carrierServiceDao.getCarrierServicesByTradeLane(carrierParticipantId,
+                    TradeLane.getOrigin(tradeLane), TradeLane.getDestination(tradeLane));
+        }
     }
 
     /**
