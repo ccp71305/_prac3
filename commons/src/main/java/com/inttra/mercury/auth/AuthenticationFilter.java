@@ -88,8 +88,10 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     private void loadUserInfo(ContainerRequestContext containerRequestContext, String authToken, Token token, String path) {
         try {
             if (!("/network/auth/validate-user".equals(path))) {
-                Optional<User> user = Optional.of(oAuthProvider.getUserInfo(authToken));
-                user.ifPresent(u -> containerRequestContext.setSecurityContext(createSecurityContext(u)));
+                User user = oAuthProvider.getUserInfo(authToken);
+                if (user != null) {
+                    containerRequestContext.setSecurityContext(createSecurityContext(user));
+                }
             }
         } catch (Throwable e) {
             // TODO : remove the exception handling and mock up security context
