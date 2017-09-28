@@ -9,6 +9,7 @@ import com.inttra.mercury.alias.service.ParticipantAliasService;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
@@ -39,7 +40,7 @@ public class ParticipantAliasResource {
 
     @GET
     @Timed
-    public Alias findAlias(@QueryParam("participant") Integer participantId,
+    public Alias findAlias(@NotNull @QueryParam("participant") Integer participantId,
                            @QueryParam("alias") String alias,
                            @QueryParam("refId") Integer refId) {
         Optional<Alias> resolvedAlias;
