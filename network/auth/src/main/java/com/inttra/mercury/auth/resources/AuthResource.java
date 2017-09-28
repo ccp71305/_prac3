@@ -181,17 +181,21 @@ public class AuthResource {
                 String access_token = authorization.substring(7);
                 Token token = tokenDao.getToken(access_token);
 
-                User user = new ObjectMapper().readValue(token.getUserDetails(), User.class);
+                if (token.getUserDetails() != null) {
+                    User user = new ObjectMapper().readValue(token.getUserDetails(), User.class);
 
-                if (token.getTokenExpiryType().equals(ONE_TIME_USE)) {
-                    token.setTokenTtl(0);
-                    tokenDao.updateToken(token);
-                }
+                    if (token.getTokenExpiryType().equals(ONE_TIME_USE)) {
+                        token.setTokenTtl(0);
+                        tokenDao.updateToken(token);
+                    }
 
-                if ("odex".equals(token.getClientId())) {
-                    return mapOdexUserResponse(user);
+                    if ("odex".equals(token.getClientId())) {
+                        return mapOdexUserResponse(user);
+                    } else {
+                        return user;
+                    }
                 } else {
-                    return user;
+                    throw new WebApplicationException(Response.Status.NO_CONTENT);
                 }
             } else {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
