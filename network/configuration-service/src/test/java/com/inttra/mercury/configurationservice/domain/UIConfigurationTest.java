@@ -1,19 +1,15 @@
-package com.inttra.mercury.configurationservice.persistence;
+package com.inttra.mercury.configurationservice.domain;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.configurationservice.domain.UIConfigurationEntry;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.db.migration.ServiceName;
+import java.util.Collections;
+import java.util.List;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
-
-import java.util.Collections;
-import java.util.List;
-
-import static junit.framework.TestCase.assertTrue;
 
 @Category(IntegrationTest.class)
 public class UIConfigurationTest {
@@ -41,7 +37,8 @@ public class UIConfigurationTest {
         assert (uiConfigurations.contains(new UIConfigurationEntry("vesselAPIEnabled", "false")));
         assert (uiConfigurations.contains(new UIConfigurationEntry("geographyEnabled", "false")));
         assert (uiConfigurations.contains(new UIConfigurationEntry("enableOdex", "false")));
-        assert (uiConfigurations.contains(new UIConfigurationEntry("integrationProfileEnabled", "false")));
+        assert (uiConfigurations.contains(new UIConfigurationEntry("integrationProfileEnabled",
+                "false")));
     }
 
 }

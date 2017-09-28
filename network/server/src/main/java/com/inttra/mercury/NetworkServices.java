@@ -4,19 +4,23 @@ import com.inttra.mercury.alias.persistence.LocationAliasMapper;
 import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
 import com.inttra.mercury.alias.resource.LocationAliasResource;
 import com.inttra.mercury.alias.resource.ParticipantAliasResource;
+import com.google.common.collect.Lists;
+import com.inttra.mercury.aliases.persistence.mapper.AliasesMapper;
+import com.inttra.mercury.aliases.resource.AliasesResource;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.auth.resources.ClientResource;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
+import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
-import com.inttra.mercury.connections.validation.InputValidationExceptionMapper;
 import com.inttra.mercury.containertype.ContainerTypeResource;
 import com.inttra.mercury.database.MyBatisConfigModule;
+import com.inttra.mercury.exception.InputValidationExceptionMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
@@ -97,7 +101,8 @@ public class NetworkServices {
                 ParticipantAliasResource.class,
                 ConnectionsResource.class,
                 CarrierServiceResource.class,
-                ContainerTypeResource.class));
+                ContainerTypeResource.class,
+                TradeLaneResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
@@ -110,10 +115,10 @@ public class NetworkServices {
                 .tasks(taskList)
                 .moduleGenerator(JestModule::generator)
                 .moduleGenerator(
-                        (c, e) -> (new MyBatisConfigModule<NetworkServicesConfig>(c, e, myBatisMapperClasses))
+                        (c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
                 )
-                .bundle(new AssetsBundle("/auth/login", "/login", "login.html"))
-                .exceptionMapper(new InputValidationExceptionMapper())
+                .myBatisMapperClasses(myBatisMapperClasses)
+                .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))
                 .build();
 
         server.run(args);

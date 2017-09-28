@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -76,6 +77,24 @@ public class ConnectionSearchService {
     private Map<Integer, NetworkParticipant> loadParticipants(List<ConnectionDetails> connectionDetailsList) {
         List<Integer> participantIds = gatherNetworkParticipantIds(connectionDetailsList);
         return networkParticipantService.getNetworkParticipants(participantIds).stream().collect(toMap(NetworkParticipant::getId, identity()));
+    }
+
+    public Map<Integer, Boolean> verifyConnectionBetweenParticipants(final Integer globalParticipantId,
+                                                                     final ConnectionType type,
+                                                                     final List<Integer> idsToVerify) {
+        final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
+                type,
+                globalParticipantId,
+                null,
+                false
+        );
+        final List<ConnectionDetails> connectionDetails = connectionsDao.searchConnectionDetails(criteria);
+        final List<Integer> connectedEntities = connectionDetails.stream()
+                .map(ConnectionDetails::getTargetNetworkParticipantId)
+                .collect(Collectors.toList());
+
+        return idsToVerify.stream()
+                .collect(Collectors.toMap(Function.identity(), connectedEntities::contains));
     }
 
     private Connection toConnection(final ConnectionDetails connectionDetails,

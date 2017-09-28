@@ -3,15 +3,17 @@ package com.inttra.mercury.connections.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
+import com.inttra.mercury.connections.exceptions.InputValidationException;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.connections.service.ConnectionInvitationService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
-import com.inttra.mercury.connections.validation.InputValidationException;
-import lombok.extern.slf4j.Slf4j;
-
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.validation.Valid;
@@ -28,9 +30,8 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import lombok.extern.slf4j.Slf4j;
+import org.hibernate.validator.constraints.NotEmpty;
 
 @Singleton
 @Path("/connections")
@@ -76,7 +77,17 @@ public class ConnectionsResource {
         } catch (ClientNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
+    }
 
+    @GET
+    @Timed
+    @Path("verify")
+    public Map<Integer, Boolean> verifyConnection(
+            @NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
+            @NotNull @QueryParam("type") ConnectionType type,
+            @NotEmpty @QueryParam("targetId") List<Integer> idsToVerify) {
+        return connectionSearchService.
+                verifyConnectionBetweenParticipants(globalParticipantId, type, idsToVerify);
     }
 
     @POST

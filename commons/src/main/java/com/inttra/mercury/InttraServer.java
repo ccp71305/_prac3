@@ -9,6 +9,8 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.ConfigProcessingServerCommand;
 import com.inttra.mercury.config.CustomConfigurationFactoryFactory;
 import com.inttra.mercury.config.DatabaseAppConfig;
+import com.inttra.mercury.controller.MercuryDefaultExceptionMapper;
+import com.inttra.mercury.controller.MercuryWebApplicationExceptionMapper;
 import com.inttra.mercury.filters.CORSCustomFilter;
 import com.inttra.mercury.filters.MercuryRequestLoggingFilter;
 import com.inttra.mercury.health.AppHealthCheck;
@@ -18,25 +20,23 @@ import com.inttra.mercury.module.JerseyClientModule;
 import com.inttra.mercury.resources.InttraServerResource;
 import io.dropwizard.Application;
 import io.dropwizard.Configuration;
-import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.cli.CheckCommand;
 import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
-import lombok.Builder;
-import lombok.Singular;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.jetty.servlets.DoSFilter;
-import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
-
-import javax.ws.rs.client.Client;
-import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
+import javax.ws.rs.client.Client;
+import javax.ws.rs.ext.ExceptionMapper;
+import lombok.Builder;
+import lombok.Singular;
+import lombok.extern.slf4j.Slf4j;
+import org.eclipse.jetty.servlets.DoSFilter;
+import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
 
 /**
  * Inttra Server
@@ -58,8 +58,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     private List<Task> tasks;
     private HashMap<String, Class<? extends HealthCheck>> healthCheckMap;
     private Class<T> configurationClass;
-    private ExceptionMapper exceptionMapper;
-    private AssetsBundle assetsBundle;
+    private List<ExceptionMapper> exceptionMappers;
 
     /**
      * For Testing, Dropwizard Apprule requires a default constructor.
@@ -70,14 +69,14 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
     @Builder
     public InttraServer(List<Module> guiceModules,
-                        @Singular List<BiFunction<? super T, Environment, Module>> moduleGenerators,
-                        @Singular List<Class<?>> resources,
-                        @Singular List<Command> commands,
-                        @Singular List<Task> tasks,
-                        HashMap<String, Class<? extends HealthCheck>> healthCheckMap,
-                        Class<T> configurationClass,
-                        ExceptionMapper exceptionMapper,
-                        AssetsBundle bundle ) {
+            @Singular List<BiFunction<? super T, Environment, Module>> moduleGenerators,
+            @Singular List<Class<?>> resources,
+            @Singular List<Command> commands,
+            @Singular List<Task> tasks,
+            HashMap<String, Class<? extends HealthCheck>> healthCheckMap,
+            List<Class<?>> myBatisMapperClasses,
+            Class<T> configurationClass,
+            List<ExceptionMapper> exceptionMappers) {
         this.guiceModules = guiceModules;
         this.moduleGenerators = moduleGenerators;
         this.resources = resources;
@@ -85,16 +84,13 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         this.tasks = tasks;
         this.healthCheckMap = healthCheckMap;
         this.configurationClass = configurationClass;
-        this.exceptionMapper = exceptionMapper;
-        this.assetsBundle = bundle;
+        this.exceptionMappers = exceptionMappers;
     }
 
     @Override
     public void initialize(Bootstrap<T> bootstrap) {
-        bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory<>(configurationClass));
-        if (assetsBundle != null) {
-            bootstrap.addBundle(assetsBundle);
-        }
+        bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory<>(
+                configurationClass));
         super.initialize(bootstrap);
     }
 
@@ -111,7 +107,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
      * Starts the instance of the service.
      *
      * @param configuration Unused.
-     * @param environment   Operating environment in which the jersey web service is registered.
+     * @param environment Operating environment in which the jersey web service is registered.
      * @throws Exception if something goes wrong.
      */
     @Override
@@ -172,8 +168,12 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     }
 
     private void registerExceptions() {
-        if (exceptionMapper != null) {
-            environment.jersey().register(exceptionMapper);
+        environment.jersey().register(new MercuryDefaultExceptionMapper());
+        environment.jersey().register(new MercuryWebApplicationExceptionMapper());
+        if (exceptionMappers != null) {
+            for (ExceptionMapper exceptionMapper : exceptionMappers) {
+                environment.jersey().register(exceptionMapper);
+            }
         }
     }
 
@@ -188,7 +188,8 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
     private void registerHealthChecks(HashMap<String, Class<? extends HealthCheck>> healthCheckMap) {
         environment.healthChecks()
-                .register(HEALTH_CHECK_BASIC_FUNCTIONALITY, injector.getInstance(AppHealthCheck.class));
+                .register(HEALTH_CHECK_BASIC_FUNCTIONALITY, injector.getInstance(
+                        AppHealthCheck.class));
 
         if (config instanceof DatabaseAppConfig) {
             environment.healthChecks()
@@ -196,7 +197,8 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         }
 
         if (null != healthCheckMap) {
-            for (Map.Entry<String, Class<? extends HealthCheck>> healthCheck : healthCheckMap.entrySet()) {
+            for (Map.Entry<String, Class<? extends HealthCheck>> healthCheck : healthCheckMap.
+                    entrySet()) {
                 environment.healthChecks().register(healthCheck.getKey(), injector.getInstance(
                         healthCheck.getValue()));
             }

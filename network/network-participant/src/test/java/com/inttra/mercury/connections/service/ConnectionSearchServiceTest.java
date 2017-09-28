@@ -25,6 +25,8 @@ import org.mockito.junit.MockitoJUnitRunner;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -126,6 +128,31 @@ public class ConnectionSearchServiceTest {
         verify(aliasServiceMock).getAliasBetweenParticipants(eq(MANAGING_2_ID), eq(CUSTOMER_ID));
     }
 
+    @Test
+    public void verifyConnectionBetweenParticipants_shouldReturnProperVerificationMap() {
+        // given
+        final Integer id1 = 101, id2 = 102, id3 = 103, id4 = 104, id5 = 105;
+        final List<Integer> idList = ImmutableList.of(id1, id2, id3, id4, id5);
+        final List<ConnectionDetails> connectionDetails = Stream.of(id1, id3, id4)
+                .map(id -> new ConnectionDetails(CUSTOMER_GLOBAL_PARENT_ID, id))
+                .collect(Collectors.toList());
+        given(connectionsDao.searchConnectionDetails(any()))
+                .willReturn(connectionDetails);
+
+        // when
+        final Map<Integer, Boolean> result = connectionSearchService.verifyConnectionBetweenParticipants(
+                CUSTOMER_GLOBAL_PARENT_ID,
+                ConnectionType.CARRIER,
+                idList);
+
+        // then
+        assertThat(result).isNotEmpty().hasSize(idList.size())
+                .containsEntry(id1, true)
+                .containsEntry(id2, false)
+                .containsEntry(id3, true)
+                .containsEntry(id4, true)
+                .containsEntry(id5, false);
+    }
 
     @Test
     public void shouldSearchWithGlobalParentId() throws Exception {

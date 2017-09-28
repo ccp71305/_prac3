@@ -1,9 +1,13 @@
 package com.inttra.mercury.oceanschedules;
 
+import com.google.common.collect.Lists;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
-import com.inttra.mercury.oceanschedules.controller.OceanSchedulesExceptionMapper;
+import com.inttra.mercury.oceanschedules.controller.RequestExceptionMapper;
+import com.inttra.mercury.oceanschedules.controller.SecurityExceptionMapper;
+import com.inttra.mercury.oceanschedules.controller.ServiceExceptionMapper;
+import com.inttra.mercury.oceanschedules.controller.UnrecognizedPropertyExceptionMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleCutoffOffsetMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleVesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
@@ -11,6 +15,7 @@ import com.inttra.mercury.oceanschedules.resources.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import javax.ws.rs.ext.ExceptionMapper;
 
 /**
  * Represents a DropWizard web service that operates on {@link OceanSchedulesApplication} resources.
@@ -40,13 +45,19 @@ public class OceanSchedulesApplication {
                 ScheduleCutoffOffsetMapper.class
         ));
 
+        List<ExceptionMapper> exceptionMappers = Lists.newArrayList(new RequestExceptionMapper(),
+                new ServiceExceptionMapper(),
+                new SecurityExceptionMapper(),
+                new UnrecognizedPropertyExceptionMapper());
+
         InttraServer<OceanSchedulesConfig> server = InttraServer.<OceanSchedulesConfig>builder()
                 .configurationClass(OceanSchedulesConfig.class)
                 .resources(resourceList)
                 .moduleGenerator(
-                        (c, e) -> (new MyBatisConfigModule<OceanSchedulesConfig>(c, e, myBatisMapperClasses))
+                        (c, e) -> (new MyBatisConfigModule<OceanSchedulesConfig>(c, e,
+                                myBatisMapperClasses))
                 )
-                .exceptionMapper(new OceanSchedulesExceptionMapper())
+                .exceptionMappers(exceptionMappers)
                 .build();
 
         server.run(args);
