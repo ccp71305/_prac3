@@ -65,8 +65,8 @@ public class ForecastExternalDataReceiverTest {
                 .carrierParticipantId(CARRIER_ID)
                 .build();
         forecastDetails = ForecastDetails.builder()
-                .portOfLoad(new Seaport(PORT_OF_LOAD_ID, "code"))
-                .portOfDischarge(new Seaport(PORT_OF_DISCHARGE_ID, "code"))
+                .portOfLoad(new Seaport(PORT_OF_LOAD_ID, "code", "port name"))
+                .portOfDischarge(new Seaport(PORT_OF_DISCHARGE_ID, "code", "port name"))
                 .customerParticipantId(CUSTOMER_PARTICIPANT_ID)
                 .allocationPreferences(ImmutableList.of(ap))
                 .build();
