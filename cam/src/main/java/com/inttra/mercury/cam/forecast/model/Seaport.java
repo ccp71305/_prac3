@@ -24,4 +24,6 @@ public class Seaport {
      * Corresponding UNLOC code, optional
      */
     private String unlocCode;
+
+    private String portName;
 }
