@@ -18,11 +18,14 @@ import com.inttra.mercury.oceanschedules.resources.SubscribedCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.TestCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.UserPreferenceResource;
 import com.inttra.mercury.oceanschedules.resources.VesselDetailsResource;
-
-import javax.ws.rs.ext.ExceptionMapper;
+import io.dropwizard.assets.AssetsBundle;
+import io.dropwizard.setup.Environment;
+import io.paradoxical.dropwizard.swagger.AppSwaggerConfiguration;
+import io.paradoxical.dropwizard.swagger.bundles.SwaggerUIBundle;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import javax.ws.rs.ext.ExceptionMapper;
 
 /**
  * Represents a DropWizard web service that operates on {@link OceanSchedulesApplication} resources.
@@ -61,13 +64,30 @@ public class OceanSchedulesApplication {
                 .configurationClass(OceanSchedulesConfig.class)
                 .resources(resourceList)
                 .moduleGenerator(
-                        (c, e) -> (new MyBatisConfigModule<OceanSchedulesConfig>(c, e,
+                        (c, e) -> (new MyBatisConfigModule<>(c, e,
                                 myBatisMapperClasses))
                 )
                 .exceptionMappers(exceptionMappers)
+                .bundle((AssetsBundle) buildSwagger2Bundle())
                 .build();
 
         server.run(args);
     }
 
+    private static SwaggerUIBundle buildSwagger2Bundle() {
+        return new SwaggerUIBundle((Environment env) -> {
+            return new AppSwaggerConfiguration(env) {
+                {
+                    setTitle("OceanSchedules API");
+                    setDescription("OceanSchedules API");
+                    setResourcePackage(
+                            com.inttra.mercury.oceanschedules.resources.Swagger2ResourceLocator.class.
+                                    getPackage().getName());
+                    setLicense("Apache 2.0");
+                    setLicenseUrl("http://www.apache.org/licenses/LICENSE-2.0.html");
+                    setContact("person@inttra.com");
+                }
+            };
+        });
+    }
 }
