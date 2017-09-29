@@ -35,8 +35,6 @@ public class ForecastDetails {
     @Min(1)
     private int customerParticipantId;
 
-    @Valid
-    @NotNull
     private String customerName;
 
     @Valid
