@@ -2,6 +2,7 @@ package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
+import com.inttra.mercury.geography.model.LocationIdentifierAssociation;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.model.Aka;
 import org.apache.ibatis.annotations.Many;
@@ -35,7 +36,9 @@ public interface GeographyMapper {
             @Result(column = "identifierId", property = "identifiers", javaType = List.class,
                     many = @Many(select = "getIdentifier")),
             @Result(column = "id", property = "aka", javaType = List.class,
-                many = @Many(select = "getAka"))
+                many = @Many(select = "getAka")),
+            @Result(column = "id", property = "identifierAssociations", javaType = List.class,
+                many = @Many(select = "getLocationIdentifierAssociation"))
     })
     List<Geography> selectById(int id);
 
@@ -45,7 +48,7 @@ public interface GeographyMapper {
           @Result(column = "locationName", property = "locationName"),
           @Result(column = "subdivisionName", property = "subdivisionName"),
           @Result(column = "countryName", property = "countryName"),
-          @Result(column = "unLocode", property = "unLocode"),
+          @Result(column = "unLocode", property = "unLocode")
     })
     List<Geography> selectAll();
 
@@ -58,7 +61,9 @@ public interface GeographyMapper {
             @Result(column = "identifierId", property = "identifiers", javaType = List.class,
                 many = @Many(select = "getIdentifierByValueDate")),
             @Result(column = "id", property = "aka", javaType = List.class,
-                many = @Many(select = "getAka"))
+                many = @Many(select = "getAka")),
+            @Result(column = "id", property = "identifierAssociations", javaType = List.class,
+                many = @Many(select = "getLocationIdentifierAssociation"))
     })
     List<Geography> selectByLocationCode(String locationCode, LocalDate effectiveDate);
 
@@ -71,9 +76,16 @@ public interface GeographyMapper {
             @Result(column = "identifierId", property = "identifiers", javaType = List.class,
                 many = @Many(select = "getIdentifierByValueDate")),
             @Result(column = "id", property = "aka", javaType = List.class,
-                many = @Many(select = "getAka"))
+                many = @Many(select = "getAka")),
+            @Result(column = "id", property = "identifierAssociations", javaType = List.class,
+                many = @Many(select = "getLocationIdentifierAssociation"))
     })
     List<Geography> selectByLocationCodes(@Param("locationCodes") List<String> locationCodes);
+
+    @Select(GEOGRAPHY_PROJECTION +
+            " Left Join Network.LocationFunction lf ON lf.locationReferenceId = l.Id WHERE lf.functionCode = #{function}")
+    @ResultMap("GeographyResults")
+    List<Geography> selectAllByFunction(String function);
 
     @SelectProvider(type = GeographySqlBuilder.class, method = "buildCompositeSearchQuery")
     @ResultMap("GeographyResult")
@@ -91,7 +103,7 @@ public interface GeographyMapper {
           @Result(column = "createdDate", property = "createdDateUtc"),
           @Result(column = "createdBy", property = "createdBy"),
           @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
-          @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+          @Result(column = "lastModifiedBy", property = "lastModifiedBy")
     })
     GeographyIdentifier<LocationIdentifierType> getIdentifier(int id);
 
@@ -115,8 +127,12 @@ public interface GeographyMapper {
           "a.lastModifiedBy from LocationAKA a")
     List<Aka> getAllAka();
 
-    @Select(GEOGRAPHY_PROJECTION +
-            " Left Join Network.LocationFunction lf ON lf.locationReferenceId = l.Id WHERE lf.functionCode = #{function}")
-    @ResultMap("GeographyResults")
-    List<Geography> selectByFunction(String function);
+    @Select("select a.id, a.locationReferenceId as parentId, a.type as type, a.value as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
+          "a.lastModifiedBy from LocationIdentifierAssociation a where a.locationReferenceId = #{id}")
+    List<LocationIdentifierAssociation> getLocationIdentifierAssociation(int id);
+
+    @Select("select a.id, a.locationReferenceId as parentId, a.type as type, a.value as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
+          "a.lastModifiedBy from LocationIdentifierAssociation a")
+    List<LocationIdentifierAssociation> getAllLocationIdentifierAssociation();
+
 }
