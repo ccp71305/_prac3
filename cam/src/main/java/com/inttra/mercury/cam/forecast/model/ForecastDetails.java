@@ -35,6 +35,8 @@ public class ForecastDetails {
     @Min(1)
     private int customerParticipantId;
 
+    private String customerName;
+
     @Valid
     @NotNull
     private Seaport portOfLoad;

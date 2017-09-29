@@ -2,8 +2,7 @@ package com.inttra.mercury.cam.forecast.service;
 
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.LocationUtil;
-import com.inttra.mercury.cam.core.model.Location;
-import com.inttra.mercury.cam.core.model.LocationIdentifier;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
@@ -27,6 +26,11 @@ public class ForecastEnricher {
         final List<AllocationPreference> allocationPreferences = details.getAllocationPreferences();
         if (allocationPreferences != null) {
             allocationPreferences.forEach(ap -> enrichAllocationPreference(ap, data));
+        }
+
+        final NetworkParticipant customerNetworkParticipant = data.getCustomer();
+        if (customerNetworkParticipant != null && forecast.getDetails() != null) {
+            forecast.getDetails().setCustomerName(customerNetworkParticipant.getName());
         }
     }
 
