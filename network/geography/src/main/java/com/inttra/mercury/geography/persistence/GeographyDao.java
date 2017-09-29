@@ -10,8 +10,7 @@ import com.inttra.mercury.model.Aka;
 
 import java.io.IOException;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class GeographyDao {
@@ -63,10 +62,51 @@ public class GeographyDao {
     }
 
     public List<Geography> getByLocationCode(String locationCode, LocalDate effectiveDate) throws IOException {
-        return mapper.selectByLocationCode(locationCode, effectiveDate);
+        List<Geography> geoResult = mapper.selectByLocationCode(locationCode, effectiveDate);
+        geoResult.forEach(geo -> updateUnLocode(geo));
+        return filterGeoByMaxEffectiveFromDate(geoResult);
     }
 
     public List<Geography> getByLocationCodes(List<String> locationCodes) throws IOException {
-        return mapper.selectByLocationCodes(locationCodes);
+        List<Geography> geoResult = mapper.selectByLocationCodes(locationCodes);
+        geoResult.forEach(geo -> updateUnLocode(geo));
+
+        Map<String, List<Geography>> geoResultMap = geoResult
+                .stream().collect(Collectors.groupingBy(geo -> geo.getUnLocode()));
+        geoResultMap.keySet().forEach(geoCode -> {
+            List<Geography> filteredList = filterGeoByMaxEffectiveFromDate(geoResultMap.get(geoCode));
+            geoResultMap.put(geoCode, filteredList);
+        });
+        List<Geography> geoResultList = new ArrayList<>();
+        geoResultMap.values().stream().forEach(geoList -> geoResultList.addAll(geoList));
+
+        return geoResultList;
     }
+
+    private List<Geography> filterGeoByMaxEffectiveFromDate(List<Geography> geoResult) {
+        Map<Date, List<Geography>> geoResultMap = geoResult
+                .stream().collect(Collectors.groupingBy(geo -> getMaxEffectiveDate(geo)));
+        System.out.println(geoResultMap.keySet());
+        return geoResultMap.entrySet().stream().max(Map.Entry.comparingByKey()).get().getValue();
+    }
+
+    private void updateUnLocode(Geography geography) {
+        final String unlocode = geography.getIdentifiers().stream()
+                .filter(x -> x.getType() == LocationIdentifierType.UNLOCODE)
+                .max(Comparator.comparing(GeographyIdentifier::getEffectiveFromUtc))
+                .map(GeographyIdentifier::getValue)
+                .orElse(null);
+        System.out.println(unlocode + " " + geography.getIdentifiers());
+        geography.setUnLocode(unlocode);
+    }
+
+    private Date getMaxEffectiveDate(Geography geography) {
+        return geography.getIdentifiers().stream()
+                .filter(x -> x.getType() == LocationIdentifierType.UNLOCODE)
+                .max(Comparator.comparing(GeographyIdentifier::getEffectiveFromUtc))
+                .map(GeographyIdentifier::getEffectiveFromUtc)
+                .orElse(null);
+    }
+
+
 }

@@ -110,7 +110,8 @@ public class GeographyDaoTest {
                                         .value(name.substring(0, 2).toUpperCase())
                                         .effectiveFromUtc(new Date())
                                         .effectiveUntilUtc(null)
-                                        .build(), GeographyIdentifier.<LocationIdentifierType>builder()
+                                        .build(),
+                                GeographyIdentifier.<LocationIdentifierType>builder()
                                     .type(LocationIdentifierType.UNLOCODE)
                                     .value(name.substring(1, 2).toUpperCase())
                                     .effectiveFromUtc(epochDate)
