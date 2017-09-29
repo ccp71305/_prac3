@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.forecast.service;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
@@ -21,6 +22,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataReceiver.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -40,6 +42,7 @@ public class ForecastExternalDataReceiverTest {
     private static final int CUSTOMER_PARTICIPANT_ID = 333;
     private static final int INTTRA_COMPANY_ID = 12;
     private static final String CONTRACT_ID = "contractId";
+    private static final Integer CARRIER_ID = 201;
 
     @Mock
     private GeographyClient geographyClient;
@@ -59,6 +62,7 @@ public class ForecastExternalDataReceiverTest {
     public void setUp() throws Exception {
         final AllocationPreference ap = AllocationPreference.builder()
                 .contractId(CONTRACT_ID)
+                .carrierParticipantId(CARRIER_ID)
                 .build();
         forecastDetails = ForecastDetails.builder()
                 .portOfLoad(new Seaport(PORT_OF_LOAD_ID, "code"))
@@ -78,7 +82,9 @@ public class ForecastExternalDataReceiverTest {
         assertThatThrownBy(() -> dataReceiver.getForecastExternalData(forecastDetails, INTTRA_COMPANY_ID))
                 .isExactlyInstanceOf(NetworkParticipantNotFoundException.class);
         verifyZeroInteractions(geographyClient);
+        verifyZeroInteractions(contractService);
         verify(networkParticipantServiceClient, never()).getNetworkParticipantById(any());
+        verify(networkParticipantServiceClient, never()).verifyConnectionBetweenParticipants(any(), any(), any());
     }
 
     @Test
@@ -95,6 +101,16 @@ public class ForecastExternalDataReceiverTest {
         given(geographyClient.getLocationById(eq(PORT_OF_LOAD_ID))).willReturn(Optional.of(polLocation));
         given(geographyClient.getLocationById(eq(PORT_OF_DISCHARGE_ID))).willReturn(Optional.of(podLocation));
         given(contractService.getContractsByIds(any())).willReturn(ImmutableList.of(contract));
+        given(networkParticipantServiceClient.verifyConnectionBetweenParticipants(
+                any(),
+                eq(CONNECTION_CUSTOMER_TYPE),
+                any()))
+                .willReturn(ImmutableMap.of(CUSTOMER_PARTICIPANT_ID, true));
+        given(networkParticipantServiceClient.verifyConnectionBetweenParticipants(
+                any(),
+                eq(CONNECTION_CARRIER_TYPE),
+                any()))
+                .willReturn(ImmutableMap.of(CARRIER_ID, true));
 
         // when
         final ForecastExternalData result = dataReceiver.getForecastExternalData(forecastDetails, INTTRA_COMPANY_ID);
@@ -102,12 +118,22 @@ public class ForecastExternalDataReceiverTest {
         // then
         assertThat(result.getGlobalParticipantId()).isEqualTo(globalParticipantId);
         assertThat(result.getCustomer()).isEqualTo(customer);
+        assertThat(result.isCustomerValid()).isEqualTo(true);
         assertThat(result.getPortOfLoad()).isEqualTo(polLocation);
         assertThat(result.getPortOfDischarge()).isEqualTo(podLocation);
         assertThat(result.getContracts()).containsEntry(CONTRACT_ID, contract);
+        assertThat(result.getCarriersValidity()).containsEntry(CARRIER_ID, true);
 
         verify(networkParticipantServiceClient).getGlobalParticipantId(eq(INTTRA_COMPANY_ID));
         verify(networkParticipantServiceClient).getNetworkParticipantById(CUSTOMER_PARTICIPANT_ID);
+        verify(networkParticipantServiceClient).verifyConnectionBetweenParticipants(
+                eq(globalParticipantId),
+                eq(CONNECTION_CUSTOMER_TYPE),
+                eq(ImmutableList.of(CUSTOMER_PARTICIPANT_ID)));
+        verify(networkParticipantServiceClient).verifyConnectionBetweenParticipants(
+                eq(globalParticipantId),
+                eq(CONNECTION_CARRIER_TYPE),
+                eq(ImmutableList.of(CARRIER_ID)));
         verify(geographyClient).getLocationById(PORT_OF_LOAD_ID);
         verify(geographyClient).getLocationById(PORT_OF_DISCHARGE_ID);
         verifyNoMoreInteractions(geographyClient);

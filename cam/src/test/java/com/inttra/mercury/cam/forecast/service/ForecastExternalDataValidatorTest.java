@@ -21,6 +21,8 @@ import java.util.List;
 
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.CONTRACT_NOT_ACTIVE;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.CONTRACT_NOT_FOUND;
+import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.CUSTOMER_NOT_FOUND;
+import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_CARRIER;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_CUSTOMER;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_POD;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_POL;
@@ -55,6 +57,7 @@ public class ForecastExternalDataValidatorTest {
         final Location port = Location.builder().functions(ImmutableList.of(lf)).build();
         return ForecastExternalData.builder()
                 .customer(new NetworkParticipant())
+                .isCustomerValid(true)
                 .portOfLoad(port)
                 .portOfDischarge(port)
                 .build();
@@ -75,6 +78,20 @@ public class ForecastExternalDataValidatorTest {
         // given
         forecastExternalData = ForecastExternalData.builder()
                 .customer(null)
+                .build();
+
+        // when / then
+        assertThatThrownBy(() -> validator.validate(forecastDetails, forecastExternalData))
+                .isExactlyInstanceOf(ValidationException.class)
+                .hasMessageContaining(CUSTOMER_NOT_FOUND);
+    }
+
+    @Test
+    public void validate_shouldValidateWhetherForecastCustomerBelongsToMyCustomerList() {
+        // given
+        forecastExternalData = ForecastExternalData.builder()
+                .customer(new NetworkParticipant())
+                .isCustomerValid(false)
                 .build();
 
         // when / then
@@ -156,6 +173,7 @@ public class ForecastExternalDataValidatorTest {
                 .isExactlyInstanceOf(ValidationException.class)
                 .hasMessageContaining(String.format(NOT_CARRIER_CONTRACT, contractId, carrierParticipantId));
     }
+
     @Test
     public void validate_shouldValidateAllocationPreferencesContracts_ifContractIsNotActive() {
         // given
@@ -177,6 +195,22 @@ public class ForecastExternalDataValidatorTest {
                 .isExactlyInstanceOf(ValidationException.class)
                 .hasMessageContaining(String.format(CONTRACT_NOT_ACTIVE, contractId));
     }
-    
-    //TODO: test carrier validation
+
+    @Test
+    public void validate_shouldValidateAllocationPreferencesCarriers() {
+        // given
+        final Integer carrierId = 101;
+        final AllocationPreference preference = AllocationPreference.builder()
+                .carrierParticipantId(carrierId)
+                .build();
+        forecastDetails.setAllocationPreferences(ImmutableList.of(preference));
+        forecastExternalData = ForecastExternalData.builder()
+                .carriersValidity(ImmutableMap.of(carrierId, false))
+                .build();
+
+        // when / then
+        assertThatThrownBy(() -> validator.validate(forecastDetails, forecastExternalData))
+                .isExactlyInstanceOf(ValidationException.class)
+                .hasMessageContaining(String.format(INVALID_CARRIER, carrierId));
+    }
 }

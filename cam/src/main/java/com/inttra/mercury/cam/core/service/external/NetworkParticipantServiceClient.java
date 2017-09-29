@@ -14,7 +14,9 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Slf4j
@@ -24,6 +26,7 @@ public class NetworkParticipantServiceClient {
     private static final String SERVICE_NAME = "network-participant";
     private static final String GET_NP_PATH = "/network/reference/participants";
     private static final String GET_NP_BY_ID_PATH = "/network/reference/participants/{networkParticipantId}";
+    private static final String VERIFY_CONNECTION_PATH = "/network/connections/verify";
 
     private final Client jerseyClient;
     private final String npServiceUrl;
@@ -73,6 +76,30 @@ public class NetworkParticipantServiceClient {
         } catch (Exception ex) {
             log.error("Cannot get networkParticipant with id: " + networkParticipantId, ex);
             return Optional.empty();
+        }
+    }
+
+    public Map<Integer, Boolean> verifyConnectionBetweenParticipants(final Integer globalParticipantId,
+                                                                     final String type,
+                                                                     final List<Integer> idsToVerify) {
+        final Token token = authClient.getToken();
+        final Invocation.Builder request = jerseyClient.target(npServiceUrl + VERIFY_CONNECTION_PATH)
+                .queryParam("globalParticipantId", globalParticipantId)
+                .queryParam("type", type)
+                .queryParam("targetId", idsToVerify.toArray())
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
+
+        try {
+            final Map<Integer, Boolean> result = request.get(new GenericType<Map<Integer, Boolean>>() {
+            });
+            return result != null ? result : Collections.emptyMap();
+        } catch (Exception ex) {
+            log.error(String.format(
+                    "Cannot verify connections of type %s for participant %d",
+                    type,
+                    globalParticipantId), ex);
+            return Collections.emptyMap();
         }
     }
 

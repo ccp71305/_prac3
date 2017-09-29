@@ -22,13 +22,15 @@ public class ForecastExternalDataValidator {
 
     static final String INVALID_POD = "Cannot find port of discharge for the given id";
     static final String INVALID_POL = "Cannot find port of load for the given id";
-    static final String INVALID_CUSTOMER = "Provided customer does not exists";
+    static final String CUSTOMER_NOT_FOUND = "Provided customer does not exists";
+    static final String INVALID_CUSTOMER = "Selected customer is not connected with you";
     static final String SEAPORT_CODE = "seaport";
     static final String POD_IS_NOT_WATERPORT = "locationId provided as port of discharge is not a water port";
     static final String POL_IS_NOT_WATERPORT = "locationId provided as port of load is not a water port";
     static final String CONTRACT_NOT_FOUND = "Contract with given id=%s does not exists";
     static final String NOT_CARRIER_CONTRACT = "Contract with id=%s does not belong to the carrier with id=%d";
     static final String CONTRACT_NOT_ACTIVE = "Contract with id=%s is not active";
+    static final String INVALID_CARRIER = "You do not do business with carrier with id=%d";
 
     public void validate(final ForecastDetails forecastDetails,
                          final ForecastExternalData forecastExternalData) throws ValidationException {
@@ -45,10 +47,13 @@ public class ForecastExternalDataValidator {
 
     private List<String> validateCustomer(final ForecastExternalData forecastExternalData) {
         final NetworkParticipant customer = forecastExternalData.getCustomer();
+        final List<String> errors = new ArrayList<>();
         if (customer == null) {
-            return ImmutableList.of(INVALID_CUSTOMER);
+            errors.add(CUSTOMER_NOT_FOUND);
+        } else if (!forecastExternalData.isCustomerValid()) {
+            errors.add(INVALID_CUSTOMER);
         }
-        return Collections.emptyList();
+        return errors;
     }
 
     private List<String> validateWaterPorts(final ForecastExternalData forecastExternalData) {
@@ -78,10 +83,11 @@ public class ForecastExternalDataValidator {
                                                        final ForecastExternalData forecastExternalData) {
         final List<String> errors = new ArrayList<>();
         final Map<String, Contract> contracts = forecastExternalData.getContracts();
+        final Map<Integer, Boolean> carriersValidity = forecastExternalData.getCarriersValidity();
 
         forecastDetails.getAllocationPreferences().forEach(ap -> {
             errors.addAll(validateContract(ap, contracts));
-            errors.addAll(validateCarrier(ap.getCarrierParticipantId()));
+            errors.addAll(validateCarrier(ap.getCarrierParticipantId(), carriersValidity));
         });
         return errors;
     }
@@ -107,8 +113,13 @@ public class ForecastExternalDataValidator {
         return errors;
     }
 
-    private List<String> validateCarrier(final Integer carrierParticipantId) {
-        //TODO:: implement me
+    private List<String> validateCarrier(final Integer carrierParticipantId,
+                                         final Map<Integer, Boolean> carriersValidity) {
+        if (carrierParticipantId != null) {
+            if (carriersValidity == null || !carriersValidity.getOrDefault(carrierParticipantId, false)) {
+                return ImmutableList.of(String.format(INVALID_CARRIER, carrierParticipantId));
+            }
+        }
         return Collections.emptyList();
     }
 

@@ -16,10 +16,14 @@ public class ForecastExternalData {
     private final int globalParticipantId;
 
     private final NetworkParticipant customer;
+    
+    private final boolean isCustomerValid;
 
     private final Location portOfLoad;
 
     private final Location portOfDischarge;
 
     private final Map<String, Contract> contracts;
+    
+    private final Map<Integer, Boolean> carriersValidity;
 }

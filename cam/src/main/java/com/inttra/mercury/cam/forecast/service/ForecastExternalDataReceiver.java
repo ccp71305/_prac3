@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.forecast.service;
 
+import com.google.common.collect.ImmutableList;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.model.Contract;
@@ -13,12 +14,15 @@ import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Singleton
 public class ForecastExternalDataReceiver {
 
+    static final String CONNECTION_CUSTOMER_TYPE = "customer";
+    static final String CONNECTION_CARRIER_TYPE = "carrier";
     private final GeographyClient geographyClient;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final ContractService contractService;
@@ -42,9 +46,11 @@ public class ForecastExternalDataReceiver {
         return ForecastExternalData.builder()
                 .globalParticipantId(globalParticipantId)
                 .customer(networkParticipantServiceClient.getNetworkParticipantById(customerParticipantId).orElse(null))
+                .isCustomerValid(isItMyCustomer(globalParticipantId, customerParticipantId))
                 .portOfLoad(geographyClient.getLocationById(polLocationId).orElse(null))
                 .portOfDischarge(geographyClient.getLocationById(podLocationId).orElse(null))
                 .contracts(getContractsMap(forecastDetails))
+                .carriersValidity(getCarriersValidityMap(globalParticipantId, forecastDetails))
                 .build();
     }
 
@@ -57,5 +63,27 @@ public class ForecastExternalDataReceiver {
         return contracts.stream().collect(Collectors.toMap(
                 Contract::getUniqueId,
                 Function.identity()));
+    }
+
+    private boolean isItMyCustomer(final Integer globalParticipantId, final Integer customerParticipantId) {
+        final Map<Integer, Boolean> isCustomerValidMap = networkParticipantServiceClient.verifyConnectionBetweenParticipants(
+                globalParticipantId,
+                CONNECTION_CUSTOMER_TYPE,
+                ImmutableList.of(customerParticipantId)
+        );
+        return isCustomerValidMap != null ? isCustomerValidMap.getOrDefault(customerParticipantId, false) : false;
+    }
+
+    private Map<Integer, Boolean> getCarriersValidityMap(final Integer globalParticipantId,
+                                                         final ForecastDetails forecastDetails) {
+        final List<Integer> carrierIds = forecastDetails.getAllocationPreferences().stream()
+                .map(AllocationPreference::getCarrierParticipantId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        return networkParticipantServiceClient.verifyConnectionBetweenParticipants(
+                globalParticipantId,
+                CONNECTION_CARRIER_TYPE,
+                carrierIds
+        );
     }
 }
