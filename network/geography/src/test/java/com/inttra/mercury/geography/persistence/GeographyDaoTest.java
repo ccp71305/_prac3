@@ -49,6 +49,8 @@ import static org.junit.Assert.assertTrue;
 public class GeographyDaoTest {
 
     private static GeographyDao persistenceLayer;
+    private static Date epochDate = new Date( 1 * 1000 );
+
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -95,10 +97,6 @@ public class GeographyDaoTest {
                 "Harrenhall", "Storm's End", "Highgarden"};
         Map<String, String> nameToFunction = ImmutableMap.of("Dorne", "seaport");
 
-        String epochString = "1";
-        long epoch = Long.parseLong( epochString );
-        Date epochDate = new Date( epoch * 1000 );
-
         List<Location> locs = Arrays.stream(names).map(name ->
                 Location.builder()
                         .standardName(name)
@@ -110,13 +108,7 @@ public class GeographyDaoTest {
                                         .value(name.substring(0, 2).toUpperCase())
                                         .effectiveFromUtc(new Date())
                                         .effectiveUntilUtc(null)
-                                        .build(),
-                                GeographyIdentifier.<LocationIdentifierType>builder()
-                                    .type(LocationIdentifierType.UNLOCODE)
-                                    .value(name.substring(1, 2).toUpperCase())
-                                    .effectiveFromUtc(epochDate)
-                                    .effectiveUntilUtc(null)
-                                    .build())
+                                        .build())
                         ).aka(Arrays.asList(
                                 Aka.builder()
                                         .value(name.substring(0, 2).toUpperCase())
@@ -145,6 +137,27 @@ public class GeographyDaoTest {
             }
             locations.put(loc.getId(), loc);
         }
+
+        try {
+            final String locationCode1 = names[0].substring(0, 2).toUpperCase();
+
+            List<Geography> geographies = persistenceLayer.getAll();
+            GeographyIdentifier<LocationIdentifierType> identifier1 = GeographyIdentifier.<LocationIdentifierType>builder()
+                    .parentId(geographies.get(1).getLocationId())
+                    .type(LocationIdentifierType.UNLOCODE)
+                    .value(locationCode1)
+                    .effectiveFromUtc(epochDate)
+                    .effectiveUntilUtc(null)
+                    .build();
+            locMapper.insertIdentifiers(identifier1);
+
+            Location location1 = locations.get(geographies.get(1).getLocationId());
+            List<GeographyIdentifier<LocationIdentifierType>> idList1 = Arrays.asList(location1.getIdentifiers().get(0), identifier1);
+            location1.setIdentifiers(idList1);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
     }
 
     @AfterClass
@@ -197,6 +210,7 @@ public class GeographyDaoTest {
          * Search By Location Code when only one exists.
          */
         assertEquals(names[0], geography.get(0).getLocationName());
+        assertEquals(1, geography.size());
 
         Date start = Date.from(LocalDate.of(2012, 1, 12)
                 .atStartOfDay(ZoneId.systemDefault()).toInstant());
@@ -215,6 +229,7 @@ public class GeographyDaoTest {
         Location location = locations.get(geography.get(0).getLocationId());
         List<GeographyIdentifier<LocationIdentifierType>> idList = Arrays.asList(location.getIdentifiers().get(0), identifier);
         location.setIdentifiers(idList);
+
 
         /**
          * Search for latest when more than one locationcode exists
@@ -309,7 +324,7 @@ public class GeographyDaoTest {
     public void shouldGetGeographyByLocationFunction() {
         //given set up in @Before
         //when
-        List<Geography> seaport = persistenceLayer.getByFunction("seaport");
+        List<Geography> seaport = persistenceLayer.getAllByFunction("seaport");
 
         //then
         assertThat(seaport).isNotEmpty().hasSize(1);

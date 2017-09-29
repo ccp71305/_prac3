@@ -82,6 +82,11 @@ public interface GeographyMapper {
     })
     List<Geography> selectByLocationCodes(@Param("locationCodes") List<String> locationCodes);
 
+    @Select(GEOGRAPHY_PROJECTION +
+            " Left Join Network.LocationFunction lf ON lf.locationReferenceId = l.Id WHERE lf.functionCode = #{function}")
+    @ResultMap("GeographyResults")
+    List<Geography> selectAllByFunction(String function);
+
     @SelectProvider(type = GeographySqlBuilder.class, method = "buildCompositeSearchQuery")
     @ResultMap("GeographyResult")
     List<Geography> select(String standardName, String status, String unlocode, String alternativeName);
@@ -130,8 +135,4 @@ public interface GeographyMapper {
           "a.lastModifiedBy from LocationIdentifierAssociation a")
     List<LocationIdentifierAssociation> getAllLocationIdentifierAssociation();
 
-    @Select(GEOGRAPHY_PROJECTION +
-            " Left Join Network.LocationFunction lf ON lf.locationReferenceId = l.Id WHERE lf.functionCode = #{function}")
-    @ResultMap("GeographyResults")
-    List<Geography> selectByFunction(String function);
 }

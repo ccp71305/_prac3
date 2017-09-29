@@ -20,15 +20,74 @@ public class GeographyDao {
 
     public List<Geography> getAll() throws IOException {
         List<Geography> geographyList = mapper.selectAll();
+        enrichGeoWithIdentifiers(geographyList);
+        return geographyList.stream()
+                .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
+                .collect(Collectors.toList());
+    }
 
+    public List<Geography> getAllByFunction(String function) {
+        List<Geography> geoResult =  mapper.selectAllByFunction(function);
+        enrichGeoWithIdentifiers(geoResult);
+        return geoResult.stream()
+                .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
+                .collect(Collectors.toList());
+    }
+
+    public List<Geography> getByLocationCode(String locationCode, LocalDate effectiveDate) throws IOException {
+        List<Geography> geoResult = mapper.selectByLocationCode(locationCode, effectiveDate);
+        geoResult.forEach(geo -> geo.setUnLocode(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())));
+        return geoResult.size() > 0 ? filterGeoByMaxEffectiveFromDate(geoResult) : geoResult;
+    }
+
+    public List<Geography> getByLocationCodes(List<String> locationCodes) throws IOException {
+        List<Geography> geoResult = mapper.selectByLocationCodes(locationCodes);
+
+        if (geoResult.size() > 0) {
+            geoResult.forEach(geo -> geo.setUnLocode(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())));
+
+            Map<String, List<Geography>> geoResultMap = geoResult.stream().collect(Collectors.groupingBy(geo -> geo.getUnLocode()));
+            geoResultMap.keySet().forEach(geoCode -> geoResultMap.put(geoCode, filterGeoByMaxEffectiveFromDate(geoResultMap.get(geoCode))));
+
+            List<Geography> geoResultList = new ArrayList<>();
+            geoResultMap.values().stream().forEach(geoList -> geoResultList.addAll(geoList));
+
+            return geoResultList;
+        } else {
+            return geoResult;
+        }
+    }
+
+    private List<Geography> filterGeoByMaxEffectiveFromDate(List<Geography> geoResult) {
+        Map<Date, List<Geography>> geoResultMap = geoResult.stream().collect(Collectors.groupingBy(geo -> getMaxEffectiveDate(geo)));
+        return geoResultMap.entrySet().stream().max(Map.Entry.comparingByKey()).get().getValue();
+    }
+
+    private Date getMaxEffectiveDate(Geography geography) {
+        return geography.getIdentifiers().stream()
+                .filter(x -> x.getType() == LocationIdentifierType.UNLOCODE)
+                .max(Comparator.comparing(GeographyIdentifier::getEffectiveFromUtc))
+                .map(GeographyIdentifier::getEffectiveFromUtc)
+                .orElse(null);
+    }
+
+    private String getUnlocOfMaxEffectiveDate(List<GeographyIdentifier<LocationIdentifierType>> identifiers) {
+        return identifiers.stream()
+                .filter(x -> x.getType() == LocationIdentifierType.UNLOCODE)
+                .max(Comparator.comparing(GeographyIdentifier::getEffectiveFromUtc))
+                .map(GeographyIdentifier::getValue)
+                .orElse(null);
+    }
+
+    private void enrichGeoWithIdentifiers(List<Geography> geographyList) {
         Map<Integer, List<GeographyIdentifier<LocationIdentifierType>>> geographyIdentifierMap =
-              getAllIdentifiers().stream().collect(Collectors.groupingBy(geographyIdentifier -> geographyIdentifier.getParentId()));
+                mapper.getAllIdentifiers().stream().collect(Collectors.groupingBy(geographyIdentifier -> geographyIdentifier.getParentId()));
 
         Map<Integer, List<Aka>> geographyAKAMap =
-              getAllAKA().stream().collect(Collectors.groupingBy(geographyAKA -> geographyAKA.getParentId()));
+                mapper.getAllAka().stream().collect(Collectors.groupingBy(geographyAKA -> geographyAKA.getParentId()));
 
         Map<Integer, List<LocationIdentifierAssociation>> geoLocIdentAssocMap =
-              getAllLocationIdentifierAssociation().stream().collect(Collectors.groupingBy(geoLocIdentAssoc -> geoLocIdentAssoc.getParentId()));
+                mapper.getAllLocationIdentifierAssociation().stream().collect(Collectors.groupingBy(geoLocIdentAssoc -> geoLocIdentAssoc.getParentId()));
 
         geographyList.stream().forEach(geography -> {
             if (geographyIdentifierMap.containsKey(geography.getLocationId())) {
@@ -41,72 +100,6 @@ public class GeographyDao {
                 geography.setIdentifierAssociations(geoLocIdentAssocMap.get(geography.getLocationId()));
             }
         });
-
-        return geographyList;
     }
-
-    public List<GeographyIdentifier<LocationIdentifierType>> getAllIdentifiers() throws IOException {
-        return mapper.getAllIdentifiers();
-    }
-
-    public List<Aka> getAllAKA() throws IOException {
-        return mapper.getAllAka();
-    }
-
-    public List<LocationIdentifierAssociation> getAllLocationIdentifierAssociation() throws IOException {
-        return mapper.getAllLocationIdentifierAssociation();
-    }
-
-    public List<Geography> getByFunction(String function) {
-        return mapper.selectByFunction(function);
-    }
-
-    public List<Geography> getByLocationCode(String locationCode, LocalDate effectiveDate) throws IOException {
-        List<Geography> geoResult = mapper.selectByLocationCode(locationCode, effectiveDate);
-        geoResult.forEach(geo -> updateUnLocode(geo));
-        return filterGeoByMaxEffectiveFromDate(geoResult);
-    }
-
-    public List<Geography> getByLocationCodes(List<String> locationCodes) throws IOException {
-        List<Geography> geoResult = mapper.selectByLocationCodes(locationCodes);
-        geoResult.forEach(geo -> updateUnLocode(geo));
-
-        Map<String, List<Geography>> geoResultMap = geoResult
-                .stream().collect(Collectors.groupingBy(geo -> geo.getUnLocode()));
-        geoResultMap.keySet().forEach(geoCode -> {
-            List<Geography> filteredList = filterGeoByMaxEffectiveFromDate(geoResultMap.get(geoCode));
-            geoResultMap.put(geoCode, filteredList);
-        });
-        List<Geography> geoResultList = new ArrayList<>();
-        geoResultMap.values().stream().forEach(geoList -> geoResultList.addAll(geoList));
-
-        return geoResultList;
-    }
-
-    private List<Geography> filterGeoByMaxEffectiveFromDate(List<Geography> geoResult) {
-        Map<Date, List<Geography>> geoResultMap = geoResult
-                .stream().collect(Collectors.groupingBy(geo -> getMaxEffectiveDate(geo)));
-        System.out.println(geoResultMap.keySet());
-        return geoResultMap.entrySet().stream().max(Map.Entry.comparingByKey()).get().getValue();
-    }
-
-    private void updateUnLocode(Geography geography) {
-        final String unlocode = geography.getIdentifiers().stream()
-                .filter(x -> x.getType() == LocationIdentifierType.UNLOCODE)
-                .max(Comparator.comparing(GeographyIdentifier::getEffectiveFromUtc))
-                .map(GeographyIdentifier::getValue)
-                .orElse(null);
-        System.out.println(unlocode + " " + geography.getIdentifiers());
-        geography.setUnLocode(unlocode);
-    }
-
-    private Date getMaxEffectiveDate(Geography geography) {
-        return geography.getIdentifiers().stream()
-                .filter(x -> x.getType() == LocationIdentifierType.UNLOCODE)
-                .max(Comparator.comparing(GeographyIdentifier::getEffectiveFromUtc))
-                .map(GeographyIdentifier::getEffectiveFromUtc)
-                .orElse(null);
-    }
-
 
 }

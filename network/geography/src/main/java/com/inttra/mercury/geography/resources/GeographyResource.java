@@ -78,9 +78,7 @@ public class GeographyResource {
                 localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
             }
             List<Geography> geography = persistenceLayer.getByLocationCode(code, localDate);
-            if (geography != null) {
-                updateUnLocode(geography);
-            }
+
             return geography;
         } catch (IOException e) {
             e.printStackTrace();
@@ -100,9 +98,7 @@ public class GeographyResource {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
             final List<Geography> geographies = persistenceLayer.getByLocationCodes(codes);
-            if (geographies != null) {
-                updateUnLocode(geographies);
-            }
+
             return geographies;
         } catch (IOException e) {
             e.printStackTrace();
@@ -121,16 +117,4 @@ public class GeographyResource {
         }
     }
 
-    private void updateUnLocode(Geography geography) {
-            final String unlocode = geography.getIdentifiers().stream()
-                  .filter(x -> x.getType() == LocationIdentifierType.UNLOCODE)
-                  .findAny()
-                  .map(GeographyIdentifier::getValue)
-                  .orElse(null);
-            geography.setUnLocode(unlocode);
-    }
-
-    private void updateUnLocode(final List<Geography> geographies) {
-        geographies.forEach(this::updateUnLocode);
-    }
 }
