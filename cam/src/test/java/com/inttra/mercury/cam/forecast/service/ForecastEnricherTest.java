@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.Location;
 import com.inttra.mercury.cam.core.model.LocationIdentifier;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
@@ -76,6 +77,22 @@ public class ForecastEnricherTest {
         final ForecastDetails details = forecast.getDetails();
         assertThat(details.getPortOfLoad().getUnlocCode()).isNotNull().isEqualTo(code1);
         assertThat(details.getPortOfDischarge().getUnlocCode()).isNotNull().isEqualTo(code2);
+    }
+
+    @Test
+    public void enrich_shouldSetCustomerName() {
+        // given
+        final NetworkParticipant customerNetworkParticipant = new NetworkParticipant(1, "Nike Global", "", 1);
+        final ForecastExternalData externalData = ForecastExternalData.builder()
+                .customer(customerNetworkParticipant)
+                .build();
+
+        // when
+        forecastEnricher.enrichWithExternalData(forecast, externalData);
+
+        // then
+        final ForecastDetails details = forecast.getDetails();
+        assertThat(details.getCustomerName()).isNotNull().isEqualTo(customerNetworkParticipant.getName());
     }
 
     @Test
