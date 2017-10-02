@@ -44,7 +44,7 @@ public class GeographySearchService {
             log.info("Done indexing all geography");
 
             log.info("Start indexing seaports");
-            List<Geography> seaports = geographyDao.getByFunction(SEAPORT_FUNCTION);
+            List<Geography> seaports = geographyDao.getAllByFunction(SEAPORT_FUNCTION);
             seaportsIndex = new SearchIndex<>(seaports);
             log.info("Done indexing seaports");
 

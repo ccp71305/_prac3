@@ -123,7 +123,7 @@ public class ScheduleService {
         unlocs.add(geography.getUnLocode());
 
         // 2. Add previous un location codes
-        unlocs.addAll(geography.getIdentifiersAndAKA());
+        unlocs.addAll(geography.getIdentifiersAndAssociations());
 
         // 3. Add nearby ports (if any and if requested)
         Boolean includeNearby = Boolean.parseBoolean(ScheduleSearchHelper.getQueryParameterValue(queryParams, includeNearbyType, String.class));

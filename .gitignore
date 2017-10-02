@@ -4,7 +4,7 @@ dependency-reduced-pom.xml
 out/
 target/
 local/
-local.yaml
+**local.yaml
 .DS_Store
 /oceanschedules/nbproject/
 /oceanschedules/nbactions.xml

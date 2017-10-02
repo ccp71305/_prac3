@@ -15,6 +15,7 @@ import javax.validation.Valid;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
@@ -25,7 +26,7 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 
-@Path("/supply")
+@Path("/supplies")
 @Slf4j
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
@@ -55,7 +56,6 @@ public class SupplyResource {
 
     @POST
     @Timed
-    @Path("/save")
     public List<Supply> saveSupplies(@Context SecurityContext securityContext, @Valid MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
         final User user = (User) securityContext.getUserPrincipal();
         try {
@@ -63,5 +63,11 @@ public class SupplyResource {
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }
+    }
+
+    @PUT
+    @Timed
+    public Supply update(@Valid Supply supply) {
+        return supplyService.updateSupply(supply);
     }
 }

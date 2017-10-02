@@ -38,6 +38,8 @@ public class Geography implements Searchable {
 
     private List<GeographyIdentifier<LocationIdentifierType>> identifiers;
 
+    private List<LocationIdentifierAssociation> identifierAssociations;
+
     private List<Aka> aka;
 
     @JsonIgnore
