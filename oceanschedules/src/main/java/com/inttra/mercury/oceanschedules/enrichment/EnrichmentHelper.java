@@ -108,7 +108,7 @@ public class EnrichmentHelper {
      */
     private static void updateMapWithAlternateGeography(Map<String, Geography> source, Geography geography) {
         if (geography != null) {
-            Set<String> alternateUnlocs = geography.getIdentifiersAndAKA();
+            Set<String> alternateUnlocs = geography.getIdentifiersAndAssociations();
             for (String unloc : alternateUnlocs) {
                 source.put(unloc, geography);
             }
