@@ -1,0 +1,107 @@
+package com.inttra.mercury.cam.contract.resources;
+
+import com.codahale.metrics.annotation.Timed;
+import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
+import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
+import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.service.ContractService;
+import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import io.dropwizard.jersey.jsr310.LocalDateParam;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.validation.Valid;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+@Deprecated
+@Path("/contract")
+@Slf4j
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+public class ContractResourceOld {
+
+    private final ContractService contractService;
+
+    @Inject
+    public ContractResourceOld(ContractService contractService) {
+        this.contractService = contractService;
+    }
+
+    @GET
+    @Path("all")
+    @Timed
+    public List<Contract> getAll(@Context SecurityContext securityContext) {
+        final User user = (User) securityContext.getUserPrincipal();
+        return contractService.getAllContracts(user.getCompanyId());
+    }
+
+    @GET
+    @Path("/{contractNumber}")
+    public Contract getById(@Context SecurityContext securityContext,
+                            @PathParam("contractNumber") String contractNumber,
+                            @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
+                            @QueryParam("effectiveUntil") Optional<LocalDateParam> effectiveUntil) {
+        final User user = (User) securityContext.getUserPrincipal();
+        final LocalDate effectiveFromDt = effectiveFrom.map(LocalDateParam::get).orElse(null);
+        final LocalDate effectiveUntilDt = effectiveUntil.map(LocalDateParam::get).orElse(null);
+        return contractService.getContractById(contractNumber, effectiveFromDt, effectiveUntilDt, user.getCompanyId());
+    }
+
+    @POST
+    @Timed
+    public Contract save(@Context SecurityContext securityContext, @Valid Contract contract) {
+        final User user = (User) securityContext.getUserPrincipal();
+        try {
+            return contractService.saveContract(contract, user);
+        } catch (NetworkParticipantNotFoundException | ContractAlreadyExistsException ex) {
+            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @PUT
+    @Timed
+    public Contract update(@Context SecurityContext securityContext, @Valid Contract contract) {
+        final User user = (User) securityContext.getUserPrincipal();
+        try {
+            return contractService.updateContract(contract, user);
+        } catch (NetworkParticipantNotFoundException | CannotEditContractException ex) {
+            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @DELETE
+    @Timed
+    @Path("/{contractNumber}")
+    public void deleteById(@Context SecurityContext securityContext,
+                       @PathParam("contractNumber") String contractNumber,
+                       @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
+                       @QueryParam("effectiveUntil") Optional<LocalDateParam> effectiveUntil) {
+
+        final User user = (User) securityContext.getUserPrincipal();
+        final LocalDate effectiveFromDt = effectiveFrom.map(LocalDateParam::get).orElse(null);
+        final LocalDate effectiveUntilDt = effectiveUntil.map(LocalDateParam::get).orElse(null);
+
+        try {
+            contractService.deleteContract(contractNumber, effectiveFromDt, effectiveUntilDt, user.getCompanyId());
+        } catch (NetworkParticipantNotFoundException ex) {
+            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
+        }
+    }
+}
