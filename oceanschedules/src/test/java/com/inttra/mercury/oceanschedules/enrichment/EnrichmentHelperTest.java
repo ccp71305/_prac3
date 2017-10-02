@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 
 
+import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierAssociation;
 import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierType;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchEnrichmentFields;
 import org.junit.Before;
@@ -259,18 +260,18 @@ public class EnrichmentHelperTest {
 
     }
 
-    private Geography getGeographyWithAlternateIds(String unloc, String akaId, String prevId ) {
+    private Geography getGeographyWithAlternateIds(String unloc, String associationID, String prevId ) {
         Geography geography = new Geography();
         geography.setUnLocode(unloc);
         geography.setCountryName("myCountry");
         geography.setLocationName(unloc + "-CityName");
         geography.setSubdivisionName("mySubdivisionName");
 
-        List<Aka> akas = new ArrayList<>();
-        Aka aka = new Aka();
-        aka.setValue(akaId);
-        akas.add(aka);
-        geography.setAka(akas);
+        List<LocationIdentifierAssociation> locationIdentifierAssociations = new ArrayList<>();
+        LocationIdentifierAssociation locationIdentifierAssociation = new LocationIdentifierAssociation();
+        locationIdentifierAssociation.setValue(associationID);
+        locationIdentifierAssociations.add(locationIdentifierAssociation);
+        geography.setIdentifierAssociations(locationIdentifierAssociations);
 
         List<Identifier<LocationIdentifierType>> ids = new ArrayList<>();
         Identifier<LocationIdentifierType> id = new Identifier<>();
