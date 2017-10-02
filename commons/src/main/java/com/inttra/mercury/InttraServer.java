@@ -4,7 +4,6 @@ import com.codahale.metrics.health.HealthCheck;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
-import com.inttra.mercury.auth.AuthenticationFilter;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.ConfigProcessingServerCommand;
 import com.inttra.mercury.config.CustomConfigurationFactoryFactory;
@@ -79,7 +78,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
             HashMap<String, Class<? extends HealthCheck>> healthCheckMap,
             Class<T> configurationClass,
             List<ExceptionMapper> exceptionMappers,
-            AssetsBundle bundle ) {
+            AssetsBundle bundle) {
         this.guiceModules = guiceModules;
         this.moduleGenerators = moduleGenerators;
         this.resources = resources;
@@ -159,7 +158,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         environment.servlets().addFilter("DoSFilter", DoSFilter.class);
 
         // Auth filter
-        environment.jersey().register(injector.getInstance(AuthenticationFilter.class));
+        //environment.jersey().register(injector.getInstance(AuthenticationFilter.class));
         environment.jersey().register(RolesAllowedDynamicFeature.class);
     }
 

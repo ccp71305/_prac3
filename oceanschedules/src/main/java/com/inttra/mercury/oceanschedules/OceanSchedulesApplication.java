@@ -81,11 +81,12 @@ public class OceanSchedulesApplication {
                     setTitle("OceanSchedules API");
                     setDescription("OceanSchedules API");
                     setResourcePackage(
-                            com.inttra.mercury.oceanschedules.resources.Swagger2ResourceLocator.class.
+                            com.inttra.mercury.oceanschedules.resources.ScheduleResource.class.
                                     getPackage().getName());
                     setLicense("Apache 2.0");
                     setLicenseUrl("http://www.apache.org/licenses/LICENSE-2.0.html");
                     setContact("person@inttra.com");
+                    setBasePath("/oceanschedules/apidocs");
                 }
             };
         });
