@@ -238,9 +238,11 @@ public class GeographyDaoTest {
                 .getByLocationCode(locationCode1, null);
         assertEquals(names[0], geography.get(0).getLocationName());
 
+        //TODO: Commenting out effective date based functionality - after the logic change of keeping 2 identifiers active for the same entity.
+
         /**
          * Start Date is inclusive
-         */
+
         geography = persistenceLayer
                 .getByLocationCode(locationCode2,
                         LocalDate.from(start.toInstant().atZone(ZoneId.systemDefault())));
@@ -255,7 +257,7 @@ public class GeographyDaoTest {
 
         /**
          * End date one off case.
-         */
+
         geography = persistenceLayer
                 .getByLocationCode(locationCode2, LocalDate.from(end.toInstant().atZone(ZoneId.systemDefault())).minusDays(1));
         assertEquals(names[0], geography.get(0).getLocationName());
@@ -269,7 +271,7 @@ public class GeographyDaoTest {
 
         /**
          * End Date is exclusive.
-         */
+
         geography = persistenceLayer
                 .getByLocationCode(locationCode2, LocalDate.from(end.toInstant().atZone(ZoneId.systemDefault())));
         assertEquals(0, geography.size());
@@ -277,7 +279,7 @@ public class GeographyDaoTest {
 
         /**
          * Out of Bounds Checking.
-         */
+
         geography = persistenceLayer
                 .getByLocationCode(locationCode2, LocalDate.from(end.toInstant().atZone(ZoneId.systemDefault()).plusDays(1)));
         assertEquals(0, geography.size());
@@ -285,7 +287,7 @@ public class GeographyDaoTest {
         geography = persistenceLayer
                 .getByLocationCode(locationCode2, LocalDate.from(start.toInstant().atZone(ZoneId.systemDefault()).minusDays(1)));
         assertEquals(0, geography.size());
-
+        */
 
     }
 
