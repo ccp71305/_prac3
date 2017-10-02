@@ -19,9 +19,6 @@ import com.inttra.mercury.oceanschedules.resources.TestCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.UserPreferenceResource;
 import com.inttra.mercury.oceanschedules.resources.VesselDetailsResource;
 import io.dropwizard.assets.AssetsBundle;
-import io.dropwizard.setup.Environment;
-import io.paradoxical.dropwizard.swagger.AppSwaggerConfiguration;
-import io.paradoxical.dropwizard.swagger.bundles.SwaggerUIBundle;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -68,27 +65,13 @@ public class OceanSchedulesApplication {
                                 myBatisMapperClasses))
                 )
                 .exceptionMappers(exceptionMappers)
-                .bundle((AssetsBundle) buildSwagger2Bundle())
+                .bundle((AssetsBundle) buildSwaggerBundle())
                 .build();
 
         server.run(args);
     }
 
-    private static SwaggerUIBundle buildSwagger2Bundle() {
-        return new SwaggerUIBundle((Environment env) -> {
-            return new AppSwaggerConfiguration(env) {
-                {
-                    setTitle("OceanSchedules API");
-                    setDescription("OceanSchedules API");
-                    setResourcePackage(
-                            com.inttra.mercury.oceanschedules.resources.ScheduleResource.class.
-                                    getPackage().getName());
-                    setLicense("Apache 2.0");
-                    setLicenseUrl("http://www.apache.org/licenses/LICENSE-2.0.html");
-                    setContact("person@inttra.com");
-                    setBasePath("/oceanschedules/apidocs");
-                }
-            };
-        });
+    private static AssetsBundle buildSwaggerBundle() {
+        return new AssetsBundle("/apidocs", "/oceanschedules/apidocs", "index.html");
     }
 }
