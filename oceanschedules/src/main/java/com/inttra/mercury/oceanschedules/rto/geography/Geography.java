@@ -41,6 +41,7 @@ public class Geography {
 
     @Deprecated
     /**
+     * @deprecated
      * This method returns a set of UNLOC codes (identifiers), combining previous unloc codes and AKA unloc codes.
      * AKA is no longer used to provide alternate UNLOC codes. So this method should not be used
      * Instead use {@link #getIdentifiersAndAssociations()},
@@ -71,14 +72,16 @@ public class Geography {
     public Set<String> getIdentifiersAndAssociations() {
         Set<String> unlocs = new HashSet<>();
 
-        if (this.getIdentifiers() != null ) {
-            for (Identifier<LocationIdentifierType> identifier : this.getIdentifiers()) {
+        List<Identifier<LocationIdentifierType>> idLisr= this.getIdentifiers();
+        if (idLisr != null ) {
+            for (Identifier<LocationIdentifierType> identifier : idLisr) {
                 unlocs.add(identifier.getValue());
             }
         }
 
-        if (this.getIdentifierAssociations() != null) {
-            for (LocationIdentifierAssociation locationIdentifierAssociation : this.getIdentifierAssociations()) {
+        List<LocationIdentifierAssociation> associationsList = this.getIdentifierAssociations();
+        if (associationsList != null) {
+            for (LocationIdentifierAssociation locationIdentifierAssociation : associationsList) {
                 unlocs.add(locationIdentifierAssociation.getValue());
             }
         }
