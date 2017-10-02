@@ -38,4 +38,10 @@ public class SupplyService {
         });
         return supplyDao.saveAll(supplies);
     }
+
+    public Supply updateSupply(Supply changedSupply) {
+        Supply supply = supplyDao.findOne(changedSupply.getUniqueId());
+        supply.setTeuQuantity(changedSupply.getTeuQuantity());
+        return supplyDao.save(supply);
+    }
 }
