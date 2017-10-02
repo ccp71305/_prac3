@@ -75,12 +75,7 @@ public class NetworkParticipantClient {
         if (null == requestedScacCodes) {
             return Collections.emptyList();
         }
-        ServiceDiscoveryConfig inttraCarrierDataResourceConfig = serviceLocator.getCarrierDataResource();
-        if (inttraCarrierDataResourceConfig == null) {
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED);
-        }
-        List<Map> carrierDataMap = restExchangeService.exchange(inttraCarrierDataResourceConfig, Map.class);
-        List<CarrierData> carrierData = buildCarrierData(carrierDataMap);
+        List<CarrierData> carrierData = getAllCarrierData();
         if (null != carrierData && !carrierData.isEmpty()) {
             return carrierData.stream().filter((CarrierData data) -> requestedScacCodes.contains(data.getScacCode())).collect(Collectors.toList());
         } else {

@@ -93,6 +93,10 @@ public class NetworkParticipantClientMockUp extends MockUpBase {
                 return (List<T>) buildCarrierDataResponseList();
             }
             @Mock
+            public List<CarrierData> getAllCarrierData() {
+                return new ArrayList<CarrierData>();
+            }
+            @Mock
             List<CarrierData> buildCarrierData(List<Map> carrierDataMap) {
                 return null;
             }
