@@ -87,7 +87,6 @@ public class NetworkParticipantResource {
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
-
     }
 
     @DELETE
