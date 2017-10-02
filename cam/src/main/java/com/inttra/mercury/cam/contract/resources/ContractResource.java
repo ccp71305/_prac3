@@ -5,9 +5,9 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
-import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
+import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
 import lombok.extern.slf4j.Slf4j;
 
@@ -30,7 +30,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-@Path("/contract")
+@Path("/contracts")
 @Slf4j
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
@@ -44,7 +44,6 @@ public class ContractResource {
     }
 
     @GET
-    @Path("all")
     @Timed
     public List<Contract> getAll(@Context SecurityContext securityContext) {
         final User user = (User) securityContext.getUserPrincipal();
