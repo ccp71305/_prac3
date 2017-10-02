@@ -4,6 +4,7 @@ import com.codahale.metrics.health.HealthCheck;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
+import com.inttra.mercury.auth.AuthenticationFilter;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.ConfigProcessingServerCommand;
 import com.inttra.mercury.config.CustomConfigurationFactoryFactory;
@@ -25,19 +26,18 @@ import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
-import lombok.Builder;
-import lombok.Singular;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.jetty.servlets.DoSFilter;
-import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
-
-import javax.ws.rs.client.Client;
-import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
+import javax.ws.rs.client.Client;
+import javax.ws.rs.ext.ExceptionMapper;
+import lombok.Builder;
+import lombok.Singular;
+import lombok.extern.slf4j.Slf4j;
+import org.eclipse.jetty.servlets.DoSFilter;
+import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
 
 /**
  * Inttra Server
@@ -158,7 +158,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         environment.servlets().addFilter("DoSFilter", DoSFilter.class);
 
         // Auth filter
-        //environment.jersey().register(injector.getInstance(AuthenticationFilter.class));
+        environment.jersey().register(injector.getInstance(AuthenticationFilter.class));
         environment.jersey().register(RolesAllowedDynamicFeature.class);
     }
 
