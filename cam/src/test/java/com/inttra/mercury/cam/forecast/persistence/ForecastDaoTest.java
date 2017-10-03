@@ -12,7 +12,7 @@ import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
-import com.inttra.mercury.cam.forecast.model.Seaport;
+import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
 import org.junit.After;
 import org.junit.Before;

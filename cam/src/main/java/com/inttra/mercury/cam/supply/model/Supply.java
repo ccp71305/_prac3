@@ -11,6 +11,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
 import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.Versioned;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -44,10 +45,16 @@ public class Supply implements Versioned, Auditable {
     @DynamoDBAttribute
     private int teuQuantity;
 
+    @DynamoDBAttribute
+    private int teuAllocated; //TODO: calculate with allocations
+    @DynamoDBAttribute
+    private int teuRemaining; //TODO: calculate with allocations
+
     /**
      * Used if details.SupplyBy.PORT
      */
-    private Integer portLocationId;
+    @DynamoDBAttribute
+    private Seaport port;
 
     @DynamoDBAttribute
     private Audit audit;

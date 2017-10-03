@@ -49,7 +49,7 @@ public class Contract implements Versioned, Auditable {
 
     @NotEmpty
     @DynamoDBAttribute(attributeName = "contractNumber")
-    private String contractNumber; //TODO : evaluate how long it could be
+    private String contractNumber;
 
     @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
     @DynamoDBAttribute(attributeName = "effectiveFrom")

@@ -1,0 +1,192 @@
+package com.inttra.mercury.cam.supply.service;
+
+
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.core.model.CarrierService;
+import com.inttra.mercury.cam.core.model.CarrierServicePort;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.model.Seaport;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.supply.model.MultiSupply;
+import com.inttra.mercury.cam.supply.model.MultiSupplyExternalData;
+import com.inttra.mercury.cam.supply.model.RatedWeeklyQuantity;
+import com.inttra.mercury.cam.supply.model.SupplyBy;
+import com.inttra.mercury.cam.supply.model.SupplyDetails;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
+
+import java.util.Collections;
+
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.BDDMockito.given;
+
+@RunWith(MockitoJUnitRunner.class)
+public class SupplyExternalDataValidatorTest {
+    @Mock
+    private NetworkParticipantServiceClient networkParticipantServiceClient;
+
+    @InjectMocks
+    private SupplyExternalDataValidator validator;
+
+    private MultiSupply multiSupply;
+    private MultiSupplyExternalData supplyExternalData;
+
+    @Before
+    public void setUp() {
+        multiSupply = createValidMultiSupply();
+        supplyExternalData = createValidExternalData();
+        given(networkParticipantServiceClient
+                .verifyConnectionBetweenParticipants(100,
+                        SupplyExternalDataValidator.CONNECTION_TYPE_CARRIER,
+                        Collections.singletonList(1)))
+                .willReturn(ImmutableMap.of(1, true));
+    }
+
+    @Test
+    public void shouldValidateHappyData() throws ValidationException {
+        // given valid supplies
+        //when
+        assertThatCode(() -> validator.validate(multiSupply, supplyExternalData))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    public void shouldValidateMissingOrNullData() {
+        //given
+        MultiSupply multiSupply = new MultiSupply();
+        MultiSupplyExternalData data = new MultiSupplyExternalData();
+
+        //when/then
+        assertThatThrownBy(() -> validator.validate(multiSupply, data))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining(SupplyExternalDataValidator.INVALID_INPUT);
+    }
+
+    @Test
+    public void shouldValidateNoPortFound() {
+        //given
+        RatedWeeklyQuantity unknownPortSchedule = new RatedWeeklyQuantity();
+        unknownPortSchedule.setPortLocationId(999);
+        multiSupply.setSupplies(Collections.singletonList(unknownPortSchedule));
+
+        //when/then
+        assertThatThrownBy(() -> validator.validate(multiSupply, supplyExternalData))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining(String.format(SupplyExternalDataValidator.NO_PORT, 999));
+    }
+
+    @Test
+    public void shouldValidateCarrierYouDoBusinessWith() {
+        // given
+        NetworkParticipant notConnectedCarrier = new NetworkParticipant();
+        notConnectedCarrier.setId(999);
+        supplyExternalData.setCarrier(notConnectedCarrier);
+
+        //when/then
+        assertThatThrownBy(() -> validator.validate(multiSupply, supplyExternalData))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining(SupplyExternalDataValidator.NOT_CONNECTED_CARRIER);
+    }
+
+    @Test
+    public void shouldValidateContractBelongsToCarrier() {
+        //given
+        Contract anotherCarrierContract = new Contract();
+        anotherCarrierContract.setCarrierParticipantId(999);
+        supplyExternalData.setContract(anotherCarrierContract);
+
+        //when/then
+        assertThatThrownBy(() -> validator.validate(multiSupply, supplyExternalData))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining(SupplyExternalDataValidator.CONTRACT_NOT_FOR_CARRIER);
+    }
+
+    @Test
+    public void shouldValidateCarrierServiceBelongsToCarrier() {
+        //when
+        CarrierService serviceOfAnotherCarrier = new CarrierService();
+        serviceOfAnotherCarrier.setCarrierParticipantId(999);
+        CarrierServicePort port = new CarrierServicePort();
+        port.setLocationId(777);
+        serviceOfAnotherCarrier.setPorts(Collections.singletonList(port));
+        supplyExternalData.setCarrierService(serviceOfAnotherCarrier);
+
+        //when/then
+        assertThatThrownBy(() -> validator.validate(multiSupply, supplyExternalData))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining(SupplyExternalDataValidator.CARRIER_SERVICE_NOT_OF_CARRIER);
+    }
+
+    @Test
+    public void shouldValidatePortsBelongToService() {
+        //when
+        CarrierService carrierService = supplyExternalData.getCarrierService();
+        CarrierServicePort carrierServicePort = new CarrierServicePort();
+        carrierServicePort.setLocationId(777);
+        carrierService.setPorts(Collections.singletonList(carrierServicePort));
+
+        //when/then
+        assertThatThrownBy(() -> validator.validate(multiSupply, supplyExternalData))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining(String.format(SupplyExternalDataValidator.PORT_NOT_OF_CARRIER_SERVICE, 100));
+    }
+
+    private MultiSupplyExternalData createValidExternalData() {
+        MultiSupplyExternalData data = new MultiSupplyExternalData();
+        NetworkParticipant carrier = new NetworkParticipant();
+        carrier.setId(1);
+        data.setCarrier(carrier);
+        data.setGlobalParticipantId(100);
+        Contract contract = new Contract();
+        contract.setCarrierParticipantId(1);
+        contract.setUniqueId("Contract #1");
+        contract.setContractNumber("#1");
+        data.setContract(contract);
+        CarrierService carrierService = new CarrierService();
+        carrierService.setCarrierParticipantId(1);
+        carrierService.setId(10);
+        CarrierServicePort carrierServicePort = new CarrierServicePort();
+        carrierServicePort.setLocationId(100);
+        carrierService.setPorts(ImmutableList.of(carrierServicePort));
+        data.setCarrierService(carrierService);
+        data.setSeaports(ImmutableList.of(
+                new Seaport(100, "NCCGF", "Port #1")
+        ));
+        return data;
+    }
+
+    private MultiSupply createValidMultiSupply() {
+        MultiSupply multiSupply = new MultiSupply();
+        SupplyDetails details = new SupplyDetails();
+        details.setCarrierParticipantId(1);
+        details.setContractId("Contract #1");
+        details.setSupplyBy(SupplyBy.PORT);
+        details.setServiceId(10);
+        details.setTradeLane("UE-NA");
+        multiSupply.setDetails(details);
+
+        RatedWeeklyQuantity scheduleFak = new RatedWeeklyQuantity();
+        scheduleFak.setRateType(RateType.FAK);
+        scheduleFak.setYearAndWeek(201712);
+        scheduleFak.setTeuQuantity(7);
+        scheduleFak.setPortLocationId(100);
+
+        RatedWeeklyQuantity scheduleNac = new RatedWeeklyQuantity();
+        scheduleNac.setRateType(RateType.NAC);
+        scheduleNac.setTeuQuantity(3);
+        scheduleNac.setYearAndWeek(201712);
+        scheduleNac.setPortLocationId(100);
+
+        multiSupply.setSupplies(ImmutableList.of(scheduleFak, scheduleNac));
+        return multiSupply;
+    }
+}

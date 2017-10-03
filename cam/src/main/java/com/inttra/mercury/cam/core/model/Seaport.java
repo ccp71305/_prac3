@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.forecast.model;
+package com.inttra.mercury.cam.core.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonInclude;

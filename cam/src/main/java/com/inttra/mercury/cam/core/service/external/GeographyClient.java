@@ -22,7 +22,7 @@ public class GeographyClient {
     private static final String GET_LOCATION_BY_ID = "/network/reference/location/{locationId}";
 
     private final Client jerseyClient;
-    private final String npServiceUrl;
+    private final String serviceUrl;
     private final AuthClient authClient;
 
     @Inject
@@ -30,15 +30,15 @@ public class GeographyClient {
                            final ServiceLocator serviceLocator,
                            final AuthClient authClient) {
         this.jerseyClient = jerseyClient;
-        final ServiceDefinition npService = serviceLocator.findService(SERVICE_NAME)
+        final ServiceDefinition serviceDefinition = serviceLocator.findService(SERVICE_NAME)
                 .orElseThrow(() -> new RuntimeException("Cannot find service:" + SERVICE_NAME));
-        this.npServiceUrl = npService.getUri();
+        this.serviceUrl = serviceDefinition.getUri();
         this.authClient = authClient;
     }
 
     public Optional<Location> getLocationById(final Integer locationId) {
         final Token token = authClient.getToken();
-        final Invocation.Builder request = jerseyClient.target(npServiceUrl + GET_LOCATION_BY_ID)
+        final Invocation.Builder request = jerseyClient.target(serviceUrl + GET_LOCATION_BY_ID)
                 .resolveTemplate("locationId", locationId)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());

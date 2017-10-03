@@ -15,7 +15,11 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Location {
+    public static final String UNLOCODE = "UNLOCODE";
+
     private int id;
+
+    private String standardName;
 
     private List<LocationFunction> functions;
 
