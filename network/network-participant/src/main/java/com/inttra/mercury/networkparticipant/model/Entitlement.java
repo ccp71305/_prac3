@@ -17,10 +17,10 @@ import java.util.Date;
 public class Entitlement {
 
     private Integer networkParticipantId;
-    private String module;
+    private ModuleType module;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date effectiveStartDt;
+    private Date effectiveStartDateUtc;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date effectiveEndDt;
+    private Date effectiveEndDateUtc;
 
 }

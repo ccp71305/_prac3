@@ -11,6 +11,10 @@ public class EntitlementsDao {
     @Inject
     private NetworkParticipantEntitlementsMapper mapper;
 
+    public void addEntitlement(Entitlement entitlement) {
+        mapper.addEntitlement(entitlement);
+    }
+
     public List<Entitlement> getEntitlements(int networkParticipantId) {
         return mapper.getEntitlements(networkParticipantId);
     }

@@ -161,7 +161,7 @@ public class NetworkParticipantDaoTest {
         assertEquals("Sample Update" , networkParticipant1.getName());
     }
 
-    private NetworkParticipant buildNetworkParticipant(String name) {
+    protected static NetworkParticipant buildNetworkParticipant(String name) {
         Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States").build();
 
         List<Address> addresses = new ArrayList<>();
