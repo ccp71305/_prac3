@@ -3,8 +3,7 @@ package com.inttra.mercury.oceanschedules.enrichment;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
-import com.inttra.mercury.oceanschedules.rto.geography.Aka;
-import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.rto.geography.*;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -15,8 +14,6 @@ import java.util.Map;
 import java.util.Set;
 
 
-import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierAssociation;
-import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierType;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchEnrichmentFields;
 import org.junit.Before;
 import org.junit.Test;
@@ -273,8 +270,8 @@ public class EnrichmentHelperTest {
         locationIdentifierAssociations.add(locationIdentifierAssociation);
         geography.setIdentifierAssociations(locationIdentifierAssociations);
 
-        List<Identifier<LocationIdentifierType>> ids = new ArrayList<>();
-        Identifier<LocationIdentifierType> id = new Identifier<>();
+        List<GeographyIdentifier<LocationIdentifierType>> ids = new ArrayList<>();
+        GeographyIdentifier<LocationIdentifierType> id = new GeographyIdentifier<>();
         id.setValue(prevId);
         ids.add(id);
         geography.setIdentifiers(ids);

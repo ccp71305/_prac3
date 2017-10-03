@@ -4,6 +4,7 @@ import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.rto.geography.GeographyIdentifier;
 import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierAssociation;
 import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierType;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
@@ -182,7 +183,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 LocationIdentifierAssociation locationIdentifierAssociation = new LocationIdentifierAssociation();
                 locationIdentifierAssociation.setValue("AssociatedID-1");
                 g.setIdentifierAssociations(Arrays.asList(locationIdentifierAssociation));
-                Identifier<LocationIdentifierType> identifier = new Identifier<>();
+                GeographyIdentifier<LocationIdentifierType> identifier = new GeographyIdentifier<>();
                 identifier.setValue("OldCode");
                 g.setIdentifiers( Arrays.asList(identifier));
                 return Optional.of(g);
