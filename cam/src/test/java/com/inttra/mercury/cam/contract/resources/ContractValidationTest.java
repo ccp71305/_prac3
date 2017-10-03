@@ -77,6 +77,7 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
     public void validate_effectiveFromDate_beforeRange() {
         // given
         contractToValidate.setEffectiveFrom(LocalDate.MIN);
+        contractToValidate.setEffectiveUntil(LocalDate.MIN.plus(1, ChronoUnit.DAYS));
 
         // when
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
@@ -94,7 +95,7 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
     @Test
     public void validate_effectiveFromDate_afterRange() {
         // given
-        contractToValidate.setEffectiveFrom(LocalDate.MAX);
+        contractToValidate.setEffectiveFrom(LocalDate.MAX.minus(3, ChronoUnit.YEARS));
 
         // when
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
