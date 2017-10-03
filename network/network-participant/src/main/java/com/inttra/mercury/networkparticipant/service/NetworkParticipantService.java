@@ -15,6 +15,7 @@ import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -31,23 +32,16 @@ public class NetworkParticipantService {
     }
 
     public Optional<NetworkParticipant> findNetworkParticipant(final int inttraCompanyId) {
-        // Find filters/ searches on only 'Active' Participants
-        final NetworkParticipant modelParticipant = createNetworkParticipantWithInttraCompanyId(inttraCompanyId);
-        final List<NetworkParticipant> results = networkParticipantDao.getNetworkParticipant(modelParticipant);
+        final Identifier<NetworkParticipantIdentifierType> identifier = new Identifier<>();
+        identifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
+        identifier.setValue(String.valueOf(inttraCompanyId));
+
+        final List<NetworkParticipant> results = networkParticipantDao.getNetworkParticipant(null,null, null,
+                Collections.singletonList(identifier), null, null, true);
         if (CollectionUtils.isNullOrEmpty(results)) {
             return Optional.empty();
         }
         return Optional.of(results.get(0));
-    }
-
-    private NetworkParticipant createNetworkParticipantWithInttraCompanyId(final Integer inttraCompanyId) {
-        final NetworkParticipant modelParticipant = new NetworkParticipant();
-        modelParticipant.setStatus(STATUS_ACTIVE);
-        final Identifier<NetworkParticipantIdentifierType> tIdentifier = new Identifier<>();
-        tIdentifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
-        tIdentifier.setValue(String.valueOf(inttraCompanyId));
-        modelParticipant.setIdentifier(ImmutableList.of(tIdentifier));
-        return modelParticipant;
     }
 
     public NetworkParticipant getNetworkParticipantById(Integer networkParticipantId) {
@@ -72,26 +66,10 @@ public class NetworkParticipantService {
         return networkParticipantDao.addNetworkParticipant(participant);
     }
 
-    public List<NetworkParticipant> searchNetworkParticipant(String globalId, String name, String name1, String name2, String status, String inttraCompanyId, String carrierId, String scacCode, String networkFunctionCode, Integer globalParentId) {
-        return networkParticipantDao.getNetworkParticipant(buildNetworkParticipant(globalId, name, name1, name2, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode, globalParentId));
-    }
-
-    public List<NetworkParticipant> getAllActiveNetworkParticipants() {
-        return networkParticipantDao.getAllActiveNetworkParticipants();
-    }
-
-    public NetworkParticipant upsertNetworkParticipant(NetworkParticipant participant) {
-        return networkParticipantDao.upsertNetworkParticipant(participant);
-    }
-
-    public static int getGlobalParentId(NetworkParticipant participant) {
-        return participant.getGlobalParentId() == null ? participant.getId() : participant.getGlobalParentId();
-    }
-
-    private static NetworkParticipant buildNetworkParticipant(String globalId, String name, String name1, String name2,
-                                                             String status, String inttraCompanyId, String carrierId,
-                                                             String scacCode, String networkFunctionCode, Integer globalParentId) {
-
+    public List<NetworkParticipant> searchNetworkParticipant(String globalId, String name, String status,
+                                                             String inttraCompanyId, String carrierId, String scacCode,
+                                                             String networkFunctionCode, Integer globalParentId,
+                                                             boolean includeUnregistered) {
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
 
         if (!Strings.isNullOrEmpty(inttraCompanyId)) {
@@ -130,18 +108,22 @@ public class NetworkParticipantService {
             status = STATUS_ACTIVE;
         }
 
-        NetworkParticipant networkParticipant = new NetworkParticipant();
-        networkParticipant.setGlobalId(globalId);
-        networkParticipant.setGlobalParentId(globalParentId);
-        networkParticipant.setName(name);
-        networkParticipant.setName1(name1);
-        networkParticipant.setName2(name2);
-        networkParticipant.setStatus(status);
-        networkParticipant.setIdentifier(identifiers);
-        networkParticipant.setNetworkFunction(networkFunctions);
-
-        return networkParticipant;
+        return networkParticipantDao.getNetworkParticipant(globalId, name, status, identifiers,
+                networkFunctions, globalParentId, includeUnregistered);
     }
+
+    public List<NetworkParticipant> getAllActiveNetworkParticipants() {
+        return networkParticipantDao.getAllActiveNetworkParticipants();
+    }
+
+    public NetworkParticipant upsertNetworkParticipant(NetworkParticipant participant) {
+        return networkParticipantDao.upsertNetworkParticipant(participant);
+    }
+
+    public static int getGlobalParentId(NetworkParticipant participant) {
+        return participant.getGlobalParentId() == null ? participant.getId() : participant.getGlobalParentId();
+    }
+
 
     public void deleteNetworkParticipant(int id) {
         networkParticipantDao.deleteNetworkParticipant(id);
