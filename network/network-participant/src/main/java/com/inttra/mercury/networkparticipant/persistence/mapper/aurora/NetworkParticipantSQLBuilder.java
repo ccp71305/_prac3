@@ -3,36 +3,25 @@ package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
 import com.google.common.base.Strings;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import lombok.extern.java.Log;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Log
 public class NetworkParticipantSQLBuilder {
 
     public static final String WILDCARD = "%";
 
-    private static String nameSearch(String fieldName, String value) {
-        if (!Strings.isNullOrEmpty(value)) {
-            if (value.contains(WILDCARD)) {
-                return "n." + fieldName + " LIKE #{" + fieldName + "}";
-            } else {
-                return "n." + fieldName + " = #{" + fieldName + "}";
-            }
-        }
-        return null;
-    }
-
-    public String buildNetworkParticipantSearchQuery(String globalId, String name, String status,
-                                                     List<Identifier> identifiers, List<NetworkFunction> networkFunctions,
-                                                     Integer globalParentId, boolean includeUnregistered) {
+    public String buildNetworkParticipantQuery(@Param("globalId") final String globalId,
+                                               @Param("name") final String name,
+                                               @Param("status") final String status,
+                                               @Param("identifiers") final List<Identifier> identifiers,
+                                               @Param("networkFunctions") final List<NetworkFunction> networkFunctions,
+                                               @Param("globalParentId") final Integer globalParentId,
+                                               final boolean includeUnregistered) {
 
         return new SQL() {
             {
@@ -44,7 +33,7 @@ public class NetworkParticipantSQLBuilder {
                 }
 
                 if (!Strings.isNullOrEmpty(name)) {
-                    WHERE("n.name = #{name}");
+                    WHERE("n.name like #{name}");
                 }
 
                 if (!Strings.isNullOrEmpty(status)) {

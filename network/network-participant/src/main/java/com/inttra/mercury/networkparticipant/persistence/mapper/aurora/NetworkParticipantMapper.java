@@ -10,6 +10,7 @@ import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Many;
 import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
@@ -55,12 +56,15 @@ public interface NetworkParticipantMapper {
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> selectAllActiveParticipants();
 
-    @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantSearchQuery")
+    @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantQuery")
     @ResultMap("NetworkParticipantResult")
-    List<NetworkParticipant> select(String globalId, String name, String status,
-                                    List<Identifier<NetworkParticipantIdentifierType>> identifiers,
-                                    List<NetworkFunction> networkFunctions,
-                                    Integer globalParentId, boolean includeUnregistered);
+    List<NetworkParticipant> search(@Param("globalId") final String globalId,
+                                    @Param("name") final String name,
+                                    @Param("status") final String status,
+                                    @Param("identifiers") final List<Identifier<NetworkParticipantIdentifierType>> identifiers,
+                                    @Param("networkFunctions") final List<NetworkFunction> networkFunctions,
+                                    @Param("globalParentId") final Integer globalParentId,
+                                    boolean includeUnregistered);
 
     @Select("select a.Id as id, a.NetworkParticipantId as networkParticipantId, a.type as type, " +
           "a.street1 as street1, a.street2 as street2, a.street3 as street3, a.postalCode as postalCode," +
