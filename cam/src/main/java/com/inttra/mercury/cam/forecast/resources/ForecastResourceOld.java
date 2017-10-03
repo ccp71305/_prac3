@@ -13,13 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.validation.Valid;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.GET;
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
-import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
-import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -62,6 +56,23 @@ public class ForecastResourceOld {
         final User user = (User) securityContext.getUserPrincipal();
         try {
             return forecastService.save(user, multiForecast.toSingleWeekForecasts());
+        } catch (NetworkParticipantNotFoundException e) {
+            throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
+        } catch (ValidationException e) {
+            throw new WebApplicationException(e.getMessage(),Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @PUT
+    @Path("/{uniqueId}")
+    @Timed
+    public Forecast updateForecast(@Context SecurityContext securityContext,
+                                   @PathParam(value = "uniqueId") String uniqueId,
+                                   @Valid Forecast forecast) throws NetworkParticipantNotFoundException {
+        final User user = (User) securityContext.getUserPrincipal();
+        try {
+            forecast.setUniqueId(uniqueId);
+            return forecastService.save(user, forecast);
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
