@@ -98,8 +98,11 @@ public class Contract implements Versioned, Auditable {
     public boolean isEffectiveFromValid() {
         if (effectiveFrom != null) {
             final LocalDate now = LocalDate.now();
-            return effectiveFrom.isAfter(now.minus(2, ChronoUnit.YEARS))
-                    && effectiveFrom.isBefore(now.plus(3, ChronoUnit.YEARS));
+            final LocalDate startDateBoundary = now.minus(2, ChronoUnit.YEARS);
+            final LocalDate endDateBoundary = now.plus(3, ChronoUnit.YEARS);
+
+            return (effectiveFrom.isEqual(startDateBoundary) || effectiveFrom.isAfter(startDateBoundary))
+                    && (effectiveFrom.isBefore(endDateBoundary) || effectiveFrom.isEqual(endDateBoundary));
         }
         return true;
     }
@@ -109,8 +112,11 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBIgnore
     public boolean isEffectiveUntilValid() {
         if (effectiveFrom != null && effectiveUntil != null) {
-            final LocalDate now = LocalDate.now();
-            return effectiveUntil.isAfter(effectiveFrom) && effectiveUntil.isBefore(now.plus(3, ChronoUnit.YEARS));
+            final LocalDate startDateBoundary = effectiveFrom;
+            final LocalDate endDateBoundary = effectiveFrom.plus(3, ChronoUnit.YEARS);
+
+            return effectiveUntil.isAfter(startDateBoundary)
+                    && (effectiveUntil.isBefore(endDateBoundary) || effectiveUntil.isEqual(endDateBoundary));
         }
         return true;
     }
