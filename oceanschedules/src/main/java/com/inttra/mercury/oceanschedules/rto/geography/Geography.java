@@ -30,8 +30,8 @@ public class Geography {
     private String unLocode;
 
     // TODO remove attribute in favor of named unLocode
-    @JsonIgnore
-    private List<Identifier<LocationIdentifierType>> identifiers;
+    @JsonProperty(value="identifiers")
+    private List<GeographyIdentifier<LocationIdentifierType>> identifiers;
 
     @JsonProperty(value="aka")
     private List<Aka> aka;
@@ -50,7 +50,7 @@ public class Geography {
         Set<String> unlocs = new HashSet<>();
 
         if (this.getIdentifiers() != null ) {
-            for (Identifier<LocationIdentifierType> identifier : this.getIdentifiers()) {
+            for (GeographyIdentifier<LocationIdentifierType> identifier : this.getIdentifiers()) {
                 unlocs.add(identifier.getValue());
             }
         }
@@ -72,9 +72,9 @@ public class Geography {
     public Set<String> getIdentifiersAndAssociations() {
         Set<String> unlocs = new HashSet<>();
 
-        List<Identifier<LocationIdentifierType>> idLisr= this.getIdentifiers();
+        List<GeographyIdentifier<LocationIdentifierType>> idLisr= this.getIdentifiers();
         if (idLisr != null ) {
-            for (Identifier<LocationIdentifierType> identifier : idLisr) {
+            for (GeographyIdentifier<LocationIdentifierType> identifier : idLisr) {
                 unlocs.add(identifier.getValue());
             }
         }
