@@ -4,7 +4,8 @@ import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.rto.geography.GeographyIdentifier;
-import com.inttra.mercury.oceanschedules.rto.geography.*;
+import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierAssociation;
+import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
