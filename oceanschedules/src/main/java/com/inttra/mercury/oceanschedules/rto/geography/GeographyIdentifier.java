@@ -7,6 +7,13 @@ import lombok.Data;
 import javax.validation.constraints.Size;
 import java.util.Date;
 
+/**
+ * This class defines the identifiers that can be used with a Geography class
+ * Each identifier can have a type. Currently the type of identifier is limited to a UNLocation code
+ * Possible geography identifier types should be defined in LocationIdentifierType enum
+ *
+ * @param <T> - Defines the type of identifier. Preferably defined in LocationIdentifierType.
+ */
 @Data
 public class GeographyIdentifier<T extends Enum<T>> {
 
