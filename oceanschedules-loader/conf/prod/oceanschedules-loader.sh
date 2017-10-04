@@ -1,7 +1,7 @@
 #!/bin/bash
 NOW=$(date +"%m.%d.%Y.%H.%M")
 PRO=($(ps -ef | grep -i oceanschedules | grep -v grep))
-if [ ! -z $PRO ]; then
+if [ -z $PRO ]; then
   date
   echo "Process is running."
 else
