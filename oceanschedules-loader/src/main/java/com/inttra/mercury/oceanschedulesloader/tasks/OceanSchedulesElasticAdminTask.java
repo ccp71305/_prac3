@@ -65,7 +65,6 @@ public class OceanSchedulesElasticAdminTask {
         StringBuilder result = new StringBuilder("");
         InputStream inputStream = OceanSchedulesElasticAdminTask.class.getResourceAsStream(
                 "/config/OceanSchedulesElasticIndexDef.json");
-
         try (Scanner scanner = new Scanner(inputStream)) {
             while (scanner.hasNextLine()) {
                 String line = scanner.nextLine();
@@ -75,7 +74,6 @@ public class OceanSchedulesElasticAdminTask {
         } catch (Exception e) {
             throw e;
         }
-
         esJsonIndexRequest = result.toString();
     }
 
@@ -84,7 +82,6 @@ public class OceanSchedulesElasticAdminTask {
         HttpEntity entity = new NStringEntity(esJsonIndexRequest, ContentType.APPLICATION_JSON);
         String indexName = "/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().
                 getEs_index_base_name() + new SimpleDateFormat(DATE_PATTERN).format(new Date());
-
         try {
             Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(esBaseURL +
                     indexName, "PUT", esJsonIndexRequest.getBytes());
@@ -103,8 +100,11 @@ public class OceanSchedulesElasticAdminTask {
     public List<String> getIndicesWithAlias() throws IOException {
         RestClient client = getElasticRestClient();
         HttpEntity entity = new NStringEntity("", ContentType.APPLICATION_JSON);
-        String indicesWithAliasURL = "/_alias/" + oceanSchedulesLoaderConfig.
-                getElasticSearchConfig().getEs_index_alias();
+        String es_index_alias = oceanSchedulesLoaderConfig.getElasticSearchConfig().
+                getEs_index_alias();
+        String indicesWithAliasURL = "/_alias/" + es_index_alias;
+        log.info("Retrieving all indices with configured alias " + es_index_alias);
+        log.info("Alias URL -> GET " + indicesWithAliasURL);
         List<String> indiceNamesWithAlias = new ArrayList<>();
         try {
             Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(esBaseURL +
@@ -113,12 +113,16 @@ public class OceanSchedulesElasticAdminTask {
                     Collections.<String, String>emptyMap(), entity, signedHeaders);
             if (200 == indexWithAliasResponse.getStatusLine().getStatusCode()) {
                 String indicesJsonString = EntityUtils.toString(entity);
-                log.info("getIndicesWithAlias() response -> " + indicesJsonString);
+                log.info("Successful GET indices with configured alias response -> " +
+                        indicesJsonString);
                 JSONObject jsonObject = new JSONObject(new JSONTokener(indicesJsonString));
                 Iterator jsonIterator = jsonObject.keys();
                 while (jsonIterator.hasNext()) {
                     indiceNamesWithAlias.add(jsonIterator.next().toString());
                 }
+            } else {
+                log.info("Non 200 response code received from Alias URL -> " + EntityUtils.toString(
+                        entity));
             }
         } catch (Exception re) {
             // Not do anything if the alias reassign fails
@@ -126,6 +130,7 @@ public class OceanSchedulesElasticAdminTask {
         } finally {
             client.close();
         }
+        log.info("Found the following indices with configured alias -> " + indiceNamesWithAlias);
         return indiceNamesWithAlias;
     }
 
@@ -156,11 +161,13 @@ public class OceanSchedulesElasticAdminTask {
         String oldIndexAliasURL = "/" + oldAliasIndexName +
                 "/_alias/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().
                         getEs_index_alias();
+        log.info("Removing alias from old index with URL -> " + oldIndexAliasURL);
         Header[] signedHeadersOld = elasticSearchAuthorizationFilter.getHeaders(esBaseURL +
                 oldIndexAliasURL, "DELETE", "".getBytes());
         Response deleteResponse = client.performRequest("DELETE", oldIndexAliasURL, Collections.
                 <String, String>emptyMap(), entity, signedHeadersOld);
-        log.info(EntityUtils.toString(deleteResponse.getEntity()));
+        log.info("Remove alias from old index response -> " + EntityUtils.toString(deleteResponse.
+                getEntity()));
     }
 
     private void addAliasToNewIndex(String indexName, RestClient client, HttpEntity entity) throws
@@ -169,16 +176,18 @@ public class OceanSchedulesElasticAdminTask {
         // Add alias to new index
         String aliasURL = indexName + "/_alias/" + oceanSchedulesLoaderConfig.
                 getElasticSearchConfig().getEs_index_alias();
+        log.info("Adding alias to the new Indice with URL -> " + aliasURL);
         Header[] signedHeadersNew = elasticSearchAuthorizationFilter.getHeaders(esBaseURL +
                 aliasURL, "PUT", "".getBytes());
         Response assignResponse = client.performRequest("PUT", aliasURL, Collections.
                 <String, String>emptyMap(), entity, signedHeadersNew);
-        log.info(EntityUtils.toString(assignResponse.getEntity()));
+        log.info("Add alias response -> " + EntityUtils.toString(assignResponse.getEntity()));
     }
 
     public void deleteOldIndex(String currentIndex) throws IOException {
         RestClient client = getElasticRestClient();
         HttpEntity entity = new NStringEntity("", ContentType.APPLICATION_JSON);
+        log.info("Retrieving old indices to remove.");
         List<String> indicesToRemove = getOldIndicesToRemove(client, entity, currentIndex);
         try {
             if (indicesToRemove != null && !indicesToRemove.isEmpty()) {
@@ -199,6 +208,7 @@ public class OceanSchedulesElasticAdminTask {
             IOException,
             NoSuchAlgorithmException, ParseException, InvalidKeyException, URISyntaxException {
         String oldIndexURL = "/" + indiceToRemove;
+        log.info("Removing indice with URL -> " + oldIndexURL);
         Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(esBaseURL +
                 oldIndexURL, "DELETE", "".getBytes());
         Response deleteResponse = client.performRequest("DELETE", oldIndexURL, Collections.
@@ -220,7 +230,7 @@ public class OceanSchedulesElasticAdminTask {
             IOException {
         List<String> indicesToRemove = new ArrayList<>();
         String indiceListURL = "/_cat/indices";
-
+        log.info("Calling indice list URL -> " + indiceListURL);
         try {
             Response indiceListResponse = client.performRequest("GET", indiceListURL, Collections.
                     <String, String>emptyMap(), entity,
@@ -233,12 +243,14 @@ public class OceanSchedulesElasticAdminTask {
                     JSONObject objectInArray = jsonArray.getJSONObject(c);
                     String indexName = objectInArray.getString("index");
                     if (!StringUtils.isNullOrEmpty(indexName) &&
-                             !indexName.startsWith(Pattern.quote(".")) &&
-                             !currentIndex.equals(indexName)) {
+                            !indexName.startsWith(Pattern.quote(".")) &&
+                            !currentIndex.equals(indexName)) {
                         indicesToRemove.add(indexName);
                     }
                 }
-
+            } else {
+                log.info("Non 200 response code received from indice list URL -> " + EntityUtils.
+                        toString(entity));
             }
             filterOutIndicesGreaterThanTwo(indicesToRemove);
         } catch (Exception re) {
@@ -247,11 +259,11 @@ public class OceanSchedulesElasticAdminTask {
         } finally {
             client.close();
         }
-
         return indicesToRemove;
     }
 
     private void filterOutIndicesGreaterThanTwo(List<String> indicesToRemove) {
+        log.info("Filtering out indices to remove.");
         if (indicesToRemove != null) {
             if (indicesToRemove.size() <= 2) {
                 indicesToRemove.clear();
