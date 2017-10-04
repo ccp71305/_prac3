@@ -276,7 +276,7 @@
                             </docletArtifact>
                             <reportOutputDirectory>${project.build.outputDirectory}</reportOutputDirectory>
                             <useStandardDocletOptions>false</useStandardDocletOptions>
-                            <additionalparam>-apiVersion 1.0.0 -docBasePath /oceanschedules/apidocs -apiBasePath /oceanschedules -swaggerUiPath ../../../src/main/resources/swagger-ui-2.2.10</additionalparam>
+                            <additionalparam>-apiVersion 1.0.0 -docBasePath /oceanschedules/apidocs -apiBasePath /oceanschedules -swaggerUiPath ../../../src/main/resources/swagger</additionalparam>
                         </configuration>
                         <goals>
                             <goal>javadoc</goal>
