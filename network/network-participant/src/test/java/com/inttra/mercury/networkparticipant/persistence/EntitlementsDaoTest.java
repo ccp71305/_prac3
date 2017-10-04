@@ -38,7 +38,7 @@ public class EntitlementsDaoTest {
         npDao = databaseRule.getInstance(NetworkParticipantDao.class);
 
         networkParticipant = npDao.addNetworkParticipant(NetworkParticipantDaoTest.buildNetworkParticipant("Test"));
-        final Entitlement entitlement = Entitlement.builder().networkParticipantId(networkParticipant.getId()).module(ModuleType.BillOfLading).effectiveStartDateUtc(new Date()).effectiveEndDateUtc(new Date()).build();
+        final Entitlement entitlement = Entitlement.builder().networkParticipantId(networkParticipant.getId()).module(ModuleType.OceanSchedule).effectiveStartDateUtc(new Date()).effectiveEndDateUtc(new Date()).build();
         persistenceLayer.addEntitlement(entitlement);
     }
 
@@ -46,6 +46,7 @@ public class EntitlementsDaoTest {
     public void getEntitlements() throws Exception {
         List<Entitlement> entitlementList = persistenceLayer.getEntitlements(networkParticipant.getId());
         System.out.println(entitlementList.size());
+        System.out.println(entitlementList.get(0).getRootPath());
     }
 
 }
