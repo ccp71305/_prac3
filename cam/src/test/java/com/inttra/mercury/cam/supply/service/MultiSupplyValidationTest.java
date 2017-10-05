@@ -6,7 +6,6 @@ import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.RatedWeeklyQuantity;
-import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import org.junit.Before;
@@ -37,13 +36,6 @@ public class MultiSupplyValidationTest extends ValidationTestBase<MultiSupply> {
 
         //then
         assertThat(constraintViolations).isEmpty();
-        assertThat(multiSupply.toSupplies()).hasSize(10);
-        for (Supply supply : multiSupply.toSupplies()) {
-            assertThat(supply.getDetails()).isEqualTo(multiSupply.getDetails());
-            assertThat(supply.getRateType()).isEqualTo(RateType.FAK);
-            assertThat(supply.getTeuQuantity()).isLessThanOrEqualTo(SUPPLIES_COUNT);
-            assertThat(supply.getYearAndWeek()).isLessThanOrEqualTo(201700 + SUPPLIES_COUNT);
-        }
     }
 
     @Test
@@ -105,7 +97,7 @@ public class MultiSupplyValidationTest extends ValidationTestBase<MultiSupply> {
         details.setContractId("New Contract Id|from|to");
         details.setServiceId(221);
         details.setSupplyBy(SupplyBy.SERVICE);
-        details.setTradeLane("Asia-To-Europe");
+        details.setTradeLane("AS-EU");
         multiSupply.setDetails(details);
         ArrayList<RatedWeeklyQuantity> supplies = new ArrayList<>();
         for (int i = 1; i <= SUPPLIES_COUNT; i++) {
