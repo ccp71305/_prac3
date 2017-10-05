@@ -17,13 +17,11 @@ public interface NetworkParticipantEntitlementsMapper {
             "VALUES(#{networkParticipantId}, #{module, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveStartDateUtc}, #{effectiveEndDateUtc})")
     void addEntitlement(Entitlement entitlement);
 
-    @Select("select e.networkParticipantId, e.module, m.rootPath, e.effectiveStartDt, e.effectiveEndDt from Network.Entitlement e " +
-            "LEFT JOIN Network.Module m ON m.code = e.module " +
+    @Select("select e.networkParticipantId, e.module, e.effectiveStartDt, e.effectiveEndDt from Network.Entitlement e " +
             "WHERE networkParticipantId = #{id}")
     @Results(id="EntitlementResult", value = {
             @Result(column = "networkParticipantId", property = "networkParticipantId"),
             @Result(column = "type", property = "type", javaType = ModuleType.class),
-            @Result(column = "rootPath", property = "rootPath"),
             @Result(column = "effectiveStartDt", property = "effectiveStartDateUtc"),
             @Result(column = "effectiveEndDt", property = "effectiveEndDateUtc"),
     })

@@ -46,7 +46,6 @@ public class EntitlementsDaoTest {
     public void getEntitlements() throws Exception {
         List<Entitlement> entitlementList = persistenceLayer.getEntitlements(networkParticipant.getId());
         System.out.println(entitlementList.size());
-        System.out.println(entitlementList.get(0).getRootPath());
     }
 
 }

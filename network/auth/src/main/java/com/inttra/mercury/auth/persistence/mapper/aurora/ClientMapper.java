@@ -11,7 +11,7 @@ import java.util.List;
 public interface ClientMapper {
 
     @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.tokenExpiryType, c.tokenTTL, " +
-          "c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy from Network.Client c where c.clientId = #{id}")
+          "c.networkParticipantId, c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy from Network.Client c where c.clientId = #{id}")
     @Results(id="ClientResult", value = {
           @Result(column = "clientId", property = "clientId", id = true),
           @Result(column = "clientName", property = "clientName"),
@@ -19,7 +19,8 @@ public interface ClientMapper {
           @Result(column = "clientType", property = "clientType"),
           @Result(column = "tokenExpiryType", property = "tokenExpiryType"),
           @Result(column = "tokenTTL", property = "tokenTtl"),
-          @Result(column = "status", property = "status"),
+            @Result(column = "networkParticipantId", property = "networkParticipantId"),
+            @Result(column = "status", property = "status"),
           @Result(column = "createdDate", property = "createdDateUtc"),
           @Result(column = "createdBy", property = "createdBy"),
           @Result(column = "lastModifiedDate", property = "lastModifiedByDateUtc"),

@@ -36,6 +36,9 @@ public class Client {
     @JsonProperty("token_ttl")
     private int tokenTtl;
 
+    @JsonProperty("networkParticipantId")
+    private int networkParticipantId;
+
     private String status;
 
     private String createdBy;
