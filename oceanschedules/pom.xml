@@ -278,7 +278,7 @@
                             <useStandardDocletOptions>false</useStandardDocletOptions>
                             <additionalparam>-apiVersion 1.0.0 -docBasePath /oceanschedules/apidocs -apiBasePath /oceanschedules</additionalparam>
                         </configuration>
-                        <goals>coo
+                        <goals>
                             <goal>javadoc</goal>
                         </goals>
                     </execution>
