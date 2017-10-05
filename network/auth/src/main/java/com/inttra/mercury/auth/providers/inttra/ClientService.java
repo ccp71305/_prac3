@@ -1,0 +1,37 @@
+package com.inttra.mercury.auth.providers.inttra;
+
+import com.google.common.base.Strings;
+import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.persistence.ClientDao;
+
+import javax.inject.Inject;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
+
+public class ClientService {
+    public static final String CLIENT_CREDENTIALS = "client_credentials";
+    public static final String SESSION_KEY = "session_key";
+    public static final String PASSWORD = "password";
+
+    private final ClientDao clientDao;
+
+    @Inject
+    public ClientService(ClientDao clientDao) {
+        this.clientDao = clientDao;
+    }
+
+
+    public Client validateCredentials(String clientId, String clientSecret, String grantType) {
+        Client client = clientDao.getClient(clientId);
+
+        if (null == client) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        } else if ((grantType.equals(CLIENT_CREDENTIALS) || grantType.equals(PASSWORD))
+              && (!Strings.isNullOrEmpty(client.getClientSecret()))
+              && !client.getClientSecret().equals(clientSecret)) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        } else {
+            return client;
+        }
+    }
+}
