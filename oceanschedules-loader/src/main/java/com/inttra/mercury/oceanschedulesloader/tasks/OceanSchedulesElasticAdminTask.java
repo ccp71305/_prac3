@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedulesloader.tasks;
 
 import com.amazonaws.util.StringUtils;
 import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Ordering;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
@@ -16,8 +17,10 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
@@ -252,7 +255,7 @@ public class OceanSchedulesElasticAdminTask {
                 log.info("Non 200 response code received from indice list URL -> " + EntityUtils.
                         toString(entity));
             }
-            filterOutIndicesGreaterThanTwo(indicesToRemove);
+            filterOlderThanTwoIndicesByDate(indicesToRemove);
         } catch (Exception re) {
             // Not do anything if the alias reassign fails
             log.error(re.getMessage());
@@ -262,23 +265,38 @@ public class OceanSchedulesElasticAdminTask {
         return indicesToRemove;
     }
 
-    private void filterOutIndicesGreaterThanTwo(List<String> indicesToRemove) {
+    private void filterOlderThanTwoIndicesByDate(List<String> indicesToRemove) {
         log.info("Filtering out indices to remove.");
         if (indicesToRemove != null) {
             if (indicesToRemove.size() <= 2) {
+                log.info("2 or less indices are present. Nothing to remove.");
                 indicesToRemove.clear();
             } else {
-                indicesToRemove = Ordering.natural().sortedCopy(indicesToRemove);
-                Collections.reverse(indicesToRemove);
-                log.info("sortedIndices in descending order -> " + indicesToRemove);
+                Map<String, String> indicesByDateMap = new HashMap<>();
                 Iterator indiceIterator = indicesToRemove.iterator();
-                int count = 0;
                 while (indiceIterator.hasNext()) {
-                    if (count > 2) {
-                        indiceIterator.remove();
+                    String nextIndice = indiceIterator.next().toString();
+                    String datePart = nextIndice.replaceAll("[^0-9]", "");
+                    indicesByDateMap.put(datePart, nextIndice);
+                }
+                List<String> indiceByDateKeySet = Lists.newArrayList(indicesByDateMap.keySet());
+                indiceByDateKeySet = Ordering.natural().sortedCopy(indiceByDateKeySet);
+                Collections.reverse(indiceByDateKeySet);
+                log.info("indice date keySet in descending order -> " + indiceByDateKeySet);
+                Iterator indiceByDateKeySetIterator = indiceByDateKeySet.iterator();
+                int count = 0;
+                while (indiceByDateKeySetIterator.hasNext()) {
+                    String nextIndice = indiceByDateKeySetIterator.next().toString();
+                    if (count < 2) {
+                        indicesByDateMap.remove(nextIndice);
                     }
                     count = count + 1;
                 }
+                log.info("indicesMap to be removed" + indicesByDateMap);
+                indicesToRemove.clear();
+                indicesByDateMap.keySet().forEach((String key) -> {
+                    indicesToRemove.add(indicesByDateMap.get(key));
+                });
             }
         }
         log.info("indicesToRemove -> " + indicesToRemove);
