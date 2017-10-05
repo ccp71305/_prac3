@@ -98,7 +98,8 @@ public class NetworkParticipantDaoTest {
         np.setName("test");
         np.setNetworkFunction(networkFunctions);
 
-        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(np);
+        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(null, "test",
+        null, null, networkFunctions, null, true);
         NetworkParticipant actualNetworkParticipant = networkParticipants.get(0);
         assertEquals(networkParticipant1.getId(), actualNetworkParticipant.getId());
         assertThat(actualNetworkParticipant.isRegistered()).isTrue();
@@ -113,9 +114,9 @@ public class NetworkParticipantDaoTest {
 
         NetworkParticipant searchBy = new NetworkParticipant();
         searchBy.setName("Nike%");
-        searchBy.setName1("Disjunction search by name");
         searchBy.setHeadquarter(true);
-        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(searchBy);
+        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(null, "Nike%",
+                null, null, null, null, true);
         assertThat(networkParticipants).hasSize(1);
         NetworkParticipant matchingParticipant = networkParticipants.get(0);
         assertThat(matchingParticipant.getName()).isEqualTo(participant.getName());

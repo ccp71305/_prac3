@@ -17,6 +17,7 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
+import java.util.Optional;
 
 @Singleton
 @Path("/carrier/service")
@@ -59,7 +60,7 @@ public class CarrierServiceResource {
     @GET
     @Timed
     @Path("/{serviceId}")
-    public CarrierService getServiceById(@PathParam("serviceId") int serviceId) {
-        return carrierServiceDao.getServiceById(serviceId);
+    public Optional<CarrierService> getServiceById(@PathParam("serviceId") int serviceId) {
+        return Optional.ofNullable(carrierServiceDao.getServiceById(serviceId));
     }
 }

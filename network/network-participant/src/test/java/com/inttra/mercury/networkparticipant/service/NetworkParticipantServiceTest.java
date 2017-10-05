@@ -14,10 +14,11 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Collections;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.only;
 import static org.mockito.Mockito.verify;
@@ -32,21 +33,23 @@ public class NetworkParticipantServiceTest {
     private NetworkParticipantService networkParticipantService;
 
     @Captor
-    private ArgumentCaptor<NetworkParticipant> npCaptor;
+    private ArgumentCaptor<List<Identifier<NetworkParticipantIdentifierType>>> npCaptor;
 
     @Test
     public void shouldSearchByInttraCompanyId() throws ClientNotFoundException {
-        given(networkParticipantDao.getNetworkParticipant(any()))
+        given(networkParticipantDao.getNetworkParticipant(any(), any(), any(), any(), any(), any(), anyBoolean()))
                 .willReturn(Collections.singletonList(new NetworkParticipant()));
 
         networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID);
-        verify(networkParticipantDao, only()).getNetworkParticipant(npCaptor.capture());
+        verify(networkParticipantDao, only()).getNetworkParticipant(
+                any(), any(), any(), npCaptor.capture(), any(), any(), anyBoolean());
         assertIdentifier(npCaptor.getValue());
     }
 
     @Test
     public void shouldReturnOptionalIfNotFound() {
-        given(networkParticipantDao.getNetworkParticipant(any())).willReturn(Collections.emptyList());
+        given(networkParticipantDao.getNetworkParticipant(any(), any(), any(), any(), any(), any(), anyBoolean()))
+                .willReturn(Collections.emptyList());
 
         assertThat(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID)).isNotPresent();
     }
@@ -66,8 +69,8 @@ public class NetworkParticipantServiceTest {
         assertThat(NetworkParticipantService.getGlobalParentId(np)).isEqualTo(2);
     }
 
-    private void assertIdentifier(final NetworkParticipant networkParticipant) {
-        final Identifier<NetworkParticipantIdentifierType> identifier = networkParticipant.getIdentifier().get(0);
+    private void assertIdentifier(final List<Identifier<NetworkParticipantIdentifierType>> identifiers) {
+        final Identifier<NetworkParticipantIdentifierType> identifier = identifiers.get(0);
         assertThat(identifier.getType()).isEqualTo(NetworkParticipantIdentifierType.inttraCompanyId);
         assertThat(identifier.getValue()).isEqualTo(String.valueOf(INTTRA_COMPANY_ID));
     }

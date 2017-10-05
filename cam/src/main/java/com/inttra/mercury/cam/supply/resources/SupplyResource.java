@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
+import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.service.SupplyService;
@@ -59,15 +60,17 @@ public class SupplyResource {
     public List<Supply> saveSupplies(@Context SecurityContext securityContext, @Valid MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
         final User user = (User) securityContext.getUserPrincipal();
         try {
-            return supplyService.save(user, multiSupply.toSupplies());
+            return supplyService.save(user, multiSupply);
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
+        } catch (ValidationException e) {
+            throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
         }
     }
 
     @PUT
     @Timed
     public Supply update(@Valid Supply supply) {
-        return supplyService.updateSupply(supply);
+        return supplyService.update(supply);
     }
 }

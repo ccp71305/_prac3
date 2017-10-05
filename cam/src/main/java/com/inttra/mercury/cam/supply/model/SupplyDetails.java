@@ -5,22 +5,29 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import lombok.Data;
 
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 
 @Data
 @DynamoDBDocument
 public class SupplyDetails {
+    private static final String TRADE_LANE_PATTERN = "(AF|AS|EU|OC|NA|SA)-(AF|AS|EU|OC|NA|SA)";
+    public static final String TRADE_LANE_INVALID_MSG = "is invalid, should consist of 2 continent codes separated by dash: AF-EU";
+
     @NotNull
     private Integer carrierParticipantId;
+    private String carrierName;
 
     @NotNull
     private String contractId;
+    private String contractNumber;
 
-    //TODO: trade-lane service is not yet implemented
     @NotNull
+    @Pattern(regexp = TRADE_LANE_PATTERN, message = TRADE_LANE_INVALID_MSG)
     private String tradeLane;
 
     @NotNull
     private Integer serviceId;
+    private String serviceName;
 
     @NotNull
     @DynamoDBTypeConvertedEnum

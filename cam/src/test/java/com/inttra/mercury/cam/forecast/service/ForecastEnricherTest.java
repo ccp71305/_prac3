@@ -6,11 +6,11 @@ import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.Location;
 import com.inttra.mercury.cam.core.model.LocationIdentifier;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
-import com.inttra.mercury.cam.forecast.model.Seaport;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -141,7 +141,7 @@ public class ForecastEnricherTest {
 
     private Location createPortLocation(final String code1) {
         final LocationIdentifier identifier = LocationIdentifier.builder()
-                .type(ForecastEnricher.UNLOCODE)
+                .type(Location.UNLOCODE)
                 .value(code1)
                 .build();
         return Location.builder()

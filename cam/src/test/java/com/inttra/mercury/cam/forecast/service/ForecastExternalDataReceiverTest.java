@@ -12,7 +12,7 @@ import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceCli
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
-import com.inttra.mercury.cam.forecast.model.Seaport;
+import com.inttra.mercury.cam.core.model.Seaport;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;

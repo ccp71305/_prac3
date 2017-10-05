@@ -36,39 +36,16 @@ public class GeographyDao {
 
     public List<Geography> getByLocationCode(String locationCode, LocalDate effectiveDate) throws IOException {
         List<Geography> geoResult = mapper.selectByLocationCode(locationCode, effectiveDate);
-        geoResult.forEach(geo -> geo.setUnLocode(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())));
-        return geoResult.size() > 0 ? filterGeoByMaxEffectiveFromDate(geoResult) : geoResult;
+        return geoResult.stream()
+                .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
+                .collect(Collectors.toList());
     }
 
     public List<Geography> getByLocationCodes(List<String> locationCodes) throws IOException {
         List<Geography> geoResult = mapper.selectByLocationCodes(locationCodes);
-
-        if (geoResult.size() > 0) {
-            geoResult.forEach(geo -> geo.setUnLocode(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())));
-
-            Map<String, List<Geography>> geoResultMap = geoResult.stream().collect(Collectors.groupingBy(geo -> geo.getUnLocode()));
-            geoResultMap.keySet().forEach(geoCode -> geoResultMap.put(geoCode, filterGeoByMaxEffectiveFromDate(geoResultMap.get(geoCode))));
-
-            List<Geography> geoResultList = new ArrayList<>();
-            geoResultMap.values().stream().forEach(geoList -> geoResultList.addAll(geoList));
-
-            return geoResultList;
-        } else {
-            return geoResult;
-        }
-    }
-
-    private List<Geography> filterGeoByMaxEffectiveFromDate(List<Geography> geoResult) {
-        Map<Date, List<Geography>> geoResultMap = geoResult.stream().collect(Collectors.groupingBy(geo -> getMaxEffectiveDate(geo)));
-        return geoResultMap.entrySet().stream().max(Map.Entry.comparingByKey()).get().getValue();
-    }
-
-    private Date getMaxEffectiveDate(Geography geography) {
-        return geography.getIdentifiers().stream()
-                .filter(x -> x.getType() == LocationIdentifierType.UNLOCODE)
-                .max(Comparator.comparing(GeographyIdentifier::getEffectiveFromUtc))
-                .map(GeographyIdentifier::getEffectiveFromUtc)
-                .orElse(null);
+        return geoResult.stream()
+                .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
+                .collect(Collectors.toList());
     }
 
     private String getUnlocOfMaxEffectiveDate(List<GeographyIdentifier<LocationIdentifierType>> identifiers) {

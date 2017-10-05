@@ -26,6 +26,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
@@ -66,25 +67,44 @@ public class NetworkParticipantResourceTest {
 
     @Test
     public void getNetworkParticipant() throws Exception {
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Get Test"));
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Get Test", false));
         npIds.add(networkParticipant.getId());
-        List<NetworkParticipant> participants = instance.getNetworkParticipant(null, networkParticipant.getName(), null, null, null, null, null, null, null, null);
+        List<NetworkParticipant> participants = instance.getNetworkParticipant(null, networkParticipant.getName(),
+                null, null, null, null, null, null, true);
         NetworkParticipant actualNetworkParticipant = participants.get(0);
         assertEquals(networkParticipant.getId(), actualNetworkParticipant.getId());
         assertEquals(networkParticipant.getName(), actualNetworkParticipant.getName());
+        assertFalse(networkParticipant.isRegistered());
+    }
+
+    @Test
+    public void getNetworkParticipant_Registered() throws Exception {
+        NetworkParticipant np1 = instance.addNetworkParticipant(buildNetworkParticipant("Participant Unregistered", false));
+        NetworkParticipant np2 = instance.addNetworkParticipant(buildNetworkParticipant("Participant Registered", true));
+
+        npIds.add(np1.getId());
+        npIds.add(np2.getId());
+
+        List<NetworkParticipant> participants = instance.getNetworkParticipant(null, "Participant%",
+                null, null, null, null, null, null, false);
+        NetworkParticipant actualNetworkParticipant = participants.get(0);
+        assertEquals(np2.getId(), actualNetworkParticipant.getId());
+        assertEquals(np2.getName(), actualNetworkParticipant.getName());
+        assertTrue(actualNetworkParticipant.isRegistered());
     }
 
     @Test
     public void getAllNetworkParticipant() throws Exception {
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Jeff Corporation"));
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Jeff Corporation", true));
         npIds.add(networkParticipant.getId());
-        List<NetworkParticipant> allNetworkParticipants = instance.getNetworkParticipant(null, null, null, null, null, null, null, null, null, null);
+        List<NetworkParticipant> allNetworkParticipants = instance.getNetworkParticipant(null, null, null,
+                null, null, null, null, null, false);
         assertTrue(allNetworkParticipants.size() > 0);
     }
 
     @Test
     public void addNetworkParticipant() throws Exception {
-        NetworkParticipant participant = buildNetworkParticipant("Jeff Corporation");
+        NetworkParticipant participant = buildNetworkParticipant("Jeff Corporation", false);
 
         final NetworkParticipant networkParticipant = instance.addNetworkParticipant(participant);
         npIds.add(networkParticipant.getId());
@@ -93,13 +113,13 @@ public class NetworkParticipantResourceTest {
 
     @Test
     public void deleteNetworkParticipant() throws Exception {
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Jeff Corporation"));
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Jeff Corporation", false));
         instance.deleteNetworkParticipant(networkParticipant.getId());
     }
 
     @Test
     public void updateNetworkParticipant() throws Exception {
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Jeff Corporation"));
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Jeff Corporation", false));
         npIds.add(networkParticipant.getId());
         networkParticipant.setName("Sample Update");
         NetworkParticipant networkParticipant1 = instance.updateNetworkParticipant(networkParticipant, networkParticipant.getId());
@@ -111,13 +131,14 @@ public class NetworkParticipantResourceTest {
         //given
         final int inttraCompanyId = 1000;
         final int globalParentId = 2000;
-        final String name = "ABC%";
+        final String name = "ABC";
         NetworkParticipantService networkParticipantService = mock(NetworkParticipantService.class);
         NetworkParticipant networkParticipant = new NetworkParticipant();
         networkParticipant.setGlobalParentId(globalParentId);
         given(networkParticipantService.findNetworkParticipant(inttraCompanyId))
                 .willReturn(Optional.of(networkParticipant));
-        given(networkParticipantService.searchNetworkParticipant(null, name, name, name, null, null, null, null, null, globalParentId))
+        given(networkParticipantService.searchNetworkParticipant(null, name, null, null,
+                null, null, null, globalParentId, true))
                 .willReturn(new ArrayList<>());
         SecurityContext securityContext = mock(SecurityContext.class);
         final User user = new User();
@@ -132,10 +153,11 @@ public class NetworkParticipantResourceTest {
         assertThat(participantsTree).isEmpty();
         verify(networkParticipantService).findNetworkParticipant(inttraCompanyId);
         String namePattern = name + "%";
-        verify(networkParticipantService).searchNetworkParticipant(null, namePattern, namePattern, namePattern, null, null, null, null, null, globalParentId);
+        verify(networkParticipantService).searchNetworkParticipant(null, namePattern, null,
+                null, null, null, null, globalParentId, false);
     }
 
-    private NetworkParticipant buildNetworkParticipant(String name) {
+    private NetworkParticipant buildNetworkParticipant(String name, boolean registered) {
         Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States").build();
         List<Address> addresses = new ArrayList<>();
         addresses.add(address);
@@ -153,6 +175,7 @@ public class NetworkParticipantResourceTest {
         networkParticipant.setName(name);
         networkParticipant.setAddress(addresses);
         networkParticipant.setIdentifier(identifiers);
+        networkParticipant.setRegistered(registered);
 
         return networkParticipant;
     }
