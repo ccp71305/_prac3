@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.forecast.service;
 
 import com.google.common.collect.ImmutableList;
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.Location;
@@ -41,6 +42,7 @@ public class ForecastExternalDataValidator {
 
     private final CarrierServiceServiceClient carrierServiceServiceClient;
 
+    @Inject
     public ForecastExternalDataValidator(CarrierServiceServiceClient carrierServiceServiceClient) {
         this.carrierServiceServiceClient = carrierServiceServiceClient;
     }

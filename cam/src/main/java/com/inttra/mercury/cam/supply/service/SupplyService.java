@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.supply.service;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
@@ -21,14 +22,22 @@ public class SupplyService {
     private final SupplyExternalDataCollector supplyExternalDataCollector;
     private final SupplyExternalDataValidator supplyExternalDataValidator;
     private final SupplyFactory supplyFactory;
+    private final AuditService auditService;
 
     @Inject
-    public SupplyService(SupplyDao supplyDao, NetworkParticipantServiceClient networkParticipantServiceClient, SupplyExternalDataCollector supplyExternalDataCollector, SupplyExternalDataValidator supplyExternalDataValidator, SupplyFactory supplyFactory) {
+    public SupplyService(SupplyDao supplyDao,
+                         NetworkParticipantServiceClient networkParticipantServiceClient,
+                         SupplyExternalDataCollector supplyExternalDataCollector,
+                         SupplyExternalDataValidator supplyExternalDataValidator,
+                         SupplyFactory supplyFactory,
+                         AuditService auditService) {
+
         this.supplyDao = supplyDao;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.supplyExternalDataCollector = supplyExternalDataCollector;
         this.supplyExternalDataValidator = supplyExternalDataValidator;
         this.supplyFactory = supplyFactory;
+        this.auditService = auditService;
     }
 
     public List<Supply> find(Integer inttraCompanyId, YearAndWeek from, YearAndWeek to) throws NetworkParticipantNotFoundException {
@@ -44,9 +53,12 @@ public class SupplyService {
         return supplyDao.saveAll(supplies);
     }
 
-    public Supply update(Supply changedSupply) {
-        Supply supply = supplyDao.findOne(changedSupply.getUniqueId());
+    public Supply update(String supplyId, Supply changedSupply, User user) {
+        Supply supply = supplyDao.findOne(supplyId);
         supply.setTeuQuantity(changedSupply.getTeuQuantity());
+
+        supply.setAudit(auditService.generateAudit(supply, user));
+
         return supplyDao.save(supply);
     }
 }
