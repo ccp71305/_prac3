@@ -1,14 +1,15 @@
 package com.inttra.mercury.cam.forecast.service;
 
 import com.google.common.collect.ImmutableList;
+import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.Location;
 import com.inttra.mercury.cam.core.model.LocationFunction;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
-import com.inttra.mercury.cam.forecast.model.CarrierService;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
 
@@ -20,6 +21,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static java.util.Collections.emptyList;
 
 
+@Singleton
 public class ForecastExternalDataValidator {
 
     static final String INVALID_POD = "Cannot find port of discharge for the given id";
@@ -36,6 +38,12 @@ public class ForecastExternalDataValidator {
     static final String INVALID_CARRIER = "You do not do business with carrier with id=%d";
     static final String CARRIER_CANT_BE_NULL_FOR_NAC = "Carrier must be specified for NAC rate types";
     static final String ONLY_ONE_FAK_RATE_WO_CARRIER_ALLOWED = "Only one preference without predefined carrier allowed, while %d were added";
+
+    private final CarrierServiceServiceClient carrierServiceServiceClient;
+
+    public ForecastExternalDataValidator(CarrierServiceServiceClient carrierServiceServiceClient) {
+        this.carrierServiceServiceClient = carrierServiceServiceClient;
+    }
 
     public void validate(final ForecastDetails forecastDetails,
                          final ForecastExternalData forecastExternalData) throws ValidationException {
@@ -102,16 +110,11 @@ public class ForecastExternalDataValidator {
 
     private List<String> validateService(Integer carrierParticipantId, Integer serviceId) {
         final List<String> errors = new ArrayList<>();
-
-        CarrierService service = getCarrierService(serviceId);
-        if (service == null || !carrierParticipantId.equals(service.getCarrierParticipantId())) {
+        boolean serviceBelongsToCarrier = carrierServiceServiceClient.getServiceById(serviceId).isPresent();
+        if (!serviceBelongsToCarrier) {
             errors.add(String.format(SERVICE_DOESNT_BELONG_TO_CARRIER, serviceId, carrierParticipantId));
         }
         return errors;
-    }
-
-    private CarrierService getCarrierService(Integer serviceId) {
-        return null;
     }
 
     private List<String> validateContract(final AllocationPreference allocationPreference,
