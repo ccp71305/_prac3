@@ -63,12 +63,17 @@ public class SupplyExternalDataValidatorTest {
     public void shouldValidateMissingOrNullData() {
         //given
         MultiSupply multiSupply = new MultiSupply();
+        multiSupply.setDetails(new SupplyDetails());
+        multiSupply.setSupplies(Collections.emptyList());
         MultiSupplyExternalData data = new MultiSupplyExternalData();
+        data.setSeaports(Collections.emptyList());
 
         //when/then
         assertThatThrownBy(() -> validator.validate(multiSupply, data))
                 .isInstanceOf(ValidationException.class)
-                .hasMessageContaining(SupplyExternalDataValidator.INVALID_INPUT);
+                .hasMessageContaining(SupplyExternalDataValidator.NO_CARRIER)
+                .hasMessageContaining(SupplyExternalDataValidator.NO_CARRIER_SERVICE)
+                .hasMessageContaining(SupplyExternalDataValidator.CONTRACT_NOT_FOUND);
     }
 
     @Test

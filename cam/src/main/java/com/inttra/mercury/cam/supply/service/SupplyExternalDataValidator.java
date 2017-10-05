@@ -29,12 +29,10 @@ public class SupplyExternalDataValidator {
     public static final String NO_CARRIER = "The carrier does not exist";
     public static final String CONTRACT_NOT_FOUND = "Contract is not found";
     public static final String CONTRACT_NOT_FOR_CARRIER = "Contract does not reference the carrier";
-    public static final String NO_GLOBAL_COMPANY = "Cannot find global parent company";
     public static final String NO_CARRIER_SERVICE = "Carrier service not found";
     public static final String CARRIER_SERVICE_NOT_OF_CARRIER = "Carrier Service does not belong to the Carrier";
     public static final String NO_PORT = "Port id = %d is not found";
     public static final String PORT_NOT_OF_CARRIER_SERVICE = "Port %d does not belong to carrier service";
-    public static final String INVALID_INPUT = "Invalid validation input, supply details are null";
     public static final String CARRIER_SERVICE_NO_PORTS = "Invalid Carrier service: no ports in the service";
 
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
@@ -45,7 +43,7 @@ public class SupplyExternalDataValidator {
     }
 
     public void validate(MultiSupply multiSupply, MultiSupplyExternalData data) throws ValidationException {
-        List<String> nullChecks = validateNulls(data, multiSupply);
+        List<String> nullChecks = validateNoData(data, multiSupply);
         if (!nullChecks.isEmpty()) {
             throw new ValidationException(nullChecks);
         }
@@ -60,16 +58,8 @@ public class SupplyExternalDataValidator {
         }
     }
 
-    private List<String> validateNulls(MultiSupplyExternalData collectedData, MultiSupply multiSupply) {
+    private List<String> validateNoData(MultiSupplyExternalData collectedData, MultiSupply multiSupply) {
         List<String> errors = new ArrayList<>();
-        if (collectedData == null || multiSupply == null ||
-                multiSupply.getDetails() == null || multiSupply.getSupplies() == null) {
-            errors.add(INVALID_INPUT);
-            return errors;
-        }
-        if (collectedData.getGlobalParticipantId() == null) {
-            errors.add(NO_GLOBAL_COMPANY);
-        }
         if (collectedData.getCarrier() == null) {
             errors.add(NO_CARRIER);
         }
@@ -84,17 +74,20 @@ public class SupplyExternalDataValidator {
         }
 
         final List<Seaport> seaports = collectedData.getSeaports();
-        if (SupplyBy.PORT.equals(multiSupply.getDetails().getSupplyBy()) && seaports != null) {
-            Set<Integer> portLocationIds = seaports.stream().map(Seaport::getLocationId)
-                    .collect(Collectors.toSet());
-            List<RatedWeeklyQuantity> supplies = multiSupply.getSupplies();
-            supplies.forEach(supply -> {
-                if (!portLocationIds.contains(supply.getPortLocationId())) {
-                    errors.add(String.format(NO_PORT, supply.getPortLocationId()));
-                }
-            });
+        if (SupplyBy.PORT.equals(multiSupply.getDetails().getSupplyBy())) {
+            validatePorts(multiSupply.getSupplies(), seaports, errors);
         }
         return errors;
+    }
+
+    private void validatePorts(List<RatedWeeklyQuantity> supplies, List<Seaport> seaports, List<String> errors) {
+        Set<Integer> portLocationIds = seaports.stream().map(Seaport::getLocationId)
+                .collect(Collectors.toSet());
+        supplies.forEach(supply -> {
+            if (!portLocationIds.contains(supply.getPortLocationId())) {
+                errors.add(String.format(NO_PORT, supply.getPortLocationId()));
+            }
+        });
     }
 
     private void validateCarrierService(MultiSupply multiSupply, CarrierService carrierService, NetworkParticipant carrier, List<String> errors) {

@@ -49,28 +49,29 @@ public class SupplyExternalDataCollector {
         collectCarrier(details, data);
         collectContract(details, data);
         collectCarrierService(details, data);
-        collectSeaports(multiSupply, details, data);
+        collectSeaports(multiSupply.getSupplies(), details, data);
 
         return data;
     }
 
-    private void collectSeaports(MultiSupply multiSupply, SupplyDetails details, MultiSupplyExternalData data) {
+    private void collectSeaports(List<RatedWeeklyQuantity> supplies, SupplyDetails details, MultiSupplyExternalData data) {
         List<Seaport> seaports = new ArrayList<>();
         if (SupplyBy.PORT.equals(details.getSupplyBy())) {
-            List<RatedWeeklyQuantity> supplies = multiSupply.getSupplies();
-            for (RatedWeeklyQuantity each : supplies) {
-                Optional<Location> locationOptional = geographyClient.getLocationById(each.getPortLocationId());
-                locationOptional.ifPresent(location -> {
-                    Seaport seaport = new Seaport();
-                    seaport.setPortName(location.getStandardName());
-                    seaport.setLocationId(location.getId());
-                    Optional<String> unlocOptional = LocationUtil.getIdentifier(location, Location.UNLOCODE);
-                    unlocOptional.ifPresent(seaport::setUnlocCode);
-                    seaports.add(seaport);
-                });
-            }
+            supplies.forEach(supply -> populateSeaport(supply, seaports));
         }
         data.setSeaports(seaports);
+    }
+
+    private void populateSeaport(RatedWeeklyQuantity weeklyQuantity, List<Seaport> seaports) {
+        Optional<Location> locationOptional = geographyClient.getLocationById(weeklyQuantity.getPortLocationId());
+        locationOptional.ifPresent(location -> {
+            Seaport seaport = new Seaport();
+            seaport.setPortName(location.getStandardName());
+            seaport.setLocationId(location.getId());
+            Optional<String> unlocOptional = LocationUtil.getIdentifier(location, Location.UNLOCODE);
+            unlocOptional.ifPresent(seaport::setUnlocCode);
+            seaports.add(seaport);
+        });
     }
 
     private void collectCarrierService(SupplyDetails details, MultiSupplyExternalData data) {
