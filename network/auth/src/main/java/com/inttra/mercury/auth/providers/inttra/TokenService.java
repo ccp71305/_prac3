@@ -54,6 +54,10 @@ public class TokenService {
         return token;
     }
 
+    public void deleteTokens(String clientId) {
+        tokenDao.delete(clientId);
+    }
+
     private Token getToken(String access_token) {
         Token token = tokenDao.getToken(access_token);
 

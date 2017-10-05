@@ -2,10 +2,11 @@ package com.inttra.mercury.auth.resources;
 
 import com.inttra.mercury.auth.model.AuthRequest;
 import com.inttra.mercury.auth.model.Client;
-import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.auth.persistence.TokenDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.auth.providers.inttra.ClientService;
+import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.auth.model.Token;
@@ -44,9 +45,9 @@ public class AuthResourceTest {
 
     private static AuthResource authenticationResource;
 
-    private static TokenDao tokenDao;
+    private static TokenService tokenService;
 
-    private static ClientDao clientDao;
+    private static ClientService clientService;
 
     private static PtuiAuthenticator ptuiAuthenticator;
 
@@ -68,8 +69,8 @@ public class AuthResourceTest {
     @BeforeClass
     public static void before() {
         clientResource = databaseRule.getInstance(ClientResource.class);
-        tokenDao = databaseRule.getInstance(TokenDao.class);
-        clientDao = databaseRule.getInstance(ClientDao.class);
+        tokenService = databaseRule.getInstance(TokenService.class);
+        clientService = databaseRule.getInstance(ClientService.class);
 
         ptuiAuthenticator = mock(PtuiAuthenticator.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);
@@ -80,7 +81,7 @@ public class AuthResourceTest {
         jerseyClient = ClientBuilder.newClient();
         oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
 
-        authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator, oktaAuthenticator, jerseyClient);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator);
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret("Secret").clientType("Application")
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);
@@ -129,7 +130,7 @@ public class AuthResourceTest {
     @AfterClass
     public static void after() {
         clientResource.deleteClient(client.getClientId());
-        tokenDao.delete(client.getClientId());
+        tokenService.deleteTokens(client.getClientId());
     }
 
 }

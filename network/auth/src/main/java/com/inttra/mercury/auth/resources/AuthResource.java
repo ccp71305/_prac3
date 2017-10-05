@@ -42,6 +42,7 @@ public class AuthResource {
     public static final String CLIENT_CREDENTIALS = "client_credentials";
     public static final String SESSION_KEY = "session_key";
     public static final String PASSWORD = "password";
+    public static final String PARTNER_ODEX = "odex";
 
     private final URI odexRedirectURL;
     private final ClientService clientService;
@@ -89,11 +90,8 @@ public class AuthResource {
     @POST
     @Timed
     public Token authenticate(AuthRequest authRequest) {
-        if (authRequest.getGrantType() == null || (!authRequest.getGrantType().equals(PASSWORD))) {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        }
-
-        if (Strings.isNullOrEmpty(authRequest.getUsername()) || Strings.isNullOrEmpty(authRequest.getPassword())) {
+        if (authRequest.getGrantType() == null || (!authRequest.getGrantType().equals(PASSWORD)) ||
+                Strings.isNullOrEmpty(authRequest.getUsername()) || Strings.isNullOrEmpty(authRequest.getPassword())) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
 
@@ -159,7 +157,7 @@ public class AuthResource {
         if (token.getUserDetails() != null) {
             User user = new ObjectMapper().readValue(token.getUserDetails(), User.class);
 
-            if ("odex".equals(token.getClientId())) {
+            if (PARTNER_ODEX.equals(token.getClientId())) {
                 return mapOdexUserResponse(user);
             } else {
                 return user;
@@ -184,9 +182,5 @@ public class AuthResource {
         }
         return userJson;
     }
-
-
-
-
 
 }

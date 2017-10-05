@@ -52,7 +52,7 @@ public class Client {
     private Date lastModifiedByDateUtc;
 
     public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType,
-                  int tokenTtl, String status, String createdBy, Date createdDateUtc,
+                  int tokenTtl, int networkParticipantId, String status, String createdBy, Date createdDateUtc,
                   String lastModifiedBy, Date lastModifiedByDateUtc) {
         this.clientName = clientName;
         this.clientId = clientId;
@@ -60,6 +60,7 @@ public class Client {
         this.clientType = clientType;
         this.tokenExpiryType = tokenExpiryType;
         this.tokenTtl = tokenTtl;
+        this.networkParticipantId = networkParticipantId;
         this.status = status;
         this.createdBy = createdBy;
         this.createdDateUtc = createdDateUtc;
