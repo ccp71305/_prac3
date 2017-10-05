@@ -18,7 +18,6 @@ import com.inttra.mercury.oceanschedules.resources.SubscribedCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.TestCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.UserPreferenceResource;
 import com.inttra.mercury.oceanschedules.resources.VesselDetailsResource;
-import io.dropwizard.assets.AssetsBundle;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -65,13 +64,8 @@ public class OceanSchedulesApplication {
                                 myBatisMapperClasses))
                 )
                 .exceptionMappers(exceptionMappers)
-                .bundle((AssetsBundle) buildSwaggerBundle())
                 .build();
 
         server.run(args);
-    }
-
-    private static AssetsBundle buildSwaggerBundle() {
-        return new AssetsBundle("/apidocs", "/oceanschedules/apidocs", "index.html");
     }
 }
