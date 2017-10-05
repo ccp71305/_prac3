@@ -7,8 +7,7 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
-import lombok.extern.slf4j.Slf4j;
-
+import java.security.Principal;
 import javax.annotation.Priority;
 import javax.ws.rs.Priorities;
 import javax.ws.rs.WebApplicationException;
@@ -18,8 +17,7 @@ import javax.ws.rs.container.PreMatching;
 import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.security.Principal;
-import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
 
 @Singleton
 @PreMatching
@@ -34,7 +32,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     private PtuiAuthenticator ptuiAuthenticator;
 
     @Inject
-    public AuthenticationFilter(MercuryAuthorizer mercuryAuthorizer, OAuthProvider oAuthProvider, PtuiAuthenticator ptuiAuthenticator) {
+    public AuthenticationFilter(MercuryAuthorizer mercuryAuthorizer, OAuthProvider oAuthProvider,
+            PtuiAuthenticator ptuiAuthenticator) {
         this.mercuryAuthorizer = mercuryAuthorizer;
         this.oAuthProvider = oAuthProvider;
         this.ptuiAuthenticator = ptuiAuthenticator;
@@ -46,16 +45,17 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
         // TODO : Change to DynamicFeature or equivalent (Annotation based)
         // TODO: make ui-configuration webservice auth protected
-        if ("/oceanschedules/services/ping".equals(path)
-              || "/network/services/ping".equals(path)
-              || "/cam/services/ping".equals(path)
-              || "/network/auth".equals(path)
-              || "/network/auth/validate".equals(path)
-              || "/network/auth/token".equals(path)
-              || "OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod())) {
+        if ("/oceanschedules/services/ping".equals(path) ||
+                "/network/services/ping".equals(path) ||
+                "/cam/services/ping".equals(path) ||
+                "/network/auth".equals(path) ||
+                "/network/auth/validate".equals(path) ||
+                "/network/auth/token".equals(path) ||
+                "OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod())) {
             return;
         } else if ("/network/ui-configuration".equals(path)) {
-            Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
+            Cookie sessionKeyCookie = containerRequestContext.getCookies().
+                    get("SESSION_KEY_MERCURY");
 
             if (sessionKeyCookie == null) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
@@ -85,7 +85,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
     }
 
-    private void loadUserInfo(ContainerRequestContext containerRequestContext, String authToken, Token token, String path) {
+    private void loadUserInfo(ContainerRequestContext containerRequestContext, String authToken,
+            Token token, String path) {
         try {
             if (!("/network/auth/validate-user".equals(path))) {
                 User user = oAuthProvider.getUserInfo(authToken);

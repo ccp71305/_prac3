@@ -6,14 +6,13 @@ import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
-import lombok.extern.slf4j.Slf4j;
-
+import java.util.Collections;
+import java.util.List;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.*;
-import java.util.Collections;
-import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Schedule resources related to carrier scheduling
@@ -35,8 +34,10 @@ public class ScheduleResource {
      *
      * @param uriInfo
      * @param securityContext
-     * @return
      * @throws MercuryUuidException
+     * @responseMessage test response
+     * @responseType com.inttra.mercury.oceanschedules.rto.Schedule
+     * @implicitParam scac|String|query|true|||||true|carrier SCAC code
      */
     @GET
     @Timed
@@ -44,7 +45,8 @@ public class ScheduleResource {
     public Response getSchedules(@Context UriInfo uriInfo, @Context SecurityContext securityContext) {
         MultivaluedMap<String, String> queryParameters = null;
         if (null == uriInfo) {
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
+            throw new MercuryOSServiceException(
+                    MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
         } else {
             queryParameters = uriInfo.getQueryParameters();
             log.debug("uriInfo -> {0}", queryParameters.toString());

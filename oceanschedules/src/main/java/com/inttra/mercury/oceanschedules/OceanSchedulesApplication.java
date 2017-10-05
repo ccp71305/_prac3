@@ -18,11 +18,10 @@ import com.inttra.mercury.oceanschedules.resources.SubscribedCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.TestCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.UserPreferenceResource;
 import com.inttra.mercury.oceanschedules.resources.VesselDetailsResource;
-
-import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import javax.ws.rs.ext.ExceptionMapper;
 
 /**
  * Represents a DropWizard web service that operates on {@link OceanSchedulesApplication} resources.
@@ -61,7 +60,7 @@ public class OceanSchedulesApplication {
                 .configurationClass(OceanSchedulesConfig.class)
                 .resources(resourceList)
                 .moduleGenerator(
-                        (c, e) -> (new MyBatisConfigModule<OceanSchedulesConfig>(c, e,
+                        (c, e) -> (new MyBatisConfigModule<>(c, e,
                                 myBatisMapperClasses))
                 )
                 .exceptionMappers(exceptionMappers)
@@ -69,5 +68,4 @@ public class OceanSchedulesApplication {
 
         server.run(args);
     }
-
 }
