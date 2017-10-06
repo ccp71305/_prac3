@@ -34,6 +34,7 @@ public class SupplyExternalDataValidator {
     public static final String NO_PORT = "Port id = %d is not found";
     public static final String PORT_NOT_OF_CARRIER_SERVICE = "Port %d does not belong to carrier service";
     public static final String CARRIER_SERVICE_NO_PORTS = "Invalid Carrier service: no ports in the service";
+    public static final String CONTRACT_NOT_ACTIVE = "Contract with id=%s is not active";
 
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
 
@@ -112,6 +113,8 @@ public class SupplyExternalDataValidator {
         if (contract.getGlobalParticipantId() != globalParticipantId)
             if (contract.getCarrierParticipantId() != carrier.getId()) {
                 errors.add(CONTRACT_NOT_FOR_CARRIER);
+            } else if(!contract.isActive()) {
+                errors.add(String.format(CONTRACT_NOT_ACTIVE, contract.getUniqueId()));
             }
     }
 
