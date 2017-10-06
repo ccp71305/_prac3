@@ -115,7 +115,7 @@ public class OceanSchedulesElasticAdminTask {
             Response indexWithAliasResponse = client.performRequest("GET", indicesWithAliasURL,
                     Collections.<String, String>emptyMap(), entity, signedHeaders);
             if (200 == indexWithAliasResponse.getStatusLine().getStatusCode()) {
-                String indicesJsonString = EntityUtils.toString(entity);
+                String indicesJsonString = EntityUtils.toString(indexWithAliasResponse.getEntity());
                 log.info("Successful GET indices with configured alias response -> " +
                         indicesJsonString);
                 JSONObject jsonObject = new JSONObject(new JSONTokener(indicesJsonString));
@@ -239,7 +239,7 @@ public class OceanSchedulesElasticAdminTask {
                     <String, String>emptyMap(), entity,
                     new Header[]{new BasicHeader("Accept", "application/json")});
             if (200 == indiceListResponse.getStatusLine().getStatusCode()) {
-                String indicesJsonString = EntityUtils.toString(entity);
+                String indicesJsonString = EntityUtils.toString(indiceListResponse.getEntity());
                 log.info("getIndicesWithAlias() response -> " + indicesJsonString);
                 JSONArray jsonArray = new JSONArray(new JSONTokener(indicesJsonString));
                 for (int c = 0; c < jsonArray.length(); c++) {
@@ -252,8 +252,9 @@ public class OceanSchedulesElasticAdminTask {
                     }
                 }
             } else {
-                log.info("Non 200 response code received from indice list URL -> " + EntityUtils.
-                        toString(entity));
+                log.info("Non 200 response code received from indice list URL -> " +
+                        indiceListResponse.getStatusLine() + ", " + EntityUtils.
+                        toString(indiceListResponse.getEntity()));
             }
             filterOlderThanTwoIndicesByDate(indicesToRemove);
         } catch (Exception re) {
