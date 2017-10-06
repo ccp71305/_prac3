@@ -41,7 +41,7 @@ logging:
 
 partnerDetails:
   partnerName: odex
-  partnerURL: https://odex.co/sso/inttra.do
+  partnerURL: https://odex.co/inttra.do
 
 jerseyClient:
   minThreads: 32
