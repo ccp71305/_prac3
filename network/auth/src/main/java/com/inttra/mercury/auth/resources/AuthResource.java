@@ -8,6 +8,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.*;
 import com.inttra.mercury.auth.providers.inttra.ClientService;
+import com.inttra.mercury.auth.providers.inttra.EntitlementsService;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
@@ -49,14 +50,16 @@ public class AuthResource {
     private final TokenService tokenService;
     private final PtuiAuthenticator ptuiAuthenticator;
     private final OktaAuthenticator oktaAuthenticator;
+    private final EntitlementsService entitlementsService;
 
     @Inject
-    public AuthResource(ApplicationConfiguration applicationConfiguration, ClientService clientService, TokenService tokenService, PtuiAuthenticator ptuiAuthenticator, OktaAuthenticator oktaAuthenticator) {
+    public AuthResource(ApplicationConfiguration applicationConfiguration, ClientService clientService, TokenService tokenService, PtuiAuthenticator ptuiAuthenticator, OktaAuthenticator oktaAuthenticator, EntitlementsService entitlementsService) {
         this.clientService = clientService;
         this.tokenService = tokenService;
         this.ptuiAuthenticator = ptuiAuthenticator;
         this.oktaAuthenticator = oktaAuthenticator;
         this.odexRedirectURL = UriBuilder.fromUri(applicationConfiguration.getPartnerDetails().getPartnerURL()).build();
+        this.entitlementsService = entitlementsService;
     }
 
     /**
@@ -114,8 +117,21 @@ public class AuthResource {
     @GET
     @Timed
     @Path("/validate")
-    public Token validateToken(@HeaderParam("access_token") String access_token) {
-        return tokenService.validateToken(access_token);
+    public Token validateToken(@HeaderParam("access_token") String access_token, String rootPath) {
+        Token token = tokenService.validateToken(access_token);
+        if (!Strings.isNullOrEmpty(token.getClientId())) {
+            Client client = clientService.getClient(token.getClientId());
+            if (client == null) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            } else {
+                entitlementsService.checkEntitlements(client.getNetworkParticipantId(), rootPath);
+            }
+        } else if (!(token.getUserId() == 0) ) {
+            //TODO
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+        return token;
     }
 
     @GET
@@ -126,7 +142,7 @@ public class AuthResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        Token token = validateToken(authorization);
+        Token token = tokenService.validateToken(authorization);
         Client client = clientService.validateCredentials(partner, null, "");
         if (null != client && client.getStatus().equals("Active")) {
             Token oneTimeToken = tokenService.generateToken(client, SESSION_KEY, token.getUserDetails());
@@ -142,7 +158,7 @@ public class AuthResource {
     public User validateUser(@HeaderParam("Authorization") String authorization) {
         try {
             if (!Strings.isNullOrEmpty(authorization)) {
-                Token token = validateToken(authorization);
+                Token token = tokenService.validateToken(authorization);
                 return getUserFromToken(token);
             } else {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);

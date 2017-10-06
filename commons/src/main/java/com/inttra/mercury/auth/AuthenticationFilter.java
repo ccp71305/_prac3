@@ -20,6 +20,7 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
 import java.util.Optional;
+import java.util.StringTokenizer;
 
 @Singleton
 @PreMatching
@@ -43,6 +44,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     @Override
     public void filter(ContainerRequestContext containerRequestContext) {
         String path = containerRequestContext.getUriInfo().getRequestUri().getPath();
+        String rootPath = path.split(",")[1];
 
         // TODO : Change to DynamicFeature or equivalent (Annotation based)
         // TODO: make ui-configuration webservice auth protected
@@ -73,7 +75,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 String token_type = authToken.substring(0, 6);
                 String access_token = authToken.substring(7);
 
-                Token token = validateToken(token_type, access_token);
+                Token token = validateToken(token_type, access_token, rootPath);
                 loadUserInfo(containerRequestContext, authToken, token, path);
             } else {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
@@ -100,9 +102,9 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
     }
 
-    private Token validateToken(String token_type, String access_token) {
+    private Token validateToken(String token_type, String access_token, String rootPath) {
         if ("Bearer".equals(token_type) && (!Strings.isNullOrEmpty(access_token))) {
-            Token token = oAuthProvider.getToken(access_token);
+            Token token = oAuthProvider.validateToken(access_token, rootPath);
 
             if (null == token || !oAuthProvider.isTokenValid(token)) {
                 log.error("Token Validation Failed");

@@ -34,4 +34,8 @@ public class ClientService {
             return client;
         }
     }
+
+    public Client getClient(String clientId) {
+        return clientDao.getClient(clientId);
+    }
 }

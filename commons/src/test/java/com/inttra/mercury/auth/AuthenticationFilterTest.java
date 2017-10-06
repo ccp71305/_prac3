@@ -80,7 +80,7 @@ public class AuthenticationFilterTest {
               .tokenGeneratedUtc(new Date()).tokenLastAccessUtc(new Date()).build();
 
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(true, "uri", "uri", "uri", oktaConfig));
-        when(oAuthProvider.getToken("TestToken")).thenReturn(token);
+        when(oAuthProvider.validateToken("TestToken", "oceanschedules")).thenReturn(token);
         when(oAuthProvider.getUserInfo("TestToken")).thenReturn(User.builder().companyId(1).companyName("Test")
               .emailAddress("a@b.com").firstName("John").surName("Doe").lastAccess("last access").checkLegalAgreement(true).loginName("Tester")
               .activityId("1").primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());

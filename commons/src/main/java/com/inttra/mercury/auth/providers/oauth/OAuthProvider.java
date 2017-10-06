@@ -22,7 +22,6 @@ import java.util.Date;
 public class OAuthProvider {
 
     public static final int HTTP_SUCCESS_RETURN_CODE = 200;
-    public static final int HTTP_NO_CONTENT_RETURN_CODE = 204;
 
     private Client jerseyClient;
 
@@ -46,9 +45,10 @@ public class OAuthProvider {
         }
     }
 
-    public Token getToken(String access_token) {
+    public Token validateToken(String access_token, String rootPath) {
         WebTarget webResource = jerseyClient.target(oauthTokenValidationUri);
-        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("access_token", access_token);
+        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE)
+              .header("access_token", access_token).header("rootPath", rootPath);
         Response response = invocationBuilder.get();
 
         if (response.getStatus() == HTTP_SUCCESS_RETURN_CODE) {
