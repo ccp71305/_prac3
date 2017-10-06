@@ -24,6 +24,9 @@ public class ForecastExternalData {
     private final Location portOfDischarge;
 
     private final Map<String, Contract> contracts;
-    
+
+    /**
+     * Tells whether specified carriers (key) have partnership (value) with the customer
+     */
     private final Map<Integer, Boolean> carriersValidity;
 }
