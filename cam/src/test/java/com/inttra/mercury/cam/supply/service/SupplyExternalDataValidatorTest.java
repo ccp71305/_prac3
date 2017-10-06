@@ -23,8 +23,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
@@ -113,6 +116,20 @@ public class SupplyExternalDataValidatorTest {
         assertThatThrownBy(() -> validator.validate(multiSupply, supplyExternalData))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining(SupplyExternalDataValidator.CONTRACT_NOT_FOR_CARRIER);
+    }
+
+    @Test
+    public void shouldValidateContractIsActive() {
+        //given
+        Contract contract = supplyExternalData.getContract();
+        contract.setEffectiveFrom(LocalDate.now().minus(2, ChronoUnit.YEARS));
+        contract.setEffectiveUntil(LocalDate.now().minus(1, ChronoUnit.YEARS));
+
+        //when/then
+        assertThat(contract.isActive()).isFalse();
+        assertThatThrownBy(() -> validator.validate(multiSupply, supplyExternalData))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining(String.format(SupplyExternalDataValidator.CONTRACT_NOT_ACTIVE, "Contract #1"));
     }
 
     @Test
