@@ -1,36 +1,25 @@
 [
   {
-    "uniqueId": "42",
     "globalParticipantId": 1,
-    "yearAndWeek": 201747,
-    "quantity": 2,
-    "teuQuantity": 0.5,
+    "yearAndWeek": 0,
+    "quantity": 0,
+    "teuQuantity": 0,
     "details": {
-      "customerParticipantId": 100,
-      "customerName": "HAPAG-LLOYD",
+      "customerParticipantId": 1,
+      "customerName": "cuname",
       "portOfLoad": {
         "locationId": 1,
-        "unlocCode": "USNYC",
-        "portName": "New York"
+        "unlocCode": "unlocode1",
+        "portName": "portname1"
       },
       "portOfDischarge": {
         "locationId": 2,
-        "unlocCode": "CNNGB",
-        "portName": "Ningbo Lishe International Apt"
+        "unlocCode": "unlocode2",
+        "portName": "portname2"
       },
-      "containerType": "42R1",
-      "comments": "2134",
-      "allocationPreferences": [
-        {
-          "rateType": "FAK"
-        }
-      ]
-    },
-    "audit": {
-      "createdBy": "CU2000",
-      "createdDateUtc": "2017-10-09",
-      "lastModifiedDateUtc": "2017-10-09"
-    },
-    "version": 1
+      "containerType": "R2D2",
+      "comments": "comments...",
+      "allocationPreferences": []
+    }
   }
 ]

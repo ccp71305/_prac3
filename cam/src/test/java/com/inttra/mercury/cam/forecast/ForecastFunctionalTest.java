@@ -30,7 +30,6 @@ import io.dropwizard.testing.junit.ResourceTestRule;
 import org.apache.commons.io.IOUtils;
 import org.glassfish.jersey.test.grizzly.GrizzlyWebTestContainerFactory;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Rule;
 import org.junit.Test;
 
@@ -129,7 +128,6 @@ public class ForecastFunctionalTest {
         assertThat(prettify(response)).isEqualTo(prettify(expectedResponse));
     }
 
-    @Ignore
     @Test
     public void shouldRetrieveForecasts() throws Exception {
         //given
@@ -140,7 +138,8 @@ public class ForecastFunctionalTest {
                 .willReturn(singletonList(forecast));
 
         //when
-        String response = executeRequest(() -> resources.target("/forecasts?from=201747&to=201747").request()
+        String response = executeRequest(() -> resources.target("/forecasts")
+                .queryParam("from", 201747).queryParam("to", 201747).request()
                 .header("Authorization", "Bearer TOKEN")
                 .get(String.class));
 
