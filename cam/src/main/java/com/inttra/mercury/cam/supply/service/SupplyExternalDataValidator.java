@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 public class SupplyExternalDataValidator {
     public static final String CONNECTION_TYPE_CARRIER = "carrier";
 
-    public static final String NOT_CONNECTED_CARRIER = "The carrier is connected to your company";
+    public static final String NOT_CONNECTED_CARRIER = "The carrier is not connected to your company";
     public static final String NO_CARRIER = "The carrier does not exist";
     public static final String CONTRACT_NOT_FOUND = "Contract is not found";
     public static final String CONTRACT_NOT_FOR_CARRIER = "Contract does not reference the carrier";

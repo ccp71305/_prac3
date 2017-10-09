@@ -45,7 +45,7 @@ public class GeographyClient {
 
         try {
             final Location location = request.get(Location.class);
-            return Optional.of(location);
+            return Optional.ofNullable(location);
         } catch (Exception ex) {
             log.error("Cannot get location with id: " + locationId, ex);
             return Optional.empty();

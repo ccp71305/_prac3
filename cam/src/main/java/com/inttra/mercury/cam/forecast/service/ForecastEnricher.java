@@ -2,6 +2,8 @@ package com.inttra.mercury.cam.forecast.service;
 
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.LocationUtil;
+import com.inttra.mercury.cam.core.TeuUtil;
+import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.Location;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
@@ -30,6 +32,11 @@ public class ForecastEnricher {
         final NetworkParticipant customerNetworkParticipant = data.getCustomer();
         if (customerNetworkParticipant != null && forecast.getDetails() != null) {
             forecast.getDetails().setCustomerName(customerNetworkParticipant.getName());
+        }
+
+        final ContainerType containerType = data.getContainerType();
+        if (containerType != null) {
+            forecast.setTeuQuantity(TeuUtil.calculateTeu(containerType, forecast.getQuantity()));
         }
     }
 
