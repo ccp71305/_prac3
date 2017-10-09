@@ -77,11 +77,10 @@ public class OceanSchedulesElasticAdminTask {
     }
 
     public String createIndex() throws IOException {
-        RestClient client = getElasticRestClient();
         HttpEntity entity = new NStringEntity(esJsonIndexRequest, ContentType.APPLICATION_JSON);
         String indexName = "/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().
                 getEs_index_base_name() + new SimpleDateFormat(DATE_PATTERN).format(new Date());
-        try {
+        try (RestClient client = getElasticRestClient()) {
             Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(esBaseURL +
                     indexName, "PUT", esJsonIndexRequest.getBytes());
             Response response = client.performRequest("PUT", indexName, Collections.
@@ -90,14 +89,11 @@ public class OceanSchedulesElasticAdminTask {
         } catch (Exception re) {
             log.error(re.getMessage());
             System.exit(1);
-        } finally {
-            client.close();
         }
         return indexName;
     }
 
     public List<String> getIndicesWithAlias() throws IOException {
-        RestClient client = getElasticRestClient();
         HttpEntity entity = new NStringEntity("", ContentType.APPLICATION_JSON);
         String es_index_alias = oceanSchedulesLoaderConfig.getElasticSearchConfig().
                 getEs_index_alias();
@@ -105,7 +101,7 @@ public class OceanSchedulesElasticAdminTask {
         log.info("Retrieving all indices with configured alias " + es_index_alias);
         log.info("Alias URL -> GET " + indicesWithAliasURL);
         List<String> indiceNamesWithAlias = new ArrayList<>();
-        try {
+        try (RestClient client = getElasticRestClient()) {
             Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(esBaseURL +
                     indicesWithAliasURL, "GET", "".getBytes());
             Response indexWithAliasResponse = client.performRequest("GET", indicesWithAliasURL,
@@ -126,8 +122,6 @@ public class OceanSchedulesElasticAdminTask {
         } catch (Exception re) {
             // Not do anything if the alias reassign fails
             log.error(re.getMessage());
-        } finally {
-            client.close();
         }
         log.info("Found the following indices with configured alias -> " + indiceNamesWithAlias);
         return indiceNamesWithAlias;
