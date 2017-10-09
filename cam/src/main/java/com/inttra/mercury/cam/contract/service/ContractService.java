@@ -6,17 +6,14 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
-import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
-import com.inttra.mercury.cam.core.model.Audit;
+import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
-import java.time.ZoneOffset;
-import java.time.ZonedDateTime;
 import java.util.Collections;
 import java.util.List;
 

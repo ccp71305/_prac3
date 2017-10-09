@@ -39,6 +39,7 @@ public class ForecastExternalDataValidator {
     static final String INVALID_CARRIER = "You do not do business with carrier with id=%d";
     static final String CARRIER_CANT_BE_NULL_FOR_NAC = "Carrier must be specified for NAC rate types";
     static final String ONLY_ONE_FAK_RATE_WO_CARRIER_ALLOWED = "Only one preference without predefined carrier allowed, while %d were added";
+    static final String INVALID_CONTAINER_TYPE = "Container type %s does not exist";
 
     private final CarrierServiceServiceClient carrierServiceServiceClient;
 
@@ -54,6 +55,7 @@ public class ForecastExternalDataValidator {
         errors.addAll(validateCustomer(forecastExternalData));
         errors.addAll(validateWaterPorts(forecastExternalData));
         errors.addAll(validateAllocationPreferences(forecastDetails, forecastExternalData));
+        errors.addAll(validateContainerType(forecastDetails, forecastExternalData));
 
         if (!errors.isEmpty()) {
             throw new ValidationException(errors);
@@ -112,9 +114,11 @@ public class ForecastExternalDataValidator {
 
     private List<String> validateService(Integer carrierParticipantId, Integer serviceId) {
         final List<String> errors = new ArrayList<>();
-        boolean serviceBelongsToCarrier = carrierServiceServiceClient.getServiceById(serviceId).isPresent();
-        if (!serviceBelongsToCarrier) {
-            errors.add(String.format(SERVICE_DOESNT_BELONG_TO_CARRIER, serviceId, carrierParticipantId));
+        if (serviceId != null) {
+            boolean serviceBelongsToCarrier = carrierServiceServiceClient.getServiceById(serviceId).isPresent();
+            if (!serviceBelongsToCarrier) {
+                errors.add(String.format(SERVICE_DOESNT_BELONG_TO_CARRIER, serviceId, carrierParticipantId));
+            }
         }
         return errors;
     }
@@ -153,6 +157,15 @@ public class ForecastExternalDataValidator {
             }
         }
         return emptyList();
+    }
+
+    private List<String> validateContainerType(final ForecastDetails forecastDetails,
+                                               final ForecastExternalData forecastExternalData) {
+        final List<String> errors = new ArrayList<>();
+        if (forecastExternalData.getContainerType() == null) {
+            errors.add(String.format(INVALID_CONTAINER_TYPE, forecastDetails.getContainerType()));
+        }
+        return errors;
     }
 
     private List<String> validateAllocationPreferencesList(List<AllocationPreference> allocationPreferences) {

@@ -13,7 +13,6 @@ public class ContainerType {
             new ContainerType("42G0", 40, 8.5, "40 Standard Dry", 0, "42G0"),
             new ContainerType("22R1", 20, 8.5, "20 Reefer", 1, "22R1"),
             new ContainerType("42R1", 40, 8.5, "40 Reefer", 1, "42R1"),
-            new ContainerType("L5G0", 45, 9, "45 High Cube (Standard Dry)", 0, "L5G1"),
             new ContainerType("22B0", 20, 8.5, "20 Bulk", 0, "22B0"),
             new ContainerType("22P1", 20, 8.5, "20 Flat Rack", 0, "22P1"),
             new ContainerType("22UP", 20, 8.5, "20 Hard Top", 0, "22UP"),
@@ -48,7 +47,6 @@ public class ContainerType {
             new ContainerType("M2G0", 48, 8.5, "48 General Purpose", 0, "M2G0"),
             new ContainerType("P5G0", 53, 9.6, "53 General Purpose", 0, "42G0"),
             new ContainerType("PPG0", 53, 9.6, "53 Open Top", 0, "42G0"));
-    public static final double TEU_LENGTH = 20.0;
 
     private ContainerType(String code, int length, double height, String description, int reefer, String equivalentToCode) {
         this.code = code;
@@ -57,7 +55,6 @@ public class ContainerType {
         this.description = description;
         this.reefer = reefer;
         this.equivalentToCode = equivalentToCode;
-        this.teu = String.format("%.2f", calculateTeu(length));
     }
 
     private final String code;
@@ -66,15 +63,4 @@ public class ContainerType {
     private final String description;
     private final int reefer;
     private final String equivalentToCode;
-    private final String teu;
-
-    private double calculateTeu(int length) {
-        return length / TEU_LENGTH;
-    }
-
-    public static Optional<ContainerType> of(String containerTypeCode) {
-        return ALL.stream()
-                .filter(containerType -> containerType.getCode().equals(containerTypeCode))
-                .findFirst();
-    }
 }

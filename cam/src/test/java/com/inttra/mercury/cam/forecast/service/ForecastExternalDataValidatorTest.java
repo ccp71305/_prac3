@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.CarrierService;
+import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.Location;
 import com.inttra.mercury.cam.core.model.LocationFunction;
 import com.inttra.mercury.cam.core.model.LocationIdentifier;
@@ -31,6 +32,7 @@ import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValida
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.CONTRACT_NOT_FOUND;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.CUSTOMER_NOT_FOUND;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_CARRIER;
+import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_CONTAINER_TYPE;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_CUSTOMER;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_POD;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_POL;
@@ -63,6 +65,7 @@ public class ForecastExternalDataValidatorTest {
     public void setUp() throws Exception {
         forecastDetails = ForecastDetails.builder()
                 .allocationPreferences(Collections.emptyList())
+                .containerType("PPG0")
                 .build();
     }
 
@@ -71,11 +74,14 @@ public class ForecastExternalDataValidatorTest {
                 .functionCode(SEAPORT_CODE)
                 .build();
         final Location port = Location.builder().functions(ImmutableList.of(lf)).build();
+        final ContainerType containerType = new ContainerType();
+        containerType.setLength(2);
         return ForecastExternalData.builder()
                 .customer(new NetworkParticipant())
                 .isCustomerValid(true)
                 .portOfLoad(port)
                 .portOfDischarge(port)
+                .containerType(containerType)
                 .build();
     }
 
@@ -100,6 +106,20 @@ public class ForecastExternalDataValidatorTest {
         assertThatThrownBy(() -> validator.validate(forecastDetails, forecastExternalData))
                 .isExactlyInstanceOf(ValidationException.class)
                 .hasMessageContaining(CUSTOMER_NOT_FOUND);
+    }
+
+
+    @Test
+    public void validate_shouldValidateForecastContainerType() {
+        // given
+        forecastExternalData = ForecastExternalData.builder()
+                .containerType(null)
+                .build();
+
+        // when / then
+        assertThatThrownBy(() -> validator.validate(forecastDetails, forecastExternalData))
+                .isExactlyInstanceOf(ValidationException.class)
+                .hasMessageContaining(String.format(INVALID_CONTAINER_TYPE, "PPG0"));
     }
 
     @Test

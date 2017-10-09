@@ -6,9 +6,8 @@ import lombok.Data;
 public class ContainerType {
     private String code;
     private int length;
-    private double height;
+    private float height;
     private String description;
     private int reefer;
     private String equivalentToCode;
-    private String teu;
 }
