@@ -106,7 +106,7 @@ public class AuthResourceTest {
 
         when(ptuiAuthenticator.authenticate("12345")).thenReturn(User.builder().companyId(1).companyName("Test")
               .emailAddress("a@b.com").firstName("John").surName("Doe").loginName("Tester")
-              .primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
+              .primaryPhone("1234567890").userId(1).roles(new HashSet<>(Collections.singleton("ROLE_TEST"))).build());
 
         Token token2 = authenticationResource.authenticate(client.getClientId(), null, null, null, "session_key", "12345");
         assertTrue(token2 != null);
@@ -125,7 +125,7 @@ public class AuthResourceTest {
     public void getUserInfo() throws Exception {
         when(ptuiAuthenticator.authenticate("12345")).thenReturn(User.builder().companyId(1).companyName("Test")
               .emailAddress("a@b.com").firstName("John").surName("Doe").loginName("Tester")
-              .primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
+              .primaryPhone("1234567890").userId(1).roles(new HashSet<>(Collections.singleton("ROLE_TEST"))).build());
 
         Token token2 = authenticationResource.authenticate(client.getClientId(), null, null, null, "session_key", "12345");
         assertTrue(token2 != null);

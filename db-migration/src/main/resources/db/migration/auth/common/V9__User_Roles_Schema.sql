@@ -23,22 +23,26 @@ CREATE TABLE `Role` (
 CREATE TABLE IF NOT EXISTS `Network`.`UserRole` (
   `userId` INT NOT NULL,
   `role` VARCHAR(70) NOT NULL,
+  `module` VARCHAR(70) NOT NULL,
   `effectiveStartDt` DATETIME NULL,
   `effectiveEndDt` DATETIME NULL,
   `lastModifiedBy` VARCHAR(45) NULL,
   `lastModifiedDt` VARCHAR(45) NULL,
   FOREIGN KEY (`userId`) REFERENCES `User` (`userId`),
-  FOREIGN KEY (`role`) REFERENCES `Role` (`role`)
+  FOREIGN KEY (`role`) REFERENCES `Role` (`role`),
+  FOREIGN KEY (`module`) REFERENCES `Module` (`code`)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `Network`.`ClientRole` (
   `clientId` INT NOT NULL,
   `role` VARCHAR(70) NOT NULL,
+  `module` VARCHAR(70) NOT NULL,
   `effectiveStartDt` DATETIME NULL,
   `effectiveEndDt` DATETIME NULL,
   `lastModifiedBy` VARCHAR(45) NULL,
   `lastModifiedDt` VARCHAR(45) NULL,
   FOREIGN KEY (`clientId`) REFERENCES `Client` (`clientId`),
-  FOREIGN KEY (`role`) REFERENCES `Role` (`role`)
+  FOREIGN KEY (`role`) REFERENCES `Role` (`role`),
+  FOREIGN KEY (`module`) REFERENCES `Module` (`code`)
 ) ENGINE=InnoDB;
 
