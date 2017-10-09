@@ -1,0 +1,30 @@
+[
+  {
+    "globalParticipantId": 1.0,
+    "yearAndWeek": 201710,
+    "quantity": 10.0,
+    "teuQuantity": 2.5,
+    "details": {
+      "customerParticipantId": 100.0,
+      "customerName": "customername",
+      "portOfLoad": {
+        "locationId": 1.0,
+        "portName": "port name 1"
+      },
+      "portOfDischarge": {
+        "locationId": 2.0,
+        "portName": "port name 2"
+      },
+      "containerType": "42R1",
+      "allocationPreferences": [
+        {
+          "rateType": "FAK"
+        }
+      ]
+    },
+    "audit": {
+      "createdDateUtc": "2017-10-09",
+      "lastModifiedDateUtc": "2017-10-09"
+    }
+  }
+]
