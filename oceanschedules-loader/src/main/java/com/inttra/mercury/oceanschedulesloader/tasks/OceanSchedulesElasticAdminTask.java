@@ -164,7 +164,9 @@ public class OceanSchedulesElasticAdminTask {
         } catch (Exception ex) {
             log.info("Remove alias exception -> " + ex.getMessage());
         }
-        log.info("Remove alias response -> " + responseEntity);
+        if (responseEntity != null) {
+            log.info("Remove alias response -> " + responseEntity);
+        }
     }
 
     private void addAliasToNewIndex(String indexName, RestClient client, HttpEntity entity) {
@@ -182,7 +184,9 @@ public class OceanSchedulesElasticAdminTask {
         } catch (Exception ex) {
             log.info("Add alias exception -> " + ex.getMessage());
         }
-        log.info("Add alias response -> " + responseEntity);
+        if (responseEntity != null) {
+            log.info("Add alias response -> " + responseEntity);
+        }
     }
 
     public void deleteOldIndex(String currentIndex) throws IOException {
