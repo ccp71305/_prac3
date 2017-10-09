@@ -1,19 +1,21 @@
 [
   {
-    "globalParticipantId": 1.0,
+    "globalParticipantId": 1,
     "yearAndWeek": 201710,
-    "quantity": 10.0,
+    "quantity": 10,
     "teuQuantity": 2.5,
     "details": {
-      "customerParticipantId": 100.0,
-      "customerName": "customername",
+      "customerParticipantId": 100,
+      "customerName": "HAPAG-LLOYD",
       "portOfLoad": {
-        "locationId": 1.0,
-        "portName": "port name 1"
+        "locationId": 1,
+        "unlocCode": "USNYC",
+        "portName": "New York"
       },
       "portOfDischarge": {
-        "locationId": 2.0,
-        "portName": "port name 2"
+        "locationId": 2,
+        "unlocCode": "CNNGB",
+        "portName": "Ningbo Lishe International Apt"
       },
       "containerType": "42R1",
       "allocationPreferences": [
