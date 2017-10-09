@@ -13,7 +13,6 @@ import java.util.stream.Collectors;
 @Singleton
 public class ContainerTypeService {
     private final NetworkParticipantServiceClient participantServiceClient;
-    private Map<String, ContainerType> codeToContainerTypeMap;
 
     @Inject
     public ContainerTypeService(NetworkParticipantServiceClient participantServiceClient) {
@@ -21,11 +20,8 @@ public class ContainerTypeService {
     }
 
     public Optional<ContainerType> getContainerType(String code) {
-        // lazily provide list of containers
-        if (codeToContainerTypeMap == null) {
-            codeToContainerTypeMap = participantServiceClient.getContainerTypes()
-                    .stream().collect(Collectors.toMap(ContainerType::getCode, Function.identity()));
-        }
+        Map<String, ContainerType> codeToContainerTypeMap = participantServiceClient.getContainerTypes()
+                .stream().collect(Collectors.toMap(ContainerType::getCode, Function.identity()));
         return Optional.ofNullable(codeToContainerTypeMap.get(code));
     }
 }

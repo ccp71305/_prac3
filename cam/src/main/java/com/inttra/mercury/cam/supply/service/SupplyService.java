@@ -14,6 +14,7 @@ import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.List;
+import java.util.Optional;
 
 @Singleton
 public class SupplyService {
@@ -53,12 +54,21 @@ public class SupplyService {
         return supplyDao.saveAll(supplies);
     }
 
-    public Supply update(String supplyId, Supply changedSupply, User user) {
-        Supply supply = supplyDao.findOne(supplyId);
-        supply.setTeuQuantity(changedSupply.getTeuQuantity());
+    public Supply update(String supplyId, Supply changedSupply, User user) throws CannotEditSupplyException {
+        Optional<Supply> supplyOptional = supplyDao.findOne(supplyId);
+        if (supplyOptional.isPresent()) {
+            Supply supply = supplyOptional.get();
+            supply.setTeuQuantity(changedSupply.getTeuQuantity());
+            supply.setAudit(auditService.generateAudit(supply, user));
 
-        supply.setAudit(auditService.generateAudit(supply, user));
+            return supplyDao.save(supply);
+        }
+        throw new CannotEditSupplyException("Supply not found");
+    }
 
-        return supplyDao.save(supply);
+    public static class CannotEditSupplyException extends Exception {
+        public CannotEditSupplyException(String message) {
+            super(message);
+        }
     }
 }

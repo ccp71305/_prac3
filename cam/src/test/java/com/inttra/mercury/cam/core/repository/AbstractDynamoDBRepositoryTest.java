@@ -16,6 +16,7 @@ import org.junit.Test;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -79,10 +80,10 @@ public class AbstractDynamoDBRepositoryTest {
         // given
 
         // when
-        final TestEntity result = dao.findOne(TE1_ID);
+        final Optional<TestEntity> result = dao.findOne(TE1_ID);
 
         // then
-        assertThat(result).isEqualTo(te1);
+        assertThat(result).isPresent().hasValue(te1);
     }
     
     @Test
