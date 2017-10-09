@@ -7,5 +7,5 @@ if [ -z $PRO ]; then
 else
   date
  echo "Process is not running."
- nohup java -jar /app/oceanschedules-loader/oceanschedules-loader-17-08-23.265.jar config.yaml >> /app/oceanschedules-loader/osloader.log &
+ nohup java -jar /app/oceanschedules-loader/oceanschedules-loader-$VERSION.jar config.yaml >> /app/oceanschedules-loader/osloader.log &
 fi
