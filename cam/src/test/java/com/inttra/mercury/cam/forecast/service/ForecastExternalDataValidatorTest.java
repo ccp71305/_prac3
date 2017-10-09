@@ -40,7 +40,6 @@ import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValida
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.ONLY_ONE_FAK_RATE_WO_CARRIER_ALLOWED;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.POD_IS_NOT_WATERPORT;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.POL_IS_NOT_WATERPORT;
-import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.SEAPORT_CODE;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.SERVICE_DOESNT_BELONG_TO_CARRIER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -71,7 +70,7 @@ public class ForecastExternalDataValidatorTest {
 
     private ForecastExternalData createValidExternalData() {
         final LocationFunction lf = LocationFunction.builder()
-                .functionCode(SEAPORT_CODE)
+                .functionCode(LocationFunction.Code.SEAPORT)
                 .build();
         final Location port = Location.builder().functions(ImmutableList.of(lf)).build();
         final ContainerType containerType = new ContainerType();

@@ -50,7 +50,7 @@ public class ForecastExternalDataReceiver {
         return ForecastExternalData.builder()
                 .globalParticipantId(globalParticipantId)
                 .customer(networkParticipantServiceClient.getNetworkParticipantById(customerParticipantId).orElse(null))
-                .isCustomerValid(isItMyCustomer(globalParticipantId, customerParticipantId))
+                .isCustomerValid(isMyCustomer(globalParticipantId, customerParticipantId))
                 .portOfLoad(geographyClient.getLocationById(polLocationId).orElse(null))
                 .portOfDischarge(geographyClient.getLocationById(podLocationId).orElse(null))
                 .contracts(getContractsMap(forecastDetails))
@@ -70,7 +70,7 @@ public class ForecastExternalDataReceiver {
                 Function.identity()));
     }
 
-    private boolean isItMyCustomer(final Integer globalParticipantId, final Integer customerParticipantId) {
+    private boolean isMyCustomer(final Integer globalParticipantId, final Integer customerParticipantId) {
         final Map<Integer, Boolean> isCustomerValidMap = networkParticipantServiceClient.verifyConnectionBetweenParticipants(
                 globalParticipantId,
                 CONNECTION_CUSTOMER_TYPE,

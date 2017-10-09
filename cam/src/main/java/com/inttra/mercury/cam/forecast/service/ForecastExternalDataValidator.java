@@ -29,7 +29,6 @@ public class ForecastExternalDataValidator {
     static final String INVALID_POL = "Cannot find port of load for the given id";
     static final String CUSTOMER_NOT_FOUND = "Provided customer does not exists";
     static final String INVALID_CUSTOMER = "Selected customer is not connected with you";
-    static final String SEAPORT_CODE = "seaport";
     static final String POD_IS_NOT_WATERPORT = "locationId provided as port of discharge is not a water port";
     static final String POL_IS_NOT_WATERPORT = "locationId provided as port of load is not a water port";
     static final String CONTRACT_NOT_FOUND = "Contract with given id=%s does not exists";
@@ -84,7 +83,7 @@ public class ForecastExternalDataValidator {
                                       final String invalidPortMessage,
                                       final String notWaterPortMessage) {
         final List<String> errors = new ArrayList<>();
-        final LocationFunction seaport = new LocationFunction(SEAPORT_CODE);
+        final LocationFunction seaport = new LocationFunction(LocationFunction.Code.SEAPORT);
         if (port == null) {
             errors.add(invalidPortMessage);
         } else {
