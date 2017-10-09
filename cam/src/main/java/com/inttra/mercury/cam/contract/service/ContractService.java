@@ -54,10 +54,10 @@ public class ContractService {
                                    final User user) throws NetworkParticipantNotFoundException, CannotEditContractException {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
         contract.setGlobalParticipantId(globalParticipantId);
-        final String uniqueId = contract.constructPrimaryKey();
-        final Optional<Contract> contractOptional = contractDao.findOne(uniqueId);
+        contract.setUniqueId(contract.constructPrimaryKey());
+        final Optional<Contract> contractOptional = contractDao.findOne(contract.getUniqueId());
         Contract existingContract = contractOptional
-                .orElseThrow(() -> new CannotEditContractException("Cannot find contract with id:" + uniqueId));
+                .orElseThrow(() -> new CannotEditContractException("Cannot find contract with id:" + contract.getUniqueId()));
 
         contract.setAudit(auditService.generateAudit(existingContract, user));
         try {
