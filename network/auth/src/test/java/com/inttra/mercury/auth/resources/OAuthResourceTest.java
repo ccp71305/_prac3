@@ -87,8 +87,8 @@ public class OAuthResourceTest {
         when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails(ODEX, "/redirect/validate"));
 
         when(ptuiAuthenticator.authenticate("12345")).thenReturn(User.builder().companyId(1).companyName("Test")
-              .emailAddress("a@b.com").firstName("John").surName("Doe").lastAccess("last access").checkLegalAgreement(true).loginName("Tester")
-              .activityId("1").primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
+              .emailAddress("a@b.com").firstName("John").surName("Doe").loginName("Tester")
+              .primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
 
         oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
         authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService);

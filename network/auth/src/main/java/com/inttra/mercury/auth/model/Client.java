@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Data;
 
+import java.security.Principal;
 import java.util.Date;
 
 /**
@@ -16,7 +17,7 @@ import java.util.Date;
 @JsonInclude(JsonInclude.Include.NON_DEFAULT)
 @Data
 @Builder
-public class Client {
+public class Client implements Principal {
 
     @JsonProperty("client_name")
     private String clientName;
@@ -69,5 +70,10 @@ public class Client {
     }
 
     public Client() {
+    }
+
+    @Override
+    public String getName() {
+        return this.clientName;
     }
 }

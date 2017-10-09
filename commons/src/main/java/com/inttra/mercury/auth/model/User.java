@@ -22,16 +22,10 @@ public class User implements Principal {
     private String loginName;
     private String primaryPhone;
     private String emailAddress;
-    private String activityId;
-    private Boolean newUser;
-    private Boolean checkLegalAgreement;
-    private String sessionId;
-    private String lastAccess;
     private Set<String> roles;
 
     public User(Integer userId, String firstName, String surName, String companyName, Integer companyId,
-                String loginName, String primaryPhone, String emailAddress, String activityId, Boolean newUser,
-                Boolean checkLegalAgreement, String sessionId, String lastAccess, Set<String> roles) {
+                String loginName, String primaryPhone, String emailAddress, Set<String> roles) {
         this.userId = userId;
         this.firstName = firstName;
         this.surName = surName;
@@ -40,11 +34,6 @@ public class User implements Principal {
         this.loginName = loginName;
         this.primaryPhone = primaryPhone;
         this.emailAddress = emailAddress;
-        this.activityId = activityId;
-        this.newUser = newUser;
-        this.checkLegalAgreement = checkLegalAgreement;
-        this.sessionId = sessionId;
-        this.lastAccess = lastAccess;
         this.roles = roles;
     }
 
@@ -58,6 +47,6 @@ public class User implements Principal {
      */
     @Override
     public String getName() {
-        return null;
+        return this.firstName + this.surName;
     }
 }
