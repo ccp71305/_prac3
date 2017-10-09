@@ -103,21 +103,6 @@ public class ForecastFunctionalTest {
         assertThat(prettify(response)).isEqualTo(prettify(expectedResponse));
     }
 
-    @Test
-    public void shouldRetrieveForecasts() throws Exception {
-        // given
-        String request = readFile("post_forecast_request.json", getClass());
-        String expectedResponse = readFile("post_forecast_response.json", getClass());
-
-        //when
-        String response = executeRequest(() -> resources.target("/forecasts").request()
-                .header("Authorization", "Bearer TOKEN")
-                .post(Entity.json(request), String.class));
-
-        //then
-        assertThat(prettify(response)).isEqualTo(prettify(expectedResponse));
-    }
-
     private String executeRequest(Supplier<String> supplier) throws Exception {
         try {
             return supplier.get();
