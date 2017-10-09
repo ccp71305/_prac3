@@ -16,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Singleton
 @Slf4j
@@ -43,7 +44,7 @@ public class ContractService {
         contract.setUniqueId(uniqueId);
         contract.setAudit(auditService.generateAudit(contract, user));
 
-        if (contractDao.findOne(uniqueId) != null) {
+        if (contractDao.findOne(uniqueId).isPresent()) {
             throw new ContractAlreadyExistsException(uniqueId);
         }
         return contractDao.save(contract);
@@ -53,22 +54,16 @@ public class ContractService {
                                    final User user) throws NetworkParticipantNotFoundException, CannotEditContractException {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
         contract.setGlobalParticipantId(globalParticipantId);
-        contract.setUniqueId(contract.constructPrimaryKey());
-        return validateContractVersionAndSaveIt(contract, user);
-    }
+        final String uniqueId = contract.constructPrimaryKey();
+        final Optional<Contract> contractOptional = contractDao.findOne(uniqueId);
+        Contract existingContract = contractOptional
+                .orElseThrow(() -> new CannotEditContractException("Cannot find contract with id:" + uniqueId));
 
-    private Contract validateContractVersionAndSaveIt(final Contract contract,
-                                                      final User user) throws CannotEditContractException {
-        final String uniqueId = contract.getUniqueId();
-        final Contract contractFromDB = contractDao.findOne(uniqueId);
-        if (contractFromDB == null) {
-            throw new CannotEditContractException("Cannot find contract with id:" + uniqueId);
-        }
-        contract.setAudit(auditService.generateAudit(contractFromDB, user));
+        contract.setAudit(auditService.generateAudit(existingContract, user));
         try {
             return contractDao.save(contract);
         } catch (ConditionalCheckFailedException ex) {
-            throw new CannotEditContractException("Required contract with version: " + contractFromDB.getVersion() + ". Found version: " + contract.getVersion());
+            throw new CannotEditContractException("Required contract with version: " + existingContract.getVersion() + ". Found version: " + contract.getVersion());
         }
     }
 
@@ -91,15 +86,15 @@ public class ContractService {
         return contractDao.findByGlobalParticipantId(globalParticipantId);
     }
 
-    public Contract getContractById(final String contractNumber,
-                                    final LocalDate effectiveFrom,
-                                    final LocalDate effectiveUntil,
-                                    final Integer inttraCompanyId) {
+    public Optional<Contract> getContractById(final String contractNumber,
+                                              final LocalDate effectiveFrom,
+                                              final LocalDate effectiveUntil,
+                                              final Integer inttraCompanyId) {
         final Integer globalParticipantId;
         try {
             globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         } catch (NetworkParticipantNotFoundException networkParticipantNotFound) {
-            return null;
+            return Optional.empty();
         }
         final String contractId = createContractId(contractNumber, effectiveFrom, effectiveUntil, globalParticipantId);
         return contractDao.findOne(contractId);

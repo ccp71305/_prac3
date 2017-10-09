@@ -76,6 +76,10 @@ public class SupplyResource {
                          @PathParam("id") String supplyId,
                          @Valid Supply supply) {
         final User user = (User) securityContext.getUserPrincipal();
-        return supplyService.update(supplyId, supply, user);
+        try {
+            return supplyService.update(supplyId, supply, user);
+        } catch (SupplyService.CannotEditSupplyException e) {
+            throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
+        }
     }
 }
