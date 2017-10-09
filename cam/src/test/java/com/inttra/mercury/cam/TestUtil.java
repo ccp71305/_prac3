@@ -4,10 +4,17 @@ import com.google.common.base.Charsets;
 import com.google.common.io.Resources;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import org.apache.commons.io.IOUtils;
 
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 public class TestUtil {
 
@@ -25,5 +32,17 @@ public class TestUtil {
             obj = gson.fromJson(jsonString, Map.class);
         }
         return gson.toJson(obj);
+    }
+
+    public static HttpResponse executeRequest(Supplier<Response> supplier) throws Exception {
+        try {
+            Response response = supplier.get();
+            return new HttpResponse(response.readEntity(String.class), response.getStatus());
+        } catch (WebApplicationException e) {
+            Response response = e.getResponse();
+            InputStreamReader inputStreamReader = new InputStreamReader(((ByteArrayInputStream) response.getEntity()));
+            String responseBody = IOUtils.readLines(inputStreamReader).stream().collect(Collectors.joining("\n"));
+            return new HttpResponse(responseBody, response.getStatus());
+        }
     }
 }
