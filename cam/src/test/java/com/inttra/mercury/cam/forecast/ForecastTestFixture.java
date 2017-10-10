@@ -33,11 +33,7 @@ public abstract class ForecastTestFixture extends TestDataContext {
             .setTestContainerFactory(new GrizzlyWebTestContainerFactory())
             .addProvider(new AuthValueFactoryProvider.Binder<>(User.class))
             .addProvider(new OAuthCredentialAuthFilter.Builder<User>()
-                    .setAuthenticator(credentials -> {
-                        User user = new User();
-                        user.setCompanyId(COMPANY_ID);
-                        return Optional.of(user);
-                    })
+                    .setAuthenticator(credentials -> Optional.of(user))
                     .setPrefix("Bearer")
                     .buildAuthFilter())
             .addResource(new ForecastResource(forecastService))

@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam;
 
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
@@ -42,7 +43,10 @@ public abstract class TestDataContext {
     protected static final int CUSTOMER_PARTICIPANT_ID = 100;
     protected static final int COMPANY_ID = 123;
 
+    protected User user = createUser();
+
     protected SupplyDao supplyDaoMock = mock(SupplyDao.class);
+
     protected ContractDao contractDaoMock = mock(ContractDao.class);
     protected ForecastDao forecastDaoMock = mock(ForecastDao.class);
 
@@ -62,6 +66,12 @@ public abstract class TestDataContext {
 
         given(supplyDaoMock.save(any())).willAnswer(a -> a.getArgument(0));
         given(supplyDaoMock.saveAll(any())).willAnswer(a -> a.getArgument(0));
+    }
+
+    private User createUser() {
+        User user = new User();
+        user.setCompanyId(COMPANY_ID);
+        return user;
     }
 
     protected Forecast createForecast() {
