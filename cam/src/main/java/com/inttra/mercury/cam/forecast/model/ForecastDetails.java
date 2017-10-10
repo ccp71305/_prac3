@@ -52,6 +52,8 @@ public class ForecastDetails {
     @NotBlank
     private String containerType;
 
+    private String containerTypeDescription;
+
     /**
      * Comments should have a limit as DDB record is limited in size
      */

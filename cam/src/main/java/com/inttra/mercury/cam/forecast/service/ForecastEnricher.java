@@ -30,12 +30,13 @@ public class ForecastEnricher {
         }
 
         final NetworkParticipant customerNetworkParticipant = data.getCustomer();
-        if (customerNetworkParticipant != null && forecast.getDetails() != null) {
-            forecast.getDetails().setCustomerName(customerNetworkParticipant.getName());
+        if (customerNetworkParticipant != null) {
+            details.setCustomerName(customerNetworkParticipant.getName());
         }
 
         final ContainerType containerType = data.getContainerType();
         if (containerType != null) {
+            details.setContainerTypeDescription(containerType.getDescription());
             forecast.setTeuQuantity(TeuUtil.calculateTeu(containerType, forecast.getQuantity()));
         }
     }

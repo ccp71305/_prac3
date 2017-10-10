@@ -96,13 +96,13 @@ public abstract class ForecastTestFixture {
         given(networkParticipantClientMock.getGlobalParticipantId(COMPANY_ID)).willReturn(GLOBAL_PARTICIPANT_ID);
         given(networkParticipantClientMock.getNetworkParticipantById(CUSTOMER_PARTICIPANT_ID)).willReturn(Optional.of(new NetworkParticipant(CUSTOMER_PARTICIPANT_ID, "HAPAG-LLOYD", "companyid", GLOBAL_PARTICIPANT_ID)));
         given(networkParticipantClientMock.verifyConnectionBetweenParticipants(GLOBAL_PARTICIPANT_ID, "customer", singletonList(CUSTOMER_PARTICIPANT_ID))).willReturn(singletonMap(CUSTOMER_PARTICIPANT_ID, true));
-        given(networkParticipantClientMock.getContainerTypes()).willReturn(singletonList(new ContainerType("42R1", 5, 0, "", 0, "")));
+        given(networkParticipantClientMock.getContainerTypes()).willReturn(singletonList(new ContainerType("42R1", 40, 8.5f, "40 Reefer", 1, "")));
     }
 
     protected Forecast createForecast() {
         Forecast forecast = new Forecast();
         forecast.setGlobalParticipantId(1);
-        forecast.setDetails(new ForecastDetails(1, "cuname", new Seaport(1, "unlocode1", "portname1"), new Seaport(2, "unlocode2", "portname2"), "R2D2", "comments...", emptyList()));
+        forecast.setDetails(new ForecastDetails(1, "cuname", new Seaport(1, "unlocode1", "portname1"), new Seaport(2, "unlocode2", "portname2"), "R2D2", "Hemisphere Cylinder",  "comments...", emptyList()));
         return forecast;
     }
 }
