@@ -23,6 +23,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
+import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -70,6 +71,7 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBAttribute
     private Audit audit;
 
+    @Valid
     @NotEmpty
     @DynamoDBAttribute(attributeName = "commitments")
     private List<Commitment> commitments;

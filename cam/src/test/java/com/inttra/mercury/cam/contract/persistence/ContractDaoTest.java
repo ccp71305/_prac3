@@ -112,7 +112,7 @@ public class ContractDaoTest {
 
     private Contract createContract(int globalParticipantId, String contractNumber) {
         ArrayList<Commitment> commitments = new ArrayList<>();
-        commitments.add(new Commitment(RateType.FAK, 1, "accountName"));
+        commitments.add(new Commitment(RateType.FAK, 1, 100, "accountName"));
         final Contract contract = Contract.builder()
                 .globalParticipantId(globalParticipantId)
                 .contractNumber(contractNumber)
