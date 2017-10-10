@@ -187,7 +187,7 @@ public class OceanSchedulesElasticAdminTask {
         try (RestClient client = getElasticRestClient()) {
             HttpEntity entity = new NStringEntity("", ContentType.APPLICATION_JSON);
             log.info("Retrieving old indices to remove.");
-            List<String> indicesToRemove = getOldIndicesToRemove(client, entity, currentIndex);
+            List<String> indicesToRemove = getOldIndicesToRemove(entity, currentIndex);
             if (indicesToRemove != null && !indicesToRemove.isEmpty()) {
                 for (String indiceToRemove : indicesToRemove) {
                     removeIndice(client, entity, indiceToRemove);
@@ -200,10 +200,11 @@ public class OceanSchedulesElasticAdminTask {
         String oldIndexURL = "/" + indiceToRemove;
         log.info("Removing indice with URL -> " + oldIndexURL);
         String deleteEntity = null;
+        Response deleteResponse = null;
         try {
             Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(esBaseURL +
                     oldIndexURL, "DELETE", "".getBytes());
-            Response deleteResponse = client.performRequest("DELETE", oldIndexURL, Collections.
+            deleteResponse = client.performRequest("DELETE", oldIndexURL, Collections.
                     <String, String>emptyMap(), entity, signedHeaders);
             deleteEntity = EntityUtils.toString(deleteResponse.getEntity());
         } catch (Exception re) {
@@ -211,7 +212,10 @@ public class OceanSchedulesElasticAdminTask {
             log.error(re.getMessage());
         }
         if (deleteEntity != null) {
-            log.info(deleteEntity);
+            log.info("Response entity = " + deleteEntity);
+        }
+        if (deleteResponse != null) {
+            log.info("Response status code = " + deleteResponse.getStatusLine().getStatusCode());
         }
     }
 
@@ -224,9 +228,10 @@ public class OceanSchedulesElasticAdminTask {
                 .build();
     }
 
-    private List<String> getOldIndicesToRemove(RestClient client, HttpEntity entity,
+    private List<String> getOldIndicesToRemove(HttpEntity entity,
             String currentIndex) throws
             IOException {
+        RestClient client = getElasticRestClient();
         List<String> indicesToRemove = new ArrayList<>();
         String indiceListURL = "/_cat/indices";
         log.info("Calling indice list URL -> " + indiceListURL);
