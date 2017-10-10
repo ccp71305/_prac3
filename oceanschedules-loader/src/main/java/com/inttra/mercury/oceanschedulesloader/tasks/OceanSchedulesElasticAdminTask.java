@@ -19,7 +19,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
-import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
@@ -247,7 +246,7 @@ public class OceanSchedulesElasticAdminTask {
                     JSONObject objectInArray = jsonArray.getJSONObject(c);
                     String indexName = objectInArray.getString("index");
                     if (!StringUtils.isNullOrEmpty(indexName) &&
-                            !indexName.startsWith(Pattern.quote(".")) &&
+                            !indexName.substring(0, 1).equals(".") &&
                             !currentIndex.equals(indexName)) {
                         indicesToRemove.add(indexName);
                     }
