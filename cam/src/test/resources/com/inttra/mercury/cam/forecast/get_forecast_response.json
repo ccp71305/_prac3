@@ -18,6 +18,7 @@
         "portName": "portname2"
       },
       "containerType": "R2D2",
+      "containerTypeDescription": "Hemisphere Cylinder",
       "comments": "comments...",
       "allocationPreferences": []
     }
