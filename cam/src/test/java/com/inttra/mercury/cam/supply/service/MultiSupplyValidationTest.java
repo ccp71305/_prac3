@@ -75,19 +75,22 @@ public class MultiSupplyValidationTest extends ValidationTestBase<MultiSupply> {
     @Test
     public void shouldInvalidateTimetable() {
         // given
+        multiSupply.getDetails().setSupplyBy(SupplyBy.PORT);
         multiSupply.setSupplies(ImmutableList.of(new RatedWeeklyQuantity()));
 
         //when
         Set<ConstraintViolation<MultiSupply>> constraintViolations = validator.validate(multiSupply);
 
         //then
-        assertThat(constraintViolations).isNotEmpty().hasSize(3);
+        assertThat(constraintViolations).isNotEmpty().hasSize(4);
         final List<ValidationError> validationErrors = convertToValidationErrors(constraintViolations);
         assertThat(validationErrors).contains(nullError("supplies[0].rateType"));
         assertThat(validationErrors).contains(new ValidationError(
                 "supplies[0].yearAndWeek",
                 YEAR_AND_WEEK_IS_INVALID));
         assertThat(validationErrors).contains(new ValidationError("supplies[0].teuQuantity", MIN_1_VIOLATION));
+        assertThat(validationErrors).contains(new ValidationError("portPopulatedForSupplyByPort",
+                "No portLocationId specified in supplies for supply by port"));
     }
 
     private MultiSupply createMultiSupply() {

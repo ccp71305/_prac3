@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.supply.model;
 
+import io.dropwizard.validation.ValidationMethod;
 import lombok.Data;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -12,7 +13,22 @@ public class MultiSupply {
     @NotNull
     @Valid
     private SupplyDetails details;
+
     @NotEmpty
     @Valid
     private List<RatedWeeklyQuantity> supplies;
+
+    @ValidationMethod(message = "No portLocationId specified in supplies for supply by port")
+    public boolean isPortPopulatedForSupplyByPort() {
+        if (details != null && supplies != null) {
+            if (details.getSupplyBy() == SupplyBy.PORT) {
+                for (RatedWeeklyQuantity ratedWeeklyQuantity : supplies) {
+                    if (ratedWeeklyQuantity.getPortLocationId() == null) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
 }

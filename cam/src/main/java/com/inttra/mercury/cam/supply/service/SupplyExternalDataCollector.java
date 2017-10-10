@@ -57,13 +57,13 @@ public class SupplyExternalDataCollector {
     private void collectSeaports(List<RatedWeeklyQuantity> supplies, SupplyDetails details, MultiSupplyExternalData data) {
         List<Seaport> seaports = new ArrayList<>();
         if (SupplyBy.PORT.equals(details.getSupplyBy())) {
-            supplies.forEach(supply -> populateSeaport(supply, seaports));
+            supplies.forEach(supply -> populateSeaport(supply.getPortLocationId(), seaports));
         }
         data.setSeaports(seaports);
     }
 
-    private void populateSeaport(RatedWeeklyQuantity weeklyQuantity, List<Seaport> seaports) {
-        Optional<Location> locationOptional = geographyClient.getLocationById(weeklyQuantity.getPortLocationId());
+    private void populateSeaport(Integer portLocationId, List<Seaport> seaports) {
+        Optional<Location> locationOptional = geographyClient.getLocationById(portLocationId);
         locationOptional.ifPresent(location -> {
             Seaport seaport = new Seaport();
             seaport.setPortName(location.getStandardName());
