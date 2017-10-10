@@ -47,6 +47,6 @@ public class User implements Principal {
      */
     @Override
     public String getName() {
-        return this.firstName + this.surName;
+        return this.firstName + " " + this.surName;
     }
 }
