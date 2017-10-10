@@ -1,0 +1,29 @@
+{
+  "details": {
+    "supplyBy": "PORT",
+    "contractId": "119",
+    "serviceId": 242,
+    "tradeLane": "AF-EU",
+    "carrierParticipantId": 120
+  },
+  "supplies": [
+    {
+      "yearAndWeek": 201703,
+      "rateType": "FAK",
+      "teuQuantity": 10,
+      "portLocationId": 1
+    },
+    {
+      "yearAndWeek": 201720,
+      "rateType": "FAK",
+      "teuQuantity": 10,
+      "portLocationId": 1
+    },
+    {
+      "yearAndWeek": 201701,
+      "rateType": "FAK",
+      "teuQuantity": 10,
+      "portLocationId": 2
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import com.google.common.base.Charsets;
 import com.google.common.io.Resources;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import lombok.extern.java.Log;
 import org.apache.commons.io.IOUtils;
 
 import javax.ws.rs.WebApplicationException;
@@ -16,6 +17,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
+@Log
 public class TestUtil {
 
     public static String readFile(String fileName, Class clz) throws IOException {
@@ -35,14 +37,20 @@ public class TestUtil {
     }
 
     public static HttpResponse executeRequest(Supplier<Response> supplier) throws Exception {
+        HttpResponse httpResponse;
+
         try {
             Response response = supplier.get();
-            return new HttpResponse(response.readEntity(String.class), response.getStatus());
+            httpResponse = new HttpResponse(response.readEntity(String.class), response.getStatus());
         } catch (WebApplicationException e) {
             Response response = e.getResponse();
             InputStreamReader inputStreamReader = new InputStreamReader(((ByteArrayInputStream) response.getEntity()));
             String responseBody = IOUtils.readLines(inputStreamReader).stream().collect(Collectors.joining("\n"));
-            return new HttpResponse(responseBody, response.getStatus());
+            httpResponse = new HttpResponse(responseBody, response.getStatus());
         }
+
+        System.out.println("Received: \n" + httpResponse);
+
+        return httpResponse;
     }
 }
