@@ -18,6 +18,7 @@ import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -64,10 +65,13 @@ public class SupplyExternalDataValidator {
         if (collectedData.getCarrier() == null) {
             errors.add(NO_CARRIER);
         }
+
         if (collectedData.getContract() == null) {
             errors.add(CONTRACT_NOT_FOUND);
         }
+
         final CarrierService carrierService = collectedData.getCarrierService();
+
         if (carrierService == null) {
             errors.add(NO_CARRIER_SERVICE);
         } else if (carrierService.getPorts() == null) {
@@ -92,7 +96,7 @@ public class SupplyExternalDataValidator {
     }
 
     private void validateCarrierService(MultiSupply multiSupply, CarrierService carrierService, NetworkParticipant carrier, List<String> errors) {
-        if (carrierService.getCarrierParticipantId() != carrier.getId()) {
+        if (!Objects.equals(carrierService.getCarrierParticipantId(), carrier.getId())) {
             errors.add(CARRIER_SERVICE_NOT_OF_CARRIER);
         } else if (SupplyBy.PORT.equals(multiSupply.getDetails().getSupplyBy())) {
             validatePortsBelongToCarrierService(multiSupply.getSupplies(), carrierService.getPorts(), errors);
@@ -111,7 +115,7 @@ public class SupplyExternalDataValidator {
 
     private void validateContract(Contract contract, NetworkParticipant carrier, Integer globalParticipantId, List<String> errors) {
         if (contract.getGlobalParticipantId() != globalParticipantId)
-            if (contract.getCarrierParticipantId() != carrier.getId()) {
+            if (!Objects.equals(contract.getCarrierParticipantId(), carrier.getId())) {
                 errors.add(CONTRACT_NOT_FOR_CARRIER);
             } else if(!contract.isActive()) {
                 errors.add(String.format(CONTRACT_NOT_ACTIVE, contract.getUniqueId()));
