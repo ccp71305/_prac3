@@ -52,14 +52,15 @@ public class ContractResource {
 
     @GET
     @Path("/{contractNumber}")
-    public Optional<Contract> getById(@Context SecurityContext securityContext,
+    public Contract getById(@Context SecurityContext securityContext,
                                       @PathParam("contractNumber") String contractNumber,
                                       @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
                                       @QueryParam("effectiveUntil") Optional<LocalDateParam> effectiveUntil) {
         final User user = (User) securityContext.getUserPrincipal();
         final LocalDate effectiveFromDt = effectiveFrom.map(LocalDateParam::get).orElse(null);
         final LocalDate effectiveUntilDt = effectiveUntil.map(LocalDateParam::get).orElse(null);
-        return contractService.getContractById(contractNumber, effectiveFromDt, effectiveUntilDt, user.getCompanyId());
+        Optional<Contract> contractByIdOptional = contractService.getContractById(contractNumber, effectiveFromDt, effectiveUntilDt, user.getCompanyId());
+        return contractByIdOptional.orElse(null); //TODO: use optional once UI is ready to handle 404
     }
 
     @POST
