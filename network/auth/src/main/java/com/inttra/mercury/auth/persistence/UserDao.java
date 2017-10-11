@@ -20,8 +20,9 @@ public class UserDao {
         return mapper.getUserByLogin(loginName);
     }
 
-    public void addUser(User user) {
-        mapper.addUser(user);
+    public User addUser(User user) {
+        int id = mapper.addUser(user);
+        return getUserById(user.getUserId());
     }
 
     public List<String> getUserRoles(int userId) {

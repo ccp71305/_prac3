@@ -64,7 +64,7 @@ VALUES('oceanschedules', 'NETWORK_USER', CURRENT_TIMESTAMP, null, 'Admin', CURRE
 
 INSERT INTO Network.ClientRole
 (clientId, `role`, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt)
-VALUES('oceanschedules', 'OCEANSCHEDULES_USER', CURRENT_TIMESTAMP, null, 'Admin', CURRENT_TIMESTAMP);
+VALUES('oceanschedules', 'OCEANSCHEDULE_USER', CURRENT_TIMESTAMP, null, 'Admin', CURRENT_TIMESTAMP);
 
 INSERT INTO Network.ClientRole
 (clientId, `role`, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt)

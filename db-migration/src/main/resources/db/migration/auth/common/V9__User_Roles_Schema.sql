@@ -1,3 +1,15 @@
+CREATE TABLE IF NOT EXISTS `Module` (
+  `code` varchar(70) NOT NULL DEFAULT '',
+  `description` varchar(256) DEFAULT NULL,
+  `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
+  `lastModifiedBy` varchar(35) DEFAULT NULL,
+  PRIMARY KEY (`code`),
+  UNIQUE KEY `code_UNIQUE` (`code`)
+) ENGINE=InnoDB;
+
+ALTER TABLE Module
+  ADD COLUMN `rootPath` VARCHAR(256) NULL DEFAULT NULL;
+
 CREATE TABLE `User` (
   `userId` INT(11) NOT NULL AUTO_INCREMENT,
   `login` varchar(256) NOT NULL,

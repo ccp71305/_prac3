@@ -1,10 +1,8 @@
-UPDATE Module set rootPath = 'oceanschedules' where code = 'OceanSchedule';
-UPDATE Module set rootPath = 'cam' where code = 'ContainerAllocationManagement';
-
 INSERT INTO `Module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) VALUES ('Network','moduleCode','2017-04-20 16:07:44','Admin');
 
+UPDATE Module set rootPath = 'oceanschedules' where code = 'OceanSchedule';
+UPDATE Module set rootPath = 'cam' where code = 'ContainerAllocationManagement';
 UPDATE Module set rootPath = 'network' where code = 'NetworkServices';
-
 
 INSERT INTO Network.Entitlement
 (networkParticipantId, module, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt)
