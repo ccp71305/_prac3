@@ -40,6 +40,7 @@ public class ContractDao extends AbstractDynamoDBRepository<Contract, String> {
     public List<Contract> findByIds(final List<String> contractIds) {
         final List<Contract> itemsToGet = contractIds.stream()
                 .filter(Objects::nonNull)
+                .distinct()
                 .map(id -> Contract.builder().uniqueId(id).build())
                 .collect(Collectors.toList());
         return tableMapper.batchLoad(itemsToGet);
