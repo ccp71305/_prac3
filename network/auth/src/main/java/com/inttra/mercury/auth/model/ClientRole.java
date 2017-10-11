@@ -13,7 +13,7 @@ import java.util.Date;
 @Builder
 public class ClientRole {
 
-    int clientId;
+    String clientId;
     String role;
     Date effectiveStartDateUtc;
     Date effectiveEndDateUtc;

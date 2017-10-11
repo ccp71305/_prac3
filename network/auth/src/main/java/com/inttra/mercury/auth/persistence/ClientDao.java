@@ -41,4 +41,8 @@ public class ClientDao {
         mapper.addClientRole(clientRole);
     }
 
+    public void deleteClientRoles(String clientId) {
+        mapper.deleteClientRoles(clientId);
+    }
+
 }

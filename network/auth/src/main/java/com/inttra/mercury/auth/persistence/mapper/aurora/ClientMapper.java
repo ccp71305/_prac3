@@ -53,6 +53,8 @@ public interface ClientMapper {
             "VALUES(#{clientId}, #{role}, #{effectiveStartDateUtc}, #{effectiveEndDateUtc}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
     void addClientRole(ClientRole clientRole);
 
+    @Delete("Delete from ClientRole where clientId = #{clientId}")
+    void deleteClientRoles(String clientId);
 }
 
 
