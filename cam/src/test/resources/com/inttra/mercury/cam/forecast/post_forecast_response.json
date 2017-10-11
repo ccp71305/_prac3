@@ -1,5 +1,6 @@
 [
   {
+    "uniqueId": "$IGNORED$",
     "globalParticipantId": 1,
     "yearAndWeek": 201710,
     "quantity": 10,
@@ -28,6 +29,7 @@
     "audit": {
       "createdDateUtc": "2017-10-09",
       "lastModifiedDateUtc": "2017-10-09"
-    }
+    },
+    "version": 1.0
   }
 ]

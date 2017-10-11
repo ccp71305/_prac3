@@ -1,5 +1,5 @@
 {
-  "uniqueId": "42",
+  "uniqueId": "$IGNORED$",
   "globalParticipantId": 1,
   "yearAndWeek": 201747,
   "quantity": 2,
@@ -31,5 +31,5 @@
     "createdDateUtc": "2017-10-09",
     "lastModifiedDateUtc": "2017-10-09"
   },
-  "version": 1
+  "version": 2
 }
