@@ -9,6 +9,7 @@ import lombok.Data;
 
 import java.security.Principal;
 import java.util.Date;
+import java.util.Set;
 
 /**
  *
@@ -52,9 +53,11 @@ public class Client implements Principal {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedByDateUtc;
 
+    private Set<String> roles;
+
     public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType,
                   int tokenTtl, int networkParticipantId, String status, String createdBy, Date createdDateUtc,
-                  String lastModifiedBy, Date lastModifiedByDateUtc) {
+                  String lastModifiedBy, Date lastModifiedByDateUtc, Set<String> roles) {
         this.clientName = clientName;
         this.clientId = clientId;
         this.clientSecret = clientSecret;
@@ -67,6 +70,7 @@ public class Client implements Principal {
         this.createdDateUtc = createdDateUtc;
         this.lastModifiedBy = lastModifiedBy;
         this.lastModifiedByDateUtc = lastModifiedByDateUtc;
+        this.roles = roles;
     }
 
     public Client() {
