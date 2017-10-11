@@ -18,18 +18,20 @@ public class User implements Principal {
     private String firstName;
     private String surName;
     private String companyName;
+    private Integer networkParticipantId;
     private Integer companyId;
     private String loginName;
     private String primaryPhone;
     private String emailAddress;
     private Set<String> roles;
 
-    public User(Integer userId, String firstName, String surName, String companyName, Integer companyId,
+    public User(Integer userId, String firstName, String surName, String companyName, Integer networkParticipantId, Integer companyId,
                 String loginName, String primaryPhone, String emailAddress, Set<String> roles) {
         this.userId = userId;
         this.firstName = firstName;
         this.surName = surName;
         this.companyName = companyName;
+        this.networkParticipantId = networkParticipantId;
         this.companyId = companyId;
         this.loginName = loginName;
         this.primaryPhone = primaryPhone;

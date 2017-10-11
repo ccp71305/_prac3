@@ -1,0 +1,34 @@
+package com.inttra.mercury.auth.persistence;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.UserRole;
+import com.inttra.mercury.auth.persistence.mapper.aurora.UserMapper;
+
+import java.util.List;
+
+public class UserDao {
+
+    @Inject
+    private UserMapper mapper;
+
+    public User getUserById(int userId) {
+        return mapper.getUserById(userId);
+    }
+
+    public User getUserbyLogin(String loginName) {
+        return mapper.getUserByLogin(loginName);
+    }
+
+    public void addUser(User user) {
+        mapper.addUser(user);
+    }
+
+    public List<String> getUserRoles(int userId) {
+        return mapper.getUserRoles(userId);
+    }
+
+    public void addUserRole(UserRole userRole) {
+        mapper.addUserRole(userRole);
+    }
+}
