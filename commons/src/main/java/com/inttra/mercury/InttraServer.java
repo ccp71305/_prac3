@@ -41,6 +41,31 @@ import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
 
 /**
  * Inttra Server
+ *
+ * Opinionated configuration of Dropwizard with defaults specific to Inttra deployment and infrastructure to enable
+ * rapid bootstrapping of new apps.
+ *
+ * Feature Highlights
+ * Security:
+ *  - Basic DoS Filter
+ *  - Secured Resources via Authentication Filter
+ *  - Automatic injection of secrets from AWS SSM store.
+ *      Replace secret values in yaml with ${awsps:/inttra/[env]/[app]/[secret_name]}
+ *  - Custom CORS Filter
+ *
+ * Ops:
+ *  - Basic Healthcheck/Ping
+ *  - Database Healthcheck for Aurora users.
+ *  - Datadog monitoring through configuration
+ *
+ * Resources:
+ *  - Default Jersey Client
+ *  - Optional configs for Elasticsearch, Database, etc.. see com.inttra.mercury.config package.
+ *
+ *
+ *
+ *
+ *
  */
 @Slf4j
 public class InttraServer<T extends ApplicationConfiguration> extends Application<T> {
