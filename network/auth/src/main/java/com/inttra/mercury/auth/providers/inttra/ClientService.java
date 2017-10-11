@@ -7,6 +7,8 @@ import com.inttra.mercury.auth.persistence.ClientDao;
 import javax.inject.Inject;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
+import java.util.HashSet;
+import java.util.List;
 
 public class ClientService {
     public static final String CLIENT_CREDENTIALS = "client_credentials";
@@ -20,13 +22,12 @@ public class ClientService {
         this.clientDao = clientDao;
     }
 
-
     public Client validateCredentials(String clientId, String clientSecret, String grantType) {
-        Client client = clientDao.getClient(clientId);
+        Client client = getClient(clientId);
 
         if (null == client) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        } else if ((grantType.equals(CLIENT_CREDENTIALS) || grantType.equals(PASSWORD))
+        } else if ((grantType.equals(CLIENT_CREDENTIALS))
               && (!Strings.isNullOrEmpty(client.getClientSecret()))
               && !client.getClientSecret().equals(clientSecret)) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
@@ -36,6 +37,11 @@ public class ClientService {
     }
 
     public Client getClient(String clientId) {
+        Client client = clientDao.getClient(clientId);
+        List<String> clientRoles = clientDao.getClientRoles(clientId);
+        if (clientRoles != null) {
+            client.setRoles(new HashSet<String>(clientRoles));
+        }
         return clientDao.getClient(clientId);
     }
 }

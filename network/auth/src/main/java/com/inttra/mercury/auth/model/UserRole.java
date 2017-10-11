@@ -20,5 +20,4 @@ public class UserRole {
     Date lastModifiedBy;
     Date lastModifiedDateUtc;
 
-
 }

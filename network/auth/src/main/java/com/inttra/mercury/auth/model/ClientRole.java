@@ -20,5 +20,4 @@ public class ClientRole {
     Date lastModifiedBy;
     Date lastModifiedDateUtc;
 
-
 }

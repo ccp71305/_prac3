@@ -1,0 +1,30 @@
+package com.inttra.mercury.auth.providers.inttra;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.persistence.UserDao;
+
+import java.util.HashSet;
+import java.util.List;
+
+public class UserService {
+
+    private final UserDao userDao;
+
+    @Inject
+    public UserService(UserDao userDao) {
+        this.userDao = userDao;
+    }
+
+    public User getUser(String loginName) {
+        User user = userDao.getUserbyLogin(loginName);
+        List<String> userRoles = userDao.getUserRoles(user.getUserId());
+
+        if (userRoles != null) {
+            user.setRoles(new HashSet<>(userRoles));
+        }
+
+        return user;
+    }
+
+}
