@@ -72,6 +72,14 @@ public class ClientDaoTest {
         assertEquals(expectedClientResult.getClientName(), client.getClientName());
     }
 
+    @Test
+    public void getClientRoles() throws Exception {
+    }
+
+    @Test
+    public void addClientRole() throws Exception {
+    }
+
     @AfterClass
     public static void after() {
         for (String clientId : clientIds) {

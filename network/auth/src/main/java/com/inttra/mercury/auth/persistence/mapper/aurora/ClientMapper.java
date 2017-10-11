@@ -2,7 +2,6 @@ package com.inttra.mercury.auth.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.ClientRole;
-import com.inttra.mercury.auth.model.UserRole;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
