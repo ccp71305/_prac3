@@ -1,11 +1,11 @@
 package com.inttra.mercury.cam.forecast;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
-import javax.ws.rs.core.GenericType;
 import java.util.List;
 
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
@@ -30,13 +30,10 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
         //then
         assertThat(response.getStatus()).isEqualTo(200);
 
-        List<Forecast> expected = fromJson(expectedResponse, new GenericType<List<Forecast>>() {
-        });
-        List<Forecast> actual = fromJson(response.getBody(), new GenericType<List<Forecast>>() {
-        });
+        List<Forecast> actual = fromJson(response.getBody(), new TypeReference<List<Forecast>>(){});
 
         actual = ignoreUniqueIds(actual);
-        assertThat(toJson(actual)).isEqualTo(toJson(expected));
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
     }
 
     @Test
@@ -54,11 +51,10 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
         //then
         assertThat(response.getStatus()).isEqualTo(200);
 
-        Forecast expected = fromJson(expectedResponse, Forecast.class);
         Forecast actual = fromJson(response.getBody(), Forecast.class);
 
         actual = ignoreUniqueId(actual);
-        assertThat(toJson(actual)).isEqualTo(toJson(expected));
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
     }
 
     @Test
@@ -76,13 +72,10 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
         //then
         assertThat(response.getStatus()).isEqualTo(200);
 
-        List<Forecast> expected = fromJson(expectedResponse, new GenericType<List<Forecast>>() {
-        });
-        List<Forecast> actual = fromJson(response.getBody(), new GenericType<List<Forecast>>() {
-        });
+        List<Forecast> actual = fromJson(response.getBody(), new TypeReference<List<Forecast>>(){});
 
         actual = ignoreUniqueIds(actual);
-        assertThat(toJson(actual)).isEqualTo(toJson(expected));
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
     }
 
     private List<Forecast> ignoreUniqueIds(List<Forecast> forecasts) {

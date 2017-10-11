@@ -1,11 +1,11 @@
 package com.inttra.mercury.cam.supply;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.supply.model.Supply;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
-import javax.ws.rs.core.GenericType;
 import java.util.List;
 
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
@@ -31,13 +31,12 @@ public class SupplyFuncitionalTest extends SupplyTestFixture {
 
         //then
         assertThat(response.getStatus()).isEqualTo(200);
-        List<Supply> expected = fromJson(expectedResponse, new GenericType<List<Supply>>() {
-        });
-        List<Supply> actual = fromJson(response.getBody(), new GenericType<List<Supply>>() {
+
+        List<Supply> actual = fromJson(response.getBody(), new TypeReference<List<Supply>>() {
         });
 
         actual = ignoreUniqueIds(actual);
-        assertThat(toJson(actual)).isEqualTo(toJson(expected));
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
     }
 
     private List<Supply> ignoreUniqueIds(List<Supply> supplies) {

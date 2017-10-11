@@ -4,7 +4,7 @@
     "globalParticipantId": 1,
     "yearAndWeek": 201747,
     "quantity": 0,
-    "teuQuantity": 0,
+    "teuQuantity": 0.0,
     "details": {
       "customerParticipantId": 1,
       "customerName": "cuname",
