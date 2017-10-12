@@ -15,10 +15,10 @@ import static com.wix.mysql.distribution.Version.v5_7_latest;
 
 public class EmbeddedMySqlLauncher implements Closeable {
     private EmbeddedMysql mysqld;
+
     private final String jdbcUrl;
     private final int port;
     private final String login = "admin";
-
     private final String password = "password";
 
     public EmbeddedMySqlLauncher() {

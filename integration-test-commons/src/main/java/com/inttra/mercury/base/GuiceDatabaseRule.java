@@ -39,7 +39,7 @@ public class GuiceDatabaseRule extends ExternalResource {
 
     private void startMySql() {
         try {
-            String resource = ResourceHelpers.resourceFilePath("config.sample.yaml");
+            String resource = ResourceHelpers.resourceFilePath("config.yaml");
             ObjectMapper mapper = Jackson.newObjectMapper(new YAMLFactory());
             testConfiguration = mapper.readValue(new File(resource), TestConfiguration.class);
             System.out.println(testConfiguration.toString());
