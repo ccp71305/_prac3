@@ -22,11 +22,11 @@ public abstract class ForecastTestFixture extends TestDataContext {
 
     private AuditService auditService = new AuditService(CLOCK);
     private ContainerTypeService containerTypeService = new ContainerTypeService(networkParticipantClientMock);
-    private ContractService contractService = new ContractService(contractDaoMock, auditService, networkParticipantClientMock);
+    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock);
     private ForecastExternalDataReceiver externalDataReceiver = new ForecastExternalDataReceiver(geographyClientMock, networkParticipantClientMock, contractService, containerTypeService);
     private ForecastExternalDataValidator forecastExternalDataValidator = new ForecastExternalDataValidator(carrierServiceClientMock);
     private ForecastEnricher forecastEnricher = new ForecastEnricher();
-    private ForecastService forecastService = new ForecastService(forecastDaoMock, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher);
+    private ForecastService forecastService = new ForecastService(forecastDao, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher);
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()

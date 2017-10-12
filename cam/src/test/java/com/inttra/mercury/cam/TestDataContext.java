@@ -1,5 +1,8 @@
 package com.inttra.mercury.cam;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
+import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
@@ -12,14 +15,17 @@ import com.inttra.mercury.cam.core.model.LocationFunction;
 import com.inttra.mercury.cam.core.model.LocationIdentifier;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.Seaport;
+import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
+import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 import org.junit.Before;
+import org.junit.ClassRule;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -30,13 +36,15 @@ import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 import static java.util.Collections.singletonMap;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
 public abstract class TestDataContext {
 
     protected static final Clock CLOCK = Clock.fixed(Instant.parse("2017-10-09T10:15:30.00Z"), ZoneOffset.UTC);
+
+    @ClassRule
+    public static final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
 
     protected static final int GLOBAL_PARTICIPANT_ID = 1;
     protected static final int CARRIER_PARTICIPANT_ID = 120;
@@ -45,10 +53,15 @@ public abstract class TestDataContext {
 
     protected User user = createUser();
 
-    protected SupplyDao supplyDaoMock = mock(SupplyDao.class);
+    private final DynamoDBMapper dbMapper = new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
 
-    protected ContractDao contractDaoMock = mock(ContractDao.class);
-    protected ForecastDao forecastDaoMock = mock(ForecastDao.class);
+    private DynamoDBTableMapper<Supply, String, ?> supplyTableMapper = createSupplyMapper();
+    private DynamoDBTableMapper<Contract, String, ?> contractTableMapper = createContractMapper();
+    private DynamoDBTableMapper<Forecast, String, ?> forecastTableMapper = createForecastMapper();
+
+    protected SupplyDao supplyDao = new SupplyDao(supplyTableMapper);
+    protected ContractDao contractDao = new ContractDao(contractTableMapper);
+    protected ForecastDao forecastDao = new ForecastDao(forecastTableMapper);
 
     protected NetworkParticipantServiceClient networkParticipantClientMock = mock(NetworkParticipantServiceClient.class);
     protected CarrierServiceServiceClient carrierServiceClientMock = mock(CarrierServiceServiceClient.class);
@@ -59,13 +72,6 @@ public abstract class TestDataContext {
         initGeographyData();
         initNetworkParticipantData();
         initCarrierServiceData();
-        initContractData();
-
-        given(forecastDaoMock.save(any())).willAnswer(a -> a.getArgument(0));
-        given(forecastDaoMock.saveAll(any())).willAnswer(a -> a.getArgument(0));
-
-        given(supplyDaoMock.save(any())).willAnswer(a -> a.getArgument(0));
-        given(supplyDaoMock.saveAll(any())).willAnswer(a -> a.getArgument(0));
     }
 
     private User createUser() {
@@ -76,11 +82,16 @@ public abstract class TestDataContext {
 
     protected Forecast createForecast() {
         Forecast forecast = new Forecast();
+        forecast.setYearAndWeek(201747);
         forecast.setGlobalParticipantId(1);
         Seaport seaport1 = new Seaport(1, "unlocode1", "portname1");
         Seaport seaport2 = new Seaport(2, "unlocode2", "portname2");
         forecast.setDetails(new ForecastDetails(1, "cuname", seaport1, seaport2, "R2D2", "Hemisphere Cylinder", "comments...", emptyList()));
         return forecast;
+    }
+
+    protected Contract createContract() {
+        return new Contract("123", GLOBAL_PARTICIPANT_ID, CARRIER_PARTICIPANT_ID, "", null, null, "", "", null, emptyList(), null);
     }
 
     private void initGeographyData() {
@@ -107,7 +118,21 @@ public abstract class TestDataContext {
         given(carrierServiceClientMock.getServiceById(242)).willReturn(Optional.of(carrierService));
     }
 
-    private void initContractData() {
-        given(contractDaoMock.findByIds(singletonList("119"))).willReturn(singletonList(new Contract("", GLOBAL_PARTICIPANT_ID, CARRIER_PARTICIPANT_ID, "", null, null, "", "", null, emptyList(), null)));
+    private DynamoDBTableMapper<Supply, String, Object> createSupplyMapper() {
+        DynamoDBTableMapper<Supply, String, Object> mapper = dbMapper.newTableMapper(Supply.class);
+        mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
+        return mapper;
+    }
+
+    private DynamoDBTableMapper<Contract, String, Object> createContractMapper() {
+        DynamoDBTableMapper<Contract, String, Object> mapper = dbMapper.newTableMapper(Contract.class);
+        mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
+        return mapper;
+    }
+
+    private DynamoDBTableMapper<Forecast, String, Object> createForecastMapper() {
+        DynamoDBTableMapper<Forecast, String, Object> mapper = dbMapper.newTableMapper(Forecast.class);
+        mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
+        return mapper;
     }
 }

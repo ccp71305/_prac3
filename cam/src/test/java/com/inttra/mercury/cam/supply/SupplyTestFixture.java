@@ -20,11 +20,11 @@ import java.util.Optional;
 public abstract class SupplyTestFixture extends TestDataContext {
 
     private AuditService auditService = new AuditService(CLOCK);
-    private ContractService contractService = new ContractService(contractDaoMock, auditService, networkParticipantClientMock);
+    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock);
     private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock);
     private SupplyExternalDataValidator supplyExternalDataValidator = new SupplyExternalDataValidator(networkParticipantClientMock);
     private SupplyFactory supplyFactory = new SupplyFactory(auditService);
-    private SupplyService supplyService = new SupplyService(supplyDaoMock, networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator, supplyFactory, auditService);
+    private SupplyService supplyService = new SupplyService(supplyDao, networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator, supplyFactory, auditService);
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()

@@ -1,18 +1,18 @@
 package com.inttra.mercury.cam.forecast;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.cam.HttpResponse;
-import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
+import java.util.List;
 
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
-import static com.inttra.mercury.cam.TestUtil.prettify;
+import static com.inttra.mercury.cam.TestUtil.fromJson;
 import static com.inttra.mercury.cam.TestUtil.readFile;
-import static java.util.Collections.singletonList;
+import static com.inttra.mercury.cam.TestUtil.toJson;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
 
 public class ForecastFunctionalTest extends ForecastTestFixture {
 
@@ -29,43 +29,62 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
 
         //then
         assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(prettify(response.getBody())).isEqualTo(prettify(expectedResponse));
+
+        List<Forecast> actual = fromJson(response.getBody(), new TypeReference<List<Forecast>>(){});
+
+        actual = ignoreUniqueIds(actual);
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
     }
 
     @Test
     public void shouldUpdateForecast() throws Exception {
         // given
+        Forecast forecast = forecastDao.save(createForecast());
         String request = readFile("put_forecast_request.json", getClass());
         String expectedResponse = readFile("put_forecast_response.json", getClass());
 
         //when
-        HttpResponse response = executeRequest(() -> resources.target("/forecasts/42").request()
+        HttpResponse response = executeRequest(() -> resources.target("/forecasts").path(forecast.getUniqueId()).request()
                 .header("Authorization", "Bearer TOKEN")
                 .put(Entity.json(request)));
 
         //then
         assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(prettify(response.getBody())).isEqualTo(prettify(expectedResponse));
+
+        Forecast actual = fromJson(response.getBody(), Forecast.class);
+
+        actual = ignoreUniqueId(actual);
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
     }
 
     @Test
     public void shouldRetrieveForecasts() throws Exception {
         //given
+        Forecast forecast = forecastDao.save(createForecast());
         String expectedResponse = readFile("get_forecast_response.json", getClass());
-
-        Forecast forecast = createForecast();
-        given(forecastDaoMock.findForecasts(GLOBAL_PARTICIPANT_ID, YearAndWeek.valueOf(201747), YearAndWeek.valueOf(201747)))
-                .willReturn(singletonList(forecast));
 
         //when
         HttpResponse response = executeRequest(() -> resources.target("/forecasts")
-                .queryParam("from", 201747).queryParam("to", 201747).request()
+                .queryParam("from", forecast.getYearAndWeek()).queryParam("to", forecast.getYearAndWeek()).request()
                 .header("Authorization", "Bearer TOKEN")
                 .get());
 
         //then
         assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(prettify(response.getBody())).isEqualTo(prettify(expectedResponse));
+
+        List<Forecast> actual = fromJson(response.getBody(), new TypeReference<List<Forecast>>(){});
+
+        actual = ignoreUniqueIds(actual);
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
     }
 
+    private List<Forecast> ignoreUniqueIds(List<Forecast> forecasts) {
+        forecasts.forEach(f -> f.setUniqueId("$IGNORED$"));
+        return forecasts;
+    }
+
+    private Forecast ignoreUniqueId(Forecast forecast) {
+        forecast.setUniqueId("$IGNORED$");
+        return forecast;
+    }
 }

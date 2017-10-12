@@ -1,18 +1,18 @@
 [
   {
+    "uniqueId": "$IGNORED$",
     "globalParticipantId": 1,
     "yearAndWeek": 201703,
     "details": {
       "carrierParticipantId": 120,
       "carrierName": "Maersk",
-      "contractId": "119",
-      "contractNumber": "",
+      "contractId": "123",
       "tradeLane": "AF-EU",
       "serviceId": 242,
       "supplyBy": "PORT"
     },
     "rateType": "FAK",
-    "teuQuantity": 10.0,
+    "teuQuantity": 10,
     "teuAllocated": 0,
     "teuRemaining": 0,
     "port": {
@@ -23,22 +23,23 @@
     "audit": {
       "createdDateUtc": "2017-10-09",
       "lastModifiedDateUtc": "2017-10-09"
-    }
+    },
+    "version": 1
   },
   {
+    "uniqueId": "$IGNORED$",
     "globalParticipantId": 1,
     "yearAndWeek": 201720,
     "details": {
       "carrierParticipantId": 120,
       "carrierName": "Maersk",
-      "contractId": "119",
-      "contractNumber": "",
+      "contractId": "123",
       "tradeLane": "AF-EU",
       "serviceId": 242,
       "supplyBy": "PORT"
     },
     "rateType": "FAK",
-    "teuQuantity": 10.0,
+    "teuQuantity": 10,
     "teuAllocated": 0,
     "teuRemaining": 0,
     "port": {
@@ -49,22 +50,23 @@
     "audit": {
       "createdDateUtc": "2017-10-09",
       "lastModifiedDateUtc": "2017-10-09"
-    }
+    },
+    "version": 1
   },
   {
+    "uniqueId": "$IGNORED$",
     "globalParticipantId": 1,
     "yearAndWeek": 201701,
     "details": {
       "carrierParticipantId": 120,
       "carrierName": "Maersk",
-      "contractId": "119",
-      "contractNumber": "",
+      "contractId": "123",
       "tradeLane": "AF-EU",
       "serviceId": 242,
       "supplyBy": "PORT"
     },
     "rateType": "FAK",
-    "teuQuantity": 10.0,
+    "teuQuantity": 10,
     "teuAllocated": 0,
     "teuRemaining": 0,
     "port": {
@@ -75,6 +77,7 @@
     "audit": {
       "createdDateUtc": "2017-10-09",
       "lastModifiedDateUtc": "2017-10-09"
-    }
+    },
+    "version": 1
   }
 ]

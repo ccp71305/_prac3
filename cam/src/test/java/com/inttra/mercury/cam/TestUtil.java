@@ -1,10 +1,13 @@
 package com.inttra.mercury.cam;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.google.common.base.Charsets;
 import com.google.common.io.Resources;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import lombok.extern.java.Log;
+import lombok.SneakyThrows;
 import org.apache.commons.io.IOUtils;
 
 import javax.ws.rs.WebApplicationException;
@@ -17,23 +20,30 @@ import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-@Log
 public class TestUtil {
 
-    public static String readFile(String fileName, Class clz) throws IOException {
-        return Resources.toString(clz.getResource(fileName), Charsets.UTF_8);
+    private final static ObjectMapper JSON_MAPPER = new ObjectMapper();
+
+    static {
+        JSON_MAPPER.registerModule(new JavaTimeModule());
+        JSON_MAPPER.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
+        JSON_MAPPER.enable(SerializationFeature.INDENT_OUTPUT);
+        JSON_MAPPER.setSerializationInclusion(JsonInclude.Include.NON_NULL);
     }
 
-    public static String prettify(String jsonString) {
-        Gson gson = new GsonBuilder().setPrettyPrinting().create();
+    public static String readFile(String fileName, Class clz) throws IOException {
+        return prettify(Resources.toString(clz.getResource(fileName), Charsets.UTF_8));
+    }
 
+    @SneakyThrows(IOException.class)
+    public static String prettify(String jsonString) {
         Object obj;
         if (jsonString.startsWith("[")) {
-            obj = gson.fromJson(jsonString, List.class);
+            obj = JSON_MAPPER.readValue(jsonString, List.class);
         } else {
-            obj = gson.fromJson(jsonString, Map.class);
+            obj = JSON_MAPPER.readValue(jsonString, Map.class);
         }
-        return gson.toJson(obj);
+        return JSON_MAPPER.writeValueAsString(obj);
     }
 
     public static HttpResponse executeRequest(Supplier<Response> supplier) throws Exception {
@@ -41,7 +51,7 @@ public class TestUtil {
 
         try {
             Response response = supplier.get();
-            httpResponse = new HttpResponse(response.readEntity(String.class), response.getStatus());
+            httpResponse = new HttpResponse(prettify(response.readEntity(String.class)), response.getStatus());
         } catch (WebApplicationException e) {
             Response response = e.getResponse();
             InputStreamReader inputStreamReader = new InputStreamReader(((ByteArrayInputStream) response.getEntity()));
@@ -53,4 +63,20 @@ public class TestUtil {
 
         return httpResponse;
     }
+
+    @SneakyThrows(IOException.class)
+    public static <T> T fromJson(String json, Class<T> classOfT) {
+        return JSON_MAPPER.readValue(json, classOfT);
+    }
+
+    @SneakyThrows(IOException.class)
+    public static <T> T fromJson(String json, TypeReference<T> type) {
+        return JSON_MAPPER.readValue(json, type);
+    }
+
+    @SneakyThrows(IOException.class)
+    public static String toJson(Object o) {
+        return JSON_MAPPER.writeValueAsString(o);
+    }
+
 }

@@ -1,9 +1,10 @@
 [
   {
+    "uniqueId": "$IGNORED$",
     "globalParticipantId": 1,
-    "yearAndWeek": 0,
+    "yearAndWeek": 201747,
     "quantity": 0,
-    "teuQuantity": 0,
+    "teuQuantity": 0.0,
     "details": {
       "customerParticipantId": 1,
       "customerName": "cuname",
@@ -21,6 +22,7 @@
       "containerTypeDescription": "Hemisphere Cylinder",
       "comments": "comments...",
       "allocationPreferences": []
-    }
+    },
+    "version": 1
   }
 ]
