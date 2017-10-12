@@ -2,6 +2,7 @@ package com.inttra.mercury.auth.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserRole;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Result;
@@ -44,8 +45,8 @@ public interface UserMapper {
     List<UserRole> getUserRoles(int userId);
 
     @Insert("INSERT INTO Network.`User` " +
-            "(userId, login, networkParticipantId, firstName, surName, companyName, emailAddress, primaryPhone, lastModifiedDate, lastModifiedBy) " +
-            "VALUES(null, #{loginName}, #{networkParticipantId}, #{firstName}, #{surName}, #{companyName}, #{emailAddress}, #{primaryPhone}, CURRENT_TIMESTAMP, #{lastModifiedBy})")
+            "(userId, login, networkParticipantId, firstName, surName, companyName, emailAddress, primaryPhone) " +
+            "VALUES(null, #{loginName}, #{networkParticipantId}, #{firstName}, #{surName}, #{companyName}, #{emailAddress}, #{primaryPhone})")
     @Options(useGeneratedKeys = true, keyProperty = "userId")
     int addUser(User user);
 
@@ -59,4 +60,7 @@ public interface UserMapper {
             "companyName=#{companyName}, emailAddress=#{emailAddress}, primaryPhone=#{primaryPhone}, lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{lastModifiedBy}" +
             "WHERE userId=#{userId}")
     void updateUser(int userId, User user);
+
+    @Delete("Delete from UserRole where userId=#{userId}")
+    void deleteRoles(int userId);
 }

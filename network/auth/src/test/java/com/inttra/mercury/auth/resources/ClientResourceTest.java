@@ -1,6 +1,7 @@
 package com.inttra.mercury.auth.resources;
 
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.ClientRole;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
@@ -12,6 +13,7 @@ import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -27,8 +29,11 @@ public class ClientResourceTest {
 
     private static Client expectedClientResult;
 
+    private static Client expectedClientResultForRole;
+
     private static List<String> clientIds = null;
 
+    private static List<String> clientRoles = new ArrayList<>();
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -41,7 +46,19 @@ public class ClientResourceTest {
     public static void before() {
         instance = databaseRule.getInstance(ClientResource.class);
         expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").build();
+        expectedClientResultForRole = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").build();
         clientIds = new ArrayList<>();
+
+        Client client = instance.addClient(expectedClientResultForRole);
+        clientIds.add(client.getClientId());
+
+        ClientRole role1 = ClientRole.builder().clientId(expectedClientResultForRole.getClientId()).role("NETWORK_USER").build();
+
+        ClientRole role2 = ClientRole.builder().clientId(expectedClientResultForRole.getClientId()).role("OCEANSCHEDULE_USER").build();
+
+        instance.addClientRole(expectedClientResultForRole.getClientId(), Arrays.asList(role1, role2));
+        clientRoles.add(role1.getRole());
+        clientRoles.add(role2.getRole());
     }
 
     @Test
@@ -71,12 +88,22 @@ public class ClientResourceTest {
         Client client = instance.addClient(expectedClientResult);
         clientIds.add(expectedClientResult.getClientId());
         Client client1 = instance.getClient(client.getClientId());
-        assertEquals(expectedClientResult.getClientName(), client.getClientName());
+        assertEquals(expectedClientResult.getClientName(), client1.getClientName());
+    }
+
+    @Test
+    public void getClientRoles() throws Exception {
+        List<ClientRole> clientRolesResult = instance.getClientRoles(expectedClientResultForRole.getClientId());
+        assertEquals(clientRoles.size(), clientRolesResult.size());
+        for (ClientRole role : clientRolesResult) {
+            assertTrue(clientRoles.contains(role.getRole()));
+        }
     }
 
     @AfterClass
     public static void after() {
         for (String clientId : clientIds) {
+            instance.deleteClientRoles(expectedClientResultForRole.getClientId());
             instance.deleteClient(clientId);
         }
     }

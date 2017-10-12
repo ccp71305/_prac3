@@ -37,4 +37,8 @@ public class UserDao {
         mapper.updateUser(userId, user);
         return getUserById(user.getUserId());
     }
+
+    public void deleteRoles(int userId) {
+        mapper.deleteRoles(userId);
+    }
 }

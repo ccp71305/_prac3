@@ -108,4 +108,10 @@ public class ClientResource {
         return persistenceLayer.getClientRoles(clientId);
     }
 
+    @DELETE
+    @Timed
+    @Path("/{clientId}/roles")
+    public void deleteClientRoles(String clientId) {
+        persistenceLayer.deleteClientRoles(clientId);
+    }
 }

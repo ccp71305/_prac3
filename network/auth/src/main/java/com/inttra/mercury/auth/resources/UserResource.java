@@ -47,7 +47,7 @@ public class UserResource {
      */
     @POST
     @Timed
-    public User addClient(User user) {
+    public User addUser(User user) {
         //ToDo: need to encrypt Client Secret
         return persistenceLayer.addUser(user);
     }
@@ -91,7 +91,16 @@ public class UserResource {
     @GET
     @Timed
     @Path("/{userId}/roles")
-    public List<UserRole> getClientRoles(@PathParam("userId") int userId) {
+    public List<UserRole> getUserRoles(@PathParam("userId") int userId) {
         return persistenceLayer.getUserRoles(userId);
     }
+
+    @DELETE
+    @Timed
+    @Path("/{userId}/roles")
+    public void deleteUserRoles(@PathParam("userId") int userId) {
+        persistenceLayer.deleteRoles(userId);
+    }
+
+
 }
