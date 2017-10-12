@@ -17,6 +17,7 @@ public class MigrationsTestBase {
     private static final String QA = "qa";
     private static final String STRESS = "stress";
     private static final String PROD = "prod";
+
     private final Set<String> services;
 
     public MigrationsTestBase(Set<String> services) {
