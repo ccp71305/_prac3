@@ -24,10 +24,11 @@ public class User implements Principal {
     private String loginName;
     private String primaryPhone;
     private String emailAddress;
+    private String secondaryEmailAddress;
     private Set<String> roles;
 
     public User(Integer userId, String firstName, String surName, String companyName, Integer networkParticipantId, Integer companyId,
-                String loginName, String primaryPhone, String emailAddress, Set<String> roles) {
+                String loginName, String primaryPhone, String emailAddress, String secondaryEmailAddress, Set<String> roles) {
         this.userId = userId;
         this.firstName = firstName;
         this.surName = surName;
@@ -37,6 +38,7 @@ public class User implements Principal {
         this.loginName = loginName;
         this.primaryPhone = primaryPhone;
         this.emailAddress = emailAddress;
+        this.secondaryEmailAddress = secondaryEmailAddress;
         this.roles = roles;
     }
 

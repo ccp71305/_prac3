@@ -6,6 +6,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserRole;
 import com.inttra.mercury.auth.persistence.UserDao;
+import com.inttra.mercury.auth.providers.okta.OktaUserService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;
@@ -23,10 +24,12 @@ import java.util.List;
 @Slf4j
 public class UserResource {
     private final UserDao persistenceLayer;
+    private final OktaUserService oktaUserService;
 
     @Inject
-    public UserResource(UserDao persistenceLayer) {
+    public UserResource(UserDao persistenceLayer, OktaUserService oktaUserService) {
         this.persistenceLayer = persistenceLayer;
+        this.oktaUserService = oktaUserService;
     }
 
     /**
@@ -36,7 +39,6 @@ public class UserResource {
     @Timed
     @Path("/{userId}")
     public User getUser(@PathParam("userId") int userId) {
-        //ToDo: need to decrypt Client Secret
         return persistenceLayer.getUserById(userId);
     }
 
@@ -48,8 +50,9 @@ public class UserResource {
     @POST
     @Timed
     public User addUser(User user) {
-        //ToDo: need to encrypt Client Secret
-        return persistenceLayer.addUser(user);
+        User newUser = persistenceLayer.addUser(user);
+        oktaUserService.createUser(newUser);
+        return persistenceLayer.addUser(newUser);
     }
 
     /**
