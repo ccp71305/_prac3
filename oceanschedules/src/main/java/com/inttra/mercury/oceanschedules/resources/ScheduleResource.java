@@ -35,9 +35,10 @@ public class ScheduleResource {
      * @param uriInfo
      * @param securityContext
      * @throws MercuryUuidException
-     * @responseMessage test response
+     * @authentication Required
      * @responseType com.inttra.mercury.oceanschedules.rto.Schedule
      * @implicitParam scac|String|query|true|||||true|carrier SCAC code
+     *
      */
     @GET
     @Timed
