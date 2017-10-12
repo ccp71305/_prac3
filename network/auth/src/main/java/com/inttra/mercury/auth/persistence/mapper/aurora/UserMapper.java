@@ -2,9 +2,7 @@ package com.inttra.mercury.auth.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserRole;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Options;
-import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -22,14 +20,28 @@ public interface UserMapper {
             "and npi.type = 'inttraCompanyId' where u.login = #{loginName}")
     User getUserByLogin(String loginName);
 
+    @Select("SELECT userId, role, effectiveStartDt as effectiveStartDateUtc, effectiveEndDt as effectiveEndDateUtc, lastModifiedBy, lastModifiedDt as lastModifiedDateUtc " +
+            "FROM Network.UserRole where userId = #{userId} and role = #{role}")
+    @Results(id="UserRoleResult", value = {
+            @Result(column = "userId", property = "userId"),
+            @Result(column = "role", property = "role"),
+            @Result(column = "effectiveStartDt", property = "effectiveStartDateUtc"),
+            @Result(column = "effectiveEndDt", property = "effectiveEndDateUtc"),
+            @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+            @Result(column = "lastModifiedDt", property = "lastModifiedDateUtc")
+    })
+    UserRole getUserRole(int userId, String role);
+
+    @Select("SELECT userId, role, effectiveStartDt as effectiveStartDateUtc, effectiveEndDt as effectiveEndDateUtc, lastModifiedBy, lastModifiedDt as lastModifiedDateUtc " +
+            "FROM Network.UserRole where userId = #{userId}")
+    @ResultMap("UserRoleResult")
+    List<UserRole> getUserRoles(int userId);
+
     @Insert("INSERT INTO Network.`User` " +
             "(userId, login, networkParticipantId, firstName, surName, companyName, emailAddress, primaryPhone, lastModifiedDate, lastModifiedBy) " +
             "VALUES(null, #{loginName}, #{networkParticipantId}, #{firstName}, #{surName}, #{companyName}, #{emailAddress}, #{primaryPhone}, CURRENT_TIMESTAMP, '')")
     @Options(useGeneratedKeys = true, keyProperty = "userId")
     int addUser(User user);
-
-    @Select("SELECT `role` FROM Network.UserRole where userId = #{userId}")
-    List<String> getUserRoles(int userId);
 
     @Insert("INSERT INTO Network.UserRole " +
             "(userId, `role`, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt) " +

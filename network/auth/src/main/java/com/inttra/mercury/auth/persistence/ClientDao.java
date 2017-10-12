@@ -33,7 +33,7 @@ public class ClientDao {
         return mapper.delete(id);
     }
 
-    public List<String> getClientRoles(String clientId) {
+    public List<ClientRole> getClientRoles(String clientId) {
         return mapper.getClientRoles(clientId);
     }
 

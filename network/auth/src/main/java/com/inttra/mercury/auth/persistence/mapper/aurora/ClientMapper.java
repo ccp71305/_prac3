@@ -2,7 +2,12 @@ package com.inttra.mercury.auth.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.ClientRole;
-import org.apache.ibatis.annotations.*;
+import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -45,9 +50,6 @@ public interface ClientMapper {
     @Delete("DELETE FROM `Network`.`Client` WHERE `clientId` = #{id}")
     int delete(String id);
 
-    @Select("SELECT `role` FROM Network.ClientRole where clientId = #{clientId}")
-    List<String> getClientRoles(String clientId);
-
     @Insert("INSERT INTO Network.ClientRole " +
             "(clientId, `role`, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt) " +
             "VALUES(#{clientId}, #{role}, #{effectiveStartDateUtc}, #{effectiveEndDateUtc}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
@@ -55,6 +57,23 @@ public interface ClientMapper {
 
     @Delete("Delete from ClientRole where clientId = #{clientId}")
     void deleteClientRoles(String clientId);
+
+    @Select("SELECT cr.clientId, cr.role, cr.effectiveStartDt, cr.effectiveEndDt, " +
+            "cr.lastModifiedBy, cr.lastModifiedDt FROM Network.ClientRole cr where cr.clientId = #{clientId} and cr.role=#{role}")
+    @Results(id="ClientRoleResult", value = {
+            @Result(column = "clientId", property = "clientId"),
+            @Result(column = "role", property = "role"),
+            @Result(column = "effectiveStartDt", property = "effectiveStartDateUtc"),
+            @Result(column = "effectiveEndDt", property = "effectiveEndDateUtc"),
+            @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+            @Result(column = "lastModifiedDt", property = "lastModifiedDateUtc")
+    })
+    ClientRole getClientRole(String clientId, String role);
+
+    @Select("SELECT cr.clientId, cr.role, cr.effectiveStartDt, cr.effectiveEndDt, " +
+            "cr.lastModifiedBy, cr.lastModifiedDt FROM Network.ClientRole cr where cr.clientId = #{clientId}")
+    @ResultMap("ClientRoleResult")
+    List<ClientRole> getClientRoles(String clientId);
 }
 
 

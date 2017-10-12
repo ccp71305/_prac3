@@ -92,10 +92,10 @@ public class ClientDaoTest {
 
     @Test
     public void getClientRoles() throws Exception {
-        List<String> clientRolesResult = persistenceLayer.getClientRoles(expectedClientResultForRole.getClientId());
+        List<ClientRole> clientRolesResult = persistenceLayer.getClientRoles(expectedClientResultForRole.getClientId());
         assertEquals(clientRoles.size(), clientRolesResult.size());
-        for (String role : clientRolesResult) {
-            assertTrue(clientRoles.contains(role));
+        for (ClientRole role : clientRolesResult) {
+            assertTrue(clientRoles.contains(role.getRole()));
         }
     }
 

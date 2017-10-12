@@ -25,7 +25,7 @@ public class UserDao {
         return getUserById(user.getUserId());
     }
 
-    public List<String> getUserRoles(int userId) {
+    public List<UserRole> getUserRoles(int userId) {
         return mapper.getUserRoles(userId);
     }
 

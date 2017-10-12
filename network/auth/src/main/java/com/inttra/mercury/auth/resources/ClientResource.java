@@ -4,12 +4,14 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.ClientRole;
 import com.inttra.mercury.auth.persistence.ClientDao;
 import lombok.extern.java.Log;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.util.List;
 
 /**
  * {@inheritDoc}
@@ -78,6 +80,26 @@ public class ClientResource {
     @Timed
     public void deleteClient(@PathParam("clientId") String clientId) {
         persistenceLayer.delete(clientId);
+    }
+
+    @POST
+    @Timed
+    @Path("/roles")
+    public void addClientRole(List<ClientRole> clientRoles) {
+        for (ClientRole clientRole : clientRoles) {
+            persistenceLayer.addClientRole(clientRole);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @GET
+    @Timed
+    @Path("/{clientId}/roles")
+    public List<ClientRole> getClientRoles(@PathParam("clientId") String clientId) {
+        //ToDo: need to decrypt Client Secret
+        return persistenceLayer.getClientRoles(clientId);
     }
 
 }

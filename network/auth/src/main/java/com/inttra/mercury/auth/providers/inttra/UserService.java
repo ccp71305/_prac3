@@ -2,10 +2,12 @@ package com.inttra.mercury.auth.providers.inttra;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.UserRole;
 import com.inttra.mercury.auth.persistence.UserDao;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class UserService {
 
@@ -18,10 +20,10 @@ public class UserService {
 
     public User getUser(String loginName) {
         User user = userDao.getUserbyLogin(loginName);
-        List<String> userRoles = userDao.getUserRoles(user.getUserId());
+        List<UserRole> userRoles = userDao.getUserRoles(user.getUserId());
 
         if (userRoles != null) {
-            user.setRoles(new HashSet<>(userRoles));
+            user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
         }
 
         return user;

@@ -64,10 +64,10 @@ public class UserDaoTest {
 
     @Test
     public void getUserRoles() throws Exception {
-        List<String> userRolesResult = persistenceLayer.getUserRoles(expectedUserResult.getUserId());
+        List<UserRole> userRolesResult = persistenceLayer.getUserRoles(expectedUserResult.getUserId());
         assertEquals(userRoles.size(), userRolesResult.size());
-        for (String role : userRolesResult) {
-            assertTrue(userRoles.contains(role));
+        for (UserRole role : userRolesResult) {
+            assertTrue(userRoles.contains(role.getRole()));
         }
     }
 

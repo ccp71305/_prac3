@@ -37,10 +37,10 @@ CREATE TABLE `Role` (
 CREATE TABLE IF NOT EXISTS `Network`.`UserRole` (
   `userId` INT NOT NULL,
   `role` VARCHAR(70) NOT NULL,
-  `effectiveStartDt` DATETIME NULL,
-  `effectiveEndDt` DATETIME NULL,
+  `effectiveStartDt` datetime DEFAULT CURRENT_TIMESTAMP,
+  `effectiveEndDt` datetime DEFAULT NULL,
   `lastModifiedBy` VARCHAR(45) NULL,
-  `lastModifiedDt` VARCHAR(45) NULL,
+  `lastModifiedDt` datetime DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (`userId`) REFERENCES `User` (`userId`),
   FOREIGN KEY (`role`) REFERENCES `Role` (`role`)
 ) ENGINE=InnoDB;
@@ -48,10 +48,10 @@ CREATE TABLE IF NOT EXISTS `Network`.`UserRole` (
 CREATE TABLE IF NOT EXISTS `Network`.`ClientRole` (
   `clientId` varchar(128) NOT NULL,
   `role` VARCHAR(70) NOT NULL,
-  `effectiveStartDt` DATETIME NULL,
-  `effectiveEndDt` DATETIME NULL,
+  `effectiveStartDt` datetime DEFAULT CURRENT_TIMESTAMP,
+  `effectiveEndDt` datetime DEFAULT NULL,
   `lastModifiedBy` VARCHAR(45) NULL,
-  `lastModifiedDt` VARCHAR(45) NULL,
+  `lastModifiedDt` datetime DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (`clientId`) REFERENCES `Client` (`clientId`),
   FOREIGN KEY (`role`) REFERENCES `Role` (`role`)
 ) ENGINE=InnoDB;

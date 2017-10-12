@@ -2,6 +2,7 @@ package com.inttra.mercury.auth.providers.inttra;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.ClientRole;
 import com.inttra.mercury.auth.persistence.ClientDao;
 
 import javax.inject.Inject;
@@ -9,6 +10,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.HashSet;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class ClientService {
     public static final String CLIENT_CREDENTIALS = "client_credentials";
@@ -38,9 +40,9 @@ public class ClientService {
 
     public Client getClient(String clientId) {
         Client client = clientDao.getClient(clientId);
-        List<String> clientRoles = clientDao.getClientRoles(clientId);
+        List<ClientRole> clientRoles = clientDao.getClientRoles(clientId);
         if (clientRoles != null) {
-            client.setRoles(new HashSet<String>(clientRoles));
+            client.setRoles(clientRoles.stream().map(ClientRole::getRole).collect(Collectors.toSet()));
         }
         return clientDao.getClient(clientId);
     }
