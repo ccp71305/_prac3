@@ -6,7 +6,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.ClientRole;
 import com.inttra.mercury.auth.persistence.ClientDao;
-import lombok.extern.java.Log;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
@@ -20,7 +20,7 @@ import java.util.List;
 @Path("/client")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-@Log
+@Slf4j
 public class ClientResource {
     private final ClientDao persistenceLayer;
 
@@ -84,8 +84,14 @@ public class ClientResource {
 
     @POST
     @Timed
-    @Path("/roles")
-    public void addClientRole(List<ClientRole> clientRoles) {
+    @Path("/{clientId}/roles")
+    public void addClientRole(@PathParam("clientId") String clientId, List<ClientRole> clientRoles) {
+        for (ClientRole clientRole : clientRoles) {
+            if (!(clientRole.getClientId().equals(clientId))) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+        }
+
         for (ClientRole clientRole : clientRoles) {
             persistenceLayer.addClientRole(clientRole);
         }

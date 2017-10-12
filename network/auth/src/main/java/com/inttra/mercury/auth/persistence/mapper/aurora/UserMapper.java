@@ -2,7 +2,13 @@ package com.inttra.mercury.auth.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserRole;
-import org.apache.ibatis.annotations.*;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -39,7 +45,7 @@ public interface UserMapper {
 
     @Insert("INSERT INTO Network.`User` " +
             "(userId, login, networkParticipantId, firstName, surName, companyName, emailAddress, primaryPhone, lastModifiedDate, lastModifiedBy) " +
-            "VALUES(null, #{loginName}, #{networkParticipantId}, #{firstName}, #{surName}, #{companyName}, #{emailAddress}, #{primaryPhone}, CURRENT_TIMESTAMP, '')")
+            "VALUES(null, #{loginName}, #{networkParticipantId}, #{firstName}, #{surName}, #{companyName}, #{emailAddress}, #{primaryPhone}, CURRENT_TIMESTAMP, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "userId")
     int addUser(User user);
 
@@ -48,4 +54,9 @@ public interface UserMapper {
             "VALUES(#{userId}, #{role}, #{effectiveStartDateUtc}, #{effectiveEndDateUtc}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
     void addUserRole(UserRole userRole);
 
+    @Update("UPDATE Network.`User` " +
+            "SET login=#{loginName}, networkParticipantId=#{networkParticipantId}, firstName=#{firstName}, surName=#{surName}, " +
+            "companyName=#{companyName}, emailAddress=#{emailAddress}, primaryPhone=#{primaryPhone}, lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{lastModifiedBy}" +
+            "WHERE userId=#{userId}")
+    void updateUser(int userId, User user);
 }

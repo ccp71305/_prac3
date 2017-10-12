@@ -32,4 +32,9 @@ public class UserDao {
     public void addUserRole(UserRole userRole) {
         mapper.addUserRole(userRole);
     }
+
+    public User updateUser(int userId, User user) {
+        mapper.updateUser(userId, user);
+        return getUserById(user.getUserId());
+    }
 }
