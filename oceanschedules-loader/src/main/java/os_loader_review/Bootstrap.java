@@ -8,39 +8,55 @@ import lombok.extern.slf4j.Slf4j;
 import os_loader_review.config.GuiceModule;
 import os_loader_review.config.OceanSchedulesLoaderConfig;
 
-import java.io.FileReader;
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 /**
- *
+ * Main class for loading OS data into Elastic Search
  */
 @Slf4j
 public class Bootstrap {
+    private static Injector injector;
 
+    /**
+     * Starts the process for loading of OS data into Elastic Search
+     * @param args - Expects 1 input which is the configuration file for this process
+     */
     public static void main(String[] args) {
-/*
-        Properties props = System.getProperties();
-        props.setProperty("aws.accessKeyId", "AKIAIAJKGWHZSRGFKZ7A");
-        props.setProperty("aws.secretKey", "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");
-*/
+        if (args == null || args.length != 1 || args[0].isEmpty()) {
+            log.error("Missing input. Must provide configuration file");
+            System.exit(-1);
+        }
 
-        try {
-            Injector injector = Guice.createInjector(new GuiceModule(loadConfig(args[0])));
-            loadOceanSchedulesData(injector);
-        } catch (IOException e) {
-            log.error("Failed to load Config File " + e.getMessage());
-            e.printStackTrace();
+        // Start process if config file can be loaded, otherwise exit with error
+        OceanSchedulesLoaderConfig osLoaderConfig;
+        if ( (osLoaderConfig = loadConfig(args[0])) != null) {
+            injector = Guice.createInjector(new GuiceModule(osLoaderConfig));
+            loadOceanSchedulesData();
+        } else {
+            System.exit(-1);
         }
     }
 
-    private static void loadOceanSchedulesData(Injector injector) {
+    private static void loadOceanSchedulesData() {
         final OceanSchedulesLoader oceanSchedulesLoader = injector.getInstance(OceanSchedulesLoader.class);
         oceanSchedulesLoader.loadOceanSchedulesData();
     }
 
-    private static OceanSchedulesLoaderConfig loadConfig(String configPath) throws IOException {
-        final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        return mapper.readValue(new FileReader(configPath), OceanSchedulesLoaderConfig.class);
+    private static OceanSchedulesLoaderConfig loadConfig(String configPath) {
+        try {
+            if (Files.exists(Paths.get(configPath))) {
+                final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
+                return mapper.readValue(new File(configPath), OceanSchedulesLoaderConfig.class);
+            } else {
+                log.error("Could not find file {}", configPath);
+            }
+        } catch(IOException e) {
+            log.error("Error while reading file {}", configPath, e);
+        }
+        return null;
     }
 
 }
