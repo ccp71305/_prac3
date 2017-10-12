@@ -11,7 +11,14 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * {@link OceanSchedulesLoader}
+ * This class is responsible for executing the tasks required for loading OS data into Elastic Search
+ * The current tasks/steps are:
+ * 1. Copy OS data file from S3 to destination folder, which is defined in config file
+ * 2. Create a backup copy of S3 object
+ * 3. Create new Elastic Search Index
+ * 4. Upload OS data into ES index
+ * 5. Remove ES indexes older than 2 days
+  *  {@link OceanSchedulesLoader}
  */
 @Slf4j
 public class OceanSchedulesLoader {
@@ -28,6 +35,14 @@ public class OceanSchedulesLoader {
     @Inject
     private OceanSchedulesLoaderTask oceanSchedulesLoaderTask;
 
+    /**
+     * This method is responsible for managing the OS Loader execution steps
+     * - Copy OS data file from S3 to destination folder, which is defined in config file
+     * - Create a backup copy of S3 object
+     * - Create new Elastic Search Index
+     * - Upload OS data into ES index
+     * - Remove ES indexes older than 2 days
+     */
     public void loadOceanSchedulesData() {
         if (getFileFromS3Bucket()) {
             try {
@@ -47,14 +62,8 @@ public class OceanSchedulesLoader {
         }
     }
 
-    private Boolean getFileFromS3Bucket() {
-        try {
-            oceanSchedulesS3FileGrabberTask.writeFileToDisk(oceanSchedulesLoaderConfig);
-            return true;
-        } catch (IOException ie) {
-            log.error("S3 File Get failed: " + ie.getMessage());
-            return false;
-        }
+    private boolean getFileFromS3Bucket() {
+        return oceanSchedulesS3FileGrabberTask.downloadAndBackupS3ObjectToDisk(oceanSchedulesLoaderConfig);
     }
 
     private String createNewIndex() throws IOException {
