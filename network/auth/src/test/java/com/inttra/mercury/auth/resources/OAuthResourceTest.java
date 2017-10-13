@@ -91,7 +91,7 @@ public class OAuthResourceTest {
               .primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
 
         oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
-        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService);
 
         client = Client.builder().clientId(ODEX).clientName("Test").clientSecret("Secret").clientType("Application")
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
@@ -100,7 +100,7 @@ public class OAuthResourceTest {
 
     @Rule
     public ResourceTestRule resources = ResourceTestRule.builder()
-          .addResource(new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService))
+          .addResource(new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService))
           .addResource(new TestRedirectResource())
           .build();
 

@@ -88,7 +88,7 @@ public class AuthResourceTest {
         jerseyClient = ClientBuilder.newClient();
         oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
 
-        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService);
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret("Secret").clientType("Application")
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").networkParticipantId(1).build();
         clientResource.addClient(client);

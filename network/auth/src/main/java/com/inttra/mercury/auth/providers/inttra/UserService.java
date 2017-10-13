@@ -29,4 +29,15 @@ public class UserService {
         return user;
     }
 
+    public User getUser(int userId) {
+        User user = userDao.getUserById(userId);
+        List<UserRole> userRoles = userDao.getUserRoles(user.getUserId());
+
+        if (userRoles != null) {
+            user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
+        }
+
+        return user;
+    }
+
 }

@@ -48,6 +48,9 @@ public class Token {
     @JsonProperty("token_ttl")
     private int tokenTtl;
 
+    @JsonProperty("scope")
+    private String scope;
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date tokenGeneratedUtc;
 

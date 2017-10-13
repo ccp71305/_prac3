@@ -3,6 +3,7 @@ package com.inttra.mercury.auth.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -10,6 +11,7 @@ import com.inttra.mercury.auth.model.*;
 import com.inttra.mercury.auth.providers.inttra.ClientService;
 import com.inttra.mercury.auth.providers.inttra.EntitlementsService;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.auth.providers.inttra.UserService;
 import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
@@ -51,15 +53,17 @@ public class AuthResource {
     private final PtuiAuthenticator ptuiAuthenticator;
     private final OktaAuthenticator oktaAuthenticator;
     private final EntitlementsService entitlementsService;
+    private final UserService userService;
 
     @Inject
-    public AuthResource(ApplicationConfiguration applicationConfiguration, ClientService clientService, TokenService tokenService, PtuiAuthenticator ptuiAuthenticator, OktaAuthenticator oktaAuthenticator, EntitlementsService entitlementsService) {
+    public AuthResource(ApplicationConfiguration applicationConfiguration, ClientService clientService, TokenService tokenService, PtuiAuthenticator ptuiAuthenticator, OktaAuthenticator oktaAuthenticator, EntitlementsService entitlementsService, UserService userService) {
         this.clientService = clientService;
         this.tokenService = tokenService;
         this.ptuiAuthenticator = ptuiAuthenticator;
         this.oktaAuthenticator = oktaAuthenticator;
         this.odexRedirectURL = UriBuilder.fromUri(applicationConfiguration.getPartnerDetails().getPartnerURL()).build();
         this.entitlementsService = entitlementsService;
+        this.userService = userService;
     }
 
     /**
@@ -126,8 +130,15 @@ public class AuthResource {
             } else {
                 entitlementsService.checkEntitlements(client.getNetworkParticipantId(), rootPath);
             }
+            token.setScope(Joiner.on(" ").join(client.getRoles()));
         } else if (!(token.getUserId() == 0) ) {
-            //TODO
+            User user = userService.getUser(token.getUserId());
+            if (user == null) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            } else {
+                entitlementsService.checkEntitlements(user.getNetworkParticipantId(), rootPath);
+            }
+            token.setScope(Joiner.on(" ").join(user.getRoles()));
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
