@@ -3,16 +3,11 @@ package com.inttra.mercury.auth.providers.okta;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.OktaSession;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.persistence.ClientDao;
-import com.inttra.mercury.auth.persistence.TokenDao;
-import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.okta.sdk.authc.credentials.ClientCredentials;
 import com.okta.sdk.authc.credentials.TokenClientCredentials;
 import com.okta.sdk.client.Client;
-import com.okta.sdk.client.ClientBuilder;
 import com.okta.sdk.client.Clients;
-import com.okta.sdk.resource.user.UserBuilder;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.HeaderParam;
@@ -22,8 +17,6 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.util.Arrays;
-import java.util.HashSet;
 
 @Slf4j
 public class OktaAuthenticator {
@@ -69,10 +62,7 @@ public class OktaAuthenticator {
         ClientCredentials clientCredentials = new TokenClientCredentials(octaAccessToken);
         Client client = Clients.builder().setOrgUrl(octaUrl).setClientCredentials(clientCredentials).build();
         com.okta.sdk.resource.user.User oktaUser = client.getUser(oktaSession.getUserId());
-
-        User user = User.builder().firstName(oktaUser.getProfile().getFirstName())
-              .surName(oktaUser.getProfile().getLastName()).companyId(1000).userId(802287).companyName("")
-              .loginName("CU2000").roles(new HashSet<>(Arrays.asList("CARRIER_WEB_BL_RECALL_USER_ROLE","SHARE_USER_ROLE","CUSTOMER_WEB_BL_SHARE_USER","VGM_VIEWER","PLATINUM_BOOKING_USER","EINVOICE_TRANSACION_HISTORY_VIEWER_USER","BUSINESS_RULE_VIEWER_USER","CUSTOMER_PARENT_CHILD_ADMIN","CONTAINER_MGT_ADMIN_ROLE","CARRIER_WEB_BL_INTERACTIVE_USER_ROLE","CUSTOMER_WEB_BL_APPROVAL_USER","BILLING_FINANCE_ROLE","EINVOICE_DISPUTE_SUBMISSION_USER","BUSINESS_RULE_MANAGER_USER","OS_PREMIUM_USER","CARRIER_SUPER_USER","CUSTOMER_WEB_BL_EDIT_USER","SHIPPING_INSTRUCTIONS_USER","CUSTOMER_WEB_BL_VIEW_USER","CUSTOMER_SECURITY_ADMINISTRATOR","REPORTS_USER","EINVOICE_AUTOMATCH_MANUAL_PROCESS_USER","CONTAINER_MGT_VIEW_ROLE","EINVOICE_DISPUTE_RESPONSE_USER","BOOKING_USER","EINVOICE_DISPUTE_VIEWER_USER","CARRIER_STAFF","EINVOICE_VIEWER_USER","TRACK_AND_TRACE_USER","VGM_CREATOR","CONTAINER_MGT_UPDATE_ROLE","CARRIER_SECURITY_ADMINISTRATOR","CARRIER_WEB_BL_UPLOAD_USER_ROLE"))).build();
+        User user = User.builder().loginName(oktaUser.getProfile().getLogin()).build();
         return user;
     }
 

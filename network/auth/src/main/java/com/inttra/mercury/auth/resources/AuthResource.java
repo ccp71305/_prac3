@@ -81,14 +81,18 @@ public class AuthResource {
         Client client = clientService.validateCredentials(client_id, client_secret, grant_type);
 
         if (grant_type.equals(CLIENT_CREDENTIALS)) {
-            return tokenService.generateToken(client, CLIENT_CREDENTIALS,null);
+            Token token = tokenService.generateToken(client, CLIENT_CREDENTIALS,null);
+            token.setScope(Joiner.on(" ").join(client.getRoles()));
+            return token;
         } else if (grant_type.equals(SESSION_KEY)) {
             if (Strings.isNullOrEmpty(code)) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
 
             User user = ptuiAuthenticator.authenticate(code);
-            return tokenService.generateToken(client, SESSION_KEY, getUserJson(user));
+            Token token = tokenService.generateToken(client, SESSION_KEY, getUserJson(user));
+            token.setScope(Joiner.on(" ").join(user.getRoles()));
+            return token;
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
@@ -115,7 +119,10 @@ public class AuthResource {
                                               @QueryParam("redirectUrl") String redirectUrl) {
         User user = oktaAuthenticator.validateSessionToken(sessionToken);
         Client client = clientService.validateCredentials(clientId, null, SESSION_KEY);
-        return tokenService.generateToken(client, PASSWORD, getUserJson(user));
+        User inttraUser = userService.getUser(user.getLoginName());
+        Token token = tokenService.generateToken(client, PASSWORD, getUserJson(user));
+        token.setScope(Joiner.on(" ").join(inttraUser.getRoles()));
+        return token;
     }
 
     @GET
@@ -123,7 +130,7 @@ public class AuthResource {
     @Path("/validate")
     public Token validateToken(@HeaderParam("access_token") String access_token, String rootPath) {
         Token token = tokenService.validateToken(access_token);
-        if (!Strings.isNullOrEmpty(token.getClientId())) {
+        if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
             Client client = clientService.getClient(token.getClientId());
             if (client == null) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
@@ -131,7 +138,7 @@ public class AuthResource {
                 entitlementsService.checkEntitlements(client.getNetworkParticipantId(), rootPath);
             }
             token.setScope(Joiner.on(" ").join(client.getRoles()));
-        } else if (!(token.getUserId() == 0) ) {
+        } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) )) {
             User user = userService.getUser(token.getUserId());
             if (user == null) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
