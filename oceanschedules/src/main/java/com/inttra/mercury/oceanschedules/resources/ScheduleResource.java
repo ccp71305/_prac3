@@ -31,14 +31,20 @@ public class ScheduleResource {
 
     /**
      *
-     *
      * @param uriInfo
      * @param securityContext
      * @throws MercuryUuidException
      * @authentication Required
+     * @oauth2Scope user
      * @responseType com.inttra.mercury.oceanschedules.rto.Schedule
      * @implicitParam scac|String|query|true|||||true|carrier SCAC code
-     *
+     * @implicitParam searchDate|String|query|true|||||false|search date in format yyyy-MM-dd
+     * @implicitParam searchDateType|String|query|true||||byArrivalDate,byDepartureDate|false|Search date type which can be 'byArrivalDate' or 'byDepartureDate'
+     * @implicitParam originPort|String|query|true|||||false|origin port UN location code
+     * @implicitParam destinationPort|String|query|true|||||false|destination port UN location code
+     * @implicitParam weeksOut|Integer|query|true||1|6|1,2,3,4,5,6|false|number of weeks to include in the search. Can be a single digit between 1 and 6
+     * @implicitParam includeNearbyOriginPorts|boolean|query|false||||true,false|false|includes nearby ports to the submitted originPort
+     * @implicitParam includeNearbyDestinationPorts|boolean|query|false||||true,false|false|includes nearby ports to the submitted destinationPort
      */
     @GET
     @Timed

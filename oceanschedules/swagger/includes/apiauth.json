@@ -1,0 +1,17 @@
+{
+	"oauth2": {
+		"type": "oauth2",
+		"scopes": [{
+			"scope": "user",
+			"description": "Standard Carma Scope allowing access to the authenticated user"
+		}],
+		"grantTypes": {
+			"implicit": {
+				"loginEndpoint": {
+					"url": "https://api-dev.car.ma/security/oauth/authorize"
+				},
+				"tokenName": "access_token"
+			}
+		}
+	}
+}
