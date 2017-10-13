@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.carrierservice.model.CarrierService;
 import com.inttra.mercury.carrierservice.model.TradeLane;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceDao;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.validation.constraints.NotNull;
@@ -42,10 +43,10 @@ public class CarrierServiceResource {
     public List<CarrierService> getServices(@QueryParam("load") int loadLocationId,
                                             @QueryParam("discharge") int dischargeLocationId,
                                             @NotNull @QueryParam("participantid") Integer carrierParticipantId,
-                                            @Pattern(regexp = TradeLane.PATTERN,
+                                            @Pattern(regexp = TradeLane.TRADELANE_OR_EMPTY,
                                                     message = TradeLane.VALIDATION_MESSAGE)
                                             @QueryParam("tradelane") String tradeLane) {
-        if (tradeLane == null) {
+        if (StringUtils.isBlank(tradeLane)) {
             return carrierServiceDao.getCarrierServices(carrierParticipantId);
         } else {
             return carrierServiceDao.getCarrierServicesByTradeLane(carrierParticipantId,
