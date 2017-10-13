@@ -36,6 +36,7 @@ public class Bootstrap {
             injector = Guice.createInjector(new GuiceModule(osLoaderConfig));
             loadOceanSchedulesData();
         } else {
+            log.error("Could not load configuration file");
             System.exit(-1);
         }
     }

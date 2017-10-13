@@ -3,7 +3,7 @@ package os_loader_review.tasks;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import lombok.extern.slf4j.Slf4j;
-import os_loader_review.config.OceanSchedulesLoaderConfig;
+import os_loader_review.config.S3Config;
 
 import java.io.File;
 import java.io.IOException;
@@ -13,20 +13,13 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 /**
- *
+ * This class is used to manage copying objects from S3 to disk
+ * and to backup those objects within the S3 bucket
  */
 @Slf4j
 public class OceanSchedulesS3FileGrabberTask {
 
     private static final String DATE_PATTERN = "yyyy-MM-dd";
-
-    private boolean invalidStringValue(String value, String fieldName) {
-        if (value == null || value.isEmpty()) {
-            log.error("Missing value for {}",fieldName);
-            return true;
-        }
-        return false;
-    }
 
     private File getAndDeleteFile(String path, String filename){
         File file = new File(path + "/" + filename);
@@ -69,21 +62,24 @@ public class OceanSchedulesS3FileGrabberTask {
         return true;
     }
 
-    public boolean downloadAndBackupS3ObjectToDisk(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig) {
+    /**
+     * This method will
+     * - Copy S3 object to destination folder (as specified in configuration object)
+     * - Create a backup copy of S3 object by appending the current date to object name
+     * - Delete original S3 object
+     * @param s3Config - S3 Configuration object
+     * @return
+     */
+    public boolean downloadAndBackupS3ObjectToDisk(S3Config s3Config) {
         final AmazonS3 s3Client = AmazonS3ClientBuilder.defaultClient();
         if (s3Client == null) {
             log.error("Could not create S3 client.");
             return false;
         }
 
-        final String s3BucketPath = oceanSchedulesLoaderConfig.getS3Config().getS3BucketPath();
-        final String fileStashLocation = oceanSchedulesLoaderConfig.getS3Config().getFileStashLocation();
-        final String s3ObjectName = oceanSchedulesLoaderConfig.getS3Config().getS3ObjectName();
-        if (invalidStringValue(s3BucketPath, "s3BucketPath") ||
-                invalidStringValue(fileStashLocation, "fileStashLocation") ||
-                invalidStringValue(s3ObjectName, "s3ObjectName")) {
-            return false;
-        }
+        final String s3BucketPath = s3Config.getS3BucketPath();
+        final String fileStashLocation = s3Config.getFileStashLocation();
+        final String s3ObjectName = s3Config.getS3ObjectName();
 
         if (!s3Client.doesObjectExist(s3BucketPath, s3ObjectName)) {
             log.error("Could not find carrier schedule file in the the s3 bucket {} with object name {}", s3BucketPath , s3ObjectName);
@@ -91,7 +87,7 @@ public class OceanSchedulesS3FileGrabberTask {
         }
 
         File existingFileLocation;
-        if ((existingFileLocation = getAndDeleteFile(fileStashLocation , s3ObjectName))==null) {
+        if ((existingFileLocation = getAndDeleteFile(fileStashLocation , s3ObjectName))== null) {
             return  false;
         }
 
