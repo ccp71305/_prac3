@@ -14,7 +14,7 @@ public class TradeLane {
     public static final String KEY_SEPARATOR = "-";
     public static final String TITLE_SEPARATOR = " - ";
     public static final String INTRA_PREFIX = "Intra-";
-    public static final String TRADELANE_OR_EMPTY = "^(|((AF|AS|EU|OC|NA|SA)-(AF|AS|EU|OC|NA|SA)))$";
+    public static final String TRADELANE_OR_EMPTY = "((AF|AS|EU|OC|NA|SA)-(AF|AS|EU|OC|NA|SA))?";
     public static final String VALIDATION_MESSAGE = "is invalid, should consist of 2 continent codes separated by dash: AF-EU";
 
 
