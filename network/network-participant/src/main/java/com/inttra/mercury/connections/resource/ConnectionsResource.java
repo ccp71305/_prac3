@@ -86,7 +86,7 @@ public class ConnectionsResource {
     public Map<Integer, Boolean> verifyConnection(
             @NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
             @NotNull @QueryParam("type") ConnectionType type,
-            @NotEmpty @QueryParam("targetId") List<Integer> idsToVerify) {
+            @NotEmpty @QueryParam("targetId") Set<Integer> idsToVerify) {
         return connectionSearchService.
                 verifyConnectionBetweenParticipants(globalParticipantId, type, idsToVerify);
     }
