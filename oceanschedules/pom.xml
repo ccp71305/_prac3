@@ -276,7 +276,7 @@
                             </docletArtifact>
                             <reportOutputDirectory>${project.build.outputDirectory}</reportOutputDirectory>
                             <useStandardDocletOptions>false</useStandardDocletOptions>
-                            <additionalparam>-apiVersion 1.0.0 -docBasePath /oceanschedules/apidocs -apiBasePath /oceanschedules</additionalparam>
+                            <additionalparam>-apiVersion 1.0.0 -docBasePath /oceanschedules/apidocs -apiBasePath http://localhost:8080/oceanschedules</additionalparam>
                         </configuration>
                         <goals>
                             <goal>javadoc</goal>
