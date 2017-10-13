@@ -1,9 +1,9 @@
-package com.inttra.mercury.cam.bookingNotice.service;
+package com.inttra.mercury.cam.bookingnotice.service;
 
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.bookingNotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingNotice.model.BookingNoticeSubmitResponse;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeSubmitResponse;
 
 import javax.inject.Inject;
 import java.util.List;

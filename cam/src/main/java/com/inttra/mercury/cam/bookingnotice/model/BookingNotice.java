@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.bookingNotice.model;
+package com.inttra.mercury.cam.bookingnotice.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

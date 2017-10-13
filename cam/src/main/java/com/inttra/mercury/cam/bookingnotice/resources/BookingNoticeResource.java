@@ -1,10 +1,10 @@
-package com.inttra.mercury.cam.bookingNotice.resources;
+package com.inttra.mercury.cam.bookingnotice.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.bookingNotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingNotice.model.BookingNoticeSubmitResponse;
-import com.inttra.mercury.cam.bookingNotice.service.BookingNoticeService;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeSubmitResponse;
+import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -17,7 +17,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 
-@Path("/booking-notice")
+@Path("/booking-notices")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Slf4j

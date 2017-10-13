@@ -1,7 +1,7 @@
-package com.inttra.mercury.cam.bookingNotice.resources;
+package com.inttra.mercury.cam.bookingnotice.resources;
 
-import com.inttra.mercury.cam.bookingNotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingNotice.service.BookingNoticeService;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeService;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;

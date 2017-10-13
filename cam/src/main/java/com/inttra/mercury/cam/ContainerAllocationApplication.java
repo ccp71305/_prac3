@@ -1,7 +1,7 @@
 package com.inttra.mercury.cam;
 
 import com.inttra.mercury.InttraServer;
-import com.inttra.mercury.cam.bookingNotice.resources.BookingNoticeResource;
+import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeResource;
 import com.inttra.mercury.cam.config.ContainerAllocationApplicationInjector;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
 import com.inttra.mercury.cam.config.DynamoTableComand;
