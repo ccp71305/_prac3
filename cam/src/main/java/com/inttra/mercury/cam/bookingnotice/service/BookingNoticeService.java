@@ -11,11 +11,12 @@ import java.util.UUID;
 
 @Singleton
 public class BookingNoticeService {
+
     @Inject
     public BookingNoticeService() {
     }
 
-    public BookingNoticeSubmitResponse submitBookings(List<BookingNotice> bkNotices, final User user) {
+    public BookingNoticeSubmitResponse submitBookings(List<BookingNotice> bookingNotices, final User user) {
         BookingNoticeSubmitResponse response = new BookingNoticeSubmitResponse();
         response.setTrackingId(UUID.randomUUID().toString());
         response.setMessage("Request Validated and Accepted.");
