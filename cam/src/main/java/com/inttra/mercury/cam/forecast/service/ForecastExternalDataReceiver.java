@@ -84,6 +84,7 @@ public class ForecastExternalDataReceiver {
         final List<Integer> carrierIds = forecastDetails.getAllocationPreferences().stream()
                 .map(AllocationPreference::getCarrierParticipantId)
                 .filter(Objects::nonNull)
+                .distinct()
                 .collect(Collectors.toList());
         return networkParticipantServiceClient.verifyConnectionBetweenParticipants(
                 globalParticipantId,
