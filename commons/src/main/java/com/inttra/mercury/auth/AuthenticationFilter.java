@@ -1,5 +1,6 @@
 package com.inttra.mercury.auth;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -18,9 +19,8 @@ import javax.ws.rs.container.PreMatching;
 import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.io.IOException;
 import java.security.Principal;
-import java.util.Optional;
-import java.util.StringTokenizer;
 
 @Singleton
 @PreMatching
@@ -28,7 +28,10 @@ import java.util.StringTokenizer;
 @Slf4j
 public class AuthenticationFilter implements ContainerRequestFilter {
 
+    public static final String CLIENT_CREDENTIALS = "client_credentials";
     public static final String SESSION_KEY = "session_key";
+    public static final String PASSWORD = "password";
+
 
     private OAuthProvider oAuthProvider;
     private MercuryAuthorizer mercuryAuthorizer;
@@ -48,72 +51,55 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
         // TODO : Change to DynamicFeature or equivalent (Annotation based)
         // TODO: make ui-configuration webservice auth protected
-        if ("/oceanschedules/services/ping".equals(path)
+        if (isExemptedPath(containerRequestContext, path)) {
+            return;
+        } else if ("/network/ui-configuration".equals(path)) {
+            Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
+            if (sessionKeyCookie == null) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+            User user = ptuiAuthenticator.authenticate(sessionKeyCookie.getValue());
+            containerRequestContext.setSecurityContext(createSecurityContext(user));
+            return;
+        }
+
+        String authToken = containerRequestContext.getHeaderString("Authorization");
+        if (!Strings.isNullOrEmpty(authToken)) {
+            Token token = oAuthProvider.validateToken(authToken, rootPath);
+            loadPrincipalContext(containerRequestContext, authToken, token, path);
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+    }
+
+    private boolean isExemptedPath(ContainerRequestContext containerRequestContext, String path) {
+        return "/oceanschedules/services/ping".equals(path)
               || "/network/services/ping".equals(path)
               || "/cam/services/ping".equals(path)
               || "/network/auth".equals(path)
               || "/network/auth/validate".equals(path)
               || "/network/auth/token".equals(path)
-              || "OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod())) {
-            return;
-        } else if ("/network/ui-configuration".equals(path)) {
-            Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
-
-            if (sessionKeyCookie == null) {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-            }
-
-            User user = ptuiAuthenticator.authenticate(sessionKeyCookie.getValue());
-            containerRequestContext.setSecurityContext(createSecurityContext(user));
-
-            return;
-        }
-
-        try {
-            String authToken = containerRequestContext.getHeaderString("Authorization");
-            if (!Strings.isNullOrEmpty(authToken)) {
-                String token_type = authToken.substring(0, 6);
-                String access_token = authToken.substring(7);
-
-                Token token = validateToken(token_type, access_token, rootPath);
-                loadUserInfo(containerRequestContext, authToken, token, path);
-            } else {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-            }
-        } catch (StringIndexOutOfBoundsException sbe) {
-            log.error("Token Validation Failed", sbe);
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
-
+              || "OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod());
     }
 
-    private void loadUserInfo(ContainerRequestContext containerRequestContext, String authToken, Token token, String path) {
+    private void loadPrincipalContext(ContainerRequestContext containerRequestContext, String authToken, Token token, String path) {
         try {
             if (!("/network/auth/validate-user".equals(path))) {
-                User user = oAuthProvider.getUserInfo(authToken);
-                if (user != null) {
-                    containerRequestContext.setSecurityContext(createSecurityContext(user));
+                if (token.getGrantType().equals(SESSION_KEY)) {
+                    User user = getUserFromToken(token);
+                    if (user != null) {
+                        containerRequestContext.setSecurityContext(createSecurityContext(user));
+                    }
+                } else if (token.getGrantType().equals(PASSWORD)) {
+                    // TODO: Need to implement InttraPrincipal
+                } else if (token.getGrantType().equals(CLIENT_CREDENTIALS)) {
+                    // TODO: Need to implement InttraPrincipal
                 }
             }
         } catch (Throwable e) {
             // TODO : remove the exception handling and mock up security context
             log.error("Cookie Authentication failure", e);
             containerRequestContext.setSecurityContext(mockedSecurityContext());
-        }
-    }
-
-    private Token validateToken(String token_type, String access_token, String rootPath) {
-        if ("Bearer".equals(token_type) && (!Strings.isNullOrEmpty(access_token))) {
-            Token token = oAuthProvider.validateToken(access_token, rootPath);
-
-            if (null == token || !oAuthProvider.isTokenValid(token)) {
-                log.error("Token Validation Failed");
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-            } else {
-                return token;
-            }
-        } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
 
@@ -149,5 +135,13 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 .loginName("CU2000")
                 .companyId(809056)
                 .build());
+    }
+
+    private User getUserFromToken(Token token) throws IOException {
+        if (token.getUserDetails() != null) {
+            return new ObjectMapper().readValue(token.getUserDetails(), User.class);
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
     }
 }
