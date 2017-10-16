@@ -84,7 +84,6 @@ public class AuthenticationFilterTest {
         when(oAuthProvider.getUserInfo("TestToken")).thenReturn(User.builder().companyId(1).companyName("Test")
               .emailAddress("a@b.com").firstName("John").surName("Doe").loginName("Tester")
               .primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
-        when(oAuthProvider.isTokenValid(token)).thenReturn(true);
         authenticationFilter.filter(mockedRequest);
     }
 

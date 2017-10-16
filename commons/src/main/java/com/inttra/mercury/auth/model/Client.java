@@ -19,7 +19,7 @@ import java.util.Set;
 @JsonInclude(JsonInclude.Include.NON_DEFAULT)
 @Data
 @Builder
-public class Client implements Principal {
+public class Client extends InttraPrincipal {
 
     @JsonProperty("client_name")
     private String clientName;
@@ -40,7 +40,7 @@ public class Client implements Principal {
     private int tokenTtl;
 
     @JsonProperty("networkParticipantId")
-    private int networkParticipantId;
+    private Integer networkParticipantId;
 
     private String status;
 
@@ -57,7 +57,7 @@ public class Client implements Principal {
     private Set<String> roles;
 
     public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType,
-                  int tokenTtl, int networkParticipantId, String status, String createdBy, Date createdDateUtc,
+                  int tokenTtl, Integer networkParticipantId, String status, String createdBy, Date createdDateUtc,
                   String lastModifiedBy, Date lastModifiedByDateUtc, Set<String> roles) {
         this.clientName = clientName;
         this.clientId = clientId;

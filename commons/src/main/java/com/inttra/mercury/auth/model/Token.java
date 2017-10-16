@@ -60,7 +60,8 @@ public class Token {
     @JsonIgnore
     private String userDetails;
 
-    public Token(String clientId, int userId, String accessToken, String tokenType, String grantType, String tokenExpiryType, int tokenTtl, Date tokenGeneratedUtc, Date tokenLastAccessUtc, String userDetails) {
+    public Token(String clientId, int userId, String accessToken, String tokenType, String grantType, String tokenExpiryType,
+                 int tokenTtl, String scope, Date tokenGeneratedUtc, Date tokenLastAccessUtc, String userDetails) {
         this.clientId = clientId;
         this.userId = userId;
         this.accessToken = accessToken;
@@ -68,6 +69,7 @@ public class Token {
         this.grantType = grantType;
         this.tokenExpiryType = tokenExpiryType;
         this.tokenTtl = tokenTtl;
+        this.scope = scope;
         this.tokenGeneratedUtc = tokenGeneratedUtc;
         this.tokenLastAccessUtc = tokenLastAccessUtc;
         this.userDetails = userDetails;

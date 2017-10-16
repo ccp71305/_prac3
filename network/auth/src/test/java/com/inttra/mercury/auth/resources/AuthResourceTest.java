@@ -4,9 +4,11 @@ import com.inttra.mercury.auth.model.*;
 import com.inttra.mercury.auth.persistence.EntitlementsDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.auth.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.auth.providers.inttra.ClientService;
 import com.inttra.mercury.auth.providers.inttra.EntitlementsService;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.auth.providers.inttra.UserService;
 import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.base.GuiceDatabaseRule;
@@ -47,6 +49,8 @@ public class AuthResourceTest {
 
     private static ClientService clientService;
 
+    private static UserService userService;
+
     private static PtuiAuthenticator ptuiAuthenticator;
 
     private static OktaAuthenticator oktaAuthenticator;
@@ -62,7 +66,7 @@ public class AuthResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(ClientMapper.class, TokenMapper.class),
+            Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class),
             Collections.emptyList(),
             ServiceName.AUTH
     );
@@ -72,6 +76,7 @@ public class AuthResourceTest {
         clientResource = databaseRule.getInstance(ClientResource.class);
         tokenService = databaseRule.getInstance(TokenService.class);
         clientService = databaseRule.getInstance(ClientService.class);
+        userService = databaseRule.getInstance(UserService.class);
 
         entitlementsDao = mock(EntitlementsDao.class);
         entitlementsService = new EntitlementsService(entitlementsDao);

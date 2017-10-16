@@ -82,7 +82,9 @@ public class AuthResource {
 
         if (grant_type.equals(CLIENT_CREDENTIALS)) {
             Token token = tokenService.generateToken(client, CLIENT_CREDENTIALS,null);
-            token.setScope(Joiner.on(" ").join(client.getRoles()));
+            if (client.getRoles() != null) {
+                token.setScope(Joiner.on(" ").join(client.getRoles()));
+            }
             return token;
         } else if (grant_type.equals(SESSION_KEY)) {
             if (Strings.isNullOrEmpty(code)) {
@@ -121,7 +123,9 @@ public class AuthResource {
         Client client = clientService.validateCredentials(clientId, null, SESSION_KEY);
         User inttraUser = userService.getUser(user.getLoginName());
         Token token = tokenService.generateToken(client, PASSWORD, getUserJson(user));
-        token.setScope(Joiner.on(" ").join(inttraUser.getRoles()));
+        if (user.getRoles() != null) {
+            token.setScope(Joiner.on(" ").join(inttraUser.getRoles()));
+        }
         return token;
     }
 
@@ -137,7 +141,9 @@ public class AuthResource {
             } else {
                 entitlementsService.checkEntitlements(client.getNetworkParticipantId(), rootPath);
             }
-            token.setScope(Joiner.on(" ").join(client.getRoles()));
+            if (client.getRoles() != null) {
+                token.setScope(Joiner.on(" ").join(client.getRoles()));
+            }
         } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) )) {
             User user = userService.getUser(token.getUserId());
             if (user == null) {

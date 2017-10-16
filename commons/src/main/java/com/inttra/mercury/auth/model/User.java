@@ -1,6 +1,7 @@
 package com.inttra.mercury.auth.model;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Builder;
 import lombok.Data;
@@ -13,7 +14,7 @@ import java.util.Set;
 @JsonInclude(JsonInclude.Include.NON_DEFAULT)
 @Data
 @Builder
-public class User implements Principal {
+public class User extends InttraPrincipal {
 
     private Integer userId;
     private String firstName;
@@ -51,6 +52,7 @@ public class User implements Principal {
      * @return the name of this principal.
      */
     @Override
+    @JsonIgnore
     public String getName() {
         return this.firstName + " " + this.surName;
     }
