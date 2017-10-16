@@ -47,7 +47,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     @Override
     public void filter(ContainerRequestContext containerRequestContext) {
         String path = containerRequestContext.getUriInfo().getRequestUri().getPath();
-        String rootPath = path.split(",")[1];
+        String rootPath = path.split("/")[1];
 
         // TODO : Change to DynamicFeature or equivalent (Annotation based)
         // TODO: make ui-configuration webservice auth protected
@@ -68,7 +68,11 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         String authToken = containerRequestContext.getHeaderString("Authorization");
         if (!Strings.isNullOrEmpty(authToken)) {
             Token token = oAuthProvider.validateToken(authToken, rootPath);
-            loadPrincipalContext(containerRequestContext, authToken, token, path);
+            if (token != null) {
+                loadPrincipalContext(containerRequestContext, authToken, token, path);
+            } else {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
