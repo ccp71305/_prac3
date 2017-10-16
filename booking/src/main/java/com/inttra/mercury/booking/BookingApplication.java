@@ -2,27 +2,23 @@ package com.inttra.mercury.booking;
 
 
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
-
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.booking.resources.BookingResource;
+import com.inttra.mercury.util.CollectionSupport;
 
 public class BookingApplication {
 
     public static void main(final String[] args) throws Exception {
 
-        /** Add Resources **/
-        List<Class<?>> resourceList = new ArrayList<>();
-        //resourceList.add(Resource.class);
-
         InttraServer<BookingConfig> server = InttraServer.<BookingConfig>builder()
-                //.moduleGenerator(GuiceModule::generator) //Custom Modules
+                .moduleGenerator(BookingApplicationInjector::generator)
                 //.command() // Custom Commands
                 //.tasks() // Custom Tasks.
                 //.bundle(Assets) // Include Asset Bundle
                 //.exceptionMappers(List<ExceptionMappers) //Custom Exception Mappers
                 .configurationClass(BookingConfig.class) // App Config
-                .resources(resourceList) // Jersey Resources
+                .resources(CollectionSupport.list(BookingResource.class)) // Jersey Resources
                 .build();
 
         server.run(args);

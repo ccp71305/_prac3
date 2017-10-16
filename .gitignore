@@ -21,3 +21,10 @@ local/
 /db-migration/src/main/resources/dev.connection.properties
 /network/server/nbactions.xml
 /oceanschedules-loader/nbactions.xml
+.settings/
+.classpath
+.project
+*~
+local/
+test-output/
+
