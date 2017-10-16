@@ -45,6 +45,8 @@ serviceDefinitions:
     uri: http://localhost:8095
   - name: geography
     uri: http://localhost:8095
+  - name: carrier-service
+    uri: http://localhost:8095
 
 metrics:
   frequency: 5 second                       # Default is 1 second.

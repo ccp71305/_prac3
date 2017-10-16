@@ -1,8 +1,10 @@
 package com.inttra.mercury.connections.service;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.alias.model.Alias;
+import com.inttra.mercury.alias.model.OwnerEntityType;
+import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
-import com.inttra.mercury.connections.model.Alias;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionDetails;
 import com.inttra.mercury.connections.model.ConnectionType;
@@ -21,15 +23,14 @@ public class ConnectionInvitationService {
 
     private final ConnectionsDao connectionsDao;
     private final NetworkParticipantService networkParticipantService;
-    private final AliasServiceClient aliasServiceClient;
+    private final ParticipantAliasService participantAliasService;
 
     @Inject
     public ConnectionInvitationService(final ConnectionsDao connectionsDao,
-                                       final NetworkParticipantService networkParticipantDao,
-                                       final AliasServiceClient aliasServiceClient) {
+                                       final NetworkParticipantService networkParticipantDao, ParticipantAliasService participantAliasService) {
         this.connectionsDao = connectionsDao;
         this.networkParticipantService = networkParticipantDao;
-        this.aliasServiceClient = aliasServiceClient;
+        this.participantAliasService = participantAliasService;
     }
 
     @Transactional
@@ -52,8 +53,8 @@ public class ConnectionInvitationService {
 
             Optional<Alias> newAlias = Optional.empty();
             if (StringUtils.isNotBlank(invitation.getAlias())) {
-                final Alias alias = new Alias(clientParentId, invitedParticipantId, invitation.getAlias(), true, true);
-                newAlias = aliasServiceClient.create(alias, accessToken);
+                final Alias alias = new Alias(OwnerEntityType.PARTICIPANT, clientParentId, invitedParticipantId, invitation.getAlias(), true, true);
+                newAlias = participantAliasService.create(alias);
             }
 
             String alias = newAlias.map(Alias::getAlias).orElse(null);

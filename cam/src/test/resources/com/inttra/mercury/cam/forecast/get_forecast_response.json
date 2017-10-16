@@ -1,0 +1,28 @@
+[
+  {
+    "uniqueId": "$IGNORED$",
+    "globalParticipantId": 1,
+    "yearAndWeek": 201747,
+    "quantity": 0,
+    "teuQuantity": 0.0,
+    "details": {
+      "customerParticipantId": 1,
+      "customerName": "cuname",
+      "portOfLoad": {
+        "locationId": 1,
+        "unlocCode": "unlocode1",
+        "portName": "portname1"
+      },
+      "portOfDischarge": {
+        "locationId": 2,
+        "unlocCode": "unlocode2",
+        "portName": "portname2"
+      },
+      "containerType": "R2D2",
+      "containerTypeDescription": "Hemisphere Cylinder",
+      "comments": "comments...",
+      "allocationPreferences": []
+    },
+    "version": 1
+  }
+]

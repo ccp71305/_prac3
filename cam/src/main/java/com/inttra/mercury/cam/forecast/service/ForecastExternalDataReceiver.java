@@ -6,6 +6,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.service.ContainerTypeService;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
@@ -26,14 +27,16 @@ public class ForecastExternalDataReceiver {
     private final GeographyClient geographyClient;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final ContractService contractService;
+    private final ContainerTypeService containerTypeService;
 
     @Inject
     public ForecastExternalDataReceiver(final GeographyClient geographyClient,
                                         final NetworkParticipantServiceClient networkParticipantServiceClient,
-                                        final ContractService contractService) {
+                                        final ContractService contractService, ContainerTypeService containerTypeService) {
         this.geographyClient = geographyClient;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.contractService = contractService;
+        this.containerTypeService = containerTypeService;
     }
 
     public ForecastExternalData getForecastExternalData(final ForecastDetails forecastDetails,
@@ -42,15 +45,17 @@ public class ForecastExternalDataReceiver {
         final int podLocationId = forecastDetails.getPortOfDischarge().getLocationId();
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         final int customerParticipantId = forecastDetails.getCustomerParticipantId();
+        final String containerType = forecastDetails.getContainerType();
 
         return ForecastExternalData.builder()
                 .globalParticipantId(globalParticipantId)
                 .customer(networkParticipantServiceClient.getNetworkParticipantById(customerParticipantId).orElse(null))
-                .isCustomerValid(isItMyCustomer(globalParticipantId, customerParticipantId))
+                .isCustomerValid(isMyCustomer(globalParticipantId, customerParticipantId))
                 .portOfLoad(geographyClient.getLocationById(polLocationId).orElse(null))
                 .portOfDischarge(geographyClient.getLocationById(podLocationId).orElse(null))
                 .contracts(getContractsMap(forecastDetails))
                 .carriersValidity(getCarriersValidityMap(globalParticipantId, forecastDetails))
+                .containerType(containerTypeService.getContainerType(containerType).orElse(null))
                 .build();
     }
 
@@ -65,7 +70,7 @@ public class ForecastExternalDataReceiver {
                 Function.identity()));
     }
 
-    private boolean isItMyCustomer(final Integer globalParticipantId, final Integer customerParticipantId) {
+    private boolean isMyCustomer(final Integer globalParticipantId, final Integer customerParticipantId) {
         final Map<Integer, Boolean> isCustomerValidMap = networkParticipantServiceClient.verifyConnectionBetweenParticipants(
                 globalParticipantId,
                 CONNECTION_CUSTOMER_TYPE,
@@ -79,6 +84,7 @@ public class ForecastExternalDataReceiver {
         final List<Integer> carrierIds = forecastDetails.getAllocationPreferences().stream()
                 .map(AllocationPreference::getCarrierParticipantId)
                 .filter(Objects::nonNull)
+                .distinct()
                 .collect(Collectors.toList());
         return networkParticipantServiceClient.verifyConnectionBetweenParticipants(
                 globalParticipantId,

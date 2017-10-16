@@ -69,7 +69,11 @@ public class ContractDaoTest {
     @Test
     public void shouldFindOnlyContractsWithGivenIds() {
         // when
-        final List<Contract> all = contractDao.findByIds(ImmutableList.of("12|#123||", "14|#345||"));
+        List<String> contracts = ImmutableList.of(
+                c1.constructPrimaryKey(),
+                c1.constructPrimaryKey(), // intentionally duplicated
+                c3.constructPrimaryKey());
+        final List<Contract> all = contractDao.findByIds(contracts);
 
         // then
         assertThat(all).isNotEmpty().hasSize(2).containsOnly(c1, c3);
@@ -112,7 +116,7 @@ public class ContractDaoTest {
 
     private Contract createContract(int globalParticipantId, String contractNumber) {
         ArrayList<Commitment> commitments = new ArrayList<>();
-        commitments.add(new Commitment(RateType.FAK, 1, "accountName"));
+        commitments.add(new Commitment(RateType.NAC, 1, 100, "accountName"));
         final Contract contract = Contract.builder()
                 .globalParticipantId(globalParticipantId)
                 .contractNumber(contractNumber)

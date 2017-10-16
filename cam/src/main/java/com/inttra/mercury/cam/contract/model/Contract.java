@@ -23,6 +23,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
+import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -49,7 +50,7 @@ public class Contract implements Versioned, Auditable {
 
     @NotEmpty
     @DynamoDBAttribute(attributeName = "contractNumber")
-    private String contractNumber; //TODO : evaluate how long it could be
+    private String contractNumber;
 
     @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
     @DynamoDBAttribute(attributeName = "effectiveFrom")
@@ -70,6 +71,7 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBAttribute
     private Audit audit;
 
+    @Valid
     @NotEmpty
     @DynamoDBAttribute(attributeName = "commitments")
     private List<Commitment> commitments;
@@ -84,12 +86,11 @@ public class Contract implements Versioned, Auditable {
                 + (effectiveUntil == null ? "" : effectiveUntil.toEpochDay());
     }
 
-    @JsonIgnore
     @DynamoDBIgnore
     public boolean isActive(){
         final LocalDate now = LocalDate.now();
         return (effectiveFrom == null && effectiveUntil == null) 
-                || !((now.isBefore(effectiveFrom) || now.isAfter(effectiveUntil)));
+                || !(now.isBefore(effectiveFrom) || now.isAfter(effectiveUntil));
     }
     
     @ValidationMethod(message = "Incorrect effectiveFrom date. Should be in (-2 years, +3 years) range.")
@@ -98,8 +99,11 @@ public class Contract implements Versioned, Auditable {
     public boolean isEffectiveFromValid() {
         if (effectiveFrom != null) {
             final LocalDate now = LocalDate.now();
-            return effectiveFrom.isAfter(now.minus(2, ChronoUnit.YEARS))
-                    && effectiveFrom.isBefore(now.plus(3, ChronoUnit.YEARS));
+            final LocalDate startDateBoundary = now.minus(2, ChronoUnit.YEARS);
+            final LocalDate endDateBoundary = now.plus(3, ChronoUnit.YEARS);
+
+            return (effectiveFrom.isEqual(startDateBoundary) || effectiveFrom.isAfter(startDateBoundary))
+                    && (effectiveFrom.isBefore(endDateBoundary) || effectiveFrom.isEqual(endDateBoundary));
         }
         return true;
     }
@@ -109,8 +113,11 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBIgnore
     public boolean isEffectiveUntilValid() {
         if (effectiveFrom != null && effectiveUntil != null) {
-            final LocalDate now = LocalDate.now();
-            return effectiveUntil.isAfter(effectiveFrom) && effectiveUntil.isBefore(now.plus(3, ChronoUnit.YEARS));
+            final LocalDate startDateBoundary = effectiveFrom;
+            final LocalDate endDateBoundary = effectiveFrom.plus(3, ChronoUnit.YEARS);
+
+            return effectiveUntil.isAfter(startDateBoundary)
+                    && (effectiveUntil.isBefore(endDateBoundary) || effectiveUntil.isEqual(endDateBoundary));
         }
         return true;
     }

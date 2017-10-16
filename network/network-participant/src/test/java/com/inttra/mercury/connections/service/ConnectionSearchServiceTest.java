@@ -2,6 +2,7 @@ package com.inttra.mercury.connections.service;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.service.ParticipantAliasService;
@@ -25,6 +26,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -132,7 +134,7 @@ public class ConnectionSearchServiceTest {
     public void verifyConnectionBetweenParticipants_shouldReturnProperVerificationMap() {
         // given
         final Integer id1 = 101, id2 = 102, id3 = 103, id4 = 104, id5 = 105;
-        final List<Integer> idList = ImmutableList.of(id1, id2, id3, id4, id5);
+        final Set<Integer> idList = ImmutableSet.of(id1, id2, id2, id3, id4, id5);
         final List<ConnectionDetails> connectionDetails = Stream.of(id1, id3, id4)
                 .map(id -> new ConnectionDetails(CUSTOMER_GLOBAL_PARENT_ID, id))
                 .collect(Collectors.toList());

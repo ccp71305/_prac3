@@ -13,7 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
+import java.util.Optional;
 
 @Slf4j
 public abstract class AbstractDynamoDBRepository<T extends Versioned, K> implements DynamoDBRepository<T, K> {
@@ -37,7 +37,7 @@ public abstract class AbstractDynamoDBRepository<T extends Versioned, K> impleme
 
         List<DynamoDBMapper.FailedBatch> failedBatches = tableMapper.batchSave(entities);
 
-        /**
+        /*
          * Splitting to 25-items chunks and retry is already inside of default implementation of DynamoDBMapper.
          * Failed items are guaranteed to fail again on attempt to save them (hash/key invalid,
          * size limit, insufficient provisioned throughput, duplicates in the batch, etc.)
@@ -55,8 +55,9 @@ public abstract class AbstractDynamoDBRepository<T extends Versioned, K> impleme
     }
 
     @Override
-    public T findOne(final K hashKey) {
-        return tableMapper.load(hashKey);
+    public Optional<T> findOne(final K hashKey) {
+        T loadedObject = tableMapper.load(hashKey);
+        return Optional.ofNullable(loadedObject);
     }
 
     @Override
@@ -78,10 +79,8 @@ public abstract class AbstractDynamoDBRepository<T extends Versioned, K> impleme
 
     @Override
     public void delete(final K hashKey) {
-        final T toDelete = this.findOne(hashKey);
-        if (Objects.nonNull(toDelete)) {
-            tableMapper.delete(toDelete);
-        }
+        final Optional<T> toDelete = this.findOne(hashKey);
+        toDelete.ifPresent(tableMapper::delete);
     }
 
     private List<T> fetchAllResults(PaginatedList<T> paginatedList) {

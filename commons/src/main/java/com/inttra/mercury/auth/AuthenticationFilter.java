@@ -8,8 +8,7 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
-import lombok.extern.slf4j.Slf4j;
-
+import java.security.Principal;
 import javax.annotation.Priority;
 import javax.ws.rs.Priorities;
 import javax.ws.rs.WebApplicationException;
@@ -21,6 +20,7 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.security.Principal;
+import lombok.extern.slf4j.Slf4j;
 
 @Singleton
 @PreMatching
@@ -38,7 +38,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     private PtuiAuthenticator ptuiAuthenticator;
 
     @Inject
-    public AuthenticationFilter(MercuryAuthorizer mercuryAuthorizer, OAuthProvider oAuthProvider, PtuiAuthenticator ptuiAuthenticator) {
+    public AuthenticationFilter(MercuryAuthorizer mercuryAuthorizer, OAuthProvider oAuthProvider,
+            PtuiAuthenticator ptuiAuthenticator) {
         this.mercuryAuthorizer = mercuryAuthorizer;
         this.oAuthProvider = oAuthProvider;
         this.ptuiAuthenticator = ptuiAuthenticator;

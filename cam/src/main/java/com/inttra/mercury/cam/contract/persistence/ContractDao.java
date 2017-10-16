@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.contract.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -24,6 +25,10 @@ public class ContractDao extends AbstractDynamoDBRepository<Contract, String> {
         super(dynamoDBMapper.newTableMapper(Contract.class));
     }
 
+    public ContractDao(DynamoDBTableMapper<Contract, String, ?> mapper) {
+        super(mapper);
+    }
+
     public List<Contract> findByGlobalParticipantId(final Integer globalParticipantId) {
         final Map<String, AttributeValue> eav = new HashMap<>();
         eav.put(":val1", new AttributeValue().withN(globalParticipantId.toString()));
@@ -40,6 +45,7 @@ public class ContractDao extends AbstractDynamoDBRepository<Contract, String> {
     public List<Contract> findByIds(final List<String> contractIds) {
         final List<Contract> itemsToGet = contractIds.stream()
                 .filter(Objects::nonNull)
+                .distinct()
                 .map(id -> Contract.builder().uniqueId(id).build())
                 .collect(Collectors.toList());
         return tableMapper.batchLoad(itemsToGet);

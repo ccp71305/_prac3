@@ -1,6 +1,8 @@
 package com.inttra.mercury.connections.service;
 
-import com.inttra.mercury.connections.model.Alias;
+import com.inttra.mercury.alias.model.Alias;
+import com.inttra.mercury.alias.model.OwnerEntityType;
+import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
@@ -16,12 +18,12 @@ import static com.inttra.mercury.networkparticipant.service.NetworkParticipantSe
 @Singleton
 public class InvitationValidationService {
     private final NetworkParticipantService networkParticipantService;
-    private final AliasServiceClient aliasServiceClient;
+    private final ParticipantAliasService participantAliasService;
 
     @Inject
-    public InvitationValidationService(NetworkParticipantService networkParticipantService, AliasServiceClient aliasServiceClient) {
+    public InvitationValidationService(NetworkParticipantService networkParticipantService, ParticipantAliasService participantAliasService) {
         this.networkParticipantService = networkParticipantService;
-        this.aliasServiceClient = aliasServiceClient;
+        this.participantAliasService = participantAliasService;
     }
 
     /**
@@ -55,7 +57,7 @@ public class InvitationValidationService {
 
     private void validateAlias(NetworkParticipant participant, ParticipantInvitation invitation, Set<String> violations, String accessToken) {
         final int globalParentId = getGlobalParentId(participant);
-        Optional<Alias> optionalAlias = aliasServiceClient.getNetworkParticipantByAlias(globalParentId, invitation.getAlias(), accessToken);
+        Optional<Alias> optionalAlias = participantAliasService.getAlias(OwnerEntityType.PARTICIPANT, globalParentId, invitation.getAlias());
         optionalAlias.ifPresent(alias ->
                 violations.add("Alias is already in use"));
     }

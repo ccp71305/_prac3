@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.carrierservice.model.CarrierService;
 import com.inttra.mercury.carrierservice.model.TradeLane;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceDao;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.validation.constraints.NotNull;
@@ -17,6 +18,7 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
+import java.util.Optional;
 
 @Singleton
 @Path("/carrier/service")
@@ -41,10 +43,10 @@ public class CarrierServiceResource {
     public List<CarrierService> getServices(@QueryParam("load") int loadLocationId,
                                             @QueryParam("discharge") int dischargeLocationId,
                                             @NotNull @QueryParam("participantid") Integer carrierParticipantId,
-                                            @Pattern(regexp = TradeLane.PATTERN,
+                                            @Pattern(regexp = TradeLane.TRADELANE_OR_EMPTY,
                                                     message = TradeLane.VALIDATION_MESSAGE)
                                             @QueryParam("tradelane") String tradeLane) {
-        if (tradeLane == null) {
+        if (StringUtils.isBlank(tradeLane)) {
             return carrierServiceDao.getCarrierServices(carrierParticipantId);
         } else {
             return carrierServiceDao.getCarrierServicesByTradeLane(carrierParticipantId,
@@ -59,7 +61,7 @@ public class CarrierServiceResource {
     @GET
     @Timed
     @Path("/{serviceId}")
-    public CarrierService getServiceById(@PathParam("serviceId") int serviceId) {
-        return carrierServiceDao.getServiceById(serviceId);
+    public Optional<CarrierService> getServiceById(@PathParam("serviceId") int serviceId) {
+        return Optional.ofNullable(carrierServiceDao.getServiceById(serviceId));
     }
 }

@@ -26,22 +26,46 @@ import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiFunction;
+import javax.ws.rs.client.Client;
+import javax.ws.rs.ext.ExceptionMapper;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.jetty.servlets.DoSFilter;
 import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
 
-import javax.ws.rs.client.Client;
-import javax.ws.rs.ext.ExceptionMapper;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.BiFunction;
-
 /**
  * Inttra Server
+ *
+ * Opinionated configuration of Dropwizard with defaults specific to Inttra deployment and infrastructure to enable
+ * rapid bootstrapping of new apps.
+ *
+ * Feature Highlights
+ * Security:
+ *  - Basic DoS Filter
+ *  - Secured Resources via Authentication Filter
+ *  - Automatic injection of secrets from AWS SSM store.
+ *      Replace secret values in yaml with ${awsps:/inttra/[env]/[app]/[secret_name]}
+ *  - Custom CORS Filter
+ *
+ * Ops:
+ *  - Basic Healthcheck/Ping
+ *  - Database Healthcheck for Aurora users.
+ *  - Datadog monitoring through configuration
+ *
+ * Resources:
+ *  - Default Jersey Client
+ *  - Optional configs for Elasticsearch, Database, etc.. see com.inttra.mercury.config package.
+ *
+ *
+ *
+ *
+ *
  */
 @Slf4j
 public class InttraServer<T extends ApplicationConfiguration> extends Application<T> {
@@ -79,7 +103,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
             HashMap<String, Class<? extends HealthCheck>> healthCheckMap,
             Class<T> configurationClass,
             List<ExceptionMapper> exceptionMappers,
-            AssetsBundle bundle ) {
+            AssetsBundle bundle) {
         this.guiceModules = guiceModules;
         this.moduleGenerators = moduleGenerators;
         this.resources = resources;

@@ -43,6 +43,8 @@ serviceDefinitions:
     uri: https://mercury-api.alpha.inttra.com
   - name: geography
     uri: https://mercury-api.alpha.inttra.com
+  - name: carrier-service
+    uri: https://mercury-api.alpha.inttra.com
 
 dynamoDBPrefix: inttra_int_cfast_
 

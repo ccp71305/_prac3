@@ -25,5 +25,6 @@
         <module>network/configuration-service</module>
         <module>network/aliases</module>
         <module>cam</module>
+        <module>booking</module>
     </modules>
 </project>

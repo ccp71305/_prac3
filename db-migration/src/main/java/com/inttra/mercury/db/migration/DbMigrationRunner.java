@@ -39,6 +39,7 @@ public class DbMigrationRunner {
             flyway.setLocations(projectCommonScripts, projectEnvScripts);
 
             flyway.setTable(METADATA_PREFIX + project);
+            flyway.repair();
             flyway.migrate();
         });
     }

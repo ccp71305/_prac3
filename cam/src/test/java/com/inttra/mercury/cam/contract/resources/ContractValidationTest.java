@@ -77,6 +77,7 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
     public void validate_effectiveFromDate_beforeRange() {
         // given
         contractToValidate.setEffectiveFrom(LocalDate.MIN);
+        contractToValidate.setEffectiveUntil(LocalDate.MIN.plus(1, ChronoUnit.DAYS));
 
         // when
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
@@ -90,11 +91,11 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
                 "Incorrect effectiveFrom date. Should be in (-2 years, +3 years) range."
         ));
     }
-    
+
     @Test
     public void validate_effectiveFromDate_afterRange() {
         // given
-        contractToValidate.setEffectiveFrom(LocalDate.MAX);
+        contractToValidate.setEffectiveFrom(LocalDate.MAX.minus(3, ChronoUnit.YEARS));
 
         // when
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
@@ -127,7 +128,7 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
                 "Incorrect effectiveUntil date. Should be in (effectiveFrom, +3 years) range."
         ));
     }
-    
+
     @Test
     public void validate_effectiveUntilDate_afterRange() {
         // given
@@ -182,26 +183,40 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
     @Test
     public void validate_commitmentsContent() {
         // given
-        final Commitment c1 = Commitment.builder().rateType(RateType.FAK).build();
-        final Commitment c2 = Commitment.builder().rateType(RateType.NAC).build();
-        final Commitment c3 = Commitment.builder().rateType(RateType.FAK).build();
+        final Commitment c1 = Commitment.builder()
+                .mqcsInTEUs(10)
+                .rateType(RateType.FAK).build();
+        final Commitment c2 = Commitment.builder()
+                .mqcsInTEUs(10)
+                .rateType(RateType.NAC).build();
+        final Commitment c3 = Commitment.builder()
+                .mqcsInTEUs(10)
+                .rateType(RateType.FAK).build();
         contractToValidate.setCommitments(ImmutableList.of(c1, c2, c3));
 
         // when
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
 
         // then
-        assertThat(validationResults).isNotEmpty().hasSize(1);
+        assertThat(validationResults).isNotEmpty().hasSize(3);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors).contains(new ValidationError(
-                "commitmentListValid",
-                "Contract could contain only one commitment with type FAK")
+                        "commitmentListValid",
+                        "Contract could contain only one commitment with type FAK"),
+                new ValidationError(
+                        "commitments[1].accountIdSetForNAC",
+                        "accountId is required for rate type of NAC"),
+                new ValidationError(
+                        "commitments[1].accountNameSetForNAC",
+                        "accountName is required for rate type of NAC")
         );
     }
 
     private Contract createValidContract() {
-        final Commitment commitment = Commitment.builder().build();
+        final Commitment commitment = Commitment.builder()
+                .rateType(RateType.FAK)
+                .mqcsInTEUs(10).build();
         final LocalDate now = LocalDate.now();
         return Contract.builder()
                 .carrierParticipantId(12)

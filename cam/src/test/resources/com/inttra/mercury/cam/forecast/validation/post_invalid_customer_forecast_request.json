@@ -1,0 +1,25 @@
+{
+  "forecasts": [
+    {
+      "yearAndWeek": 201710,
+      "quantity": 10
+    }
+  ],
+  "details": {
+    "customerParticipantId": 101,
+    "portOfLoad": {
+      "locationId": 1,
+      "portName": "Shanghai, China"
+    },
+    "portOfDischarge": {
+      "locationId": 2,
+      "portName": "Shanghai, China"
+    },
+    "containerType": "42R1",
+    "allocationPreferences": [
+      {
+        "rateType": "FAK"
+      }
+    ]
+  }
+}

@@ -85,7 +85,3 @@ metrics:
         apiKey: 6e7a9baece7a210a6b377b816338620a
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
-        
-serviceDefinitions:
-  - name: alias
-    uri: https://mercury-api.beta.inttra.com
