@@ -1,13 +1,3 @@
-CREATE TABLE IF NOT EXISTS `Module` (
-  `code` varchar(70) NOT NULL DEFAULT '',
-  `rootPath` VARCHAR(256) NULL DEFAULT NULL,
-  `description` varchar(256) DEFAULT NULL,
-  `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
-  `lastModifiedBy` varchar(35) DEFAULT NULL,
-  PRIMARY KEY (`code`),
-  UNIQUE KEY `code_UNIQUE` (`code`)
-) ENGINE=InnoDB;
-
 CREATE TABLE `User` (
   `userId` INT(11) NOT NULL AUTO_INCREMENT,
   `login` varchar(256) NOT NULL,
@@ -28,8 +18,7 @@ CREATE TABLE `Role` (
   `description` varchar(256) DEFAULT NULL,
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35) DEFAULT NULL,
-  PRIMARY KEY (`role`),
-  FOREIGN KEY (`module`) REFERENCES `Module` (`code`)
+  PRIMARY KEY (`role`)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `Network`.`UserRole` (
