@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS `Network`.`Entitlement` (
 /** Adding column rootPath to  module - synonymous with the rootPath parameter in Drop Wizard Config... **/
 
 ALTER TABLE Module
-  ADD COLUMN `rootPath` VARCHAR(256) NULL DEFAULT NULL;
+  ADD COLUMN `rootPath` VARCHAR(256) AFTER `code`;
 
 
 
