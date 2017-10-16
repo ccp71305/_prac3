@@ -88,18 +88,20 @@ public class NetworkParticipantDaoTest {
 
     @Test
     public void getNetworkParticipant() throws Exception {
-        NetworkParticipant networkParticipant1 = addNetworkParticipant("test");
+        NetworkParticipant networkParticipant1 = addNetworkParticipant("testget");
 
         NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build();
         List<NetworkFunction> networkFunctions = new ArrayList<>();
         networkFunctions.add(networkFunction);
 
         NetworkParticipant np = new NetworkParticipant();
-        np.setName("test");
+        np.setName("testget");
         np.setNetworkFunction(networkFunctions);
 
-        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(null, "test",
+        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(null, "testget",
         null, null, networkFunctions, null, true);
+
+        System.out.println(networkParticipants.size());
         NetworkParticipant actualNetworkParticipant = networkParticipants.get(0);
         assertEquals(networkParticipant1.getId(), actualNetworkParticipant.getId());
         assertThat(actualNetworkParticipant.isRegistered()).isTrue();
