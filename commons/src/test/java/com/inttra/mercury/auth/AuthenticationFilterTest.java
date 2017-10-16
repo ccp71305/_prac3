@@ -46,7 +46,7 @@ public class AuthenticationFilterTest {
         this.ptuiAuthenticator = mock(PtuiAuthenticator.class);
         oktaConfig = mock(OktaConfig.class);
 
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", userPrincipalUri, oktaConfig));
         this.authenticationFilter = new AuthenticationFilter(mercuryAuthorizer, oAuthProvider, ptuiAuthenticator);
 
         this.mockedRequest = mock(ContainerRequest.class);
@@ -61,7 +61,7 @@ public class AuthenticationFilterTest {
 
     @Test
     public void testFilterNoToken() throws Exception {
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", userPrincipalUri, oktaConfig));
         when(mockedRequest.getHeaderString("Authorization")).thenReturn("Bearer ");
         when(mockedRequest.getMethod()).thenReturn("GET");
 
@@ -79,7 +79,7 @@ public class AuthenticationFilterTest {
         Token token = Token.builder().accessToken("ksadhjfvbladsflsdbf").clientId("2").grantType("client_credentials").tokenExpiryType("InactivityTimeout").tokenTtl( 3600)
               .tokenGeneratedUtc(new Date()).tokenLastAccessUtc(new Date()).build();
 
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(true, "uri", "uri", "uri", oktaConfig));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(true, "uri", "uri", "uri", userPrincipalUri, oktaConfig));
         when(oAuthProvider.validateToken("TestToken", "oceanschedules")).thenReturn(token);
         when(oAuthProvider.getUserInfo("TestToken")).thenReturn(User.builder().companyId(1).companyName("Test")
               .emailAddress("a@b.com").firstName("John").surName("Doe").loginName("Tester")

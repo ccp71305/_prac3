@@ -88,7 +88,7 @@ public class AuthResourceTest {
               .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module(ModuleType.OceanSchedule).rootPath("oceanschedules").build()));
 
         oktaConfig = new OktaConfig("https://dev-369520.oktapreview.com", "00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV");
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", userPrincipalUri, oktaConfig));
         when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails("odex", "/redirect/validate"));
         jerseyClient = ClientBuilder.newClient();
         oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
@@ -124,6 +124,13 @@ public class AuthResourceTest {
 
         Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), null, null, "client_credentials", "");
         authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
+    }
+
+    @Test
+    public void getPrincipal() throws Exception {
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), null, null, "client_credentials", "");
+        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken());
+        assertEquals(client.getNetworkParticipantId(), inttraPrincipal.getNetworkParticipantId());
     }
 
     @Test

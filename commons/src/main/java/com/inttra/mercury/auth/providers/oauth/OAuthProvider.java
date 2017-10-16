@@ -13,6 +13,7 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.nio.file.attribute.UserPrincipal;
 import java.util.Calendar;
 import java.util.Date;
 
@@ -28,12 +29,14 @@ public class OAuthProvider {
 
     private final String oauthTokenValidationUri;
     private final String getUserInfoUri;
+    private final String inttraPrincipalURL;
 
     @Inject
     public OAuthProvider(Client jerseyClient, ApplicationConfiguration applicationConfiguration) {
         this.jerseyClient = jerseyClient;
         this.oauthTokenValidationUri = applicationConfiguration.getSecurityResources().getOauthTokenValidationUri();
         this.getUserInfoUri = applicationConfiguration.getSecurityResources().getUserInfoUri();
+        this.inttraPrincipalURL = applicationConfiguration.getSecurityResources().getUserInfoUri();
     }
 
     public Token validateToken(String authToken, String rootPath) {
@@ -70,7 +73,21 @@ public class OAuthProvider {
         } else {
             response.close();
             log.error("Load User Exception: " + response.getStatus());
-            return null;
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+    }
+
+    public UserPrincipal getUserPrincipal(String accessToken) {
+        WebTarget webResource = jerseyClient.target(inttraPrincipalURL);
+        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("Authorization", accessToken);
+        Response response = invocationBuilder.get();
+
+        if (response.getStatus() == HTTP_SUCCESS_RETURN_CODE) {
+            return response.readEntity(UserPrincipal.class);
+        } else {
+            response.close();
+            log.error("Load User Exception: " + response.getStatus());
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
     }
 

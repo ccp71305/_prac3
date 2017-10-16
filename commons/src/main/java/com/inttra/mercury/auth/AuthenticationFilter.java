@@ -53,7 +53,9 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         // TODO: make ui-configuration webservice auth protected
         if (isExemptedPath(containerRequestContext, path)) {
             return;
-        } else if ("/network/ui-configuration".equals(path)) {
+        }
+
+        if ("/network/ui-configuration".equals(path)) {
             Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
             if (sessionKeyCookie == null) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);

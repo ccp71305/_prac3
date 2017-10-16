@@ -14,7 +14,7 @@ import javax.ws.rs.core.Response;
 import java.util.List;
 
 /**
- * {@inheritDoc}
+ * Client Resource - Supports managing a client for a network participant
  */
 @Singleton
 @Path("/client")
@@ -30,7 +30,7 @@ public class ClientResource {
     }
 
     /**
-     * {@inheritDoc}
+     * get client for a client id
      */
     @GET
     @Timed
@@ -40,11 +40,6 @@ public class ClientResource {
         return persistenceLayer.getClient(clientId);
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@see https://stormpath.com/blog/put-or-post}
-     */
     @POST
     @Timed
     public Client addClient(Client client) {
@@ -52,11 +47,6 @@ public class ClientResource {
         return persistenceLayer.createClient(client);
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@see https://stormpath.com/blog/put-or-post}
-     */
     @PUT
     @Path("/{clientId}")
     @Timed
@@ -70,11 +60,6 @@ public class ClientResource {
 
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@see https://stormpath.com/blog/put-or-post}
-     */
     @DELETE
     @Path("/{clientId}")
     @Timed
@@ -97,9 +82,6 @@ public class ClientResource {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @GET
     @Timed
     @Path("/{clientId}/roles")

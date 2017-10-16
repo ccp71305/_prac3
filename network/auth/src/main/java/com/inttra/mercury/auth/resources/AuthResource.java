@@ -131,6 +131,20 @@ public class AuthResource {
 
     @GET
     @Timed
+    @Path("/principal")
+    public InttraPrincipal getPrincipal(@HeaderParam("Authorization") String access_token) {
+        Token token = tokenService.validateToken(access_token);
+        if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
+            return clientService.getClient(token.getClientId());
+        } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) )) {
+            return userService.getUser(token.getUserId());
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+    }
+
+    @GET
+    @Timed
     @Path("/validate")
     public Token validateToken(@HeaderParam("Authorization") String access_token, String rootPath) {
         Token token = tokenService.validateToken(access_token);

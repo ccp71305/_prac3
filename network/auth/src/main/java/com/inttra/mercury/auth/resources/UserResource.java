@@ -15,7 +15,7 @@ import javax.ws.rs.core.Response;
 import java.util.List;
 
 /**
- * {@inheritDoc}
+ * Resource for User Management
  */
 @Singleton
 @Path("/user")
@@ -32,9 +32,6 @@ public class UserResource {
         this.oktaUserService = oktaUserService;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @GET
     @Timed
     @Path("/{userId}")
@@ -42,11 +39,6 @@ public class UserResource {
         return persistenceLayer.getUserById(userId);
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@see https://stormpath.com/blog/put-or-post}
-     */
     @POST
     @Timed
     public User addUser(User user) {
@@ -55,11 +47,6 @@ public class UserResource {
         return persistenceLayer.addUser(newUser);
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@see https://stormpath.com/blog/put-or-post}
-     */
     @PUT
     @Path("/{userId}")
     @Timed
@@ -88,9 +75,6 @@ public class UserResource {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @GET
     @Timed
     @Path("/{userId}/roles")
