@@ -1,6 +1,8 @@
 package com.inttra.mercury.connections.service;
 
-import com.inttra.mercury.connections.model.Alias;
+import com.inttra.mercury.alias.model.Alias;
+import com.inttra.mercury.alias.model.OwnerEntityType;
+import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
@@ -24,7 +26,7 @@ public class InvitationValidationServiceTest {
     public static final int ANOTHER_COMPANY_ID = 764356;
 
     @Mock
-    private AliasServiceClient aliasService;
+    private ParticipantAliasService participantAliasService;
     @Mock
     private NetworkParticipantService networkParticipantService;
 
@@ -87,8 +89,8 @@ public class InvitationValidationServiceTest {
         NetworkParticipant branch = new NetworkParticipant();
         branch.setGlobalParentId(JAS_GLOBAL_ID);
         given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(branch);
-        given(aliasService.getNetworkParticipantByAlias(JAS_GLOBAL_ID, "ExistingAlias", "token"))
-                .willReturn(Optional.of(new Alias(JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true)));
+        given(participantAliasService.getAlias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, "ExistingAlias"))
+                .willReturn(Optional.of(new Alias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true)));
 
         //when
         ParticipantInvitation invitation = new ParticipantInvitation();
@@ -126,8 +128,8 @@ public class InvitationValidationServiceTest {
         client.setGlobalParentId(JAS_GLOBAL_ID);
         given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID)).willReturn(Optional.of(client));
         given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(client);
-        given(aliasService.getNetworkParticipantByAlias(JAS_GLOBAL_ID, "ExistingAlias", "token"))
-                .willReturn(Optional.of(new Alias(JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true)));
+        given(participantAliasService.getAlias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, "ExistingAlias"))
+                .willReturn(Optional.of(new Alias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true)));
 
         //when
         ParticipantInvitation invitation = new ParticipantInvitation();
