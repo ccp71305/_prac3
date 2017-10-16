@@ -78,8 +78,8 @@ public class OceanSchedulesS3FileGrabberTask {
         }
 
         final String s3BucketPath = s3Config.getS3BucketPath();
-        final String fileStashLocation = s3Config.getFileStashLocation();
-        final String s3ObjectName = s3Config.getS3ObjectName();
+        final String fileStashLocation = s3Config.getOsCarrierDataFileStashLocation();
+        final String s3ObjectName = s3Config.getS3OSCarrierDataObjectName();
 
         if (!s3Client.doesObjectExist(s3BucketPath, s3ObjectName)) {
             log.error("Could not find carrier schedule file in the the s3 bucket {} with object name {}", s3BucketPath , s3ObjectName);

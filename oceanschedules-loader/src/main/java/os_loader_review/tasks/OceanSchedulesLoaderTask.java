@@ -11,7 +11,10 @@ import os_loader_review.config.OceanSchedulesLoaderConfig;
 import os_loader_review.model.OSRecord;
 import os_loader_review.utility.CSVReader;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiFunction;
 
 /**
  *
@@ -19,7 +22,6 @@ import java.util.List;
 @Slf4j
 public class OceanSchedulesLoaderTask {
 
-    public static final String DATE_FORMAT = "yyyy-MM-dd HH:mm:ss";
     private SparkConf sparkConf;
     private OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
 
@@ -38,20 +40,34 @@ public class OceanSchedulesLoaderTask {
     public boolean loadOceanSchedulesData(String indexName) {
         Boolean loadStatus = false;
         sparkConf.set("es.resource", indexName + "/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_resource());
-        String file = oceanSchedulesLoaderConfig.getS3Config().getFileStashLocation() + "/" +oceanSchedulesLoaderConfig.getS3Config().getS3ObjectName();
+        String file = oceanSchedulesLoaderConfig.getS3Config().getOsCarrierDataFileStashLocation() + "/" +oceanSchedulesLoaderConfig.getS3Config().getS3OSCarrierDataObjectName();
 
         try {
+            final AtomicInteger  lineCounter= new AtomicInteger(1);
             JavaSparkContext jsc = new JavaSparkContext(sparkConf);
             Function mapFunction = (Function<String, OSRecord>) line -> {
+                lineCounter.addAndGet(1);
                 List<String> parsedLine = CSVReader.parseLine(line, ";".charAt(0));
                 if (parsedLine.size() > 1) {
-                    OSRecord sd = new OSRecord(parsedLine.get(0), parsedLine.get(1), parsedLine.get(3), parsedLine.get(4),
-                          parsedLine.get(5), parsedLine.get(6), parsedLine.get(7), parsedLine.get(8), parsedLine.get(9),
-                          parsedLine.get(13), parsedLine.get(15), parsedLine.get(16),
-                          parsedLine.get(17), parsedLine.get(19), parsedLine.get(25));
+                    OSRecord sd = new OSRecord(
+                            parsedLine.get(OSRecord.SCHEDULE_ID_IDX),
+                            parsedLine.get(OSRecord.CARRIER_ID_IDX),
+                            parsedLine.get(OSRecord.COMPANY_NAME_IDX),
+                            parsedLine.get(OSRecord.VESSEL_NAME_IDX),
+                            parsedLine.get(OSRecord.VOYAGE_NUMBER_IDX),
+                            parsedLine.get(OSRecord.LLOYDS_NUMBER_IDX),
+                            parsedLine.get(OSRecord.LOAD_PORT_ID_IDX),
+                            parsedLine.get(OSRecord.LOAD_PORT_DESCRIPTION_IDX),
+                            parsedLine.get(OSRecord.LOAD_PORT_UN_CODE_IDX),
+                            parsedLine.get(OSRecord.LOAD_DEPARTURE_DATE_IDX),
+                            parsedLine.get(OSRecord.DESTINATION_PORT_ID_IDX),
+                            parsedLine.get(OSRecord.DESTINATION_PORT_DESCRIPTION_IDX),
+                            parsedLine.get(OSRecord.DESTINATION_PORT_UN_CODE_IDX),
+                            parsedLine.get(OSRecord.DESTINATION_ARRIVAL_DATE_IDX),
+                            parsedLine.get(OSRecord.SERVICE_NAME_IDX));
                     return sd;
                 } else {
-                    log.error("Line Format Error: " + line);
+                    log.error("Line {} has a format error. Line Content: {}",lineCounter, line);
                     return new OSRecord();
                 }
             };
@@ -59,7 +75,7 @@ public class OceanSchedulesLoaderTask {
             JavaEsSpark.saveToEs(rdd_records, sparkConf.get("es.resource"));
             loadStatus = true;
         } catch (Exception e) {
-            log.error("Load Failed: " + e.getMessage());
+            log.error("Load Failed: ",e);
         }
 
         return loadStatus;
