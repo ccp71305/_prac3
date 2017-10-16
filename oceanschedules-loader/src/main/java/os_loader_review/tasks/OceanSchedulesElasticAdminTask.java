@@ -81,7 +81,7 @@ public class OceanSchedulesElasticAdminTask {
             URL resource = OceanSchedulesElasticAdminTask.class.getResource(OS_INDEX_DEF);
             esJsonIndexRequest = new String(Files.readAllBytes(Paths.get(resource.toURI())));
         } catch (IOException | URISyntaxException e) {
-            log.error("Error while reading Ocean Schedules Elasticsearch Index Definition File {}",OS_INDEX_DEF, e );
+            log.error("Error while reading Ocean Schedules Elasticsearch Index Definition File {}", OS_INDEX_DEF, e );
             return false;
         }
         return true;
@@ -90,9 +90,8 @@ public class OceanSchedulesElasticAdminTask {
     private Response getResponseWithSignedHeader(String url,
                                                  String method,
                                                  String payload) {
-        try {
+        try(RestClient client = getElasticRestClient()) {
             HttpEntity entity = new NStringEntity(payload, ContentType.APPLICATION_JSON);
-            RestClient client = getElasticRestClient();
             Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
             Response response = client.performRequest(method, url, Collections.<String, String>emptyMap(), entity, signedHeaders);
             client.close();
@@ -265,10 +264,10 @@ public class OceanSchedulesElasticAdminTask {
 
 
     /**
-     * Delete indexes older than 2 days
+     * Delete indexes older than 2 days from current index
      * @param currentIndex
      */
-    public void deleteOldIndex(String currentIndex) {
+    public void deleteIndexOlderThan2Days(String currentIndex) {
         log.info("Retrieving old indices to remove.");
         List<String> indicesToRemove = getOldIndicesToRemove(currentIndex);
         if (indicesToRemove != null && !indicesToRemove.isEmpty()) {

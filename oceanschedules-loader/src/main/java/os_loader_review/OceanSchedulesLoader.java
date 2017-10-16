@@ -41,23 +41,28 @@ public class OceanSchedulesLoader {
      * - Create a backup copy of S3 object
      * - Create new Elastic Search Index
      * - Upload OS data into ES index
+     * - Reassign alias to current (most recently created) ES index
      * - Remove ES indexes older than 2 days
      */
     public void loadOceanSchedulesData() {
         if (getFileFromS3Bucket()) {
             List<String> indicesWithAlias = oceanSchedulesElasticAdminTask.getIndicesWithAlias();
             if (indicesWithAlias == null) {
-                throw new RuntimeException("Error occurred while retrieving ES indices");
+                log.error("Error occurred while retrieving ES indices. Stopped processing");
+                return;
             }
             // Create index for today's date
             String indexWithCurrentDate = createIndexWithCurrentDate();
             if (indexWithCurrentDate == null) {
-                throw new RuntimeException("Error occurred while creating new index");
+                log.error("Error occurred while creating new index. Stopped processing");
+                return;
             }
-            Boolean loadStatus = oceanSchedulesLoaderTask.loadOceanSchedulesData(indexWithCurrentDate);
-            if (loadStatus) {
+            boolean loadPassed = oceanSchedulesLoaderTask.loadOceanSchedulesData(indexWithCurrentDate);
+            if (loadPassed) {
                 reassignAliasToNewIndex(indexWithCurrentDate, indicesWithAlias);
                 deleteIndexOlderThan2Days(indexWithCurrentDate.replace("\\\\", ""));
+            } else {
+                log.error("Did not load OS data to Elasticsearch. Stopped processing");
             }
         }
     }
@@ -75,7 +80,7 @@ public class OceanSchedulesLoader {
     }
 
     private void deleteIndexOlderThan2Days(String currentIndex) {
-        oceanSchedulesElasticAdminTask.deleteOldIndex(currentIndex);
+        oceanSchedulesElasticAdminTask.deleteIndexOlderThan2Days(currentIndex);
     }
 
 }
