@@ -25,3 +25,7 @@ VALUES('oceanschedules', 'OCEANSCHEDULE_USER', '2017-10-12 00:00:00', null, 'Adm
 INSERT INTO Network.ClientRole
 (clientId, `role`, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt)
 VALUES('odex', 'NETWORK_USER', '2017-10-12 00:00:00', null, 'Admin', '2017-10-12 00:00:00');
+
+INSERT INTO Network.ClientRole
+(clientId, `role`, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt)
+VALUES('booking_app', 'NETWORK_USER', '2017-10-12 00:00:00', null, 'Admin', '2017-10-12 00:00:00');
