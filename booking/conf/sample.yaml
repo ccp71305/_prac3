@@ -10,9 +10,8 @@ server:
     - type: http
       port: 23494
 
-
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
       level: INFO
@@ -20,6 +19,13 @@ logging:
       level: INFO
     "org.coursera.metrics.datadog.transport":
       level: INFO
+    "com.amazonaws.auth.profile.internal.BasicProfileConfigLoader":
+      level: ERROR
+
+securityResources:
+  ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: http://localhost:8095/network/auth/validate
+  userInfoUri: http://localhost:8095/network/auth/validate-user
 
 jerseyClient:
   minThreads: 32
@@ -30,11 +36,6 @@ jerseyClient:
   chunkedEncodingEnabled: false
   timeout: 2s
 
-securityResources:
-  ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: http://localhost:8095/network/auth/validate
-  userInfoUri: http://localhost:8095/network/auth/validate-user
-
 serviceDefinitions:
   - name: auth
     uri: http://localhost:8095
@@ -44,21 +45,10 @@ serviceDefinitions:
   - name: network-services
     uri: http://localhost:8095
 
-metrics:
-  frequency: 5 second                       # Default is 1 second.
-  reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags:
-        - booking-local                      # Optional. Defaults to (empty)
-      #includes:                             # Optional. Defaults to (all).
-      #excludes:                             # Optional. Defaults to (none).
-      prefix: inttra.local.booking          # Optional. Defaults to (none).
-      #expansions:                           # Optional. Defaults to (all).
-      #metricNameFormatter:                  # Optional. Default is "default".
-      #dynamicTagsCallback:                  # Optional. Defaults to (none).
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
-        #connectTimeout: <duration>          # Optional. Default is 5 seconds
-        #socketTimeout: <duration>           # Optional. Default is 5 seconds
+
+# set this specify a prefix for DynamoDB tables, e.g. local, dev, qa, cv, etc.
+#environment: local
+
+# set these when running the local Dynamo emulator
+#regionEndpoint: http://localhost:8000
+#signingRegion: us-west-2

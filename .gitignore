@@ -23,3 +23,9 @@ local/
 /oceanschedules-loader/nbactions.xml
 oceanschedules-loader/oceanschedules-loader-1-0-wan-only-true.jar
 oceanschedules-loader/out.txt
+.settings/
+.classpath
+.project
+*~
+local/
+test-output/
