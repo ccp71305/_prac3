@@ -18,7 +18,7 @@ import java.util.List;
  * Resource for User Management
  */
 @Singleton
-@Path("/user")
+@Path("/users")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j

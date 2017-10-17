@@ -17,7 +17,7 @@ import java.util.List;
  * Client Resource - Supports managing a client for a network participant
  */
 @Singleton
-@Path("/client")
+@Path("/clients")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j

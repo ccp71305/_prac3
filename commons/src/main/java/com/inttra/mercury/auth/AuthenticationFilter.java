@@ -10,7 +10,6 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 
-import java.nio.file.attribute.UserPrincipal;
 import java.security.Principal;
 import javax.annotation.Priority;
 import javax.ws.rs.Priorities;
@@ -22,7 +21,7 @@ import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
-import java.security.Principal;
+
 import lombok.extern.slf4j.Slf4j;
 
 @Singleton
@@ -33,7 +32,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
     public static final String CLIENT_CREDENTIALS = "client_credentials";
     public static final String SESSION_KEY = "session_key";
-    public static final String PASSWORD = "password";
+    public static final String RESOURCE_OWNER = "password";
 
 
     private OAuthProvider oAuthProvider;
@@ -100,9 +99,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                     if (user != null) {
                         containerRequestContext.setSecurityContext(createSecurityContext(user));
                     }
-                } else if (token.getGrantType().equals(PASSWORD)) {
-
-                } else if (token.getGrantType().equals(CLIENT_CREDENTIALS)) {
+                } else if (token.getGrantType().equals(CLIENT_CREDENTIALS) || token.getGrantType().equals(RESOURCE_OWNER)) {
                     InttraPrincipal inttraPrincipal = oAuthProvider.getInttraPrincipal(authToken);
                     if (inttraPrincipal != null) {
                         containerRequestContext.setSecurityContext(createSecurityContext(inttraPrincipal));
