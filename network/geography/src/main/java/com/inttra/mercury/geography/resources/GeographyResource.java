@@ -11,6 +11,7 @@ import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.services.GeographySearchService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -65,6 +66,7 @@ public class GeographyResource {
     @GET
     @Path("/{code}")
     @Timed
+    @RolesAllowed("NETWORK_USER")
     public List<Geography> getByLocationCode(@PathParam("code") String code,
                                        @QueryParam("effectiveDate") String dateString) {
         try {

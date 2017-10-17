@@ -2,6 +2,7 @@ package com.inttra.mercury.auth.providers.oauth;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
@@ -36,7 +37,7 @@ public class OAuthProvider {
         this.jerseyClient = jerseyClient;
         this.oauthTokenValidationUri = applicationConfiguration.getSecurityResources().getOauthTokenValidationUri();
         this.getUserInfoUri = applicationConfiguration.getSecurityResources().getUserInfoUri();
-        this.inttraPrincipalURL = applicationConfiguration.getSecurityResources().getUserInfoUri();
+        this.inttraPrincipalURL = applicationConfiguration.getSecurityResources().getUserPrincipalUri();
     }
 
     public Token validateToken(String authToken, String rootPath) {
@@ -77,13 +78,13 @@ public class OAuthProvider {
         }
     }
 
-    public UserPrincipal getUserPrincipal(String accessToken) {
+    public InttraPrincipal getInttraPrincipal(String accessToken) {
         WebTarget webResource = jerseyClient.target(inttraPrincipalURL);
         Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("Authorization", accessToken);
         Response response = invocationBuilder.get();
 
         if (response.getStatus() == HTTP_SUCCESS_RETURN_CODE) {
-            return response.readEntity(UserPrincipal.class);
+            return response.readEntity(com.inttra.mercury.auth.model.Client.class);
         } else {
             response.close();
             log.error("Load User Exception: " + response.getStatus());

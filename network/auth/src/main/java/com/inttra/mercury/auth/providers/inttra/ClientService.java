@@ -44,6 +44,6 @@ public class ClientService {
         if (clientRoles != null) {
             client.setRoles(clientRoles.stream().map(ClientRole::getRole).collect(Collectors.toSet()));
         }
-        return clientDao.getClient(clientId);
+        return client;
     }
 }

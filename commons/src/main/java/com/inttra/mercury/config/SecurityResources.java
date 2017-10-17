@@ -81,4 +81,14 @@ public class SecurityResources {
     public void setOktaConfig(OktaConfig oktaConfig) {
         this.oktaConfig = oktaConfig;
     }
+
+    @JsonProperty
+    public String getUserPrincipalUri() {
+        return userPrincipalUri;
+    }
+
+    @JsonProperty
+    public void setUserPrincipalUri(String userPrincipalUri) {
+        this.userPrincipalUri = userPrincipalUri;
+    }
 }

@@ -146,7 +146,7 @@ public class AuthResource {
     @GET
     @Timed
     @Path("/validate")
-    public Token validateToken(@HeaderParam("Authorization") String access_token, String rootPath) {
+    public Token validateToken(@HeaderParam("Authorization") String access_token, @HeaderParam("rootPath") String rootPath) {
         Token token = tokenService.validateToken(access_token);
         if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
             Client client = clientService.getClient(token.getClientId());

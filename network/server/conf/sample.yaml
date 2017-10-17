@@ -22,7 +22,7 @@ database:
   password: password
   # the JDBC URL; the database is called Network
 #  url: jdbc:mysql://network.cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/Network
-  url: jdbc:mysql://localhost:3307/Network
+  url: jdbc:mysql://localhost:3306/Network
   # Connection pool Settings
   initialSize: 5
   minSize: 5
@@ -40,7 +40,7 @@ securityResources:
   ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session
   oauthTokenValidationUri: http://localhost:8095/network/auth/validate
   userInfoUri: http://localhost:8095/network/auth/validate-user
-  userPrincipalUri: https://mercury-api.alpha.inttra.com/network/auth/principal
+  userPrincipalUri: http://localhost:8095/network/auth/principal
   oktaConfig:
     oktaUrl: https://dev-369520.oktapreview.com
     oktaAccessToken: 00qObho24ZW2PYaNVUxyLSGhyrjfjzjab9BSGqjV3T

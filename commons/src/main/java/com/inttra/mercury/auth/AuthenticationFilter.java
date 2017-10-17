@@ -4,10 +4,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
+
+import java.nio.file.attribute.UserPrincipal;
 import java.security.Principal;
 import javax.annotation.Priority;
 import javax.ws.rs.Priorities;
@@ -91,16 +94,19 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
     private void loadPrincipalContext(ContainerRequestContext containerRequestContext, String authToken, Token token, String path) {
         try {
-            if (!("/network/auth/validate-user".equals(path))) {
+            if (!("/network/auth/validate-user".equals(path) || "/network/auth/principal".equals(path))) {
                 if (token.getGrantType().equals(SESSION_KEY)) {
                     User user = getUserFromToken(token);
                     if (user != null) {
                         containerRequestContext.setSecurityContext(createSecurityContext(user));
                     }
                 } else if (token.getGrantType().equals(PASSWORD)) {
-                    // TODO: Need to implement InttraPrincipal
+
                 } else if (token.getGrantType().equals(CLIENT_CREDENTIALS)) {
-                    // TODO: Need to implement InttraPrincipal
+                    InttraPrincipal inttraPrincipal = oAuthProvider.getInttraPrincipal(authToken);
+                    if (inttraPrincipal != null) {
+                        containerRequestContext.setSecurityContext(createSecurityContext(inttraPrincipal));
+                    }
                 }
             }
         } catch (Throwable e) {
@@ -110,16 +116,16 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
     }
 
-    private SecurityContext createSecurityContext(User user) {
+    private SecurityContext createSecurityContext(InttraPrincipal inttraPrincipal) {
         return new SecurityContext() {
             @Override
             public Principal getUserPrincipal() {
-                return user;
+                return inttraPrincipal;
             }
 
             @Override
             public boolean isUserInRole(String role) {
-                return mercuryAuthorizer.authorize(user, role);
+                return mercuryAuthorizer.authorize(inttraPrincipal, role);
             }
 
             @Override

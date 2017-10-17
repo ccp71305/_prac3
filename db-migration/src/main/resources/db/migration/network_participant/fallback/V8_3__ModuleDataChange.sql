@@ -3,6 +3,7 @@ INSERT INTO `Module` (`code`,`description`,`lastModifiedDate`,`lastModifiedBy`) 
 UPDATE Module set rootPath = 'oceanschedules' where code = 'OceanSchedule';
 UPDATE Module set rootPath = 'cam' where code = 'ContainerAllocationManagement';
 UPDATE Module set rootPath = 'network' where code = 'Network';
+UPDATE Module set rootPath = 'booking' where code = 'Booking';
 
 INSERT INTO Network.Entitlement
 (networkParticipantId, module, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt)
