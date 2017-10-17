@@ -20,6 +20,7 @@ public class GeographyClient {
 
     private static final String SERVICE_NAME = "geography";
     private static final String GET_LOCATION_BY_ID = "/network/reference/location/{locationId}";
+    private static final String GET_LOCATION_BY_UNLOCCODE = "/network/reference/geography/{unlocCode}";
 
     private final Client jerseyClient;
     private final String serviceUrl;
@@ -48,6 +49,22 @@ public class GeographyClient {
             return Optional.ofNullable(location);
         } catch (Exception ex) {
             log.error("Cannot get location with id: " + locationId, ex);
+            return Optional.empty();
+        }
+    }
+
+    public Optional<Location> getByUnlocCode(final String unlocCode) {
+        final Token token = authClient.getToken();
+        final Invocation.Builder request = jerseyClient.target(serviceUrl + GET_LOCATION_BY_UNLOCCODE)
+                .resolveTemplate("unlocCode", unlocCode)
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
+
+        try {
+            final Location location = request.get(Location.class);
+            return Optional.ofNullable(location);
+        } catch (Exception ex) {
+            log.error("Cannot get location with unlocCode: " + unlocCode, ex);
             return Optional.empty();
         }
     }

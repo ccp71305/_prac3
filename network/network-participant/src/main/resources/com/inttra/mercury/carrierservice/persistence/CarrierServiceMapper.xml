@@ -27,8 +27,13 @@
     </resultMap>
 
 
-    <select id="getCarrierServices" parameterType="int" resultMap="carrierServiceMapLight" resultType="list">
+    <select id="getCarrierServices" parameterType="int" resultMap="carrierServiceMapLight" resultType="object">
         SELECT id, name, carrierParticipantId  FROM CarrierService WHERE carrierParticipantId = #{carrierParticipantId}
+    </select>
+
+    <select id="getCarrierServiceByName" resultMap="carrierServiceMapLight" resultType="list">
+        SELECT id, name, carrierParticipantId FROM CarrierService
+        WHERE carrierParticipantId = #{carrierParticipantId} AND name = #{serviceName}
     </select>
 
     <select id="getServiceById" parameterType="int" resultMap="carrierServiceMapFull" resultType="object">

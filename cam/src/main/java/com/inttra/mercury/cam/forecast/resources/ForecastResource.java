@@ -6,21 +6,25 @@ import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundExceptio
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.excel.ExcelWorkbook;
+import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
+import com.inttra.mercury.cam.forecast.service.ForecastImportService;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.validation.Valid;
+import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
-import javax.ws.rs.PUT;
 import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
-import javax.ws.rs.PathParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
@@ -34,10 +38,13 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 public class ForecastResource {
     private final ForecastService forecastService;
+    private final ForecastImportService forecastImportService;
 
     @Inject
-    public ForecastResource(ForecastService forecastService) {
+    public ForecastResource(ForecastService forecastService,
+                            ForecastImportService forecastImportService) {
         this.forecastService = forecastService;
+        this.forecastImportService = forecastImportService;
     }
 
     @GET
@@ -73,7 +80,7 @@ public class ForecastResource {
     @Path("/{uniqueId}")
     @Timed
     public Forecast updateForecast(@Context SecurityContext securityContext,
-                                   @PathParam(value = "uniqueId") String uniqueId,
+                                   @PathParam("uniqueId") String uniqueId,
                                    @Valid Forecast forecast) throws NetworkParticipantNotFoundException {
         final User user = (User) securityContext.getUserPrincipal();
         try {
@@ -83,6 +90,18 @@ public class ForecastResource {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
             throw new WebApplicationException(e.getMessage(),Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @POST
+    @Path("/import")
+    public ImportResult importForecasts(@Context SecurityContext securityContext,
+                                        @Valid ExcelWorkbook workbook) {
+        final User user = (User) securityContext.getUserPrincipal();
+        try {
+            return forecastImportService.importForecasts(workbook, user);
+        } catch (NetworkParticipantNotFoundException e) {
+            throw new BadRequestException(e);
         }
     }
 }

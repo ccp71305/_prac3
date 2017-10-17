@@ -18,12 +18,12 @@ import static com.inttra.mercury.networkparticipant.service.NetworkParticipantSe
 @Singleton
 public class InvitationValidationService {
     private final NetworkParticipantService networkParticipantService;
-    private final ParticipantAliasService participantAliasService;
+    private final ParticipantAliasService aliasService;
 
     @Inject
-    public InvitationValidationService(NetworkParticipantService networkParticipantService, ParticipantAliasService participantAliasService) {
+    public InvitationValidationService(NetworkParticipantService networkParticipantService, ParticipantAliasService aliasService) {
         this.networkParticipantService = networkParticipantService;
-        this.participantAliasService = participantAliasService;
+        this.aliasService = aliasService;
     }
 
     /**
@@ -31,13 +31,13 @@ public class InvitationValidationService {
      * @param invitation      - new customer invitation
      * @return list of constraint violation messages
      */
-    public Set<String> validate(int inttraCompanyId, ParticipantInvitation invitation, String accessToken) {
+    public Set<String> validate(int inttraCompanyId, ParticipantInvitation invitation) {
         Set<String> violationsSet = new HashSet<>();
 
         Optional<NetworkParticipant> participantByCompanyId = getParticipantByInttraCompanyId(inttraCompanyId, violationsSet);
 
         participantByCompanyId.ifPresent(networkParticipant ->
-                validateAlias(networkParticipant, invitation, violationsSet, accessToken));
+                validateAlias(networkParticipant, invitation, violationsSet));
 
         validateManagingBranch(participantByCompanyId, invitation, violationsSet);
 
@@ -55,9 +55,9 @@ public class InvitationValidationService {
         }
     }
 
-    private void validateAlias(NetworkParticipant participant, ParticipantInvitation invitation, Set<String> violations, String accessToken) {
+    private void validateAlias(NetworkParticipant participant, ParticipantInvitation invitation, Set<String> violations) {
         final int globalParentId = getGlobalParentId(participant);
-        Optional<Alias> optionalAlias = participantAliasService.getAlias(OwnerEntityType.PARTICIPANT, globalParentId, invitation.getAlias());
+        Optional<Alias> optionalAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, globalParentId, invitation.getAlias());
         optionalAlias.ifPresent(alias ->
                 violations.add("Alias is already in use"));
     }

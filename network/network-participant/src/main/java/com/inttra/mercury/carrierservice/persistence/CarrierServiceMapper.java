@@ -14,4 +14,7 @@ public interface CarrierServiceMapper {
 
     List<CarrierService> getServicesByTradeLane(@Param("carrierParticipantId") int carrierParticipantId,
                                                 @Param("from") Continent from, @Param("to") Continent to);
+
+    List<CarrierService> getCarrierServiceByName(@Param("carrierParticipantId") Integer carrierParticipantId,
+                                           @Param("serviceName") String serviceName);
 }

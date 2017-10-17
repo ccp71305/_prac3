@@ -5,8 +5,6 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.Geography;
-import com.inttra.mercury.geography.model.GeographyIdentifier;
-import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.services.GeographySearchService;
 import lombok.extern.slf4j.Slf4j;
@@ -77,9 +75,8 @@ public class GeographyResource {
                 Date date = new SimpleDateFormat(DATE_FORMAT).parse(dateString);
                 localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
             }
-            List<Geography> geography = persistenceLayer.getByLocationCode(code, localDate);
 
-            return geography;
+            return persistenceLayer.getByLocationCode(code, localDate);
         } catch (IOException e) {
             e.printStackTrace();
             throw new WebApplicationException(Response.Status.NOT_FOUND);

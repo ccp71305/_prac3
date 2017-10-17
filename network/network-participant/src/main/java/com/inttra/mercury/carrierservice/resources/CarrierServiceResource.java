@@ -17,6 +17,7 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,13 +46,23 @@ public class CarrierServiceResource {
                                             @NotNull @QueryParam("participantid") Integer carrierParticipantId,
                                             @Pattern(regexp = TradeLane.TRADELANE_OR_EMPTY,
                                                     message = TradeLane.VALIDATION_MESSAGE)
-                                            @QueryParam("tradelane") String tradeLane) {
+                                            @QueryParam("tradelane") String tradeLane,
+                                            @QueryParam("name") String serviceName) {
+
+        List<CarrierService> result;
+
         if (StringUtils.isBlank(tradeLane)) {
-            return carrierServiceDao.getCarrierServices(carrierParticipantId);
+            if (serviceName == null) {
+                result = carrierServiceDao.getCarrierServices(carrierParticipantId);
+            } else {
+                result = carrierServiceDao.getCarrierServicesByName(carrierParticipantId, serviceName);
+            }
         } else {
-            return carrierServiceDao.getCarrierServicesByTradeLane(carrierParticipantId,
+            result = carrierServiceDao.getCarrierServicesByTradeLane(carrierParticipantId,
                     TradeLane.getOrigin(tradeLane), TradeLane.getDestination(tradeLane));
         }
+
+        return result == null ? Collections.emptyList() : result;
     }
 
     /**
