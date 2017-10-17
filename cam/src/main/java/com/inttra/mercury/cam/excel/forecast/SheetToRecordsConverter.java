@@ -1,80 +1,65 @@
 package com.inttra.mercury.cam.excel.forecast;
 
 import com.inttra.mercury.cam.excel.Cell;
-import com.inttra.mercury.cam.excel.ExcelWorksheet;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Predicate;
 import java.util.regex.Matcher;
 
 import static com.inttra.mercury.cam.excel.forecast.ForecastExcelRegexp.CODE_WITH_DESCRIPTION_REGEX;
 import static com.inttra.mercury.cam.excel.forecast.ForecastExcelRegexp.CONTRACT_NUMBER_REGEX;
 import static com.inttra.mercury.cam.excel.forecast.ForecastExcelRegexp.WEEK_YEAR_REGEX;
-import static java.util.stream.Collectors.toList;
 import static org.apache.commons.lang3.StringUtils.isBlank;
-import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 public class SheetToRecordsConverter {
 
-    private static final Predicate<List<Cell>> HAS_FILLED_COLUMNS = row -> row.size() > 0 &&
-            row.stream().anyMatch(cell -> cell != null && isNotBlank(cell.getV()));
+    public ForecastExcelRow convert(List<Cell> headers, List<Cell> row) {
 
-    public List<ForecastExcelRow> convert(ExcelWorksheet worksheet) {
+        ForecastExcelRow record = new ForecastExcelRow();
 
-        List<Cell> headers = worksheet.getCells().get(0);
+        record.setCustomerName(getValue(row, ForecastExcelRow.Column.CUSTOMER_NAME));
+        record.setCustomerAlias(getValue(row, ForecastExcelRow.Column.CUSTOMER_ALIAS));
+        record.setPortOfLoad(getValue(row, ForecastExcelRow.Column.PORT_OF_LOAD));
+        record.setPortOfDischarge(getValue(row, ForecastExcelRow.Column.PORT_OF_DISCHARGE));
 
-        return worksheet.getCells().stream()
-                .skip(1)
-                .filter(HAS_FILLED_COLUMNS)
-                .map(row -> {
+        record.setAp1RateType(getValue(row, ForecastExcelRow.Column.AP1_RATE_TYPE));
+        record.setAp1CarrierScac(parseCarrierScac(getValue(row, ForecastExcelRow.Column.AP1_CARRIER)));
+        record.setAp1ContractNumber(parseContractNumber(getValue(row, ForecastExcelRow.Column.AP1_CONTRACT)));
+        record.setAp1ContractEffectiveFrom(parseContractEffectiveFrom(getValue(row, ForecastExcelRow.Column.AP1_CONTRACT)));
+        record.setAp1ContractEffectiveTo(parseContractEffectiveTo(getValue(row, ForecastExcelRow.Column.AP1_CONTRACT)));
+        record.setAp1PreferredService(getValue(row, ForecastExcelRow.Column.AP1_PREFERRED_SERVICE));
 
-                    ForecastExcelRow record = new ForecastExcelRow();
+        record.setAp2RateType(getValue(row, ForecastExcelRow.Column.AP2_RATE_TYPE));
+        record.setAp2CarrierScac(parseCarrierScac(getValue(row, ForecastExcelRow.Column.AP2_CARRIER)));
+        record.setAp2ContractNumber(parseContractNumber(getValue(row, ForecastExcelRow.Column.AP2_CONTRACT)));
+        record.setAp2ContractEffectiveFrom(parseContractEffectiveFrom(getValue(row, ForecastExcelRow.Column.AP2_CONTRACT)));
+        record.setAp2ContractEffectiveTo(parseContractEffectiveTo(getValue(row, ForecastExcelRow.Column.AP2_CONTRACT)));
+        record.setAp2PreferredService(getValue(row, ForecastExcelRow.Column.AP2_PREFERRED_SERVICE));
 
-                    record.setCustomerName(getValue(row, ForecastExcelRow.Column.CUSTOMER_NAME));
-                    record.setCustomerAlias(getValue(row, ForecastExcelRow.Column.CUSTOMER_ALIAS));
-                    record.setPortOfLoad(getValue(row, ForecastExcelRow.Column.PORT_OF_LOAD));
-                    record.setPortOfDischarge(getValue(row, ForecastExcelRow.Column.PORT_OF_DISCHARGE));
+        record.setAp3RateType(getValue(row, ForecastExcelRow.Column.AP3_RATE_TYPE));
+        record.setAp3CarrierScac(parseCarrierScac(getValue(row, ForecastExcelRow.Column.AP3_CARRIER)));
+        record.setAp3ContractNumber(parseContractNumber(getValue(row, ForecastExcelRow.Column.AP3_CONTRACT)));
+        record.setAp3ContractEffectiveFrom(parseContractEffectiveFrom(getValue(row, ForecastExcelRow.Column.AP3_CONTRACT)));
+        record.setAp3ContractEffectiveTo(parseContractEffectiveTo(getValue(row, ForecastExcelRow.Column.AP3_CONTRACT)));
+        record.setAp3PreferredService(getValue(row, ForecastExcelRow.Column.AP3_PREFERRED_SERVICE));
 
-                    record.setAp1RateType(getValue(row, ForecastExcelRow.Column.AP1_RATE_TYPE));
-                    record.setAp1CarrierScac(parseCarrierScac(getValue(row, ForecastExcelRow.Column.AP1_CARRIER)));
-                    record.setAp1ContractNumber(parseContractNumber(getValue(row, ForecastExcelRow.Column.AP1_CONTRACT)));
-                    record.setAp1ContractEffectiveFrom(parseContractEffectiveFrom(getValue(row, ForecastExcelRow.Column.AP1_CONTRACT)));
-                    record.setAp1ContractEffectiveTo(parseContractEffectiveTo(getValue(row, ForecastExcelRow.Column.AP1_CONTRACT)));
-                    record.setAp1PreferredService(getValue(row, ForecastExcelRow.Column.AP1_PREFERRED_SERVICE));
+        record.setComments(getValue(row, ForecastExcelRow.Column.COMMENTS));
+        record.setContainerType(parseContainerTypeCode(getValue(row, ForecastExcelRow.Column.CONTAINER_TYPE)));
 
-                    record.setAp2RateType(getValue(row, ForecastExcelRow.Column.AP2_RATE_TYPE));
-                    record.setAp2CarrierScac(parseCarrierScac(getValue(row, ForecastExcelRow.Column.AP2_CARRIER)));
-                    record.setAp2ContractNumber(parseContractNumber(getValue(row, ForecastExcelRow.Column.AP2_CONTRACT)));
-                    record.setAp2ContractEffectiveFrom(parseContractEffectiveFrom(getValue(row, ForecastExcelRow.Column.AP2_CONTRACT)));
-                    record.setAp2ContractEffectiveTo(parseContractEffectiveTo(getValue(row, ForecastExcelRow.Column.AP2_CONTRACT)));
-                    record.setAp2PreferredService(getValue(row, ForecastExcelRow.Column.AP2_PREFERRED_SERVICE));
+        Map<String, String> weekYearQuantity = new HashMap<>();
+        for (int i = ForecastExcelRow.Column.WEEK_YEAR_QUANTITY; i < row.size(); i++) {
+            String yearWeek = toYearWeekString(headers.get(i).getV());
+            Cell quantityCell = row.get(i);
+            if (quantityCell != null) {
+                String quantity = quantityCell.getV();
+                weekYearQuantity.put(yearWeek, quantity);
+            }
+        }
 
-                    record.setAp3RateType(getValue(row, ForecastExcelRow.Column.AP3_RATE_TYPE));
-                    record.setAp3CarrierScac(parseCarrierScac(getValue(row, ForecastExcelRow.Column.AP3_CARRIER)));
-                    record.setAp3ContractNumber(parseContractNumber(getValue(row, ForecastExcelRow.Column.AP3_CONTRACT)));
-                    record.setAp3ContractEffectiveFrom(parseContractEffectiveFrom(getValue(row, ForecastExcelRow.Column.AP3_CONTRACT)));
-                    record.setAp3ContractEffectiveTo(parseContractEffectiveTo(getValue(row, ForecastExcelRow.Column.AP3_CONTRACT)));
-                    record.setAp3PreferredService(getValue(row, ForecastExcelRow.Column.AP3_PREFERRED_SERVICE));
+        record.setWeekYearQuantity(weekYearQuantity);
 
-                    record.setComments(getValue(row, ForecastExcelRow.Column.COMMENTS));
-                    record.setContainerType(parseContainerTypeCode(getValue(row, ForecastExcelRow.Column.CONTAINER_TYPE)));
-
-                    Map<String, String> weekYearQuantity = new HashMap<>();
-                    for (int i = ForecastExcelRow.Column.WEEK_YEAR_QUANTITY; i < row.size(); i++) {
-                        String yearWeek = toYearWeekString(headers.get(i).getV());
-                        Cell quantityCell = row.get(i);
-                        if (quantityCell != null) {
-                            String quantity = quantityCell.getV();
-                            weekYearQuantity.put(yearWeek, quantity);
-                        }
-                    }
-
-                    record.setWeekYearQuantity(weekYearQuantity);
-
-                    return record;
-                }).collect(toList());
+        return record;
     }
 
     private String parseCarrierScac(String carrierRawStr) {
