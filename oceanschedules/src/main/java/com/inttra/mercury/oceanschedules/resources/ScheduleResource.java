@@ -32,7 +32,8 @@ public class ScheduleResource {
     /**
      * Search for carrier schedules
      *
-     *
+     * @swaggerNotes 'implicitParam' notation - name|dataType|paramType|required|defaultValue|minValue|maxValue|allowableValues|allowMultiple|description
+     * 'responseMessage' notation - statusCode message `object
      * @param uriInfo
      * @param securityContext
      * @throws MercuryUuidException
