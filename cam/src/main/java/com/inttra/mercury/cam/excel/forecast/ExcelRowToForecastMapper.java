@@ -28,38 +28,39 @@ import static java.util.stream.Collectors.toList;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 @Singleton
-public class ExcelRowToForecastConverter {
+public class ExcelRowToForecastMapper {
 
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yy");
+
     private GeographyClient geographyClient;
     private NetworkParticipantServiceClient networkParticipantClient;
     private CarrierServiceServiceClient carrierServiceClient;
 
     @Inject
-    public ExcelRowToForecastConverter(GeographyClient geographyClient,
-                                       NetworkParticipantServiceClient networkParticipantClient,
-                                       CarrierServiceServiceClient carrierServiceClient) {
+    public ExcelRowToForecastMapper(GeographyClient geographyClient,
+                                    NetworkParticipantServiceClient networkParticipantClient,
+                                    CarrierServiceServiceClient carrierServiceClient) {
         this.geographyClient = geographyClient;
         this.networkParticipantClient = networkParticipantClient;
         this.carrierServiceClient = carrierServiceClient;
     }
 
-    public MultiForecast convert(ForecastExcelRow record, User user) {
+    public MultiForecast convert(ForecastExcelRow forecastRow, User user) {
         Integer globalParticipantId = getGlobalParticipantId(user.getCompanyId());
-        List<AllocationPreference> allocationPreferences = collectAllocationPreferences(record, globalParticipantId);
-        List<WeeklyQuantity> weeklyQuantities = collectWeeklyQuantities(record);
+        List<AllocationPreference> allocationPreferences = collectAllocationPreferences(forecastRow, globalParticipantId);
+        List<WeeklyQuantity> weeklyQuantities = collectWeeklyQuantities(forecastRow);
 
         MultiForecast multiForecast = new MultiForecast();
         multiForecast.setForecasts(weeklyQuantities);
 
         ForecastDetails details = new ForecastDetails();
         details.setAllocationPreferences(allocationPreferences);
-        details.setPortOfLoad(getSeaport(record.getPortOfLoad()).orElse(null));
-        details.setPortOfDischarge(getSeaport(record.getPortOfDischarge()).orElse(null));
-        details.setCustomerParticipantId(getCustomerParticipantId(globalParticipantId, record.getCustomerAlias()));
-        details.setContainerType(record.getContainerType());
-        details.setCustomerName(record.getCustomerName());
-        details.setComments(record.getComments());
+        details.setPortOfLoad(getSeaport(forecastRow.getPortOfLoad()).orElse(null));
+        details.setPortOfDischarge(getSeaport(forecastRow.getPortOfDischarge()).orElse(null));
+        details.setCustomerParticipantId(getCustomerParticipantId(globalParticipantId, forecastRow.getCustomerAlias()));
+        details.setContainerType(forecastRow.getContainerType());
+        details.setCustomerName(forecastRow.getCustomerName());
+        details.setComments(forecastRow.getComments());
 
         multiForecast.setDetails(details);
 

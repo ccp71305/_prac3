@@ -5,7 +5,7 @@ import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
-import com.inttra.mercury.cam.excel.forecast.ExcelRowToForecastConverter;
+import com.inttra.mercury.cam.excel.forecast.ExcelRowToForecastMapper;
 import com.inttra.mercury.cam.forecast.resources.ForecastResource;
 import com.inttra.mercury.cam.forecast.service.ForecastEnricher;
 import com.inttra.mercury.cam.forecast.service.ForecastExternalDataReceiver;
@@ -28,7 +28,7 @@ public abstract class ForecastTestFixture extends TestDataContext {
     private ForecastExternalDataReceiver externalDataReceiver = new ForecastExternalDataReceiver(geographyClientMock, networkParticipantClientMock, contractService, containerTypeService);
     private ForecastExternalDataValidator forecastExternalDataValidator = new ForecastExternalDataValidator(carrierServiceClientMock);
     private ForecastEnricher forecastEnricher = new ForecastEnricher();
-    private ExcelRowToForecastConverter recordToForecastConverter = new ExcelRowToForecastConverter(geographyClientMock, networkParticipantClientMock, carrierServiceClientMock);
+    private ExcelRowToForecastMapper recordToForecastConverter = new ExcelRowToForecastMapper(geographyClientMock, networkParticipantClientMock, carrierServiceClientMock);
     private ForecastService forecastService = new ForecastService(forecastDao, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher);
     private ForecastImportService forecastImportService = new ForecastImportService(forecastDao, auditService, recordToForecastConverter, forecastEnricher, forecastExternalDataValidator, externalDataReceiver);
 

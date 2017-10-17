@@ -10,9 +10,9 @@ import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.excel.forecast.ExcelConversionException;
-import com.inttra.mercury.cam.excel.forecast.ExcelRowToForecastConverter;
+import com.inttra.mercury.cam.excel.forecast.ExcelRowToForecastMapper;
 import com.inttra.mercury.cam.excel.forecast.ForecastExcelRow;
-import com.inttra.mercury.cam.excel.forecast.SheetToRecordsConverter;
+import com.inttra.mercury.cam.excel.forecast.ForecastRecordParser;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
@@ -23,36 +23,37 @@ import javax.validation.Validation;
 import javax.validation.Validator;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static java.util.Collections.singletonList;
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
 
 public class ForecastImportService {
 
     private final ForecastDao forecastDao;
     private final AuditService auditService;
-    private final ExcelRowToForecastConverter recordToForecastConverter;
+    private final ExcelRowToForecastMapper forecastMapper;
     private final ForecastEnricher forecastEnricher;
     private final ForecastExternalDataValidator forecastExternalDataValidator;
     private final ForecastExternalDataReceiver forecastExternalDataReceiver;
 
-    private final SheetToRecordsConverter sheetToRecordsConverter = new SheetToRecordsConverter();
+    private final ForecastRecordParser forecastRecordParser = new ForecastRecordParser();
     private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
     @Inject
     public ForecastImportService(ForecastDao forecastDao,
                                  AuditService auditService,
-                                 ExcelRowToForecastConverter recordToForecastConverter,
+                                 ExcelRowToForecastMapper forecastMapper,
                                  ForecastEnricher forecastEnricher,
                                  ForecastExternalDataValidator forecastExternalDataValidator,
                                  ForecastExternalDataReceiver forecastExternalDataReceiver) {
         this.forecastDao = forecastDao;
         this.auditService = auditService;
-        this.recordToForecastConverter = recordToForecastConverter;
+        this.forecastMapper = forecastMapper;
         this.forecastEnricher = forecastEnricher;
         this.forecastExternalDataValidator = forecastExternalDataValidator;
         this.forecastExternalDataReceiver = forecastExternalDataReceiver;
@@ -61,45 +62,69 @@ public class ForecastImportService {
     public ImportResult importForecasts(ExcelWorkbook workbook, User user) throws NetworkParticipantNotFoundException {
         ExcelWorksheet excelWorksheet = workbook.getWorksheets().get(0);
 
-        Map<Integer, List<String>> rowErrors = new HashMap<>();
+        List<ExcelRow> excelRows = getFilledExcelRows(excelWorksheet);
 
-        List<Forecast> validForecasts = new LinkedList<>();
+        ExcelRow headersRow = excelRows.get(0);
 
-        List<ExcelRow> excelRows = excelWorksheet.getCells().stream().map(ExcelRow::fromList)
-                .filter(row -> !row.isEmpty())
-                .collect(toList());
-
-        ExcelRow headers = excelRows.get(0);
+        List<ProcessedMultiforecast> processedMultiforecasts = new LinkedList<>();
 
         for (int i = 1; i < excelRows.size(); i++) {
-            try {
-                ForecastExcelRow row = sheetToRecordsConverter.convert(headers, excelRows.get(i));
-                MultiForecast multiForecast = recordToForecastConverter.convert(row, user);
-
-                ForecastExternalData externalData = forecastExternalDataReceiver.getForecastExternalData(
-                        multiForecast.getDetails(),
-                        user.getCompanyId());
-
-                List<String> validationErrors = validate(multiForecast, externalData);
-
-                if (!validationErrors.isEmpty()) {
-                    rowErrors.put(i, validationErrors);
-                } else {
-                    List<Forecast> forecasts = multiForecast.toSingleWeekForecasts();
-                    enrichForecasts(forecasts, externalData, user);
-                    validForecasts.addAll(forecasts);
-                }
-            } catch (ExcelConversionException e) {
-                rowErrors.put(i, Collections.singletonList(e.getMessage()));
-            } catch (Exception e) {
-                rowErrors.put(i, Collections.singletonList("Can't parse or resolve input data: " + e.getMessage()));
-            }
+            MultiForecast multiForecast = parseMultiforecast(user, headersRow, excelRows.get(i));
+            processedMultiforecasts.add(processMultiforecast(i, multiForecast, user));
         }
+
+        Map<Integer, List<String>> rowErrors = collectProcessingErrors(processedMultiforecasts);
 
         if (rowErrors.isEmpty()) {
-            forecastDao.saveAll(validForecasts);
+            store(processedMultiforecasts, user);
         }
         return new ImportResult(workbook.getUniqueId(), rowErrors);
+    }
+
+    private void store(List<ProcessedMultiforecast> processedMultiforecasts, User user) throws NetworkParticipantNotFoundException {
+        List<MultiForecast> multiForecasts = processedMultiforecasts.stream()
+                .map(ProcessedMultiforecast::getMultiForecast).collect(toList());
+
+        for (MultiForecast multiForecast : multiForecasts) {
+            List<Forecast> forecasts = multiForecast.toSingleWeekForecasts();
+            ForecastExternalData forecastExternalData = forecastExternalDataReceiver.getForecastExternalData(multiForecast.getDetails(), user.getCompanyId());
+            enrichForecasts(forecasts, forecastExternalData, user);
+            forecastDao.saveAll(forecasts);
+        }
+    }
+
+    private Map<Integer, List<String>> collectProcessingErrors(List<ProcessedMultiforecast> processedMultiforecasts) {
+        return processedMultiforecasts.stream()
+                .filter(it -> !it.isValid())
+                .collect(toMap(ProcessedMultiforecast::getRowIndex, ProcessedMultiforecast::getErrors));
+    }
+
+    private ProcessedMultiforecast processMultiforecast(int rowIndex, MultiForecast multiForecast, User user) throws NetworkParticipantNotFoundException {
+        ProcessedMultiforecast result = new ProcessedMultiforecast(rowIndex, multiForecast);
+        try {
+            ForecastExternalData externalData = forecastExternalDataReceiver.getForecastExternalData(
+                    multiForecast.getDetails(),
+                    user.getCompanyId());
+
+            List<String> validationErrors = validate(multiForecast, externalData);
+            result.setErrors(validationErrors);
+        } catch (ExcelConversionException e) {
+            result.setErrors(singletonList(e.getMessage()));
+        } catch (Exception e) {
+            result.setErrors(singletonList("Can't parse or resolve input data: " + e.getMessage()));
+        }
+        return result;
+    }
+
+    private MultiForecast parseMultiforecast(User user, ExcelRow headersRow, ExcelRow valuesRow) {
+        ForecastExcelRow row = forecastRecordParser.parse(headersRow, valuesRow);
+        return forecastMapper.convert(row, user);
+    }
+
+    private List<ExcelRow> getFilledExcelRows(ExcelWorksheet excelWorksheet) {
+        return excelWorksheet.getCells().stream().map(ExcelRow::fromList)
+                .filter(row -> !row.isEmpty())
+                .collect(toList());
     }
 
     private List<String> validate(MultiForecast multiForecast, ForecastExternalData externalData) throws NetworkParticipantNotFoundException {
