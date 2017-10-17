@@ -30,13 +30,13 @@ public class ScheduleResource {
     }
 
     /**
+     * Search for carrier schedules
+     *
      *
      * @param uriInfo
      * @param securityContext
      * @throws MercuryUuidException
-     * @authentication Required
-     * @oauth2Scope user
-     * @responseType com.inttra.mercury.oceanschedules.rto.Schedule
+     * @authentication required
      * @implicitParam scac|String|query|true|||||true|carrier SCAC code
      * @implicitParam searchDate|String|query|true|||||false|search date in format yyyy-MM-dd
      * @implicitParam searchDateType|String|query|true||||byArrivalDate,byDepartureDate|false|Search date type which can be 'byArrivalDate' or 'byDepartureDate'
@@ -45,6 +45,11 @@ public class ScheduleResource {
      * @implicitParam weeksOut|Integer|query|true||1|6|1,2,3,4,5,6|false|number of weeks to include in the search. Can be a single digit between 1 and 6
      * @implicitParam includeNearbyOriginPorts|boolean|query|false||||true,false|false|includes nearby ports to the submitted originPort
      * @implicitParam includeNearbyDestinationPorts|boolean|query|false||||true,false|false|includes nearby ports to the submitted destinationPort
+     * @responseType com.inttra.mercury.oceanschedules.rto.Schedule
+     * @responseMessage 200 Successful response returning a list of schedules `com.inttra.mercury.oceanschedules.rto.Schedule
+     * @responseType com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+     * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+     * @responseMessage 500 An internal error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      */
     @GET
     @Timed
