@@ -33,10 +33,17 @@ public class Forecast implements Versioned, Auditable {
     private int yearAndWeek;
 
     /**
-     * Count of containers of type details.containerType (does not mean TEU)
+     * Count of containers of type details.containerType (does not mean TEU).
+     * Original qty required for edit dialog
      */
     @DynamoDBAttribute
     private int quantity;
+
+    /**
+     * Count of TEU
+     */
+    @DynamoDBAttribute
+    private float teuQuantity;
 
     @DynamoDBAttribute
     private ForecastDetails details;

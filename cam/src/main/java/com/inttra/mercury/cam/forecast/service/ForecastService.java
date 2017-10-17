@@ -15,6 +15,7 @@ import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.Collections;
 import java.util.List;
 
 @Singleton
@@ -56,6 +57,13 @@ public class ForecastService {
             f.setAudit(auditService.generateAudit(f, user));
         });
         return forecastDao.saveAll(forecasts);
+    }
+
+    public Forecast save(final User user, final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
+        final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(Collections.singletonList(forecast), user.getCompanyId());
+        forecastEnricher.enrichWithExternalData(forecast, externalData);
+        forecast.setAudit(auditService.generateAudit(forecast, user));
+        return forecastDao.save(forecast);
     }
 
     private ForecastExternalData getForecastExternalDataAndValidateIt(final List<Forecast> forecasts,

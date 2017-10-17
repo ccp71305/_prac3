@@ -1,19 +1,14 @@
 package com.inttra.mercury.cam.config;
 
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
-import com.amazonaws.auth.profile.ProfileCredentialsProvider;
-import com.amazonaws.client.builder.AwsClientBuilder;
 import com.amazonaws.regions.Regions;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.google.inject.AbstractModule;
-import com.google.inject.Binder;
 import io.dropwizard.setup.Environment;
 import lombok.AllArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 
 @AllArgsConstructor
 public class ContainerAllocationApplicationInjector extends AbstractModule {

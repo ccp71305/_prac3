@@ -8,6 +8,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
+import com.mysql.jdbc.StringUtils;
 import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -43,8 +44,17 @@ public class NetworkParticipantDao {
         return mapper.selectAllActiveParticipants();
     }
 
-    public List<NetworkParticipant> getNetworkParticipant(NetworkParticipant networkParticipant) {
-        return mapper.select(networkParticipant);
+    public List<NetworkParticipant> getNetworkParticipant(String globalId, String name, String status,
+                                                          List<Identifier<NetworkParticipantIdentifierType>> identifiers,
+                                                          List<NetworkFunction> functions, Integer globalParentId,
+                                                          boolean includeUnregistered) {
+        final String WILDCARD = "%";
+        if (!StringUtils.isNullOrEmpty(name)) {
+            name += WILDCARD;
+        }
+
+        return mapper.search(globalId, name, status, identifiers, functions,
+                 globalParentId, includeUnregistered);
     }
 
     /**

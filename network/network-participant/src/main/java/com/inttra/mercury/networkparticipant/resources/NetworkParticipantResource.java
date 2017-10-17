@@ -10,6 +10,7 @@ import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import lombok.extern.java.Log;
 import org.apache.commons.lang3.StringUtils;
 
+import javax.management.Query;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -55,20 +56,20 @@ public class NetworkParticipantResource {
     @Timed
     public List<NetworkParticipant> getNetworkParticipant(@QueryParam("globalId") String globalId,
                                                           @QueryParam("name") String name,
-                                                          @QueryParam("name1") String name1,
-                                                          @QueryParam("name2") String name2,
                                                           @QueryParam("status") String status,
                                                           @QueryParam("inttraCompanyId") String inttraCompanyId,
                                                           @QueryParam("carrierId") String carrierId,
                                                           @QueryParam("scacCode") String scacCode,
                                                           @QueryParam("networkFunctionCode") String networkFunctionCode,
-                                                          @QueryParam("globalParentId") Integer globalParentId) {
-        boolean emptyStringParams = Stream.of(globalId, name, name1, name2, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode)
+                                                          @QueryParam("globalParentId") Integer globalParentId,
+                                                          @QueryParam("includeUnregistered") boolean includeUnregistered) {
+        boolean emptyStringParams = Stream.of(globalId, name, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode)
                 .allMatch(Strings::isNullOrEmpty);
         if (emptyStringParams && globalParentId == null) {
             return networkParticipantService.getAllActiveNetworkParticipants();
         } else {
-            return networkParticipantService.searchNetworkParticipant(globalId, name, name1, name2, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode, globalParentId);
+            return networkParticipantService.searchNetworkParticipant(globalId, name, status, inttraCompanyId, carrierId,
+                    scacCode, networkFunctionCode, globalParentId, includeUnregistered);
         }
     }
 
@@ -99,8 +100,9 @@ public class NetworkParticipantResource {
 
     /**
      * Returns branches of the same tree where the logged-in participant is
+     *
      * @param securityContext
-     * @param name - filtering by name, put % for wildcard
+     * @param name            - filtering by name, put % for wildcard
      * @return list of matching participants
      */
     @GET
@@ -119,6 +121,7 @@ public class NetworkParticipantResource {
         if (StringUtils.isNotBlank(name)) {
             namePattern = name + WILDCARD;
         }
-        return networkParticipantService.searchNetworkParticipant(null, namePattern, namePattern, namePattern, null, null, null, null, null, globalParentId);
+        return networkParticipantService.searchNetworkParticipant(null, namePattern, null, null, null, null, null,
+                globalParentId, false);
     }
 }

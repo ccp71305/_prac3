@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
@@ -27,6 +28,7 @@ public class NetworkParticipantServiceClient {
     private static final String GET_NP_PATH = "/network/reference/participants";
     private static final String GET_NP_BY_ID_PATH = "/network/reference/participants/{networkParticipantId}";
     private static final String VERIFY_CONNECTION_PATH = "/network/connections/verify";
+    private static final String CONTAINER_TYPE_PATH = "/network/containertype/all";
 
     private final Client jerseyClient;
     private final String npServiceUrl;
@@ -100,6 +102,21 @@ public class NetworkParticipantServiceClient {
                     type,
                     globalParticipantId), ex);
             return Collections.emptyMap();
+        }
+    }
+
+    public List<ContainerType> getContainerTypes() {
+        final Token token = authClient.getToken();
+        final Invocation.Builder request = jerseyClient.target(npServiceUrl + CONTAINER_TYPE_PATH)
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
+
+        try {
+            return request.get(new GenericType<List<ContainerType>>() {
+            });
+        } catch (Exception ex) {
+            log.error("Cannot retrieve container types", ex);
+            return Collections.emptyList();
         }
     }
 

@@ -3,82 +3,65 @@ package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
 import com.google.common.base.Strings;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import lombok.extern.java.Log;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
-import java.util.Objects;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import java.util.List;
 
 @Log
 public class NetworkParticipantSQLBuilder {
 
     public static final String WILDCARD = "%";
 
-    public String buildNetworkParticipantSearchQuery(NetworkParticipant networkParticipant) {
+    public String buildNetworkParticipantQuery(@Param("globalId") final String globalId,
+                                               @Param("name") final String name,
+                                               @Param("status") final String status,
+                                               @Param("identifiers") final List<Identifier> identifiers,
+                                               @Param("networkFunctions") final List<NetworkFunction> networkFunctions,
+                                               @Param("globalParentId") final Integer globalParentId,
+                                               final boolean includeUnregistered) {
 
         return new SQL() {
             {
                 SELECT("Id, globalId, name, name1, name2, registered,  headquarter, globalParentId, status, " +
                         "createdDate, createdBy, lastModifiedDate, lastModifiedBy ").FROM("Network.NetworkParticipant n");
 
-                if (!Strings.isNullOrEmpty(networkParticipant.getGlobalId())) {
+                if (!Strings.isNullOrEmpty(globalId)) {
                     WHERE("n.globalId = #{globalId}");
                 }
 
-                disjunctionSearchByName(networkParticipant);
+                if (!Strings.isNullOrEmpty(name)) {
+                    WHERE("n.name like #{name}");
+                }
 
-                if (!Strings.isNullOrEmpty(networkParticipant.getStatus())) {
+                if (!Strings.isNullOrEmpty(status)) {
                     WHERE("n.status = #{status}");
                 }
-                if (networkParticipant.isHeadquarter()) {
-                    WHERE("n.headquarter = #{headquarter}");
-                }
-                if (networkParticipant.getGlobalParentId() != null) {
+                if (globalParentId != null) {
                     WHERE("n.globalParentId = #{globalParentId}");
                 }
-                if (networkParticipant.getIdentifier() != null && networkParticipant.getIdentifier().size() > 0) {
-                    for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
+                if (identifiers != null) {
+                    for (Identifier<NetworkParticipantIdentifierType> identifier : identifiers) {
                         WHERE("exists (select 1 from Identifier i where type='"
                                 + identifier.getType() + "' and value='" + identifier.getValue()
                                 + "' and i.networkParticipantId = n.Id)");
                     }
                 }
-                if (networkParticipant.getNetworkFunction() != null && networkParticipant.getNetworkFunction().size() > 0) {
-                    for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
+                if (networkFunctions != null) {
+                    for (NetworkFunction networkFunction : networkFunctions) {
                         WHERE("exists (select 1 from NetworkFunction i where functionCode='"
                                 + networkFunction.getFunctionCode() + "' and i.networkParticipantId = n.Id)");
                     }
                 }
-            }
 
-            private void disjunctionSearchByName(NetworkParticipant networkParticipant) {
-                String condition1 = nameSearch("name", networkParticipant.getName());
-                String condition2 = nameSearch("name1", networkParticipant.getName1());
-                String condition3 = nameSearch("name2", networkParticipant.getName2());
-                String conditions = Stream.of(condition1, condition2, condition3)
-                        .filter(Objects::nonNull)
-                        .collect(Collectors.joining(" OR "));
-                if (StringUtils.isNotBlank(conditions)) {
-                    WHERE("(" + conditions + ")");
+                if (!includeUnregistered) {
+                    WHERE("registered = 1");
                 }
-            }
 
+            }
         }.toString();
-    }
-
-    private static String nameSearch(String fieldName, String value) {
-        if (!Strings.isNullOrEmpty(value)) {
-            if (value.contains(WILDCARD)) {
-                return "n." + fieldName + " LIKE #{" + fieldName + "}";
-            } else {
-                return "n." + fieldName + " = #{" + fieldName + "}";
-            }
-        }
-        return null;
     }
 
 }

@@ -1,0 +1,35 @@
+[
+  {
+    "uniqueId": "$IGNORED$",
+    "globalParticipantId": 1,
+    "yearAndWeek": 201710,
+    "quantity": 10,
+    "teuQuantity": 20.0,
+    "details": {
+      "customerParticipantId": 100,
+      "customerName": "HAPAG-LLOYD",
+      "portOfLoad": {
+        "locationId": 1,
+        "unlocCode": "USNYC",
+        "portName": "New York"
+      },
+      "portOfDischarge": {
+        "locationId": 2,
+        "unlocCode": "CNNGB",
+        "portName": "Ningbo Lishe International Apt"
+      },
+      "containerType": "42R1",
+      "containerTypeDescription": "40 Reefer",
+      "allocationPreferences": [
+        {
+          "rateType": "FAK"
+        }
+      ]
+    },
+    "audit": {
+      "createdDateUtc": "2017-10-09",
+      "lastModifiedDateUtc": "2017-10-09"
+    },
+    "version": 1
+  }
+]

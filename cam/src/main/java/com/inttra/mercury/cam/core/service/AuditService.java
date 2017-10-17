@@ -4,14 +4,25 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 
 public class AuditService {
 
+    private final Clock clock;
+
+    public AuditService() {
+        this(Clock.system(ZoneOffset.UTC));
+    }
+
+    public AuditService(Clock clock) {
+        this.clock = clock;
+    }
+
     public Audit generateAudit(final Auditable auditable, final User user) {
-        final LocalDate now = ZonedDateTime.now(ZoneOffset.UTC).toLocalDate();
+        final LocalDate now = ZonedDateTime.now(clock).toLocalDate();
         final String userId = user.getLoginName();
 
         final Audit previousAudit = auditable.getAudit();

@@ -5,24 +5,40 @@ import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundExceptio
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.supply.model.MultiSupply;
+import com.inttra.mercury.cam.supply.model.MultiSupplyExternalData;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.List;
+import java.util.Optional;
 
 @Singleton
 public class SupplyService {
     private final SupplyDao supplyDao;
-    private final AuditService auditService;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
+    private final SupplyExternalDataCollector supplyExternalDataCollector;
+    private final SupplyExternalDataValidator supplyExternalDataValidator;
+    private final SupplyFactory supplyFactory;
+    private final AuditService auditService;
 
     @Inject
-    public SupplyService(SupplyDao supplyDao, AuditService auditService, NetworkParticipantServiceClient networkParticipantServiceClient) {
+    public SupplyService(SupplyDao supplyDao,
+                         NetworkParticipantServiceClient networkParticipantServiceClient,
+                         SupplyExternalDataCollector supplyExternalDataCollector,
+                         SupplyExternalDataValidator supplyExternalDataValidator,
+                         SupplyFactory supplyFactory,
+                         AuditService auditService) {
+
         this.supplyDao = supplyDao;
-        this.auditService = auditService;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
+        this.supplyExternalDataCollector = supplyExternalDataCollector;
+        this.supplyExternalDataValidator = supplyExternalDataValidator;
+        this.supplyFactory = supplyFactory;
+        this.auditService = auditService;
     }
 
     public List<Supply> find(Integer inttraCompanyId, YearAndWeek from, YearAndWeek to) throws NetworkParticipantNotFoundException {
@@ -30,18 +46,29 @@ public class SupplyService {
         return supplyDao.findSupplies(globalParticipantId, from, to);
     }
 
-    public List<Supply> save(User user, List<Supply> supplies) throws NetworkParticipantNotFoundException {
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
-        supplies.forEach(supply -> {
-            supply.setGlobalParticipantId(globalParticipantId);
-            supply.setAudit(auditService.generateAudit(supply, user));
-        });
+    public List<Supply> save(User user, MultiSupply multiSupply) throws ValidationException, NetworkParticipantNotFoundException {
+        final MultiSupplyExternalData collectedData = supplyExternalDataCollector.collectData(user.getCompanyId(), multiSupply);
+        supplyExternalDataValidator.validate(multiSupply, collectedData);
+
+        final List<Supply> supplies = supplyFactory.createSupplies(user, multiSupply, collectedData);
         return supplyDao.saveAll(supplies);
     }
 
-    public Supply updateSupply(Supply changedSupply) {
-        Supply supply = supplyDao.findOne(changedSupply.getUniqueId());
-        supply.setTeuQuantity(changedSupply.getTeuQuantity());
-        return supplyDao.save(supply);
+    public Supply update(String supplyId, Supply changedSupply, User user) throws CannotEditSupplyException {
+        Optional<Supply> supplyOptional = supplyDao.findOne(supplyId);
+        if (supplyOptional.isPresent()) {
+            Supply supply = supplyOptional.get();
+            supply.setTeuQuantity(changedSupply.getTeuQuantity());
+            supply.setAudit(auditService.generateAudit(supply, user));
+
+            return supplyDao.save(supply);
+        }
+        throw new CannotEditSupplyException("Supply not found");
+    }
+
+    public static class CannotEditSupplyException extends Exception {
+        public CannotEditSupplyException(String message) {
+            super(message);
+        }
     }
 }

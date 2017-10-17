@@ -7,12 +7,13 @@ import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.Location;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.service.ContainerTypeService;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
-import com.inttra.mercury.cam.forecast.model.Seaport;
+import com.inttra.mercury.cam.core.model.Seaport;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -52,6 +53,9 @@ public class ForecastExternalDataReceiverTest {
 
     @Mock
     private ContractService contractService;
+
+    @Mock
+    private ContainerTypeService containerTypeService;
 
     @InjectMocks
     private ForecastExternalDataReceiver dataReceiver;

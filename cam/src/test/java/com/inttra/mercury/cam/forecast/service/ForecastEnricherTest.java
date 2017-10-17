@@ -3,14 +3,15 @@ package com.inttra.mercury.cam.forecast.service;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.Location;
 import com.inttra.mercury.cam.core.model.LocationIdentifier;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
-import com.inttra.mercury.cam.forecast.model.Seaport;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -132,6 +133,22 @@ public class ForecastEnricherTest {
         assertThat(preferences.get(1).getCarrierName()).isEqualTo(carrier2);
     }
 
+    @Test
+    public void shouldEnrichContainerType() {
+        // given
+        final ContainerType containerType = new ContainerType("L5R1", 45, 9.5f, "45 Reefer High Cube", 1, "L5R1");
+        final ForecastExternalData externalData = ForecastExternalData.builder()
+                .containerType(containerType)
+                .build();
+
+        // when
+        forecastEnricher.enrichWithExternalData(forecast, externalData);
+
+        // then
+        final ForecastDetails details = forecast.getDetails();
+        assertThat(details.getContainerTypeDescription()).isEqualTo(containerType.getDescription());
+    }
+
     private AllocationPreference createAllocationPreference(final String contractId, final Integer carrierId) {
         return AllocationPreference.builder()
                 .contractId(contractId)
@@ -141,7 +158,7 @@ public class ForecastEnricherTest {
 
     private Location createPortLocation(final String code1) {
         final LocationIdentifier identifier = LocationIdentifier.builder()
-                .type(ForecastEnricher.UNLOCODE)
+                .type(Location.UNLOCODE)
                 .value(code1)
                 .build();
         return Location.builder()

@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.core.model;
 
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
 import java.time.DateTimeException;
@@ -12,6 +13,7 @@ import java.util.regex.Pattern;
  * Utility class to represent pair week and year in format `201700`, `201752`
  */
 @Getter
+@EqualsAndHashCode
 public final class YearAndWeek {
     public static final String REGEXP = "^[0-9]{6}$";
     public static final Pattern PATTERN = Pattern.compile(REGEXP);

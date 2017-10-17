@@ -1,0 +1,64 @@
+server:
+  type: default
+  rootPath: /booking
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 23493
+  adminConnectors:
+    - type: http
+      port: 23494
+
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+securityResources:
+  ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: http://localhost:8095/network/auth/validate
+  userInfoUri: http://localhost:8095/network/auth/validate-user
+
+serviceDefinitions:
+  - name: auth
+    uri: http://localhost:8095
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: booking_app
+    clientSecret: UltraSecretKey
+  - name: network-services
+    uri: http://localhost:8095
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - booking-local                      # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      #excludes:                             # Optional. Defaults to (none).
+      prefix: inttra.local.booking          # Optional. Defaults to (none).
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds

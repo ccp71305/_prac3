@@ -7,7 +7,6 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
-import com.amazonaws.services.dynamodbv2.model.CreateTableResult;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
@@ -41,7 +40,7 @@ public class DynamoTableComand extends ConfiguredCommand<ContainerAllocationConf
     @Override
     protected void run(Bootstrap<ContainerAllocationConfig> bootstrap,
                        Namespace namespace, ContainerAllocationConfig config) throws Exception {
-        List<Class> models = new ArrayList();
+        List<Class<?>> models = new ArrayList<>();
         models.add(Forecast.class);
         models.add(Contract.class);
         models.add(Supply.class);
@@ -63,7 +62,7 @@ public class DynamoTableComand extends ConfiguredCommand<ContainerAllocationConf
         // Reuse mapper for ORM as documented in aws
         DynamoDBMapper dynamoDBMapper = new DynamoDBMapper(client, dynamoDBMapperConfig);
 
-        ProvisionedThroughput throughput = new ProvisionedThroughput(25l, 5l);
+        ProvisionedThroughput throughput = new ProvisionedThroughput(25L, 5L);
 
         for (Class model: models) {
             CreateTableRequest createTableRequest = dynamoDBMapper.generateCreateTableRequest(model);

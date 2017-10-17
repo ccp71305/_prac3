@@ -20,6 +20,7 @@ import org.mockito.stubbing.Answer;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -87,7 +88,7 @@ public class ContractServiceTest {
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                 .build()
                 .constructPrimaryKey();
-        given(contractDao.findOne(expectedUniqueId)).willReturn(new Contract());
+        given(contractDao.findOne(expectedUniqueId)).willReturn(Optional.of(new Contract()));
         given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
 
         // when / the
@@ -107,7 +108,7 @@ public class ContractServiceTest {
                 .build();
         final String expectedUniqueId = expectedContract.constructPrimaryKey();
         expectedContract.setUniqueId(expectedUniqueId);
-        given(contractDao.findOne(expectedUniqueId)).willReturn(null);
+        given(contractDao.findOne(expectedUniqueId)).willReturn(Optional.empty());
         given(contractDao.save(any())).will(returnFirstArgument());
         verifyNoMoreInteractions(contractDao);
         given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
@@ -126,7 +127,7 @@ public class ContractServiceTest {
     public void updateContract_shouldThrowException_whenContractNotFound() {
         // given
         final Contract contract = createTestContract();
-        given(contractDao.findOne(contract.getUniqueId())).willReturn(null);
+        given(contractDao.findOne(contract.getUniqueId())).willReturn(Optional.empty());
         given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
 
         // when / then
@@ -141,7 +142,7 @@ public class ContractServiceTest {
         // given
         final Contract contractFromDB = createTestContract();
         final Contract contractToUpdate = createTestContract();
-        given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(contractFromDB);
+        given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(Optional.of(contractFromDB));
         final String exceptionMessage = "Opt lock";
         given(contractDao.save(any())).willThrow(new ConditionalCheckFailedException(exceptionMessage));
         given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
@@ -159,7 +160,7 @@ public class ContractServiceTest {
         // given
         final Contract contractFromDB = createTestContract();
         final Contract contractToUpdate = createTestContract();
-        given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(contractFromDB);
+        given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(Optional.of(contractFromDB));
         given(contractDao.save(any())).will(returnFirstArgument());
         given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
 
@@ -217,14 +218,14 @@ public class ContractServiceTest {
     @Test
     public void getContractById_shouldReturnNull_whenNPClientNotFound() {
         // when
-        final Contract result = contractService.getContractById(
+        final Optional<Contract> result = contractService.getContractById(
                 CONTRACT_NUMBER,
                 EFFECTIVE_FROM,
                 EFFECTIVE_UNTIL,
                 NON_EXISTING_INTTRA_COMPANY_ID);
 
         // then
-        assertThat(result).isNull();
+        assertThat(result).isNotPresent();
         verifyZeroInteractions(contractDao);
     }
 

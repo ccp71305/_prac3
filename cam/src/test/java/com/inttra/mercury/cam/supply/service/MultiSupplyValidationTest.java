@@ -6,7 +6,6 @@ import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.RatedWeeklyQuantity;
-import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import org.junit.Before;
@@ -37,13 +36,6 @@ public class MultiSupplyValidationTest extends ValidationTestBase<MultiSupply> {
 
         //then
         assertThat(constraintViolations).isEmpty();
-        assertThat(multiSupply.toSupplies()).hasSize(10);
-        for (Supply supply : multiSupply.toSupplies()) {
-            assertThat(supply.getDetails()).isEqualTo(multiSupply.getDetails());
-            assertThat(supply.getRateType()).isEqualTo(RateType.FAK);
-            assertThat(supply.getTeuQuantity()).isLessThanOrEqualTo(SUPPLIES_COUNT);
-            assertThat(supply.getYearAndWeek()).isLessThanOrEqualTo(201700 + SUPPLIES_COUNT);
-        }
     }
 
     @Test
@@ -83,19 +75,22 @@ public class MultiSupplyValidationTest extends ValidationTestBase<MultiSupply> {
     @Test
     public void shouldInvalidateTimetable() {
         // given
+        multiSupply.getDetails().setSupplyBy(SupplyBy.PORT);
         multiSupply.setSupplies(ImmutableList.of(new RatedWeeklyQuantity()));
 
         //when
         Set<ConstraintViolation<MultiSupply>> constraintViolations = validator.validate(multiSupply);
 
         //then
-        assertThat(constraintViolations).isNotEmpty().hasSize(3);
+        assertThat(constraintViolations).isNotEmpty().hasSize(4);
         final List<ValidationError> validationErrors = convertToValidationErrors(constraintViolations);
         assertThat(validationErrors).contains(nullError("supplies[0].rateType"));
         assertThat(validationErrors).contains(new ValidationError(
                 "supplies[0].yearAndWeek",
                 YEAR_AND_WEEK_IS_INVALID));
         assertThat(validationErrors).contains(new ValidationError("supplies[0].teuQuantity", MIN_1_VIOLATION));
+        assertThat(validationErrors).contains(new ValidationError("portPopulatedForSupplyByPort",
+                "No portLocationId specified in supplies for supply by port"));
     }
 
     private MultiSupply createMultiSupply() {
@@ -105,7 +100,7 @@ public class MultiSupplyValidationTest extends ValidationTestBase<MultiSupply> {
         details.setContractId("New Contract Id|from|to");
         details.setServiceId(221);
         details.setSupplyBy(SupplyBy.SERVICE);
-        details.setTradeLane("Asia-To-Europe");
+        details.setTradeLane("AS-EU");
         multiSupply.setDetails(details);
         ArrayList<RatedWeeklyQuantity> supplies = new ArrayList<>();
         for (int i = 1; i <= SUPPLIES_COUNT; i++) {

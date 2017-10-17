@@ -6,19 +6,17 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
-import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
-import com.inttra.mercury.cam.core.model.Audit;
+import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
-import java.time.ZoneOffset;
-import java.time.ZonedDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Singleton
 @Slf4j
@@ -46,7 +44,7 @@ public class ContractService {
         contract.setUniqueId(uniqueId);
         contract.setAudit(auditService.generateAudit(contract, user));
 
-        if (contractDao.findOne(uniqueId) != null) {
+        if (contractDao.findOne(uniqueId).isPresent()) {
             throw new ContractAlreadyExistsException(uniqueId);
         }
         return contractDao.save(contract);
@@ -57,21 +55,15 @@ public class ContractService {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
         contract.setGlobalParticipantId(globalParticipantId);
         contract.setUniqueId(contract.constructPrimaryKey());
-        return validateContractVersionAndSaveIt(contract, user);
-    }
+        final Optional<Contract> contractOptional = contractDao.findOne(contract.getUniqueId());
+        Contract existingContract = contractOptional
+                .orElseThrow(() -> new CannotEditContractException("Cannot find contract with id:" + contract.getUniqueId()));
 
-    private Contract validateContractVersionAndSaveIt(final Contract contract,
-                                                      final User user) throws CannotEditContractException {
-        final String uniqueId = contract.getUniqueId();
-        final Contract contractFromDB = contractDao.findOne(uniqueId);
-        if (contractFromDB == null) {
-            throw new CannotEditContractException("Cannot find contract with id:" + uniqueId);
-        }
-        contract.setAudit(auditService.generateAudit(contractFromDB, user));
+        contract.setAudit(auditService.generateAudit(existingContract, user));
         try {
             return contractDao.save(contract);
         } catch (ConditionalCheckFailedException ex) {
-            throw new CannotEditContractException("Required contract with version: " + contractFromDB.getVersion() + ". Found version: " + contract.getVersion());
+            throw new CannotEditContractException("Required contract with version: " + existingContract.getVersion() + ". Found version: " + contract.getVersion());
         }
     }
 
@@ -94,15 +86,15 @@ public class ContractService {
         return contractDao.findByGlobalParticipantId(globalParticipantId);
     }
 
-    public Contract getContractById(final String contractNumber,
-                                    final LocalDate effectiveFrom,
-                                    final LocalDate effectiveUntil,
-                                    final Integer inttraCompanyId) {
+    public Optional<Contract> getContractById(final String contractNumber,
+                                              final LocalDate effectiveFrom,
+                                              final LocalDate effectiveUntil,
+                                              final Integer inttraCompanyId) {
         final Integer globalParticipantId;
         try {
             globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         } catch (NetworkParticipantNotFoundException networkParticipantNotFound) {
-            return null;
+            return Optional.empty();
         }
         final String contractId = createContractId(contractNumber, effectiveFrom, effectiveUntil, globalParticipantId);
         return contractDao.findOne(contractId);
