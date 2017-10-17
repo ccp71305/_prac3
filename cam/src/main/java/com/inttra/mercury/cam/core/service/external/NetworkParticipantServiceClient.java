@@ -29,7 +29,7 @@ public class NetworkParticipantServiceClient {
     private static final String SERVICE_NAME = "network-participant";
     private static final String GET_NP_PATH = "/network/reference/participants";
     private static final String GET_NP_BY_ID_PATH = "/network/reference/participants/{networkParticipantId}";
-    private static final String GET_NP_BY_SCAC_PATH = "/network/reference/participants/{scacCode}";
+    private static final String GET_NP_BY_PATH = "/network/reference/participants";
     private static final String VERIFY_CONNECTION_PATH = "/network/connections/verify";
     private static final String CONTAINER_TYPE_PATH = "/network/containertype/all";
     private static final String GET_ALIAS_PATH = "/participants/aliases/{alias}";
@@ -87,8 +87,8 @@ public class NetworkParticipantServiceClient {
 
     public Optional<NetworkParticipant> findNetworkParticipantByScac(String scac) {
         final Token token = authClient.getToken();
-        final Invocation.Builder request = jerseyClient.target(npServiceUrl + GET_NP_BY_SCAC_PATH)
-                .resolveTemplate("scacCode", scac)
+        final Invocation.Builder request = jerseyClient.target(npServiceUrl + GET_NP_BY_PATH)
+                .queryParam("scacCode", scac)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 
