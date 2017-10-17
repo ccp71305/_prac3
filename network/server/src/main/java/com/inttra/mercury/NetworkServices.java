@@ -6,9 +6,12 @@ import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
 import com.inttra.mercury.alias.resource.LocationAliasResource;
 import com.inttra.mercury.alias.resource.ParticipantAliasResource;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.auth.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.auth.resources.ClientResource;
+import com.inttra.mercury.auth.resources.UserResource;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
@@ -38,6 +41,7 @@ import com.inttra.mercury.message.persistence.FormatMapper;
 import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import com.inttra.mercury.subscriptions.persistence.mapper.SubscriptionsMapper;
@@ -67,6 +71,7 @@ public class NetworkServices {
                 IntegrationProfileMapper.class,
                 IntegrationProfileFormatMapper.class,
                 NetworkParticipantMapper.class,
+                NetworkParticipantEntitlementsMapper.class,
                 CountryMapper.class,
                 SubdivisionMapper.class,
                 LocationMapper.class,
@@ -74,7 +79,9 @@ public class NetworkServices {
                 FormatMapper.class,
                 SubscriptionsMapper.class,
                 ClientMapper.class,
+                UserMapper.class,
                 TokenMapper.class,
+                EntitlementsMapper.class,
                 UIConfigurationMapper.class,
                 LocationAliasMapper.class,
                 ParticipantAliasMapper.class,
@@ -92,6 +99,7 @@ public class NetworkServices {
                 IntegrationProfileFormatResource.class,
                 SubscriptionsResource.class,
                 ClientResource.class,
+                UserResource.class,
                 AuthResource.class,
                 TxTrackingResource.class,
                 UIConfigurationResource.class,
