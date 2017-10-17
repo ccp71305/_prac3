@@ -37,7 +37,7 @@ logging:
       level: ERROR
 
 securityResources:
-  ptuiAuthenticationUri: http://10.11.1.61:80/portalservices/v1/user/session
+  ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: http://localhost:8095/network/auth/validate
   userInfoUri: http://localhost:8095/network/auth/validate-user
   userPrincipalUri: http://localhost:8095/network/auth/principal
