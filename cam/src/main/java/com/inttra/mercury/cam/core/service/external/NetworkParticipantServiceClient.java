@@ -93,8 +93,13 @@ public class NetworkParticipantServiceClient {
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 
         try {
-            final NetworkParticipant networkParticipant = request.get(NetworkParticipant.class);
-            return Optional.of(networkParticipant);
+            final List<NetworkParticipant> networkParticipants = request.get(new GenericType<List<NetworkParticipant>>() {
+            });
+
+            if (networkParticipants != null && !networkParticipants.isEmpty()) {
+                return Optional.of(networkParticipants.get(0));
+            }
+            return Optional.empty();
         } catch (NotFoundException ex) {
             log.error("Cannot get networkParticipant with scacCode: " + scac, ex);
             return Optional.empty();
@@ -145,6 +150,7 @@ public class NetworkParticipantServiceClient {
         final Invocation.Builder request = jerseyClient.target(npServiceUrl)
                 .path(GET_ALIAS_PATH)
                 .resolveTemplate("alias", aliasName)
+                .queryParam("participantId", ownerId)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 

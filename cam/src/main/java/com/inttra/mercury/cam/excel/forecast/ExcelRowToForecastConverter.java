@@ -28,16 +28,17 @@ import static java.util.stream.Collectors.toList;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 @Singleton
-public class RecordToForecastConverter {
+public class ExcelRowToForecastConverter {
 
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yy");
     private GeographyClient geographyClient;
     private NetworkParticipantServiceClient networkParticipantClient;
     private CarrierServiceServiceClient carrierServiceClient;
 
     @Inject
-    public RecordToForecastConverter(GeographyClient geographyClient,
-                                     NetworkParticipantServiceClient networkParticipantClient,
-                                     CarrierServiceServiceClient carrierServiceClient) {
+    public ExcelRowToForecastConverter(GeographyClient geographyClient,
+                                       NetworkParticipantServiceClient networkParticipantClient,
+                                       CarrierServiceServiceClient carrierServiceClient) {
         this.geographyClient = geographyClient;
         this.networkParticipantClient = networkParticipantClient;
         this.carrierServiceClient = carrierServiceClient;
@@ -139,8 +140,8 @@ public class RecordToForecastConverter {
         allocationPreference.setRateType(rate);
 
         if (isNotBlank(contractNumber)) {
-            LocalDate effectiveFrom = contractEffectiveFrom.isEmpty() ? null : LocalDate.parse(contractEffectiveFrom, DateTimeFormatter.ofPattern("dd/MM/yy"));
-            LocalDate effectiveTo = contractEffectiveTo.isEmpty() ? null : LocalDate.parse(contractEffectiveTo, DateTimeFormatter.ofPattern("dd/MM/yy"));
+            LocalDate effectiveFrom = contractEffectiveFrom.isEmpty() ? null : LocalDate.parse(contractEffectiveFrom, DATE_TIME_FORMATTER);
+            LocalDate effectiveTo = contractEffectiveTo.isEmpty() ? null : LocalDate.parse(contractEffectiveTo, DATE_TIME_FORMATTER);
             String contractId = Contract.constructPrimaryKey(globalParticipantId, contractNumber, effectiveFrom, effectiveTo);
             allocationPreference.setContractId(contractId);
         }

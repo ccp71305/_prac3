@@ -5,13 +5,13 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.validation.ValidationException;
-import com.inttra.mercury.cam.excel.Cell;
+import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.excel.forecast.ExcelConversionException;
+import com.inttra.mercury.cam.excel.forecast.ExcelRowToForecastConverter;
 import com.inttra.mercury.cam.excel.forecast.ForecastExcelRow;
-import com.inttra.mercury.cam.excel.forecast.RecordToForecastConverter;
 import com.inttra.mercury.cam.excel.forecast.SheetToRecordsConverter;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
@@ -28,16 +28,14 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Predicate;
 
 import static java.util.stream.Collectors.toList;
-import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 public class ForecastImportService {
 
     private final ForecastDao forecastDao;
     private final AuditService auditService;
-    private final RecordToForecastConverter recordToForecastConverter;
+    private final ExcelRowToForecastConverter recordToForecastConverter;
     private final ForecastEnricher forecastEnricher;
     private final ForecastExternalDataValidator forecastExternalDataValidator;
     private final ForecastExternalDataReceiver forecastExternalDataReceiver;
@@ -45,13 +43,10 @@ public class ForecastImportService {
     private final SheetToRecordsConverter sheetToRecordsConverter = new SheetToRecordsConverter();
     private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
-    private static final Predicate<List<Cell>> HAS_FILLED_COLUMNS = row -> row.size() > 0 &&
-            row.stream().anyMatch(cell -> cell != null && isNotBlank(cell.getV()));
-
     @Inject
     public ForecastImportService(ForecastDao forecastDao,
                                  AuditService auditService,
-                                 RecordToForecastConverter recordToForecastConverter,
+                                 ExcelRowToForecastConverter recordToForecastConverter,
                                  ForecastEnricher forecastEnricher,
                                  ForecastExternalDataValidator forecastExternalDataValidator,
                                  ForecastExternalDataReceiver forecastExternalDataReceiver) {
@@ -70,15 +65,15 @@ public class ForecastImportService {
 
         List<Forecast> validForecasts = new LinkedList<>();
 
-        List<List<Cell>> forecastRows = excelWorksheet.getCells();
+        List<ExcelRow> excelRows = excelWorksheet.getCells().stream().map(ExcelRow::fromList)
+                .filter(row -> !row.isEmpty())
+                .collect(toList());
 
-        List<Cell> headers = forecastRows.get(0);
+        ExcelRow headers = excelRows.get(0);
 
-        forecastRows = forecastRows.stream().filter(HAS_FILLED_COLUMNS).collect(toList());
-
-        for (int i = 1; i < forecastRows.size(); i++) {
+        for (int i = 1; i < excelRows.size(); i++) {
             try {
-                ForecastExcelRow row = sheetToRecordsConverter.convert(headers, forecastRows.get(i));
+                ForecastExcelRow row = sheetToRecordsConverter.convert(headers, excelRows.get(i));
                 MultiForecast multiForecast = recordToForecastConverter.convert(row, user);
 
                 ForecastExternalData externalData = forecastExternalDataReceiver.getForecastExternalData(
