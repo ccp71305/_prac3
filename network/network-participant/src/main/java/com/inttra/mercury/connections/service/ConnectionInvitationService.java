@@ -69,7 +69,8 @@ public class ConnectionInvitationService {
         if (invitation.getManagingParticipantId() == 0 || client.getId() == invitation.getManagingParticipantId()) {
             managingParticipant = client;
         } else {
-            managingParticipant = networkParticipantService.getNetworkParticipantById(invitation.getManagingParticipantId());
+            managingParticipant = networkParticipantService.getNetworkParticipantById(invitation.getManagingParticipantId())
+            .orElse(client);
         }
         return managingParticipant;
     }
@@ -97,8 +98,7 @@ public class ConnectionInvitationService {
 
     private Optional<NetworkParticipant> getNewParticipantsGlobalParent(ParticipantInvitation invitation) {
         if (!invitation.isGlobalParent() && invitation.getGlobalParticipantId() > 0) {
-            NetworkParticipant globalParent = networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId());
-            return Optional.ofNullable(globalParent);
+            return networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId());
         }
         return Optional.empty();
     }

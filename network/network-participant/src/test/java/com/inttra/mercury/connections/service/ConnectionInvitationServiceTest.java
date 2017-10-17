@@ -61,7 +61,7 @@ public class ConnectionInvitationServiceTest {
         managingParticipant.setId(1);
         managingParticipant.setName("Jas Global");
         given(networkParticipantService.getNetworkParticipantById(1))
-                .willReturn(managingParticipant);
+                .willReturn(Optional.of(managingParticipant));
 
         ParticipantInvitation invitation = new ParticipantInvitation();
         invitation.setName("Nike EU");
