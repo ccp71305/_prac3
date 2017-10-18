@@ -78,13 +78,13 @@ public class OAuthProvider {
         }
     }
 
-    public InttraPrincipal getInttraPrincipal(String accessToken) {
+    public User getInttraPrincipal(String accessToken) {
         WebTarget webResource = jerseyClient.target(inttraPrincipalURL);
         Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("Authorization", accessToken);
         Response response = invocationBuilder.get();
 
         if (response.getStatus() == HTTP_SUCCESS_RETURN_CODE) {
-            return response.readEntity(InttraPrincipal.class);
+            return response.readEntity(User.class);
         } else {
             response.close();
             log.error("Load User Exception: " + response.getStatus());

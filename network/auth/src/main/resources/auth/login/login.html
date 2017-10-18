@@ -44,7 +44,7 @@
         {el: '#okta-login-container'},
         function (res) {
             if (res.status === 'SUCCESS') {
-                var tokenUrl = "https://" + window.location.hostname + "/network/auth/token" + "?sessionToken=" + res.session.token;
+                var tokenUrl = window.location.protocol + "//" + window.location.hostname + "/network/auth/token" + "?sessionToken=" + res.session.token;
                 var xhr = new XMLHttpRequest();
                 xhr.open('GET', tokenUrl, true);
 

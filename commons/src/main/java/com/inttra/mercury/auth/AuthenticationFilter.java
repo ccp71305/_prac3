@@ -99,30 +99,28 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                     if (user != null) {
                         containerRequestContext.setSecurityContext(createSecurityContext(user));
                     }
-                } else if (token.getGrantType().equals(CLIENT_CREDENTIALS) || token.getGrantType().equals(RESOURCE_OWNER)) {
-                    InttraPrincipal inttraPrincipal = oAuthProvider.getInttraPrincipal(authToken);
-                    if (inttraPrincipal != null) {
-                        containerRequestContext.setSecurityContext(createSecurityContext(inttraPrincipal));
+                } else if (token.getGrantType().equals(RESOURCE_OWNER)) {
+                    User user = oAuthProvider.getInttraPrincipal(authToken);
+                    if (user != null) {
+                        containerRequestContext.setSecurityContext(createSecurityContext(user));
                     }
                 }
             }
         } catch (Throwable e) {
-            // TODO : remove the exception handling and mock up security context
-            log.error("Cookie Authentication failure", e);
-            containerRequestContext.setSecurityContext(mockedSecurityContext());
+            log.error("Loading Security Context Failed: ", e);
         }
     }
 
-    private SecurityContext createSecurityContext(InttraPrincipal inttraPrincipal) {
+    private SecurityContext createSecurityContext(User user) {
         return new SecurityContext() {
             @Override
             public Principal getUserPrincipal() {
-                return inttraPrincipal;
+                return user;
             }
 
             @Override
             public boolean isUserInRole(String role) {
-                return mercuryAuthorizer.authorize(inttraPrincipal, role);
+                return mercuryAuthorizer.authorize(user, role);
             }
 
             @Override
@@ -137,21 +135,4 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         };
     }
 
-    // TODO: remove this later
-    private SecurityContext mockedSecurityContext() {
-        return createSecurityContext(User.builder().userId(802287)
-                .firstName("FirstNameMocked")
-                .surName("LastNameMocked")
-                .loginName("CU2000")
-                .companyId(809056)
-                .build());
-    }
-
-    private User getUserFromToken(Token token) throws IOException {
-        if (token.getUserDetails() != null) {
-            return new ObjectMapper().readValue(token.getUserDetails(), User.class);
-        } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        }
-    }
 }
