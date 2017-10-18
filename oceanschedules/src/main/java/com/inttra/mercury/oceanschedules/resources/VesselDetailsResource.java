@@ -4,18 +4,24 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.domain.ScheduleVesselDetails;
 import com.inttra.mercury.oceanschedules.rto.VesselDetails;
 import com.inttra.mercury.oceanschedules.service.VesselDetailsService;
-import lombok.extern.slf4j.Slf4j;
-
+import java.io.IOException;
+import java.util.Optional;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.io.IOException;
-import java.util.List;
-import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
 
+/**
+ * @swaggerNotes 'implicitParam' notation - name|dataType|paramType|required|defaultValue|minValue|maxValue|allowableValues|allowMultiple|description
+ * 'responseMessage' notation - statusCode message `object
+ * @responseType com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+ * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+ * @responseMessage 401 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+ * @responseMessage 403 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+ * @responseMessage 500 An internal error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+ */
 @Singleton
 @Path("/vesseldetails")
 @Slf4j
@@ -29,7 +35,10 @@ public class VesselDetailsResource {
     }
 
     /**
-     * {@inheritDoc}
+     * @authorization required
+     * @scope user
+     * @implicitParam imoNumber|String|query|true|||||false|vessel imo number
+     * @responseMessage 200 Vessel details returned `com.inttra.mercury.oceanschedules.rto.VesselDetails
      */
     @GET
     @Timed
@@ -43,7 +52,8 @@ public class VesselDetailsResource {
             return Response.status(Response.Status.NO_CONTENT).build();
         } catch (IOException e) {
             log.error("Error happens when parsing json", e);
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
+            throw new MercuryOSServiceException(
+                    MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
         }
     }
 }

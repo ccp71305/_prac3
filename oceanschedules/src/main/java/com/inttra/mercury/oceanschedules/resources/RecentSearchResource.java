@@ -6,18 +6,26 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
-import lombok.extern.slf4j.Slf4j;
-
+import java.io.IOException;
+import java.util.Date;
+import java.util.List;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.io.IOException;
-import java.util.Date;
-import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 
+/**
+ * @swaggerNotes 'implicitParam' notation - name|dataType|paramType|required|defaultValue|minValue|maxValue|allowableValues|allowMultiple|description
+ * 'responseMessage' notation - statusCode message `object
+ * @responseType com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+ * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+ * @responseMessage 401 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+ * @responseMessage 403 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+ * @responseMessage 500 An internal error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+ */
 @Path("/recentsearches")
 @Slf4j
 public class RecentSearchResource {
@@ -29,6 +37,14 @@ public class RecentSearchResource {
         this.recentSearchService = recentSearchService;
     }
 
+    /**
+     *
+     * @param securityContext
+     * @authorization required
+     * @scope user
+     * @responseMessage 200 List of recent searches returned
+     * @responseType java.util.List<com.inttra.mercury.oceanschedules.rto.LocationSearch>
+     */
     @GET
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
@@ -39,23 +55,33 @@ public class RecentSearchResource {
             return Response.status(Response.Status.OK).entity(result).build();
         } catch (IOException e) {
             log.error("Error happens when parsing json", e);
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
+            throw new MercuryOSServiceException(
+                    MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
         }
     }
 
+    /**
+     * @param securityContext
+     * @param locationSearch
+     * @authorization required
+     * @scope user
+     * @responseMessage 204 No Content
+     */
     @PUT
     @Timed
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response save(@Context SecurityContext securityContext, @NotNull LocationSearch locationSearch) {
+    public Response save(@Context SecurityContext securityContext,
+            @NotNull LocationSearch locationSearch) {
         try {
             User user = (User) securityContext.getUserPrincipal();
             locationSearch.setUpdateTimestamp(new Date());
             recentSearchService.saveRecentLocationSearch(locationSearch, user.getUserId());
-            return Response.status(Response.Status.OK).build();
+            return Response.status(Response.Status.NO_CONTENT).build();
         } catch (IOException e) {
             log.error("Exception happens when parsing json", e);
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
+            throw new MercuryOSServiceException(
+                    MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
         }
     }
 
