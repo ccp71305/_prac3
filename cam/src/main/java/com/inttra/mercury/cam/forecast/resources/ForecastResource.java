@@ -37,6 +37,9 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 public class ForecastResource {
+
+    private static final int UNPROCESSABLE_ENTITY_STATUS = 422;
+
     private final ForecastService forecastService;
     private final ForecastImportService forecastImportService;
 
@@ -95,11 +98,16 @@ public class ForecastResource {
 
     @POST
     @Path("/import")
-    public ImportResult importForecasts(@Context SecurityContext securityContext,
-                                        @Valid ExcelWorkbook workbook) {
+    public Response importForecasts(@Context SecurityContext securityContext,
+                                    @Valid ExcelWorkbook workbook) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
-            return forecastImportService.importForecasts(workbook, user);
+            ImportResult importResult = forecastImportService.importForecasts(workbook, user);
+            if (importResult.getValidationErrors().isEmpty()) {
+                return Response.status(Response.Status.OK).entity(importResult).build();
+            }
+            return Response.status(UNPROCESSABLE_ENTITY_STATUS).entity(importResult).build();
+
         } catch (NetworkParticipantNotFoundException e) {
             throw new BadRequestException(e);
         }

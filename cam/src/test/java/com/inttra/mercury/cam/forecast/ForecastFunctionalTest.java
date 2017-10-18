@@ -149,6 +149,8 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
                 .post(Entity.json(request)));
 
         //then
+        assertThat(response.getStatus()).isEqualTo(422);
+
         ImportResult actual = fromJson(response.getBody(), ImportResult.class);
 
         assertThat(toJson(actual)).isEqualTo(expectedResponse);
@@ -166,6 +168,8 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
                 .post(Entity.json(request)));
 
         //then
+        assertThat(response.getStatus()).isEqualTo(422);
+
         ImportResult actual = fromJson(response.getBody(), ImportResult.class);
 
         assertThat(toJson(actual)).isEqualTo(expectedResponse);
@@ -192,11 +196,5 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
     private Forecast ignoreUniqueId(Forecast forecast) {
         forecast.setUniqueId("$IGNORED$");
         return forecast;
-    }
-
-    private void verifyGlobalParticipantId(List<Forecast> actualForecasts, int globalParticipantId) {
-        for (Forecast forecast : actualForecasts) {
-            assertThat(forecast.getGlobalParticipantId()).isEqualTo(globalParticipantId);
-        }
     }
 }

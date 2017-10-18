@@ -4,12 +4,13 @@ import com.inttra.mercury.cam.excel.ExcelRow;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.regex.Matcher;
 
-import static com.inttra.mercury.cam.excel.forecast.ForecastExcelRegexp.CODE_WITH_DESCRIPTION_REGEX;
-import static com.inttra.mercury.cam.excel.forecast.ForecastExcelRegexp.CONTRACT_NUMBER_REGEX;
-import static com.inttra.mercury.cam.excel.forecast.ForecastExcelRegexp.WEEK_YEAR_REGEX;
-import static org.apache.commons.lang3.StringUtils.isBlank;
+import static com.inttra.mercury.cam.excel.forecast.regex.ForecastRegexUtil.parseCarrierScac;
+import static com.inttra.mercury.cam.excel.forecast.regex.ForecastRegexUtil.parseContainerTypeCode;
+import static com.inttra.mercury.cam.excel.forecast.regex.ForecastRegexUtil.parseContractEffectiveFrom;
+import static com.inttra.mercury.cam.excel.forecast.regex.ForecastRegexUtil.parseContractEffectiveTo;
+import static com.inttra.mercury.cam.excel.forecast.regex.ForecastRegexUtil.parseContractNumber;
+import static com.inttra.mercury.cam.excel.forecast.regex.ForecastRegexUtil.toYearWeekString;
 
 public class ForecastRecordParser {
 
@@ -60,77 +61,5 @@ public class ForecastRecordParser {
         record.setWeekYearQuantity(weekYearQuantity);
 
         return record;
-    }
-
-    private String parseCarrierScac(String carrierRawStr) {
-        Matcher matcher = CODE_WITH_DESCRIPTION_REGEX.matcher(carrierRawStr);
-        if (matcher.find()) {
-            return matcher.group(1);
-        }
-        return carrierRawStr;
-    }
-
-    private String parseContainerTypeCode(String containerRawStr) {
-        Matcher matcher = CODE_WITH_DESCRIPTION_REGEX.matcher(containerRawStr);
-        if (matcher.find()) {
-            return matcher.group(1);
-        }
-        return containerRawStr;
-    }
-
-    //'Wk34, 2017' -> '201734'
-    private String toYearWeekString(String weekYearHeader) {
-        if (isBlank(weekYearHeader)) {
-            return weekYearHeader;
-        }
-
-        Matcher matcher = WEEK_YEAR_REGEX.matcher(weekYearHeader);
-        if (!matcher.find()) {
-            throw new ExcelConversionException("Unable to proceed due to wrong weak year header format: " + weekYearHeader);
-        }
-
-        return matcher.group(2) + matcher.group(1);
-    }
-
-    //'123456789111111' (05/10/17-05/10/17) -> '123456789111111'
-    private String parseContractNumber(String contract) {
-        if (isBlank(contract)) {
-            return contract;
-        }
-
-        Matcher matcher = CONTRACT_NUMBER_REGEX.matcher(contract);
-        if (!matcher.find()) {
-            throw new ExcelConversionException("Unable to proceed due to wrong contract format: " + contract);
-        }
-
-        return matcher.group(1);
-    }
-
-    //'123456789111111' (05/10/17-06/10/19) -> '05/10/17'
-    private String parseContractEffectiveFrom(String contract) {
-        if (isBlank(contract)) {
-            return contract;
-        }
-
-        Matcher matcher = CONTRACT_NUMBER_REGEX.matcher(contract);
-        if (!matcher.find()) {
-            throw new ExcelConversionException("Unable to proceed due to wrong contract format: " + contract);
-        }
-
-        return matcher.group(2);
-    }
-
-    //'123456789111111' (05/10/17-06/10/19) -> '06/10/19'
-    private String parseContractEffectiveTo(String contract) {
-        if (isBlank(contract)) {
-            return contract;
-        }
-
-        Matcher matcher = CONTRACT_NUMBER_REGEX.matcher(contract);
-        if (!matcher.find()) {
-            throw new ExcelConversionException("Unable to proceed due to wrong contract format: " + contract);
-        }
-
-        return matcher.group(3);
     }
 }
