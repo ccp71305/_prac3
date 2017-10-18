@@ -80,8 +80,18 @@ public class ElasticSearchRequestSigner {
         awsSecretAccessKey = awsCredentials.getAWSSecretKey();
     }
 
+    /**
+     * This method will build signed headers
+     * @param host - Host name of url
+     * @param uri - Resource of url
+     * @param method - HTTP Method
+     * @param queryParams - Requested query parameters
+     * @param headers - Requested headers
+     * @param payload - HTTP body payload
+     * @return Map of signed headers
+     */
     public Map<String, Object> buildSignedHeaders(String host, String uri, String method, Map<String, String> queryParams, Map<String, Object> headers, byte[] payload)
-          throws UnsupportedEncodingException, URISyntaxException, NoSuchAlgorithmException, InvalidKeyException {
+            throws NoSuchAlgorithmException, InvalidKeyException {
 
         String now = getCurrentTimeStamp();
         Map<String, Object> requiredHeadersMap = buildRequiredHeadersMap(headers, host, now);
@@ -117,19 +127,13 @@ public class ElasticSearchRequestSigner {
 
     private ImmutableList.Builder<String> buildSignedHeadersPart(Map<String, Object> requiredHeadersMap, String method, final StringBuilder headersString) {
         final ImmutableList.Builder<String> signedHeaders = ImmutableList.builder();
-        requiredHeadersMap.entrySet().forEach((Entry<String, Object> entry) -> {
+        for(Entry<String, Object> entry :  requiredHeadersMap.entrySet() ) {
             final Optional<String> headerAsString = filterValidHeader(entry, method);
             if (headerAsString.isPresent()) {
                 headersString.append(headerAsString.get()).append(RETURN);
                 signedHeaders.add(entry.getKey().toLowerCase());
             }
-        });
-
-/*        signedHeaders.add("Content-Length".toLowerCase());
-        signedHeaders.add("Content-Type".toLowerCase());
-        signedHeaders.add("Connection".toLowerCase());
-        signedHeaders.add("User-Agent".toLowerCase());*/
-
+        }
         return signedHeaders;
     }
 
@@ -139,7 +143,7 @@ public class ElasticSearchRequestSigner {
                 + buildQueryParamsString(queryParams) + RETURN
                 + headersString.toString() + RETURN
                 + signedHeaderKeys + RETURN;
-        if (null != payload) {
+        if (payload != null) {
             canonicalRequest = canonicalRequest + convertHexEncodedHash(new String(payload));
         }
         return canonicalRequest;
@@ -172,12 +176,11 @@ public class ElasticSearchRequestSigner {
         SortedMap<String, String> treeMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         treeMap.putAll(queryParams);
         Escaper urlFormParameterEscaper = UrlEscapers.urlFormParameterEscaper();
-        treeMap.entrySet().forEach((Entry<String, String> param) -> {
+        for (Entry<String, String> param : treeMap.entrySet()) {
             result.add(urlFormParameterEscaper.escape(param.getKey())
                     + EQUALS
                     + urlFormParameterEscaper.escape(param.getValue()));
-        });
-
+        }
         return Joiner.on(AMPERSAND).join(result.build());
     }
 
@@ -207,7 +210,6 @@ public class ElasticSearchRequestSigner {
                 + FORWARD_SLASH
                 + AWS4_REQUEST;
     }
-
 
     private String convertHexEncodedHash(String canonicalRequest) throws NoSuchAlgorithmException {
         return new String(Hex.encodeHex(hash(canonicalRequest.getBytes(Charsets.UTF_8))));

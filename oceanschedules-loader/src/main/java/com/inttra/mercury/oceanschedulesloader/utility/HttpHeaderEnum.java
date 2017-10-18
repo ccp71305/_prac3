@@ -21,7 +21,7 @@ public enum HttpHeaderEnum {
 
     private final String attribute;
 
-    private HttpHeaderEnum(String attribute) {
+    HttpHeaderEnum(String attribute) {
         this.attribute = attribute;
     }
 

@@ -23,9 +23,16 @@ import java.util.regex.Pattern;
  */
 @Slf4j
 public class ElasticSearchAuthorizationFilter {
-    
+
+    /**
+     * Creates an array of signed HTTP headers used for ES authorization
+     * @param elasticUrl - URL to Elasticsearch
+     * @param method - HTTP Method type
+     * @param payload - Payload included in the request
+     * @return - Array of signed HTTP headers used for ES authorization
+     */
     public Header[] getHeaders(String elasticUrl, String method, byte[] payload)
-          throws IOException, URISyntaxException, InvalidKeyException, NoSuchAlgorithmException {
+            throws InvalidKeyException, NoSuchAlgorithmException {
 
         URI uri = URI.create(elasticUrl);
 
@@ -42,58 +49,57 @@ public class ElasticSearchAuthorizationFilter {
                     getHeaderMap(new MultivaluedHashMap<>()),
                     payload);
 
-            Header[] headers = new Header[signedHeaders.size()];
-
-            int i=0;
-            for (Map.Entry<String, Object> headerEntry : signedHeaders.entrySet()) {
-                System.out.println(headerEntry.getKey() + " : " + headerEntry.getValue().toString());
-                headers[i++] = new BasicHeader(headerEntry.getKey(), headerEntry.getValue().toString());
-            }
-
-            return headers;
-        } catch (UnsupportedEncodingException | URISyntaxException | NoSuchAlgorithmException| InvalidKeyException ex) {
+            return buildHeaders(signedHeaders);
+        } catch (NoSuchAlgorithmException| InvalidKeyException ex) {
             log.error("Encountered error applying ElasticSearcchRequestSigner -> ", ex);
             throw ex;
         }
     }
 
-    private String extractRegion(String host) {
-        String regionName = null;
-        String[] hostParts = host.split(Pattern.quote("."));
-        if(hostParts.length > 1) {
-            regionName = hostParts[1];
+    private Header[] buildHeaders(Map<String, Object> signedHeaders) {
+        Header[] headers = new Header[signedHeaders.size()];
+        int i=0;
+        for (Map.Entry<String, Object> headerEntry : signedHeaders.entrySet()) {
+            System.out.println(headerEntry.getKey() + " : " + headerEntry.getValue().toString());
+            headers[i++] = new BasicHeader(headerEntry.getKey(), headerEntry.getValue().toString());
         }
-        return regionName;
+        return headers;
     }
-    
-    private String extractServiceName(String host) {
-        String serviceName = null;
+
+    private String extractPartFromHost(String host, int part) {
+        String partName = null;
         String[] hostParts = host.split(Pattern.quote("."));
-        if(hostParts.length > 2) {
-            serviceName = hostParts[2];
+        if(hostParts.length > part) {
+            partName = hostParts[part];
         }
-        return serviceName;
+        return partName;
+    }
+
+    private String extractRegion(String host) {
+        return extractPartFromHost(host,1);
+    }
+
+    private String extractServiceName(String host) {
+        return extractPartFromHost(host,2);
     }
 
     private Map<String, String> getQueryParamMap(String queryParams) {
-        Map<String, String> map = new HashMap<>();
-        if (null != queryParams) {
+        Map<String, String> queryParamMap = new HashMap<>();
+        if (queryParams != null) {
             String[] splitParams = queryParams.split(Pattern.quote("&"));
             for (String param : splitParams) {
                 String[] paramKeyValue = param.split(Pattern.quote("="));
-                map.put(paramKeyValue[0], paramKeyValue[1]);
+                queryParamMap.put(paramKeyValue[0], paramKeyValue[1]);
             }
         }
-        return map;
+        return queryParamMap;
     }
 
     private Map<String, Object> getHeaderMap(MultivaluedMap<String, Object> headers) {
         if (null != headers) {
-            Map<String, Object> map = new HashMap<>();
-            headers.entrySet().forEach((entry) -> {
-                map.put(entry.getKey(), entry.getValue().get(0));
-            });
-            return map;
+            Map<String, Object> headersMap = new HashMap<>();
+            headers.forEach((key, value) -> headersMap.put(key, value.get(0)));
+            return headersMap;
         }
         return null;
     }
