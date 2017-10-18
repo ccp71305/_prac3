@@ -11,7 +11,7 @@ public class ExcelRow {
 
     private final List<Cell> cells;
 
-    public static ExcelRow fromList(List<Cell> cells) {
+    public static ExcelRow fromCells(List<Cell> cells) {
         return new ExcelRow(cells);
     }
 

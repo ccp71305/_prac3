@@ -5,11 +5,11 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
 import com.inttra.mercury.cam.excel.ImportResult;
-import com.inttra.mercury.cam.excel.forecast.ExcelConversionException;
 import com.inttra.mercury.cam.excel.forecast.ExcelRowToForecastMapper;
 import com.inttra.mercury.cam.excel.forecast.ForecastExcelRow;
 import com.inttra.mercury.cam.excel.forecast.ForecastRecordParser;
@@ -65,25 +65,38 @@ public class ForecastImportService {
         List<ExcelRow> excelRows = getFilledExcelRows(excelWorksheet);
 
         ExcelRow headersRow = excelRows.get(0);
+        List<ExcelRow> multiforecastRows = excelRows.subList(1, excelRows.size());
 
-        List<ProcessedMultiforecast> processedMultiforecasts = new LinkedList<>();
+        List<ProcessedRecord> processedRecords = processRecords(headersRow, multiforecastRows, user);
 
-        for (int i = 1; i < excelRows.size(); i++) {
-            MultiForecast multiForecast = parseMultiforecast(user, headersRow, excelRows.get(i));
-            processedMultiforecasts.add(processMultiforecast(i, multiForecast, user));
-        }
-
-        Map<Integer, List<String>> rowErrors = collectProcessingErrors(processedMultiforecasts);
+        Map<Integer, List<String>> rowErrors = collectProcessingErrors(processedRecords);
 
         if (rowErrors.isEmpty()) {
-            store(processedMultiforecasts, user);
+            store(processedRecords, user);
         }
         return new ImportResult(workbook.getUniqueId(), rowErrors);
     }
 
-    private void store(List<ProcessedMultiforecast> processedMultiforecasts, User user) throws NetworkParticipantNotFoundException {
+    private List<ProcessedRecord> processRecords(ExcelRow headersRow, List<ExcelRow> multiforecastRows, User user) throws NetworkParticipantNotFoundException {
+        List<ProcessedRecord> processedRecords = new LinkedList<>();
+
+        for (int i = 0; i < multiforecastRows.size(); i++) {
+            int rowIndex = i + 1;
+            try {
+                MultiForecast multiForecast = parseMultiforecast(user, headersRow, multiforecastRows.get(i));
+                ProcessedRecord processedRecord = processMultiforecast(rowIndex, multiForecast, user);
+                processedRecords.add(processedRecord);
+            } catch (Exception e) {
+                ProcessedRecord processedRecord = new ProcessedRecord(rowIndex, singletonList(e.getMessage()));
+                processedRecords.add(processedRecord);
+            }
+        }
+        return processedRecords;
+    }
+
+    private void store(List<ProcessedRecord> processedMultiforecasts, User user) throws NetworkParticipantNotFoundException {
         List<MultiForecast> multiForecasts = processedMultiforecasts.stream()
-                .map(ProcessedMultiforecast::getMultiForecast).collect(toList());
+                .map(ProcessedRecord::getMultiForecast).collect(toList());
 
         for (MultiForecast multiForecast : multiForecasts) {
             List<Forecast> forecasts = multiForecast.toSingleWeekForecasts();
@@ -93,14 +106,14 @@ public class ForecastImportService {
         }
     }
 
-    private Map<Integer, List<String>> collectProcessingErrors(List<ProcessedMultiforecast> processedMultiforecasts) {
+    private Map<Integer, List<String>> collectProcessingErrors(List<ProcessedRecord> processedMultiforecasts) {
         return processedMultiforecasts.stream()
                 .filter(it -> !it.isValid())
-                .collect(toMap(ProcessedMultiforecast::getRowIndex, ProcessedMultiforecast::getErrors));
+                .collect(toMap(ProcessedRecord::getRowIndex, ProcessedRecord::getErrors));
     }
 
-    private ProcessedMultiforecast processMultiforecast(int rowIndex, MultiForecast multiForecast, User user) throws NetworkParticipantNotFoundException {
-        ProcessedMultiforecast result = new ProcessedMultiforecast(rowIndex, multiForecast);
+    private ProcessedRecord processMultiforecast(int rowIndex, MultiForecast multiForecast, User user) throws NetworkParticipantNotFoundException {
+        ProcessedRecord result = new ProcessedRecord(rowIndex, multiForecast);
         try {
             ForecastExternalData externalData = forecastExternalDataReceiver.getForecastExternalData(
                     multiForecast.getDetails(),
@@ -108,10 +121,8 @@ public class ForecastImportService {
 
             List<String> validationErrors = validate(multiForecast, externalData);
             result.setErrors(validationErrors);
-        } catch (ExcelConversionException e) {
-            result.setErrors(singletonList(e.getMessage()));
         } catch (Exception e) {
-            result.setErrors(singletonList("Can't parse or resolve input data: " + e.getMessage()));
+            result.setErrors(singletonList("Can't resolve input data: " + e.getMessage()));
         }
         return result;
     }
@@ -122,9 +133,16 @@ public class ForecastImportService {
     }
 
     private List<ExcelRow> getFilledExcelRows(ExcelWorksheet excelWorksheet) {
-        return excelWorksheet.getCells().stream().map(ExcelRow::fromList)
-                .filter(row -> !row.isEmpty())
-                .collect(toList());
+        List<ExcelRow> rows = new LinkedList<>();
+        for (List<Cell> cells : excelWorksheet.getCells()) {
+            ExcelRow row = ExcelRow.fromCells(cells);
+            if (row.isEmpty()) {
+                return rows;
+            } else {
+               rows.add(row);
+            }
+        }
+        return rows;
     }
 
     private List<String> validate(MultiForecast multiForecast, ForecastExternalData externalData) throws NetworkParticipantNotFoundException {

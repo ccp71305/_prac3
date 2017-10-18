@@ -1,0 +1,8 @@
+{
+  "uniqueId": "0138784a-b20d-3fde-3977-72c5478b59b1",
+  "validationErrors": {
+    "1": [
+      "Text '05/wrongvalue/17' could not be parsed at index 3"
+    ]
+  }
+}

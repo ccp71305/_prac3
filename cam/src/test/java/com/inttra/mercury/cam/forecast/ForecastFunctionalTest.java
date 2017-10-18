@@ -139,7 +139,24 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
     @Test
     public void shouldNotImportForecastsIfValidationFalied() throws Exception {
         String request = readFile("import/import_forecasts_excel_data.json", getClass());
-        String expectedResponse = readFile("import/import_forecasts_invalid_response.json", getClass());
+        String expectedResponse = readFile("import/import_forecasts_validation_failed_response.json", getClass());
+
+        //when
+        HttpResponse response = executeRequest(() -> resources.target("/forecasts/import").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(request)));
+
+        //then
+        ImportResult actual = fromJson(response.getBody(), ImportResult.class);
+
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
+        assertThat(forecastDao.findAll()).isEmpty();
+    }
+
+    @Test
+    public void shouldNotImportForecastsIfParsingFalied() throws Exception {
+        String request = readFile("import/import_forecasts_bad_format_excel_data.json", getClass());
+        String expectedResponse = readFile("import/import_forecasts_parsing_failed_response.json", getClass());
 
         //when
         HttpResponse response = executeRequest(() -> resources.target("/forecasts/import").request()
