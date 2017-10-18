@@ -19,11 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * @swaggerNotes 'implicitParam' notation - name|dataType|paramType|required|defaultValue|minValue|maxValue|allowableValues|allowMultiple|description
  * 'responseMessage' notation - statusCode message `object
- * @responseType com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
- * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
- * @responseMessage 401 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
- * @responseMessage 403 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
- * @responseMessage 500 An internal error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
  */
 @Path("/user-preferences")
 @Slf4j
@@ -39,7 +34,12 @@ public class UserPreferenceResource {
     /**
      * @authorization required
      * @scope user
-     * @responseMessage 200 User's ocean schedules preferences returned `com.inttra.mercury.oceanschedules.rto.UserPreference
+     * @responseMessage 200 User's ocean schedules preferences returned
+     * @responseType com.inttra.mercury.oceanschedules.rto.UserPreference
+     * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+     * @responseMessage 401 User is unauthorized `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+     * @responseMessage 403 User is forbidden `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+     * @responseMessage 500 An error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      */
     @GET
     @Timed
@@ -64,6 +64,10 @@ public class UserPreferenceResource {
      * @authorization required
      * @scope user
      * @responseMessage 204 No-Content - Preferences updated successfully
+     * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+     * @responseMessage 401 User is unauthorized `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+     * @responseMessage 403 User is forbidden `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+     * @responseMessage 500 An error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      */
     @PUT
     @Timed

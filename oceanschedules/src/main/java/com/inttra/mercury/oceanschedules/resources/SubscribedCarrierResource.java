@@ -21,11 +21,6 @@ import lombok.extern.slf4j.Slf4j;
  *
  * @swaggerNotes 'implicitParam' notation - name|dataType|paramType|required|defaultValue|minValue|maxValue|allowableValues|allowMultiple|description
  * 'responseMessage' notation - statusCode message `object
- * @responseType com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
- * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
- * @responseMessage 401 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
- * @responseMessage 403 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
- * @responseMessage 500 An internal error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
  */
 @Path("/apicarriers")
 @Slf4j
@@ -46,6 +41,10 @@ public class SubscribedCarrierResource {
      * @scope user
      * @responseMessage 200 List of carrier data resources returned
      * @responseType java.util.List<com.inttra.mercury.oceanschedules.rto.CarrierData>
+     * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+     * @responseMessage 401 User is unauthorized `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+     * @responseMessage 403 User is forbidden `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+     * @responseMessage 500 An error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      */
     @GET
     @Timed
