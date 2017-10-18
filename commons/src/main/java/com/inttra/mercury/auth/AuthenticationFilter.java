@@ -1,6 +1,5 @@
 package com.inttra.mercury.auth;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -21,7 +20,6 @@ import javax.ws.rs.container.PreMatching;
 import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.io.IOException;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -73,7 +71,9 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         if (!Strings.isNullOrEmpty(authToken)) {
             Token token = oAuthProvider.validateToken(authToken, rootPath);
             if (token != null) {
-                loadPrincipalContext(containerRequestContext, authToken, token, path);
+                if (!("/network/auth/validate-user".equals(path) || "/network/auth/principal".equals(path))) {
+                    containerRequestContext.setSecurityContext(createPrincipalContext(authToken, token, path));
+                }
             } else {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
@@ -92,28 +92,15 @@ public class AuthenticationFilter implements ContainerRequestFilter {
               || "OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod());
     }
 
-    private void loadPrincipalContext(ContainerRequestContext containerRequestContext, String authToken, Token token, String path) {
-        try {
-            if (!("/network/auth/validate-user".equals(path) || "/network/auth/principal".equals(path))) {
-                if (token.getGrantType().equals(SESSION_KEY)) {
-                    User user = oAuthProvider.getUserInfo(authToken);
-                    if (user != null) {
-                        containerRequestContext.setSecurityContext(createSecurityContext(user));
-                    }
-                } else if (token.getGrantType().equals(RESOURCE_OWNER)) {
-                    User user = oAuthProvider.getInttraPrincipal(authToken, User.class);
-                    if (user != null) {
-                        containerRequestContext.setSecurityContext(createSecurityContext(user));
-                    }
-                } else if (token.getGrantType().equals(CLIENT_CREDENTIALS)) {
-                    Client client = oAuthProvider.getInttraPrincipal(authToken, Client.class);
-                    if (client != null) {
-                        containerRequestContext.setSecurityContext(createSecurityContext(client));
-                    }
-                }
-            }
-        } catch (Throwable e) {
-            log.error("Loading Security Context Failed: ", e);
+    private SecurityContext createPrincipalContext(String authToken, Token token, String path) {
+        if (token.getGrantType().equals(SESSION_KEY)) {
+            return createSecurityContext(oAuthProvider.getUserInfo(authToken));
+        } else if (token.getGrantType().equals(RESOURCE_OWNER)) {
+            return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, User.class));
+        } else if (token.getGrantType().equals(CLIENT_CREDENTIALS)) {
+            return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, Client.class));
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
 
