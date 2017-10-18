@@ -9,6 +9,7 @@
       "contractId": "123",
       "tradeLane": "AF-EU",
       "serviceId": 242,
+      "serviceName": "Amazonia Caribbean Express - Southbound",
       "supplyBy": "PORT"
     },
     "rateType": "FAK",
@@ -36,6 +37,7 @@
       "contractId": "123",
       "tradeLane": "AF-EU",
       "serviceId": 242,
+      "serviceName": "Amazonia Caribbean Express - Southbound",
       "supplyBy": "PORT"
     },
     "rateType": "FAK",
@@ -63,6 +65,7 @@
       "contractId": "123",
       "tradeLane": "AF-EU",
       "serviceId": 242,
+      "serviceName": "Amazonia Caribbean Express - Southbound",
       "supplyBy": "PORT"
     },
     "rateType": "FAK",
