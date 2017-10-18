@@ -107,21 +107,21 @@ public class OceanSchedulesElasticAdminTask {
                                                     String method,
                                                     String payload) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
         Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
-        return getResponse(url, method, payload, signedHeaders,false );
+        return getResponse(url, method, payload, signedHeaders, false );
     }
 
     private Response getResponseWithSignedHeader(String url,
                                                  String method,
                                                  String payload) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
         Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
-        return getResponse(url, method, payload, signedHeaders,true );
+        return getResponse(url, method, payload, signedHeaders, true );
     }
 
     private Response getResponseWithoutSignedHeader(String url,
                                                     String method,
                                                     String payload) throws IOException  {
         Header[] headers = new Header[]{new BasicHeader("Accept", "application/json")};
-        return getResponse(url, method, payload, headers,true );
+        return getResponse(url, method, payload, headers, true );
     }
 
     private Response getResponse(String url,
@@ -130,7 +130,7 @@ public class OceanSchedulesElasticAdminTask {
                                  Header[] headers,
                                  boolean checkResponse) throws IOException {
         try(RestClient client = getElasticRestClient()) {
-            log.info("Request URL -> {} , Method -> {}",url, method);
+            log.info("Request URL -> {} , Method -> {}", url, method);
             HttpEntity entity = new NStringEntity(payload, ContentType.APPLICATION_JSON);
             Response response = client.performRequest(method, url, Collections.emptyMap(), entity, headers);
             if (checkResponse) {
@@ -268,7 +268,7 @@ public class OceanSchedulesElasticAdminTask {
         }
         log.info("Successful retrieved indices -> {}", indicesJsonString);
 
-        List<String> indicesToRemove = getIndicesFromJsonString(indicesJsonString,currentIndex);
+        List<String> indicesToRemove = getIndicesFromJsonString(indicesJsonString, currentIndex);
         filterUnwantedIndices(indicesToRemove);
         return indicesToRemove;
     }
@@ -305,7 +305,7 @@ public class OceanSchedulesElasticAdminTask {
         }
         Map<String, String> indicesByDateMap = indicesListToMap(indicesToRemove);
         List<String> indicesByDateKeySet = orderKeysInReverseDateOrder(indicesByDateMap);
-        removeFirstTwoKeysFromIndexMap(indicesByDateKeySet,indicesByDateMap);
+        removeFirstTwoKeysFromIndexMap(indicesByDateKeySet, indicesByDateMap);
         log.info("indicesMap -> {}", indicesByDateMap);
         setIndicesToRemoveFromIndexMap(indicesToRemove, indicesByDateMap);
         log.info("indicesToRemove -> {}", indicesToRemove);
@@ -329,7 +329,7 @@ public class OceanSchedulesElasticAdminTask {
         return indicesByDateKeySet;
     }
 
-    private void removeFirstTwoKeysFromIndexMap(List<String> indicesByDateKeySet, Map<String,String> indicesByDateMap) {
+    private void removeFirstTwoKeysFromIndexMap(List<String> indicesByDateKeySet, Map<String, String> indicesByDateMap) {
         Iterator indicesByDateKeySetIterator = indicesByDateKeySet.iterator();
         int count = 0;
         while (indicesByDateKeySetIterator.hasNext()) {
@@ -341,7 +341,7 @@ public class OceanSchedulesElasticAdminTask {
         }
     }
 
-    private void setIndicesToRemoveFromIndexMap(List<String> indicesToRemove,Map<String,String> indicesByDateMap) {
+    private void setIndicesToRemoveFromIndexMap(List<String> indicesToRemove, Map<String, String> indicesByDateMap) {
         indicesToRemove.clear();
         for (String key : indicesByDateMap.keySet()) {
             indicesToRemove.add(indicesByDateMap.get(key));
@@ -365,7 +365,7 @@ public class OceanSchedulesElasticAdminTask {
         final String node = oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_node();
         final int port = Integer.parseInt(oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_port());
         return RestClient
-                .builder(new HttpHost(node,port))
+                .builder(new HttpHost(node, port))
                 .build();
     }
 }

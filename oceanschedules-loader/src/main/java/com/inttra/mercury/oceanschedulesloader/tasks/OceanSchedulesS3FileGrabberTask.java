@@ -68,7 +68,7 @@ public class OceanSchedulesS3FileGrabberTask {
 
     private void renameS3ObjectWithCurrentDate(String s3BucketPath, String s3ObjectName) throws IOException {
         String backupObjectName = createBackupObjectName(s3BucketPath, s3ObjectName);
-        log.info("Create backup copy of carrier data file with name {}",backupObjectName);
+        log.info("Create backup copy of carrier data file with name {}", backupObjectName);
         s3Client.copyObject(s3BucketPath, s3ObjectName, s3BucketPath, backupObjectName);
 
         if (!s3Client.doesObjectExist(s3BucketPath, backupObjectName)) {

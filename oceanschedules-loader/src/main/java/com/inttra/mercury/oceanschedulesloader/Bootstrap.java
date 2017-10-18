@@ -52,7 +52,6 @@ public class Bootstrap {
         return injector.getInstance(OceanSchedulesLoader.class);
     }
 
-
     private static OceanSchedulesLoaderConfig loadConfig(String configPath) throws IOException {
         log.info("Mapping YAML to Config Object");
         if (Files.exists(Paths.get(configPath))) {

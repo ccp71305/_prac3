@@ -66,7 +66,7 @@ public class OceanSchedulesLoaderTask {
                         parsedLine.get(OSRecord.DESTINATION_ARRIVAL_DATE_IDX),
                         parsedLine.get(OSRecord.SERVICE_NAME_IDX));
             } else {
-                log.warn("Line format error -> {}",line);
+                log.warn("Line format error -> {}", line);
                 return new OSRecord();
             }
         };
