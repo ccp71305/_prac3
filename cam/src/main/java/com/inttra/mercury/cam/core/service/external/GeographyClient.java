@@ -8,10 +8,13 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
+import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
+import java.util.List;
 import java.util.Optional;
 
 @Slf4j
@@ -20,7 +23,7 @@ public class GeographyClient {
 
     private static final String SERVICE_NAME = "geography";
     private static final String GET_LOCATION_BY_ID = "/network/reference/location/{locationId}";
-    private static final String GET_LOCATION_BY_UNLOCCODE = "/network/reference/geography/{unlocCode}";
+    private static final String GET_LOCATION_BY_UNLOCCODE = "/network/reference/location";
 
     private final Client jerseyClient;
     private final String serviceUrl;
@@ -55,15 +58,19 @@ public class GeographyClient {
 
     public Optional<Location> getByUnlocCode(final String unlocCode) {
         final Token token = authClient.getToken();
-        final Invocation.Builder request = jerseyClient.target(serviceUrl + GET_LOCATION_BY_UNLOCCODE)
-                .resolveTemplate("unlocCode", unlocCode)
+        final Invocation.Builder request = jerseyClient.target(serviceUrl)
+                .path(GET_LOCATION_BY_UNLOCCODE)
+                .queryParam("unlocode", unlocCode)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 
         try {
-            final Location location = request.get(Location.class);
-            return Optional.ofNullable(location);
-        } catch (Exception ex) {
+            final List<Location> locations = request.get(new GenericType<List<Location>>(){});
+            if (locations.isEmpty()) {
+                return Optional.empty();
+            }
+            return Optional.of(locations.get(0));
+        } catch (NotFoundException ex) {
             log.error("Cannot get location with unlocCode: " + unlocCode, ex);
             return Optional.empty();
         }

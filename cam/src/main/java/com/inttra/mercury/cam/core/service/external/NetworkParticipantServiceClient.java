@@ -32,7 +32,7 @@ public class NetworkParticipantServiceClient {
     private static final String GET_NP_BY_PATH = "/network/reference/participants";
     private static final String VERIFY_CONNECTION_PATH = "/network/connections/verify";
     private static final String CONTAINER_TYPE_PATH = "/network/containertype/all";
-    private static final String GET_ALIAS_PATH = "/participants/aliases/{alias}";
+    private static final String GET_ALIAS_PATH = "/network/participants/aliases/{alias}";
 
     private final Client jerseyClient;
     private final String npServiceUrl;
