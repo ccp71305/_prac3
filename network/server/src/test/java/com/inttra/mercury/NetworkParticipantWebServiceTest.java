@@ -12,6 +12,8 @@ import org.junit.Test;
 import org.mockito.Mockito;
 
 import javax.ws.rs.client.Entity;
+import javax.ws.rs.core.Response;
+import java.util.Optional;
 
 
 /**
@@ -47,7 +49,7 @@ public class NetworkParticipantWebServiceTest {
     @Test
     public void testGetById() throws Exception {
         Mockito.when(networkParticipantService.getNetworkParticipantById(1))
-                .thenReturn(expectedResult);
+                .thenReturn(Optional.of(expectedResult));
 
         // Create an actual client for the web service, go to the specified URL, and get the result
         // de-serialized as a NetworkParticipant.
@@ -62,17 +64,17 @@ public class NetworkParticipantWebServiceTest {
 
     @Test
     public void testGet_exception() throws Exception {
-        Mockito.when(networkParticipantService.getNetworkParticipantById(1)).thenReturn(null);
+        Mockito.when(networkParticipantService.getNetworkParticipantById(1)).thenReturn(Optional.empty());
 
         // Create an actual client for the web service, go to the specified URL, and get the result
         // de-serialized as a NetworkParticipant.
-        final NetworkParticipant result = resources
+        final Response result = resources
                 .client()
                 .target(String.format("/reference/participants/%s", 1))
                 .request()
-                .get(NetworkParticipant.class);
+                .get();
 
-        Assert.assertNull(result);
+        Assert.assertEquals(404, result.getStatus());
     }
 
     @Test
