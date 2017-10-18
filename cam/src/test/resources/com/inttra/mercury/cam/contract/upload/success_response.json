@@ -1,0 +1,34 @@
+[
+  {
+    "uniqueId": "1|Contract #2|18184|19274",
+    "globalParticipantId": 1,
+    "carrierParticipantId": 120,
+    "contractNumber": "Contract #2",
+    "effectiveFrom": "2019-10-15",
+    "effectiveUntil": "2022-10-09",
+    "carrierName": "Maersk Line",
+    "comments": "No comments",
+    "audit": {
+      "createdBy": null,
+      "createdDateUtc": "2017-10-09",
+      "lastModifiedBy": null,
+      "lastModifiedDateUtc": "2017-10-09"
+    },
+    "commitments": [
+      {
+        "rateType": "NAC",
+        "mqcsInTEUs": 25,
+        "accountId": 365,
+        "accountName": "Nike Global"
+      },
+      {
+        "rateType": "FAK",
+        "mqcsInTEUs": 10,
+        "accountId": null,
+        "accountName": null
+      }
+    ],
+    "version": 1,
+    "active": false
+  }
+]

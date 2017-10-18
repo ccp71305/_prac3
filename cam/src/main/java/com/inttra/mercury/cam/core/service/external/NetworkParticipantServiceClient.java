@@ -145,7 +145,7 @@ public class NetworkParticipantServiceClient {
         }
     }
 
-    public Optional<Alias> findAlias(final String aliasName, Integer ownerId) throws NetworkParticipantNotFoundException {
+    public Optional<Alias> findAlias(final String aliasName, Integer ownerId) {
         final Token token = authClient.getToken();
         final Invocation.Builder request = jerseyClient.target(npServiceUrl)
                 .path(GET_ALIAS_PATH)

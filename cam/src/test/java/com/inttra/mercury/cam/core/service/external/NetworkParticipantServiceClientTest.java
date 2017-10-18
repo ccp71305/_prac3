@@ -92,7 +92,7 @@ public class NetworkParticipantServiceClientTest {
         // then
         assertThat(npOpt.isPresent()).isFalse();
     }
-    
+
     @Test
     public void getNetworkParticipantById_shouldReturnNonEmptyOptional_ifFound() {
         // given
@@ -120,7 +120,7 @@ public class NetworkParticipantServiceClientTest {
         // then
         assertThat(npOpt.isPresent()).isFalse();
     }
-    
+
     @Test
     public void getNetworkParticipantById_shouldReturnEmptyOptional_ifErrorOccurred() {
         // given

@@ -1,0 +1,56 @@
+package com.inttra.mercury.cam.contract.upload;
+
+import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import lombok.extern.slf4j.Slf4j;
+import org.glassfish.jersey.media.multipart.FormDataParam;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
+import java.io.InputStream;
+import java.util.List;
+
+@Singleton
+@Path("/contracts/import")
+@Slf4j
+@Produces(MediaType.APPLICATION_JSON)
+public class ContractImportResource {
+    private static final int VALIDATION_FAILED_STATUS = 422;
+    private final ContractImportService contractImportService;
+
+    @Inject
+    public ContractImportResource(ContractImportService contractImportService) {
+        this.contractImportService = contractImportService;
+    }
+
+    @Timed
+    @POST
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    public Response importCustomers(@FormDataParam("file") InputStream fileInputStream,
+                                    @Context SecurityContext securityContext) {
+        User user = (User) securityContext.getUserPrincipal();
+        try {
+            List<Contract> contractImportItems = contractImportService.importContracts(user, fileInputStream);
+            return Response.ok()
+                    .entity(contractImportItems)
+                    .build();
+        } catch (ContractImportValidationService.CsvImportValidationException e) {
+            return Response.status(VALIDATION_FAILED_STATUS)
+                    .entity(e.getInvalidItems())
+                    .build();
+        } catch (NetworkParticipantNotFoundException e) {
+            throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
+        }
+    }
+}

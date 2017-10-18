@@ -14,7 +14,7 @@ import static com.inttra.mercury.cam.TestUtil.readFile;
 import static com.inttra.mercury.cam.TestUtil.toJson;
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class SupplyFuncitionalTest extends SupplyTestFixture {
+public class SupplyFunctionalTest extends SupplyTestFixture {
 
     @Test
     public void shouldStoreSupplies() throws Exception {
