@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
@@ -100,9 +101,14 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                         containerRequestContext.setSecurityContext(createSecurityContext(user));
                     }
                 } else if (token.getGrantType().equals(RESOURCE_OWNER)) {
-                    User user = oAuthProvider.getInttraPrincipal(authToken);
+                    User user = oAuthProvider.getInttraPrincipal(authToken, User.class);
                     if (user != null) {
                         containerRequestContext.setSecurityContext(createSecurityContext(user));
+                    }
+                } else if (token.getGrantType().equals(CLIENT_CREDENTIALS)) {
+                    Client client = oAuthProvider.getInttraPrincipal(authToken, Client.class);
+                    if (client != null) {
+                        containerRequestContext.setSecurityContext(createSecurityContext(client));
                     }
                 }
             }
@@ -111,16 +117,16 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
     }
 
-    private SecurityContext createSecurityContext(User user) {
+    private SecurityContext createSecurityContext(InttraPrincipal inttraPrincipal) {
         return new SecurityContext() {
             @Override
             public Principal getUserPrincipal() {
-                return user;
+                return inttraPrincipal;
             }
 
             @Override
             public boolean isUserInRole(String role) {
-                return mercuryAuthorizer.authorize(user, role);
+                return mercuryAuthorizer.authorize(inttraPrincipal, role);
             }
 
             @Override
