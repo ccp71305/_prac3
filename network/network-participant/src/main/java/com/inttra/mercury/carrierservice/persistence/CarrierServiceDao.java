@@ -20,6 +20,10 @@ public class CarrierServiceDao {
         return carrierServiceMapper.getCarrierServices(carrierParticipantId);
     }
 
+    public List<CarrierService> getCarrierServicesByName(Integer carrierParticipantId, String serviceName) {
+        return carrierServiceMapper.getCarrierServiceByName(carrierParticipantId, serviceName);
+    }
+
     public CarrierService getServiceById(int id) {
         return carrierServiceMapper.getServiceById(id);
     }

@@ -6,7 +6,7 @@
   "teuQuantity": 4.0,
   "details": {
     "customerParticipantId": 100,
-    "customerName": "HAPAG-LLOYD",
+    "customerName": "INTTRA",
     "portOfLoad": {
       "locationId": 1,
       "unlocCode": "USNYC",

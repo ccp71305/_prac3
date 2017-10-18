@@ -26,7 +26,7 @@ public class InvitationValidationServiceTest {
     public static final int ANOTHER_COMPANY_ID = 764356;
 
     @Mock
-    private ParticipantAliasService participantAliasService;
+    private ParticipantAliasService aliasService;
     @Mock
     private NetworkParticipantService networkParticipantService;
 
@@ -38,7 +38,7 @@ public class InvitationValidationServiceTest {
         //when
         ParticipantInvitation invitation = new ParticipantInvitation();
         invitation.setGlobalParent(true);
-        Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
+        Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation);
 
         //then
         assertThat(violations).containsOnly("Logged-in user cannot be identified as participant");
@@ -54,7 +54,7 @@ public class InvitationValidationServiceTest {
         ParticipantInvitation invitation = new ParticipantInvitation();
         invitation.setGlobalParent(true);
         invitation.setManagingParticipantId(MANAGING_BRANCH_ID);
-        Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
+        Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation);
 
         //then
         assertThat(violations).containsOnly("Cannot find controlling branch participant");
@@ -75,7 +75,7 @@ public class InvitationValidationServiceTest {
         ParticipantInvitation invitation = new ParticipantInvitation();
         invitation.setGlobalParent(true);
         invitation.setManagingParticipantId(MANAGING_BRANCH_ID);
-        Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
+        Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation);
 
         //then
         assertThat(violations).containsOnly("Controlling branch is not in same organization tree as logged-in participant");
@@ -89,7 +89,7 @@ public class InvitationValidationServiceTest {
         NetworkParticipant branch = new NetworkParticipant();
         branch.setGlobalParentId(JAS_GLOBAL_ID);
         given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(branch);
-        given(participantAliasService.getAlias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, "ExistingAlias"))
+        given(aliasService.getAlias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, "ExistingAlias"))
                 .willReturn(Optional.of(new Alias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true)));
 
         //when
@@ -97,7 +97,7 @@ public class InvitationValidationServiceTest {
         invitation.setAlias("ExistingAlias");
         invitation.setGlobalParent(true);
         invitation.setManagingParticipantId(MANAGING_BRANCH_ID);
-        Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
+        Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation);
 
         //then
         assertThat(violations).containsOnly("Alias is already in use");
@@ -116,7 +116,7 @@ public class InvitationValidationServiceTest {
         ParticipantInvitation invitation = new ParticipantInvitation();
         invitation.setManagingParticipantId(MANAGING_BRANCH_ID);
         invitation.setGlobalParticipantId(JAS_GLOBAL_ID);
-        Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
+        Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation);
 
         //then
         assertThat(violations).containsOnly("Chosen Global Parent is not a headquarter");
@@ -128,7 +128,7 @@ public class InvitationValidationServiceTest {
         client.setGlobalParentId(JAS_GLOBAL_ID);
         given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID)).willReturn(Optional.of(client));
         given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(client);
-        given(participantAliasService.getAlias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, "ExistingAlias"))
+        given(aliasService.getAlias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, "ExistingAlias"))
                 .willReturn(Optional.of(new Alias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true)));
 
         //when
@@ -136,7 +136,7 @@ public class InvitationValidationServiceTest {
         invitation.setManagingParticipantId(MANAGING_BRANCH_ID);
         invitation.setGlobalParticipantId(JAS_GLOBAL_ID);
         invitation.setAlias("ExistingAlias");
-        Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation, "token");
+        Set<String> violations = invitationValidationService.validate(INTTRA_COMPANY_ID, invitation);
 
         //then
         assertThat(violations).containsOnly("Alias is already in use");
