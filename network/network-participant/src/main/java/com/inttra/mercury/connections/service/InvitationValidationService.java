@@ -48,11 +48,13 @@ public class InvitationValidationService {
         return violationsSet;
     }
 
-    private void validateGlobalParent(ParticipantInvitation invitation, Set<String> violations) {
-        NetworkParticipant globalParticipant = networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId());
-        if (globalParticipant != null && globalParticipant.getGlobalParentId() != null) {
-            violations.add("Chosen Global Parent is not a headquarter");
-        }
+    private void validateGlobalParent(ParticipantInvitation invitation, final Set<String> violations) {
+        networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId())
+        .ifPresent(np -> {
+            if (!np.isHeadquarter()) {
+                violations.add("Chosen Global Parent is not a headquarter");
+            }
+        });
     }
 
     private void validateAlias(NetworkParticipant participant, ParticipantInvitation invitation, Set<String> violations) {
@@ -64,10 +66,10 @@ public class InvitationValidationService {
 
     private void validateManagingBranch(Optional<NetworkParticipant> participantByCompanyId, ParticipantInvitation invitation, Set<String> violations) {
         if (invitation.getManagingParticipantId() > 0) {
-            NetworkParticipant managingBranch = networkParticipantService.getNetworkParticipantById(invitation.getManagingParticipantId());
-            if (managingBranch == null) {
+            Optional<NetworkParticipant> managingBranch = networkParticipantService.getNetworkParticipantById(invitation.getManagingParticipantId());
+            if (!managingBranch.isPresent()) {
                 violations.add("Cannot find controlling branch participant");
-            } else if (participantByCompanyId.isPresent() && !areInSameParticipantsTree(participantByCompanyId.get(), managingBranch)) {
+            } else if (participantByCompanyId.isPresent() && !areInSameParticipantsTree(participantByCompanyId.get(), managingBranch.get())) {
                 violations.add("Controlling branch is not in same organization tree as logged-in participant");
             }
         }

@@ -48,7 +48,7 @@ public class InvitationValidationServiceTest {
     public void shouldValidateManagingBranchExists() {
         NetworkParticipant client = new NetworkParticipant();
         given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID)).willReturn(Optional.of(client));
-        given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(null);
+        given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(Optional.empty());
 
         //when
         ParticipantInvitation invitation = new ParticipantInvitation();
@@ -69,7 +69,8 @@ public class InvitationValidationServiceTest {
 
         NetworkParticipant managingBranch = new NetworkParticipant();
         managingBranch.setId(ANOTHER_COMPANY_ID);
-        given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(managingBranch);
+        given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(
+                Optional.of(managingBranch));
 
         //when
         ParticipantInvitation invitation = new ParticipantInvitation();
@@ -88,7 +89,8 @@ public class InvitationValidationServiceTest {
         given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID)).willReturn(Optional.of(client));
         NetworkParticipant branch = new NetworkParticipant();
         branch.setGlobalParentId(JAS_GLOBAL_ID);
-        given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(branch);
+
+        given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(Optional.of(branch));
         given(aliasService.getAlias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, "ExistingAlias"))
                 .willReturn(Optional.of(new Alias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true)));
 
@@ -107,10 +109,10 @@ public class InvitationValidationServiceTest {
     public void shouldValidateGlobalParentIsGlobal() {
         NetworkParticipant client = new NetworkParticipant();
         given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID)).willReturn(Optional.of(client));
-        given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(client);
+        given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(Optional.of(client));
         NetworkParticipant notGlobal = new NetworkParticipant();
         notGlobal.setGlobalParentId(100000);
-        given(networkParticipantService.getNetworkParticipantById(JAS_GLOBAL_ID)).willReturn(notGlobal);
+        given(networkParticipantService.getNetworkParticipantById(JAS_GLOBAL_ID)).willReturn(Optional.of(notGlobal));
 
         //when
         ParticipantInvitation invitation = new ParticipantInvitation();
@@ -127,7 +129,8 @@ public class InvitationValidationServiceTest {
         NetworkParticipant client = new NetworkParticipant();
         client.setGlobalParentId(JAS_GLOBAL_ID);
         given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID)).willReturn(Optional.of(client));
-        given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(client);
+
+        given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(Optional.of(client));
         given(aliasService.getAlias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, "ExistingAlias"))
                 .willReturn(Optional.of(new Alias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true)));
 

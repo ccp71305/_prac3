@@ -44,12 +44,12 @@ public class NetworkParticipantService {
         return Optional.of(results.get(0));
     }
 
-    public NetworkParticipant getNetworkParticipantById(Integer networkParticipantId) {
+    public Optional<NetworkParticipant> getNetworkParticipantById(Integer networkParticipantId) {
         List<NetworkParticipant> networkParticipants = networkParticipantDao.getNetworkParticipants(singletonList(networkParticipantId));
         if (networkParticipants.size() < 1) {
-            throw new NotFoundException("No network participant for given id: " + networkParticipantId);
+            return Optional.empty();
         }
-        return networkParticipants.get(0);
+        return Optional.of(networkParticipants.get(0));
     }
 
     public List<NetworkParticipant> getNetworkParticipants(List<Integer> networkParticipantIds) {
