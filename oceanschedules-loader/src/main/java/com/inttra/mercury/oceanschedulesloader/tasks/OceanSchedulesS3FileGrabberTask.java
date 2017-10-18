@@ -50,14 +50,9 @@ public class OceanSchedulesS3FileGrabberTask {
 
     private void copyS3ObjectToFile(String s3BucketPath, String s3ObjectName, File destinationFile) throws IOException {
         log.info("Copying S3 object to file");
-        InputStream in = s3Client.getObject(s3BucketPath, s3ObjectName).getObjectContent();
-        if (in != null) {
-            Files.copy(in, destinationFile.toPath());
-
-        } else {
-            throw new IOException("Could not create input stream for S3 Bucket -> " + s3ObjectName + " , S3 Object -> " + s3BucketPath);
+        try (InputStream s3ObjectInputStreamin = s3Client.getObject(s3BucketPath, s3ObjectName).getObjectContent()) {
+            Files.copy(s3ObjectInputStreamin, destinationFile.toPath());
         }
-
     }
 
     private String createBackupObjectName(String s3BucketPath, String s3ObjectName) {
@@ -110,5 +105,4 @@ public class OceanSchedulesS3FileGrabberTask {
 
         renameS3ObjectWithCurrentDate(s3BucketPath, s3ObjectName);
     }
-
 }

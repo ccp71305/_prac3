@@ -16,8 +16,6 @@ import org.apache.commons.codec.binary.Hex;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
-import java.io.UnsupportedEncodingException;
-import java.net.URISyntaxException;
 import java.security.InvalidKeyException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -93,15 +91,31 @@ public class ElasticSearchRequestSigner {
     public Map<String, Object> buildSignedHeaders(String host, String uri, String method, Map<String, String> queryParams, Map<String, Object> headers, byte[] payload)
             throws NoSuchAlgorithmException, InvalidKeyException {
 
-        String now = getCurrentTimeStamp();
-        Map<String, Object> requiredHeadersMap = buildRequiredHeadersMap(headers, host, now);
         final StringBuilder headersString = new StringBuilder();
+        String now = getCurrentTimeStamp();
+
+        // Get required headers;
+        Map<String, Object> requiredHeadersMap = buildRequiredHeadersMap(headers, host, now);
+
+        // Create list of signed header keyes and append each header to headersString
         ImmutableList.Builder<String> signedHeaders = buildSignedHeadersPart(requiredHeadersMap, method, headersString);
+
+        // Create list as semicolon separated string
         final String signedHeaderKeys = Joiner.on(SEMICOLON).join(signedHeaders.build());
+
+        // Create complete HTTP request
         String canonicalRequest = buildCanonicalRequest(method, uri, queryParams, headersString, signedHeaderKeys, payload);
+
+        // Combine request with hashed request
         final String stringToSign = createStringToSign(canonicalRequest, now);
+
+        // Create Request signature
         final String signature = signStringToSign(stringToSign, now);
+
+        // Add signature to required headers map
         addRequiredAuthorizationHeader(now, signedHeaderKeys, signature, canonicalRequest, requiredHeadersMap);
+
+        // return required headers
         return ImmutableMap.copyOf(requiredHeadersMap);
     }
 

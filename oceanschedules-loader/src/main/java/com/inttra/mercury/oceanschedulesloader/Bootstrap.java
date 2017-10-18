@@ -62,5 +62,4 @@ public class Bootstrap {
             throw new FileNotFoundException("Could not find file " + configPath);
         }
     }
-
 }

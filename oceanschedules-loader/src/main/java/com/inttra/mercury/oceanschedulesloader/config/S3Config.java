@@ -38,4 +38,3 @@ public class S3Config {
                 carrierExcludeFileStashLocation.trim().isEmpty();
     }
 }
-

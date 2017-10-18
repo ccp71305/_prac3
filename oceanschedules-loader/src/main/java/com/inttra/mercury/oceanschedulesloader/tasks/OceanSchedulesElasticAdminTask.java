@@ -107,21 +107,21 @@ public class OceanSchedulesElasticAdminTask {
                                                     String method,
                                                     String payload) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
         Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
-        return getResponse(url,method,payload ,signedHeaders,false );
+        return getResponse(url, method, payload, signedHeaders,false );
     }
 
     private Response getResponseWithSignedHeader(String url,
                                                  String method,
                                                  String payload) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
         Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
-        return getResponse(url,method,payload ,signedHeaders,true );
+        return getResponse(url, method, payload, signedHeaders,true );
     }
 
     private Response getResponseWithoutSignedHeader(String url,
                                                     String method,
                                                     String payload) throws IOException  {
         Header[] headers = new Header[]{new BasicHeader("Accept", "application/json")};
-        return getResponse(url,method,payload ,headers,true );
+        return getResponse(url, method, payload, headers,true );
     }
 
     private Response getResponse(String url,
@@ -230,9 +230,7 @@ public class OceanSchedulesElasticAdminTask {
     }
 
     private void removeAliasFromOldIndex(String oldIndexNameWithAlias) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
-        // Remove Alias from Old Index
         String oldIndexAliasURL = "/" + oldIndexNameWithAlias + esAlias;
-
         log.info("Removing alias from old index with URL -> {}", oldIndexAliasURL);
         Response deleteResponse = getResponseWithSignedHeader( esBaseURL + oldIndexAliasURL,
                 "DELETE",
@@ -271,7 +269,7 @@ public class OceanSchedulesElasticAdminTask {
         log.info("Successful retrieved indices -> {}", indicesJsonString);
 
         List<String> indicesToRemove = getIndicesFromJsonString(indicesJsonString,currentIndex);
-        filterIndicesOlderThanTwoDays(indicesToRemove);
+        filterUnwantedIndices(indicesToRemove);
         return indicesToRemove;
     }
 
@@ -299,7 +297,7 @@ public class OceanSchedulesElasticAdminTask {
      * @param indicesToRemove - List of all indexes except for the currentIndex
      *                        and any index starting with '.'
      */
-    private void filterIndicesOlderThanTwoDays(List<String> indicesToRemove) {
+    private void filterUnwantedIndices(List<String> indicesToRemove) {
         if (indicesToRemove.size() <= 2) {
             log.info("2 or less indices are present. Nothing to remove.");
             indicesToRemove.clear();

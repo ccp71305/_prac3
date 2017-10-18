@@ -74,5 +74,4 @@ public class OceanSchedulesLoaderTask {
         JavaEsSpark.saveToEs(rdd_records, sparkConf.get("es.resource"));
         log.info("Upload completed");
     }
-
 }
