@@ -99,6 +99,8 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
                 .post(Entity.json(request)));
 
         //then
+        assertThat(response.getStatus()).isEqualTo(200);
+
         ImportResult actual = fromJson(response.getBody(), ImportResult.class);
 
         assertThat(toJson(actual)).isEqualTo(expectedResponse);
@@ -178,7 +180,7 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
         contract.setEffectiveFrom(LocalDate.of(2017, 10, 5));
         contract.setEffectiveUntil(LocalDate.of(2018, 10, 6));
 
-        contract.setUniqueId(Contract.constructPrimaryKey(contract));
+        contract.setUniqueId(contract.constructPrimaryKey());
         return contract;
     }
 
