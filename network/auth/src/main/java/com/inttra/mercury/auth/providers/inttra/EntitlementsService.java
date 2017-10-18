@@ -22,12 +22,19 @@ public class EntitlementsService {
         List<Entitlement> entitlements = entitlementsDao.getEntitlements(networkParticipantId);
 
         if (entitlements.size() == 0) {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
         } else {
             List<String> allowedRootPaths = entitlements.stream().map(Entitlement::getRootPath).collect(Collectors.toList());
             if (!allowedRootPaths.contains(rootPath)) {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
             }
         }
     }
+
+    public void checkEntitlementsForSessionKeyGrant(String rootPath) {
+        if (!("network".equals(rootPath) || "oceanschedules".equals(rootPath))) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+    }
+
 }

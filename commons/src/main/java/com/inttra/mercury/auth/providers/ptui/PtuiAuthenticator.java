@@ -54,6 +54,9 @@ public class PtuiAuthenticator {
                 roles = new HashSet<>(userDetails.getUserAccess().getUserRoles());
             }
 
+            roles.add("NETWORK_USER");
+            roles.add("OCEANSCHEDULE_USER");
+
             return User.builder()
                   .userId(authServiceResponse.getUserDetails().getUserId())
                   .loginName(userDetails.getLoginName())

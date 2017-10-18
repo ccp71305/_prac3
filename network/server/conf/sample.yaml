@@ -33,8 +33,21 @@ logging:
   loggers:
     "org.eclipse.jetty":
       level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
     "com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper":
       level: ERROR
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
 
 securityResources:
   ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
@@ -48,16 +61,6 @@ securityResources:
 partnerDetails:
   partnerName: odex
   partnerURL: https://odex.co/sso/inttra.do
-
-jerseyClient:
-  minThreads: 32
-  maxThreads: 128
-  workQueueSize: 8
-  gzipEnabled: true
-  gzipEnabledForRequests: true
-  chunkedEncodingEnabled: true
-  timeout: 2s
-
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra-dev-es-event-store-cv22udlgjyvkkk53mjbx4yue5m.us-east-1.es.amazonaws.com

@@ -44,7 +44,7 @@
         {el: '#okta-login-container'},
         function (res) {
             if (res.status === 'SUCCESS') {
-                var tokenUrl = "https://" + window.location.hostname + "/network/auth/token" + "?client_id=CAM_APP&sessionToken=" + res.session.token;
+                var tokenUrl = "http://" + window.location.hostname + ":8095/network/auth/token" + "?client_id=CAM_APP&sessionToken=" + res.session.token;
                 var xhr = new XMLHttpRequest();
                 xhr.open('GET', tokenUrl, true);
 

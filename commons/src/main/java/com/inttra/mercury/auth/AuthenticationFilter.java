@@ -95,7 +95,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         try {
             if (!("/network/auth/validate-user".equals(path) || "/network/auth/principal".equals(path))) {
                 if (token.getGrantType().equals(SESSION_KEY)) {
-                    User user = getUserFromToken(token);
+                    User user = oAuthProvider.getUserInfo(authToken);
                     if (user != null) {
                         containerRequestContext.setSecurityContext(createSecurityContext(user));
                     }

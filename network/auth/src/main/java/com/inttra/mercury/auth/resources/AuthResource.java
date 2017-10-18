@@ -166,6 +166,8 @@ public class AuthResource {
                 entitlementsService.checkEntitlements(user.getNetworkParticipantId(), rootPath);
             }
             token.setScope(Joiner.on(" ").join(user.getRoles()));
+        } else if (token.getGrantType().equals(SESSION_KEY)) {
+            entitlementsService.checkEntitlementsForSessionKeyGrant(rootPath);
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
