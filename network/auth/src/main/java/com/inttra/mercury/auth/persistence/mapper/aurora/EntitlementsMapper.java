@@ -1,7 +1,6 @@
 package com.inttra.mercury.auth.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.Entitlement;
-import com.inttra.mercury.auth.model.ModuleType;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
@@ -15,7 +14,7 @@ public interface EntitlementsMapper {
             "WHERE networkParticipantId = #{id}")
     @Results(id="EntitlementResult", value = {
             @Result(column = "networkParticipantId", property = "networkParticipantId"),
-            @Result(column = "type", property = "type", javaType = ModuleType.class),
+            @Result(column = "module", property = "module"),
             @Result(column = "rootPath", property = "rootPath"),
             @Result(column = "effectiveStartDt", property = "effectiveStartDateUtc"),
             @Result(column = "effectiveEndDt", property = "effectiveEndDateUtc"),

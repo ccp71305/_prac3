@@ -84,7 +84,7 @@ public class OAuthProvider {
         Response response = invocationBuilder.get();
 
         if (response.getStatus() == HTTP_SUCCESS_RETURN_CODE) {
-            return response.readEntity(com.inttra.mercury.auth.model.Client.class);
+            return response.readEntity(InttraPrincipal.class);
         } else {
             response.close();
             log.error("Load User Exception: " + response.getStatus());

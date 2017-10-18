@@ -78,9 +78,9 @@ public class AuthResource {
                               @NotNull @HeaderParam("grant_type") String grant_type,
                               @HeaderParam("code") String code){
 
-        Client client = clientService.validateCredentials(client_id, client_secret, grant_type);
 
         if (grant_type.equals(CLIENT_CREDENTIALS)) {
+            Client client = clientService.validateCredentials(client_id, client_secret, grant_type);
             Token token = tokenService.generateToken(client, CLIENT_CREDENTIALS,null);
             if (client.getRoles() != null) {
                 token.setScope(Joiner.on(" ").join(client.getRoles()));
@@ -92,7 +92,7 @@ public class AuthResource {
             }
 
             User user = ptuiAuthenticator.authenticate(code);
-            Token token = tokenService.generateToken(client, SESSION_KEY, getUserJson(user));
+            Token token = tokenService.generateToken(user, SESSION_KEY, getUserJson(user));
             token.setScope(Joiner.on(" ").join(user.getRoles()));
             return token;
         } else {
@@ -116,13 +116,10 @@ public class AuthResource {
     @GET
     @Timed
     @Path("/token")
-    public Token exchangeOktaSessionTokenForNetworkToken(@QueryParam("client_id") String clientId,
-                                              @QueryParam("sessionToken") String sessionToken,
-                                              @QueryParam("redirectUrl") String redirectUrl) {
+    public Token exchangeOktaSessionTokenForNetworkToken(@QueryParam("sessionToken") String sessionToken) {
         User user = oktaAuthenticator.validateSessionToken(sessionToken);
-        Client client = clientService.validateCredentials(clientId, null, SESSION_KEY);
         User inttraUser = userService.getUser(user.getLoginName());
-        Token token = tokenService.generateToken(client, PASSWORD, getUserJson(user));
+        Token token = tokenService.generateToken(inttraUser, PASSWORD, null);
         if (user.getRoles() != null) {
             token.setScope(Joiner.on(" ").join(inttraUser.getRoles()));
         }

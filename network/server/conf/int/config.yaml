@@ -47,7 +47,7 @@ jerseyClient:
   minThreads: 32
   maxThreads: 128
   workQueueSize: 8
-  gzipEnabled: true
+  gzipEnabled: false
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
   timeout: 2s

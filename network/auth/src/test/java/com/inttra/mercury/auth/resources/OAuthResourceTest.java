@@ -79,7 +79,7 @@ public class OAuthResourceTest {
 
 
         EntitlementsDao entitlementsDao = mock(EntitlementsDao.class);
-        when(entitlementsDao.getEntitlements(1)).thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module(ModuleType.OceanSchedule).rootPath("oceanschedules").build()));
+        when(entitlementsDao.getEntitlements(1)).thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
 
         entitlementsService = new EntitlementsService(entitlementsDao);
 
@@ -124,7 +124,8 @@ public class OAuthResourceTest {
                   .queryParam("partner", ODEX)
                       .request().header("Authorization", authorizationToken).get(String.class);
 
-                String authKey = response.substring(response.indexOf(ODEX + ":"), response.indexOf("\"}"));
+                System.out.println(response);
+                String authKey = response.substring(response.indexOf("authcode="), response.indexOf("\"}"));
                 authKey = "Bearer " + authKey;
 
                 User validateUserResponse = resources.client().target("/auth/validate-user")

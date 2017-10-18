@@ -3,21 +3,23 @@ package com.inttra.mercury.auth.providers.inttra;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.TokenDao;
 
 import javax.inject.Inject;
-import javax.ws.rs.HeaderParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.security.SecureRandom;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.UUID;
 
 public class TokenService {
     public static final String TOKEN_TYPE_BEARER = "Bearer";
     public static final String INACTIVITY_TIMEOUT = "InactivityTimeout";
     public static final String FIXED_TIMEOUT = "FixedTimeout";
     public static final String ONE_TIME_USE = "OneTimeUse";
+    public static final int RESOURCE_OWNER_GRANT_TOKEN_TTL = 1260;
 
     private final TokenDao tokenDao;
     protected static SecureRandom random = new SecureRandom();
@@ -30,8 +32,18 @@ public class TokenService {
     public Token generateToken(Client client, String grantType, String userDetailsJSON) {
         Token token = Token.builder().clientId(client.getClientId()).grantType(grantType)
               .tokenExpiryType(client.getTokenExpiryType()).tokenTtl(client.getTokenTtl()).tokenType(TOKEN_TYPE_BEARER)
-              .accessToken(generateRandomNumberToken(client.getClientId())).tokenGeneratedUtc(new Date())
+              .accessToken(generateRandomToken()).tokenGeneratedUtc(new Date())
               .tokenLastAccessUtc(new Date()).userDetails(userDetailsJSON).build();
+        Token savedToken = tokenDao.addToken(token);
+        savedToken.setTokenType(TOKEN_TYPE_BEARER);
+        return savedToken;
+    }
+
+    public Token generateToken(User user, String grantType, String userDetailsJSON) {
+        Token token = Token.builder().userId(user.getUserId()).grantType(grantType)
+                .tokenExpiryType(INACTIVITY_TIMEOUT).tokenTtl(RESOURCE_OWNER_GRANT_TOKEN_TTL).tokenType(TOKEN_TYPE_BEARER)
+                .accessToken(generateRandomToken()).tokenGeneratedUtc(new Date())
+                .tokenLastAccessUtc(new Date()).userDetails(userDetailsJSON).build();
         Token savedToken = tokenDao.addToken(token);
         savedToken.setTokenType(TOKEN_TYPE_BEARER);
         return savedToken;
@@ -92,9 +104,7 @@ public class TokenService {
         return cal.getTime();
     }
 
-    private String generateRandomNumberToken(String clientId) {
-        long longToken = Math.abs( random.nextLong() );
-        String random = Long.toString( longToken, 16 );
-        return ( clientId + ":" + random );
+    private String generateRandomToken() {
+        return ( UUID.randomUUID().toString() );
     }
 }
