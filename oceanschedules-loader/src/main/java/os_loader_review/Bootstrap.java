@@ -9,6 +9,7 @@ import os_loader_review.config.GuiceModule;
 import os_loader_review.config.OceanSchedulesLoaderConfig;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -18,46 +19,48 @@ import java.nio.file.Paths;
  */
 @Slf4j
 public class Bootstrap {
-    private static Injector injector;
+    private static OceanSchedulesLoaderConfig osLoaderConfig;
 
     /**
      * Starts the process for loading of OS data into Elastic Search
      * @param args - Expects 1 input which is the configuration file for this process
      */
-    public static void main(String[] args) {
+    public static void main(String[] args)  {
         if (args == null || args.length != 1 || args[0].isEmpty()) {
             log.error("Missing input. Must provide configuration file");
             System.exit(-1);
         }
 
-        // Start process if config file can be loaded, otherwise exit with error
-        OceanSchedulesLoaderConfig osLoaderConfig;
-        if ( (osLoaderConfig = loadConfig(args[0])) != null) {
-            injector = Guice.createInjector(new GuiceModule(osLoaderConfig));
-            loadOceanSchedulesData();
-        } else {
-            log.error("Could not load configuration file");
+        try {
+            osLoaderConfig = loadConfig(args[0]);
+            OceanSchedulesLoader oceanSchedulesLoader = createOSLoader();
+            oceanSchedulesLoader.checkForRequiredConfigurations();
+            oceanSchedulesLoader.initializeTasks();
+
+            // Execute process
+            oceanSchedulesLoader.loadOceanSchedulesData();
+        } catch (Exception e) {
+            log.error("Error occurred while processing OS data file", e);
             System.exit(-1);
         }
+        log.info("Process passed");
     }
 
-    private static void loadOceanSchedulesData() {
-        final OceanSchedulesLoader oceanSchedulesLoader = injector.getInstance(OceanSchedulesLoader.class);
-        oceanSchedulesLoader.loadOceanSchedulesData();
+    private static OceanSchedulesLoader createOSLoader() {
+        // Create OS Loader Processor
+        final Injector injector = Guice.createInjector(new GuiceModule(osLoaderConfig));
+        return injector.getInstance(OceanSchedulesLoader.class);
     }
 
-    private static OceanSchedulesLoaderConfig loadConfig(String configPath) {
-        try {
-            if (Files.exists(Paths.get(configPath))) {
-                final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-                return mapper.readValue(new File(configPath), OceanSchedulesLoaderConfig.class);
-            } else {
-                log.error("Could not find file {}", configPath);
-            }
-        } catch(IOException e) {
-            log.error("Error while reading file {}", configPath, e);
+
+    private static OceanSchedulesLoaderConfig loadConfig(String configPath) throws IOException {
+        log.info("Mapping YAML to Config Object");
+        if (Files.exists(Paths.get(configPath))) {
+            final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
+            return mapper.readValue(new File(configPath), OceanSchedulesLoaderConfig.class);
+        } else {
+            throw new FileNotFoundException("Could not find file " + configPath);
         }
-        return null;
     }
 
 }

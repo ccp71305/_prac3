@@ -23,7 +23,18 @@ import java.util.regex.Pattern;
  */
 @Slf4j
 public class ElasticSearchAuthorizationFilter {
-    
+
+    /**
+     * Creates an array of signed HTTP headers used for ES authorization
+     * @param elasticUrl - URL to Elasticsearch
+     * @param method - HTTP Method type
+     * @param payload - Payload included in the request
+     * @return - Array of signed HTTP headers used for ES authorization
+     * @throws IOException
+     * @throws URISyntaxException
+     * @throws InvalidKeyException
+     * @throws NoSuchAlgorithmException
+     */
     public Header[] getHeaders(String elasticUrl, String method, byte[] payload)
           throws IOException, URISyntaxException, InvalidKeyException, NoSuchAlgorithmException {
 

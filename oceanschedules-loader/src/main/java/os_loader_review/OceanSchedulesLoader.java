@@ -2,12 +2,18 @@ package os_loader_review;
 
 import com.google.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.configuration.ConfigurationException;
+import org.apache.spark.sql.UDFRegistration;
+import org.codehaus.jettison.json.JSONException;
 import os_loader_review.config.OceanSchedulesLoaderConfig;
 import os_loader_review.tasks.OceanSchedulesElasticAdminTask;
 import os_loader_review.tasks.OceanSchedulesLoaderTask;
 import os_loader_review.tasks.OceanSchedulesS3FileGrabberTask;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
 import java.util.List;
 
 /**
@@ -18,7 +24,7 @@ import java.util.List;
  * 3. Create new Elastic Search Index
  * 4. Upload OS data into ES index
  * 5. Remove ES indexes older than 2 days
-  *  {@link OceanSchedulesLoader}
+ *  {@link OceanSchedulesLoader}
  */
 @Slf4j
 public class OceanSchedulesLoader {
@@ -36,6 +42,38 @@ public class OceanSchedulesLoader {
     private OceanSchedulesLoaderTask oceanSchedulesLoaderTask;
 
     /**
+     * Ensure all required objects are not null
+     * and their required fields are "valid" (not null or empty)
+     * @throws ConfigurationException
+     */
+    public void checkForRequiredConfigurations() throws ConfigurationException {
+        log.info("Checking for required configuration values");
+        if (oceanSchedulesLoaderConfig == null) {
+            throw new ConfigurationException("Missing configuration object OceanSchedulesLoaderConfig - Is YAML file missing?");
+        } else if (oceanSchedulesLoaderConfig.getElasticSearchConfig() == null) {
+            throw new ConfigurationException("Missing Elastic Search configuration is null - check YAML file");
+        } else if (oceanSchedulesLoaderConfig.getElasticSearchConfig().isInvalid()) {
+            throw new ConfigurationException("Elastic Search configuration is missing a value for one of it's fields - check YAML file");
+        } else if (oceanSchedulesLoaderConfig.getS3Config() == null) {
+            throw new ConfigurationException("Missing S3 configuration is null - check YAML file");
+        } else if (oceanSchedulesLoaderConfig.getS3Config().isInvalid()) {
+            throw new ConfigurationException("S3 configuration is missing a value for one of it's fields - check YAML file");
+        }
+        log.info("Checking for required configuration values - passed");
+    }
+
+    /**
+     * Initialize tasks
+     * - Create S3 client for OceanSchedulesS3FileGrabberTask
+     * - Set default values for OceanSchedulesElasticAdminTask
+     * @throws ConfigurationException
+     */
+    public void initializeTasks() throws ConfigurationException {
+        oceanSchedulesS3FileGrabberTask.initialize();
+        oceanSchedulesElasticAdminTask.setDefaultValues();
+    }
+
+    /**
      * This method is responsible for managing the OS Loader execution steps
      * - Copy OS data file from S3 to destination folder, which is defined in config file
      * - Create a backup copy of S3 object
@@ -44,43 +82,21 @@ public class OceanSchedulesLoader {
      * - Reassign alias to current (most recently created) ES index
      * - Remove ES indexes older than 2 days
      */
-    public void loadOceanSchedulesData() {
-        if (getFileFromS3Bucket()) {
-            List<String> indicesWithAlias = oceanSchedulesElasticAdminTask.getIndicesWithAlias();
-            if (indicesWithAlias == null) {
-                log.error("Error occurred while retrieving ES indices. Stopped processing");
-                return;
-            }
-            // Create index for today's date
-            String indexWithCurrentDate = createIndexWithCurrentDate();
-            if (indexWithCurrentDate == null) {
-                log.error("Error occurred while creating new index. Stopped processing");
-                return;
-            }
-            boolean loadPassed = oceanSchedulesLoaderTask.loadOceanSchedulesData(indexWithCurrentDate);
-            if (loadPassed) {
-                reassignAliasToNewIndex(indexWithCurrentDate, indicesWithAlias);
-                deleteIndexOlderThan2Days(indexWithCurrentDate.replace("\\\\", ""));
-            } else {
-                log.error("Did not load OS data to Elasticsearch. Stopped processing");
-            }
+    public void loadOceanSchedulesData() throws IOException, URISyntaxException, InvalidKeyException, NoSuchAlgorithmException, JSONException {
+
+        log.info("OS Load Process started");
+        oceanSchedulesS3FileGrabberTask.downloadAndBackupS3ObjectToDisk(oceanSchedulesLoaderConfig.getS3Config());
+
+        List<String> indicesWithAlias = oceanSchedulesElasticAdminTask.getIndicesWithAlias();
+        if (indicesWithAlias == null || indicesWithAlias.size() == 0) {
+            log.warn("No indices found with alias {}!", oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_alias());
         }
-    }
 
-    private boolean getFileFromS3Bucket() {
-        return oceanSchedulesS3FileGrabberTask.downloadAndBackupS3ObjectToDisk(oceanSchedulesLoaderConfig.getS3Config());
-    }
+        // Create index for today's date
+        String indexWithCurrentDate = oceanSchedulesElasticAdminTask.createIndexWithCurrentDate();
 
-    private String createIndexWithCurrentDate() {
-        return oceanSchedulesElasticAdminTask.createIndexWithCurrentDate();
-    }
-
-    private void reassignAliasToNewIndex(String indexWithCurrentDate, List<String> indicesWithAlias) {
+        oceanSchedulesLoaderTask.loadOceanSchedulesData(indexWithCurrentDate);
         oceanSchedulesElasticAdminTask.reassignAliasToIndex(indexWithCurrentDate, indicesWithAlias);
+        oceanSchedulesElasticAdminTask.deleteIndexOlderThan2Days(indexWithCurrentDate.replace("\\\\", ""));
     }
-
-    private void deleteIndexOlderThan2Days(String currentIndex) {
-        oceanSchedulesElasticAdminTask.deleteIndexOlderThan2Days(currentIndex);
-    }
-
 }

@@ -125,11 +125,6 @@ public class ElasticSearchRequestSigner {
             }
         });
 
-/*        signedHeaders.add("Content-Length".toLowerCase());
-        signedHeaders.add("Content-Type".toLowerCase());
-        signedHeaders.add("Connection".toLowerCase());
-        signedHeaders.add("User-Agent".toLowerCase());*/
-
         return signedHeaders;
     }
 
