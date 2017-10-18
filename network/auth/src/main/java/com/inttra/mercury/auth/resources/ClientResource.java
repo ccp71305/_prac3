@@ -86,7 +86,6 @@ public class ClientResource {
     @Timed
     @Path("/{clientId}/roles")
     public List<ClientRole> getClientRoles(@PathParam("clientId") String clientId) {
-        //ToDo: need to decrypt Client Secret
         return persistenceLayer.getClientRoles(clientId);
     }
 

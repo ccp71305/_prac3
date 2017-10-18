@@ -105,7 +105,7 @@ public class AuthResource {
     public Token authenticate(AuthRequest authRequest) {
         if (authRequest.getGrantType() == null || (!authRequest.getGrantType().equals(PASSWORD)) ||
                 Strings.isNullOrEmpty(authRequest.getUsername()) || Strings.isNullOrEmpty(authRequest.getPassword())) {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
         User user = oktaAuthenticator.loginUser(authRequest.getUsername(), authRequest.getPassword());
@@ -136,7 +136,7 @@ public class AuthResource {
         } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) )) {
             return userService.getUser(token.getUserId());
         } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
     }
 
@@ -193,30 +193,35 @@ public class AuthResource {
     @Timed
     @Path("/validate-user")
     public User validateUser(@HeaderParam("Authorization") String authorization) {
-        try {
+
             if (!Strings.isNullOrEmpty(authorization)) {
                 Token token = tokenService.validateToken(authorization);
-                return getUserFromToken(token);
+                if (token.getGrantType().equals(SESSION_KEY)) {
+                    return getUserFromToken(token);
+                } else {
+                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                }
             } else {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+
+    }
+
+    private User getUserFromToken(Token token){
+        try {
+            if (token.getUserDetails() != null) {
+                User user = new ObjectMapper().readValue(token.getUserDetails(), User.class);
+                if (PARTNER_ODEX.equals(token.getClientId())) {
+                    return mapOdexUserResponse(user);
+                } else {
+                    return user;
+                }
+            } else {
+                throw new WebApplicationException(Response.Status.NO_CONTENT);
             }
         } catch (IOException ioe) {
             log.error("User Info Parse Exception", ioe);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
-        }
-    }
-
-    private User getUserFromToken(Token token) throws IOException {
-        if (token.getUserDetails() != null) {
-            User user = new ObjectMapper().readValue(token.getUserDetails(), User.class);
-
-            if (PARTNER_ODEX.equals(token.getClientId())) {
-                return mapOdexUserResponse(user);
-            } else {
-                return user;
-            }
-        } else {
-            throw new WebApplicationException(Response.Status.NO_CONTENT);
         }
     }
 
