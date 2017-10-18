@@ -114,12 +114,11 @@ public class SupplyExternalDataValidator {
     }
 
     private void validateContract(Contract contract, NetworkParticipant carrier, Integer globalParticipantId, List<String> errors) {
-        if (contract.getGlobalParticipantId() != globalParticipantId)
-            if (!Objects.equals(contract.getCarrierParticipantId(), carrier.getId())) {
-                errors.add(CONTRACT_NOT_FOR_CARRIER);
-            } else if(!contract.isActive()) {
-                errors.add(String.format(CONTRACT_NOT_ACTIVE, contract.getUniqueId()));
-            }
+        if (!Objects.equals(contract.getCarrierParticipantId(), carrier.getId())) {
+            errors.add(CONTRACT_NOT_FOR_CARRIER);
+        } else if (!contract.isActive()) {
+            errors.add(String.format(CONTRACT_NOT_ACTIVE, contract.getUniqueId()));
+        }
     }
 
     private void validateCarrier(NetworkParticipant carrier, Integer globalParticipantId, List<String> errors) {
