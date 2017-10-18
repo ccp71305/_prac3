@@ -46,8 +46,8 @@ public class ForecastRegexUtilTest {
 
     @Test
     public void shouldThrowExceptionOnInvalidContractNumber() {
-        Throwable throwable = catchThrowable(() -> ForecastRegexUtil.parseContractNumber("23456789111111 (05/10/17-06/10/18)"));
-        assertThat(throwable).hasMessage("Unable to proceed due to wrong contract format: 23456789111111 (05/10/17-06/10/18)");
+        Throwable throwable = catchThrowable(() -> ForecastRegexUtil.parseContractNumber("1234567891111111111 (05/10/17-06/10/18)"));
+        assertThat(throwable).hasMessage("Unable to proceed due to wrong contract format: 1234567891111111111 (05/10/17-06/10/18)");
     }
 
     @Test

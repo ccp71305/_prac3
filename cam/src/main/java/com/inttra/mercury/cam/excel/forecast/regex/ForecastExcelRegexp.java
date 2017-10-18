@@ -22,7 +22,7 @@ public final class ForecastExcelRegexp {
      * <br>
      * Group #3 - end date
      */
-    public static final Pattern CONTRACT_NUMBER_REGEX = Pattern.compile("^\\s*(\\d{15})\\s?\\((\\d{2}/\\d{2}/\\d{2})-(\\d{2}/\\d{2}/\\d{2})\\)\\s*$");
+    public static final Pattern CONTRACT_NUMBER_REGEX = Pattern.compile("^\\s*(\\d{1,15})\\s?\\((\\d{2}/\\d{2}/\\d{2})-(\\d{2}/\\d{2}/\\d{2})\\)\\s*$");
 
     /**
      * Sample value: MAEU - Maersk or 22UP - 20 Hard Top
