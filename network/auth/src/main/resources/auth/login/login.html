@@ -44,16 +44,16 @@
         {el: '#okta-login-container'},
         function (res) {
             if (res.status === 'SUCCESS') {
-                var tokenUrl = "http://" + window.location.hostname + ":8095/network/auth/token" + "?sessionToken=" + res.session.token;
+                var tokenUrl = "https://" + window.location.hostname + "/network/auth/token" + "?sessionToken=" + res.session.token;
                 var xhr = new XMLHttpRequest();
                 xhr.open('GET', tokenUrl, true);
 
                 xhr.onreadystatechange = function () {
-                    if (xhr.readyState == XMLHttpRequest.DONE && this.status == 200) {
+                    if (xhr.readyState === XMLHttpRequest.DONE && this.status === 200) {
                         var token = JSON.parse(xhr.responseText);
                         redirect_url = window.atob(redirect_url);
                         window.location = redirect_url + "?token=" + token.access_token;
-                    } else if (xhr.readyState == XMLHttpRequest.DONE && this.status != 200) {
+                    } else if (xhr.readyState === XMLHttpRequest.DONE && this.status !== 200) {
                         var para = document.createElement("p");
                         para.setAttribute('style', 'padding-left: 40px');
                         var node_para = document.createTextNode("Sign in failed!");
