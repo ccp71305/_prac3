@@ -46,13 +46,13 @@ public class AuthenticationFilterTest {
         this.ptuiAuthenticator = mock(PtuiAuthenticator.class);
         oktaConfig = mock(OktaConfig.class);
 
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", "uri", oktaConfig));
         this.authenticationFilter = new AuthenticationFilter(mercuryAuthorizer, oAuthProvider, ptuiAuthenticator);
 
         this.mockedRequest = mock(ContainerRequest.class);
 
         UriRoutingContext mockedUriRoutingContext = mock(UriRoutingContext.class);
-        URI mockedUri = new URI("/somepath");
+        URI mockedUri = new URI("/oceanschedules");
         when(mockedUriRoutingContext.getRequestUri()).thenReturn(mockedUri);
         when(mockedRequest.getUriInfo()).thenReturn(mockedUriRoutingContext);
         when(mockedRequest.getMethod()).thenReturn("GET");
@@ -61,7 +61,7 @@ public class AuthenticationFilterTest {
 
     @Test
     public void testFilterNoToken() throws Exception {
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", "uri", oktaConfig));
         when(mockedRequest.getHeaderString("Authorization")).thenReturn("Bearer ");
         when(mockedRequest.getMethod()).thenReturn("GET");
 
@@ -79,12 +79,8 @@ public class AuthenticationFilterTest {
         Token token = Token.builder().accessToken("ksadhjfvbladsflsdbf").clientId("2").grantType("client_credentials").tokenExpiryType("InactivityTimeout").tokenTtl( 3600)
               .tokenGeneratedUtc(new Date()).tokenLastAccessUtc(new Date()).build();
 
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(true, "uri", "uri", "uri", oktaConfig));
-        when(oAuthProvider.getToken("TestToken")).thenReturn(token);
-        when(oAuthProvider.getUserInfo("TestToken")).thenReturn(User.builder().companyId(1).companyName("Test")
-              .emailAddress("a@b.com").firstName("John").surName("Doe").lastAccess("last access").checkLegalAgreement(true).loginName("Tester")
-              .activityId("1").primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
-        when(oAuthProvider.isTokenValid(token)).thenReturn(true);
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(true, "uri", "uri", "uri", "uri" , oktaConfig));
+        when(oAuthProvider.validateToken("Bearer TestToken", "oceanschedules")).thenReturn(token);
         authenticationFilter.filter(mockedRequest);
     }
 

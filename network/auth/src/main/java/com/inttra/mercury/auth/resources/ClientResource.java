@@ -4,21 +4,23 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.ClientRole;
 import com.inttra.mercury.auth.persistence.ClientDao;
-import lombok.extern.java.Log;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.util.List;
 
 /**
- * {@inheritDoc}
+ * Client Resource - Supports managing a client for a network participant
  */
 @Singleton
-@Path("/client")
+@Path("/clients")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-@Log
+@Slf4j
 public class ClientResource {
     private final ClientDao persistenceLayer;
 
@@ -28,7 +30,7 @@ public class ClientResource {
     }
 
     /**
-     * {@inheritDoc}
+     * get client for a client id
      */
     @GET
     @Timed
@@ -38,11 +40,6 @@ public class ClientResource {
         return persistenceLayer.getClient(clientId);
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@see https://stormpath.com/blog/put-or-post}
-     */
     @POST
     @Timed
     public Client addClient(Client client) {
@@ -50,11 +47,6 @@ public class ClientResource {
         return persistenceLayer.createClient(client);
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@see https://stormpath.com/blog/put-or-post}
-     */
     @PUT
     @Path("/{clientId}")
     @Timed
@@ -68,11 +60,6 @@ public class ClientResource {
 
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@see https://stormpath.com/blog/put-or-post}
-     */
     @DELETE
     @Path("/{clientId}")
     @Timed
@@ -80,4 +67,32 @@ public class ClientResource {
         persistenceLayer.delete(clientId);
     }
 
+    @POST
+    @Timed
+    @Path("/{clientId}/roles")
+    public void addClientRole(@PathParam("clientId") String clientId, List<ClientRole> clientRoles) {
+        for (ClientRole clientRole : clientRoles) {
+            if (!(clientRole.getClientId().equals(clientId))) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+        }
+
+        for (ClientRole clientRole : clientRoles) {
+            persistenceLayer.addClientRole(clientRole);
+        }
+    }
+
+    @GET
+    @Timed
+    @Path("/{clientId}/roles")
+    public List<ClientRole> getClientRoles(@PathParam("clientId") String clientId) {
+        return persistenceLayer.getClientRoles(clientId);
+    }
+
+    @DELETE
+    @Timed
+    @Path("/{clientId}/roles")
+    public void deleteClientRoles(String clientId) {
+        persistenceLayer.deleteClientRoles(clientId);
+    }
 }

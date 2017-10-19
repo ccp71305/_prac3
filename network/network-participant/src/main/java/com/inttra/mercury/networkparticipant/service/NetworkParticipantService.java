@@ -5,10 +5,8 @@ import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableList;
 import com.google.inject.Inject;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.networkparticipant.model.NetworkFunction;
-import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.*;
+import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 
 import javax.ws.rs.NotFoundException;
@@ -25,10 +23,13 @@ import static java.util.Collections.singletonList;
 public class NetworkParticipantService {
     public static final String STATUS_ACTIVE = "Active";
     private final NetworkParticipantDao networkParticipantDao;
+    private final EntitlementsDao entitlementsDao;
+
 
     @Inject
-    public NetworkParticipantService(NetworkParticipantDao networkParticipantDao) {
+    public NetworkParticipantService(NetworkParticipantDao networkParticipantDao, EntitlementsDao entitlementsDao) {
         this.networkParticipantDao = networkParticipantDao;
+        this.entitlementsDao = entitlementsDao;
     }
 
     public Optional<NetworkParticipant> findNetworkParticipant(final int inttraCompanyId) {
@@ -127,5 +128,9 @@ public class NetworkParticipantService {
 
     public void deleteNetworkParticipant(int id) {
         networkParticipantDao.deleteNetworkParticipant(id);
+    }
+
+    public List<Entitlement> getEntitlements(int networkParticipantId) {
+        return entitlementsDao.getEntitlements(networkParticipantId);
     }
 }

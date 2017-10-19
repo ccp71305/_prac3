@@ -6,6 +6,7 @@ import com.google.common.base.Supplier;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import lombok.extern.java.Log;
@@ -89,7 +90,6 @@ public class NetworkParticipantResource {
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
-
     }
 
     @DELETE
@@ -124,5 +124,15 @@ public class NetworkParticipantResource {
         }
         return networkParticipantService.searchNetworkParticipant(null, namePattern, null, null, null, null, null,
                 globalParentId, false);
+    }
+
+    @GET
+    @Path("/entitlements")
+    @Timed
+    public List<Entitlement> getEntitlements(@QueryParam("networkParticipantId") int networkParticipantId) {
+        if (networkParticipantId == 0) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+        return networkParticipantService.getEntitlements(networkParticipantId);
     }
 }
