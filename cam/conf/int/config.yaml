@@ -24,7 +24,7 @@ jerseyClient:
   minThreads: 32
   maxThreads: 128
   workQueueSize: 8
-  gzipEnabled: true
+  gzipEnabled: false
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
   timeout: 2s
@@ -33,7 +33,8 @@ securityResources:
   ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://mercury-api.alpha.inttra.com/network/auth/validate
   userInfoUri: https://mercury-api.alpha.inttra.com/network/auth/validate-user
-  
+  userPrincipalUri: https://mercury-api.alpha.inttra.com/network/auth/principal
+
 serviceDefinitions:
   - name: auth
     uri: https://mercury-api.alpha.inttra.com
