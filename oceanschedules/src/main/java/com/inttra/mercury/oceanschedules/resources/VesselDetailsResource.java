@@ -30,10 +30,13 @@ public class VesselDetailsResource {
     }
 
     /**
+     * Retrieve vessel information by providing a vessel's IMO number
+     *
      * @authorization required
      * @scope user
      * @implicitParam imoNumber|String|query|true|||||false|vessel imo number
-     * @responseMessage 200 Vessel details returned `com.inttra.mercury.oceanschedules.rto.VesselDetails
+     * @responseMessage 200 Vessel details returned
+     * @responseType com.inttra.mercury.oceanschedules.rto.VesselDetails
      * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      * @responseMessage 401 User is unauthorized `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      * @responseMessage 403 User is forbidden `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse

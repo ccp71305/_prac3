@@ -277,8 +277,6 @@
                             <reportOutputDirectory>${project.build.outputDirectory}</reportOutputDirectory>
                             <useStandardDocletOptions>false</useStandardDocletOptions>
                             <additionalparam>-apiVersion 1.0.0
-                                <!---docBasePath
-                                -apiBasePath http://localhost:8080/oceanschedules-->
                                 -apiAuthorizationsFile C:/Users/rmr001/codebase/mercury-services/oceanschedules/swagger/includes/apiauth.json
                                 -apiInfoFile C:/Users/rmr001/codebase/mercury-services/oceanschedules/swagger/includes/apiinfo.json
                             </additionalparam>

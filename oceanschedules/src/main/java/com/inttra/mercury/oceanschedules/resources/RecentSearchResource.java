@@ -33,6 +33,7 @@ public class RecentSearchResource {
     }
 
     /**
+     * Retrieve the 12 most recent search criteria made against the schedule resource
      *
      * @param securityContext
      * @authorization required
@@ -60,6 +61,8 @@ public class RecentSearchResource {
     }
 
     /**
+     * Store search criteria to your 12 most recent searches list
+     *
      * @param securityContext
      * @param locationSearch
      * @authorization required

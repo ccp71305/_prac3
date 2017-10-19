@@ -37,6 +37,8 @@ public class SubscribedCarrierResource {
     }
 
     /**
+     * Retrieve a list of subscribed carrier information
+     *
      * @authorization required
      * @scope user
      * @responseMessage 200 List of carrier data resources returned

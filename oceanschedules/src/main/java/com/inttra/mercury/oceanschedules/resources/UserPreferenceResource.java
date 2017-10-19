@@ -32,6 +32,8 @@ public class UserPreferenceResource {
     }
 
     /**
+     * Retrieve ocean schedules search preference information
+     *
      * @authorization required
      * @scope user
      * @responseMessage 200 User's ocean schedules preferences returned
@@ -61,6 +63,8 @@ public class UserPreferenceResource {
     }
 
     /**
+     * Update ocean schedules search preference information
+     *
      * @authorization required
      * @scope user
      * @responseMessage 204 No-Content - Preferences updated successfully
