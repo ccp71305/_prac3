@@ -3,7 +3,9 @@ package com.inttra.mercury.cam.contract.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.exceptions.AccountIsNotConnectedException;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
+import com.inttra.mercury.cam.contract.exceptions.CarrierIsNotConnectedException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
@@ -35,6 +37,7 @@ import java.util.Optional;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 public class ContractResource {
+    private static final int VALIDATION_FAILED_STATUS = 422;
 
     private final ContractService contractService;
 
@@ -53,9 +56,9 @@ public class ContractResource {
     @GET
     @Path("/{contractNumber}")
     public Contract getById(@Context SecurityContext securityContext,
-                                      @PathParam("contractNumber") String contractNumber,
-                                      @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
-                                      @QueryParam("effectiveUntil") Optional<LocalDateParam> effectiveUntil) {
+                            @PathParam("contractNumber") String contractNumber,
+                            @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
+                            @QueryParam("effectiveUntil") Optional<LocalDateParam> effectiveUntil) {
         final User user = (User) securityContext.getUserPrincipal();
         final LocalDate effectiveFromDt = effectiveFrom.map(LocalDateParam::get).orElse(null);
         final LocalDate effectiveUntilDt = effectiveUntil.map(LocalDateParam::get).orElse(null);
@@ -71,6 +74,8 @@ public class ContractResource {
             return contractService.saveContract(contract, user);
         } catch (NetworkParticipantNotFoundException | ContractAlreadyExistsException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
+        } catch (CarrierIsNotConnectedException | AccountIsNotConnectedException e) {
+            throw new WebApplicationException(e.getMessage(), VALIDATION_FAILED_STATUS);
         }
     }
 
@@ -82,6 +87,8 @@ public class ContractResource {
             return contractService.updateContract(contract, user);
         } catch (NetworkParticipantNotFoundException | CannotEditContractException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
+        } catch (CarrierIsNotConnectedException | AccountIsNotConnectedException e) {
+            throw new WebApplicationException(e.getMessage(), VALIDATION_FAILED_STATUS);
         }
     }
 
@@ -89,9 +96,9 @@ public class ContractResource {
     @Timed
     @Path("/{contractNumber}")
     public void deleteById(@Context SecurityContext securityContext,
-                       @PathParam("contractNumber") String contractNumber,
-                       @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
-                       @QueryParam("effectiveUntil") Optional<LocalDateParam> effectiveUntil) {
+                           @PathParam("contractNumber") String contractNumber,
+                           @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
+                           @QueryParam("effectiveUntil") Optional<LocalDateParam> effectiveUntil) {
 
         final User user = (User) securityContext.getUserPrincipal();
         final LocalDate effectiveFromDt = effectiveFrom.map(LocalDateParam::get).orElse(null);
