@@ -25,6 +25,7 @@ import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.ClientBuilder;
 import java.util.*;
 
@@ -147,6 +148,22 @@ public class AuthResourceTest {
         User user = authenticationResource.validateUser(token2.getTokenType() + " " + token2.getAccessToken());
         assertTrue(user != null);
         assertEquals("Test", user.getCompanyName());
+    }
+
+    @Test
+    public void invalidateToken() throws Exception {
+        String invalidateTokenResponse = "{\"acknowledged\": \"true\"}";
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), null, null, "client_credentials", "");
+        Token token1 = authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
+        assertEquals(invalidateTokenResponse, authenticationResource.invalidateToken(token1.getAccessToken()));
+        try {
+            Token token2 = authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
+            assertTrue(false);
+        } catch (WebApplicationException wae) {
+            assertTrue(true);
+            assertEquals(401, wae.getResponse().getStatus());
+        }
+
     }
 
     @AfterClass

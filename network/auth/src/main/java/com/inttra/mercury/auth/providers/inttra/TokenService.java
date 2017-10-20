@@ -66,6 +66,12 @@ public class TokenService {
         return token;
     }
 
+    public boolean invalidateToken(Token token) {
+        token.setTokenTtl(0);
+        tokenDao.updateToken(token);
+        return true;
+    }
+
     public void deleteTokens(String clientId) {
         tokenDao.delete(clientId);
     }

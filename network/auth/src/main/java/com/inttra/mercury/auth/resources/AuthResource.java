@@ -207,6 +207,14 @@ public class AuthResource {
 
     }
 
+    @GET
+    @Timed
+    @Path(("/invalidate"))
+    public String invalidateToken(@HeaderParam("Authorization") String authorization) {
+        Token token = tokenService.validateToken(authorization);
+        return "{\"acknowledged\": \"" + tokenService.invalidateToken(token) + "\"}";
+    }
+
     private User getUserFromToken(Token token){
         try {
             if (token.getUserDetails() != null) {
