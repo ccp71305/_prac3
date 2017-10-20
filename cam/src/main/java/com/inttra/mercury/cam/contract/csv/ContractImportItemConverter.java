@@ -22,7 +22,7 @@ import java.util.function.Function;
  * Single instance used for converting all records of single import.
  */
 public class ContractImportItemConverter implements Function<ContractCsvRecord, ContractImportItem> {
-    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("d/MM/yyyy");
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("d/M/yyyy");
 
     static final String CANNOT_PARSE_START_DATE = "Cannot parse start date, dd/MM/YYYY format is required";
     static final String CANNOT_PARSE_EXPIRATION_DATE = "Cannot parse expiration date, dd/MM/YYYY format is required";
