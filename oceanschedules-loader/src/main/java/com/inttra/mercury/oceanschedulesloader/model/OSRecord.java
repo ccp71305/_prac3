@@ -42,21 +42,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class OSRecord {
-    public final static int SCHEDULE_ID_IDX = 0;
-    public final static int CARRIER_ID_IDX = 1;
-    public final static int COMPANY_NAME_IDX = 3;
-    public final static int VESSEL_NAME_IDX = 4;
-    public final static int VOYAGE_NUMBER_IDX = 5;
-    public final static int LLOYDS_NUMBER_IDX = 6;
-    public final static int LOAD_PORT_ID_IDX = 7;
-    public final static int LOAD_PORT_DESCRIPTION_IDX = 8;
-    public final static int LOAD_PORT_UN_CODE_IDX = 9;
-    public final static int LOAD_DEPARTURE_DATE_IDX = 13;
-    public final static int DESTINATION_PORT_ID_IDX = 15;
-    public final static int DESTINATION_PORT_DESCRIPTION_IDX = 16;
-    public final static int DESTINATION_PORT_UN_CODE_IDX = 17;
-    public final static int DESTINATION_ARRIVAL_DATE_IDX = 19;
-    public final static int SERVICE_NAME_IDX = 25;
     private String SCHEDULE_ID;
     private String CARRIER_ID;
     private String COMPANY_NAME;

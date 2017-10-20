@@ -1,11 +1,15 @@
 package com.inttra.mercury.oceanschedulesloader.config;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * This class list the attributes needed to define an Elasticsearch instance
  */
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class ElasticSearchConfig {
     private String es_node;
     private String es_port;

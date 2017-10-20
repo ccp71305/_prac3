@@ -273,6 +273,19 @@ public class OceanSchedulesElasticAdminTask {
         return indicesToRemove;
     }
 
+    /**
+     * This method will:
+     * - Convert a string (containing a JSON structure) into a JSON Array
+     * - Get an ES Index Name from each JSON Object within the JSON Array
+     * - Add the ES Index Name to a List, ONLY IF
+     *   - The name is not null
+     *   - The name doesn't start with a '.'
+     *   - The name doesn't match the current ES index (newly created index with today's date)
+     * @param indicesJsonString - String containing JSON structure which represents a list of ES indices
+     * @param currentIndex - Newly created ES index with today's date
+     * @return - A list containing all "valid" (as defined above) ES index names
+     * @throws JSONException - Thrown when there is an invalid JSON structure
+     */
     private List<String> getIndicesFromJsonString(String indicesJsonString, String currentIndex) throws JSONException {
         List<String> indicesToRemove = new ArrayList<>();
         JSONArray jsonArray = new JSONArray(new JSONTokener(indicesJsonString));

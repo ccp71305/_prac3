@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedulesloader.tasks;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedulesloader.model.OSRecordFieldIndex;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
@@ -50,21 +51,21 @@ public class OceanSchedulesLoaderTask {
             List<String> parsedLine = CSVReader.parseLine(line, ";".charAt(0));
             if (parsedLine.size() > 1) {
                 return new OSRecord(
-                        parsedLine.get(OSRecord.SCHEDULE_ID_IDX),
-                        parsedLine.get(OSRecord.CARRIER_ID_IDX),
-                        parsedLine.get(OSRecord.COMPANY_NAME_IDX),
-                        parsedLine.get(OSRecord.VESSEL_NAME_IDX),
-                        parsedLine.get(OSRecord.VOYAGE_NUMBER_IDX),
-                        parsedLine.get(OSRecord.LLOYDS_NUMBER_IDX),
-                        parsedLine.get(OSRecord.LOAD_PORT_ID_IDX),
-                        parsedLine.get(OSRecord.LOAD_PORT_DESCRIPTION_IDX),
-                        parsedLine.get(OSRecord.LOAD_PORT_UN_CODE_IDX),
-                        parsedLine.get(OSRecord.LOAD_DEPARTURE_DATE_IDX),
-                        parsedLine.get(OSRecord.DESTINATION_PORT_ID_IDX),
-                        parsedLine.get(OSRecord.DESTINATION_PORT_DESCRIPTION_IDX),
-                        parsedLine.get(OSRecord.DESTINATION_PORT_UN_CODE_IDX),
-                        parsedLine.get(OSRecord.DESTINATION_ARRIVAL_DATE_IDX),
-                        parsedLine.get(OSRecord.SERVICE_NAME_IDX));
+                        parsedLine.get(OSRecordFieldIndex.SCHEDULE_ID.getIndex()),
+                        parsedLine.get(OSRecordFieldIndex.CARRIER_ID.getIndex()),
+                        parsedLine.get(OSRecordFieldIndex.COMPANY_NAME.getIndex()),
+                        parsedLine.get(OSRecordFieldIndex.VESSEL_NAME.getIndex()),
+                        parsedLine.get(OSRecordFieldIndex.VOYAGE_NUMBER.getIndex()),
+                        parsedLine.get(OSRecordFieldIndex.LLOYDS_NUMBER.getIndex()),
+                        parsedLine.get(OSRecordFieldIndex.LOAD_PORT_ID.getIndex()),
+                        parsedLine.get(OSRecordFieldIndex.LOAD_PORT_DESCRIPTION.getIndex()),
+                        parsedLine.get(OSRecordFieldIndex.LOAD_PORT_UN_CODE.getIndex()),
+                        parsedLine.get(OSRecordFieldIndex.LOAD_DEPARTURE_DATE.getIndex()),
+                        parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_ID.getIndex()),
+                        parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_DESCRIPTION.getIndex()),
+                        parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_UN_CODE.getIndex()),
+                        parsedLine.get(OSRecordFieldIndex.DESTINATION_ARRIVAL_DATE.getIndex()),
+                        parsedLine.get(OSRecordFieldIndex.SERVICE_NAME.getIndex()));
             } else {
                 log.warn("Line format error -> {}", line);
                 return new OSRecord();

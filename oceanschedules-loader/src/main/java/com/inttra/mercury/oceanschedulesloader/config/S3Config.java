@@ -1,12 +1,16 @@
 package com.inttra.mercury.oceanschedulesloader.config;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * This class defines attributes used for S3 buckets, S3 objects
  * and the locations to store them as files
  */
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class S3Config {
     private String s3BucketPath;
     private String s3OSCarrierDataObjectName;

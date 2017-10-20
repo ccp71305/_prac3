@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedulesloader.tasks;
 import com.amazonaws.AmazonClientException;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
+import com.google.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.configuration.ConfigurationException;
 import org.apache.commons.io.FileExistsException;
@@ -26,6 +27,8 @@ import java.util.Date;
 public class OceanSchedulesS3FileGrabberTask {
 
     private static final String DATE_PATTERN = "yyyy-MM-dd";
+
+    @Inject
     private AmazonS3 s3Client;
 
     /**
@@ -35,6 +38,9 @@ public class OceanSchedulesS3FileGrabberTask {
     public void initialize() throws ConfigurationException {
         try {
             s3Client = AmazonS3ClientBuilder.defaultClient();
+            if (s3Client == null) {
+                throw new ConfigurationException("AmazonS3ClientBuilder.defaultClient() returned null value");
+            }
         } catch (Exception e) {
             throw new ConfigurationException("Error when creating S3 client", e);
         }
@@ -50,8 +56,8 @@ public class OceanSchedulesS3FileGrabberTask {
 
     private void copyS3ObjectToFile(String s3BucketPath, String s3ObjectName, File destinationFile) throws IOException {
         log.info("Copying S3 object to file");
-        try (InputStream s3ObjectInputStreamin = s3Client.getObject(s3BucketPath, s3ObjectName).getObjectContent()) {
-            Files.copy(s3ObjectInputStreamin, destinationFile.toPath());
+        try (InputStream s3ObjectInputStream = s3Client.getObject(s3BucketPath, s3ObjectName).getObjectContent()) {
+            Files.copy(s3ObjectInputStream, destinationFile.toPath());
         }
     }
 
