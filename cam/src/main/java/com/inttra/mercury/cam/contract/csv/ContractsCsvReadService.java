@@ -13,6 +13,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,8 @@ import static java.util.stream.Collectors.toList;
 
 @Singleton
 public class ContractsCsvReadService {
+    private static final String CUSTOMER_TYPE = "customer";
+    private static final String CARRIER_TYPE = "carrier";
     private final NetworkParticipantServiceClient participantServiceClient;
     private final ContractCsvReader contractCsvReader;
     private final CommitmentsGrouper commitmentsGrouper;
@@ -43,7 +46,7 @@ public class ContractsCsvReadService {
     }
 
     private List<ContractImportItem> convertToContractItems(List<ContractCsvRecord> records, Integer globalParticipantId) {
-        Map<String, NetworkParticipant> scacToParticipant = getScacToNetworkParticipantMap(records);
+        Map<String, NetworkParticipant> scacToParticipant = getScacToNetworkParticipantMap(globalParticipantId, records);
         Map<String, Integer> aliasToParticipantId = getAliasToRefIdMap(globalParticipantId, records);
         return records.stream()
                 .map(new ContractImportItemConverter(globalParticipantId, scacToParticipant, aliasToParticipantId))
@@ -51,14 +54,26 @@ public class ContractsCsvReadService {
     }
 
     private Map<String, Integer> getAliasToRefIdMap(Integer globalParticipantId, List<ContractCsvRecord> records) {
-        return records.stream().map(ContractCsvRecord::getAccountAlias)
+        Map<String, Integer> aliasToRefId = records.stream().map(ContractCsvRecord::getAccountAlias)
                 .filter(StringUtils::isNotBlank).distinct()
                 .map(alias -> participantServiceClient.findAlias(alias, globalParticipantId))
                 .flatMap(o -> o.map(Stream::of).orElseGet(Stream::empty))
                 .collect(Collectors.toMap(Alias::getAlias, Alias::getRefId));
+        return getConnectedAccounts(globalParticipantId, aliasToRefId);
     }
 
-    private Map<String, NetworkParticipant> getScacToNetworkParticipantMap(List<ContractCsvRecord> records) {
+    private Map<String, Integer> getConnectedAccounts(Integer globalParticipantId, Map<String, Integer> aliasToRefId) {
+        final Map<Integer, Boolean> customersConnected = participantServiceClient.verifyConnectionBetweenParticipants(globalParticipantId,
+                CUSTOMER_TYPE,
+                new ArrayList<>(aliasToRefId.values()));
+        return aliasToRefId.entrySet().stream()
+                .filter(entry -> {
+                    final Integer refId = entry.getValue();
+                    return customersConnected.getOrDefault(refId, false);
+                }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    private Map<String, NetworkParticipant> getScacToNetworkParticipantMap(Integer globalParticipantId, List<ContractCsvRecord> records) {
         Map<String, NetworkParticipant> scacToCarrierParticipant = new HashMap<>();
         records.stream()
                 .map(ContractCsvRecord::getCarrierScac)
@@ -67,7 +82,20 @@ public class ContractsCsvReadService {
                     Optional<NetworkParticipant> carrierOptional = participantServiceClient.findNetworkParticipantByScac(scac);
                     carrierOptional.ifPresent((carrier) -> scacToCarrierParticipant.put(scac, carrier));
                 });
-        return scacToCarrierParticipant;
+        return getConnectedCarriers(globalParticipantId, scacToCarrierParticipant);
+    }
+
+    private Map<String, NetworkParticipant> getConnectedCarriers(Integer globalParticipantId, Map<String, NetworkParticipant> scacToCarrierParticipant) {
+        final Map<Integer, Boolean> carriersConnected = participantServiceClient.verifyConnectionBetweenParticipants(globalParticipantId,
+                CARRIER_TYPE,
+                scacToCarrierParticipant.values().stream()
+                        .mapToInt(NetworkParticipant::getId)
+                        .boxed().collect(Collectors.toList()));
+        return scacToCarrierParticipant.entrySet().stream()
+                .filter(entry -> {
+                    final Integer refId = entry.getValue().getId();
+                    return carriersConnected.getOrDefault(refId, false);
+                }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
 
