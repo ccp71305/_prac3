@@ -106,15 +106,17 @@ public class OceanSchedulesElasticAdminTask {
     private Response getAnyResponseWithSignedHeader(String url,
                                                     String method,
                                                     String payload) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
-        Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
-        return getResponse(url, method, payload, signedHeaders, false );
+        //Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
+        Header[] headers = new Header[]{new BasicHeader("Accept", "application/json")};
+        return getResponse(url, method, payload, headers, false );
     }
 
     private Response getResponseWithSignedHeader(String url,
                                                  String method,
                                                  String payload) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
-        Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
-        return getResponse(url, method, payload, signedHeaders, true );
+        //Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
+        Header[] headers = new Header[]{new BasicHeader("Accept", "application/json")};
+        return getResponse(url, method, payload, headers, true );
     }
 
     private Response getResponseWithoutSignedHeader(String url,
