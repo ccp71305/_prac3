@@ -96,47 +96,49 @@ public class OceanSchedulesElasticAdminTask {
         esAlias = ALIAS + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_alias();
     }
 
-    private void validateResponseStatus(Response response, String url) throws HttpResponseException{
+    private void validateResponseStatus(Response response, String uri) throws HttpResponseException{
         int status = response.getStatusLine().getStatusCode();
         if (status != 200) {
-            throw new HttpResponseException(status, "Invalid response code returned from URL -> " + url);
+            throw new HttpResponseException(status, "Invalid response code returned from URL -> " + uri);
         }
     }
 
-    private Response getAnyResponseWithSignedHeader(String url,
+    private Response getAnyResponseWithSignedHeader(String uri,
                                                     String method,
                                                     String payload) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
+        String url = esBaseURL + uri;
         //Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
         Header[] headers = new Header[]{new BasicHeader("Accept", "application/json")};
-        return getResponse(url, method, payload, headers, false );
+        return getResponse(uri, method, payload, headers, false );
     }
 
-    private Response getResponseWithSignedHeader(String url,
+    private Response getResponseWithSignedHeader(String uri,
                                                  String method,
                                                  String payload) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
+        String url = esBaseURL + uri;
         //Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
         Header[] headers = new Header[]{new BasicHeader("Accept", "application/json")};
-        return getResponse(url, method, payload, headers, true );
+        return getResponse(uri, method, payload, headers, true );
     }
 
-    private Response getResponseWithoutSignedHeader(String url,
+    private Response getResponseWithoutSignedHeader(String uri,
                                                     String method,
                                                     String payload) throws IOException  {
         Header[] headers = new Header[]{new BasicHeader("Accept", "application/json")};
-        return getResponse(url, method, payload, headers, true );
+        return getResponse(uri, method, payload, headers, true );
     }
 
-    private Response getResponse(String url,
+    private Response getResponse(String uri,
                                  String method,
                                  String payload,
                                  Header[] headers,
                                  boolean checkResponse) throws IOException {
         try(RestClient client = getElasticRestClient()) {
-            log.info("Request URL -> {} , Method -> {}", url, method);
+            log.info("Request URL -> {} , Method -> {}", uri, method);
             HttpEntity entity = new NStringEntity(payload, ContentType.APPLICATION_JSON);
-            Response response = client.performRequest(method, url, Collections.emptyMap(), entity, headers);
+            Response response = client.performRequest(method, uri, Collections.emptyMap(), entity, headers);
             if (checkResponse) {
-                validateResponseStatus(response, url);
+                validateResponseStatus(response, uri);
             }
             return response;
         }
