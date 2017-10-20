@@ -98,7 +98,7 @@ public class OceanSchedulesS3FileGrabberTask {
      */
     public void downloadAndBackupS3ObjectToDisk(S3Config s3Config) throws AmazonClientException, IOException {
         final String s3BucketPath = s3Config.getS3BucketPath();
-        final String fileStashLocation = s3Config.getOsCarrierDataFileStashLocation();
+        final String fileStashLocation = s3Config.getFileStashLocation();
         final String s3ObjectName = s3Config.getS3OSCarrierDataObjectName();
 
         if (!s3Client.doesObjectExist(s3BucketPath, s3ObjectName)) {

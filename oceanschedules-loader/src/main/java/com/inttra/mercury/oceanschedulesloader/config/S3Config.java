@@ -9,16 +9,13 @@ import lombok.NoArgsConstructor;
  * and the locations to store them as files
  */
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
 public class S3Config {
     private String s3BucketPath;
     private String s3OSCarrierDataObjectName;
-    private String osCarrierDataFileStashLocation;
+    private String fileStashLocation;
     private String s3ServiceTranshipmentObjectName;
-    private String serviceTranshipmentFileStashLocation;
     private String s3CarrierExcludeObjectName;
-    private String carrierExcludeFileStashLocation;
+    private String s3TranshipmentObjectName;
 
     /**
      * Check that each field is not null and has a non-empty value
@@ -30,15 +27,13 @@ public class S3Config {
                 s3BucketPath.trim().isEmpty() ||
                 s3OSCarrierDataObjectName == null ||
                 s3OSCarrierDataObjectName.trim().isEmpty() ||
-                osCarrierDataFileStashLocation == null ||
-                osCarrierDataFileStashLocation.trim().isEmpty() ||
+                fileStashLocation == null ||
+                fileStashLocation.trim().isEmpty() ||
                 s3ServiceTranshipmentObjectName == null ||
                 s3ServiceTranshipmentObjectName.trim().isEmpty() ||
-                serviceTranshipmentFileStashLocation == null ||
-                serviceTranshipmentFileStashLocation.trim().isEmpty() ||
                 s3CarrierExcludeObjectName == null ||
                 s3CarrierExcludeObjectName.trim().isEmpty() ||
-                carrierExcludeFileStashLocation == null ||
-                carrierExcludeFileStashLocation.trim().isEmpty();
+                s3TranshipmentObjectName == null ||
+                s3TranshipmentObjectName.trim().isEmpty();
     }
 }

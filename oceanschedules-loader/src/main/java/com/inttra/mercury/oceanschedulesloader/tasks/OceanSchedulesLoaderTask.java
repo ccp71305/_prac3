@@ -43,7 +43,7 @@ public class OceanSchedulesLoaderTask {
     public void loadOceanSchedulesData(String indexName) {
         String es_resource = indexName + "/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_resource();
         sparkConf.set("es.resource", es_resource);
-        String file = oceanSchedulesLoaderConfig.getS3Config().getOsCarrierDataFileStashLocation() + "/" + oceanSchedulesLoaderConfig.getS3Config().getS3OSCarrierDataObjectName();
+        String file = oceanSchedulesLoaderConfig.getS3Config().getFileStashLocation() + "/" + oceanSchedulesLoaderConfig.getS3Config().getS3OSCarrierDataObjectName();
         log.info("Uploading file {} into ES Resource {}", file, es_resource);
 
         JavaSparkContext jsc = new JavaSparkContext(sparkConf);
