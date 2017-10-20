@@ -1,0 +1,3 @@
+Carrier ID|Contract Number|Start Date|Expiration Date|Comment|Rate Type|MQC|Account Alias
+MAEU|Contract #2|15/10/2019|9/10/2022|No comments|NAC|25|Nike Global
+MAEU|Contract #2|15/10/2019|09/10/2022|No comments|FAK|10|

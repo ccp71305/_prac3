@@ -99,9 +99,15 @@ public class ContractService {
         final String contractId = createContractId(contractNumber, effectiveFrom, effectiveUntil, globalParticipantId);
         return contractDao.findOne(contractId);
     }
-    
-    public List<Contract> getContractsByIds(final List<String> contractIds){
+
+    public List<Contract> getContractsByIds(final List<String> contractIds) {
         return contractDao.findByIds(contractIds);
+    }
+
+    public List<Contract> saveAll(User user, final List<Contract> contracts) {
+        contracts.forEach(contract ->
+                contract.setAudit(auditService.generateAudit(contract, user)));
+        return contractDao.saveAll(contracts);
     }
 
     private String createContractId(final String contractNumber,

@@ -1,0 +1,83 @@
+package com.inttra.mercury.cam.contract.csv;
+
+import com.google.inject.Singleton;
+import com.inttra.mercury.cam.contract.csv.model.ContractCsvRecord;
+import com.inttra.mercury.cam.contract.csv.model.ContractImportInvalidRow;
+import com.inttra.mercury.cam.contract.csv.model.ContractImportItem;
+import com.inttra.mercury.cam.contract.exceptions.CsvImportValidationException;
+import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.model.Alias;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import org.apache.commons.lang3.StringUtils;
+
+import javax.inject.Inject;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static java.util.stream.Collectors.toList;
+
+@Singleton
+public class ContractsCsvReadService {
+    private final NetworkParticipantServiceClient participantServiceClient;
+    private final ContractCsvReader contractCsvReader;
+    private final CommitmentsGrouper commitmentsGrouper;
+
+    @Inject
+    public ContractsCsvReadService(NetworkParticipantServiceClient participantServiceClient, ContractCsvReader contractCsvReader, CommitmentsGrouper commitmentsGrouper) {
+        this.participantServiceClient = participantServiceClient;
+        this.contractCsvReader = contractCsvReader;
+        this.commitmentsGrouper = commitmentsGrouper;
+    }
+
+    public List<ContractImportItem> readContracts(Integer globalParticipantId, InputStream fileInputStream) throws NetworkParticipantNotFoundException {
+        List<ContractCsvRecord> records = contractCsvReader.read(fileInputStream);
+        List<ContractImportItem> contractsImportItems = convertToContractItems(records, globalParticipantId);
+        checkAllItemsValid(contractsImportItems);
+        return commitmentsGrouper.groupCommitments(contractsImportItems);
+    }
+
+    private List<ContractImportItem> convertToContractItems(List<ContractCsvRecord> records, Integer globalParticipantId) {
+        Map<String, NetworkParticipant> scacToParticipant = getScacToNetworkParticipantMap(records);
+        Map<String, Integer> aliasToParticipantId = getAliasToRefIdMap(globalParticipantId, records);
+        return records.stream()
+                .map(new ContractImportItemConverter(globalParticipantId, scacToParticipant, aliasToParticipantId))
+                .collect(toList());
+    }
+
+    private Map<String, Integer> getAliasToRefIdMap(Integer globalParticipantId, List<ContractCsvRecord> records) {
+        return records.stream().map(ContractCsvRecord::getAccountAlias)
+                .filter(StringUtils::isNotBlank).distinct()
+                .map(alias -> participantServiceClient.findAlias(alias, globalParticipantId))
+                .flatMap(o -> o.map(Stream::of).orElseGet(Stream::empty))
+                .collect(Collectors.toMap(Alias::getAlias, Alias::getRefId));
+    }
+
+    private Map<String, NetworkParticipant> getScacToNetworkParticipantMap(List<ContractCsvRecord> records) {
+        Map<String, NetworkParticipant> scacToCarrierParticipant = new HashMap<>();
+        records.stream()
+                .map(ContractCsvRecord::getCarrierScac)
+                .filter(StringUtils::isNotBlank).distinct()
+                .forEach(scac -> {
+                    Optional<NetworkParticipant> carrierOptional = participantServiceClient.findNetworkParticipantByScac(scac);
+                    carrierOptional.ifPresent((carrier) -> scacToCarrierParticipant.put(scac, carrier));
+                });
+        return scacToCarrierParticipant;
+    }
+
+
+    public static void checkAllItemsValid(List<ContractImportItem> contractsImportItems) {
+        final List<ContractImportInvalidRow> contractImportInvalidRows = contractsImportItems.stream()
+                .filter(ContractImportItem::isNotValid)
+                .map(ContractImportInvalidRow::new)
+                .collect(toList());
+        if (!contractImportInvalidRows.isEmpty()) {
+            throw new CsvImportValidationException(contractImportInvalidRows);
+        }
+    }
+}
