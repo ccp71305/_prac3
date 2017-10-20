@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.contract.upload;
 
+import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.contract.ContractTestFixture;
 import com.inttra.mercury.cam.core.model.Alias;
@@ -17,6 +18,8 @@ import java.util.Optional;
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.readFile;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 
@@ -30,11 +33,17 @@ public class ContractImportFunctionalTest extends ContractTestFixture {
         given(networkParticipantClientMock.findNetworkParticipantByScac("MAEU"))
                 .willReturn(Optional.of(carrier));
 
+        given(networkParticipantClientMock.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("carrier"), anyList()))
+                .willReturn(ImmutableMap.of(120, true));
+
         Alias alias = new Alias();
         alias.setAlias("Nike Global");
         alias.setRefId(365);
         given(networkParticipantClientMock.findAlias("Nike Global", GLOBAL_PARTICIPANT_ID))
                 .willReturn(Optional.of(alias));
+
+        given(networkParticipantClientMock.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("customer"), anyList()))
+                .willReturn(ImmutableMap.of(365, true));
     }
 
     @Test
