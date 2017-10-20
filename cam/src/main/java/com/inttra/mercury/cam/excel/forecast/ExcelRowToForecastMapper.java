@@ -30,7 +30,7 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 @Singleton
 public class ExcelRowToForecastMapper {
 
-    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yy");
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yy");
 
     private GeographyClient geographyClient;
     private NetworkParticipantServiceClient networkParticipantClient;
@@ -141,8 +141,8 @@ public class ExcelRowToForecastMapper {
         allocationPreference.setRateType(rate);
 
         if (isNotBlank(contractNumber)) {
-            LocalDate effectiveFrom = contractEffectiveFrom.isEmpty() ? null : LocalDate.parse(contractEffectiveFrom, DATE_TIME_FORMATTER);
-            LocalDate effectiveTo = contractEffectiveTo.isEmpty() ? null : LocalDate.parse(contractEffectiveTo, DATE_TIME_FORMATTER);
+            LocalDate effectiveFrom = contractEffectiveFrom.isEmpty() ? null : LocalDate.parse(contractEffectiveFrom, DATE_FORMATTER);
+            LocalDate effectiveTo = contractEffectiveTo.isEmpty() ? null : LocalDate.parse(contractEffectiveTo, DATE_FORMATTER);
             String contractId = Contract.constructPrimaryKey(globalParticipantId, contractNumber, effectiveFrom, effectiveTo);
             allocationPreference.setContractId(contractId);
         }

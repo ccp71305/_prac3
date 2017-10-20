@@ -5,7 +5,7 @@ import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeResource;
 import com.inttra.mercury.cam.config.ContainerAllocationApplicationInjector;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
 import com.inttra.mercury.cam.config.DynamoTableComand;
-import com.inttra.mercury.cam.contract.upload.ContractImportResource;
+import com.inttra.mercury.cam.contract.resources.ContractImportResource;
 import com.inttra.mercury.cam.contract.resources.ContractResource;
 import com.inttra.mercury.cam.forecast.resources.ForecastResource;
 import com.inttra.mercury.cam.supply.resources.SupplyResource;

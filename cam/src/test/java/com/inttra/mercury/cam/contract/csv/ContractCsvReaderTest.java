@@ -1,6 +1,7 @@
-package com.inttra.mercury.cam.contract.upload;
+package com.inttra.mercury.cam.contract.csv;
 
 import com.amazonaws.util.StringInputStream;
+import com.inttra.mercury.cam.contract.csv.model.ContractCsvRecord;
 import org.junit.Test;
 
 import java.io.UnsupportedEncodingException;

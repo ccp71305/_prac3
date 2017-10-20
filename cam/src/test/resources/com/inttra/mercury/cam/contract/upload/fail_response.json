@@ -1,24 +1,24 @@
 [
   {
-    "csvRecord": {
+    "row": {
       "rowNumber": 1,
-      "carrierScac": "",
-      "contractNumber": "",
-      "startDate": "2019, Wednesday",
-      "expirationDate": "2020",
-      "comment": "No comments",
-      "rateType": "MIXED",
-      "mqc": "25",
-      "accountAlias": "Nike Global"
+      "Carrier ID" : "",
+      "Contract Number" : "",
+      "Start Date" : "2019, Wednesday",
+      "Expiration Date" : "2020",
+      "Comment" : "No comments",
+      "Rate Type" : "MIXED",
+      "MQC" : "25",
+      "Account Alias" : "Nike Global"
     },
-    "validationErrors": [
+    "errors": [
       {
         "columnName": "Start Date",
-        "errorMessage": "Cannot parse start date"
+        "errorMessage": "Cannot parse start date, dd/MM/YYYY format is required"
       },
       {
         "columnName": "Expiration Date",
-        "errorMessage": "Cannot parse expiration date"
+        "errorMessage": "Cannot parse expiration date, dd/MM/YYYY format is required"
       },
       {
         "columnName": "Carrier ID",
@@ -30,7 +30,7 @@
       },
       {
         "columnName": "Rate Type",
-        "errorMessage": "Cannot parse rate type"
+        "errorMessage": "Cannot parse rate type (possible values: FAK, NAC)"
       }
     ]
   }

@@ -1,5 +1,6 @@
-package com.inttra.mercury.cam.contract.upload;
+package com.inttra.mercury.cam.contract.csv.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Value;
 import org.apache.commons.csv.CSVRecord;
 
@@ -18,17 +19,33 @@ public class ContractCsvRecord {
             CARRIER_SCAC, CONTRACT_NUMBER, START_DATE,
             EXPIRATION_DATE, COMMENT, RATE_TYPE, MQC, ACCOUNT_ALIAS};
     private final long rowNumber;
+
+    @JsonProperty(CARRIER_SCAC)
     private final String carrierScac;
+
+    @JsonProperty(CONTRACT_NUMBER)
     private final String contractNumber;
+
+    @JsonProperty(START_DATE)
     private final String startDate;
+
+    @JsonProperty(EXPIRATION_DATE)
     private final String expirationDate;
+
+    @JsonProperty(COMMENT)
     private final String comment;
+
+    @JsonProperty(RATE_TYPE)
     private final String rateType;
+
+    @JsonProperty(MQC)
     private final String mqc;
+
+    @JsonProperty(ACCOUNT_ALIAS)
     private final String accountAlias;
 
 
-    ContractCsvRecord(CSVRecord record) {
+    public ContractCsvRecord(CSVRecord record) {
         rowNumber = record.getRecordNumber();
         //contract
         carrierScac = record.get(CARRIER_SCAC);

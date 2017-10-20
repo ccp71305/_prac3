@@ -1,22 +1,25 @@
-package com.inttra.mercury.cam.contract.upload;
+package com.inttra.mercury.cam.contract.csv;
 
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.csv.model.ContractImportItem;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import org.junit.Test;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class ContractsNormalizerTest {
-    private final ContractsNormalizer normalizer = new ContractsNormalizer();
+public class CommitmentsGrouperTest {
+    private final CommitmentsGrouper commitmentsGrouper = new CommitmentsGrouper();
 
     @Test
-    public void shouldNormalizeContractsToSingle() {
+    public void shouldReduceContractsToSingle() {
         //given
         Contract contract1 = createSingleCommitmentContract("Same Contract");
         Commitment commitment1 = createCommitment(RateType.NAC, 20);
@@ -26,21 +29,24 @@ public class ContractsNormalizerTest {
         Commitment commitment2 = createCommitment(RateType.FAK, 10);
         contract2.setCommitments(ImmutableList.of(commitment2));
 
-        List<Contract> contracts = ImmutableList.of(contract1, contract2);
+        List<ContractImportItem> contractImportItems = Stream.of(contract1, contract2)
+                .map(contract -> new ContractImportItem(null, null, contract))
+                .collect(Collectors.toList());
 
         //when
-        List<Contract> normalizedContracts = normalizer.apply(contracts);
+        List<ContractImportItem> reducedContracts = commitmentsGrouper.groupCommitments(contractImportItems);
 
         //then
-        assertThat(normalizedContracts).hasSize(1);
-        assertThat(normalizedContracts).first()
-                .isEqualTo(contract1).isEqualTo(contract2);
-        List<Commitment> commitments = normalizedContracts.get(0).getCommitments();
-        assertThat(commitments).hasSize(2).contains(commitment1, commitment2);
+        assertThat(reducedContracts).hasSize(2);
+        ContractImportItem firstRowContract = reducedContracts.get(0);
+        ContractImportItem secondRowContract = reducedContracts.get(1);
+        assertThat(firstRowContract).isEqualTo(secondRowContract);
+        assertThat(firstRowContract.getContract().getCommitments())
+                .containsExactlyElementsOf(secondRowContract.getContract().getCommitments());
     }
 
     @Test
-    public void shouldNormalizeDifferentContracts() {
+    public void shouldReduceDifferentContracts() {
         //given
         Contract contract1 = createSingleCommitmentContract("Contract #1");
         Commitment commitment1 = createCommitment(RateType.NAC, 20);
@@ -50,14 +56,20 @@ public class ContractsNormalizerTest {
         Commitment commitment2 = createCommitment(RateType.FAK, 10);
         contract2.setCommitments(ImmutableList.of(commitment2));
 
-        List<Contract> contracts = ImmutableList.of(contract1, contract2);
+        List<ContractImportItem> contractImportItems = Stream.of(contract1, contract2)
+                .map(contract -> new ContractImportItem(null, null, contract))
+                .collect(Collectors.toList());
 
         //when
-        List<Contract> normalizedContracts = normalizer.apply(contracts);
+        List<ContractImportItem> reducedContracts = commitmentsGrouper.groupCommitments(contractImportItems);
 
         //then
-        assertThat(normalizedContracts).hasSize(2);
-        assertThat(normalizedContracts).contains(contract1, contract2);
+        assertThat(reducedContracts).hasSize(2);
+        ContractImportItem firstRowContract = reducedContracts.get(0);
+        ContractImportItem secondRowContract = reducedContracts.get(1);
+        assertThat(firstRowContract).isNotEqualTo(secondRowContract);
+        assertThat(firstRowContract.getContract().getCommitments())
+                .doesNotContainAnyElementsOf(secondRowContract.getContract().getCommitments());
     }
 
     private Commitment createCommitment(RateType rateType, int mqc) {

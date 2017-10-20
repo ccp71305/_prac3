@@ -1,8 +1,10 @@
-package com.inttra.mercury.cam.contract.upload;
+package com.inttra.mercury.cam.contract.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.exceptions.CsvImportValidationException;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.service.ContractImportService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataParam;
@@ -45,7 +47,7 @@ public class ContractImportResource {
             return Response.ok()
                     .entity(contractImportItems)
                     .build();
-        } catch (ContractImportValidationService.CsvImportValidationException e) {
+        } catch (CsvImportValidationException e) {
             return Response.status(VALIDATION_FAILED_STATUS)
                     .entity(e.getInvalidItems())
                     .build();

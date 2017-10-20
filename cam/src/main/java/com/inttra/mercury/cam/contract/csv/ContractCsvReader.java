@@ -1,6 +1,7 @@
-package com.inttra.mercury.cam.contract.upload;
+package com.inttra.mercury.cam.contract.csv;
 
 import com.google.inject.Singleton;
+import com.inttra.mercury.cam.contract.csv.model.ContractCsvRecord;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
@@ -23,7 +24,7 @@ public class ContractCsvReader {
             .withDelimiter(PIPE_DELIMETER)
             .withTrim();
 
-    List<ContractCsvRecord> read(InputStream fileInputStream) {
+    public List<ContractCsvRecord> read(InputStream fileInputStream) {
         try (BufferedReader br = new BufferedReader(new InputStreamReader(fileInputStream))) {
             Iterable<CSVRecord> csvRecords = csvFormat.parse(br);
             return StreamSupport.stream(csvRecords.spliterator(), false)

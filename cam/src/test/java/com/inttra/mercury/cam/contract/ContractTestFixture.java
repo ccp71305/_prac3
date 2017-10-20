@@ -2,12 +2,14 @@ package com.inttra.mercury.cam.contract;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
-import com.inttra.mercury.cam.contract.upload.ContractCsvReader;
-import com.inttra.mercury.cam.contract.upload.ContractImportResource;
 import com.inttra.mercury.cam.contract.resources.ContractResource;
 import com.inttra.mercury.cam.contract.service.ContractService;
-import com.inttra.mercury.cam.contract.upload.ContractImportService;
-import com.inttra.mercury.cam.contract.upload.ContractImportValidationService;
+import com.inttra.mercury.cam.contract.resources.ContractImportResource;
+import com.inttra.mercury.cam.contract.service.ContractImportService;
+import com.inttra.mercury.cam.contract.service.ContractImportValidationService;
+import com.inttra.mercury.cam.contract.csv.CommitmentsGrouper;
+import com.inttra.mercury.cam.contract.csv.ContractCsvReader;
+import com.inttra.mercury.cam.contract.csv.ContractsCsvReadService;
 import com.inttra.mercury.cam.core.service.AuditService;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
@@ -19,9 +21,10 @@ import org.junit.Rule;
 import java.util.Optional;
 
 public class ContractTestFixture extends TestDataContext {
-    private AuditService auditService = new AuditService(CLOCK);
-    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock);
-    private ContractImportService contractImportService = new ContractImportService(new ContractCsvReader(), networkParticipantClientMock, auditService, new ContractImportValidationService(networkParticipantClientMock, contractDao), contractDao);
+    private final AuditService auditService = new AuditService(CLOCK);
+    private final ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock);
+    private final ContractsCsvReadService csvReadService = new ContractsCsvReadService(networkParticipantClientMock, new ContractCsvReader(), new CommitmentsGrouper());
+    private final ContractImportService contractImportService = new ContractImportService(csvReadService, networkParticipantClientMock, new ContractImportValidationService(contractService), contractService);
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
