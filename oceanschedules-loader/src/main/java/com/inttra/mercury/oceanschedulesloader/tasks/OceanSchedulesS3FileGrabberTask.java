@@ -27,8 +27,6 @@ import java.util.Date;
 public class OceanSchedulesS3FileGrabberTask {
 
     private static final String DATE_PATTERN = "yyyy-MM-dd";
-
-    @Inject
     private AmazonS3 s3Client;
 
     /**
