@@ -7,6 +7,7 @@ import java.security.Principal;
 import java.util.Set;
 
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class InttraPrincipal implements Principal {
 
     private Integer networkParticipantId;
