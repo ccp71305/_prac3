@@ -1,9 +1,11 @@
 package com.inttra.mercury.booking.model;
 
-public enum BookingEventType {
+public enum BookingAction {
 	REQUEST,
 	CONFIRM,
 	AMEND,
 	DECLINE,
-	CANCEL
+	CANCEL,
+	ACKNOWLEDGE,
+	REPLACE
 }

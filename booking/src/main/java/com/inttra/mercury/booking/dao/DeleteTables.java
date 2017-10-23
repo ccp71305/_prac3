@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
+import com.amazonaws.services.dynamodbv2.model.ResourceNotFoundException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.util.CollectionSupport;
@@ -32,10 +33,12 @@ public class DeleteTables extends AbstractDynamoCommand {
 		
 		for (Class<?> table : tables) {
 			DynamoDBTableMapper<?, ?, ?> ddtm = mapper.newTableMapper(table);
-			if (ddtm.deleteTableIfExists()) {
-				logger.info(String.format("Deleted table %s", table));
+			try {
+				String tableName = ddtm.describeTable().getTableName();
+				ddtm.deleteTableIfExists();
+				logger.info(String.format("Deleted table %s", tableName));
 			}
-			else {
+			catch (ResourceNotFoundException e) {
 				logger.warn(String.format("Table for class %s not found, skipping", table));
 			}
 		}
