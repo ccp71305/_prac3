@@ -33,7 +33,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@JsonIgnoreProperties(ignoreUnknown = true, value = {"globalParticipantId"})
+@JsonIgnoreProperties(ignoreUnknown = true)
 @EqualsAndHashCode(of = {"globalParticipantId", "contractNumber", "effectiveFrom", "effectiveUntil"})
 @DynamoDBTable(tableName = "CAM_CONTRACT")
 public class Contract implements Versioned, Auditable {
@@ -79,11 +79,19 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBVersionAttribute
     private Integer version;
 
-    public String constructPrimaryKey() {
+    public static String constructPrimaryKey(Integer globalParticipantId, String contractNumber, LocalDate effectiveFrom, LocalDate effectiveUntil) {
         return globalParticipantId + "|"
                 + contractNumber + "|"
                 + (effectiveFrom == null ? "" : effectiveFrom.toEpochDay()) + "|"
                 + (effectiveUntil == null ? "" : effectiveUntil.toEpochDay());
+    }
+
+    public static String constructPrimaryKey(Contract contract) {
+        return constructPrimaryKey(contract.getGlobalParticipantId(), contract.getContractNumber(), contract.getEffectiveFrom(), contract.getEffectiveUntil());
+    }
+
+    public String constructPrimaryKey() {
+        return Contract.constructPrimaryKey(globalParticipantId, contractNumber, effectiveFrom, effectiveUntil);
     }
 
     @DynamoDBIgnore

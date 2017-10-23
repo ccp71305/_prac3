@@ -1,6 +1,8 @@
 package com.inttra.mercury.auth.providers.oauth;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
@@ -12,6 +14,7 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.nio.file.attribute.UserPrincipal;
 import java.util.Calendar;
 import java.util.Date;
 
@@ -22,40 +25,41 @@ import java.util.Date;
 public class OAuthProvider {
 
     public static final int HTTP_SUCCESS_RETURN_CODE = 200;
-    public static final int HTTP_NO_CONTENT_RETURN_CODE = 204;
 
     private Client jerseyClient;
 
     private final String oauthTokenValidationUri;
     private final String getUserInfoUri;
+    private final String inttraPrincipalURL;
 
     @Inject
     public OAuthProvider(Client jerseyClient, ApplicationConfiguration applicationConfiguration) {
         this.jerseyClient = jerseyClient;
         this.oauthTokenValidationUri = applicationConfiguration.getSecurityResources().getOauthTokenValidationUri();
         this.getUserInfoUri = applicationConfiguration.getSecurityResources().getUserInfoUri();
+        this.inttraPrincipalURL = applicationConfiguration.getSecurityResources().getUserPrincipalUri();
     }
 
-    public boolean isTokenValid(Token token) {
-        if (token.getTokenExpiryType().equals("InactivityTimeout")) {
-            return new Date().before(addSeconds(token.getTokenLastAccessUtc(), token.getTokenTtl()));
-        } else if (token.getTokenExpiryType().equals("FixedTimeout") || token.getTokenExpiryType().equals("OneTimeUse")) {
-            return new Date().before(addSeconds(token.getTokenGeneratedUtc(), token.getTokenTtl()));
-        } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        }
-    }
+    public Token validateToken(String authToken, String rootPath) {
+        if (!Strings.isNullOrEmpty(authToken)) {
+            WebTarget webResource = jerseyClient.target(oauthTokenValidationUri);
+            Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE)
+                    .header("Authorization", authToken).header("rootPath", rootPath);
+            Response response = invocationBuilder.get();
 
-    public Token getToken(String access_token) {
-        WebTarget webResource = jerseyClient.target(oauthTokenValidationUri);
-        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("access_token", access_token);
-        Response response = invocationBuilder.get();
-
-        if (response.getStatus() == HTTP_SUCCESS_RETURN_CODE) {
-            Token token = response.readEntity(Token.class);
-            return token;
+            if (response.getStatus() == HTTP_SUCCESS_RETURN_CODE) {
+                Token token = response.readEntity(Token.class);
+                if (null == token || !isTokenValid(token)) {
+                    log.error("Token Validation Failed");
+                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                } else {
+                    return token;
+                }
+            } else {
+                response.close();
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
         } else {
-            response.close();
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
@@ -70,7 +74,31 @@ public class OAuthProvider {
         } else {
             response.close();
             log.error("Load User Exception: " + response.getStatus());
-            return null;
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+    }
+
+    public <T extends InttraPrincipal> T getInttraPrincipal(String accessToken, Class<T> clazz) {
+        WebTarget webResource = jerseyClient.target(inttraPrincipalURL);
+        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("Authorization", accessToken);
+        Response response = invocationBuilder.get();
+
+        if (response.getStatus() == HTTP_SUCCESS_RETURN_CODE) {
+            return response.readEntity(clazz);
+        } else {
+            response.close();
+            log.error("Load User Exception: " + response.getStatus());
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+    }
+
+    private boolean isTokenValid(Token token) {
+        if (token.getTokenExpiryType().equals("InactivityTimeout")) {
+            return new Date().before(addSeconds(token.getTokenLastAccessUtc(), token.getTokenTtl()));
+        } else if (token.getTokenExpiryType().equals("FixedTimeout") || token.getTokenExpiryType().equals("OneTimeUse")) {
+            return new Date().before(addSeconds(token.getTokenGeneratedUtc(), token.getTokenTtl()));
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
 

@@ -8,12 +8,16 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.inject.AbstractModule;
 import io.dropwizard.setup.Environment;
-import lombok.AllArgsConstructor;
+import org.glassfish.jersey.media.multipart.MultiPartFeature;
 
-@AllArgsConstructor
 public class ContainerAllocationApplicationInjector extends AbstractModule {
+    private final ContainerAllocationConfig config;
+    private final Environment environment;
 
-    private ContainerAllocationConfig config;
+    public ContainerAllocationApplicationInjector(ContainerAllocationConfig config, Environment environment) {
+        this.config = config;
+        this.environment = environment;
+    }
 
     @Override
     protected void configure() {
@@ -35,9 +39,7 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
         DynamoDBMapper mapper = new DynamoDBMapper(client, dynamoDBMapperConfig);
         this.bind(AmazonDynamoDB.class).toInstance(client);
         this.bind(DynamoDBMapper.class).toInstance(mapper);
-    }
 
-    public static ContainerAllocationApplicationInjector generator(ContainerAllocationConfig config, Environment environment) {
-        return new ContainerAllocationApplicationInjector(config);
+        environment.jersey().register(MultiPartFeature.class);
     }
 }

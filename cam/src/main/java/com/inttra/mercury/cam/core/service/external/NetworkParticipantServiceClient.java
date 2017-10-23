@@ -4,12 +4,14 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.GenericType;
@@ -27,8 +29,10 @@ public class NetworkParticipantServiceClient {
     private static final String SERVICE_NAME = "network-participant";
     private static final String GET_NP_PATH = "/network/reference/participants";
     private static final String GET_NP_BY_ID_PATH = "/network/reference/participants/{networkParticipantId}";
+    private static final String GET_NP_BY_PATH = "/network/reference/participants";
     private static final String VERIFY_CONNECTION_PATH = "/network/connections/verify";
     private static final String CONTAINER_TYPE_PATH = "/network/containertype/all";
+    private static final String GET_ALIAS_PATH = "/network/participants/aliases/{alias}";
 
     private final Client jerseyClient;
     private final String npServiceUrl;
@@ -81,6 +85,27 @@ public class NetworkParticipantServiceClient {
         }
     }
 
+    public Optional<NetworkParticipant> findNetworkParticipantByScac(String scac) {
+        final Token token = authClient.getToken();
+        final Invocation.Builder request = jerseyClient.target(npServiceUrl + GET_NP_BY_PATH)
+                .queryParam("scacCode", scac)
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
+
+        try {
+            final List<NetworkParticipant> networkParticipants = request.get(new GenericType<List<NetworkParticipant>>() {
+            });
+
+            if (networkParticipants != null && !networkParticipants.isEmpty()) {
+                return Optional.of(networkParticipants.get(0));
+            }
+            return Optional.empty();
+        } catch (NotFoundException ex) {
+            log.error("Cannot get networkParticipant with scacCode: " + scac, ex);
+            return Optional.empty();
+        }
+    }
+
     public Map<Integer, Boolean> verifyConnectionBetweenParticipants(final Integer globalParticipantId,
                                                                      final String type,
                                                                      final List<Integer> idsToVerify) {
@@ -120,6 +145,24 @@ public class NetworkParticipantServiceClient {
         }
     }
 
+    public Optional<Alias> findAlias(final String aliasName, Integer ownerId) {
+        final Token token = authClient.getToken();
+        final Invocation.Builder request = jerseyClient.target(npServiceUrl)
+                .path(GET_ALIAS_PATH)
+                .resolveTemplate("alias", aliasName)
+                .queryParam("participantId", ownerId)
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
+
+        try {
+            final Alias alias = request.get(Alias.class);
+            return Optional.of(alias);
+        } catch (NotFoundException ex) {
+            log.error(String.format("Cannot get alias with name=%s and ownerId=%s", aliasName, ownerId), ex);
+            return Optional.empty();
+        }
+    }
+
     public Integer getGlobalParticipantId(final Integer inttraCompanyId) throws NetworkParticipantNotFoundException {
         final NetworkParticipant networkParticipant = getNetworkParticipantByInttraCompanyId(
                 inttraCompanyId)
@@ -127,4 +170,5 @@ public class NetworkParticipantServiceClient {
         final Integer globalParentId = networkParticipant.getGlobalParentId();
         return globalParentId != null ? globalParentId : networkParticipant.getId();
     }
+
 }

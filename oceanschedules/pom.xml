@@ -170,12 +170,12 @@
             <artifactId>lombok</artifactId>
             <version>RELEASE</version>
         </dependency>
-        <dependency>
+        <!--        <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>integration-test-commons</artifactId>
             <version>1.0</version>
             <scope>test</scope>
-        </dependency>
+        </dependency>-->
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
@@ -276,7 +276,10 @@
                             </docletArtifact>
                             <reportOutputDirectory>${project.build.outputDirectory}</reportOutputDirectory>
                             <useStandardDocletOptions>false</useStandardDocletOptions>
-                            <additionalparam>-apiVersion 1.0.0 -docBasePath /oceanschedules/apidocs -apiBasePath /oceanschedules</additionalparam>
+                            <additionalparam>-apiVersion 1.0.0
+                                -apiAuthorizationsFile ${project.build.outputDirectory}/../../swagger/includes/apiauth.json
+                                -apiInfoFile ${project.build.outputDirectory}/../../swagger/includes/apiinfo.json
+                            </additionalparam>
                         </configuration>
                         <goals>
                             <goal>javadoc</goal>

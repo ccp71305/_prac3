@@ -1,12 +1,14 @@
 package com.inttra.mercury.auth.resources;
 
-import com.inttra.mercury.auth.model.Client;
-import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.persistence.ClientDao;
-import com.inttra.mercury.auth.persistence.TokenDao;
+import com.inttra.mercury.auth.model.*;
+import com.inttra.mercury.auth.persistence.EntitlementsDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.auth.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.auth.providers.inttra.ClientService;
+import com.inttra.mercury.auth.providers.inttra.EntitlementsService;
+import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.auth.providers.inttra.UserService;
 import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.base.GuiceDatabaseRule;
@@ -41,9 +43,9 @@ public class OAuthResourceTest {
 
     private static Client client;
 
-    private static TokenDao tokenDao;
+    private static TokenService tokenService;
 
-    private static ClientDao clientDao;
+    private static ClientService clientService;
 
     private static PtuiAuthenticator ptuiAuthenticator;
 
@@ -57,10 +59,13 @@ public class OAuthResourceTest {
 
     private static javax.ws.rs.client.Client jerseyClient;
 
+    private static EntitlementsService entitlementsService;
+
+    private static UserService userService;
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(ClientMapper.class, TokenMapper.class),
+            Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class),
             Collections.emptyList(),
             ServiceName.AUTH
     );
@@ -68,8 +73,15 @@ public class OAuthResourceTest {
     @BeforeClass
     public static void OAuthResourceTest() {
         clientResource = databaseRule.getInstance(ClientResource.class);
-        tokenDao = databaseRule.getInstance(TokenDao.class);
-        clientDao = databaseRule.getInstance(ClientDao.class);
+        tokenService = databaseRule.getInstance(TokenService.class);
+        clientService = databaseRule.getInstance(ClientService.class);
+        userService = databaseRule.getInstance(UserService.class);
+
+
+        EntitlementsDao entitlementsDao = mock(EntitlementsDao.class);
+        when(entitlementsDao.getEntitlements(1)).thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
+
+        entitlementsService = new EntitlementsService(entitlementsDao);
 
         ptuiAuthenticator = mock(PtuiAuthenticator.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);
@@ -77,15 +89,15 @@ public class OAuthResourceTest {
         oktaConfig = new OktaConfig("https://dev-145175-admin.oktapreview.com", "00vL49JFpqlj1ey6uyId2QBEKWVciHDif0eivd7bsH");
         jerseyClient = ClientBuilder.newClient();
 
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", oktaConfig));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", "uri", oktaConfig));
         when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails(ODEX, "/redirect/validate"));
 
         when(ptuiAuthenticator.authenticate("12345")).thenReturn(User.builder().companyId(1).companyName("Test")
-              .emailAddress("a@b.com").firstName("John").surName("Doe").lastAccess("last access").checkLegalAgreement(true).loginName("Tester")
-              .activityId("1").primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
+              .emailAddress("a@b.com").firstName("John").surName("Doe").loginName("Tester")
+              .primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
 
         oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
-        authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator, oktaAuthenticator, jerseyClient);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService);
 
         client = Client.builder().clientId(ODEX).clientName("Test").clientSecret("Secret").clientType("Application")
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
@@ -94,7 +106,7 @@ public class OAuthResourceTest {
 
     @Rule
     public ResourceTestRule resources = ResourceTestRule.builder()
-          .addResource(new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator, oktaAuthenticator, jerseyClient))
+          .addResource(new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService))
           .addResource(new TestRedirectResource())
           .build();
 
@@ -112,7 +124,8 @@ public class OAuthResourceTest {
                   .queryParam("partner", ODEX)
                       .request().header("Authorization", authorizationToken).get(String.class);
 
-                String authKey = response.substring(response.indexOf(ODEX + ":"), response.indexOf("\"}"));
+                System.out.println(response);
+                String authKey = response.substring(response.indexOf("authcode="), response.indexOf("\"}"));
                 authKey = "Bearer " + authKey;
 
                 User validateUserResponse = resources.client().target("/auth/validate-user")
