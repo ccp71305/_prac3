@@ -17,6 +17,8 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * Schedule resources related to carrier scheduling
  *
+ * @swaggerNotes 'implicitParam' notation - name|dataType|paramType|required|defaultValue|minValue|maxValue|allowableValues|allowMultiple|description
+ * 'responseMessage' notation - statusCode message `object
  */
 @Path("/schedule")
 @Slf4j
@@ -30,14 +32,27 @@ public class ScheduleResource {
     }
 
     /**
-     *
+     * Search for carrier schedules
      *
      * @param uriInfo
      * @param securityContext
      * @throws MercuryUuidException
-     * @responseMessage test response
-     * @responseType com.inttra.mercury.oceanschedules.rto.Schedule
+     * @authorization required
+     * @scope user
      * @implicitParam scac|String|query|true|||||true|carrier SCAC code
+     * @implicitParam searchDate|String|query|true|||||false|search date in format yyyy-MM-dd
+     * @implicitParam searchDateType|String|query|true||||byArrivalDate,byDepartureDate|false|Search date type which can be 'byArrivalDate' or 'byDepartureDate'
+     * @implicitParam originPort|String|query|true|||||false|origin port UN location code
+     * @implicitParam destinationPort|String|query|true|||||false|destination port UN location code
+     * @implicitParam weeksOut|Integer|query|true||1|6|1,2,3,4,5,6|false|number of weeks to include in the search. Can be a single digit between 1 and 6
+     * @implicitParam includeNearbyOriginPorts|boolean|query|false||||true,false|false|includes nearby ports to the submitted originPort
+     * @implicitParam includeNearbyDestinationPorts|boolean|query|false||||true,false|false|includes nearby ports to the submitted destinationPort
+     * @responseMessage 200 Successful response returning a list of schedules
+     * @responseType java.util.List<com.inttra.mercury.oceanschedules.rto.Schedule>
+     * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+     * @responseMessage 401 User is unauthorized `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+     * @responseMessage 403 User is forbidden `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+     * @responseMessage 500 An error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      */
     @GET
     @Timed
