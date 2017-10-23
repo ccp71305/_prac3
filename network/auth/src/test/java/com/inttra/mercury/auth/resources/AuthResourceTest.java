@@ -25,6 +25,7 @@ import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.ClientBuilder;
 import java.util.*;
 
@@ -118,12 +119,15 @@ public class AuthResourceTest {
     }
 
     @Test
-    public void validateToken() throws Exception {
+    public void validateTokenPassEntitlementsFailsRolesCheck() throws Exception {
         when(entitlementsDao.getEntitlements(1))
               .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
-
         Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), null, null, "client_credentials", "");
-        authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
+        try {
+            authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
+        } catch (WebApplicationException e) {
+            assertEquals(403, e.getResponse().getStatus());
+        }
     }
 
     @Test

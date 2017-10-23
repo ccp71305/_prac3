@@ -146,23 +146,9 @@ public class AuthResource {
     public Token validateToken(@HeaderParam("Authorization") String access_token, @HeaderParam("rootPath") String rootPath) {
         Token token = tokenService.validateToken(access_token);
         if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
-            Client client = clientService.getClient(token.getClientId());
-            if (client == null) {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-            } else {
-                entitlementsService.checkEntitlements(client.getNetworkParticipantId(), rootPath);
-            }
-            if (client.getRoles() != null) {
-                token.setScope(Joiner.on(" ").join(client.getRoles()));
-            }
+            checkEntitlementAndRoles(rootPath, token, clientService.getClient(token.getClientId()));
         } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) )) {
-            User user = userService.getUser(token.getUserId());
-            if (user == null) {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-            } else {
-                entitlementsService.checkEntitlements(user.getNetworkParticipantId(), rootPath);
-            }
-            token.setScope(Joiner.on(" ").join(user.getRoles()));
+            checkEntitlementAndRoles(rootPath, token, userService.getUser(token.getUserId()));
         } else if (token.getGrantType().equals(SESSION_KEY)) {
             entitlementsService.checkEntitlementsForSessionKeyGrant(rootPath);
         } else {
@@ -241,4 +227,16 @@ public class AuthResource {
         return userJson;
     }
 
+    private void checkEntitlementAndRoles(String rootPath, Token token, InttraPrincipal inttraPrincipal) {
+        if (inttraPrincipal == null) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        } else {
+            entitlementsService.checkEntitlements(inttraPrincipal.getNetworkParticipantId(), rootPath);
+        }
+        if (inttraPrincipal.getRoles() != null && inttraPrincipal.getRoles().size() > 0) {
+            token.setScope(Joiner.on(" ").join(inttraPrincipal.getRoles()));
+        } else {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+    }
 }
