@@ -1,9 +1,12 @@
 package com.inttra.mercury.cam.contract.service;
 
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
+import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
@@ -25,6 +28,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.only;
@@ -41,7 +45,7 @@ public class ContractServiceTest {
     private static final int GLOBAL_PARTICIPANT_ID = 124;
     private static final int EXISTING_INTTRA_COMPANY_ID = 56789;
     private static final int NON_EXISTING_INTTRA_COMPANY_ID = 10000;
-    private static final Integer USER_ID = 444;
+    private static final Integer CARRIER_ID = 444;
 
     @Mock
     private ContractDao contractDao;
@@ -64,6 +68,8 @@ public class ContractServiceTest {
                 .willThrow(new NetworkParticipantNotFoundException(NON_EXISTING_INTTRA_COMPANY_ID));
         given(npClient.getGlobalParticipantId(eq(EXISTING_INTTRA_COMPANY_ID)))
                 .willReturn(GLOBAL_PARTICIPANT_ID);
+        given(npClient.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("carrier"), anyList()))
+                .willReturn(ImmutableMap.of(CARRIER_ID, true));
         given(auditService.generateAudit(any(), any())).willReturn(new Audit());
     }
 
@@ -82,7 +88,11 @@ public class ContractServiceTest {
     @Test
     public void saveContract_shouldThrowException_whenContractAlreadyExists() {
         // given
-        final Contract contractToSave = Contract.builder().contractNumber(CONTRACT_NUMBER).build();
+        final Contract contractToSave = Contract.builder()
+                .contractNumber(CONTRACT_NUMBER)
+                .carrierParticipantId(CARRIER_ID)
+                .commitments(ImmutableList.of())
+                .build();
         final String expectedUniqueId = Contract.builder()
                 .contractNumber(CONTRACT_NUMBER)
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
@@ -101,8 +111,13 @@ public class ContractServiceTest {
     @Test
     public void saveContract_shouldEnrichContractWithSomeData() throws Exception {
         // given
-        final Contract contractToSave = Contract.builder().contractNumber(CONTRACT_NUMBER).build();
+        final Contract contractToSave = Contract.builder()
+                .contractNumber(CONTRACT_NUMBER)
+                .carrierParticipantId(CARRIER_ID)
+                .commitments(ImmutableList.of())
+                .build();
         final Contract expectedContract = Contract.builder()
+                .carrierParticipantId(CARRIER_ID)
                 .contractNumber(CONTRACT_NUMBER)
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                 .build();
@@ -247,6 +262,8 @@ public class ContractServiceTest {
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                 .effectiveFrom(EFFECTIVE_FROM)
                 .effectiveUntil(EFFECTIVE_UNTIL)
+                .carrierParticipantId(CARRIER_ID)
+                .commitments(ImmutableList.of())
                 .audit(Audit.builder().createdBy("test").createdDateUtc(LocalDate.now()).build())
                 .build();
         contract.setUniqueId(contract.constructPrimaryKey());

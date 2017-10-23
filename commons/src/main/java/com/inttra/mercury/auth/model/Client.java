@@ -2,12 +2,16 @@ package com.inttra.mercury.auth.model;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
+import java.security.Principal;
 import java.util.Date;
+import java.util.Set;
 
 /**
  *
@@ -16,7 +20,7 @@ import java.util.Date;
 @JsonInclude(JsonInclude.Include.NON_DEFAULT)
 @Data
 @Builder
-public class Client {
+public class Client extends InttraPrincipal {
 
     @JsonProperty("client_name")
     private String clientName;
@@ -36,6 +40,9 @@ public class Client {
     @JsonProperty("token_ttl")
     private int tokenTtl;
 
+    @JsonProperty("networkParticipantId")
+    private Integer networkParticipantId;
+
     private String status;
 
     private String createdBy;
@@ -48,22 +55,32 @@ public class Client {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedByDateUtc;
 
+    private Set<String> roles;
+
     public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType,
-                  int tokenTtl, String status, String createdBy, Date createdDateUtc,
-                  String lastModifiedBy, Date lastModifiedByDateUtc) {
+                  int tokenTtl, Integer networkParticipantId, String status, String createdBy, Date createdDateUtc,
+                  String lastModifiedBy, Date lastModifiedByDateUtc, Set<String> roles) {
         this.clientName = clientName;
         this.clientId = clientId;
         this.clientSecret = clientSecret;
         this.clientType = clientType;
         this.tokenExpiryType = tokenExpiryType;
         this.tokenTtl = tokenTtl;
+        this.networkParticipantId = networkParticipantId;
         this.status = status;
         this.createdBy = createdBy;
         this.createdDateUtc = createdDateUtc;
         this.lastModifiedBy = lastModifiedBy;
         this.lastModifiedByDateUtc = lastModifiedByDateUtc;
+        this.roles = roles;
     }
 
     public Client() {
+    }
+
+    @Override
+    @JsonIgnore
+    public String getName() {
+        return this.clientName;
     }
 }

@@ -5,10 +5,12 @@ import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
+import com.inttra.mercury.cam.excel.forecast.ExcelRowToForecastMapper;
 import com.inttra.mercury.cam.forecast.resources.ForecastResource;
 import com.inttra.mercury.cam.forecast.service.ForecastEnricher;
 import com.inttra.mercury.cam.forecast.service.ForecastExternalDataReceiver;
 import com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator;
+import com.inttra.mercury.cam.forecast.service.ForecastImportService;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
@@ -22,11 +24,13 @@ public abstract class ForecastTestFixture extends TestDataContext {
 
     private AuditService auditService = new AuditService(CLOCK);
     private ContainerTypeService containerTypeService = new ContainerTypeService(networkParticipantClientMock);
-    private ContractService contractService = new ContractService(contractDaoMock, auditService, networkParticipantClientMock);
+    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock);
     private ForecastExternalDataReceiver externalDataReceiver = new ForecastExternalDataReceiver(geographyClientMock, networkParticipantClientMock, contractService, containerTypeService);
     private ForecastExternalDataValidator forecastExternalDataValidator = new ForecastExternalDataValidator(carrierServiceClientMock);
     private ForecastEnricher forecastEnricher = new ForecastEnricher();
-    private ForecastService forecastService = new ForecastService(forecastDaoMock, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher);
+    private ExcelRowToForecastMapper recordToForecastConverter = new ExcelRowToForecastMapper(geographyClientMock, networkParticipantClientMock, carrierServiceClientMock);
+    private ForecastService forecastService = new ForecastService(forecastDao, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher);
+    private ForecastImportService forecastImportService = new ForecastImportService(forecastDao, auditService, recordToForecastConverter, forecastEnricher, forecastExternalDataValidator, externalDataReceiver);
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
@@ -36,7 +40,7 @@ public abstract class ForecastTestFixture extends TestDataContext {
                     .setAuthenticator(credentials -> Optional.of(user))
                     .setPrefix("Bearer")
                     .buildAuthFilter())
-            .addResource(new ForecastResource(forecastService))
+            .addResource(new ForecastResource(forecastService, forecastImportService))
             .build();
 
 }

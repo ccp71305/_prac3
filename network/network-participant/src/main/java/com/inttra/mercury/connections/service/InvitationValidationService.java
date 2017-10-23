@@ -1,6 +1,8 @@
 package com.inttra.mercury.connections.service;
 
-import com.inttra.mercury.connections.model.Alias;
+import com.inttra.mercury.alias.model.Alias;
+import com.inttra.mercury.alias.model.OwnerEntityType;
+import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
@@ -16,12 +18,12 @@ import static com.inttra.mercury.networkparticipant.service.NetworkParticipantSe
 @Singleton
 public class InvitationValidationService {
     private final NetworkParticipantService networkParticipantService;
-    private final AliasServiceClient aliasServiceClient;
+    private final ParticipantAliasService aliasService;
 
     @Inject
-    public InvitationValidationService(NetworkParticipantService networkParticipantService, AliasServiceClient aliasServiceClient) {
+    public InvitationValidationService(NetworkParticipantService networkParticipantService, ParticipantAliasService aliasService) {
         this.networkParticipantService = networkParticipantService;
-        this.aliasServiceClient = aliasServiceClient;
+        this.aliasService = aliasService;
     }
 
     /**
@@ -29,43 +31,45 @@ public class InvitationValidationService {
      * @param invitation      - new customer invitation
      * @return list of constraint violation messages
      */
-    public Set<String> validate(int inttraCompanyId, ParticipantInvitation invitation, String accessToken) {
+    public Set<String> validate(int inttraCompanyId, ParticipantInvitation invitation) {
         Set<String> violationsSet = new HashSet<>();
 
         Optional<NetworkParticipant> participantByCompanyId = getParticipantByInttraCompanyId(inttraCompanyId, violationsSet);
 
         participantByCompanyId.ifPresent(networkParticipant ->
-                validateAlias(networkParticipant, invitation, violationsSet, accessToken));
+                validateAlias(networkParticipant, invitation, violationsSet));
 
         validateManagingBranch(participantByCompanyId, invitation, violationsSet);
 
-        if (!invitation.isGlobalParent()) {
+        if (!invitation.isGlobalParent() && invitation.getGlobalParticipantId() != 0) {
             validateGlobalParent(invitation, violationsSet);
         }
 
         return violationsSet;
     }
 
-    private void validateGlobalParent(ParticipantInvitation invitation, Set<String> violations) {
-        NetworkParticipant globalParticipant = networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId());
-        if (globalParticipant != null && globalParticipant.getGlobalParentId() != null) {
-            violations.add("Chosen Global Parent is not a headquarter");
-        }
+    private void validateGlobalParent(ParticipantInvitation invitation, final Set<String> violations) {
+        networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId())
+        .ifPresent(np -> {
+            if (!np.isHeadquarter()) {
+                violations.add("Chosen Global Parent is not a headquarter");
+            }
+        });
     }
 
-    private void validateAlias(NetworkParticipant participant, ParticipantInvitation invitation, Set<String> violations, String accessToken) {
+    private void validateAlias(NetworkParticipant participant, ParticipantInvitation invitation, Set<String> violations) {
         final int globalParentId = getGlobalParentId(participant);
-        Optional<Alias> optionalAlias = aliasServiceClient.getNetworkParticipantByAlias(globalParentId, invitation.getAlias(), accessToken);
+        Optional<Alias> optionalAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, globalParentId, invitation.getAlias());
         optionalAlias.ifPresent(alias ->
                 violations.add("Alias is already in use"));
     }
 
     private void validateManagingBranch(Optional<NetworkParticipant> participantByCompanyId, ParticipantInvitation invitation, Set<String> violations) {
         if (invitation.getManagingParticipantId() > 0) {
-            NetworkParticipant managingBranch = networkParticipantService.getNetworkParticipantById(invitation.getManagingParticipantId());
-            if (managingBranch == null) {
+            Optional<NetworkParticipant> managingBranch = networkParticipantService.getNetworkParticipantById(invitation.getManagingParticipantId());
+            if (!managingBranch.isPresent()) {
                 violations.add("Cannot find controlling branch participant");
-            } else if (participantByCompanyId.isPresent() && !areInSameParticipantsTree(participantByCompanyId.get(), managingBranch)) {
+            } else if (participantByCompanyId.isPresent() && !areInSameParticipantsTree(participantByCompanyId.get(), managingBranch.get())) {
                 violations.add("Controlling branch is not in same organization tree as logged-in participant");
             }
         }

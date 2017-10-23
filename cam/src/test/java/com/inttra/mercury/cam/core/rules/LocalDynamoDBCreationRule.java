@@ -15,6 +15,18 @@ public class LocalDynamoDBCreationRule extends ExternalResource {
         System.setProperty("sqlite4java.library.path", "native-libs");
     }
 
+    public void start() {
+        try {
+            before();
+        } catch (Throwable throwable) {
+            throw new RuntimeException(throwable);
+        }
+    }
+
+    public void stop() {
+        after();
+    }
+
     @Override
     protected void before() throws Throwable {
         try {

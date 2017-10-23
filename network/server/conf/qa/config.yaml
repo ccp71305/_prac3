@@ -47,7 +47,7 @@ jerseyClient:
   minThreads: 32
   maxThreads: 128
   workQueueSize: 8
-  gzipEnabled: true
+  gzipEnabled: false
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
   timeout: 2s
@@ -56,6 +56,7 @@ securityResources:
   ptuiAuthenticationUri: https://www.beta.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://mercury-api.beta.inttra.com/network/auth/validate
   userInfoUri: https://mercury-api.beta.inttra.com/network/auth/validate-user
+  userPrincipalUri: https://mercury-api.beta.inttra.com/network/auth/principal
   oktaConfig:
     oktaUrl: https://dev-369520.oktapreview.com
     oktaAccessToken: 00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV
@@ -83,7 +84,3 @@ metrics:
         apiKey: 6e7a9baece7a210a6b377b816338620a
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
-        
-serviceDefinitions:
-  - name: alias
-    uri: https://mercury-api.beta.inttra.com

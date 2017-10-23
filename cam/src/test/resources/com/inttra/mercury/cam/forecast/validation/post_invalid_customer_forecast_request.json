@@ -6,7 +6,7 @@
     }
   ],
   "details": {
-    "customerParticipantId": 101,
+    "customerParticipantId": 666,
     "portOfLoad": {
       "locationId": 1,
       "portName": "Shanghai, China"

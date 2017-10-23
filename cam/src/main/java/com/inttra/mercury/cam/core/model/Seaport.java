@@ -26,4 +26,8 @@ public class Seaport {
     private String unlocCode;
 
     private String portName;
+
+    public Seaport(int locationId) {
+        this.locationId = locationId;
+    }
 }

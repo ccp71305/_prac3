@@ -1,17 +1,21 @@
 package com.inttra.mercury.auth;
 
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+
+import java.nio.file.attribute.UserPrincipal;
 
 @Singleton
 public class MercuryAuthorizer {
 
-    public boolean authorize(User user, String role) {
-        if (user.getRoles() != null) {
-            return user.getRoles().stream().anyMatch(
+    public boolean authorize(InttraPrincipal inttraPrincipal, String role) {
+        if (inttraPrincipal.getRoles() != null) {
+            return inttraPrincipal.getRoles().stream().anyMatch(
                     x -> x.equals(role)
             );
         }
         return false;
     }
+
 }

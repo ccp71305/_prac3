@@ -5,12 +5,11 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.Geography;
-import com.inttra.mercury.geography.model.GeographyIdentifier;
-import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.services.GeographySearchService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -65,6 +64,7 @@ public class GeographyResource {
     @GET
     @Path("/{code}")
     @Timed
+    @RolesAllowed("NETWORK_USER")
     public List<Geography> getByLocationCode(@PathParam("code") String code,
                                        @QueryParam("effectiveDate") String dateString) {
         try {
@@ -77,9 +77,8 @@ public class GeographyResource {
                 Date date = new SimpleDateFormat(DATE_FORMAT).parse(dateString);
                 localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
             }
-            List<Geography> geography = persistenceLayer.getByLocationCode(code, localDate);
 
-            return geography;
+            return persistenceLayer.getByLocationCode(code, localDate);
         } catch (IOException e) {
             e.printStackTrace();
             throw new WebApplicationException(Response.Status.NOT_FOUND);

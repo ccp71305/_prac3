@@ -35,6 +35,7 @@ public class PtuiAuthenticator {
         ResponseContent authServiceResponse = this.sendRequest(sessionKey);
 
         if (!"Success".equals(authServiceResponse.getStatus())) {
+            log.debug(authServiceResponse.toString());
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
         User user = mapUserInfo(authServiceResponse);
@@ -52,6 +53,9 @@ public class PtuiAuthenticator {
             if (userDetails.getUserAccess() != null) {
                 roles = new HashSet<>(userDetails.getUserAccess().getUserRoles());
             }
+
+            roles.add("NETWORK_USER");
+            roles.add("OCEANSCHEDULE_USER");
 
             return User.builder()
                   .userId(authServiceResponse.getUserDetails().getUserId())

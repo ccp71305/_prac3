@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.carrierservice.model.CarrierService;
 import com.inttra.mercury.carrierservice.model.TradeLane;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceDao;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.validation.constraints.NotNull;
@@ -42,15 +43,25 @@ public class CarrierServiceResource {
     public List<CarrierService> getServices(@QueryParam("load") int loadLocationId,
                                             @QueryParam("discharge") int dischargeLocationId,
                                             @NotNull @QueryParam("participantid") Integer carrierParticipantId,
-                                            @Pattern(regexp = TradeLane.PATTERN,
+                                            @Pattern(regexp = TradeLane.TRADELANE_OR_EMPTY,
                                                     message = TradeLane.VALIDATION_MESSAGE)
-                                            @QueryParam("tradelane") String tradeLane) {
-        if (tradeLane == null) {
-            return carrierServiceDao.getCarrierServices(carrierParticipantId);
+                                            @QueryParam("tradelane") String tradeLane,
+                                            @QueryParam("name") String serviceName) {
+
+        List<CarrierService> result;
+
+        if (StringUtils.isBlank(tradeLane)) {
+            if (serviceName == null) {
+                result = carrierServiceDao.getCarrierServices(carrierParticipantId);
+            } else {
+                result = carrierServiceDao.getCarrierServicesByName(carrierParticipantId, serviceName);
+            }
         } else {
-            return carrierServiceDao.getCarrierServicesByTradeLane(carrierParticipantId,
+            result = carrierServiceDao.getCarrierServicesByTradeLane(carrierParticipantId,
                     TradeLane.getOrigin(tradeLane), TradeLane.getDestination(tradeLane));
         }
+
+        return result;
     }
 
     /**

@@ -45,7 +45,7 @@ public class TokenDaoTest {
         persistenceLayer = databaseRule.getInstance(TokenDao.class);
         clientDao = databaseRule.getInstance(ClientDao.class);
 
-        client = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").build();
+        client = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").networkParticipantId(1).build();
         token = Token.builder().accessToken("ksadhjfvbladsflsdbf").clientId("2").grantType("client_credentials").tokenExpiryType("InactivityTimeout").tokenTtl(3600)
                 .tokenGeneratedUtc(new Date()).tokenLastAccessUtc(new Date()).build();
 

@@ -2,7 +2,10 @@ package com.inttra.mercury.auth.persistence;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.ClientRole;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
+
+import java.util.List;
 
 /**
  *
@@ -28,6 +31,18 @@ public class ClientDao {
 
     public int delete(String id) {
         return mapper.delete(id);
+    }
+
+    public List<ClientRole> getClientRoles(String clientId) {
+        return mapper.getClientRoles(clientId);
+    }
+
+    public void addClientRole(ClientRole clientRole) {
+        mapper.addClientRole(clientRole);
+    }
+
+    public void deleteClientRoles(String clientId) {
+        mapper.deleteClientRoles(clientId);
     }
 
 }

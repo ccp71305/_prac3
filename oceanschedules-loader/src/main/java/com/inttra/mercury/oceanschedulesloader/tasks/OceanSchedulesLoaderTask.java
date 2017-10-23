@@ -3,7 +3,11 @@ package com.inttra.mercury.oceanschedulesloader.tasks;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.google.inject.Inject;
+
 import com.inttra.mercury.oceanschedulesloader.model.OSRecordFieldIndex;
+import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
+import com.inttra.mercury.oceanschedulesloader.model.OSRecord;
+import com.inttra.mercury.oceanschedulesloader.utility.CSVReader;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
@@ -75,6 +79,7 @@ public class OceanSchedulesLoaderTask implements Serializable {
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
 
         sparkConf = new SparkConf().setAppName("OSLoader").setMaster("local[*]");
+
         sparkConf.set("es.nodes", oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_node()
                 + ":" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_port());
         sparkConf.set("es.nodes.wan.only", "true");

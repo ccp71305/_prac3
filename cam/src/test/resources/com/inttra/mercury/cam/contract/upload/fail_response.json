@@ -1,0 +1,37 @@
+[
+  {
+    "row": {
+      "rowNumber": 1,
+      "Carrier ID" : "",
+      "Contract Number" : "",
+      "Start Date" : "2019, Wednesday",
+      "Expiration Date" : "2020",
+      "Comment" : "No comments",
+      "Rate Type" : "MIXED",
+      "MQC" : "25",
+      "Account Alias" : "Nike Global"
+    },
+    "errors": [
+      {
+        "columnName": "Start Date",
+        "errorMessage": "Cannot parse start date, dd/MM/YYYY format is required"
+      },
+      {
+        "columnName": "Expiration Date",
+        "errorMessage": "Cannot parse expiration date, dd/MM/YYYY format is required"
+      },
+      {
+        "columnName": "Carrier ID",
+        "errorMessage": "Carrier SCAC cannot be blank"
+      },
+      {
+        "columnName": "Contract Number",
+        "errorMessage": "Contract number cannot be blank"
+      },
+      {
+        "columnName": "Rate Type",
+        "errorMessage": "Cannot parse rate type (possible values: FAK, NAC)"
+      }
+    ]
+  }
+]

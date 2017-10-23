@@ -10,8 +10,10 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
+import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
+import java.util.List;
 import java.util.Optional;
 
 @Slf4j
@@ -19,6 +21,7 @@ import java.util.Optional;
 public class CarrierServiceServiceClient {
     private static final String SERVICE_NAME = "carrier-service";
     private static final String GET_SERVICE_BY_ID = "/network/carrier/service/{serviceId}";
+    private static final String GET_SERVICES_BY_PATH = "/network/carrier/service/";
     private final Client jerseyClient;
     private final String serviceUrl;
     private final AuthClient authClient;
@@ -48,5 +51,21 @@ public class CarrierServiceServiceClient {
             log.error("Cannot get carrier service with id: " + serviceId, ex);
             return Optional.empty();
         }
+    }
+
+    public List<CarrierService> findServicesBy(Integer carrierParticipantId, Integer loadLocationId, Integer dischargeLocationId,
+                                               String tradeLane, String serviceName) {
+        final Token token = authClient.getToken();
+        final Invocation.Builder request = jerseyClient.target(serviceUrl + GET_SERVICES_BY_PATH)
+                .queryParam("participantid", carrierParticipantId)
+                .queryParam("load", loadLocationId)
+                .queryParam("discharge", dischargeLocationId)
+                .queryParam("tradelane", tradeLane)
+                .queryParam("name", serviceName)
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
+
+        return request.get(new GenericType<List<CarrierService>>() {
+        });
     }
 }

@@ -1,5 +1,6 @@
 package com.inttra.mercury.connections.service;
 
+import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionDetails;
@@ -28,7 +29,7 @@ import static org.mockito.Mockito.verify;
 public class ConnectionInvitationServiceTest {
     public static final int INTTRA_COMPANY_ID = 10;
     @Mock
-    private AliasServiceClient aliasServiceClient;
+    private ParticipantAliasService aliasService;
     @Mock
     private ConnectionsDao connectionsDao;
     @Mock
@@ -60,7 +61,7 @@ public class ConnectionInvitationServiceTest {
         managingParticipant.setId(1);
         managingParticipant.setName("Jas Global");
         given(networkParticipantService.getNetworkParticipantById(1))
-                .willReturn(managingParticipant);
+                .willReturn(Optional.of(managingParticipant));
 
         ParticipantInvitation invitation = new ParticipantInvitation();
         invitation.setName("Nike EU");
@@ -75,7 +76,7 @@ public class ConnectionInvitationServiceTest {
         invitation.setAlias("Nike European Headquarters");
 
         // when
-        Optional<Connection> connection = connectionInvitationService.invite(INTTRA_COMPANY_ID, invitation, "token");
+        Optional<Connection> connection = connectionInvitationService.invite(INTTRA_COMPANY_ID, invitation);
 
         // then
         verify(connectionsDao).insert(detailsCaptor.capture());

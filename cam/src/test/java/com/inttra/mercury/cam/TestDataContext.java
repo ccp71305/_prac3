@@ -1,9 +1,14 @@
 package com.inttra.mercury.cam;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
+import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
+import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.CarrierServicePort;
 import com.inttra.mercury.cam.core.model.ContainerType;
@@ -12,25 +17,35 @@ import com.inttra.mercury.cam.core.model.LocationFunction;
 import com.inttra.mercury.cam.core.model.LocationIdentifier;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.Seaport;
+import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
+import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
+import org.junit.After;
 import org.junit.Before;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
-import static java.util.Collections.singletonMap;
-import static org.mockito.ArgumentMatchers.any;
+import static java.util.stream.Collectors.toMap;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
@@ -38,17 +53,30 @@ public abstract class TestDataContext {
 
     protected static final Clock CLOCK = Clock.fixed(Instant.parse("2017-10-09T10:15:30.00Z"), ZoneOffset.UTC);
 
+    public final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
+
+    protected static final String USNYC_UNLOCODE = "USNYC";
+    protected static final String CNNGB_UNLOCODE = "CNNGB";
     protected static final int GLOBAL_PARTICIPANT_ID = 1;
-    protected static final int CARRIER_PARTICIPANT_ID = 120;
-    protected static final int CUSTOMER_PARTICIPANT_ID = 100;
+    protected static final int MAERSK_PARTICIPANT_ID = 120;
+    protected static final int CMA_PARTICIPANT_ID = 124;
+    protected static final int CUSTOMER_PARTICIPANT_1_ID = 100;
+    protected static final int CUSTOMER_PARTICIPANT_2_ID = 101;
+    protected static final String CUSTOMER_PARTICIPANT_1_NAME = "INTTRA";
+    protected static final String CUSTOMER_PARTICIPANT_2_NAME = "JAZ";
     protected static final int COMPANY_ID = 123;
 
     protected User user = createUser();
 
-    protected SupplyDao supplyDaoMock = mock(SupplyDao.class);
+    private final DynamoDBMapper dbMapper = createDynamoDBMapper();
 
-    protected ContractDao contractDaoMock = mock(ContractDao.class);
-    protected ForecastDao forecastDaoMock = mock(ForecastDao.class);
+    private DynamoDBTableMapper<Supply, String, ?> supplyTableMapper = createSupplyMapper();
+    private DynamoDBTableMapper<Contract, String, ?> contractTableMapper = createContractMapper();
+    private DynamoDBTableMapper<Forecast, String, ?> forecastTableMapper = createForecastMapper();
+
+    protected SupplyDao supplyDao = new SupplyDao(supplyTableMapper);
+    protected ContractDao contractDao = new ContractDao(contractTableMapper);
+    protected ForecastDao forecastDao = new ForecastDao(forecastTableMapper);
 
     protected NetworkParticipantServiceClient networkParticipantClientMock = mock(NetworkParticipantServiceClient.class);
     protected CarrierServiceServiceClient carrierServiceClientMock = mock(CarrierServiceServiceClient.class);
@@ -56,16 +84,32 @@ public abstract class TestDataContext {
 
     @Before
     public void setUp() throws Exception {
+        initDynamoRepositories();
         initGeographyData();
+        initNetworkParticipantConnectionsData();
         initNetworkParticipantData();
+        initNetworkParticipantAliasData();
+        initCarrierParticipantData();
         initCarrierServiceData();
-        initContractData();
+    }
 
-        given(forecastDaoMock.save(any())).willAnswer(a -> a.getArgument(0));
-        given(forecastDaoMock.saveAll(any())).willAnswer(a -> a.getArgument(0));
+    @After
+    public void shutdown() {
+        dynamoDB.stop();
+    }
 
-        given(supplyDaoMock.save(any())).willAnswer(a -> a.getArgument(0));
-        given(supplyDaoMock.saveAll(any())).willAnswer(a -> a.getArgument(0));
+    private DynamoDBMapper createDynamoDBMapper() {
+        dynamoDB.start();
+        return new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
+    }
+
+    private void initDynamoRepositories() {
+        DynamoDBTableMapper<Supply, String, ?> supplyTableMapper = createSupplyMapper();
+        DynamoDBTableMapper<Contract, String, ?> contractTableMapper = createContractMapper();
+        DynamoDBTableMapper<Forecast, String, ?> forecastTableMapper = createForecastMapper();
+        supplyDao = new SupplyDao(supplyTableMapper);
+        contractDao = new ContractDao(contractTableMapper);
+        forecastDao = new ForecastDao(forecastTableMapper);
     }
 
     private User createUser() {
@@ -76,6 +120,7 @@ public abstract class TestDataContext {
 
     protected Forecast createForecast() {
         Forecast forecast = new Forecast();
+        forecast.setYearAndWeek(201747);
         forecast.setGlobalParticipantId(1);
         Seaport seaport1 = new Seaport(1, "unlocode1", "portname1");
         Seaport seaport2 = new Seaport(2, "unlocode2", "portname2");
@@ -83,31 +128,111 @@ public abstract class TestDataContext {
         return forecast;
     }
 
+    protected Contract createContract() {
+        return new Contract("123", GLOBAL_PARTICIPANT_ID, MAERSK_PARTICIPANT_ID, "", null, null, "", "", null, emptyList(), null);
+    }
+
     private void initGeographyData() {
-        given(geographyClientMock.getLocationById(1)).willReturn(Optional.of(new Location(1, "New York", singletonList(LocationFunction.builder().functionCode(LocationFunction.Code.SEAPORT).build()), singletonList(LocationIdentifier.builder().type(Location.UNLOCODE).value("USNYC").build()))));
-        given(geographyClientMock.getLocationById(2)).willReturn(Optional.of(new Location(2, "Ningbo Lishe International Apt", singletonList(LocationFunction.builder().functionCode(LocationFunction.Code.SEAPORT).build()), singletonList(LocationIdentifier.builder().type(Location.UNLOCODE).value("CNNGB").build()))));
+        LocationIdentifier unlocodeIdentifierNY = LocationIdentifier.builder().type(Location.UNLOCODE).value(USNYC_UNLOCODE).build();
+        LocationIdentifier unlocodeIdentifierCNNGB = LocationIdentifier.builder().type(Location.UNLOCODE).value(CNNGB_UNLOCODE).build();
+        Location locationNY = new Location(1, "New York", singletonList(LocationFunction.builder().functionCode(LocationFunction.Code.SEAPORT).build()), singletonList(unlocodeIdentifierNY));
+        Location locationNingboLishe = new Location(2, "Ningbo Lishe International Apt", singletonList(LocationFunction.builder().functionCode(LocationFunction.Code.SEAPORT).build()), singletonList(unlocodeIdentifierCNNGB));
+
+        given(geographyClientMock.getLocationById(1)).willReturn(Optional.of(locationNY));
+        given(geographyClientMock.getLocationById(2)).willReturn(Optional.of(locationNingboLishe));
+
+        given(geographyClientMock.getByUnlocCode(USNYC_UNLOCODE)).willReturn(Optional.of(locationNY));
+        given(geographyClientMock.getByUnlocCode(CNNGB_UNLOCODE)).willReturn(Optional.of(locationNingboLishe));
+    }
+
+    private void initNetworkParticipantConnectionsData() {
+        Map<Integer, List<Integer>> connections = ImmutableMap.<Integer, List<Integer>>builder()
+                .put(GLOBAL_PARTICIPANT_ID, asList(CUSTOMER_PARTICIPANT_1_ID, CUSTOMER_PARTICIPANT_2_ID, MAERSK_PARTICIPANT_ID, CMA_PARTICIPANT_ID))
+                .build();
+
+        given(networkParticipantClientMock.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), anyString(), anyList())).willAnswer(a -> {
+            Integer globalParticipantIdArg = a.getArgument(0);
+            List<Integer> participantIdsArg = a.getArgument(2);
+            if (connections.containsKey(globalParticipantIdArg)) {
+                return participantIdsArg.stream()
+                        .collect(toMap(Function.identity(), (id) -> connections.get(globalParticipantIdArg).contains(id)));
+            }
+            return new HashMap<Integer, Boolean>();
+        });
     }
 
     private void initNetworkParticipantData() throws NetworkParticipantNotFoundException {
         given(networkParticipantClientMock.getGlobalParticipantId(COMPANY_ID)).willReturn(GLOBAL_PARTICIPANT_ID);
-        given(networkParticipantClientMock.getNetworkParticipantById(CUSTOMER_PARTICIPANT_ID)).willReturn(Optional.of(new NetworkParticipant(CUSTOMER_PARTICIPANT_ID, "HAPAG-LLOYD", "companyid", GLOBAL_PARTICIPANT_ID)));
-        given(networkParticipantClientMock.getNetworkParticipantById(CARRIER_PARTICIPANT_ID)).willReturn(Optional.of(new NetworkParticipant(CARRIER_PARTICIPANT_ID, "Maersk", "companyid", GLOBAL_PARTICIPANT_ID)));
-        given(networkParticipantClientMock.verifyConnectionBetweenParticipants(GLOBAL_PARTICIPANT_ID, "customer", singletonList(CUSTOMER_PARTICIPANT_ID))).willReturn(singletonMap(CUSTOMER_PARTICIPANT_ID, true));
-        given(networkParticipantClientMock.verifyConnectionBetweenParticipants(GLOBAL_PARTICIPANT_ID, "carrier", singletonList(CARRIER_PARTICIPANT_ID))).willReturn(singletonMap(CARRIER_PARTICIPANT_ID, true));
-        given(networkParticipantClientMock.getContainerTypes()).willReturn(singletonList(new ContainerType("42R1", 40, 8.5f, "40 Reefer", 1, "")));
+        given(networkParticipantClientMock.getNetworkParticipantById(CUSTOMER_PARTICIPANT_1_ID)).willReturn(Optional.of(new NetworkParticipant(CUSTOMER_PARTICIPANT_1_ID, CUSTOMER_PARTICIPANT_1_NAME, "companyid", GLOBAL_PARTICIPANT_ID)));
+        given(networkParticipantClientMock.getNetworkParticipantById(CUSTOMER_PARTICIPANT_2_ID)).willReturn(Optional.of(new NetworkParticipant(CUSTOMER_PARTICIPANT_2_ID, "JAZ", "companyid", GLOBAL_PARTICIPANT_ID)));
+        given(networkParticipantClientMock.getNetworkParticipantById(MAERSK_PARTICIPANT_ID)).willReturn(Optional.of(new NetworkParticipant(MAERSK_PARTICIPANT_ID, "Maersk", "companyid", GLOBAL_PARTICIPANT_ID)));
+
+        ContainerType containerType42R1 = new ContainerType("42R1", 40, 8.5f, "40 Reefer", 1, "");
+        ContainerType containerType22U0 = new ContainerType("22U0", 20, 8.5f, "20 Open Top", 0, "22U1");
+        given(networkParticipantClientMock.getContainerTypes()).willReturn(asList(containerType42R1, containerType22U0));
+    }
+
+    private void initNetworkParticipantAliasData() throws NetworkParticipantNotFoundException {
+        String aliasName1 = "my_customer1";
+        String aliasName2 = "my_customer2";
+
+        Alias alias1 = new Alias(GLOBAL_PARTICIPANT_ID, CUSTOMER_PARTICIPANT_1_ID, aliasName1, false, true);
+        Alias alias2 = new Alias(GLOBAL_PARTICIPANT_ID, CUSTOMER_PARTICIPANT_2_ID, aliasName2, false, true);
+
+        given(networkParticipantClientMock.findAlias(aliasName1, GLOBAL_PARTICIPANT_ID)).willReturn(Optional.of(alias1));
+        given(networkParticipantClientMock.findAlias(aliasName2, GLOBAL_PARTICIPANT_ID)).willReturn(Optional.of(alias2));
+    }
+
+    private void initCarrierParticipantData() throws NetworkParticipantNotFoundException {
+        NetworkParticipant cmaParticipant = new NetworkParticipant();
+        cmaParticipant.setId(124);
+        cmaParticipant.setName("CMA CGM");
+
+        NetworkParticipant maerskParticipant = new NetworkParticipant();
+        maerskParticipant.setId(120);
+        maerskParticipant.setName("MAERSK LINE");
+
+        given(networkParticipantClientMock.findNetworkParticipantByScac("CMDU")).willReturn(Optional.of(cmaParticipant));
+        given(networkParticipantClientMock.findNetworkParticipantByScac("MAEU")).willReturn(Optional.of(maerskParticipant));
     }
 
     private void initCarrierServiceData() {
-        CarrierService carrierService = new CarrierService();
-        carrierService.setCarrierParticipantId(CARRIER_PARTICIPANT_ID);
-        CarrierServicePort carrierServicePort1 = new CarrierServicePort(420, 1);
-        CarrierServicePort carrierServicePort2 = new CarrierServicePort(420, 2);
-        carrierService.setPorts(asList(carrierServicePort1, carrierServicePort2));
+        String maerskServiceName = "Amazonia Caribbean Express - Southbound";
+        String cmaServiceName = "AAX ANL";
 
-        given(carrierServiceClientMock.getServiceById(242)).willReturn(Optional.of(carrierService));
+        CarrierService maerskService = new CarrierService();
+        maerskService.setCarrierParticipantId(MAERSK_PARTICIPANT_ID);
+        maerskService.setName(maerskServiceName);
+
+        CarrierService cmaService = new CarrierService();
+        cmaService.setCarrierParticipantId(CMA_PARTICIPANT_ID);
+        cmaService.setName(cmaServiceName);
+
+        CarrierServicePort carrierServicePort1 = new CarrierServicePort(242, 1);
+        CarrierServicePort carrierServicePort2 = new CarrierServicePort(242, 2);
+        maerskService.setPorts(asList(carrierServicePort1, carrierServicePort2));
+
+        given(carrierServiceClientMock.getServiceById(242)).willReturn(Optional.of(maerskService));
+
+        given(carrierServiceClientMock.findServicesBy(eq(MAERSK_PARTICIPANT_ID), isNull(), isNull(), isNull(), eq(maerskServiceName))).willReturn(singletonList(maerskService));
+        given(carrierServiceClientMock.findServicesBy(eq(CMA_PARTICIPANT_ID), isNull(), isNull(), isNull(), eq(cmaServiceName))).willReturn(singletonList(cmaService));
     }
 
-    private void initContractData() {
-        given(contractDaoMock.findByIds(singletonList("119"))).willReturn(singletonList(new Contract("", GLOBAL_PARTICIPANT_ID, CARRIER_PARTICIPANT_ID, "", null, null, "", "", null, emptyList(), null)));
+    private DynamoDBTableMapper<Supply, String, Object> createSupplyMapper() {
+        DynamoDBTableMapper<Supply, String, Object> mapper = dbMapper.newTableMapper(Supply.class);
+        mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
+        return mapper;
+    }
+
+    private DynamoDBTableMapper<Contract, String, Object> createContractMapper() {
+        DynamoDBTableMapper<Contract, String, Object> mapper = dbMapper.newTableMapper(Contract.class);
+        mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
+        return mapper;
+    }
+
+    private DynamoDBTableMapper<Forecast, String, Object> createForecastMapper() {
+        DynamoDBTableMapper<Forecast, String, Object> mapper = dbMapper.newTableMapper(Forecast.class);
+        mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
+        return mapper;
     }
 }

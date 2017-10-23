@@ -1,8 +1,10 @@
 package com.inttra.mercury.connections.service;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.alias.model.Alias;
+import com.inttra.mercury.alias.model.OwnerEntityType;
+import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
-import com.inttra.mercury.connections.model.Alias;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionDetails;
 import com.inttra.mercury.connections.model.ConnectionType;
@@ -21,19 +23,19 @@ public class ConnectionInvitationService {
 
     private final ConnectionsDao connectionsDao;
     private final NetworkParticipantService networkParticipantService;
-    private final AliasServiceClient aliasServiceClient;
+    private final ParticipantAliasService aliasService;
 
     @Inject
     public ConnectionInvitationService(final ConnectionsDao connectionsDao,
                                        final NetworkParticipantService networkParticipantDao,
-                                       final AliasServiceClient aliasServiceClient) {
+                                       final ParticipantAliasService aliasService) {
         this.connectionsDao = connectionsDao;
         this.networkParticipantService = networkParticipantDao;
-        this.aliasServiceClient = aliasServiceClient;
+        this.aliasService = aliasService;
     }
 
     @Transactional
-    public Optional<Connection> invite(Integer inttraCompanyId, ParticipantInvitation invitation, final String accessToken) throws ClientNotFoundException {
+    public Optional<Connection> invite(Integer inttraCompanyId, ParticipantInvitation invitation) throws ClientNotFoundException {
         Optional<NetworkParticipant> clientByInttraCompanyId = networkParticipantService.findNetworkParticipant(inttraCompanyId);
         if (clientByInttraCompanyId.isPresent()) {
             final NetworkParticipant client = clientByInttraCompanyId.get();
@@ -52,8 +54,8 @@ public class ConnectionInvitationService {
 
             Optional<Alias> newAlias = Optional.empty();
             if (StringUtils.isNotBlank(invitation.getAlias())) {
-                final Alias alias = new Alias(clientParentId, invitedParticipantId, invitation.getAlias(), true, true);
-                newAlias = aliasServiceClient.create(alias, accessToken);
+                final Alias alias = new Alias(OwnerEntityType.PARTICIPANT, clientParentId, invitedParticipantId, invitation.getAlias(), true, true);
+                newAlias = aliasService.create(alias);
             }
 
             String alias = newAlias.map(Alias::getAlias).orElse(null);
@@ -67,7 +69,8 @@ public class ConnectionInvitationService {
         if (invitation.getManagingParticipantId() == 0 || client.getId() == invitation.getManagingParticipantId()) {
             managingParticipant = client;
         } else {
-            managingParticipant = networkParticipantService.getNetworkParticipantById(invitation.getManagingParticipantId());
+            managingParticipant = networkParticipantService.getNetworkParticipantById(invitation.getManagingParticipantId())
+            .orElse(client);
         }
         return managingParticipant;
     }
@@ -95,8 +98,7 @@ public class ConnectionInvitationService {
 
     private Optional<NetworkParticipant> getNewParticipantsGlobalParent(ParticipantInvitation invitation) {
         if (!invitation.isGlobalParent() && invitation.getGlobalParticipantId() > 0) {
-            NetworkParticipant globalParent = networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId());
-            return Optional.ofNullable(globalParent);
+            return networkParticipantService.getNetworkParticipantById(invitation.getGlobalParticipantId());
         }
         return Optional.empty();
     }

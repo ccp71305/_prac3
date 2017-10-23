@@ -19,14 +19,12 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
-import javax.ws.rs.HeaderParam;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
-import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
@@ -86,7 +84,7 @@ public class ConnectionsResource {
     public Map<Integer, Boolean> verifyConnection(
             @NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
             @NotNull @QueryParam("type") ConnectionType type,
-            @NotEmpty @QueryParam("targetId") List<Integer> idsToVerify) {
+            @NotEmpty @QueryParam("targetId") Set<Integer> idsToVerify) {
         return connectionSearchService.
                 verifyConnectionBetweenParticipants(globalParticipantId, type, idsToVerify);
     }
@@ -95,22 +93,21 @@ public class ConnectionsResource {
     @Timed
     @Path("/invite")
     public Optional<Connection> inviteCustomer(@Context SecurityContext securityContext,
-                                               @HeaderParam(HttpHeaders.AUTHORIZATION) String token,
                                                @NotNull @Valid ParticipantInvitation invitation) {
         try {
             final User user = (User) securityContext.getUserPrincipal();
             final Integer inttraCompanyId = Optional.ofNullable(user)
                     .map(User::getCompanyId)
                     .orElseThrow(ClientNotFoundException::new);
-            validateInvitation(token, invitation, inttraCompanyId);
-            return connectionInvitationService.invite(inttraCompanyId, invitation, token);
+            validateInvitation(invitation, inttraCompanyId);
+            return connectionInvitationService.invite(inttraCompanyId, invitation);
         } catch (ClientNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
     }
 
-    private void validateInvitation(String token, ParticipantInvitation invitation, Integer inttraCompanyId) {
-        Set<String> validate = invitationValidationService.validate(inttraCompanyId, invitation, token);
+    private void validateInvitation(ParticipantInvitation invitation, Integer inttraCompanyId) {
+        Set<String> validate = invitationValidationService.validate(inttraCompanyId, invitation);
         if (!validate.isEmpty()) {
             throw new InputValidationException(validate);
         }

@@ -39,19 +39,17 @@ public class ParticipantAliasResource {
     @GET
     @Path("/{participantId}/aliases")
     @Timed
-    public Alias findAlias(@PathParam("participantId") Integer refParticipantId,
-                           @NotNull @QueryParam("ownerId") Integer ownerId) {
-        Optional<Alias> resolvedAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, refParticipantId);
-        return resolvedAlias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
+    public Optional<Alias> findAlias(@PathParam("participantId") Integer refParticipantId,
+                                     @NotNull @QueryParam("ownerId") Integer ownerId) {
+        return aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, refParticipantId);
     }
 
     @GET
     @Path("/aliases/{alias}")
     @Timed
-    public Alias findAlias(@NotNull @PathParam("alias") String alias,
-                           @QueryParam("participantId") Integer ownerId) {
-        Optional<Alias> resolvedAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
-        return resolvedAlias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
+    public Optional<Alias> findAlias(@NotNull @PathParam("alias") String alias,
+                                     @NotNull @QueryParam("participantId") Integer ownerId) {
+        return aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
     }
 
     @POST

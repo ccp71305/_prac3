@@ -29,7 +29,6 @@ import static org.mockito.BDDMockito.given;
 public class ConnectionsResourceTest {
 
     private static final int COMPANY_ID = 1;
-    private static final String AUTH_TOKEN = "Bearer user";
 
     @Mock
     private ConnectionSearchService connectionSearchService;
@@ -57,11 +56,11 @@ public class ConnectionsResourceTest {
 
     @Test
     public void shouldThrowValidationException() {
-        given(invitationValidationService.validate(anyInt(), any(), any())).willReturn(ImmutableSet.of("Field invalid"));
+        given(invitationValidationService.validate(anyInt(), any())).willReturn(ImmutableSet.of("Field invalid"));
         // when/then
         ParticipantInvitation invitation = new ParticipantInvitation();
 
-        assertThatThrownBy(() -> resource.inviteCustomer(securityContext, AUTH_TOKEN, invitation))
+        assertThatThrownBy(() -> resource.inviteCustomer(securityContext, invitation))
                 .isExactlyInstanceOf(InputValidationException.class)
                 .hasMessage("[Field invalid]");
     }
