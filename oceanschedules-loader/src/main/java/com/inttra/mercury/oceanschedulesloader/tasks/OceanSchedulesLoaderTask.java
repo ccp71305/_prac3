@@ -20,7 +20,11 @@ import com.inttra.mercury.oceanschedulesloader.model.OSRecord;
 import com.inttra.mercury.oceanschedulesloader.utility.CSVReader;
 
 import java.io.Serializable;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * This class will manage the loading of OS data file into Elasticsearch index
@@ -36,10 +40,12 @@ public class OceanSchedulesLoaderTask implements Serializable {
     private final SparkConf sparkConf;
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final ObjectMapper mapper = new ObjectMapper();
+    private final char DELIMITOR = ';';
+    private final String ES_RESOURCE = "es.resource";
 
 
     private final Function fileToOSRecord = (Function<String, OSRecord>) line -> {
-        List<String> parsedLine = CSVReader.parseLine(line, ";".charAt(0));
+        List<String> parsedLine = CSVReader.parseLine(line, DELIMITOR);
         if (parsedLine.size() > 1) {
             return new OSRecord(
                     parsedLine.get(OSRecordFieldIndex.SCHEDULE_ID.getIndex()),
@@ -79,98 +85,98 @@ public class OceanSchedulesLoaderTask implements Serializable {
         mapper.setPropertyNamingStrategy(PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES);
     }
 
-    public void loadOceanSchedulesData(String indexName) {
+    private OSRecord createOSRecord(Row row, String prefix) {
+        return new OSRecord(
+                row.getAs(prefix + "SCHEDULE_ID"),
+                row.getAs(prefix + "CARRIER_ID"),
+                row.getAs(prefix + "COMPANY_NAME"),
+                row.getAs(prefix + "VESSEL_NAME"),
+                row.getAs(prefix + "VOYAGE_NUMBER"),
+                row.getAs(prefix + "LLOYDS_NUMBER"),
+                row.getAs(prefix + "LOAD_PORT_ID"),
+                row.getAs(prefix + "LOAD_PORT_DESCRIPTION"),
+                row.getAs(prefix + "LOAD_PORT_UN_CODE"),
+                row.getAs(prefix + "LOAD_DEPARTURE_DATE"),
+                row.getAs(prefix + "DESTINATION_PORT_ID"),
+                row.getAs(prefix + "DESTINATION_PORT_DESCRIPTION"),
+                row.getAs(prefix + "DESTINATION_PORT_UN_CODE"),
+                row.getAs(prefix + "DESTINATION_ARRIVAL_DATE"),
+                row.getAs(prefix + "SERVICE_NAME"),
+                null);
+    }
+
+    private Map<String, Object> createLeg(Row row, int sequence) {
+        String prefix = "";
+        switch (sequence) {
+            case 1:
+                prefix = "leg1_";
+                break;
+            case 2:
+                prefix = "leg2_";
+                break;
+            default:
+                return null;
+        }
+        OSRecord leg = createOSRecord(row, prefix);
+        Map<String, Object> leg1Map = mapper.convertValue(leg, Map.class);
+        leg1Map.remove("legs");
+        leg1Map.put("sequence", sequence);
+        return leg1Map;
+    }
+
+    private void addSparkConf(String indexName) {
         String es_resource = indexName + "/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_resource();
-        sparkConf.set("es.resource", es_resource);
+        sparkConf.set(ES_RESOURCE, es_resource);
+    }
+
+    private Dataset<Row> createOSDataset(SparkSession ss, JavaRDD<OSRecord> rdd_records ) {
+        Dataset<Row> osData = ss.createDataFrame(rdd_records, OSRecord.class);
+        osData.createOrReplaceTempView("os");
+        log.info("Created OS");
+        return osData;
+    }
+
+    private Dataset<Row> createDatasetBySql(SparkSession ss, String sql, String tempView ) {
+        Dataset<Row> dataset = ss.sql(sql);
+        dataset.createOrReplaceTempView(tempView);
+        return dataset;
+    }
+
+
+    private Dataset<Row> createDatasetByFilter(Dataset<Row> sourceDataset, String filter, String tempView ) {
+        Dataset<Row> dataset = sourceDataset.filter(filter);
+        dataset.createOrReplaceTempView(tempView);
+        return dataset;
+    }
+
+    public void loadOceanSchedulesData(String indexName) {
+        addSparkConf(indexName);
 
         String sourceFile = oceanSchedulesLoaderConfig.getS3Config().getFileStashLocation() + "/" + oceanSchedulesLoaderConfig.getS3Config().getS3OSCarrierDataObjectName();
-        log.info("Uploading file {} into ES Resource {}", sourceFile, es_resource);
+        log.info("Uploading file {} into ES Resource {}", sourceFile, sparkConf.get(ES_RESOURCE));
 
         try (JavaSparkContext jsc = new JavaSparkContext(sparkConf)) {
 
             JavaRDD<OSRecord> rdd_records = jsc.textFile(sourceFile).map(fileToOSRecord);
-            log.info("Created Main RDD");
 
             try (SparkSession ss = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate()) {
                 MapFunction sqlResultsToOSRecord = (MapFunction<Row, OSRecord>) row -> {
-                    List<Map<String,Object>> legs = new ArrayList<>();
-                    OSRecord rec = new OSRecord(
-                            row.getAs("direct_SCHEDULE_ID"),
-                            row.getAs("direct_CARRIER_ID"),
-                            row.getAs("direct_COMPANY_NAME"),
-                            row.getAs("direct_VESSEL_NAME"),
-                            row.getAs("direct_VOYAGE_NUMBER"),
-                            row.getAs("direct_LLOYDS_NUMBER"),
-                            row.getAs("direct_LOAD_PORT_ID"),
-                            row.getAs("direct_LOAD_PORT_DESCRIPTION"),
-                            row.getAs("direct_LOAD_PORT_UN_CODE"),
-                            row.getAs("direct_LOAD_DEPARTURE_DATE"),
-                            row.getAs("direct_DESTINATION_PORT_ID"),
-                            row.getAs("direct_DESTINATION_PORT_DESCRIPTION"),
-                            row.getAs("direct_DESTINATION_PORT_UN_CODE"),
-                            row.getAs("direct_DESTINATION_ARRIVAL_DATE"),
-                            row.getAs("direct_SERVICE_NAME"),
-                            null);
-
+                    List<Map<String, Object>> legs = new ArrayList<>();
+                    OSRecord rec = createOSRecord(row, "direct_");
                     if (row.<String>getAs("leg1_SCHEDULE_ID") != null &&
                             !row.<String>getAs("leg1_SCHEDULE_ID").isEmpty()) {
-                        OSRecord leg1 = new OSRecord(
-                                row.getAs("leg1_SCHEDULE_ID"),
-                                row.getAs("leg1_CARRIER_ID"),
-                                row.getAs("leg1_COMPANY_NAME"),
-                                row.getAs("leg1_VESSEL_NAME"),
-                                row.getAs("leg1_VOYAGE_NUMBER"),
-                                row.getAs("leg1_LLOYDS_NUMBER"),
-                                row.getAs("leg1_LOAD_PORT_ID"),
-                                row.getAs("leg1_LOAD_PORT_DESCRIPTION"),
-                                row.getAs("leg1_LOAD_PORT_UN_CODE"),
-                                row.getAs("leg1_LOAD_DEPARTURE_DATE"),
-                                row.getAs("leg1_DESTINATION_PORT_ID"),
-                                row.getAs("leg1_DESTINATION_PORT_DESCRIPTION"),
-                                row.getAs("leg1_DESTINATION_PORT_UN_CODE"),
-                                row.getAs("leg1_DESTINATION_ARRIVAL_DATE"),
-                                row.getAs("leg1_SERVICE_NAME"),
-                                null);
-                        Map<String,Object> leg1Map = mapper.convertValue(leg1, Map.class);
-                        leg1Map.remove("legs");
-                        leg1Map.put("sequence", 1);
-                        legs.add(leg1Map);
-
-                        OSRecord leg2 = new OSRecord(
-                                row.getAs("leg2_SCHEDULE_ID"),
-                                row.getAs("leg2_CARRIER_ID"),
-                                row.getAs("leg2_COMPANY_NAME"),
-                                row.getAs("leg2_VESSEL_NAME"),
-                                row.getAs("leg2_VOYAGE_NUMBER"),
-                                row.getAs("leg2_LLOYDS_NUMBER"),
-                                row.getAs("leg2_LOAD_PORT_ID"),
-                                row.getAs("leg2_LOAD_PORT_DESCRIPTION"),
-                                row.getAs("leg2_LOAD_PORT_UN_CODE"),
-                                row.getAs("leg2_LOAD_DEPARTURE_DATE"),
-                                row.getAs("leg2_DESTINATION_PORT_ID"),
-                                row.getAs("leg2_DESTINATION_PORT_DESCRIPTION"),
-                                row.getAs("leg2_DESTINATION_PORT_UN_CODE"),
-                                row.getAs("leg2_DESTINATION_ARRIVAL_DATE"),
-                                row.getAs("leg2_SERVICE_NAME"),
-                                null);
-                        Map<String,Object> leg2Map = mapper.convertValue(leg2, Map.class);
-                        leg2Map.remove("legs");
-                        leg2Map.put("sequence", 2);
-                        legs.add(leg2Map);
+                        legs.add(createLeg(row,1));
+                        legs.add(createLeg(row,2));
                     }
                     rec.setLEGS(legs);
                     return rec;
                 };
 
-                Dataset<Row> osData = ss.createDataFrame(rdd_records, OSRecord.class);
-                osData.createOrReplaceTempView("os");
-                log.info("Created OS");
+                Dataset<Row> osData = createOSDataset(ss, rdd_records);
 
-                Dataset<Row> allServiceLoadPort = ss.sql(OSLoaderSqlStatements.UNIQUE_CARRIER_SERVICE_LOAD_PORT.getSql());
-                allServiceLoadPort.createOrReplaceTempView("all_srv_lp");
-                log.info("Created ALL SRV LP");
+                Dataset<Row> allServiceLoadPort = createDatasetBySql(ss, OSLoaderSqlStatements.UNIQUE_CARRIER_SERVICE_LOAD_PORT.getSql(),"all_srv_lp");
 
-                Dataset<Row> carriers = ss.sql(OSLoaderSqlStatements.UNIQUE_CARRIER.getSql());
+                Dataset<Row> carriers = createDatasetBySql(ss, OSLoaderSqlStatements.UNIQUE_CARRIER.getSql(),"carrier_list");
                 List<String> carrierList = carriers.map(row -> row.mkString(), Encoders.STRING()).collectAsList();
                 log.info("Carrier List: {}", carriers);
 
@@ -178,32 +184,22 @@ public class OceanSchedulesLoaderTask implements Serializable {
                 Set<String> excludedCarriers = new HashSet<>();
 
                 for (String carrier : carrierList) {
-                    log.info("Processing {}", carrier);
-                    Dataset<Row> carrierData = osData.filter("carrier_id = " + carrier);
-                    carrierData.createOrReplaceTempView("lp");
+                    String filter = "carrier_id = " + carrier;
+                    Dataset<Row> carrierData = createDatasetByFilter(osData, filter ,"lp");
 
-                    //JavaRDD<OSRecordWithLegs> es_upload;
                     JavaRDD<OSRecord> es_upload;
                     if (!excludedCarriers.contains(carrier)) {
 
-                        log.info("Processing carrier {}", carrier);
-                        Dataset<Row> service_lp = allServiceLoadPort.filter("carrier_id = " + carrier);
-                        service_lp.createOrReplaceTempView("srv_lp");
+                        createDatasetByFilter(allServiceLoadPort, filter, "srv_lp");
 
-                        Dataset<Row> destinationPortData = ss.sql(OSLoaderSqlStatements.GET_DESTINATION_LEGS.getSql());
-                        destinationPortData.createOrReplaceTempView("dp");
+                        createDatasetBySql(ss, OSLoaderSqlStatements.GET_DESTINATION_LEGS.getSql(),"dp");
 
-                        Dataset<Row> all_legs = ss.sql(OSLoaderSqlStatements.GET_ALL_LEGS.getSql());
-                        all_legs.createOrReplaceTempView("all_legs");
+                        createDatasetBySql(ss, OSLoaderSqlStatements.GET_ALL_LEGS.getSql(), "all_legs");
 
-                        Dataset<Row> ts_legs = ss.sql(OSLoaderSqlStatements.GET_TS_LEGS.getSql());
-                        ts_legs.createOrReplaceTempView("ts_legs");
+                        createDatasetBySql(ss, OSLoaderSqlStatements.GET_TS_LEGS.getSql(), "ts_legs");
 
-                        Dataset<Row> direct_and_ts = ss.sql(OSLoaderSqlStatements.GET_DIRECT_AND_TS.getSql());
-                        direct_and_ts.createOrReplaceTempView("direct_and_ts");
+                        Dataset<Row> direct_and_ts = createDatasetBySql(ss, OSLoaderSqlStatements.GET_DIRECT_AND_TS.getSql(), "direct_and_ts");
 
-                        log.info("Save direct + ts to es");
-                        //es_upload = direct_and_ts.map(SqlResultsToOSRecordWithLegsMap,Encoders.bean(OSRecordWithLegs.class)).toJavaRDD();
                         es_upload = direct_and_ts.map(sqlResultsToOSRecord,Encoders.bean(OSRecord.class)).toJavaRDD();
                     } else {
                         es_upload = carrierData.map(sqlResultsToOSRecord,Encoders.bean(OSRecord.class)).toJavaRDD();
