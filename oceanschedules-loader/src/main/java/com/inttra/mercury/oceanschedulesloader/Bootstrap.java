@@ -40,10 +40,10 @@ public class Bootstrap {
             // Execute process
             oceanSchedulesLoader.loadOceanSchedulesData();
         } catch (Exception e) {
-            log.error("FAILED PROCESSING", e);
+            log.error("PROCESS FAILED", e);
             System.exit(-1);
         }
-        log.info("Process passed");
+        log.info("PROCESS COMPLETED SUCCESSFULLY");
     }
 
     private static OceanSchedulesLoader createOSLoader() {
