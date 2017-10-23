@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.TestCarrierService;
 import java.io.IOException;
 import java.util.List;
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -38,6 +39,7 @@ public class ProgressiveRenderTestResource {
      * {@inheritDoc}
      */
     @GET
+    @RolesAllowed({"OCEANSCHEDULE_USER"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public ChunkedOutput<Schedule> chunk() {

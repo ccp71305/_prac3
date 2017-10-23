@@ -2,10 +2,10 @@
     "oauth2" : {
       "type" : "oauth2",
       "scopes" : [ {
-        "scope" : "user",
+        "scope" : "OCEANSCHEDULE_USER",
         "description" : "Access to read only API's"
       }, {
-        "scope" : "admin",
+        "scope" : "OCEANSCHEDULE_API_USER",
         "description" : "Access to resource modification API's"
       } ],
       "grantTypes" : {

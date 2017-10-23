@@ -7,8 +7,13 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.services.GeographySearchService;
-import lombok.extern.slf4j.Slf4j;
-
+import java.io.IOException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Date;
+import java.util.List;
 import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
@@ -19,14 +24,7 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.io.IOException;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.Date;
-import java.util.List;
-
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * {@inheritDoc}
@@ -44,7 +42,8 @@ public class GeographyResource {
     private final GeographySearchService geographySearchService;
 
     @Inject
-    public GeographyResource(GeographyDao persistenceLayer, GeographySearchService geographySearchService) {
+    public GeographyResource(GeographyDao persistenceLayer,
+            GeographySearchService geographySearchService) {
         this.persistenceLayer = persistenceLayer;
         this.geographySearchService = geographySearchService;
     }
@@ -66,7 +65,7 @@ public class GeographyResource {
     @Timed
     @RolesAllowed("NETWORK_USER")
     public List<Geography> getByLocationCode(@PathParam("code") String code,
-                                       @QueryParam("effectiveDate") String dateString) {
+            @QueryParam("effectiveDate") String dateString) {
         try {
             if (Strings.isNullOrEmpty(code)) {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -108,7 +107,8 @@ public class GeographyResource {
     @GET
     @Path("/search")
     @Timed
-    public List<Geography> search(@QueryParam("input") String input, @QueryParam("seaports") boolean seaportsOnly) {
+    public List<Geography> search(@QueryParam("input") String input,
+            @QueryParam("seaports") boolean seaportsOnly) {
         if (!Strings.isNullOrEmpty(input)) {
             return geographySearchService.search(input, seaportsOnly);
         } else {
