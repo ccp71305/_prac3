@@ -2,26 +2,33 @@ package com.inttra.mercury.booking.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
-import com.inttra.mercury.dynamodb.Audit;
-import com.inttra.mercury.dynamodb.Auditable;
-import com.inttra.mercury.dynamodb.Versioned;
+import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.dynamodb.Auditable;
+import com.inttra.mercury.booking.dynamodb.Versioned;
 
 @DynamoDBTable(tableName = "BookingDetail")
 public class BookingDetail implements Versioned, Auditable {
-
+	
 	private String bookingId;
 
 	private Integer sequenceNumber;
 	
-	private BookingEventType eventType;
-
 	private Audit audit;
 	
 	private Integer version;
+	
+	private Input payload;
+	
+	private String carrierId;
+	
+	private String shipperId;
+	
+	private String forwarderId;
 	
 	public BookingDetail() {
 		super();
@@ -44,15 +51,14 @@ public class BookingDetail implements Versioned, Auditable {
 	public void setSequenceNumber(Integer sequenceNumber) {
 		this.sequenceNumber = sequenceNumber;
 	}
-
-	@DynamoDBAttribute
-	@DynamoDBTypeConvertedEnum
-	public BookingEventType getEventType() {
-		return eventType;
+	
+	@DynamoDBIndexRangeKey(globalSecondaryIndexNames = { "carrierId", "shipperId", "forwarderId" })
+	public String getBookingIdSequenceNumber() {
+		return String.format("%s:%s", getBookingId(), getSequenceNumber());
 	}
-
-	public void setEventType(BookingEventType event) {
-		this.eventType = event;
+	
+	public void setBookingIdSequenceNumber(String bookingIdSequenceNumber) {
+		// derived
 	}
 
 	@Override
@@ -76,6 +82,42 @@ public class BookingDetail implements Versioned, Auditable {
 	public void setAudit(Audit audit) {
 		this.audit = audit;
 	}
+	
+	@DynamoDBAttribute
+	public Input getPayload() {
+		return payload;
+	}
+
+	public void setPayload(Input payload) {
+		this.payload = payload;
+	}
+
+	@DynamoDBIndexHashKey(globalSecondaryIndexName = "carrierId")
+	public String getCarrierId() {
+		return carrierId;
+	}
+
+	public void setCarrierId(String carrierId) {
+		this.carrierId = carrierId;
+	}
+
+	@DynamoDBIndexHashKey(globalSecondaryIndexName = "shipperId")
+	public String getShipperId() {
+		return shipperId;
+	}
+
+	public void setShipperId(String shipperId) {
+		this.shipperId = shipperId;
+	}
+
+	@DynamoDBIndexHashKey(globalSecondaryIndexName = "forwarderId")
+	public String getForwarderId() {
+		return forwarderId;
+	}
+
+	public void setForwarderId(String forwarderId) {
+		this.forwarderId = forwarderId;
+	}
 
 	@Override
 	public int hashCode() {
@@ -83,8 +125,11 @@ public class BookingDetail implements Versioned, Auditable {
 		int result = 1;
 		result = prime * result + ((audit == null) ? 0 : audit.hashCode());
 		result = prime * result + ((bookingId == null) ? 0 : bookingId.hashCode());
-		result = prime * result + ((eventType == null) ? 0 : eventType.hashCode());
+		result = prime * result + ((carrierId == null) ? 0 : carrierId.hashCode());
+		result = prime * result + ((forwarderId == null) ? 0 : forwarderId.hashCode());
+		result = prime * result + ((payload == null) ? 0 : payload.hashCode());
 		result = prime * result + ((sequenceNumber == null) ? 0 : sequenceNumber.hashCode());
+		result = prime * result + ((shipperId == null) ? 0 : shipperId.hashCode());
 		result = prime * result + ((version == null) ? 0 : version.hashCode());
 		return result;
 	}
@@ -108,12 +153,30 @@ public class BookingDetail implements Versioned, Auditable {
 				return false;
 		} else if (!bookingId.equals(other.bookingId))
 			return false;
-		if (eventType != other.eventType)
+		if (carrierId == null) {
+			if (other.carrierId != null)
+				return false;
+		} else if (!carrierId.equals(other.carrierId))
+			return false;
+		if (forwarderId == null) {
+			if (other.forwarderId != null)
+				return false;
+		} else if (!forwarderId.equals(other.forwarderId))
+			return false;
+		if (payload == null) {
+			if (other.payload != null)
+				return false;
+		} else if (!payload.equals(other.payload))
 			return false;
 		if (sequenceNumber == null) {
 			if (other.sequenceNumber != null)
 				return false;
 		} else if (!sequenceNumber.equals(other.sequenceNumber))
+			return false;
+		if (shipperId == null) {
+			if (other.shipperId != null)
+				return false;
+		} else if (!shipperId.equals(other.shipperId))
 			return false;
 		if (version == null) {
 			if (other.version != null)
