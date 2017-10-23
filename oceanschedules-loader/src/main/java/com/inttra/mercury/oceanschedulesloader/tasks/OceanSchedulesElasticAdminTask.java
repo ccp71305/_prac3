@@ -115,7 +115,12 @@ public class OceanSchedulesElasticAdminTask {
                                                     String method,
                                                     String payload) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
         String url = esBaseURL + uri;
-        Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
+        Header[] signedHeaders;
+        if (oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_node().equalsIgnoreCase("localhost")) {
+            signedHeaders = new Header[]{new BasicHeader("Accept", "application/json")};
+        } else {
+            signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
+        }
         return getResponse(uri, method, payload, signedHeaders, false );
     }
 
@@ -123,7 +128,12 @@ public class OceanSchedulesElasticAdminTask {
                                                  String method,
                                                  String payload) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
         String url = esBaseURL + uri;
-        Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
+        Header[] signedHeaders;
+        if (oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_node().equalsIgnoreCase("localhost")) {
+            signedHeaders = new Header[]{new BasicHeader("Accept", "application/json")};
+        } else {
+            signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
+        }
         return getResponse(uri, method, payload, signedHeaders, true );
     }
 
@@ -305,7 +315,8 @@ public class OceanSchedulesElasticAdminTask {
             String indexName = objectInArray.getString("index");
             if (!StringUtils.isNullOrEmpty(indexName) &&
                     !indexName.substring(0, 1).equals(".") &&
-                    !currentIndex.equals(indexName)) {
+                    !currentIndex.equals(indexName) &&
+                    indexName.contains("oceanschedulesdata")) {
                 indicesToRemove.add(indexName);
             }
         }
