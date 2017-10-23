@@ -9,4 +9,6 @@ s3Config:
   s3BucketPath: oceanschedules-data/1ksample
   s3OSCarrierDataObjectName: CARRIER_SCHEDULE_Sample.tar.gz
   fileStashLocation: /app/oceanschedules-loader/carrierschedules
-
+  s3ServiceTranshipmentObjectName: service_transhipment.txt
+  s3CarrierExcludeObjectName: carrier_exclude.txt
+  s3TranshipmentObjectName: carrier_ts.txt
