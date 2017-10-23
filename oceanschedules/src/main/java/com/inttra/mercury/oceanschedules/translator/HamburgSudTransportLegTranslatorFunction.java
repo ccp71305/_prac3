@@ -39,6 +39,8 @@ public class HamburgSudTransportLegTranslatorFunction extends
             String transportMode = getTransportType(leg);
             if (HamburgSudScheduleResponseData.TRANSPORT_MODE_FEEDER.getAttribute().equals(transportMode)) {
                 vesselName = HamburgSudScheduleResponseData.TRANSPORT_NAME_FEEDER.getAttribute();
+            } else {
+                vesselName = transportMode;
             }
         }
         return vesselName;
