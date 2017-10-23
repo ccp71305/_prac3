@@ -152,8 +152,10 @@ public class AuthResource {
             } else {
                 entitlementsService.checkEntitlements(client.getNetworkParticipantId(), rootPath);
             }
-            if (client.getRoles() != null) {
+            if (client.getRoles() != null && client.getRoles().size() > 0) {
                 token.setScope(Joiner.on(" ").join(client.getRoles()));
+            } else {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
             }
         } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) )) {
             User user = userService.getUser(token.getUserId());
@@ -162,7 +164,11 @@ public class AuthResource {
             } else {
                 entitlementsService.checkEntitlements(user.getNetworkParticipantId(), rootPath);
             }
-            token.setScope(Joiner.on(" ").join(user.getRoles()));
+            if (user.getRoles() != null && user.getRoles().size() > 0) {
+                token.setScope(Joiner.on(" ").join(user.getRoles()));
+            } else {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
+            }
         } else if (token.getGrantType().equals(SESSION_KEY)) {
             entitlementsService.checkEntitlementsForSessionKeyGrant(rootPath);
         } else {
