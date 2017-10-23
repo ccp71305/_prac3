@@ -26,6 +26,7 @@ import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig
 import com.inttra.mercury.oceanschedulesloader.utility.ElasticSearchAuthorizationFilter;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
@@ -33,13 +34,7 @@ import java.nio.file.Paths;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * This class will manage the Elastic Search Tasks
@@ -87,9 +82,20 @@ public class OceanSchedulesElasticAdminTask {
 
     private void setDefaultValueForEsJsonIndexRequest() throws  ConfigurationException {
         try {
-            URL resource = OceanSchedulesElasticAdminTask.class.getResource(OS_INDEX_DEF);
-            esJsonIndexRequest = new String(Files.readAllBytes(Paths.get(resource.toURI())));
-        } catch (IOException | URISyntaxException e) {
+            StringBuilder result = new StringBuilder("");
+            try (InputStream inputStream = OceanSchedulesElasticAdminTask.class.getResourceAsStream(OS_INDEX_DEF)) {
+                try (Scanner scanner = new Scanner(inputStream)) {
+                    while (scanner.hasNextLine()) {
+                        String line = scanner.nextLine();
+                        result.append(line).append("\n");
+                    }
+                }
+            }
+            esJsonIndexRequest = result.toString();
+
+            //URL resource = OceanSchedulesElasticAdminTask.class.getResource(OS_INDEX_DEF);
+            //esJsonIndexRequest = new String(Files.readAllBytes(Paths.get(resource.toURI())));
+        } catch (IOException e) {
             throw new ConfigurationException("Could not create JSON Index Request", e);
         }
     }
