@@ -40,7 +40,7 @@ public class Bootstrap {
             // Execute process
             oceanSchedulesLoader.loadOceanSchedulesData();
         } catch (Exception e) {
-            log.error("Error occurred while processing OS data file", e);
+            log.error("FAILED PROCESSING", e);
             System.exit(-1);
         }
         log.info("Process passed");
@@ -58,7 +58,7 @@ public class Bootstrap {
             final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
             return mapper.readValue(new File(configPath), OceanSchedulesLoaderConfig.class);
         } else {
-            throw new FileNotFoundException("Could not find file " + configPath);
+            throw new FileNotFoundException("Could not find file :" + configPath);
         }
     }
 }

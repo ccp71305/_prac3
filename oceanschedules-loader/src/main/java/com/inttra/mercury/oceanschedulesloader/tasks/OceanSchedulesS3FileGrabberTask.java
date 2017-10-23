@@ -64,8 +64,9 @@ public class OceanSchedulesS3FileGrabberTask {
         SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
         String dateString = sdf.format(new Date());
         String newObjectName = dateString + "-" + s3ObjectName;
+        String expectedNewObjectName = dateString + "-" + s3ObjectName;
         while (s3Client.doesObjectExist(s3BucketPath, newObjectName)) {
-            newObjectName = newObjectName + "-v" + (++counter);
+            newObjectName = expectedNewObjectName + "-v" + (++counter);
         }
         return newObjectName;
     }
@@ -100,7 +101,7 @@ public class OceanSchedulesS3FileGrabberTask {
         final String s3ObjectName = s3Config.getS3OSCarrierDataObjectName();
 
         if (!s3Client.doesObjectExist(s3BucketPath, s3ObjectName)) {
-            throw new AmazonClientException("Could not find carrier schedule file in the the s3 bucket " + s3BucketPath + " with object name " + s3ObjectName);
+            throw new AmazonClientException("Could not find carrier schedule file in the the s3 bucket '" + s3BucketPath + "' with object name '" + s3ObjectName + "'");
         }
 
         File existingFileLocation = getAndDeleteFile(fileStashLocation , s3ObjectName);

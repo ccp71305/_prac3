@@ -4,11 +4,13 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+
 /**
  * This class list the attributes needed to define an Elasticsearch instance
  */
 @Data
-public class ElasticSearchConfig {
+public class ElasticSearchConfig implements Serializable {
     private String es_node;
     private String es_port;
     private String es_resource;

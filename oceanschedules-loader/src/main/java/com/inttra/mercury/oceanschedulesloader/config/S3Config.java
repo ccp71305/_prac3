@@ -4,12 +4,14 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+
 /**
  * This class defines attributes used for S3 buckets, S3 objects
  * and the locations to store them as files
  */
 @Data
-public class S3Config {
+public class S3Config implements Serializable {
     private String s3BucketPath;
     private String s3OSCarrierDataObjectName;
     private String fileStashLocation;

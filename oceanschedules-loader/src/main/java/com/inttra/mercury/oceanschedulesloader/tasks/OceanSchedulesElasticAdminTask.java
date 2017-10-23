@@ -6,12 +6,13 @@ import com.google.common.collect.Ordering;
 import com.google.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.configuration.ConfigurationException;
-import org.apache.http.Header;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpHost;
+import org.apache.http.*;
 import org.apache.http.client.HttpResponseException;
 import org.apache.http.entity.ContentType;
+import org.apache.http.impl.DefaultHttpResponseFactory;
 import org.apache.http.message.BasicHeader;
+import org.apache.http.message.BasicRequestLine;
+import org.apache.http.message.BasicStatusLine;
 import org.apache.http.nio.entity.NStringEntity;
 import org.apache.http.util.EntityUtils;
 import org.codehaus.jettison.json.JSONArray;
@@ -19,6 +20,7 @@ import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 import org.codehaus.jettison.json.JSONTokener;
 import org.elasticsearch.client.Response;
+import org.elasticsearch.client.ResponseException;
 import org.elasticsearch.client.RestClient;
 import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedulesloader.utility.ElasticSearchAuthorizationFilter;
@@ -136,7 +138,12 @@ public class OceanSchedulesElasticAdminTask {
         try(RestClient client = getElasticRestClient()) {
             log.info("Request URL -> {} , Method -> {}", uri, method);
             HttpEntity entity = new NStringEntity(payload, ContentType.APPLICATION_JSON);
-            Response response = client.performRequest(method, uri, Collections.emptyMap(), entity, headers);
+            Response response = null;
+            try {
+                response = client.performRequest(method, uri, Collections.emptyMap(), entity, headers);
+            } catch (ResponseException e) {
+                throw new IOException("Request to '" + uri + "' with method '" + method + "' caused a null response",e);
+            }
             if (checkResponse) {
                 validateResponseStatus(response, uri);
             }
@@ -166,7 +173,7 @@ public class OceanSchedulesElasticAdminTask {
     public List<String> getIndicesWithAlias() throws IOException, InvalidKeyException, NoSuchAlgorithmException, JSONException {
         log.info("Retrieving all indices with aliases URL -> {}", esAlias);
         Response indexWithAliasResponse = getResponseWithSignedHeader(
-                esBaseURL + esAlias,
+                esAlias,
                 "GET",
                 "");
 
@@ -190,14 +197,10 @@ public class OceanSchedulesElasticAdminTask {
                 oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_base_name() +
                 new SimpleDateFormat(DATE_PATTERN).format(new Date());
         log.info("Creating ES index for current date -> {}", indexName);
-        Response response = getAnyResponseWithSignedHeader(
-                esBaseURL + indexName,
-                "GET",
-                "");
-        if (response.getStatusLine().getStatusCode() == 200) {
-            throw new HttpResponseException(0,"Alias " + indexName + " already exists");
-        }
-        getResponseWithSignedHeader( esBaseURL + indexName,
+        // NOTE: Adding an index that already exists will raise an error
+        // AND checking for an index name that doesn't exist will throw an exception
+        // So removed code to check for existing index name.
+        getResponseWithSignedHeader( indexName,
                 "PUT",
                 esJsonIndexRequest);
         return indexName;
@@ -220,7 +223,7 @@ public class OceanSchedulesElasticAdminTask {
     private void addAliasToNewIndex(String indexName) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
         String aliasURL = indexName + esAlias;
         log.info("Assigning alias to index -> {}", aliasURL);
-        Response assignResponse = getResponseWithSignedHeader( esBaseURL + aliasURL,
+        Response assignResponse = getResponseWithSignedHeader( aliasURL,
                 "PUT",
                 "");
 
@@ -236,7 +239,7 @@ public class OceanSchedulesElasticAdminTask {
     private void removeAliasFromOldIndex(String oldIndexNameWithAlias) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
         String oldIndexAliasURL = "/" + oldIndexNameWithAlias + esAlias;
         log.info("Removing alias from old index with URL -> {}", oldIndexAliasURL);
-        Response deleteResponse = getResponseWithSignedHeader( esBaseURL + oldIndexAliasURL,
+        Response deleteResponse = getResponseWithSignedHeader( oldIndexAliasURL,
                 "DELETE",
                 "");
         String responseEntity = EntityUtils.toString(deleteResponse.getEntity());
@@ -369,7 +372,7 @@ public class OceanSchedulesElasticAdminTask {
         String oldIndexURL = "/" + indexToRemove;
         log.info("Removing index with URL -> {} ", oldIndexURL);
 
-        Response deleteResponse = getResponseWithSignedHeader( esBaseURL + oldIndexURL,
+        Response deleteResponse = getResponseWithSignedHeader( oldIndexURL,
                 "DELETE",
                 "");
         log.info("Removed index {}, response status -> {}, response entity -> {}",

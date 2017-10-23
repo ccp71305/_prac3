@@ -5,6 +5,10 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+import java.util.List;
+import java.util.Map;
+
 /**
  * Record structure used for Elasticsearch
  * NOTE: The source file (OS Carrier Data) has more fields
@@ -41,7 +45,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class OSRecord {
+public class OSRecord implements Serializable {
     private String SCHEDULE_ID;
     private String CARRIER_ID;
     private String COMPANY_NAME;
@@ -57,4 +61,5 @@ public class OSRecord {
     private String DESTINATION_PORT_UN_CODE;
     private String DESTINATION_ARRIVAL_DATE;
     private String SERVICE_NAME;
+    private List<Map<String,Object>> LEGS;
 }
