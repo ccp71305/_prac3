@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedulesloader.model.OSRecordFieldIndex;
-import com.inttra.mercury.oceanschedulesloader.model.OSRecordWithLegs;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
@@ -213,11 +212,6 @@ public class OceanSchedulesLoaderTask implements Serializable {
                 }
             }
         }
-        /*
-        JavaSparkContext jsc = new JavaSparkContext(sparkConf);
-        JavaRDD<OSRecord> rdd_records = (JavaRDD<OSRecord>) jsc.textFile(file).map(mapFunction);
-        JavaEsSpark.saveToEs(rdd_records, sparkConf.get("es.resource"));
-        */
         log.info("Upload completed");
     }
 }
