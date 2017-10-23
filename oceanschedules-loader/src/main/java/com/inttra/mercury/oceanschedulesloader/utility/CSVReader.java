@@ -6,7 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- *
+ * This class is used to
+ * - Replaces arbitrary delimited string to a comma separated string, with double quotes around fields
+ * - And removes unwanted characters (\n, \r)
  */
 @Slf4j
 public class CSVReader {
@@ -14,19 +16,41 @@ public class CSVReader {
     private static final char DEFAULT_SEPARATOR = ',';
     private static final char DEFAULT_QUOTE = '"';
 
+    /**
+     * Format string input as a string containing commas separated fields with double quotes around each field
+     * Uses a comma as the separator (to be replaced by a comma - i.e. no change)
+     * @param cvsLine - Input line to be parsed
+     * @return String containing comma separated fields with double quotes around each field
+     */
     public static List<String> parseLine(String cvsLine) {
         return parseLine(cvsLine, DEFAULT_SEPARATOR, DEFAULT_QUOTE);
     }
 
+    /**
+     * Format string input as a string containing commas separated fields with double quotes around each field
+     * Provided separator character will be replaced with a comma
+     * @param cvsLine - Input line to be parsed
+     * @param separators - Separator character to be replaced with a comma
+     * @return String containing comma separated fields with double quotes around each field
+     */
     public static List<String> parseLine(String cvsLine, char separators) {
         return parseLine(cvsLine, separators, DEFAULT_QUOTE);
     }
 
+    /**
+     * Format string input as a string containing commas separated fields with double quoting around fields
+     * Provided separator character will be replaced with a comma
+     * Provided custom quote character will be replaced with a double quote
+     * @param cvsLine - Input line to be parsed
+     * @param separators - Separator character to be replaced with a comma
+     * @param customQuote - Custom quote character to be replaced with a double quote
+     * @return String containing comma separated fields with double quotes around each field
+     */
     public static List<String> parseLine(String cvsLine, char separators, char customQuote) {
         List<String> result = new ArrayList<>();
 
         //if empty, return!
-        if (cvsLine == null && cvsLine.isEmpty()) {
+        if (cvsLine == null || cvsLine.isEmpty()) {
             return result;
         }
 
@@ -45,15 +69,12 @@ public class CSVReader {
         char[] chars = cvsLine.toCharArray();
 
         for (char ch : chars) {
-
             if (inQuotes) {
                 startCollectChar = true;
                 if (ch == customQuote) {
                     inQuotes = false;
                     doubleQuotesInColumn = false;
                 } else {
-
-                    //Fixed : allow "" in custom quote enclosed
                     if (ch == '\"') {
                         if (!doubleQuotesInColumn) {
                             curVal.append(ch);
@@ -62,16 +83,11 @@ public class CSVReader {
                     } else {
                         curVal.append(ch);
                     }
-
                 }
             } else {
                 if (ch == customQuote) {
                     inQuotes = true;
-                    //Fixed : allow "" in empty quote enclosed
-/*                    if (chars[0] != '"' && customQuote == '\"') {
-                        curVal.append('"');
-                    }*/
-                    //double quotes in column will hit this!
+
                     if (startCollectChar) {
                         curVal.append('"');
                     }
@@ -89,7 +105,6 @@ public class CSVReader {
                     curVal.append(ch);
                 }
             }
-
         }
         result.add(curVal.toString());
         return result;
