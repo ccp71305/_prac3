@@ -84,9 +84,10 @@ public class HamburgSudTransportLegTranslatorFunctionTest {
     @Test
     public void testGetTransportNameNoVesselFeederTransportSuccess() {
         System.out.println("getTransportName");
-        Map<String, Object> scheduleMap = getScheduleMap("Feeder");
+        String transportMode = "Feeder";
+        Map<String, Object> scheduleMap = getScheduleMap(transportMode);
         String vesselName = hamburgSudTransportLegTranslator.getTransportName(scheduleMap);
-        Assert.assertEquals("Expected vesselName to be Feeder Vessel", "Feeder Vessel", vesselName);
+        Assert.assertEquals("Expected vesselName to be " + transportMode, transportMode, vesselName);
     }
 
     /**
