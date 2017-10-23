@@ -170,12 +170,12 @@
             <artifactId>lombok</artifactId>
             <version>RELEASE</version>
         </dependency>
-        <dependency>
+        <!--        <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>integration-test-commons</artifactId>
             <version>1.0</version>
             <scope>test</scope>
-        </dependency>
+        </dependency>-->
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
@@ -277,8 +277,8 @@
                             <reportOutputDirectory>${project.build.outputDirectory}</reportOutputDirectory>
                             <useStandardDocletOptions>false</useStandardDocletOptions>
                             <additionalparam>-apiVersion 1.0.0
-                                -apiAuthorizationsFile C:/Users/rmr001/codebase/mercury-services/oceanschedules/swagger/includes/apiauth.json
-                                -apiInfoFile C:/Users/rmr001/codebase/mercury-services/oceanschedules/swagger/includes/apiinfo.json
+                                -apiAuthorizationsFile ${project.build.outputDirectory}/../../swagger/includes/apiauth.json
+                                -apiInfoFile ${project.build.outputDirectory}/../../swagger/includes/apiinfo.json
                             </additionalparam>
                         </configuration>
                         <goals>
