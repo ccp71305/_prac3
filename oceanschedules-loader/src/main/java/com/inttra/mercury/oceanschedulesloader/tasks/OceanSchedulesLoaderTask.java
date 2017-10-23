@@ -89,6 +89,7 @@ public class OceanSchedulesLoaderTask implements Serializable {
         sparkConf.set(key, value);
     }
 
+    // TODO:Refactor this method into smaller methods
     public void loadOceanSchedulesData(String indexName) {
         addTosparkConf(ES_RESOURCE,  indexName + "/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_resource());
 
