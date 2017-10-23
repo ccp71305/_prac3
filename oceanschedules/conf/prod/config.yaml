@@ -67,7 +67,7 @@ jerseyClient:
   gzipEnabled: true
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
-  timeout: 10s
+  timeout: 15s
   gzipEnabled: false
   gzipEnabledForRequests: false
   retries: 1
@@ -147,18 +147,46 @@ serviceDiscovery:
       payload:
       authorizationRequired: true
   carrierResources:
-    - type: default
-      owner: 0
-      method: 
-      protocol: 
-      domain: 
+    - type: schedule
+      owner: 3
+      method: GET
+      protocol: https
+      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
       port:
-      baseUri: 
-      path: 
+      baseUri: /api/v1
+      path: /schedules/pointtopoint
       queryParams:
       headers:
+        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
       payload:
       authorizationRequired: false
+    - type: schedule
+      owner: 8
+      method: GET
+      protocol: https
+      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
+      port:
+      baseUri: /api/v1
+      path: /schedules/pointtopoint
+      queryParams:
+      headers:
+        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
+      payload:
+      authorizationRequired: false
+    - type: schedule
+      owner: 276
+      method: GET
+      protocol: https
+      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
+      port:
+      baseUri: /api/v1
+      path: /schedules/pointtopoint
+      queryParams:
+      headers:
+        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
+      payload:
+      authorizationRequired: false
+
 
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
