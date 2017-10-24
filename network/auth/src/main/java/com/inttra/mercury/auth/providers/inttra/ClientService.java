@@ -4,11 +4,11 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.ClientRole;
 import com.inttra.mercury.auth.persistence.ClientDao;
+import com.inttra.mercury.security.CryptoLib;
 
 import javax.inject.Inject;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -17,11 +17,14 @@ public class ClientService {
     public static final String SESSION_KEY = "session_key";
     public static final String PASSWORD = "password";
 
+    private final CryptoLib cryptoLib;
+
     private final ClientDao clientDao;
 
     @Inject
-    public ClientService(ClientDao clientDao) {
+    public ClientService(ClientDao clientDao, CryptoLib cryptoLib) {
         this.clientDao = clientDao;
+        this.cryptoLib = cryptoLib;
     }
 
     public Client validateCredentials(String clientId, String clientSecret, String grantType) {
@@ -31,11 +34,26 @@ public class ClientService {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         } else if ((grantType.equals(CLIENT_CREDENTIALS))
               && (!Strings.isNullOrEmpty(client.getClientSecret()))
-              && !client.getClientSecret().equals(clientSecret)) {
+              && (!isPasswordValid(clientSecret, client))) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         } else {
             return client;
         }
+    }
+
+    private boolean isPasswordValid(String clientSecret, Client client) {
+        boolean result = false;
+
+        // TODO: Remove below validation once clients are migrated
+        if(client.getClientSecret().equals(clientSecret)) {
+            result = true;
+        }
+
+        if(cryptoLib.verifyHash(clientSecret, client.getClientSecret())) {
+            result = true;
+        }
+
+        return result;
     }
 
     public Client getClient(String clientId) {

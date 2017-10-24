@@ -6,6 +6,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.ClientRole;
 import com.inttra.mercury.auth.persistence.ClientDao;
+import com.inttra.mercury.security.CryptoLib;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;
@@ -23,10 +24,12 @@ import java.util.List;
 @Slf4j
 public class ClientResource {
     private final ClientDao persistenceLayer;
+    private final CryptoLib cryptoLib;
 
     @Inject
-    public ClientResource(ClientDao persistenceLayer) {
+    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib) {
         this.persistenceLayer = persistenceLayer;
+        this.cryptoLib = cryptoLib;
     }
 
     /**
@@ -36,14 +39,13 @@ public class ClientResource {
     @Timed
     @Path("/{clientId}")
     public Client getClient(@PathParam("clientId") String clientId) {
-        //ToDo: need to decrypt Client Secret
         return persistenceLayer.getClient(clientId);
     }
 
     @POST
     @Timed
     public Client addClient(Client client) {
-        //ToDo: need to encrypt Client Secret
+        client.setClientSecret(cryptoLib.hash(client.getClientSecret()));
         return persistenceLayer.createClient(client);
     }
 

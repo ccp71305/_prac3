@@ -77,8 +77,6 @@ public class AuthResource {
                               @HeaderParam("password") String password,
                               @NotNull @HeaderParam("grant_type") String grant_type,
                               @HeaderParam("code") String code){
-
-
         if (grant_type.equals(CLIENT_CREDENTIALS)) {
             Client client = clientService.validateCredentials(client_id, client_secret, grant_type);
             Token token = tokenService.generateToken(client, CLIENT_CREDENTIALS,null);
@@ -90,7 +88,6 @@ public class AuthResource {
             if (Strings.isNullOrEmpty(code)) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
-
             User user = ptuiAuthenticator.authenticate(code);
             Token token = tokenService.generateToken(user, SESSION_KEY, getUserJson(user));
             token.setScope(Joiner.on(" ").join(user.getRoles()));
@@ -179,18 +176,16 @@ public class AuthResource {
     @Timed
     @Path("/validate-user")
     public User validateUser(@HeaderParam("Authorization") String authorization) {
-
-            if (!Strings.isNullOrEmpty(authorization)) {
-                Token token = tokenService.validateToken(authorization);
-                if (token.getGrantType().equals(SESSION_KEY)) {
-                    return getUserFromToken(token);
-                } else {
-                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
-                }
+        if (!Strings.isNullOrEmpty(authorization)) {
+            Token token = tokenService.validateToken(authorization);
+            if (token.getGrantType().equals(SESSION_KEY)) {
+                return getUserFromToken(token);
             } else {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
-
+        } else {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
     }
 
     private User getUserFromToken(Token token){
