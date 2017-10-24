@@ -152,10 +152,15 @@ public class AuthResourceTest {
 
     @Test
     public void invalidateToken() throws Exception {
-        String invalidateTokenResponse = "{\"acknowledged\": \"true\"}";
         Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), null, null, "client_credentials", "");
         Token token1 = authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
-        assertEquals(invalidateTokenResponse, authenticationResource.invalidateToken(token1.getAccessToken()));
+        try {
+            authenticationResource.invalidateToken(token1.getAccessToken());
+            assertTrue(true);
+        } catch (WebApplicationException wae) {
+            assertTrue(false);
+        }
+
         try {
             Token token2 = authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
             assertTrue(false);

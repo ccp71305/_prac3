@@ -193,26 +193,24 @@ public class AuthResource {
     @Timed
     @Path("/validate-user")
     public User validateUser(@HeaderParam("Authorization") String authorization) {
-
-            if (!Strings.isNullOrEmpty(authorization)) {
-                Token token = tokenService.validateToken(authorization);
-                if (token.getGrantType().equals(SESSION_KEY)) {
-                    return getUserFromToken(token);
-                } else {
-                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
-                }
+        if (!Strings.isNullOrEmpty(authorization)) {
+            Token token = tokenService.validateToken(authorization);
+            if (token.getGrantType().equals(SESSION_KEY)) {
+                return getUserFromToken(token);
             } else {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
-
+        } else {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
     }
 
     @GET
     @Timed
     @Path(("/invalidate"))
-    public String invalidateToken(@HeaderParam("Authorization") String authorization) {
+    public void invalidateToken(@HeaderParam("Authorization") String authorization) {
         Token token = tokenService.validateToken(authorization);
-        return "{\"acknowledged\": \"" + tokenService.invalidateToken(token) + "\"}";
+        tokenService.invalidateToken(token);
     }
 
     private User getUserFromToken(Token token){
