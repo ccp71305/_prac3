@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.enrichment;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 
 import java.time.ZonedDateTime;
@@ -224,5 +225,84 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
         Deencapsulation.invoke(elasticSearchScheduleEnrichmentFunction, "setEstimatedTerminalCutoffOffset", new Class<?>[]{Schedule.class, CutoffOffset.class}, schedule, cutoffOffset);
 
         Assert.assertEquals("Expected estimatedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
+    }
+
+    /**
+     * Test method applyGeographyEnrichment, Schedule With Legs - Country Pass
+     * success origin countryName mapped
+     */
+    @Test
+    public void testApplyGeographyEnrichmentWithLegsCountryPass() {
+        List<Schedule> scheduleData = executeApplyGeographyEnrichment("myUnLocCode");
+
+        Assert.assertEquals("myCountryName", scheduleData.get(0).getLegs().get(0).getDepartureCountry());
+        Assert.assertEquals("myCountryName", scheduleData.get(0).getLegs().get(0).getArrivalCountry());
+    }
+
+    /**
+     * Test method applyGeographyEnrichment, Schedule With Legs - Country Fail
+     * success origin countryName mapped
+     */
+    @Test
+    public void testApplyGeographyEnrichmentWithLegsCountryFail() {
+        List<Schedule> scheduleData = executeApplyGeographyEnrichment("otherUnLocCode");
+
+        Assert.assertEquals(null, scheduleData.get(0).getLegs().get(0).getDepartureCityName());
+        Assert.assertEquals(null, scheduleData.get(0).getLegs().get(0).getArrivalCityName());
+    }
+
+    /**
+     * Test method applyGeographyEnrichment, Schedule With Legs - City Name Pass
+     * success origin countryName mapped
+     */
+    @Test
+    public void testApplyGeographyEnrichmentWithLegsCityNamePass() {
+        List<Schedule> scheduleData = executeApplyGeographyEnrichment("myUnLocCode");
+
+        Assert.assertEquals("myCityName", scheduleData.get(0).getLegs().get(0).getDepartureCityName());
+        Assert.assertEquals("myCityName", scheduleData.get(0).getLegs().get(0).getArrivalCityName());
+    }
+
+    /**
+     * Test method applyGeographyEnrichment, Schedule With Legs - City Name Fail
+     * success origin countryName mapped
+     */
+    @Test
+    public void testApplyGeographyEnrichmentWithLegsCityNameFail() {
+        List<Schedule> scheduleData = executeApplyGeographyEnrichment("otherUnLocCode");
+
+        Assert.assertEquals(null, scheduleData.get(0).getLegs().get(0).getDepartureCityName());
+        Assert.assertEquals(null, scheduleData.get(0).getLegs().get(0).getArrivalCityName());
+    }
+
+
+    private List<Schedule> executeApplyGeographyEnrichment(String unloc)  {
+        elasticSearchScheduleEnrichmentFunctionMockUp.initializeApplyGeographyEnrichmentSuccessMockUp();
+        List<Schedule> scheduleData = createScheduleWithLegs(unloc);
+
+        Map<String, Object> requestQueryParams = null;
+        EnrichmentParameters enrichmentParameters = new EnrichmentParameters();
+        enrichmentParameters.setRequestQueryParams(requestQueryParams);
+
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, enrichmentParameters);
+        return scheduleData;
+        }
+
+    private List<Schedule> createScheduleWithLegs(String unloc) {
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        schedule.setOriginUnloc("notMyCode");
+
+        TransportLeg leg = new TransportLeg();
+        leg.setArrivalUnloc(unloc);
+        leg.setDepartureUnloc(unloc);
+
+        List<TransportLeg> legs = new ArrayList<>();
+        legs.add(leg);
+
+        schedule.setLegs(legs);
+        scheduleData.add(schedule);
+
+        return scheduleData;
     }
 }
