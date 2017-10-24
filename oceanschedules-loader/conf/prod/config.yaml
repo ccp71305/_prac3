@@ -4,6 +4,7 @@ elasticSearchConfig:
   es_resource: oceanschedules
   es_index_alias: oceanschedulesdata
   es_index_base_name: oceanschedulesdata
+  requires_authorization: true
 
 s3Config:
   s3BucketPath: inttra2-pr-osifc

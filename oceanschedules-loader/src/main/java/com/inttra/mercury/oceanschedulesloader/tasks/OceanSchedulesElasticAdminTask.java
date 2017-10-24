@@ -6,13 +6,12 @@ import com.google.common.collect.Ordering;
 import com.google.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.configuration.ConfigurationException;
-import org.apache.http.*;
+import org.apache.http.Header;
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpHost;
 import org.apache.http.client.HttpResponseException;
 import org.apache.http.entity.ContentType;
-import org.apache.http.impl.DefaultHttpResponseFactory;
 import org.apache.http.message.BasicHeader;
-import org.apache.http.message.BasicRequestLine;
-import org.apache.http.message.BasicStatusLine;
 import org.apache.http.nio.entity.NStringEntity;
 import org.apache.http.util.EntityUtils;
 import org.codehaus.jettison.json.JSONArray;
@@ -26,10 +25,7 @@ import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig
 import com.inttra.mercury.oceanschedulesloader.utility.ElasticSearchAuthorizationFilter;
 
 import java.io.IOException;
-import java.net.URISyntaxException;
-import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.io.InputStream;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.text.SimpleDateFormat;
@@ -40,6 +36,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Scanner;
 
 /**
  * This class will manage the Elastic Search Tasks
@@ -56,6 +53,7 @@ public class OceanSchedulesElasticAdminTask {
     private static final String DATE_PATTERN = "yyyyMMdd";
     private static final String ALIAS = "/_alias/";
     private static final String INDICES_LIST_URL = "/_cat/indices";
+    private static final Header[] UNSIGNED_HEADERS = new Header[]{new BasicHeader("Accept", "application/json")};
     private static String esJsonIndexRequest = "";
     private static String esBaseURL = "";
     private static String esAlias = "";
@@ -87,9 +85,20 @@ public class OceanSchedulesElasticAdminTask {
 
     private void setDefaultValueForEsJsonIndexRequest() throws  ConfigurationException {
         try {
-            URL resource = OceanSchedulesElasticAdminTask.class.getResource(OS_INDEX_DEF);
-            esJsonIndexRequest = new String(Files.readAllBytes(Paths.get(resource.toURI())));
-        } catch (IOException | URISyntaxException e) {
+            StringBuilder result = new StringBuilder("");
+            try (InputStream inputStream = OceanSchedulesElasticAdminTask.class.getResourceAsStream(OS_INDEX_DEF)) {
+                try (Scanner scanner = new Scanner(inputStream)) {
+                    while (scanner.hasNextLine()) {
+                        String line = scanner.nextLine();
+                        result.append(line).append("\n");
+                    }
+                }
+            }
+            esJsonIndexRequest = result.toString();
+
+            //URL resource = OceanSchedulesElasticAdminTask.class.getResource(OS_INDEX_DEF);
+            //esJsonIndexRequest = new String(Files.readAllBytes(Paths.get(resource.toURI())));
+        } catch (IOException e) {
             throw new ConfigurationException("Could not create JSON Index Request", e);
         }
     }
@@ -109,7 +118,12 @@ public class OceanSchedulesElasticAdminTask {
                                                     String method,
                                                     String payload) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
         String url = esBaseURL + uri;
-        Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
+        Header[] signedHeaders;
+        if (oceanSchedulesLoaderConfig.getElasticSearchConfig().getRequires_authorization()) {
+            signedHeaders = UNSIGNED_HEADERS;
+        } else {
+            signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
+        }
         return getResponse(uri, method, payload, signedHeaders, false );
     }
 
@@ -117,14 +131,19 @@ public class OceanSchedulesElasticAdminTask {
                                                  String method,
                                                  String payload) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
         String url = esBaseURL + uri;
-        Header[] signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
+        Header[] signedHeaders;
+        if (oceanSchedulesLoaderConfig.getElasticSearchConfig().getRequires_authorization()) {
+            signedHeaders = UNSIGNED_HEADERS;
+        } else {
+            signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
+        }
         return getResponse(uri, method, payload, signedHeaders, true );
     }
 
     private Response getResponseWithoutSignedHeader(String uri,
                                                     String method,
                                                     String payload) throws IOException  {
-        Header[] headers = new Header[]{new BasicHeader("Accept", "application/json")};
+        Header[] headers = UNSIGNED_HEADERS;
         return getResponse(uri, method, payload, headers, true );
     }
 
@@ -292,6 +311,7 @@ public class OceanSchedulesElasticAdminTask {
      * @throws JSONException - Thrown when there is an invalid JSON structure
      */
     private List<String> getIndicesFromJsonString(String indicesJsonString, String currentIndex) throws JSONException {
+        final String es_alias = oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_alias();
         List<String> indicesToRemove = new ArrayList<>();
         JSONArray jsonArray = new JSONArray(new JSONTokener(indicesJsonString));
         for (int c = 0; c < jsonArray.length(); c++) {
@@ -299,7 +319,8 @@ public class OceanSchedulesElasticAdminTask {
             String indexName = objectInArray.getString("index");
             if (!StringUtils.isNullOrEmpty(indexName) &&
                     !indexName.substring(0, 1).equals(".") &&
-                    !currentIndex.equals(indexName)) {
+                    !currentIndex.equals(indexName) &&
+                    indexName.contains(es_alias)) {
                 indicesToRemove.add(indexName);
             }
         }

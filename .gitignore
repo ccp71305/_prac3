@@ -21,3 +21,5 @@ local/
 /db-migration/src/main/resources/dev.connection.properties
 /network/server/nbactions.xml
 /oceanschedules-loader/nbactions.xml
+oceanschedules-loader/oceanschedules-loader-1-0-wan-only-true.jar
+oceanschedules-loader/out.txt
