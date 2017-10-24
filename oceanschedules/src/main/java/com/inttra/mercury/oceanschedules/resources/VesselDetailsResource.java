@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.rto.VesselDetails;
 import com.inttra.mercury.oceanschedules.service.VesselDetailsService;
 import java.io.IOException;
 import java.util.Optional;
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -33,7 +34,7 @@ public class VesselDetailsResource {
      * Retrieve vessel information by providing a vessel's IMO number
      *
      * @authorization required
-     * @scope user
+     * @scope OCEANSCHEDULE_USER
      * @implicitParam imoNumber|String|query|true|||||false|vessel imo number
      * @responseMessage 200 Vessel details returned
      * @responseType com.inttra.mercury.oceanschedules.rto.VesselDetails
@@ -43,6 +44,7 @@ public class VesselDetailsResource {
      * @responseMessage 500 An error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      */
     @GET
+    @RolesAllowed({"OCEANSCHEDULE_USER"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response get(@QueryParam("imoNumber") String imoNumber) {

@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import java.io.IOException;
 import java.util.Date;
 import java.util.List;
+import javax.annotation.security.RolesAllowed;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
@@ -37,7 +38,7 @@ public class RecentSearchResource {
      *
      * @param securityContext
      * @authorization required
-     * @scope user
+     * @scope OCEANSCHEDULE_USER
      * @responseMessage 200 List of recent searches returned
      * @responseType java.util.List<com.inttra.mercury.oceanschedules.rto.LocationSearch>
      * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
@@ -46,6 +47,7 @@ public class RecentSearchResource {
      * @responseMessage 500 An error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      */
     @GET
+    @RolesAllowed({"OCEANSCHEDULE_USER"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response get(@Context SecurityContext securityContext) {
@@ -66,7 +68,7 @@ public class RecentSearchResource {
      * @param securityContext
      * @param locationSearch
      * @authorization required
-     * @scope user
+     * @scope OCEANSCHEDULE_USER
      * @responseMessage 204 No Content
      * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      * @responseMessage 401 User is unauthorized `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
@@ -74,6 +76,7 @@ public class RecentSearchResource {
      * @responseMessage 500 An error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      */
     @PUT
+    @RolesAllowed({"OCEANSCHEDULE_USER"})
     @Timed
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)

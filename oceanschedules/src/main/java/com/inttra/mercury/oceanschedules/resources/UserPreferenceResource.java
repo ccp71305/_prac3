@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.rto.UserPreference;
 import com.inttra.mercury.oceanschedules.service.UserPreferenceService;
 import java.io.IOException;
 import java.util.Optional;
+import javax.annotation.security.RolesAllowed;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
@@ -35,7 +36,7 @@ public class UserPreferenceResource {
      * Retrieve ocean schedules search preference information
      *
      * @authorization required
-     * @scope user
+     * @scope OCEANSCHEDULE_USER
      * @responseMessage 200 User's ocean schedules preferences returned
      * @responseType com.inttra.mercury.oceanschedules.rto.UserPreference
      * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
@@ -44,6 +45,7 @@ public class UserPreferenceResource {
      * @responseMessage 500 An error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      */
     @GET
+    @RolesAllowed({"OCEANSCHEDULE_USER"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response get(@Context SecurityContext securityContext) {
@@ -66,7 +68,7 @@ public class UserPreferenceResource {
      * Update ocean schedules search preference information
      *
      * @authorization required
-     * @scope user
+     * @scope OCEANSCHEDULE_USER
      * @responseMessage 204 No-Content - Preferences updated successfully
      * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      * @responseMessage 401 User is unauthorized `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
@@ -74,6 +76,7 @@ public class UserPreferenceResource {
      * @responseMessage 500 An error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      */
     @PUT
+    @RolesAllowed({"OCEANSCHEDULE_USER"})
     @Timed
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
