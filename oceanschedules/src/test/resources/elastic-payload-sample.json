@@ -37,7 +37,45 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-07-05 18:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-07-05 18:00:00",
+          "LEGS": [
+            {
+              "load_port_description": "HO CHI MINH CITY, VIETNAM",
+              "load_port_un_code": "VNSGN",
+              "load_departure_date": "2017-09-10 11:00:00",
+              "destination_port_id": "148866",
+              "destination_port_description": "PUERTO CORTES, HONDURAS",
+              "destination_port_un_code": "HNPCR",
+              "destination_arrival_date": "2017-10-29 10:00:00",
+              "schedule_id": "37924083725",
+              "carrier_id": "7",
+              "company_name": "MSC",
+              "vessel_name": "MSC SIERRA II",
+              "voyage_number": "HL736R",
+              "lloyds_number": "9007829",
+              "load_port_id": "100071",
+              "service_name": "SAIGON EXPRESS",
+              "sequence": 1
+            },
+            {
+              "load_port_description": "PUERTO CORTES, HONDURAS",
+              "load_port_un_code": "HNPCR",
+              "load_departure_date": "2017-10-30 02:00:00",
+              "destination_port_id": "148386",
+              "destination_port_description": "PUERTO BARRIOS, GUATEMALA",
+              "destination_port_un_code": "GTPBR",
+              "destination_arrival_date": "2017-10-30 08:00:00",
+              "schedule_id": "37924747049",
+              "carrier_id": "7",
+              "company_name": "MSC",
+              "vessel_name": "E.R. CALAIS",
+              "voyage_number": "LE743A",
+              "lloyds_number": "9301445",
+              "load_port_id": "148866",
+              "service_name": "CENTRAL AMERICA EXPRESS",
+              "sequence": 2
+            }
+          ]
         }
       },
       {
@@ -67,7 +105,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-28 18:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-28 18:00:00",
+          "LEGS": []
         }
       },
       {
@@ -97,7 +136,45 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-14 18:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-14 18:00:00",
+          "LEGS": [
+            {
+              "load_port_description": "HO CHI MINH CITY, VIETNAM",
+              "load_port_un_code": "VNSGN",
+              "load_departure_date": "2017-09-10 11:00:00",
+              "destination_port_id": "148866",
+              "destination_port_description": "PUERTO CORTES, HONDURAS",
+              "destination_port_un_code": "HNPCR",
+              "destination_arrival_date": "2017-10-29 10:00:00",
+              "schedule_id": "37924083725",
+              "carrier_id": "7",
+              "company_name": "MSC",
+              "vessel_name": "MSC SIERRA II",
+              "voyage_number": "HL736R",
+              "lloyds_number": "9007829",
+              "load_port_id": "100071",
+              "service_name": "SAIGON EXPRESS",
+              "sequence": 1
+            },
+            {
+              "load_port_description": "PUERTO CORTES, HONDURAS",
+              "load_port_un_code": "HNPCR",
+              "load_departure_date": "2017-10-30 02:00:00",
+              "destination_port_id": "148386",
+              "destination_port_description": "PUERTO BARRIOS, GUATEMALA",
+              "destination_port_un_code": "GTPBR",
+              "destination_arrival_date": "2017-10-30 08:00:00",
+              "schedule_id": "37924747049",
+              "carrier_id": "7",
+              "company_name": "MSC",
+              "vessel_name": "E.R. CALAIS",
+              "voyage_number": "LE743A",
+              "lloyds_number": "9301445",
+              "load_port_id": "148866",
+              "service_name": "CENTRAL AMERICA EXPRESS",
+              "sequence": 2
+            }
+          ]
         }
       },
       {
@@ -127,7 +204,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-05-31 18:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-05-31 18:00:00",
+          "LEGS": []
         }
       },
       {
@@ -157,7 +235,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-21 18:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-21 18:00:00",
+          "LEGS": []
         }
       },
       {
@@ -187,7 +266,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-07 18:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-07 18:00:00",
+          "LEGS": []
         }
       },
       {
@@ -217,7 +297,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEWARK, NEW JERSEY, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USEWR",
-          "LOAD_DEPARTURE_DATE": "2017-06-17 00:01:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-17 00:01:00",
+          "LEGS": []
         }
       },
       {
@@ -247,7 +328,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEWARK, NEW JERSEY, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USEWR",
-          "LOAD_DEPARTURE_DATE": "2017-06-24 00:01:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-24 00:01:00",
+          "LEGS": []
         }
       },
       {
@@ -277,7 +359,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEWARK, NEW JERSEY, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USEWR",
-          "LOAD_DEPARTURE_DATE": "2017-06-10 00:01:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-10 00:01:00",
+          "LEGS": []
         }
       },
       {
@@ -307,7 +390,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEWARK, NEW JERSEY, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USEWR",
-          "LOAD_DEPARTURE_DATE": "2017-06-03 00:01:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-03 00:01:00",
+          "LEGS": []
         }
       },
       {
@@ -337,7 +421,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEWARK, NEW JERSEY, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USEWR",
-          "LOAD_DEPARTURE_DATE": "2017-06-10 00:01:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-10 00:01:00",
+          "LEGS": []
         }
       },
       {
@@ -367,7 +452,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEWARK, NEW JERSEY, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USEWR",
-          "LOAD_DEPARTURE_DATE": "2017-06-03 00:01:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-03 00:01:00",
+          "LEGS": []
         }
       },
       {
@@ -397,7 +483,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEWARK, NEW JERSEY, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USEWR",
-          "LOAD_DEPARTURE_DATE": "2017-06-24 00:01:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-24 00:01:00",
+          "LEGS": []
         }
       },
       {
@@ -427,7 +514,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEWARK, NEW JERSEY, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USEWR",
-          "LOAD_DEPARTURE_DATE": "2017-06-17 00:01:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-17 00:01:00",
+          "LEGS": []
         }
       },
       {
@@ -457,7 +545,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-28 18:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-28 18:00:00",
+          "LEGS": []
         }
       },
       {
@@ -487,7 +576,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-14 18:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-14 18:00:00",
+          "LEGS": []
         }
       },
       {
@@ -517,7 +607,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-07 18:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-07 18:00:00",
+          "LEGS": []
         }
       },
       {
@@ -547,7 +638,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-21 18:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-21 18:00:00",
+          "LEGS": []
         }
       },
       {
@@ -577,7 +669,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-07-05 18:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-07-05 18:00:00",
+          "LEGS": []
         }
       },
       {
@@ -607,7 +700,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-01 02:20:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-01 02:20:00",
+          "LEGS": []
         }
       },
       {
@@ -637,7 +731,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-23 19:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-23 19:00:00",
+          "LEGS": []
         }
       },
       {
@@ -667,7 +762,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-07-03 00:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-07-03 00:00:00",
+          "LEGS": []
         }
       },
       {
@@ -697,7 +793,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-13 00:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-13 00:00:00",
+          "LEGS": []
         }
       },
       {
@@ -727,7 +824,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-05-30 00:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-05-30 00:00:00",
+          "LEGS": []
         }
       },
       {
@@ -757,7 +855,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-30 19:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-30 19:00:00",
+          "LEGS": []
         }
       },
       {
@@ -787,7 +886,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-02 19:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-02 19:00:00",
+          "LEGS": []
         }
       },
       {
@@ -817,7 +917,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-17 23:30:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-17 23:30:00",
+          "LEGS": []
         }
       },
       {
@@ -847,7 +948,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-09 19:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-09 19:00:00",
+          "LEGS": []
         }
       },
       {
@@ -877,7 +979,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-20 00:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-20 00:00:00",
+          "LEGS": []
         }
       },
       {
@@ -907,7 +1010,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-27 00:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-27 00:00:00",
+          "LEGS": []
         }
       },
       {
@@ -937,7 +1041,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-06 00:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-06 00:00:00",
+          "LEGS": []
         }
       },
       {
@@ -967,7 +1072,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-07-07 19:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-07-07 19:00:00",
+          "LEGS": []
         }
       },
       {
@@ -997,7 +1103,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-07-11 00:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-07-11 00:00:00",
+          "LEGS": []
         }
       },
       {
@@ -1027,7 +1134,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-20 00:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-20 00:00:00",
+          "LEGS": []
         }
       },
       {
@@ -1057,7 +1165,8 @@
           "DESTINATION_PORT_UN_CODE": "INNSA",
           "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
           "LOAD_PORT_UN_CODE": "USNYC",
-          "LOAD_DEPARTURE_DATE": "2017-06-16 19:00:00"
+          "LOAD_DEPARTURE_DATE": "2017-06-16 19:00:00",
+          "LEGS": []
         }
       }
     ]
