@@ -308,6 +308,7 @@ public class OceanSchedulesElasticAdminTask {
      * @throws JSONException - Thrown when there is an invalid JSON structure
      */
     private List<String> getIndicesFromJsonString(String indicesJsonString, String currentIndex) throws JSONException {
+        final String es_alias = oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_alias();
         List<String> indicesToRemove = new ArrayList<>();
         JSONArray jsonArray = new JSONArray(new JSONTokener(indicesJsonString));
         for (int c = 0; c < jsonArray.length(); c++) {
@@ -316,7 +317,7 @@ public class OceanSchedulesElasticAdminTask {
             if (!StringUtils.isNullOrEmpty(indexName) &&
                     !indexName.substring(0, 1).equals(".") &&
                     !currentIndex.equals(indexName) &&
-                    indexName.contains("oceanschedulesdata")) {
+                    indexName.contains(es_alias)) {
                 indicesToRemove.add(indexName);
             }
         }
