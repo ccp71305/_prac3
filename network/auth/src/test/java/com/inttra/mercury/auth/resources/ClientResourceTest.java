@@ -73,7 +73,6 @@ public class ClientResourceTest {
         Client client = instance.addClient(expectedClientResult);
         clientIds.add(expectedClientResult.getClientId());
         assertEquals(expectedClientResult.getClientId(), client.getClientId());
-        System.out.println(expectedClientResult.getClientSecret());
         assertTrue(cryptoLib.verifyHash(CLIENT_SECRET, client.getClientSecret()));
     }
 
