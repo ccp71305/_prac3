@@ -64,7 +64,7 @@ public class ElasticSearchScheduleTransPortLegTranslatorFunctionTest {
     }
 
     /**
-     * Test of getSequence method - seuccess
+     * Test of getSequence method - pass
      */
     @Test
     public void testGetSequencePass() {
@@ -102,7 +102,7 @@ public class ElasticSearchScheduleTransPortLegTranslatorFunctionTest {
      */
     @Test
     public void testGetDepartureDateFail() {
-        validScheduleLegMap.put(InttraScheduleLegResponse.LOAD_DEPARTURE_DATE.getAttribute(),null);
+        validScheduleLegMap.put(InttraScheduleLegResponse.LOAD_DEPARTURE_DATE.getAttribute(), null);
         ZonedDateTime dt = defaultScheduleLegTranslator.getDepartureDate(validScheduleLegMap);
         Assert.assertEquals("Expected load dates to match", null, dt);
     }
@@ -121,7 +121,7 @@ public class ElasticSearchScheduleTransPortLegTranslatorFunctionTest {
      */
     @Test
     public void testGetTransshipmentIndicatorFail() {
-        validScheduleLegMap.put(InttraScheduleLegResponse.SEQUENCE.getAttribute(),null);
+        validScheduleLegMap.put(InttraScheduleLegResponse.SEQUENCE.getAttribute(), null);
         Boolean isTranshipment = defaultScheduleLegTranslator.getTransshipmentIndicator(validScheduleLegMap);
         Assert.assertEquals("Expected transhipment to be null", null, isTranshipment);
     }
