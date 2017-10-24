@@ -53,6 +53,7 @@ public class OceanSchedulesElasticAdminTask {
     private static final String DATE_PATTERN = "yyyyMMdd";
     private static final String ALIAS = "/_alias/";
     private static final String INDICES_LIST_URL = "/_cat/indices";
+    private static final Header[] UNSIGNED_HEADERS = new Header[]{new BasicHeader("Accept", "application/json")};
     private static String esJsonIndexRequest = "";
     private static String esBaseURL = "";
     private static String esAlias = "";
@@ -118,8 +119,8 @@ public class OceanSchedulesElasticAdminTask {
                                                     String payload) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
         String url = esBaseURL + uri;
         Header[] signedHeaders;
-        if (oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_node().equalsIgnoreCase("localhost")) {
-            signedHeaders = new Header[]{new BasicHeader("Accept", "application/json")};
+        if (oceanSchedulesLoaderConfig.getElasticSearchConfig().getRequires_authorization()) {
+            signedHeaders = UNSIGNED_HEADERS;
         } else {
             signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
         }
@@ -131,8 +132,8 @@ public class OceanSchedulesElasticAdminTask {
                                                  String payload) throws IOException, InvalidKeyException, NoSuchAlgorithmException {
         String url = esBaseURL + uri;
         Header[] signedHeaders;
-        if (oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_node().equalsIgnoreCase("localhost")) {
-            signedHeaders = new Header[]{new BasicHeader("Accept", "application/json")};
+        if (oceanSchedulesLoaderConfig.getElasticSearchConfig().getRequires_authorization()) {
+            signedHeaders = UNSIGNED_HEADERS;
         } else {
             signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
         }
@@ -142,7 +143,7 @@ public class OceanSchedulesElasticAdminTask {
     private Response getResponseWithoutSignedHeader(String uri,
                                                     String method,
                                                     String payload) throws IOException  {
-        Header[] headers = new Header[]{new BasicHeader("Accept", "application/json")};
+        Header[] headers = UNSIGNED_HEADERS;
         return getResponse(uri, method, payload, headers, true );
     }
 

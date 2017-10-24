@@ -19,6 +19,7 @@ public class TestHelper {
         elasticSearchConfig.setEs_resource(".");
         elasticSearchConfig.setEs_index_alias(".");
         elasticSearchConfig.setEs_index_base_name(".");
+        elasticSearchConfig.setRequires_authorization(false);
     }
 
 

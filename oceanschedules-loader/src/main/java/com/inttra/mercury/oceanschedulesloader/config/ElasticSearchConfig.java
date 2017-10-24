@@ -16,6 +16,7 @@ public class ElasticSearchConfig implements Serializable {
     private String es_resource;
     private String es_index_alias;
     private String es_index_base_name;
+    private Boolean requires_authorization;
 
     /**
      * Check that each field is not null and has a non-empty value
@@ -32,6 +33,7 @@ public class ElasticSearchConfig implements Serializable {
                 es_index_alias == null ||
                 es_index_alias.trim().isEmpty() ||
                 es_index_base_name == null ||
-                es_index_base_name.trim().isEmpty();
+                es_index_base_name.trim().isEmpty() ||
+                requires_authorization == null;
     }
 }
