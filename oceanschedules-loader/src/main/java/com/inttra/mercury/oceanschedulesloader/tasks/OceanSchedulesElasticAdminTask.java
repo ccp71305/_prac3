@@ -120,9 +120,9 @@ public class OceanSchedulesElasticAdminTask {
         String url = esBaseURL + uri;
         Header[] signedHeaders;
         if (oceanSchedulesLoaderConfig.getElasticSearchConfig().getRequires_authorization()) {
-            signedHeaders = UNSIGNED_HEADERS;
-        } else {
             signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
+        } else {
+            signedHeaders = UNSIGNED_HEADERS;
         }
         return getResponse(uri, method, payload, signedHeaders, false );
     }
@@ -133,9 +133,9 @@ public class OceanSchedulesElasticAdminTask {
         String url = esBaseURL + uri;
         Header[] signedHeaders;
         if (oceanSchedulesLoaderConfig.getElasticSearchConfig().getRequires_authorization()) {
-            signedHeaders = UNSIGNED_HEADERS;
-        } else {
             signedHeaders = elasticSearchAuthorizationFilter.getHeaders(url, method, payload.getBytes());
+        } else {
+            signedHeaders = UNSIGNED_HEADERS;
         }
         return getResponse(uri, method, payload, signedHeaders, true );
     }
