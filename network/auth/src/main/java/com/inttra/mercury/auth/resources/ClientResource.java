@@ -1,6 +1,7 @@
 package com.inttra.mercury.auth.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
@@ -53,8 +54,10 @@ public class ClientResource {
     @Path("/{clientId}")
     @Timed
     public Client updateClient(Client client, @PathParam("clientId") String clientId) {
-        //ToDo: need to encrypt Client Secret
         if (clientId == client.getClientId()) {
+            if (!(Strings.isNullOrEmpty(client.getClientSecret()))) {
+                client.setClientSecret(cryptoLib.hash(client.getClientSecret()));
+            }
             return persistenceLayer.updateClient(client);
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);

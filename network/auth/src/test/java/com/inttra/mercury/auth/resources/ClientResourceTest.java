@@ -69,6 +69,7 @@ public class ClientResourceTest {
     @Test
     public void createClient() throws Exception {
         expectedClientResult.setClientId("test1");
+        expectedClientResult.setClientSecret(CLIENT_SECRET);
         Client client = instance.addClient(expectedClientResult);
         clientIds.add(expectedClientResult.getClientId());
         assertEquals(expectedClientResult.getClientId(), client.getClientId());
@@ -79,11 +80,17 @@ public class ClientResourceTest {
     @Test
     public void updateClient() throws Exception {
         expectedClientResult.setClientId("test2");
+        expectedClientResult.setClientSecret(CLIENT_SECRET);
+
         Client client = instance.addClient(expectedClientResult);
         clientIds.add(expectedClientResult.getClientId());
+
         client.setClientName("updated test");
+        client.setClientSecret("NewSecret");
         Client client1 = instance.updateClient(client, client.getClientId());
+
         assertEquals("updated test", client1.getClientName());
+        assertTrue(cryptoLib.verifyHash("NewSecret", client1.getClientSecret()));
         client.setClientName("Test");
     }
 
