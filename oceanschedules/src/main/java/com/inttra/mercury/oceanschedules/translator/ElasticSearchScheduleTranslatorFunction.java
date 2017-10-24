@@ -1,12 +1,10 @@
 package com.inttra.mercury.oceanschedules.translator;
 
-import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
-import com.inttra.mercury.oceanschedules.util.ScheduleType;
-import com.inttra.mercury.oceanschedules.util.TimeAttribute;
+import com.inttra.mercury.oceanschedules.util.*;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.time.ZonedDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 
@@ -104,6 +102,20 @@ public class ElasticSearchScheduleTranslatorFunction extends ScheduleTranslatorF
         return new ElasticSearchTransportLegTranslatorFunction();
     }
 
+    /**
+     * This method returns transshipment legs
+     *
+     * @param legs
+     * @return List of maps representing transhipment legs
+     */
+    @Override
+    public List<Map<String, Object>> getTransportLegs(Map<String, Object> legs) {
+        List<Map<String, Object>> transportLegs = FunctionUtils.extractListOfMapAttributes().apply(
+                legs, InttraScheduleDataResponse.LEGS.getAttribute());
+        return transportLegs;
+    }
+
+
     private String extractAttributeFromSourceAttribute(Map scheduleDataHit, String attribute) {
         HashMap sourceAttribute = getSourceAttribute(scheduleDataHit);
         if (null != sourceAttribute && FunctionUtils.mapContainsKey(sourceAttribute, attribute)) {
@@ -119,4 +131,5 @@ public class ElasticSearchScheduleTranslatorFunction extends ScheduleTranslatorF
         }
         return null;
     }
+
 }

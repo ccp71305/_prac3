@@ -170,12 +170,12 @@
             <artifactId>lombok</artifactId>
             <version>RELEASE</version>
         </dependency>
-        <!--        <dependency>
+        <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>integration-test-commons</artifactId>
             <version>1.0</version>
             <scope>test</scope>
-        </dependency>-->
+        </dependency>
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
