@@ -9,13 +9,17 @@ import org.apache.commons.configuration.ConfigurationException;
 import org.apache.commons.io.FileExistsException;
 import com.inttra.mercury.oceanschedulesloader.config.S3Config;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * This class is used to manage copying objects from S3 to disk
@@ -86,6 +90,25 @@ public class OceanSchedulesS3FileGrabberTask {
         }
     }
 
+
+    private File downloadAndBackupS3ObjectToDisk(final String s3BucketPath,
+                                                 final String fileStashLocation,
+                                                 final String s3ObjectName,
+                                                 final boolean performRename) throws AmazonClientException, IOException {
+        if (!s3Client.doesObjectExist(s3BucketPath, s3ObjectName)) {
+            return null;
+        }
+
+        File existingFileLocation = getAndDeleteFile(fileStashLocation, s3ObjectName);
+
+        copyS3ObjectToFile(s3BucketPath, s3ObjectName, existingFileLocation );
+
+        if (performRename) {
+            renameS3ObjectWithCurrentDate(s3BucketPath, s3ObjectName);
+        }
+        return existingFileLocation;
+    }
+
     /**
      * This method will:
      * - Copy S3 object to destination folder (as specified in S3 configuration)
@@ -95,19 +118,55 @@ public class OceanSchedulesS3FileGrabberTask {
      * @throws AmazonClientException - Thrown when expected source object does not exist
      * @throws IOException - General file IO exception
      */
-    public void downloadAndBackupS3ObjectToDisk(S3Config s3Config) throws AmazonClientException, IOException {
-        final String s3BucketPath = s3Config.getS3BucketPath();
-        final String fileStashLocation = s3Config.getFileStashLocation();
-        final String s3ObjectName = s3Config.getS3OSCarrierDataObjectName();
-
-        if (!s3Client.doesObjectExist(s3BucketPath, s3ObjectName)) {
-            throw new AmazonClientException("Could not find carrier schedule file in the the s3 bucket '" + s3BucketPath + "' with object name '" + s3ObjectName + "'");
+    public void downloadAndBackupCarrierData(S3Config s3Config) throws AmazonClientException, IOException {
+        if ( downloadAndBackupS3ObjectToDisk(s3Config.getS3BucketPath(), s3Config.getFileStashLocation(), s3Config.getS3OSCarrierDataObjectName(), true) == null) {
+            throw new AmazonClientException("Could not find carrier schedule file in the the s3 bucket '" + s3Config.getS3BucketPath() + "' with object name '" + s3Config.getS3OSCarrierDataObjectName() + "'");
         }
+    }
 
-        File existingFileLocation = getAndDeleteFile(fileStashLocation , s3ObjectName);
+    /**
+     * This method will read excluded carrier file and load it into a Set
+     * If the file is not found an empty set is returned.
+     * - Copy S3 object to destination folder (as specified in S3 configuration)
+     * - Read the contents of the file and load into a Set
+     * @param s3Config - Configuration file
+     * @return Set of string
+     * @throws AmazonClientException - Thrown when expected source object does not exist
+     * @throws IOException - General file IO exception
+     */
+    public Set<String> getExcludedCarriers(S3Config s3Config) throws AmazonClientException, IOException {
+        Set<String> excludedCarrier = new HashSet<>();
+        File carrierExclude = downloadAndBackupS3ObjectToDisk(s3Config.getS3BucketPath(), s3Config.getFileStashLocation(), s3Config.getS3CarrierExcludeObjectName(), false);
+        if (carrierExclude == null) {
+            log.warn("Could not find carrier excluded file {} in bucket {}", s3Config.getS3CarrierExcludeObjectName(), s3Config.getS3BucketPath());
+        } else {
+            try (FileReader fileReaderr = new FileReader(carrierExclude); BufferedReader br = new BufferedReader(fileReaderr)) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    line = line.trim();
+                    excludedCarrier.add(line);
+                }
+            }
+        }
+        return excludedCarrier;
+    }
 
-        copyS3ObjectToFile(s3BucketPath, s3ObjectName, existingFileLocation );
-
-        renameS3ObjectWithCurrentDate(s3BucketPath, s3ObjectName);
+    /**
+     * Get or create service transshipment filter filter
+     * @param s3Config - Configuration file
+     * @return String representing the path to service filter file.
+     * @throws AmazonClientException - Thrown when expected source object does not exist
+     * @throws IOException - General file IO exception
+     */
+    public String getorCreateServicesTransshipmentFilterFile(S3Config s3Config) throws AmazonClientException, IOException {
+        final String filePath = s3Config.getFileStashLocation();
+        final String fileName = s3Config.getS3ServiceTranshipmentObjectName();
+        File serviceFilter = downloadAndBackupS3ObjectToDisk(s3Config.getS3BucketPath(), filePath, fileName, false);
+        if (serviceFilter == null) {
+            log.warn("Could not find services transshipment filter file {} in bucket {}", s3Config.getS3ServiceTranshipmentObjectName(), s3Config.getS3BucketPath());
+            serviceFilter = new File(filePath + "/" + fileName);
+            serviceFilter.createNewFile();
+        }
+        return serviceFilter.getAbsolutePath();
     }
 }

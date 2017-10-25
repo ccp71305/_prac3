@@ -84,14 +84,14 @@ public class OceanSchedulesLoader {
     public void loadOceanSchedulesData() throws IOException, InvalidKeyException, NoSuchAlgorithmException, JSONException {
 
         log.info("OS Load Process started");
-        oceanSchedulesS3FileGrabberTask.downloadAndBackupS3ObjectToDisk(oceanSchedulesLoaderConfig.getS3Config());
+        oceanSchedulesS3FileGrabberTask.downloadAndBackupCarrierData(oceanSchedulesLoaderConfig.getS3Config());
         List<String> indicesWithAlias = oceanSchedulesElasticAdminTask.getIndicesWithAlias();
         if (indicesWithAlias == null || indicesWithAlias.size() == 0) {
             log.warn("No indices found with alias {}!", oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_alias());
         }
         // Create index for today's date
         String indexWithCurrentDate = oceanSchedulesElasticAdminTask.createIndexWithCurrentDate();
-        oceanSchedulesLoaderTask.loadOceanSchedulesData(indexWithCurrentDate);
+        oceanSchedulesLoaderTask.loadOceanSchedulesData(indexWithCurrentDate, oceanSchedulesS3FileGrabberTask);
         oceanSchedulesElasticAdminTask.reassignAliasToIndex(indexWithCurrentDate, indicesWithAlias);
         oceanSchedulesElasticAdminTask.deleteIndexOlderThan2Days(indexWithCurrentDate.replace("\\\\", ""));
     }
