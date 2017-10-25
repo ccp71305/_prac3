@@ -170,12 +170,12 @@
             <artifactId>lombok</artifactId>
             <version>RELEASE</version>
         </dependency>
-        <!--        <dependency>
+        <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>integration-test-commons</artifactId>
             <version>1.0</version>
             <scope>test</scope>
-        </dependency>-->
+        </dependency>
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
@@ -286,6 +286,38 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <groupId>pl.project13.maven</groupId>
+                <artifactId>git-commit-id-plugin</artifactId>
+                <version>2.2.3</version>
+                <executions>
+                    <execution>
+                        <id>get-the-git-infos</id>
+                        <goals>
+                            <goal>revision</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <dotGitDirectory>${project.basedir}/.git</dotGitDirectory>
+                    <dateFormat>yyyy-MM-dd'T'HH:mm:ssZ</dateFormat>
+                    <generateGitPropertiesFile>true</generateGitPropertiesFile>
+                    <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
+                    <format>properties</format>
+                    <failOnNoGitDirectory>false</failOnNoGitDirectory>
+                    <failOnUnableToExtractRepoInfo>false</failOnUnableToExtractRepoInfo>
+                    <excludeProperties>
+                        <excludeProperty>git.closest.*</excludeProperty>
+                    </excludeProperties>
+                    <replacementProperties>
+                        <replacementProperty>
+                            <property>git.build.version</property>
+                            <token>${project.version}</token>
+                            <value>${build.number}</value>
+                        </replacementProperty>
+                    </replacementProperties>
+                </configuration>
             </plugin>
         </plugins>
     </build>

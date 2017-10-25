@@ -1,12 +1,10 @@
 package com.inttra.mercury.oceanschedules.translator;
 
-import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
-import com.inttra.mercury.oceanschedules.util.ScheduleType;
-import com.inttra.mercury.oceanschedules.util.TimeAttribute;
+import com.inttra.mercury.oceanschedules.util.*;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.time.ZonedDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 
@@ -96,6 +94,13 @@ public class ElasticSearchScheduleTranslatorFunction extends ScheduleTranslatorF
 
     @Override
     public String getScheduleType(Map scheduleDataHit) {
+        Map scheduleMap = getSourceAttribute(scheduleDataHit);
+        if (scheduleMap == null) {
+            return null;
+        };
+        if (getTransportLegs(scheduleMap).size() > 0) {
+            return ScheduleType.TRANSSHIPMENT.getType();
+        }
         return ScheduleType.UNSPECIFIED.getType();
     }
 
@@ -103,6 +108,20 @@ public class ElasticSearchScheduleTranslatorFunction extends ScheduleTranslatorF
     public TransportLegTranslatorFunction getTransportLegTranslatorFunction() {
         return new ElasticSearchTransportLegTranslatorFunction();
     }
+
+    /**
+     * This method returns transshipment legs
+     *
+     * @param scheduleMap - Map representing a schedule
+     * @return List of maps representing transhipment legs
+     */
+    @Override
+    public List<Map<String, Object>> getTransportLegs(Map<String, Object> scheduleMap) {
+        List<Map<String, Object>> transportLegs = FunctionUtils.extractListOfMapAttributes().apply(
+                scheduleMap, InttraScheduleDataResponse.LEGS.getAttribute());
+        return transportLegs;
+    }
+
 
     private String extractAttributeFromSourceAttribute(Map scheduleDataHit, String attribute) {
         HashMap sourceAttribute = getSourceAttribute(scheduleDataHit);
@@ -119,4 +138,5 @@ public class ElasticSearchScheduleTranslatorFunction extends ScheduleTranslatorF
         }
         return null;
     }
+
 }

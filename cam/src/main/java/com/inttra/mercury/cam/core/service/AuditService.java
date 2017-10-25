@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.core.service;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
@@ -21,9 +22,9 @@ public class AuditService {
         this.clock = clock;
     }
 
-    public Audit generateAudit(final Auditable auditable, final User user) {
+    public Audit generateAudit(final Auditable auditable, final InttraPrincipal user) {
         final LocalDate now = ZonedDateTime.now(clock).toLocalDate();
-        final String userId = user.getLoginName();
+        final String userId = user.getName();
 
         final Audit previousAudit = auditable.getAudit();
         return Audit.builder()

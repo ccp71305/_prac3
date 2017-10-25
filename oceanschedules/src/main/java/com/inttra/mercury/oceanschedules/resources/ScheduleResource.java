@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
 import java.util.Collections;
 import java.util.List;
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -38,7 +39,8 @@ public class ScheduleResource {
      * @param securityContext
      * @throws MercuryUuidException
      * @authorization required
-     * @scope user
+     * @scope OCEANSCHEDULE_USER
+     * @scope OCEANSCHEDULE_API_USER
      * @implicitParam scac|String|query|true|||||true|carrier SCAC code
      * @implicitParam searchDate|String|query|true|||||false|search date in format yyyy-MM-dd
      * @implicitParam searchDateType|String|query|true||||byArrivalDate,byDepartureDate|false|Search date type which can be 'byArrivalDate' or 'byDepartureDate'
@@ -55,6 +57,7 @@ public class ScheduleResource {
      * @responseMessage 500 An error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      */
     @GET
+    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response getSchedules(@Context UriInfo uriInfo, @Context SecurityContext securityContext) {

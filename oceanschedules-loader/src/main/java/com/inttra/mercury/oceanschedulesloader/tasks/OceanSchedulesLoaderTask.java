@@ -47,33 +47,6 @@ public class OceanSchedulesLoaderTask implements Serializable {
     private final char DELIMITER = ';';
     private final String ES_RESOURCE = "es.resource";
 
-
-    private final Function fileToOSRecord = (Function<String, OSRecord>) line -> {
-        List<String> parsedLine = CSVReader.parseLine(line, DELIMITER);
-        if (parsedLine.size() > 1) {
-            return new OSRecord(
-                    parsedLine.get(OSRecordFieldIndex.SCHEDULE_ID.getIndex()),
-                    parsedLine.get(OSRecordFieldIndex.CARRIER_ID.getIndex()),
-                    parsedLine.get(OSRecordFieldIndex.COMPANY_NAME.getIndex()),
-                    parsedLine.get(OSRecordFieldIndex.VESSEL_NAME.getIndex()),
-                    parsedLine.get(OSRecordFieldIndex.VOYAGE_NUMBER.getIndex()),
-                    parsedLine.get(OSRecordFieldIndex.LLOYDS_NUMBER.getIndex()),
-                    parsedLine.get(OSRecordFieldIndex.LOAD_PORT_ID.getIndex()),
-                    parsedLine.get(OSRecordFieldIndex.LOAD_PORT_DESCRIPTION.getIndex()),
-                    parsedLine.get(OSRecordFieldIndex.LOAD_PORT_UN_CODE.getIndex()),
-                    parsedLine.get(OSRecordFieldIndex.LOAD_DEPARTURE_DATE.getIndex()),
-                    parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_ID.getIndex()),
-                    parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_DESCRIPTION.getIndex()),
-                    parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_UN_CODE.getIndex()),
-                    parsedLine.get(OSRecordFieldIndex.DESTINATION_ARRIVAL_DATE.getIndex()),
-                    parsedLine.get(OSRecordFieldIndex.SERVICE_NAME.getIndex()),
-                    null);
-        } else {
-            log.warn("Line format error. Line -> '{}'", line);
-            return new OSRecord();
-        }
-    };
-
     @Inject
     public OceanSchedulesLoaderTask(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig) {
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
@@ -102,6 +75,32 @@ public class OceanSchedulesLoaderTask implements Serializable {
         log.info("Uploading file {} into ES Resource {}", sourceFile, sparkConf.get(ES_RESOURCE));
 
         try (JavaSparkContext jsc = new JavaSparkContext(sparkConf)) {
+
+            Function fileToOSRecord = (Function<String, OSRecord>) line -> {
+                List<String> parsedLine = CSVReader.parseLine(line, DELIMITER);
+                if (parsedLine.size() > 1) {
+                    return new OSRecord(
+                            parsedLine.get(OSRecordFieldIndex.SCHEDULE_ID.getIndex()),
+                            parsedLine.get(OSRecordFieldIndex.CARRIER_ID.getIndex()),
+                            parsedLine.get(OSRecordFieldIndex.COMPANY_NAME.getIndex()),
+                            parsedLine.get(OSRecordFieldIndex.VESSEL_NAME.getIndex()),
+                            parsedLine.get(OSRecordFieldIndex.VOYAGE_NUMBER.getIndex()),
+                            parsedLine.get(OSRecordFieldIndex.LLOYDS_NUMBER.getIndex()),
+                            parsedLine.get(OSRecordFieldIndex.LOAD_PORT_ID.getIndex()),
+                            parsedLine.get(OSRecordFieldIndex.LOAD_PORT_DESCRIPTION.getIndex()),
+                            parsedLine.get(OSRecordFieldIndex.LOAD_PORT_UN_CODE.getIndex()),
+                            parsedLine.get(OSRecordFieldIndex.LOAD_DEPARTURE_DATE.getIndex()),
+                            parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_ID.getIndex()),
+                            parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_DESCRIPTION.getIndex()),
+                            parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_UN_CODE.getIndex()),
+                            parsedLine.get(OSRecordFieldIndex.DESTINATION_ARRIVAL_DATE.getIndex()),
+                            parsedLine.get(OSRecordFieldIndex.SERVICE_NAME.getIndex()),
+                            null);
+                } else {
+                    log.warn("Line format error. Line -> '{}'", line);
+                    return new OSRecord();
+                }
+            };
 
             JavaRDD<OSRecord> rdd_records = jsc.textFile(sourceFile).map(fileToOSRecord);
             log.info("Created Main RDD");

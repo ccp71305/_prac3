@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import java.util.*;
 import java.util.stream.Collectors;
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -40,7 +41,7 @@ public class SubscribedCarrierResource {
      * Retrieve a list of subscribed carrier information
      *
      * @authorization required
-     * @scope user
+     * @scope OCEANSCHEDULE_USER
      * @responseMessage 200 List of carrier data resources returned
      * @responseType java.util.List<com.inttra.mercury.oceanschedules.rto.CarrierData>
      * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
@@ -49,6 +50,7 @@ public class SubscribedCarrierResource {
      * @responseMessage 500 An error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      */
     @GET
+    @RolesAllowed({"OCEANSCHEDULE_USER"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response get() {
