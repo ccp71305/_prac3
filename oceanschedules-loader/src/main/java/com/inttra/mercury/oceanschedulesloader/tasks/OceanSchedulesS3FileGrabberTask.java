@@ -9,7 +9,12 @@ import org.apache.commons.configuration.ConfigurationException;
 import org.apache.commons.io.FileExistsException;
 import com.inttra.mercury.oceanschedulesloader.config.S3Config;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -86,7 +91,7 @@ public class OceanSchedulesS3FileGrabberTask {
     }
 
 
-    private File downloadAndBackupS3ObjectToDisk(final String s3BucketPath ,
+    private File downloadAndBackupS3ObjectToDisk(final String s3BucketPath,
                                                  final String fileStashLocation,
                                                  final String s3ObjectName,
                                                  final boolean performRename) throws AmazonClientException, IOException {
@@ -94,7 +99,7 @@ public class OceanSchedulesS3FileGrabberTask {
             return null;
         }
 
-        File existingFileLocation = getAndDeleteFile(fileStashLocation , s3ObjectName);
+        File existingFileLocation = getAndDeleteFile(fileStashLocation, s3ObjectName);
 
         copyS3ObjectToFile(s3BucketPath, s3ObjectName, existingFileLocation );
 
@@ -135,7 +140,7 @@ public class OceanSchedulesS3FileGrabberTask {
         if (carrierExclude == null) {
             log.warn("Could not find carrier excluded file {} in bucket {}", s3Config.getS3CarrierExcludeObjectName(), s3Config.getS3BucketPath());
         } else {
-            try (BufferedReader br = new BufferedReader(new FileReader(carrierExclude))) {
+            try (FileReader fileReaderr = new FileReader(carrierExclude); BufferedReader br = new BufferedReader(fileReaderr)) {
                 String line;
                 while ((line = br.readLine()) != null) {
                     line = line.trim();

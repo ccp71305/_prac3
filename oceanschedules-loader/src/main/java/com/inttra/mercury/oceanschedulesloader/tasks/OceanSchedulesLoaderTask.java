@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedulesloader.tasks;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 
 import com.inttra.mercury.oceanschedulesloader.model.OSRecordFieldIndex;
@@ -108,17 +109,18 @@ public class OceanSchedulesLoaderTask implements Serializable {
             };
 
             Function fileToServicesTransshipmentPort = (Function<String, ServicesTransshipmentPort>) line -> {
-                String[] servicesTSFields = line.split("\t");
-                if (servicesTSFields.length > 1) {
-                    return new ServicesTransshipmentPort(
-                            servicesTSFields[0],
-                            servicesTSFields[1],
-                            servicesTSFields[2],
-                            servicesTSFields[3]);
-                } else {
-                    log.warn("Line format error. Line -> '{}'", line);
-                    return new ServicesTransshipmentPort();
+                if (!Strings.isNullOrEmpty(line)) {
+                    String[] servicesTSFields = line.split("\t");
+                    if (servicesTSFields.length > 1) {
+                        return new ServicesTransshipmentPort(
+                                servicesTSFields[0],
+                                servicesTSFields[1],
+                                servicesTSFields[2],
+                                servicesTSFields[3]);
+                    }
                 }
+                log.warn("Line format error. Line -> '{}'", line);
+                return new ServicesTransshipmentPort();
             };
 
             String osSourceFile = oceanSchedulesLoaderConfig.getS3Config().getFileStashLocation() + "/" + oceanSchedulesLoaderConfig.getS3Config().getS3OSCarrierDataObjectName();
@@ -223,8 +225,8 @@ public class OceanSchedulesLoaderTask implements Serializable {
 
                 };
 
-                String servicesTSSourceFile = oceanSchedulesS3FileGrabberTask.getorCreateServicesTransshipmentFilterFile(oceanSchedulesLoaderConfig.getS3Config());
-                JavaRDD<ServicesTransshipmentPort> service_ts_rdd_records = jsc.textFile(servicesTSSourceFile).map(fileToServicesTransshipmentPort);
+                String servicesTSSourceFileName = oceanSchedulesS3FileGrabberTask.getorCreateServicesTransshipmentFilterFile(oceanSchedulesLoaderConfig.getS3Config());
+                JavaRDD<ServicesTransshipmentPort> service_ts_rdd_records = jsc.textFile(servicesTSSourceFileName).map(fileToServicesTransshipmentPort);
                 Dataset<Row> allServicesFilter = ss.createDataFrame(service_ts_rdd_records, ServicesTransshipmentPort.class);
                 allServicesFilter.createOrReplaceTempView("all_services_ts_filter");
                 allServicesFilter.show();
@@ -260,7 +262,8 @@ public class OceanSchedulesLoaderTask implements Serializable {
                     carrierData.createOrReplaceTempView("lp");
 
                     //JavaRDD<OSRecordWithLegs> es_upload;
-                    Dataset<OSRecord> es_upload;
+                    JavaRDD<OSRecord> es_upload;
+                    // Only process (find transhipment) for carrier which are not excluded
                     if (!excludedCarriers.contains(carrier)) {
                         Dataset<Row> services_filter = allServicesFilter.filter("carrierId = " + carrier);
                         services_filter.createOrReplaceTempView("services_ts_filter");
@@ -281,11 +284,11 @@ public class OceanSchedulesLoaderTask implements Serializable {
 
                         log.info("Save direct + ts to es");
                         //es_upload = direct_and_ts.map(SqlResultsToOSRecordWithLegsMap,Encoders.bean(OSRecordWithLegs.class)).toJavaRDD();
-                        es_upload = direct_and_ts.map(sqlResultsToOSRecord,Encoders.bean(OSRecord.class));
+                        es_upload = direct_and_ts.map(sqlResultsToOSRecord,Encoders.bean(OSRecord.class)).toJavaRDD();
                     } else {
-                        es_upload = carrierData.map(excludedRowToOSRecord,Encoders.bean(OSRecord.class));
+                        es_upload = carrierData.map(excludedRowToOSRecord,Encoders.bean(OSRecord.class)).toJavaRDD();
                     }
-                    JavaEsSparkSQL.saveToEs(es_upload, sparkConf.get("es.resource"));
+                    JavaEsSpark.saveToEs(es_upload, sparkConf.get("es.resource"));
                 }
             }
         }
