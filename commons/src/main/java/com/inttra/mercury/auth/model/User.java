@@ -54,6 +54,6 @@ public class User extends InttraPrincipal {
     @Override
     @JsonIgnore
     public String getName() {
-        return this.firstName + " " + this.surName;
+        return loginName;
     }
 }

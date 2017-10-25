@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.security.CryptoLib;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -25,6 +26,8 @@ import static org.junit.Assert.*;
 @Category(IntegrationTest.class)
 public class ClientResourceTest {
 
+    public static final String CLIENT_SECRET = "Secret";
+
     private static ClientResource instance;
 
     private static Client expectedClientResult;
@@ -34,6 +37,8 @@ public class ClientResourceTest {
     private static List<String> clientIds = null;
 
     private static List<String> clientRoles = new ArrayList<>();
+
+    private static CryptoLib cryptoLib = new CryptoLib();
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -45,7 +50,7 @@ public class ClientResourceTest {
     @BeforeClass
     public static void before() {
         instance = databaseRule.getInstance(ClientResource.class);
-        expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").build();
+        expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret(CLIENT_SECRET).clientType("Application").status("Active").build();
         expectedClientResultForRole = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").build();
         clientIds = new ArrayList<>();
 
@@ -64,19 +69,27 @@ public class ClientResourceTest {
     @Test
     public void createClient() throws Exception {
         expectedClientResult.setClientId("test1");
+        expectedClientResult.setClientSecret(CLIENT_SECRET);
         Client client = instance.addClient(expectedClientResult);
         clientIds.add(expectedClientResult.getClientId());
         assertEquals(expectedClientResult.getClientId(), client.getClientId());
+        assertTrue(cryptoLib.verifyHash(CLIENT_SECRET, client.getClientSecret()));
     }
 
     @Test
     public void updateClient() throws Exception {
         expectedClientResult.setClientId("test2");
+        expectedClientResult.setClientSecret(CLIENT_SECRET);
+
         Client client = instance.addClient(expectedClientResult);
         clientIds.add(expectedClientResult.getClientId());
+
         client.setClientName("updated test");
+        client.setClientSecret("NewSecret");
         Client client1 = instance.updateClient(client, client.getClientId());
+
         assertEquals("updated test", client1.getClientName());
+        assertTrue(cryptoLib.verifyHash("NewSecret", client1.getClientSecret()));
         client.setClientName("Test");
     }
 

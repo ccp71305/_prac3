@@ -66,6 +66,13 @@ public class TokenService {
         return token;
     }
 
+    public boolean invalidateToken(String authorization) {
+        Token token = tokenDao.getToken(authorization.contains(TOKEN_TYPE_BEARER)?authorization.substring(7):authorization);
+        token.setTokenTtl(0);
+        tokenDao.updateToken(token);
+        return true;
+    }
+
     public void deleteTokens(String clientId) {
         tokenDao.delete(clientId);
     }

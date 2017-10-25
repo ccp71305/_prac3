@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig
 import com.inttra.mercury.oceanschedulesloader.model.OSRecord;
 import com.inttra.mercury.oceanschedulesloader.model.ServicesTransshipmentPort;
 import com.inttra.mercury.oceanschedulesloader.utility.CSVReader;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
@@ -23,6 +24,7 @@ import org.elasticsearch.spark.rdd.api.java.JavaEsSpark;
 import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedulesloader.model.OSRecord;
 import com.inttra.mercury.oceanschedulesloader.utility.CSVReader;
+import org.elasticsearch.spark.sql.api.java.JavaEsSparkSQL;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -63,6 +65,8 @@ public class OceanSchedulesLoaderTask implements Serializable {
         sparkConf.set("es.nodes.discovery", "false");
         sparkConf.set("es.nodes.ingest.only", "false");
         sparkConf.set("spark.hadoop.validateOutputSpecs", "false");
+        sparkConf.set("spark.executor.memory", "15g");
+        sparkConf.set("spark.driver.memory", "15g");
 
         mapper.setPropertyNamingStrategy(PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES);
     }
@@ -125,8 +129,6 @@ public class OceanSchedulesLoaderTask implements Serializable {
 
             // Get list of excluded carriers
             Set<String> excludedCarriers = oceanSchedulesS3FileGrabberTask.getExcludedCarriers(oceanSchedulesLoaderConfig.getS3Config());
-            // make sure to exclude Happag Lloyd
-            excludedCarriers.add("5");
 
             try (SparkSession ss = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate()) {
                 MapFunction sqlResultsToOSRecord = (MapFunction<Row, OSRecord>) row -> {
@@ -229,16 +231,28 @@ public class OceanSchedulesLoaderTask implements Serializable {
                 log.info("Created Services TS RDD");
 
                 Dataset<Row> osData = ss.createDataFrame(os_rdd_records, OSRecord.class);
+                osData.persist();
+
                 osData.createOrReplaceTempView("os");
                 log.info("Created OS");
 
                 Dataset<Row> allServiceLoadPort = ss.sql(OSLoaderSqlStatements.UNIQUE_CARRIER_SERVICE_LOAD_PORT.getSql());
+                allServiceLoadPort.persist();
                 allServiceLoadPort.createOrReplaceTempView("all_srv_lp");
                 log.info("Created ALL SRV LP");
+
+                Dataset<Row> allDestinationData = ss.sql(OSLoaderSqlStatements.GET_DESTINATION_LEGS.getSql());
+                allDestinationData.persist();
+                log.info("Created All Destination Data");
 
                 Dataset<Row> carriers = ss.sql(OSLoaderSqlStatements.UNIQUE_CARRIER.getSql());
                 List<String> carrierList = carriers.map(row -> row.mkString(), Encoders.STRING()).collectAsList();
                 log.info("Carrier List: {}", carrierList);
+
+                //Showing data to call action and thus invoke persist
+                osData.show(1);
+                allServiceLoadPort.show(1);
+                allDestinationData.show(1);
 
                 for (String carrier : carrierList) {
                     log.info("Processing carrier {}", carrier);
@@ -246,7 +260,7 @@ public class OceanSchedulesLoaderTask implements Serializable {
                     carrierData.createOrReplaceTempView("lp");
 
                     //JavaRDD<OSRecordWithLegs> es_upload;
-                    JavaRDD<OSRecord> es_upload;
+                    Dataset<OSRecord> es_upload;
                     if (!excludedCarriers.contains(carrier)) {
                         Dataset<Row> services_filter = allServicesFilter.filter("carrierId = " + carrier);
                         services_filter.createOrReplaceTempView("services_ts_filter");
@@ -254,8 +268,8 @@ public class OceanSchedulesLoaderTask implements Serializable {
                         Dataset<Row> service_lp = allServiceLoadPort.filter("carrier_id = " + carrier);
                         service_lp.createOrReplaceTempView("srv_lp");
 
-                        Dataset<Row> destinationPortData = ss.sql(OSLoaderSqlStatements.GET_DESTINATION_LEGS.getSql());
-                        destinationPortData.createOrReplaceTempView("dp");
+                        Dataset<Row> destinationData = allDestinationData.filter("carrier_id = " + carrier);
+                        destinationData.createOrReplaceTempView("dp");
 
                         Dataset<Row> all_legs = ss.sql(OSLoaderSqlStatements.GET_ALL_LEGS.getSql());
                         all_legs.createOrReplaceTempView("all_legs");
@@ -264,15 +278,14 @@ public class OceanSchedulesLoaderTask implements Serializable {
                         ts_legs.createOrReplaceTempView("ts_legs");
 
                         Dataset<Row> direct_and_ts = ss.sql(OSLoaderSqlStatements.GET_DIRECT_AND_TS.getSql());
-                        direct_and_ts.createOrReplaceTempView("direct_and_ts");
 
                         log.info("Save direct + ts to es");
                         //es_upload = direct_and_ts.map(SqlResultsToOSRecordWithLegsMap,Encoders.bean(OSRecordWithLegs.class)).toJavaRDD();
-                        es_upload = direct_and_ts.map(sqlResultsToOSRecord,Encoders.bean(OSRecord.class)).toJavaRDD();
+                        es_upload = direct_and_ts.map(sqlResultsToOSRecord,Encoders.bean(OSRecord.class));
                     } else {
-                        es_upload = carrierData.map(excludedRowToOSRecord,Encoders.bean(OSRecord.class)).toJavaRDD();
+                        es_upload = carrierData.map(excludedRowToOSRecord,Encoders.bean(OSRecord.class));
                     }
-                    JavaEsSpark.saveToEs(es_upload, sparkConf.get("es.resource"));
+                    JavaEsSparkSQL.saveToEs(es_upload, sparkConf.get("es.resource"));
                 }
             }
         }

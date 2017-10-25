@@ -1,14 +1,11 @@
 package com.inttra.mercury.oceanschedules.translator;
 
-import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleLegResponse;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.HashMap;
 import java.util.Map;
 
 /**

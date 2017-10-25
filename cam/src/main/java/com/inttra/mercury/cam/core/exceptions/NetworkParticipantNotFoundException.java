@@ -1,6 +1,6 @@
 package com.inttra.mercury.cam.core.exceptions;
 
-public class NetworkParticipantNotFoundException extends Exception {
+public class NetworkParticipantNotFoundException extends RuntimeException {
 
     public static final String MESSAGE = "Cannot find network participant by inttraCompanyId: ";
 

@@ -40,6 +40,7 @@ import static org.mockito.Mockito.when;
 public class AuthResourceTest {
 
     public static final String ODEX = "odex_1";
+    public static final String CLIENT_SECRET = "Secret";
     private static ClientResource clientResource;
 
     private static Client client;
@@ -95,14 +96,15 @@ public class AuthResourceTest {
         oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
 
         authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService);
-        client = Client.builder().clientId("3").clientName(ODEX).clientSecret("Secret").clientType("Application")
+        client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application")
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").networkParticipantId(1).build();
         clientResource.addClient(client);
+        clientResource.addClientRole(client.getClientId(), Arrays.asList(ClientRole.builder().clientId(client.getClientId()).role("NETWORK_USER").build()));
     }
 
     @Test
-    public void authenticate() throws Exception {
-        Token token = authenticationResource.authenticate(AuthRequest.builder().clientId(client.getClientId()).clientSecret(client.getClientSecret()).username("devtest@inttra.com").password("Password-1").grantType("password").build());
+    public void authenticateResourceOwnerGrantAndSessionKeyGrant() throws Exception {
+        Token token = authenticationResource.authenticate(AuthRequest.builder().clientId(client.getClientId()).clientSecret(CLIENT_SECRET).username("devtest@inttra.com").password("Password-1").grantType("password").build());
         assertTrue(token != null);
 
         if (token != null) {
@@ -119,26 +121,24 @@ public class AuthResourceTest {
     }
 
     @Test
-    public void validateTokenPassEntitlementsFailsRolesCheck() throws Exception {
+    public void validateTokenPassEntitlements() throws Exception {
         when(entitlementsDao.getEntitlements(1))
               .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
-        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), null, null, "client_credentials", "");
-        try {
-            authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
-        } catch (WebApplicationException e) {
-            assertEquals(403, e.getResponse().getStatus());
-        }
+        Token token = authenticationResource.authenticate(client.getClientId(), CLIENT_SECRET, null, null, "client_credentials", "");
+        authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
+        assertTrue(true);
     }
 
     @Test
-    public void getPrincipal() throws Exception {
-        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), null, null, "client_credentials", "");
+    public void validateClientCredentialsGrantAndGetPrincipal() throws Exception {
+        Token token = authenticationResource.authenticate(client.getClientId(), CLIENT_SECRET, null, null, "client_credentials", "");
+        assertTrue(token != null);
         InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken());
         assertEquals(client.getNetworkParticipantId(), inttraPrincipal.getNetworkParticipantId());
     }
 
     @Test
-    public void getUserInfo() throws Exception {
+    public void getUserInfoForSessionKeyGrant() throws Exception {
         when(ptuiAuthenticator.authenticate("12345")).thenReturn(User.builder().companyId(1).companyName("Test")
               .emailAddress("a@b.com").firstName("John").surName("Doe").loginName("Tester")
               .primaryPhone("1234567890").userId(1).roles(new HashSet<>(Collections.singleton("ROLE_TEST"))).build());
@@ -153,8 +153,30 @@ public class AuthResourceTest {
         assertEquals("Test", user.getCompanyName());
     }
 
+    @Test
+    public void invalidateToken() throws Exception {
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), null, null, "client_credentials", "");
+        Token token1 = authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
+        try {
+            authenticationResource.invalidateToken(token1.getAccessToken());
+            assertTrue(true);
+        } catch (WebApplicationException wae) {
+            assertTrue(false);
+        }
+
+        try {
+            Token token2 = authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
+            assertTrue(false);
+        } catch (WebApplicationException wae) {
+            assertTrue(true);
+            assertEquals(401, wae.getResponse().getStatus());
+        }
+
+    }
+
     @AfterClass
     public static void after() {
+        clientResource.deleteClientRoles(client.getClientId());
         clientResource.deleteClient(client.getClientId());
         tokenService.deleteTokens(client.getClientId());
     }
