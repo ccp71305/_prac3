@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedulesloader.model.OSRecordFieldIndex;
 import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedulesloader.model.OSRecord;
 import com.inttra.mercury.oceanschedulesloader.utility.CSVReader;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
@@ -22,6 +23,7 @@ import org.elasticsearch.spark.rdd.api.java.JavaEsSpark;
 import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedulesloader.model.OSRecord;
 import com.inttra.mercury.oceanschedulesloader.utility.CSVReader;
+import org.elasticsearch.spark.sql.api.java.JavaEsSparkSQL;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -59,6 +61,8 @@ public class OceanSchedulesLoaderTask implements Serializable {
         sparkConf.set("es.nodes.discovery", "false");
         sparkConf.set("es.nodes.ingest.only", "false");
         sparkConf.set("spark.hadoop.validateOutputSpecs", "false");
+        sparkConf.set("spark.executor.memory", "15g");
+        sparkConf.set("spark.driver.memory", "15g");
 
         mapper.setPropertyNamingStrategy(PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES);
     }
@@ -177,12 +181,20 @@ public class OceanSchedulesLoaderTask implements Serializable {
                 };
 
                 Dataset<Row> osData = ss.createDataFrame(rdd_records, OSRecord.class);
+                osData.persist();
                 osData.createOrReplaceTempView("os");
                 log.info("Created OS");
 
                 Dataset<Row> allServiceLoadPort = ss.sql(OSLoaderSqlStatements.UNIQUE_CARRIER_SERVICE_LOAD_PORT.getSql());
+                allServiceLoadPort.persist();
                 allServiceLoadPort.createOrReplaceTempView("all_srv_lp");
                 log.info("Created ALL SRV LP");
+
+
+                Dataset<Row> preFilterSql = ss.sql(OSLoaderSqlStatements.GET_DESTINATION_LEGS.getSql());
+                preFilterSql.persist();
+                log.info("Created Pre Filter Sql");
+
 
                 Dataset<Row> carriers = ss.sql(OSLoaderSqlStatements.UNIQUE_CARRIER.getSql());
                 List<String> carrierList = carriers.map(row -> row.mkString(), Encoders.STRING()).collectAsList();
@@ -197,15 +209,16 @@ public class OceanSchedulesLoaderTask implements Serializable {
                     carrierData.createOrReplaceTempView("lp");
 
                     //JavaRDD<OSRecordWithLegs> es_upload;
-                    JavaRDD<OSRecord> es_upload;
+                    Dataset<OSRecord> es_upload;
                     if (!excludedCarriers.contains(carrier)) {
 
                         log.info("Processing carrier {}", carrier);
                         Dataset<Row> service_lp = allServiceLoadPort.filter("carrier_id = " + carrier);
                         service_lp.createOrReplaceTempView("srv_lp");
 
-                        Dataset<Row> destinationPortData = ss.sql(OSLoaderSqlStatements.GET_DESTINATION_LEGS.getSql());
-                        destinationPortData.createOrReplaceTempView("dp");
+                        Dataset<Row> destinationData = preFilterSql.filter("carrier_id = " + carrier);
+                        destinationData.createOrReplaceTempView("dp");
+
 
                         Dataset<Row> all_legs = ss.sql(OSLoaderSqlStatements.GET_ALL_LEGS.getSql());
                         all_legs.createOrReplaceTempView("all_legs");
@@ -214,15 +227,14 @@ public class OceanSchedulesLoaderTask implements Serializable {
                         ts_legs.createOrReplaceTempView("ts_legs");
 
                         Dataset<Row> direct_and_ts = ss.sql(OSLoaderSqlStatements.GET_DIRECT_AND_TS.getSql());
-                        direct_and_ts.createOrReplaceTempView("direct_and_ts");
 
                         log.info("Save direct + ts to es");
                         //es_upload = direct_and_ts.map(SqlResultsToOSRecordWithLegsMap,Encoders.bean(OSRecordWithLegs.class)).toJavaRDD();
-                        es_upload = direct_and_ts.map(sqlResultsToOSRecord,Encoders.bean(OSRecord.class)).toJavaRDD();
+                        es_upload = direct_and_ts.map(sqlResultsToOSRecord,Encoders.bean(OSRecord.class));
                     } else {
-                        es_upload = carrierData.map(sqlResultsToOSRecord,Encoders.bean(OSRecord.class)).toJavaRDD();
+                        es_upload = carrierData.map(sqlResultsToOSRecord,Encoders.bean(OSRecord.class));
                     }
-                    JavaEsSpark.saveToEs(es_upload, sparkConf.get("es.resource"));
+                    JavaEsSparkSQL.saveToEs(es_upload, sparkConf.get("es.resource"));
                 }
             }
         }
