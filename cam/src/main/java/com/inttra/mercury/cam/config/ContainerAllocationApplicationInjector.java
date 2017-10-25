@@ -7,12 +7,17 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.inject.AbstractModule;
+import com.inttra.mercury.cam.redshift.MyBatisRedshiftModule;
 import io.dropwizard.setup.Environment;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
+
+import javax.sql.DataSource;
 
 public class ContainerAllocationApplicationInjector extends AbstractModule {
     private final ContainerAllocationConfig config;
     private final Environment environment;
+
+    private static final String REDSHIFT_DATASOURCE_NAME = "redshift";
 
     public ContainerAllocationApplicationInjector(ContainerAllocationConfig config, Environment environment) {
         this.config = config;
@@ -21,6 +26,8 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
 
     @Override
     protected void configure() {
+        bind(Environment.class).toInstance(environment);
+
         // DynamoDB client
         AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
                 .withRegion(Regions.US_EAST_1)
@@ -37,9 +44,12 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
 
         // Reuse mapper for ORM as documented in aws
         DynamoDBMapper mapper = new DynamoDBMapper(client, dynamoDBMapperConfig);
-        this.bind(AmazonDynamoDB.class).toInstance(client);
-        this.bind(DynamoDBMapper.class).toInstance(mapper);
+        bind(AmazonDynamoDB.class).toInstance(client);
+        bind(DynamoDBMapper.class).toInstance(mapper);
 
         environment.jersey().register(MultiPartFeature.class);
+
+        DataSource redshiftDatasource = config.getRedshiftDataSource().build(environment.metrics(), REDSHIFT_DATASOURCE_NAME);
+        install(new MyBatisRedshiftModule(redshiftDatasource));
     }
 }

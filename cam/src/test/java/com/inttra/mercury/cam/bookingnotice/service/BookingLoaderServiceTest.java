@@ -1,0 +1,106 @@
+package com.inttra.mercury.cam.bookingnotice.service;
+
+import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.config.ContainerAllocationConfig;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.redshift.mapper.BookingRepository;
+import com.inttra.mercury.cam.redshift.model.BookingRecord;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
+
+import java.util.Collections;
+import java.util.List;
+
+import static java.util.Arrays.asList;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
+@RunWith(MockitoJUnitRunner.class)
+public class BookingLoaderServiceTest {
+
+    private int GLOBAL_ID = 1;
+    private String KNOWN_INTTRA_COMPANY_ID_1 = "11";
+    private String KNOWN_INTTRA_COMPANY_ID_2 = "22";
+
+    @Mock
+    private BookingRepository bookingRepositoryMock;
+    @Mock
+    private BookingNoticeMapper bookingNoticeMapperMock;
+    @Mock
+    private NetworkParticipantServiceClient networkParticipantClientMock;
+    @Mock
+    private NetworkParticipant bookerParticipant1Mock;
+    @Mock
+    private NetworkParticipant bookerParticipant2Mock;
+
+    private BookingLoaderService bookingLoaderService;
+
+    @Before
+    public void setUp() {
+        initParticipantClientMock();
+        bookingLoaderService = new BookingLoaderService(bookingRepositoryMock, bookingNoticeMapperMock, networkParticipantClientMock, createConfig());
+    }
+
+    @Test
+    public void shouldLoadBookingRecordsAndReturnBookingNoticeList() {
+        //given
+        List<Integer> processIdList = asList(1, 2, 3, 4, 5);
+        List<BookingRecord> records = asList(new BookingRecord(), new BookingRecord());
+        given(bookingRepositoryMock.select(eq(processIdList), any(), any(), any())).willReturn(records);
+        given(bookingNoticeMapperMock.map(any())).willReturn(new BookingNotice());
+
+        //when
+        List<BookingNotice> notices = bookingLoaderService.loadBookings(processIdList);
+
+        //then
+        assertThat(notices).hasSize(2);
+    }
+
+    @Test
+    public void shouldLoadCompanyIdsOnlyOnce() {
+        //when
+        bookingLoaderService.loadBookings(asList(1, 2, 3));
+        bookingLoaderService.loadBookings(asList(1, 2, 3));
+
+        //then
+        verify(networkParticipantClientMock, times(1)).findNetworkParticipantsByGlobalId(anyInt());
+    }
+
+    @Test
+    public void shouldUseCorrectParamsForBookingsRetrieval() {
+        //given
+        List<Integer> processIdList = asList(1, 2, 3);
+        List<Integer> knownBookerIds = asList(Integer.valueOf(KNOWN_INTTRA_COMPANY_ID_1), Integer.valueOf(KNOWN_INTTRA_COMPANY_ID_2));
+        List<Integer> knownReferenceTypes = asList(11, 6, 3, 12, 10);
+        List<Integer> knownPartyTypes = asList(5, 3);
+
+        //when
+        bookingLoaderService.loadBookings(processIdList);
+
+        //then
+        verify(bookingRepositoryMock).select(eq(processIdList), eq(knownBookerIds), eq(knownReferenceTypes), eq(knownPartyTypes));
+    }
+
+    private void initParticipantClientMock() {
+        given(bookerParticipant1Mock.getInttraCompanyId()).willReturn(KNOWN_INTTRA_COMPANY_ID_1);
+        given(bookerParticipant2Mock.getInttraCompanyId()).willReturn(KNOWN_INTTRA_COMPANY_ID_2);
+        given(networkParticipantClientMock.findNetworkParticipantsByGlobalId(anyInt()))
+                .willReturn(asList(bookerParticipant1Mock, bookerParticipant2Mock));
+
+    }
+
+    private ContainerAllocationConfig createConfig() {
+        ContainerAllocationConfig containerAllocationConfig = new ContainerAllocationConfig();
+        containerAllocationConfig.setGlobalBookerIds(Collections.singletonList(GLOBAL_ID));
+        return containerAllocationConfig;
+    }
+}

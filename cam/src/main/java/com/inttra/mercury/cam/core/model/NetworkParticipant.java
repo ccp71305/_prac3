@@ -17,5 +17,8 @@ public class NetworkParticipant {
 
     private String inttraCompanyId;
 
+    private String scacCode;
+
     private Integer globalParentId;
+
 }

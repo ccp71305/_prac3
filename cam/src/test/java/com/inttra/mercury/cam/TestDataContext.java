@@ -57,6 +57,7 @@ public abstract class TestDataContext {
 
     protected static final String USNYC_UNLOCODE = "USNYC";
     protected static final String CNNGB_UNLOCODE = "CNNGB";
+    protected static final String MAERSK_SCAC = "MAEU";
     protected static final int GLOBAL_PARTICIPANT_ID = 1;
     protected static final int MAERSK_PARTICIPANT_ID = 120;
     protected static final int CMA_PARTICIPANT_ID = 124;
@@ -162,10 +163,17 @@ public abstract class TestDataContext {
     }
 
     private void initNetworkParticipantData() throws NetworkParticipantNotFoundException {
+        NetworkParticipant jazParticipant = new NetworkParticipant(CUSTOMER_PARTICIPANT_2_ID, "JAZ", "896990", null, GLOBAL_PARTICIPANT_ID);
+        NetworkParticipant inttraParticipant = new NetworkParticipant(CUSTOMER_PARTICIPANT_1_ID, CUSTOMER_PARTICIPANT_1_NAME, null, "companyid", GLOBAL_PARTICIPANT_ID);
+        NetworkParticipant maerskParticipant = new NetworkParticipant(MAERSK_PARTICIPANT_ID, "Maersk", "800000", MAERSK_SCAC, GLOBAL_PARTICIPANT_ID);
+
         given(networkParticipantClientMock.getGlobalParticipantId(COMPANY_ID)).willReturn(GLOBAL_PARTICIPANT_ID);
-        given(networkParticipantClientMock.getNetworkParticipantById(CUSTOMER_PARTICIPANT_1_ID)).willReturn(Optional.of(new NetworkParticipant(CUSTOMER_PARTICIPANT_1_ID, CUSTOMER_PARTICIPANT_1_NAME, "companyid", GLOBAL_PARTICIPANT_ID)));
-        given(networkParticipantClientMock.getNetworkParticipantById(CUSTOMER_PARTICIPANT_2_ID)).willReturn(Optional.of(new NetworkParticipant(CUSTOMER_PARTICIPANT_2_ID, "JAZ", "companyid", GLOBAL_PARTICIPANT_ID)));
-        given(networkParticipantClientMock.getNetworkParticipantById(MAERSK_PARTICIPANT_ID)).willReturn(Optional.of(new NetworkParticipant(MAERSK_PARTICIPANT_ID, "Maersk", "companyid", GLOBAL_PARTICIPANT_ID)));
+        given(networkParticipantClientMock.getNetworkParticipantById(CUSTOMER_PARTICIPANT_1_ID)).willReturn(Optional.of(inttraParticipant));
+        given(networkParticipantClientMock.getNetworkParticipantById(CUSTOMER_PARTICIPANT_2_ID)).willReturn(Optional.of(jazParticipant));
+        given(networkParticipantClientMock.getNetworkParticipantById(MAERSK_PARTICIPANT_ID)).willReturn(Optional.of(maerskParticipant));
+
+        given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(800000)).willReturn(Optional.of(maerskParticipant));
+        given(networkParticipantClientMock.findNetworkParticipantsByGlobalId(50828)).willReturn(singletonList(jazParticipant));
 
         ContainerType containerType42R1 = new ContainerType("42R1", 40, 8.5f, "40 Reefer", 1, "");
         ContainerType containerType22U0 = new ContainerType("22U0", 20, 8.5f, "20 Open Top", 0, "22U1");
