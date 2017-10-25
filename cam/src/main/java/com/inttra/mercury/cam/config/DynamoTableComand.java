@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.config;
 
+import com.amazonaws.ClientConfiguration;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.regions.Regions;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
@@ -44,6 +45,7 @@ public class DynamoTableComand extends ConfiguredCommand<ContainerAllocationConf
         models.add(Forecast.class);
         models.add(Contract.class);
         models.add(Supply.class);
+        models.add(ClientConfiguration.class);
 
         // DynamoDB client
         AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()

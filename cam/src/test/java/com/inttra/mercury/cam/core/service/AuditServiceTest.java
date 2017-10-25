@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.core.service;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
@@ -22,13 +23,13 @@ public class AuditServiceTest {
     private static final String CREATOR = "creator";
     
     @Mock
-    private User user;
+    private InttraPrincipal principal;
 
     private AuditService auditService = new AuditService();
 
     @Before
     public void setUp() throws Exception {
-        given(user.getLoginName()).willReturn(LOGIN);
+        given(principal.getName()).willReturn(LOGIN);
     }
 
     @Test
@@ -37,7 +38,7 @@ public class AuditServiceTest {
         final TestObject auditable = new TestObject();
 
         // when
-        final Audit audit = auditService.generateAudit(auditable, user);
+        final Audit audit = auditService.generateAudit(auditable, principal);
 
         // then
         assertThat(audit).isNotNull();
@@ -61,7 +62,7 @@ public class AuditServiceTest {
         auditable.setAudit(previousAudit);
 
         // when
-        final Audit audit = auditService.generateAudit(auditable, user);
+        final Audit audit = auditService.generateAudit(auditable, principal);
 
         // then
         assertThat(audit).isNotNull();
