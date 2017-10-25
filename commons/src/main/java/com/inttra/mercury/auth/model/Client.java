@@ -43,6 +43,9 @@ public class Client extends InttraPrincipal {
     @JsonProperty("networkParticipantId")
     private Integer networkParticipantId;
 
+    @JsonProperty("companyId")
+    private Integer companyId;
+
     private String status;
 
     private String createdBy;

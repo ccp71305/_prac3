@@ -13,7 +13,10 @@ import lombok.extern.slf4j.Slf4j;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Client Resource - Supports managing a client for a network participant
@@ -40,14 +43,29 @@ public class ClientResource {
     @Timed
     @Path("/{clientId}")
     public Client getClient(@PathParam("clientId") String clientId) {
-        return persistenceLayer.getClient(clientId);
+        Client client = persistenceLayer.getClient(clientId);
+        List<ClientRole> clientRoles = persistenceLayer.getClientRoles(clientId);
+        if (clientRoles != null) {
+            client.setRoles(clientRoles.stream().map(ClientRole::getRole).collect(Collectors.toSet()));
+        }
+        return client;
     }
 
     @POST
     @Timed
     public Client addClient(Client client) {
         client.setClientSecret(cryptoLib.hash(client.getClientSecret()));
-        return persistenceLayer.createClient(client);
+        Client createdClient = persistenceLayer.createClient(client);
+        if (client.getRoles() != null && client.getRoles().size() > 0) {
+            createdClient.setRoles(new HashSet<>());
+            client.getRoles().forEach(role -> {
+                ClientRole clientRole = ClientRole.builder().clientId(client.getClientId()).role(role).effectiveStartDateUtc(new Date()).lastModifiedDateUtc(new Date()).build();
+                persistenceLayer.addClientRole(clientRole);
+                createdClient.getRoles().add(role);
+            });
+        }
+        createdClient.setClientSecret(client.getClientSecret());
+        return createdClient;
     }
 
     @PUT
@@ -69,7 +87,15 @@ public class ClientResource {
     @Path("/{clientId}")
     @Timed
     public void deleteClient(@PathParam("clientId") String clientId) {
+        persistenceLayer.deleteClientRoles(clientId);
         persistenceLayer.delete(clientId);
+    }
+
+    @GET
+    @Timed
+    @Path("/{clientId}/roles")
+    public List<ClientRole> getClientRoles(@PathParam("clientId") String clientId) {
+        return persistenceLayer.getClientRoles(clientId);
     }
 
     @POST
@@ -85,13 +111,6 @@ public class ClientResource {
         for (ClientRole clientRole : clientRoles) {
             persistenceLayer.addClientRole(clientRole);
         }
-    }
-
-    @GET
-    @Timed
-    @Path("/{clientId}/roles")
-    public List<ClientRole> getClientRoles(@PathParam("clientId") String clientId) {
-        return persistenceLayer.getClientRoles(clientId);
     }
 
     @DELETE
