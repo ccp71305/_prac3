@@ -192,8 +192,7 @@ public class AuthResource {
     @Timed
     @Path(("/invalidate"))
     public void invalidateToken(@HeaderParam("Authorization") String authorization) {
-        Token token = tokenService.validateToken(authorization);
-        tokenService.invalidateToken(token);
+        tokenService.invalidateToken(authorization);
     }
 
     private User getUserFromToken(Token token){
