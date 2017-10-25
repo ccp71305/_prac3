@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.clientconfig;
 
 
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
@@ -26,14 +27,14 @@ public class ClientConfigurationService {
     public Optional<ClientConfiguration> get(int inttraCompanyId) {
         try {
             int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-
             return clientConfigurationDao.findOne(globalParticipantId);
         } catch (NetworkParticipantNotFoundException e) {
             return Optional.empty();
         }
     }
 
-    public ClientConfiguration save(ClientConfiguration clientConfiguration) {
+    public ClientConfiguration save(InttraPrincipal inttraPrincipal, ClientConfiguration clientConfiguration) {
+        auditService.generateAudit(clientConfiguration, inttraPrincipal);
         return clientConfigurationDao.save(clientConfiguration);
     }
 }

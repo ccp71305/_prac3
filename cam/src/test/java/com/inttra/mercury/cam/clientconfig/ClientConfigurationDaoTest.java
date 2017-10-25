@@ -23,7 +23,7 @@ public class ClientConfigurationDaoTest {
 
 
     private DynamoDBMapper mapper = new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
-    private DynamoDBTableMapper<ClientConfiguration, String, ?> tableMapper = mapper.newTableMapper(ClientConfiguration.class);
+    private DynamoDBTableMapper<ClientConfiguration, Integer, ?> tableMapper = mapper.newTableMapper(ClientConfiguration.class);
     private ClientConfigurationDao configurationDao = new ClientConfigurationDao(mapper);
 
     @Before
@@ -57,14 +57,27 @@ public class ClientConfigurationDaoTest {
 
     @Test
     public void missingClientConfiguration() {
-
         Optional<ClientConfiguration> actual = configurationDao.findOne(MISSING_PARTICIPANT_ID);
-
         Assert.assertFalse(actual.isPresent());
     }
 
     @Test
     public void saveClientConfiguration() {
+        ClientConfiguration expectedConfig = ClientConfiguration.builder()
+                .forecastDefaultStartWeek(9)
+                .cutoffDay(4)
+                .cutoffWeek(40)
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                .build();
+
+        configurationDao.save(expectedConfig);
+
+        ClientConfiguration actual = tableMapper.load(GLOBAL_PARTICIPANT_ID);
+
+        Assert.assertEquals(expectedConfig.getGlobalParticipantId(), actual.getGlobalParticipantId() );
+        Assert.assertEquals(expectedConfig.getCutoffDay(), actual.getCutoffDay() );
+        Assert.assertEquals(expectedConfig.getCutoffWeek(), actual.getCutoffWeek() );
+        Assert.assertEquals(expectedConfig.getForecastDefaultStartWeek(), actual.getForecastDefaultStartWeek() );
 
     }
 }

@@ -8,6 +8,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.cam.core.model.Audit;
+import com.inttra.mercury.cam.core.model.Auditable;
 import com.inttra.mercury.cam.core.model.Versioned;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -24,7 +25,7 @@ import javax.validation.constraints.Min;
 @AllArgsConstructor
 @DynamoDBTable(tableName = "ClientConfiguration")
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class ClientConfiguration implements Versioned {
+public class ClientConfiguration implements Versioned, Auditable {
 
     @DynamoDBHashKey(attributeName = "globalParticipantId")
     private int globalParticipantId;

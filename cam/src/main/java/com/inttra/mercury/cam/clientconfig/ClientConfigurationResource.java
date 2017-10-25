@@ -39,7 +39,9 @@ public class ClientConfigurationResource {
 
     @POST
     @Timed
-    public ClientConfiguration save(ClientConfiguration configuration) {
-        return configurationService.save(configuration);
+    public ClientConfiguration save(@Context SecurityContext securityContext,
+                                    ClientConfiguration configuration) {
+        InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
+        return configurationService.save(principal, configuration);
     }
 }
