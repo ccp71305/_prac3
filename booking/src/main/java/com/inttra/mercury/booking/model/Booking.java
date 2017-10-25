@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.Auditable;
@@ -14,6 +15,10 @@ import com.inttra.mercury.util.CollectionSupport;
 
 public class Booking implements Versioned, Auditable {
 	
+	public static final String CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX = "carrierId_carrierReferenceNumber";
+	
+	public static final String SUBMITTER_ID_SHIPMENT_ID_INDEX = "submitterId_shipmentId";
+			
 	private String bookingId;
 	
 	private Integer version;
@@ -31,6 +36,10 @@ public class Booking implements Versioned, Auditable {
 	private String forwarderId;
 	
 	private String submitterId;
+	
+	private String shipmentId;
+	
+	private String carrierReferenceNumber;
 	
 	public Booking() {
 		super();
@@ -85,7 +94,7 @@ public class Booking implements Versioned, Auditable {
 		this.path = path;
 	}
 	
-	@DynamoDBIndexHashKey(globalSecondaryIndexName = "carrierId")
+	@DynamoDBIndexHashKey(globalSecondaryIndexName = CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX)
 	public String getCarrierId() {
 		return carrierId;
 	}
@@ -94,6 +103,7 @@ public class Booking implements Versioned, Auditable {
 		this.carrierId = carrierId;
 	}
 
+	@DynamoDBAttribute
 	public String getShipperId() {
 		return shipperId;
 	}
@@ -102,6 +112,7 @@ public class Booking implements Versioned, Auditable {
 		this.shipperId = shipperId;
 	}
 
+	@DynamoDBAttribute
 	public String getForwarderId() {
 		return forwarderId;
 	}
@@ -110,15 +121,34 @@ public class Booking implements Versioned, Auditable {
 		this.forwarderId = forwarderId;
 	}
 
-	@DynamoDBAttribute
+	@DynamoDBIndexHashKey(globalSecondaryIndexName = SUBMITTER_ID_SHIPMENT_ID_INDEX)
 	public String getSubmitterId() {
 		return submitterId;
 	}
 
+	@DynamoDBAttribute
 	public void setSubmitterId(String submitterId) {
 		this.submitterId = submitterId;
 	}
-	
+
+	@DynamoDBIndexRangeKey(globalSecondaryIndexName = SUBMITTER_ID_SHIPMENT_ID_INDEX)
+	public String getShipmentId() {
+		return shipmentId;
+	}
+
+	public void setShipmentId(String shipmentId) {
+		this.shipmentId = shipmentId;
+	}
+
+	@DynamoDBIndexRangeKey(globalSecondaryIndexName = CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX)
+	public String getCarrierReferenceNumber() {
+		return carrierReferenceNumber;
+	}
+
+	public void setCarrierReferenceNumber(String carrierReferenceNumber) {
+		this.carrierReferenceNumber = carrierReferenceNumber;
+	}
+
 	public Set<String> calcCarrierCounterParties() {
 		return CollectionSupport.list(getShipperId(), getForwarderId()).stream().filter(x -> x != null).collect(Collectors.toSet());
 	}

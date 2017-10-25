@@ -1,13 +1,14 @@
 package com.inttra.mercury.booking.service;
 
 import java.security.Principal;
-import java.util.HashMap;
-import java.util.Map;
+import java.time.OffsetDateTime;
 import java.util.Optional;
 
 import javax.inject.Inject;
 
+import com.inttra.mercury.booking.dao.BookingDao;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingAction;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -19,116 +20,102 @@ public class BookingService {
 
 	private PlatformService ps;
 	
+	private BookingDao bd;
+	
 	private BookingDetailDao bdd;
 	
 	private BookingLocator locator;
 	
 	private BookingEventRelay relay;
 	
-	private static final Map<BookingStateTransition, BookingState> transitions = new HashMap<BookingStateTransition, BookingState>();
-	static {
-		transitions.put(new BookingStateTransition(null,                   PartyRole.CARRIER_COUNTERPARTY, BookingAction.REQUEST),     BookingState.REQUESTED);
-		transitions.put(new BookingStateTransition(BookingState.REQUESTED, PartyRole.CARRIER_COUNTERPARTY, BookingAction.CANCEL),      BookingState.CANCELLED);
-		transitions.put(new BookingStateTransition(BookingState.PENDING,   PartyRole.CARRIER_COUNTERPARTY, BookingAction.AMEND),       BookingState.PENDING);
-		transitions.put(new BookingStateTransition(BookingState.PENDING,   PartyRole.CARRIER_COUNTERPARTY, BookingAction.CANCEL),      BookingState.CANCELLED);
-		transitions.put(new BookingStateTransition(BookingState.CONFIRMED, PartyRole.CARRIER_COUNTERPARTY, BookingAction.AMEND),       BookingState.PENDING);
-		transitions.put(new BookingStateTransition(BookingState.CONFIRMED, PartyRole.CARRIER_COUNTERPARTY, BookingAction.CANCEL),      BookingState.CANCELLED);
-		transitions.put(new BookingStateTransition(BookingState.AMENDED,   PartyRole.CARRIER_COUNTERPARTY, BookingAction.CANCEL),      BookingState.CANCELLED);
-		transitions.put(new BookingStateTransition(BookingState.CANCELLED, PartyRole.CARRIER_COUNTERPARTY, BookingAction.CANCEL),      BookingState.CANCELLED);
-		transitions.put(new BookingStateTransition(BookingState.DECLINED,  PartyRole.CARRIER_COUNTERPARTY, BookingAction.CANCEL),      BookingState.DECLINED);
-		transitions.put(new BookingStateTransition(BookingState.REPLACED,  PartyRole.CARRIER_COUNTERPARTY, BookingAction.CANCEL),      BookingState.REPLACED);
-		transitions.put(new BookingStateTransition(null,                   PartyRole.CARRIER, BookingAction.ACKNOWLEDGE), null);
-		transitions.put(new BookingStateTransition(null,                   PartyRole.CARRIER, BookingAction.DECLINE),     null);
-		transitions.put(new BookingStateTransition(null,                   PartyRole.CARRIER, BookingAction.REPLACE),     null);
-		transitions.put(new BookingStateTransition(null,                   PartyRole.CARRIER, BookingAction.CONFIRM),     BookingState.CONFIRMED);
-		transitions.put(new BookingStateTransition(BookingState.REQUESTED, PartyRole.CARRIER, BookingAction.ACKNOWLEDGE), BookingState.PENDING);
-		transitions.put(new BookingStateTransition(BookingState.REQUESTED, PartyRole.CARRIER, BookingAction.CONFIRM),     BookingState.CONFIRMED);
-		transitions.put(new BookingStateTransition(BookingState.REQUESTED, PartyRole.CARRIER, BookingAction.DECLINE),     BookingState.DECLINED);
-		transitions.put(new BookingStateTransition(BookingState.REQUESTED, PartyRole.CARRIER, BookingAction.REPLACE),     BookingState.REPLACED);
-		transitions.put(new BookingStateTransition(BookingState.AMENDED,   PartyRole.CARRIER, BookingAction.ACKNOWLEDGE), BookingState.PENDING);
-		transitions.put(new BookingStateTransition(BookingState.AMENDED,   PartyRole.CARRIER, BookingAction.CONFIRM),     BookingState.CONFIRMED);
-		transitions.put(new BookingStateTransition(BookingState.AMENDED,   PartyRole.CARRIER, BookingAction.DECLINE),     BookingState.DECLINED);
-		transitions.put(new BookingStateTransition(BookingState.AMENDED,   PartyRole.CARRIER, BookingAction.REPLACE),     BookingState.REPLACED);
-		transitions.put(new BookingStateTransition(BookingState.CANCELLED, PartyRole.CARRIER, BookingAction.DECLINE),     BookingState.CANCELLED);
-		transitions.put(new BookingStateTransition(BookingState.PENDING,   PartyRole.CARRIER, BookingAction.ACKNOWLEDGE), BookingState.PENDING);
-		transitions.put(new BookingStateTransition(BookingState.PENDING,   PartyRole.CARRIER, BookingAction.CONFIRM),     BookingState.CONFIRMED);
-		transitions.put(new BookingStateTransition(BookingState.PENDING,   PartyRole.CARRIER, BookingAction.DECLINE),     BookingState.DECLINED);
-		transitions.put(new BookingStateTransition(BookingState.PENDING,   PartyRole.CARRIER, BookingAction.REPLACE),     BookingState.REPLACED);
-		transitions.put(new BookingStateTransition(BookingState.CONFIRMED, PartyRole.CARRIER, BookingAction.CONFIRM),     BookingState.CONFIRMED);
-		transitions.put(new BookingStateTransition(BookingState.CONFIRMED, PartyRole.CARRIER, BookingAction.DECLINE),     BookingState.DECLINED);
-		transitions.put(new BookingStateTransition(BookingState.CONFIRMED, PartyRole.CARRIER, BookingAction.REPLACE),     BookingState.REPLACED);
-		transitions.put(new BookingStateTransition(BookingState.DECLINED,  PartyRole.CARRIER, BookingAction.DECLINE),     BookingState.DECLINED);
-	};
-	
 	@Inject
-	public BookingService(PlatformService ps, BookingDetailDao bdd, BookingLocator locator, BookingEventRelay relay) {
+	public BookingService(PlatformService ps, BookingDao bd, BookingDetailDao bdd, BookingLocator locator, BookingEventRelay relay) {
 		this.ps = ps;
+		this.bd = bd;
 		this.bdd = bdd;
 		this.locator = locator;
 		this.relay = relay;
 	}
 	
-	public Optional<Booking> getBooking(Input i) {
-		return locator.getBooking(i);
-	}
-	
-	public Optional<PartyRole> calcRole(Principal p, Booking b) {
-		String organization = ps.getOrganization(p);
-		if (b.getCarrierId().equals(organization)) {
-			return Optional.of(PartyRole.CARRIER);
+	public PartyRole calcRole(Principal p, Booking b) throws Exception {
+		Optional<String> organization = ps.getOrganization(p);
+		if (organization.map(x -> x.equals(b.getCarrierId())).orElse(false)) {
+			return PartyRole.CARRIER;
 		}
-		else if (b.calcCarrierCounterParties().contains(organization)) {
-			return Optional.of(PartyRole.CARRIER_COUNTERPARTY);
+		else if (organization.map(x -> b.calcCarrierCounterParties().contains(x)).orElse(false)) {
+			return PartyRole.CARRIER_COUNTERPARTY;
 		}
 		else {
-			return Optional.empty();
+			throw new SecurityException(String.format("No role for %s on booking %s", p, b.getBookingId()));
 		}
 	}
 	
-	public Optional<BookingState> calcTransition(Principal p, BookingAction be, Booking b, Input i) throws Exception {
-		Optional<PartyRole> pr = calcRole(p, b);
-		if (pr.isPresent()) {
-			BookingStateTransition bst = new BookingStateTransition(b.calcState(), pr.get(), be);
-			BookingState to = transitions.get(bst);
-			return Optional.ofNullable(to);
-		}
-		else {
-			return Optional.empty();
-		}
+	public Optional<BookingState> calcTransition(PartyRole role, BookingAction action, Optional<Booking> b, Input i) throws Exception {
+		return BookingState.calcTransition(b.map(x -> x.calcState()), role, action);
+	}
+
+	Audit newAudit(Principal p, OffsetDateTime now) {
+		Audit a = new Audit();
+		a.setCreatedBy(p.getName());
+		a.setCreatedDateUtc(now.toLocalDate());
+		a.setLastModifiedBy(p.getName());
+		a.setLastModifiedDateUtc(now.toLocalDate());
+		return a;
 	}
 	
 	public void create(Principal p, Input i) throws Exception {
+
+		OffsetDateTime now = OffsetDateTime.now();
 		
+		Audit a = newAudit(p, now);
+		
+		Booking b = new Booking();
+		b.setAudit(a);
+
+		bd.save(b);
+
+		BookingDetail detail = new BookingDetail();
+		detail.setAudit(a);
+		
+		bdd.save(detail);
+		
+		relay.bookingWasCreated(b);
 	}
 	
-	public void update(Principal p, Input i, Booking b) {
-		
+	public void update(Principal p, Input i, Booking b, PartyRole role) throws Exception {
+		BookingDetail detail = new BookingDetail();
+		bdd.save(detail);
+		relay.bookingWasUpdated(b, detail);
+	}
+
+	public void split(Principal p, Input i, Booking b) throws Exception {
 	}
 	
+	/**
+	 * Generic entry point.
+	 */
 	public void handle(Principal p, Input i) throws Exception {
-		if (i.getAction() == BookingAction.REQUEST) {
+
+		// Party P would like to perform operation O on booking B with input I
+
+		BookingAction action = i.getAction();
+		if (action == null) {
+			throw new IllegalArgumentException(String.format("Can't determine action for input %s", i));
+		}
+
+		Optional<Booking> b = locator.getBooking(i);
+		
+		if (b.isPresent()) {
+			update(p, i, b.get(), calcRole(p, b.get()));
+		}
+		else if (BookingAction.REQUEST == action) {
+			create(p, i);
+		}
+		else if (BookingAction.CONFIRM == action) {
 			create(p, i);
 		}
 		else {
-			Optional<Booking> b = locator.getBooking(i);
-			BookingAction a = i.getAction();
-			Optional<BookingState> to = calcTransition(p, a, b.get(), i);
-			if (b.isPresent()) {
-				if (to.isPresent()) {
-					BookingDetail detail = new BookingDetail();
-					bdd.save(detail);
-					relay.bookingWasUpdated(b.get(), detail);
-				}
-				else {
-					throw new Exception();
-				}
-			}
-			else if (a == BookingAction.CONFIRM && to.isPresent()) {
-				create(p, i);
-			}
-			else {
-				throw new Exception();
-			}
+			throw new IllegalArgumentException(String.format("No booking found for action %s on input %s", action, i));
 		}
 	}
 

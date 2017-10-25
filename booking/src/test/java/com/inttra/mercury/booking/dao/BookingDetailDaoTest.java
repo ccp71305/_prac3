@@ -37,7 +37,7 @@ public class BookingDetailDaoTest extends AbstractDaoTest {
 		a.setLastModifiedDateUtc(now.toLocalDate());
 		bd.setAudit(a);
 		
-		Input i = new Input(Optional.of(bookingId), BookingAction.REQUEST);
+		Input i = new Input(bookingId, BookingAction.REQUEST);
 		bd.setPayload(i);
 		
 		bdd.save(bd);
