@@ -200,6 +200,11 @@ public class OceanSchedulesLoaderTask implements Serializable {
                 List<String> carrierList = carriers.map(row -> row.mkString(), Encoders.STRING()).collectAsList();
                 log.info("Carrier List: {}", carriers);
 
+                //Showing data to call action and thus invoke persist
+                osData.show(1);
+                allServiceLoadPort.show(1);
+                preFilterSql.show(1);
+
                 // TODO: Get list of excluded carriers
                 Set<String> excludedCarriers = new HashSet<>();
 
