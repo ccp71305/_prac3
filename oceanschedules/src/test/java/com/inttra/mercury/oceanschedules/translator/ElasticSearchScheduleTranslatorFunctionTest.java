@@ -569,13 +569,14 @@ public class ElasticSearchScheduleTranslatorFunctionTest {
             Map<String, Object> elasticScheduleHit = objectMapper.readValue(new File(
                     scheduleTranslatorMockUp.
                             getElasticPayloadHitJsonFilePath()), Map.class);
-            Map<String, Object> scheduleMap = (Map<String, Object>) elasticScheduleHit.get(
-                    InttraScheduleDataResponse.SOURCE.getAttribute());
-            List<Map<String, Object>> expectedLegs = (ArrayList<Map<String, Object>>) scheduleMap.
-                    get(
+            Map<String, Object> sourceAttribute =
+                    (Map<String, Object>) elasticScheduleHit.
+                            get(InttraScheduleDataResponse.SOURCE.getAttribute());
+            List<Map<String, Object>> expectedLegs =
+                    (ArrayList<Map<String, Object>>) sourceAttribute.get(
                             InttraScheduleDataResponse.LEGS.getAttribute());
             List<Map<String, Object>> transportLegs = defaultScheduleTranslator.getTransportLegs(
-                    scheduleMap);
+                    elasticScheduleHit);
             Assert.assertEquals("Expected legs to match ", expectedLegs, transportLegs);
         } catch (IOException ex) {
             Assert.fail("IOException occurred reading json file -> " + ex.getMessage());
