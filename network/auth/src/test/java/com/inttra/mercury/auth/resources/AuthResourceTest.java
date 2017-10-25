@@ -99,6 +99,7 @@ public class AuthResourceTest {
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application")
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").networkParticipantId(1).build();
         clientResource.addClient(client);
+        clientResource.addClientRole(client.getClientId(), Arrays.asList(ClientRole.builder().clientId(client.getClientId()).role("NETWORK_USER").build()));
     }
 
     @Test
@@ -120,15 +121,12 @@ public class AuthResourceTest {
     }
 
     @Test
-    public void validateTokenPassEntitlementsFailsRolesCheck() throws Exception {
+    public void validateTokenPassEntitlements() throws Exception {
         when(entitlementsDao.getEntitlements(1))
               .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
         Token token = authenticationResource.authenticate(client.getClientId(), CLIENT_SECRET, null, null, "client_credentials", "");
-        try {
-            authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
-        } catch (WebApplicationException e) {
-            assertEquals(403, e.getResponse().getStatus());
-        }
+        authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
+        assertTrue(true);
     }
 
     @Test
@@ -178,6 +176,7 @@ public class AuthResourceTest {
 
     @AfterClass
     public static void after() {
+        clientResource.deleteClientRoles(client.getClientId());
         clientResource.deleteClient(client.getClientId());
         tokenService.deleteTokens(client.getClientId());
     }
