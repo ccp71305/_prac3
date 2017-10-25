@@ -13,7 +13,7 @@ public enum TimeAttribute {
 
     private final String attribute;
 
-    private TimeAttribute(String attribute) {
+    TimeAttribute(String attribute) {
         this.attribute = attribute;
     }
 

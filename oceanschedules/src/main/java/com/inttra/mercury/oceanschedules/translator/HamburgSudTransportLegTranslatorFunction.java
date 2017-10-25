@@ -36,10 +36,7 @@ public class HamburgSudTransportLegTranslatorFunction extends
         String vesselName = FunctionUtils.extractSingleMapAttribute().apply(vesselAttributes,
                 HamburgSudScheduleResponseAttribute.NAME.getAttribute());
         if (vesselName == null || vesselName.isEmpty()) {
-            String transportMode = getTransportType(leg);
-            if (HamburgSudScheduleResponseData.TRANSPORT_MODE_FEEDER.getAttribute().equals(transportMode)) {
-                vesselName = HamburgSudScheduleResponseData.TRANSPORT_NAME_FEEDER.getAttribute();
-            }
+            vesselName = getTransportType(leg);
         }
         return vesselName;
     }

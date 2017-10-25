@@ -78,12 +78,27 @@ public class HamburgSudTransportLegTranslatorFunctionTest {
         Assert.assertNull("Expected null result ", transportName);
     }
 
+    /**
+     * Test of getTransportName - No vessel, transport mode is Feeder
+     */
     @Test
-    public void testGetTransportNameSuccess() {
+    public void testGetTransportNameNoVesselFeederTransportSuccess() {
         System.out.println("getTransportName");
-        Map<String, Object> scheduleMap = getScheduleMap();
+        String transportMode = "Feeder";
+        Map<String, Object> scheduleMap = getScheduleMap(transportMode);
         String vesselName = hamburgSudTransportLegTranslator.getTransportName(scheduleMap);
-        Assert.assertEquals("Expected vesselName to be Feeder Vessel", "Feeder Vessel", vesselName);
+        Assert.assertEquals("Expected vesselName to be " + transportMode, transportMode, vesselName);
+    }
+
+    /**
+     * Test of getTransportName - No vessel, transport mode is Truck
+     */
+    @Test
+    public void testGetTransportNameNoVesselNonFeederTransportSuccess() {
+        String transportMode = "Truck";
+        Map<String, Object> scheduleMap = getScheduleMap(transportMode);
+        String vesselName = hamburgSudTransportLegTranslator.getTransportName(scheduleMap);
+        Assert.assertEquals("Expected vesselName to be " + transportMode, transportMode, vesselName);
     }
 
     /**
@@ -237,7 +252,7 @@ public class HamburgSudTransportLegTranslatorFunctionTest {
         Assert.assertNull("Expected null result ", transitDuration);
     }
 
-    public Map<String, Object> getScheduleMap() {
+    public Map<String, Object> getScheduleMap(String transportMode) {
         String scheduleMapString =
                 "     [\n" +
                 "      {\n" +
@@ -251,7 +266,7 @@ public class HamburgSudTransportLegTranslatorFunctionTest {
                 "          \"facilityCode\": \"\",\n" +
                 "          \"facilityName\": \"\"\n" +
                 "        },\n" +
-                "        \"transportMode\": \"Feeder\",\n" +
+                "        \"transportMode\": \"" + transportMode + "\",\n" +
                 "        \"isTransshipment\": \"false\",\n" +
                 "        \"duration\": 20,\n" +
                 "        \"cargoCutOffLT\": \"2017-03-09T09:01:00+01:00\",\n" +

@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.enrichment;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
@@ -28,6 +29,7 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
     @Override
     public void accept(List<Schedule> scheduleData, EnrichmentParameters enrichmentParameters) {
         Set<String> unLocationCodes = EnrichmentHelper.extractScheduleUnLocCodes(scheduleData);
+        unLocationCodes.addAll(EnrichmentHelper.extractTransportLegUnLocCodes(scheduleData));
         Map<String, Geography> unLocationCodeMap = EnrichmentHelper.setAlternateUnloc(geographyClient.buildGeographyMap(unLocationCodes), enrichmentParameters.getRequestQueryParams());
         applyGeographyEnrichment(scheduleData, unLocationCodeMap);
         applyCutOffOffsetTerminal(scheduleData);
@@ -35,15 +37,25 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
 
     private void applyGeographyEnrichment(List<Schedule> scheduleData, Map<String, Geography> unLocationCodeMap) {
         if (scheduleData != null && unLocationCodeMap != null) {
-            scheduleData.stream()
-                    .forEach((Schedule schedule) -> {
-                        if (FunctionUtils.mapContainsKey(unLocationCodeMap, schedule.getOriginUnloc())) {
-                            EnrichmentHelper.applyOriginEnrichment(schedule, unLocationCodeMap.get(schedule.getOriginUnloc()));
+            for (Schedule schedule :  scheduleData) {
+                if (FunctionUtils.mapContainsKey(unLocationCodeMap, schedule.getOriginUnloc())) {
+                    EnrichmentHelper.applyOriginEnrichment(schedule, unLocationCodeMap.get(schedule.getOriginUnloc()));
+                }
+                if (FunctionUtils.mapContainsKey(unLocationCodeMap, schedule.getDestinationUnloc())) {
+                    EnrichmentHelper.applyDestinationEnrichment(schedule, unLocationCodeMap.get(schedule.getDestinationUnloc()));
+                }
+                List<TransportLeg> legs = schedule.getLegs();
+                if (legs != null) {
+                    for (TransportLeg leg : legs) {
+                        if (FunctionUtils.mapContainsKey(unLocationCodeMap, leg.getDepartureUnloc())) {
+                            EnrichmentHelper.applyDepartureEnrichment(leg, unLocationCodeMap.get(leg.getDepartureUnloc()));
                         }
-                        if (FunctionUtils.mapContainsKey(unLocationCodeMap, schedule.getDestinationUnloc())) {
-                            EnrichmentHelper.applyDestinationEnrichment(schedule, unLocationCodeMap.get(schedule.getDestinationUnloc()));
+                        if (FunctionUtils.mapContainsKey(unLocationCodeMap, leg.getArrivalUnloc())) {
+                            EnrichmentHelper.applyArrivalEnrichment(leg, unLocationCodeMap.get(leg.getArrivalUnloc()));
                         }
-                    });
+                    }
+                }
+            }
         }
     }
 

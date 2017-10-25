@@ -41,7 +41,7 @@ public class InvitationValidationService {
 
         validateManagingBranch(participantByCompanyId, invitation, violationsSet);
 
-        if (!invitation.isGlobalParent()) {
+        if (!invitation.isGlobalParent() && invitation.getGlobalParticipantId() != 0) {
             validateGlobalParent(invitation, violationsSet);
         }
 

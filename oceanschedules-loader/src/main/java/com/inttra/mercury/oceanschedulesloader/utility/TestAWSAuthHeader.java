@@ -14,7 +14,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Properties;
 
 /**
- *
+ * TODO REPLICATE THIS IN UNIT TESTS
  */
 public class TestAWSAuthHeader {
     public String getIndex() throws IOException {
@@ -29,11 +29,7 @@ public class TestAWSAuthHeader {
         } catch (ResponseException re) {
             System.out.println(re.getMessage());
             System.exit(1);
-        } catch (URISyntaxException e) {
-            e.printStackTrace();
-        } catch (InvalidKeyException e) {
-            e.printStackTrace();
-        } catch (NoSuchAlgorithmException e) {
+        } catch (InvalidKeyException | NoSuchAlgorithmException e) {
             e.printStackTrace();
         } finally {
             client.close();
@@ -44,9 +40,9 @@ public class TestAWSAuthHeader {
 
     private RestClient getElasticRestClient() {
         return RestClient
-              .builder(new HttpHost("search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com",
-                    Integer.parseInt("80")))
-              .build();
+                .builder(new HttpHost("search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com",
+                        Integer.parseInt("80")))
+                .build();
     }
 
     public static void main(String args[]) throws IOException {

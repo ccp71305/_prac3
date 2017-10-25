@@ -25,6 +25,7 @@ import java.util.Date;
 public class OAuthProvider {
 
     public static final int HTTP_SUCCESS_RETURN_CODE = 200;
+    public static final int HTTP_FORBIDDEN_RETURN_CODE = 403;
 
     private Client jerseyClient;
 
@@ -55,6 +56,9 @@ public class OAuthProvider {
                 } else {
                     return token;
                 }
+            } else if (response.getStatus() == HTTP_FORBIDDEN_RETURN_CODE) {
+                response.close();
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
             } else {
                 response.close();
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);

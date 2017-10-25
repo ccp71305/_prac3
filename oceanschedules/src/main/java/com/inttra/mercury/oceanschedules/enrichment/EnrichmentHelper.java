@@ -61,10 +61,18 @@ public class EnrichmentHelper {
         Set<String> unLocCodes = new HashSet<>();
         if (scheduleData != null) {
             scheduleData.stream().forEach((Schedule schedule) -> {
-                schedule.getLegs().stream().forEach((TransportLeg leg) -> {
-                    unLocCodes.add(leg.getArrivalUnloc());
-                    unLocCodes.add(leg.getDepartureUnloc());
-                });
+                if (schedule.getLegs() != null) {
+                    schedule.getLegs().stream().forEach((TransportLeg leg) -> {
+                        if (leg != null) {
+                            if (leg.getArrivalUnloc() != null) {
+                                unLocCodes.add(leg.getArrivalUnloc());
+                            }
+                            if (leg.getDepartureUnloc() != null) {
+                                unLocCodes.add(leg.getDepartureUnloc());
+                            }
+                        }
+                    });
+                }
             });
         }
         return unLocCodes;

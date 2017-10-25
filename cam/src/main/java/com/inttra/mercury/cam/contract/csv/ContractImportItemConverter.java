@@ -28,9 +28,9 @@ public class ContractImportItemConverter implements Function<ContractCsvRecord, 
     static final String CANNOT_PARSE_EXPIRATION_DATE = "Cannot parse expiration date, dd/MM/YYYY format is required";
     static final String CANNOT_PARSE_RATE_TYPE = "Cannot parse rate type (possible values: FAK, NAC)";
     static final String CANNOT_PARSE_MQC = "Cannot parse MQC";
-    static final String CANNOT_RESOLVE_ALIAS = "Cannot resolve participant by alias";
+    static final String CANNOT_RESOLVE_ALIAS = "Cannot resolve connected participant by alias";
     static final String CONTRACT_NUMBER_BLANK = "Contract number cannot be blank";
-    static final String CANNOT_FIND_CARRIER = "Cannot find carrier by SCAC";
+    static final String CANNOT_FIND_CARRIER = "Cannot find carrier by SCAC connected to company";
     static final String CARRIER_SCAC_BLANK = "Carrier SCAC cannot be blank";
 
     private final Integer globalParticipantId;

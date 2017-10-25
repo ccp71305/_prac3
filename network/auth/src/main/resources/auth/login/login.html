@@ -18,15 +18,23 @@
         padding: 85px;
     }
 </style>
-
 <div id="okta-login-container"></div>
 
 <!-- Script to init the widget -->
 <script>
     var orgUrl = 'https://dev-369520.oktapreview.com';
 
-    var url = new URL(window.location.href);
-    var redirect_url = url.searchParams.get("redirect_url");
+    function getQueryParamByName(name) {
+        var url = window.location.href;
+        name = name.replace(/[\[\]]/g, "\\$&");
+        var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)"),
+            results = regex.exec(url);
+        if (!results) return null;
+        if (!results[2]) return '';
+        return decodeURIComponent(results[2].replace(/\+/g, " "));
+    }
+
+    var redirect_url = getQueryParamByName("redirect_url");
 
     var oktaSignIn = new OktaSignIn({
         baseUrl: orgUrl,
