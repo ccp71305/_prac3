@@ -191,9 +191,9 @@ public class OceanSchedulesLoaderTask implements Serializable {
                 log.info("Created ALL SRV LP");
 
 
-                Dataset<Row> preFilterSql = ss.sql(OSLoaderSqlStatements.GET_DESTINATION_LEGS.getSql());
-                preFilterSql.persist();
-                log.info("Created Pre Filter Sql");
+                Dataset<Row> allDestinationData = ss.sql(OSLoaderSqlStatements.GET_DESTINATION_LEGS.getSql());
+                allDestinationData.persist();
+                log.info("Created All Destination Data");
 
 
                 Dataset<Row> carriers = ss.sql(OSLoaderSqlStatements.UNIQUE_CARRIER.getSql());
@@ -203,7 +203,7 @@ public class OceanSchedulesLoaderTask implements Serializable {
                 //Showing data to call action and thus invoke persist
                 osData.show(1);
                 allServiceLoadPort.show(1);
-                preFilterSql.show(1);
+                allDestinationData.show(1);
 
                 // TODO: Get list of excluded carriers
                 Set<String> excludedCarriers = new HashSet<>();
@@ -221,9 +221,8 @@ public class OceanSchedulesLoaderTask implements Serializable {
                         Dataset<Row> service_lp = allServiceLoadPort.filter("carrier_id = " + carrier);
                         service_lp.createOrReplaceTempView("srv_lp");
 
-                        Dataset<Row> destinationData = preFilterSql.filter("carrier_id = " + carrier);
+                        Dataset<Row> destinationData = allDestinationData.filter("carrier_id = " + carrier);
                         destinationData.createOrReplaceTempView("dp");
-
 
                         Dataset<Row> all_legs = ss.sql(OSLoaderSqlStatements.GET_ALL_LEGS.getSql());
                         all_legs.createOrReplaceTempView("all_legs");
