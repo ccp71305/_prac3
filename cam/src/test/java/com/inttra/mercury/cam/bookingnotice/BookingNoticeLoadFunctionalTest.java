@@ -121,6 +121,9 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
         assertThat(bookingNotice.getFirstMainCarriage()).isNotNull();
         assertThat(bookingNotice.getFirstMainCarriage().getEstimatedDepartureDateTimeUTC()).isEqualTo("2017-04-05T08:00:00");
         assertThat(bookingNotice.getFirstMainCarriage().getPortOfLoadUNLoc()).isEqualTo("SIKOP");
+        assertThat(bookingNotice.getFirstMainCarriage().getVoyageNumber()).isEqualTo("714E");
+        assertThat(bookingNotice.getFirstMainCarriage().getVesselName()).isEqualTo("GERDA MAERSK");
+        assertThat(bookingNotice.getLastMainCarriage().getPortOfDischargeUNLoc()).isEqualTo("EGPSE");
 
         List<Reference> references = bookingNotice.getReferences();
         assertThat(references).hasSize(2).contains(

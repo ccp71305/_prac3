@@ -74,6 +74,8 @@ public class BookingNoticeMapper {
 
     private FirstMainCarriage getFirstMainCarriage(BookingRecord booking) {
         FirstMainCarriage firstMainCarriage = new FirstMainCarriage();
+        firstMainCarriage.setVesselName(booking.getMainTransportName());
+        firstMainCarriage.setVoyageNumber(booking.getMainConveyanceNumber());
         Optional.ofNullable(booking.getMainEstimatedDepartureDateTime())
                 .ifPresent(dateTime -> firstMainCarriage.setEstimatedDepartureDateTimeUTC(dateTime.format(DateTimeFormatter.ISO_DATE_TIME)));
         firstMainCarriage.setPortOfLoadUNLoc(booking.getMainPortOfLoadUnlocode());

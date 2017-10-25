@@ -61,7 +61,6 @@ public class BookingNoticeMapperTest {
                 new ReferenceRecord("7911980", 6, "Contract Number")));
         booking.setParties(singletonList(new PartyRecord(3, 917958, "DHL LOGISTIKA DOO")));
         booking.setContainers(singletonList(new ContainerRecord("42G1", 1)));
-
         //when
         BookingNotice notice = mapper.map(booking);
 
@@ -75,6 +74,8 @@ public class BookingNoticeMapperTest {
         assertThat(notice.getFirstMainCarriage()).isNotNull();
         assertThat(notice.getFirstMainCarriage().getPortOfLoadUNLoc()).isEqualTo("SIKOP");
         assertThat(notice.getFirstMainCarriage().getEstimatedDepartureDateTimeUTC()).isEqualTo("2017-01-31T07:00:00");
+        assertThat(notice.getFirstMainCarriage().getVesselName()).isEqualTo("GERDA MAERSK");
+        assertThat(notice.getFirstMainCarriage().getVoyageNumber()).isEqualTo("714E");
         assertThat(notice.getContainers())
                 .hasSize(1).containsExactly(new Container("42G1", 1));
         assertThat(notice.getReferences())
@@ -87,9 +88,6 @@ public class BookingNoticeMapperTest {
         //Not mapped yet
         assertThat(notice.getFirstMainCarriage().getLloydsCode()).isNullOrEmpty();
         assertThat(notice.getFirstMainCarriage().getServiceName()).isNullOrEmpty();
-        assertThat(notice.getFirstMainCarriage().getVesselName()).isNullOrEmpty();
-        assertThat(notice.getFirstMainCarriage().getVoyageNumber()).isNullOrEmpty();
-
     }
 
     @Test
