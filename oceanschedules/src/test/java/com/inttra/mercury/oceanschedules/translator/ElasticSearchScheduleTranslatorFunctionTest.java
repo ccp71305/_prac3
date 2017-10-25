@@ -1,7 +1,6 @@
 package com.inttra.mercury.oceanschedules.translator;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleResponseAttribute;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import java.io.File;
@@ -553,7 +552,7 @@ public class ElasticSearchScheduleTranslatorFunctionTest {
             Map elasticScheduleHit = objectMapper.readValue(new File(scheduleTranslatorMockUp.
                     getElasticPayloadHitJsonFilePath()), Map.class);
             String scheduleType = defaultScheduleTranslator.getScheduleType(elasticScheduleHit);
-            Assert.assertEquals("Expected scheduleType = unspecified ", ScheduleType.UNSPECIFIED.
+            Assert.assertEquals("Expected scheduleType = unspecified ", ScheduleType.TRANSSHIPMENT.
                     getType(), scheduleType);
         } catch (IOException ex) {
             Assert.fail("IOException occurred reading json file -> " + ex.getMessage());
@@ -567,12 +566,16 @@ public class ElasticSearchScheduleTranslatorFunctionTest {
     public void testGetTransportLegs() {
         System.out.println("getTransportLegs");
         try {
-            Map<String, Object> elasticScheduleHit = objectMapper.readValue(new File(scheduleTranslatorMockUp.
-                    getElasticPayloadHitJsonFilePath()), Map.class);
-            Map<String, Object> scheduleMap = (Map<String, Object>)elasticScheduleHit.get(InttraScheduleDataResponse.SOURCE.getAttribute());
-            List<Map<String, Object>> expectedLegs = (ArrayList<Map<String, Object>>) scheduleMap.get(
-                    InttraScheduleDataResponse.LEGS.getAttribute());
-            List<Map<String, Object>> transportLegs = defaultScheduleTranslator.getTransportLegs(scheduleMap);
+            Map<String, Object> elasticScheduleHit = objectMapper.readValue(new File(
+                    scheduleTranslatorMockUp.
+                            getElasticPayloadHitJsonFilePath()), Map.class);
+            Map<String, Object> scheduleMap = (Map<String, Object>) elasticScheduleHit.get(
+                    InttraScheduleDataResponse.SOURCE.getAttribute());
+            List<Map<String, Object>> expectedLegs = (ArrayList<Map<String, Object>>) scheduleMap.
+                    get(
+                            InttraScheduleDataResponse.LEGS.getAttribute());
+            List<Map<String, Object>> transportLegs = defaultScheduleTranslator.getTransportLegs(
+                    scheduleMap);
             Assert.assertEquals("Expected legs to match ", expectedLegs, transportLegs);
         } catch (IOException ex) {
             Assert.fail("IOException occurred reading json file -> " + ex.getMessage());
