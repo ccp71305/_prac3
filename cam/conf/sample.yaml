@@ -56,9 +56,9 @@ redshiftDataSource:
   password:
   url: jdbc:redshift://redshift-dvarsdw-1a8r0qkmbuptu.clg1zd6gqwew.us-east-1.redshift.amazonaws.com:5439/inttrars
   # Connection pool Settings
-  initialSize: 5
-  minSize: 5
-  maxSize: 35
+  initialSize: 1
+  minSize: 1
+  maxSize: 5
 
 # Companies filter for booking import. Corresponds to NetworkParticipant.globalId value
 globalBookerIds: [50828]

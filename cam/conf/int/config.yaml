@@ -49,6 +49,21 @@ serviceDefinitions:
 
 dynamoDBPrefix: inttra_int_cfast_
 
+redshiftDataSource:
+  driverClass: com.amazon.redshift.jdbc42.Driver
+  # plain text user. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
+  user: ${awsps:/inttra/int/cam/mercuryservices/redshift/login}
+  # # plain text password. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
+  password: ${awsps:/inttra/int/cam/mercuryservices/redshift/password}
+  url: jdbc:redshift://redshift-dvarsdw-1a8r0qkmbuptu.clg1zd6gqwew.us-east-1.redshift.amazonaws.com:5439/inttrars
+  # Connection pool Settings
+  initialSize: 1
+  minSize: 1
+  maxSize: 5
+
+# Companies filter for booking import. Corresponds to NetworkParticipant.globalId value
+globalBookerIds: [50828]
+
 metrics:
   frequency: 5 second                       # Default is 1 second.
   reporters:

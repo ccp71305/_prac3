@@ -47,6 +47,21 @@ serviceDefinitions:
   - name: carrier-service
     uri: https://mercury-api.beta.inttra.com
 
+redshiftDataSource:
+  driverClass: com.amazon.redshift.jdbc42.Driver
+  # plain text user. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
+  user: ${awsps:/inttra2/qa/cam/mercuryservices/redshift/login}
+  # # plain text password. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
+  password: ${awsps:/inttra2/qa/cam/mercuryservices/redshift/password}
+  url: jdbc:redshift://redshift-dvarsdw-1a8r0qkmbuptu.clg1zd6gqwew.us-east-1.redshift.amazonaws.com:5439/inttrars
+  # Connection pool Settings
+  initialSize: 1
+  minSize: 1
+  maxSize: 5
+
+# Companies filter for booking import. Corresponds to NetworkParticipant.globalId value
+globalBookerIds: [50828]
+
 dynamoDBPrefix: inttra2_qa_cfast_
 
 metrics:
