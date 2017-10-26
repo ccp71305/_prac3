@@ -13,10 +13,7 @@ import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 import static org.junit.Assert.*;
 
@@ -36,7 +33,7 @@ public class ClientResourceTest {
 
     private static List<String> clientIds = null;
 
-    private static List<String> clientRoles = new ArrayList<>();
+    private static Set<String> clientRoles = new HashSet<>();
 
     private static CryptoLib cryptoLib = new CryptoLib();
 
@@ -54,16 +51,15 @@ public class ClientResourceTest {
         expectedClientResultForRole = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").build();
         clientIds = new ArrayList<>();
 
+        ClientRole role1 = ClientRole.builder().clientId(expectedClientResultForRole.getClientId()).role("NETWORK_USER").build();
+        ClientRole role2 = ClientRole.builder().clientId(expectedClientResultForRole.getClientId()).role("OCEANSCHEDULE_USER").build();
+        clientRoles.add(role1.getRole());
+        clientRoles.add(role2.getRole());
+        expectedClientResultForRole.setRoles(clientRoles);
         Client client = instance.addClient(expectedClientResultForRole);
         clientIds.add(client.getClientId());
 
-        ClientRole role1 = ClientRole.builder().clientId(expectedClientResultForRole.getClientId()).role("NETWORK_USER").build();
-
-        ClientRole role2 = ClientRole.builder().clientId(expectedClientResultForRole.getClientId()).role("OCEANSCHEDULE_USER").build();
-
-        instance.addClientRole(expectedClientResultForRole.getClientId(), Arrays.asList(role1, role2));
-        clientRoles.add(role1.getRole());
-        clientRoles.add(role2.getRole());
+        assertEquals(2, client.getRoles().size());
     }
 
     @Test
