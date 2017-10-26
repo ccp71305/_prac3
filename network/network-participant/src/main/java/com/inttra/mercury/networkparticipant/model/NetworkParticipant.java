@@ -64,4 +64,15 @@ public class NetworkParticipant {
         }
         return null;
     }
+
+    public String getScacCode() {
+        if (identifier != null) {
+            return identifier.stream()
+                    .filter(id -> id.getType().equals(NetworkParticipantIdentifierType.scacCode))
+                    .findFirst()
+                    .map(Identifier::getValue)
+                    .orElse(null);
+        }
+        return null;
+    }
 }

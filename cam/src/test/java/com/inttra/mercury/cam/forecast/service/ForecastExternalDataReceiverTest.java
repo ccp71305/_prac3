@@ -7,13 +7,13 @@ import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.Location;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
-import com.inttra.mercury.cam.core.model.Seaport;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -23,7 +23,8 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Optional;
 
-import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataReceiver.*;
+import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataReceiver.CONNECTION_CARRIER_TYPE;
+import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataReceiver.CONNECTION_CUSTOMER_TYPE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -95,7 +96,7 @@ public class ForecastExternalDataReceiverTest {
     public void getForecastExternalData_shouldReturnProperExternalDataObject() throws Exception {
         // given
         final Integer globalParticipantId = 111;
-        final NetworkParticipant customer = new NetworkParticipant(1, "name", "companyId", 12);
+        final NetworkParticipant customer = new NetworkParticipant(1, "name", 123, null, 12);
         final Location polLocation = Location.builder().id(PORT_OF_LOAD_ID).build();
         final Location podLocation = Location.builder().id(PORT_OF_DISCHARGE_ID).build();
         final Contract contract = Contract.builder().uniqueId(CONTRACT_ID).build();

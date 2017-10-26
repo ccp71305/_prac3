@@ -37,6 +37,10 @@ public class TestUtil {
 
     @SneakyThrows(IOException.class)
     public static String prettify(String jsonString) {
+        if (jsonString == null || jsonString.isEmpty()) {
+            return "<EMPTY RESPONSE>";
+        }
+
         Object obj;
         if (jsonString.startsWith("[")) {
             obj = JSON_MAPPER.readValue(jsonString, List.class);

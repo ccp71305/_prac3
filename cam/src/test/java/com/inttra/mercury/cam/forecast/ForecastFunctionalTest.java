@@ -122,7 +122,7 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
 
         assertThat(customer2Forecasts.get(0).getYearAndWeek()).isEqualTo(201743);
         assertThat(customer2Forecasts.get(0).getQuantity()).isEqualTo(5);
-        assertThat(customer2Forecasts.get(0).getGlobalParticipantId()).isEqualTo(1);
+        assertThat(customer2Forecasts.get(0).getGlobalParticipantId()).isEqualTo(190);
 
         assertThat(customer2Forecasts.get(0).getDetails().getCustomerParticipantId()).isEqualTo(CUSTOMER_PARTICIPANT_2_ID);
         assertThat(customer2Forecasts.get(0).getDetails().getCustomerName()).isEqualTo(CUSTOMER_PARTICIPANT_2_NAME);
