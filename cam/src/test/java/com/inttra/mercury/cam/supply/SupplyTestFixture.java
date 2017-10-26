@@ -24,7 +24,7 @@ public abstract class SupplyTestFixture extends TestDataContext {
     private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock);
     private SupplyExternalDataValidator supplyExternalDataValidator = new SupplyExternalDataValidator(networkParticipantClientMock);
     private SupplyFactory supplyFactory = new SupplyFactory(auditService);
-    private SupplyService supplyService = new SupplyService(supplyDao, networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator, supplyFactory, auditService);
+    private SupplyService supplyService = new SupplyService(supplyDao, networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator, supplyFactory, auditService, forecastDao);
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()

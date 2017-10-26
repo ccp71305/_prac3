@@ -3,9 +3,11 @@ package com.inttra.mercury.cam.supply.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.supply.model.MatchedSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.service.SupplyService;
@@ -80,6 +82,34 @@ public class SupplyResource {
             return supplyService.update(supplyId, supply, user);
         } catch (SupplyService.CannotEditSupplyException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @GET
+    @Path("/search")
+    @Timed
+    public List<Supply> search(@Context SecurityContext securityContext,
+                               @QueryParam("yeak") int year,
+                               @QueryParam("week") int week,
+                               @QueryParam("portOfLoad") String portOfLoad,
+                               @QueryParam("rateType") RateType rateType,
+                               @QueryParam("carrierParticipantId") String carrierParticipantId,
+                               @QueryParam("contractId") String contractId,
+                               @QueryParam("serviceId") String serviceId) {
+        final User user = (User) securityContext.getUserPrincipal();
+        return null;
+    }
+
+    @GET
+    @Path("/bestMatch")
+    @Timed
+    public MatchedSupply search(@Context SecurityContext securityContext,
+                                @QueryParam("forecastUniqueId") String forecastUniqueId) {
+        final User user = (User) securityContext.getUserPrincipal();
+        try {
+            return supplyService.getForecastByIdAndFindMatchedSupplies(user.getCompanyId(), forecastUniqueId);
+        } catch (NetworkParticipantNotFoundException ex) {
+            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         }
     }
 }
