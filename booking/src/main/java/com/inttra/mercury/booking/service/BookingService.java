@@ -24,16 +24,22 @@ public class BookingService {
 	
 	private BookingDetailDao bdd;
 	
-	private BookingLocator locator;
+	private PartyLocator cl;
+	
+	private PartyLocator sl;
+	
+	private BookingLocator bl;
 	
 	private BookingEventRelay relay;
 	
 	@Inject
-	public BookingService(PlatformService ps, BookingDao bd, BookingDetailDao bdd, BookingLocator locator, BookingEventRelay relay) {
+	public BookingService(PlatformService ps, BookingDao bd, BookingDetailDao bdd, PartyLocator cl, PartyLocator sl, BookingLocator bl, BookingEventRelay relay) {
 		this.ps = ps;
 		this.bd = bd;
 		this.bdd = bdd;
-		this.locator = locator;
+		this.cl = cl;
+		this.sl = sl;
+		this.bl = bl;
 		this.relay = relay;
 	}
 	
@@ -63,13 +69,15 @@ public class BookingService {
 		return a;
 	}
 	
-	public void create(Principal p, Input i) throws Exception {
+	public void create(Principal p, Optional<String> carrierId, Optional<String> submitterId, Input i) throws Exception {
 
 		OffsetDateTime now = OffsetDateTime.now();
 		
 		Audit a = newAudit(p, now);
 		
 		Booking b = new Booking();
+		b.setCarrierId(carrierId.get());
+		b.setSubmitterId(submitterId.get());
 		b.setAudit(a);
 
 		bd.save(b);
@@ -96,23 +104,29 @@ public class BookingService {
 	 */
 	public void handle(Principal p, Input i) throws Exception {
 
-		// Party P would like to perform operation O on booking B with input I
+		// Party P would like to take action A on booking B with input I
 
 		BookingAction action = i.getAction();
 		if (action == null) {
 			throw new IllegalArgumentException(String.format("Can't determine action for input %s", i));
 		}
+		
+		Optional<String> carrierId = cl.getParty(i);
+		
+		Optional<String> submitterId = sl.getParty(i);
+		
+		// TODO: validate principal vs. carrierId/submitterId as defined in the message
 
-		Optional<Booking> b = locator.getBooking(i);
+		Optional<Booking> b = bl.getBooking(carrierId, submitterId, i);
 		
 		if (b.isPresent()) {
 			update(p, i, b.get(), calcRole(p, b.get()));
 		}
 		else if (BookingAction.REQUEST == action) {
-			create(p, i);
+			create(p, carrierId, submitterId, i);
 		}
 		else if (BookingAction.CONFIRM == action) {
-			create(p, i);
+			create(p, carrierId, submitterId, i);
 		}
 		else {
 			throw new IllegalArgumentException(String.format("No booking found for action %s on input %s", action, i));

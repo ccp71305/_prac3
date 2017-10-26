@@ -12,21 +12,15 @@ import com.inttra.mercury.booking.model.BookingAction;
 import com.inttra.mercury.booking.model.Input;
 
 /**
- * Examine received input and determine the Booking object, if any, associated with it.
+ * Logic for deriving booking records from inputs.
  */
 public class BookingLocator {
 	
 	private BookingDao bd;
 	
-	private PartyLocator carrierLocator;
-
-	private PartyLocator submitterLocator;
-	
 	@Inject
-	public BookingLocator(BookingDao bd, PartyLocator carrierLocator, PartyLocator submitterLocator) {
+	public BookingLocator(BookingDao bd) {
 		this.bd = bd;
-		this.carrierLocator = carrierLocator;
-		this.submitterLocator = submitterLocator;
 	}
 
 	public Optional<Booking> findBySubmitterIdAndShipmentId(String submitterId, String shipmentId) throws Exception {
@@ -61,13 +55,10 @@ public class BookingLocator {
 		}
 	}
 	
-	public Optional<Booking> getBooking(Input i) throws Exception {
-
-		Optional<String> submitterId = submitterLocator.getParty(i);
-		
-		Optional<String> carrierId = carrierLocator.getParty(i);
+	public Optional<Booking> getBooking(Optional<String> carrierId, Optional<String> submitterId, Input i) throws Exception {
 
 		Optional<String> bookingId = i.getBookingId();
+
 		if (bookingId.isPresent()) {
 			return bd.findOne(bookingId.get());
 		}

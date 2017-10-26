@@ -2,12 +2,18 @@ package com.inttra.mercury.booking.service;
 
 import java.util.Optional;
 
+import javax.inject.Inject;
+
 import com.inttra.mercury.booking.model.Input;
 
+/**
+ * Logic for deriving carrier identity from booking inputs.
+ */
 public class CarrierLocator implements PartyLocator {
 
 	private PlatformService ps;
 	
+	@Inject
 	public CarrierLocator(PlatformService ps) {
 		this.ps = ps;
 	}

@@ -40,6 +40,10 @@ public class BookingServiceTest {
 		Mockito.when(b.getForwarderId()).thenReturn(forwarderId);
 		Mockito.when(b.calcCarrierCounterParties()).thenCallRealMethod();
 		
+		PartyLocator cl = Mockito.mock(PartyLocator.class);
+
+		PartyLocator sl = Mockito.mock(PartyLocator.class);
+
 		BookingLocator locator = Mockito.mock(BookingLocator.class);
 		
 		BookingDao bd = Mockito.mock(BookingDao.class);
@@ -48,7 +52,7 @@ public class BookingServiceTest {
 		
 		BookingEventRelay relay = Mockito.mock(BookingEventRelay.class);
 		
-		BookingService bs = new BookingService(ps, bd, bdd, locator, relay);
+		BookingService bs = new BookingService(ps, bd, bdd, cl, sl, locator, relay);
 		
 		Assert.assertEquals(bs.calcRole(forwarderPrincipal, b), PartyRole.CARRIER_COUNTERPARTY);
 		Assert.assertEquals(bs.calcRole(shipperPrincipal, b), PartyRole.CARRIER_COUNTERPARTY);
@@ -70,9 +74,13 @@ public class BookingServiceTest {
 		
 		BookingDetailDao bdd = Mockito.mock(BookingDetailDao.class);
 		
+		PartyLocator cl = Mockito.mock(PartyLocator.class);
+
+		PartyLocator sl = Mockito.mock(PartyLocator.class);
+		
 		BookingEventRelay relay = Mockito.mock(BookingEventRelay.class);
 		
-		BookingService bs = new BookingService(ps, bd, bdd, locator, relay);
+		BookingService bs = new BookingService(ps, bd, bdd, cl, sl, locator, relay);
 		
 		Booking b = Mockito.mock(Booking.class);
 		Mockito.when(b.getCarrierId()).thenReturn(TestSupport.genRandomString("CARRIER_"));
@@ -82,17 +90,19 @@ public class BookingServiceTest {
 
 	}
 	
-	@Test
+	@Test(expectedExceptions = IllegalArgumentException.class)
 	public void testHandleUpdateBookingNotFound() throws Exception {
 
 		PlatformService ps = Mockito.mock(PlatformService.class);
-
+		
 		BookingDao bd = Mockito.mock(BookingDao.class);
 		
 		BookingDetailDao bdd = Mockito.mock(BookingDetailDao.class);
+		
+		String carrierId = TestSupport.genRandomString("CARRIER_");
 
 		BookingLocator locator = Mockito.mock(BookingLocator.class);
-		Mockito.when(locator.getBooking(Mockito.any(Input.class))).thenReturn(Optional.empty());
+		Mockito.when(locator.getBooking(Mockito.any(Optional.class), Mockito.any(Optional.class), Mockito.any(Input.class))).thenReturn(Optional.empty());
 
 		BookingEventRelay relay = Mockito.mock(BookingEventRelay.class);
 		
@@ -100,9 +110,14 @@ public class BookingServiceTest {
 		
 		Input i = Mockito.mock(Input.class);
 		Mockito.when(i.getBookingId()).thenReturn(Optional.of(TestSupport.genRandomString("BOOKING_")));
-		Mockito.when(i.getAction()).thenReturn(BookingAction.CONFIRM);
+		Mockito.when(i.getAction()).thenReturn(BookingAction.ACKNOWLEDGE);
 		
-		BookingService bs = new BookingService(ps, bd, bdd, locator, relay);
+		PartyLocator cl = Mockito.mock(PartyLocator.class);
+		Mockito.when(cl.getParty(Mockito.eq(i))).thenReturn(Optional.of(carrierId));
+
+		PartyLocator sl = Mockito.mock(PartyLocator.class);
+
+		BookingService bs = new BookingService(ps, bd, bdd, cl, sl, locator, relay);
 		
 		bs.handle(p, i);
 	}
