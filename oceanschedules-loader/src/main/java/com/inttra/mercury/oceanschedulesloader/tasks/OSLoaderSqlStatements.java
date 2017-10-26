@@ -109,14 +109,15 @@ public enum OSLoaderSqlStatements {
                     " ts_legs.leg2_DESTINATION_PORT_DESCRIPTION, " +
                     " ts_legs.leg2_DESTINATION_PORT_UN_CODE, " +
                     " ts_legs.leg2_DESTINATION_ARRIVAL_DATE, " +
-                    " ts_legs.leg2_SERVICE_NAME, " +
-                    " case when isnull(f.transshipmentPortUncode) then 1 " +
-                    "      when f.transshipmentPortUncode = ts_legs.leg2_LOAD_PORT_UN_CODE then 1 " +
-                    "      else 0 end as include_ts " +
+                    " ts_legs.leg2_SERVICE_NAME " +
                     "from ts_legs " +
-                    "left join services_ts_filter f " +
-                    "on f.leg1ServiceName = ts_legs.leg1_SERVICE_NAME " +
-                    "and f.leg2ServiceName = ts_legs.leg2_SERVICE_NAME "
+                    "where not exists ( " +
+                    "  select 1 " +
+                    "  from services_ts_filter f " +
+                    "  where f.leg1ServiceName = ts_legs.leg1_SERVICE_NAME " +
+                    "  and f.leg2ServiceName = ts_legs.leg2_SERVICE_NAME " +
+                    "  and f.transshipmentPortUncode != ts_legs.leg2_LOAD_PORT_UN_CODE " +
+                    ")"
     ),
 
     GET_DIRECT_AND_TS(
@@ -172,8 +173,7 @@ public enum OSLoaderSqlStatements {
                     "and ts.leg1_VESSEL_NAME = os.VESSEL_NAME " +
                     "and ts.leg1_SERVICE_NAME = os.SERVICE_NAME " +
                     "and ts.leg2_DESTINATION_PORT_ID = os.DESTINATION_PORT_ID " +
-                    "and ts.leg2_DESTINATION_ARRIVAL_DATE = os.DESTINATION_ARRIVAL_DATE " +
-                    "and ts.include_ts = 1"
+                    "and ts.leg2_DESTINATION_ARRIVAL_DATE = os.DESTINATION_ARRIVAL_DATE "
     ),
     UNIQUE_CARRIER_SERVICE_LOAD_PORT(
             "SELECT DISTINCT CARRIER_ID, SERVICE_NAME, LOAD_PORT_ID from os"
