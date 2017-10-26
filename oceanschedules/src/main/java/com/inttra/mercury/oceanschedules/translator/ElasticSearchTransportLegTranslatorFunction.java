@@ -87,7 +87,7 @@ public class ElasticSearchTransportLegTranslatorFunction extends TransportLegTra
 
     @Override
     public Boolean getTransshipmentIndicator(Map leg) {
-        Integer seqquence =   getSequence(leg);
+        Integer seqquence = getSequence(leg);
         if (seqquence == null) {
             return null;
         } else if (seqquence.intValue() == 1) {
