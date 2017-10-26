@@ -17,6 +17,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Singleton
 public class ForecastService {
@@ -47,6 +48,10 @@ public class ForecastService {
                                final YearAndWeek to) throws NetworkParticipantNotFoundException {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         return forecastDao.findForecasts(globalParticipantId, from, to);
+    }
+
+    public Optional<Forecast> findById(final String forecastId) {
+        return forecastDao.findOne(forecastId);
     }
 
     public List<Forecast> save(final User user,

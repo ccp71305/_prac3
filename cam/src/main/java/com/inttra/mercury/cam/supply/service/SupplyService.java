@@ -11,6 +11,7 @@ import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
+import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.MatchedSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupplyExternalData;
@@ -32,7 +33,7 @@ public class SupplyService {
     private final SupplyExternalDataValidator supplyExternalDataValidator;
     private final SupplyFactory supplyFactory;
     private final AuditService auditService;
-    private final ForecastDao forecastDao;
+    private final ForecastService forecastService;
 
     @Inject
     public SupplyService(SupplyDao supplyDao,
@@ -41,7 +42,7 @@ public class SupplyService {
                          SupplyExternalDataValidator supplyExternalDataValidator,
                          SupplyFactory supplyFactory,
                          AuditService auditService,
-                         ForecastDao forecastDao) {
+                         ForecastService forecastService) {
 
         this.supplyDao = supplyDao;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
@@ -49,7 +50,7 @@ public class SupplyService {
         this.supplyExternalDataValidator = supplyExternalDataValidator;
         this.supplyFactory = supplyFactory;
         this.auditService = auditService;
-        this.forecastDao = forecastDao;
+        this.forecastService = forecastService;
     }
 
     public List<Supply> find(Integer inttraCompanyId, YearAndWeek from, YearAndWeek to) throws NetworkParticipantNotFoundException {
@@ -77,25 +78,23 @@ public class SupplyService {
         throw new CannotEditSupplyException("Supply not found");
     }
 
-    public MatchedSupply getForecastByIdAndFindMatchedSupplies(final int inttraCompanyId,
-                                                               final String forecastUniqueId) throws NetworkParticipantNotFoundException {
+    public MatchedSupply findMatchedSupplies(final int inttraCompanyId,
+                                             final Forecast forecast)
+            throws NetworkParticipantNotFoundException {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-        final Optional<Forecast> optionalForecast = forecastDao.findOne(forecastUniqueId);
 
-        return optionalForecast.map(forecast -> {
-            final YearAndWeek yearAndWeek = YearAndWeek.valueOf(forecast.getYearAndWeek());
-            final Seaport portOfLoad = forecast.getDetails().getPortOfLoad();
-            final List<AllocationPreference> allocationPreferences = forecast.getDetails().getAllocationPreferences();
+        final YearAndWeek yearAndWeek = YearAndWeek.valueOf(forecast.getYearAndWeek());
+        final Seaport portOfLoad = forecast.getDetails().getPortOfLoad();
+        final List<AllocationPreference> allocationPreferences = forecast.getDetails().getAllocationPreferences();
 
-            final List<Supply> matchedSuppliesByWeek = supplyDao.findSupplies(globalParticipantId, yearAndWeek, yearAndWeek);
-            // TODO :match by service and trade lane if port of load does not match
-            return findMatchedSupplies(matchedSuppliesByWeek, portOfLoad, allocationPreferences);
-        }).orElse(null);
+        final List<Supply> matchedSuppliesByWeek = supplyDao.findSupplies(globalParticipantId, yearAndWeek, yearAndWeek);
+        // TODO :match by service and trade lane if port of load does not match
+        return findMatchedSupplies(matchedSuppliesByWeek, portOfLoad, allocationPreferences);
     }
 
-    private MatchedSupply findMatchedSupplies(List<Supply> supplies,
-                                             Seaport portOfLoad,
-                                             List<AllocationPreference> allocationPreferences) {
+    private MatchedSupply findMatchedSupplies(final List<Supply> supplies,
+                                              final Seaport portOfLoad,
+                                              final List<AllocationPreference> allocationPreferences) {
         final List<Supply> matchedSuppliesByPortOfLoad = supplies.stream()
                 .filter(s -> s.getPort() != null && s.getPort().getLocationId() == portOfLoad.getLocationId())
                 .collect(Collectors.toList());
