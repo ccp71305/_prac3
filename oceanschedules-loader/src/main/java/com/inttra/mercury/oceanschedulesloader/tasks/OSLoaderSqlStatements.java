@@ -69,21 +69,54 @@ public enum OSLoaderSqlStatements {
                     " all_legs.leg2_DESTINATION_PORT_DESCRIPTION, " +
                     " all_legs.leg2_DESTINATION_PORT_UN_CODE, " +
                     " all_legs.leg2_DESTINATION_ARRIVAL_DATE, " +
-                    " all_legs.leg2_SERVICE_NAME, " +
-                    " case when isnull(f.transshipmentPortUncode) then 1 " +
-                    "      when f.transshipmentPortUncode = all_legs.leg2_LOAD_PORT_UN_CODE then 1 " +
-                    "      else 0 end as include_ts " +
+                    " all_legs.leg2_SERVICE_NAME " +
                     "from all_legs " +
-                    "left join services_ts_filter f " +
-                    "on f.carrierId = all_legs.leg1_CARRIER_ID " +
-                    "and f.leg1ServiceName = all_legs.leg1_SERVICE_NAME " +
-                    "and f.leg2ServiceName = all_legs.leg2_SERVICE_NAME " +
                     "where not exists ( " +
                     "	select 1 " +
                     "	from srv_lp cs " +
                     "	where cs.SERVICE_NAME = all_legs.leg1_SERVICE_NAME " +
                     "	and cs.LOAD_PORT_ID = all_legs.leg2_DESTINATION_PORT_ID " +
                     ")"
+    ),
+    
+    APPLY_SERVICE_FILTER_TS_LEGS(
+            "select ts_legs.leg1_SCHEDULE_ID, " +
+                    " ts_legs.leg1_CARRIER_ID, " +
+                    " ts_legs.leg1_COMPANY_NAME, " +
+                    " ts_legs.leg1_VESSEL_NAME, " +
+                    " ts_legs.leg1_VOYAGE_NUMBER, " +
+                    " ts_legs.leg1_LLOYDS_NUMBER, " +
+                    " ts_legs.leg1_LOAD_PORT_ID, " +
+                    " ts_legs.leg1_LOAD_PORT_DESCRIPTION, " +
+                    " ts_legs.leg1_LOAD_PORT_UN_CODE, " +
+                    " ts_legs.leg1_LOAD_DEPARTURE_DATE, " +
+                    " ts_legs.leg1_DESTINATION_PORT_ID, " +
+                    " ts_legs.leg1_DESTINATION_PORT_DESCRIPTION, " +
+                    " ts_legs.leg1_DESTINATION_PORT_UN_CODE, " +
+                    " ts_legs.leg1_DESTINATION_ARRIVAL_DATE, " +
+                    " ts_legs.leg1_SERVICE_NAME, " +
+                    " ts_legs.leg2_SCHEDULE_ID, " +
+                    " ts_legs.leg2_CARRIER_ID, " +
+                    " ts_legs.leg2_COMPANY_NAME, " +
+                    " ts_legs.leg2_VESSEL_NAME, " +
+                    " ts_legs.leg2_VOYAGE_NUMBER, " +
+                    " ts_legs.leg2_LLOYDS_NUMBER, " +
+                    " ts_legs.leg2_LOAD_PORT_ID, " +
+                    " ts_legs.leg2_LOAD_PORT_DESCRIPTION, " +
+                    " ts_legs.leg2_LOAD_PORT_UN_CODE, " +
+                    " ts_legs.leg2_LOAD_DEPARTURE_DATE, " +
+                    " ts_legs.leg2_DESTINATION_PORT_ID, " +
+                    " ts_legs.leg2_DESTINATION_PORT_DESCRIPTION, " +
+                    " ts_legs.leg2_DESTINATION_PORT_UN_CODE, " +
+                    " ts_legs.leg2_DESTINATION_ARRIVAL_DATE, " +
+                    " ts_legs.leg2_SERVICE_NAME, " +
+                    " case when isnull(f.transshipmentPortUncode) then 1 " +
+                    "      when f.transshipmentPortUncode = ts_legs.leg2_LOAD_PORT_UN_CODE then 1 " +
+                    "      else 0 end as include_ts " +
+                    "from ts_legs " +
+                    "left join services_ts_filter f " +
+                    "on f.leg1ServiceName = ts_legs.leg1_SERVICE_NAME " +
+                    "and f.leg2ServiceName = ts_legs.leg2_SERVICE_NAME "
     ),
 
     GET_DIRECT_AND_TS(
@@ -133,9 +166,8 @@ public enum OSLoaderSqlStatements {
                     " ts.leg2_DESTINATION_ARRIVAL_DATE, " +
                     " ts.leg2_SERVICE_NAME " +
                     "from lp os " +
-                    "left outer join ts_legs ts " +
-                    "on ts.leg1_CARRIER_ID = os.CARRIER_ID " +
-                    "and ts.leg1_LOAD_PORT_ID = os.LOAD_PORT_ID " +
+                    "left outer join filtered_ts_legs ts " +
+                    "on ts.leg1_LOAD_PORT_ID = os.LOAD_PORT_ID " +
                     "and ts.leg1_LOAD_DEPARTURE_DATE = os.LOAD_DEPARTURE_DATE  " +
                     "and ts.leg1_VESSEL_NAME = os.VESSEL_NAME " +
                     "and ts.leg1_SERVICE_NAME = os.SERVICE_NAME " +

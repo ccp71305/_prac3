@@ -4,13 +4,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
-
-import com.inttra.mercury.oceanschedulesloader.model.OSRecordFieldIndex;
 import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedulesloader.model.OSRecord;
+import com.inttra.mercury.oceanschedulesloader.model.OSRecordFieldIndex;
 import com.inttra.mercury.oceanschedulesloader.model.ServicesTransshipmentPort;
 import com.inttra.mercury.oceanschedulesloader.utility.CSVReader;
-import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
@@ -22,17 +20,10 @@ import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
 import org.elasticsearch.spark.rdd.api.java.JavaEsSpark;
-import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
-import com.inttra.mercury.oceanschedulesloader.model.OSRecord;
-import com.inttra.mercury.oceanschedulesloader.utility.CSVReader;
-import org.elasticsearch.spark.sql.api.java.JavaEsSparkSQL;
 
 import java.io.IOException;
 import java.io.Serializable;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -204,7 +195,6 @@ public class OceanSchedulesLoaderTask implements Serializable {
                 };
 
                 MapFunction excludedRowToOSRecord = (MapFunction<Row, OSRecord>) row -> {
-                    List<Map<String, Object>> legs = new ArrayList<>();
                     return new OSRecord(
                             row.getAs("SCHEDULE_ID"),
                             row.getAs("CARRIER_ID"),
@@ -222,47 +212,44 @@ public class OceanSchedulesLoaderTask implements Serializable {
                             row.getAs("DESTINATION_ARRIVAL_DATE"),
                             row.getAs("SERVICE_NAME"),
                             null);
-
                 };
 
                 String servicesTSSourceFileName = oceanSchedulesS3FileGrabberTask.getorCreateServicesTransshipmentFilterFile(oceanSchedulesLoaderConfig.getS3Config());
                 JavaRDD<ServicesTransshipmentPort> service_ts_rdd_records = jsc.textFile(servicesTSSourceFileName).map(fileToServicesTransshipmentPort);
                 Dataset<Row> allServicesFilter = ss.createDataFrame(service_ts_rdd_records, ServicesTransshipmentPort.class);
-                allServicesFilter.createOrReplaceTempView("all_services_ts_filter");
-                allServicesFilter.show();
+                allServicesFilter.persist();
+                allServicesFilter.show(1);
                 log.info("Created Services TS RDD");
 
                 Dataset<Row> osData = ss.createDataFrame(os_rdd_records, OSRecord.class);
                 osData.persist();
-
                 osData.createOrReplaceTempView("os");
+                osData.show(1);
                 log.info("Created OS");
 
                 Dataset<Row> allServiceLoadPort = ss.sql(OSLoaderSqlStatements.UNIQUE_CARRIER_SERVICE_LOAD_PORT.getSql());
                 allServiceLoadPort.persist();
                 allServiceLoadPort.createOrReplaceTempView("all_srv_lp");
+                allServiceLoadPort.show(1);
                 log.info("Created ALL SRV LP");
 
                 Dataset<Row> allDestinationData = ss.sql(OSLoaderSqlStatements.GET_DESTINATION_LEGS.getSql());
                 allDestinationData.persist();
+                allDestinationData.show(1);
                 log.info("Created All Destination Data");
 
                 Dataset<Row> carriers = ss.sql(OSLoaderSqlStatements.UNIQUE_CARRIER.getSql());
                 List<String> carrierList = carriers.map(row -> row.mkString(), Encoders.STRING()).collectAsList();
                 log.info("Carrier List: {}", carrierList);
 
-                //Showing data to call action and thus invoke persist
-                osData.show(1);
-                allServiceLoadPort.show(1);
-                allDestinationData.show(1);
-
                 for (String carrier : carrierList) {
-                    log.info("Processing carrier {}", carrier);
+                    log.info("Processing carrier ID: {}", carrier);
                     Dataset<Row> carrierData = osData.filter("carrier_id = " + carrier);
                     carrierData.createOrReplaceTempView("lp");
 
                     //JavaRDD<OSRecordWithLegs> es_upload;
                     JavaRDD<OSRecord> es_upload;
+
                     // Only process (find transhipment) for carrier which are not excluded
                     if (!excludedCarriers.contains(carrier)) {
                         Dataset<Row> services_filter = allServicesFilter.filter("carrierId = " + carrier);
@@ -280,10 +267,12 @@ public class OceanSchedulesLoaderTask implements Serializable {
                         Dataset<Row> ts_legs = ss.sql(OSLoaderSqlStatements.GET_TS_LEGS.getSql());
                         ts_legs.createOrReplaceTempView("ts_legs");
 
-                        Dataset<Row> direct_and_ts = ss.sql(OSLoaderSqlStatements.GET_DIRECT_AND_TS.getSql());
+                        Dataset<Row> filtered_ts_legs = ss.sql(OSLoaderSqlStatements.APPLY_SERVICE_FILTER_TS_LEGS.getSql());
+                        filtered_ts_legs.createOrReplaceTempView("filtered_ts_legs");
 
+                        Dataset<Row> direct_and_ts = ss.sql(OSLoaderSqlStatements.GET_DIRECT_AND_TS.getSql());
                         log.info("Save direct + ts to es");
-                        //es_upload = direct_and_ts.map(SqlResultsToOSRecordWithLegsMap,Encoders.bean(OSRecordWithLegs.class)).toJavaRDD();
+
                         es_upload = direct_and_ts.map(sqlResultsToOSRecord,Encoders.bean(OSRecord.class)).toJavaRDD();
                     } else {
                         es_upload = carrierData.map(excludedRowToOSRecord,Encoders.bean(OSRecord.class)).toJavaRDD();
