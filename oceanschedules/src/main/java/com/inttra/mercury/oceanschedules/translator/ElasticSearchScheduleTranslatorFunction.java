@@ -94,6 +94,12 @@ public class ElasticSearchScheduleTranslatorFunction extends ScheduleTranslatorF
 
     @Override
     public String getScheduleType(Map scheduleDataHit) {
+        if (scheduleDataHit == null) {
+            return null;
+        }
+        if (getTransportLegs(scheduleDataHit).size() > 0) {
+            return ScheduleType.TRANSSHIPMENT.getType();
+        }
         return ScheduleType.UNSPECIFIED.getType();
     }
 
@@ -105,16 +111,16 @@ public class ElasticSearchScheduleTranslatorFunction extends ScheduleTranslatorF
     /**
      * This method returns transshipment legs
      *
-     * @param legs
+     * @param scheduleMap - Map representing a schedule
      * @return List of maps representing transhipment legs
      */
     @Override
-    public List<Map<String, Object>> getTransportLegs(Map<String, Object> legs) {
+    public List<Map<String, Object>> getTransportLegs(Map<String, Object> scheduleMap) {
+        Map sourceScheduleMap = getSourceAttribute(scheduleMap);
         List<Map<String, Object>> transportLegs = FunctionUtils.extractListOfMapAttributes().apply(
-                legs, InttraScheduleDataResponse.LEGS.getAttribute());
+                sourceScheduleMap, InttraScheduleDataResponse.LEGS.getAttribute());
         return transportLegs;
     }
-
 
     private String extractAttributeFromSourceAttribute(Map scheduleDataHit, String attribute) {
         HashMap sourceAttribute = getSourceAttribute(scheduleDataHit);
