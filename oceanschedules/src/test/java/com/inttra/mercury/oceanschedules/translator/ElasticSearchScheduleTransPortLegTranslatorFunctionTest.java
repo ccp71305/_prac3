@@ -3,9 +3,7 @@ package com.inttra.mercury.oceanschedules.translator;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleLegResponse;
-import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
-import mockit.Deencapsulation;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
@@ -19,11 +17,8 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import static org.hamcrest.CoreMatchers.instanceOf;
 
 /**
  * test class for DefaultScheduleTranslator
@@ -112,8 +107,12 @@ public class ElasticSearchScheduleTransPortLegTranslatorFunctionTest {
      */
     @Test
     public void testGetTransshipmentIndicatorPass() {
-        Boolean isTranshipment = defaultScheduleLegTranslator.getTransshipmentIndicator(validScheduleLegMap);
-        Assert.assertEquals("Expected transhipment to be true", Boolean.TRUE, isTranshipment);
+        Map<String, Object> leg1 = validScheduleLegsMap.get(0);
+        Map<String, Object> leg2 = validScheduleLegsMap.get(1);
+        Boolean leg1isTranshipment = defaultScheduleLegTranslator.getTransshipmentIndicator(leg1);
+        Boolean leg2isTranshipment = defaultScheduleLegTranslator.getTransshipmentIndicator(leg2);
+        Assert.assertEquals(Boolean.FALSE, leg1isTranshipment);
+        Assert.assertEquals(Boolean.TRUE, leg2isTranshipment);
     }
 
     /**
