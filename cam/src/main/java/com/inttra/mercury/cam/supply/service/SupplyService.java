@@ -19,7 +19,9 @@ import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
+import java.util.Comparator;
 import java.util.stream.Collectors;
 
 @Singleton
@@ -76,27 +78,26 @@ public class SupplyService {
     }
 
     public MatchedSupply getForecastByIdAndFindMatchedSupplies(final int inttraCompanyId,
-                                             final String forecastUniqueId) throws NetworkParticipantNotFoundException {
+                                                               final String forecastUniqueId) throws NetworkParticipantNotFoundException {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         final Optional<Forecast> optionalForecast = forecastDao.findOne(forecastUniqueId);
 
-        if (optionalForecast.isPresent()) {
-            final YearAndWeek yearAndWeek = YearAndWeek.valueOf(optionalForecast.get().getYearAndWeek());
-            final Seaport portOfLoad = optionalForecast.get().getDetails().getPortOfLoad();
-            final List<AllocationPreference> allocationPreferences = optionalForecast.get().getDetails().getAllocationPreferences();
+        return optionalForecast.map(forecast -> {
+            final YearAndWeek yearAndWeek = YearAndWeek.valueOf(forecast.getYearAndWeek());
+            final Seaport portOfLoad = forecast.getDetails().getPortOfLoad();
+            final List<AllocationPreference> allocationPreferences = forecast.getDetails().getAllocationPreferences();
 
             final List<Supply> matchedSuppliesByWeek = supplyDao.findSupplies(globalParticipantId, yearAndWeek, yearAndWeek);
             // TODO :match by service and trade lane if port of load does not match
             return findMatchedSupplies(matchedSuppliesByWeek, portOfLoad, allocationPreferences);
-        }
-        return null;
+        }).orElse(null);
     }
 
-    public MatchedSupply findMatchedSupplies(List<Supply> supplies,
+    private MatchedSupply findMatchedSupplies(List<Supply> supplies,
                                              Seaport portOfLoad,
                                              List<AllocationPreference> allocationPreferences) {
         final List<Supply> matchedSuppliesByPortOfLoad = supplies.stream()
-                .filter(s -> s.getPort() != null ? s.getPort().getLocationId() == portOfLoad.getLocationId() : false)
+                .filter(s -> s.getPort() != null && s.getPort().getLocationId() == portOfLoad.getLocationId())
                 .collect(Collectors.toList());
         final List<List<Supply>> matchedSuppliesByAllocationPreferences = allocationPreferences.stream()
                 .map(allocationPreference -> {
@@ -119,10 +120,10 @@ public class SupplyService {
         final Integer serviceId = allocationPreference.getServiceId();
 
         return supplies.stream()
-                .filter(s -> s.getRateType() == rateType)
-                .filter(s -> carrierParticipantId != null ? s.getDetails().getCarrierParticipantId() == carrierParticipantId : true)
-                .filter(s -> contractId != null ? s.getDetails().getContractId() == contractId : true)
-                .filter(s -> serviceId != null ? s.getDetails().getServiceId() == serviceId : true)
+                .filter(s -> rateType == s.getRateType())
+                .filter(s -> carrierParticipantId == null || carrierParticipantId.equals(s.getDetails().getCarrierParticipantId()))
+                .filter(s -> contractId == null || contractId.equals(s.getDetails().getContractId()))
+                .filter(s -> serviceId == null || serviceId.equals(s.getDetails().getServiceId()))
                 .sorted(Comparator.comparingInt(Supply::getTeuQuantity).reversed())
                 .collect(Collectors.toList());
     }

@@ -86,22 +86,7 @@ public class SupplyResource {
     }
 
     @GET
-    @Path("/search")
-    @Timed
-    public List<Supply> search(@Context SecurityContext securityContext,
-                               @QueryParam("yeak") int year,
-                               @QueryParam("week") int week,
-                               @QueryParam("portOfLoad") String portOfLoad,
-                               @QueryParam("rateType") RateType rateType,
-                               @QueryParam("carrierParticipantId") String carrierParticipantId,
-                               @QueryParam("contractId") String contractId,
-                               @QueryParam("serviceId") String serviceId) {
-        final User user = (User) securityContext.getUserPrincipal();
-        return null;
-    }
-
-    @GET
-    @Path("/bestMatch")
+    @Path("/best-match")
     @Timed
     public MatchedSupply search(@Context SecurityContext securityContext,
                                 @QueryParam("forecastUniqueId") String forecastUniqueId) {
