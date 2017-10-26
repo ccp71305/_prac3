@@ -115,7 +115,7 @@ public class BookingNoticeMapperTest {
     }
 
     private void initNetworkParticipantClientMock() {
-        NetworkParticipant maerskParticipant = new NetworkParticipant(1, "Maersk", CARRIER_COMPANY_ID.toString(), MAERSK_SCAC, 1);
+        NetworkParticipant maerskParticipant = new NetworkParticipant(1, "Maersk", CARRIER_COMPANY_ID, MAERSK_SCAC, 1);
         given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(eq(CARRIER_COMPANY_ID))).willReturn(Optional.of(maerskParticipant));
     }
 }

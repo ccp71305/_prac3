@@ -14,6 +14,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static java.util.Arrays.asList;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,9 +28,10 @@ import static org.mockito.Mockito.verify;
 @RunWith(MockitoJUnitRunner.class)
 public class BookingLoaderServiceTest {
 
-    private int GLOBAL_ID = 1;
-    private String KNOWN_INTTRA_COMPANY_ID_1 = "11";
-    private String KNOWN_INTTRA_COMPANY_ID_2 = "22";
+    private static final Integer PARENT_PARTICIPANT_INTTRA_ID = 834286;
+    private static final int PARENT_PARTICIPANT_ID = 190;
+    private Integer KNOWN_INTTRA_COMPANY_ID_1 = 11;
+    private Integer KNOWN_INTTRA_COMPANY_ID_2 = 22;
 
     @Mock
     private BookingRepository bookingRepositoryMock;
@@ -55,7 +57,7 @@ public class BookingLoaderServiceTest {
         //given
         List<Integer> processIdList = asList(1, 2, 3, 4, 5);
         List<BookingRecord> records = asList(new BookingRecord(), new BookingRecord());
-        given(bookingRepositoryMock.select(eq(processIdList), any(), any(), any())).willReturn(records);
+        given(bookingRepositoryMock.select(eq(processIdList), any(), any(), any(), any())).willReturn(records);
         given(bookingNoticeMapperMock.map(any())).willReturn(new BookingNotice());
 
         //when
@@ -72,35 +74,42 @@ public class BookingLoaderServiceTest {
         bookingLoaderService.loadBookings(asList(1, 2, 3));
 
         //then
-        verify(networkParticipantClientMock, times(1)).findNetworkParticipantsByGlobalId(anyInt());
+        verify(networkParticipantClientMock, times(1)).findNetworkParticipantsByGlobalParentId(anyInt());
     }
 
     @Test
     public void shouldUseCorrectParamsForBookingsRetrieval() {
         //given
         List<Integer> processIdList = asList(1, 2, 3);
-        List<Integer> knownBookerIds = asList(Integer.valueOf(KNOWN_INTTRA_COMPANY_ID_1), Integer.valueOf(KNOWN_INTTRA_COMPANY_ID_2));
+        List<Integer> knownBookerIds = asList(PARENT_PARTICIPANT_INTTRA_ID, KNOWN_INTTRA_COMPANY_ID_1, KNOWN_INTTRA_COMPANY_ID_2);
         List<Integer> knownReferenceTypes = asList(11, 6, 3, 12, 10);
         List<Integer> knownPartyTypes = asList(5, 3);
+        List<Integer> knownBookingStatuses = asList(1, 3, 4, 5, 6);
 
         //when
         bookingLoaderService.loadBookings(processIdList);
 
         //then
-        verify(bookingRepositoryMock).select(eq(processIdList), eq(knownBookerIds), eq(knownReferenceTypes), eq(knownPartyTypes));
+        verify(bookingRepositoryMock).select(eq(processIdList), eq(knownBookerIds), eq(knownBookingStatuses),
+                eq(knownReferenceTypes), eq(knownPartyTypes));
     }
 
     private void initParticipantClientMock() {
+        NetworkParticipant parentNetworkParticipant = new NetworkParticipant();
+        parentNetworkParticipant.setId(PARENT_PARTICIPANT_ID);
+        parentNetworkParticipant.setInttraCompanyId(PARENT_PARTICIPANT_INTTRA_ID);
+
         given(bookerParticipant1Mock.getInttraCompanyId()).willReturn(KNOWN_INTTRA_COMPANY_ID_1);
         given(bookerParticipant2Mock.getInttraCompanyId()).willReturn(KNOWN_INTTRA_COMPANY_ID_2);
-        given(networkParticipantClientMock.findNetworkParticipantsByGlobalId(anyInt()))
+        given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(PARENT_PARTICIPANT_INTTRA_ID)).willReturn(Optional.of(parentNetworkParticipant));
+        given(networkParticipantClientMock.findNetworkParticipantsByGlobalParentId(PARENT_PARTICIPANT_ID))
                 .willReturn(asList(bookerParticipant1Mock, bookerParticipant2Mock));
 
     }
 
     private ContainerAllocationConfig createConfig() {
         ContainerAllocationConfig containerAllocationConfig = new ContainerAllocationConfig();
-        containerAllocationConfig.setGlobalBookerIds(Collections.singletonList(GLOBAL_ID));
+        containerAllocationConfig.setParentCompanyInttraIds(Collections.singletonList(PARENT_PARTICIPANT_INTTRA_ID));
         return containerAllocationConfig;
     }
 }

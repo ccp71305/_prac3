@@ -135,7 +135,7 @@ public class NetworkParticipantServiceClientTest {
     }
 
     private NetworkParticipant createNetworkParticipant(final int id) {
-        return new NetworkParticipant(id, "NP" + id, "company" + id, null, 0);
+        return new NetworkParticipant(id, "NP" + id, id, null, 0);
     }
 
     private void initJerseyMocks() {

@@ -96,7 +96,7 @@ public class ForecastExternalDataReceiverTest {
     public void getForecastExternalData_shouldReturnProperExternalDataObject() throws Exception {
         // given
         final Integer globalParticipantId = 111;
-        final NetworkParticipant customer = new NetworkParticipant(1, "name", "companyId", null, 12);
+        final NetworkParticipant customer = new NetworkParticipant(1, "name", 123, null, 12);
         final Location polLocation = Location.builder().id(PORT_OF_LOAD_ID).build();
         final Location podLocation = Location.builder().id(PORT_OF_DISCHARGE_ID).build();
         final Contract contract = Contract.builder().uniqueId(CONTRACT_ID).build();

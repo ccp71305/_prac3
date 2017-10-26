@@ -61,8 +61,8 @@ redshiftDataSource:
   minSize: 1
   maxSize: 5
 
-# Companies filter for booking import. Corresponds to NetworkParticipant.globalId value
-globalBookerIds: [50828]
+# Companies filter for booking import
+parentCompanyInttraIds: [834286]
 
 metrics:
   frequency: 5 second                       # Default is 1 second.

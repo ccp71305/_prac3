@@ -83,7 +83,7 @@ public class ForecastEnricherTest {
     @Test
     public void enrich_shouldSetCustomerName() {
         // given
-        final NetworkParticipant customerNetworkParticipant = new NetworkParticipant(1, "Nike Global", "", null, 1);
+        final NetworkParticipant customerNetworkParticipant = new NetworkParticipant(1, "Nike Global", null, null, 1);
         final ForecastExternalData externalData = ForecastExternalData.builder()
                 .customer(customerNetworkParticipant)
                 .build();

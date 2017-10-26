@@ -9,6 +9,7 @@ public interface BookingRepository {
 
     List<BookingRecord> select(@Param("processIds") List<Integer> processIds,
                                @Param("bookerIds") List<Integer> bookerIds,
+                               @Param("bookingStatuses") List<Integer> bookingStatuses,
                                @Param("referenceTypes") List<Integer> referenceTypes,
                                @Param("partyTypes") List<Integer> partyTypes);
 

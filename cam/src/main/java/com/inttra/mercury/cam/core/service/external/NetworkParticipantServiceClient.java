@@ -106,10 +106,10 @@ public class NetworkParticipantServiceClient {
         }
     }
 
-    public List<NetworkParticipant> findNetworkParticipantsByGlobalId(Integer globalId) {
+    public List<NetworkParticipant> findNetworkParticipantsByGlobalParentId(Integer globalParentId) {
         final Token token = authClient.getToken();
         final Invocation.Builder request = jerseyClient.target(npServiceUrl + GET_NP_BY_PATH)
-                .queryParam("globalId", globalId)
+                .queryParam("globalParentId", globalParentId)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 
@@ -117,7 +117,7 @@ public class NetworkParticipantServiceClient {
             return request.get(new GenericType<List<NetworkParticipant>>() {
             });
         } catch (NotFoundException ex) {
-            log.error("Cannot find networkParticipants with globalId: " + globalId, ex);
+            log.error("Cannot find networkParticipants with globalParentId: " + globalParentId, ex);
             return Collections.emptyList();
         }
     }

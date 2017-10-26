@@ -51,7 +51,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
 
     private ArgumentCaptor<List<BookingNotice>> bookingNoticeCaptor = ArgumentCaptor.forClass(List.class);
 
-    private static final int KNOWN_GLOBAL_ID = 50828;
+    private static final int KNOWN_PARENT_INTTRA_ID = 896990;
 
     private JdbcDataSource h2DataSource;
 
@@ -211,7 +211,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
 
     private ContainerAllocationConfig initContainerAllocationConfig() {
         ContainerAllocationConfig config = new ContainerAllocationConfig();
-        config.setGlobalBookerIds(singletonList(KNOWN_GLOBAL_ID));
+        config.setParentCompanyInttraIds(singletonList(KNOWN_PARENT_INTTRA_ID));
         return config;
     }
 

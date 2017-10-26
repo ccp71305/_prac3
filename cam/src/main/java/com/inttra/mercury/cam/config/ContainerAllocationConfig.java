@@ -21,5 +21,5 @@ public class ContainerAllocationConfig extends ApplicationConfiguration {
     private DataSourceFactory redshiftDataSource;
 
     @NotNull
-    private List<Integer> globalBookerIds;
+    private List<Integer> parentCompanyInttraIds;
 }

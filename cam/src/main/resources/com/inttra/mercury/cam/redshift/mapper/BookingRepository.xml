@@ -48,6 +48,11 @@
                  open="(" separator="," close=")">
             #{item}
         </foreach>
+        AND b.status_id IN
+        <foreach item="item" index="index" collection="bookingStatuses"
+                 open="(" separator="," close=")">
+            #{item}
+        </foreach>
     </select>
 
     <resultMap type="com.inttra.mercury.cam.redshift.model.BookingRecord" id="bookingResultMap">
