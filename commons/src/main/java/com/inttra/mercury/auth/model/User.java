@@ -24,7 +24,10 @@ public class User extends InttraPrincipal {
     private Integer companyId;
     private String loginName;
     private String primaryPhone;
+
+    @JsonIgnore
     private String emailAddress;
+
     private String secondaryEmailAddress;
     private Set<String> roles;
 

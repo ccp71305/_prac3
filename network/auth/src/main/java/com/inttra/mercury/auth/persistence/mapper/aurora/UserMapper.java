@@ -63,4 +63,7 @@ public interface UserMapper {
 
     @Delete("Delete from UserRole where userId=#{userId}")
     void deleteRoles(int userId);
+
+    @Delete("Delete from User where userId=#{userId}")
+    void deleteUser(int userId);
 }

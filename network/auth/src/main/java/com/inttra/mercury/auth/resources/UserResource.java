@@ -1,18 +1,23 @@
 package com.inttra.mercury.auth.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserRole;
 import com.inttra.mercury.auth.persistence.UserDao;
 import com.inttra.mercury.auth.providers.okta.OktaUserService;
+import com.inttra.mercury.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Resource for User Management
@@ -23,12 +28,18 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class UserResource {
+    public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
+    public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
+    public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be a valid email address";
+
     private final UserDao persistenceLayer;
+    private final EmailValidator emailValidator;
     private final OktaUserService oktaUserService;
 
     @Inject
-    public UserResource(UserDao persistenceLayer, OktaUserService oktaUserService) {
+    public UserResource(UserDao persistenceLayer, EmailValidator emailValidator, OktaUserService oktaUserService) {
         this.persistenceLayer = persistenceLayer;
+        this.emailValidator = emailValidator;
         this.oktaUserService = oktaUserService;
     }
 
@@ -42,9 +53,32 @@ public class UserResource {
     @POST
     @Timed
     public User addUser(User user) {
+        validateUserBeforeAdd(user);
+        user.setEmailAddress(user.getLoginName());
         User newUser = persistenceLayer.addUser(user);
-        oktaUserService.createUser(newUser);
-        return persistenceLayer.addUser(newUser);
+
+        try {
+            oktaUserService.createUser(newUser);
+        } catch (WebApplicationException wae) {
+            //TODO: delete user or not - depending on decision to share same identity across environments
+            persistenceLayer.deleteUser(newUser.getUserId());
+            throw wae;
+        }
+
+        return addRolesToUser(user.getRoles(), newUser);
+
+    }
+
+    private User addRolesToUser(Set<String> roles, User newUser) {
+        if (roles != null && roles.size() > 0) {
+            newUser.setRoles(new HashSet<>());
+            roles.forEach(role -> {
+                UserRole userRole = UserRole.builder().userId(newUser.getUserId()).role(role).effectiveStartDateUtc(new Date()).lastModifiedDateUtc(new Date()).build();
+                persistenceLayer.addUserRole(userRole);
+                newUser.getRoles().add(role);
+            });
+        }
+        return newUser;
     }
 
     @PUT
@@ -89,5 +123,24 @@ public class UserResource {
         persistenceLayer.deleteRoles(userId);
     }
 
+    private void validateUserBeforeAdd(User user) {
+        if (Strings.isNullOrEmpty(user.getLoginName()) || user.getNetworkParticipantId() == 0) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        if (!(emailValidator.validate(user.getLoginName()))) {
+            throw new WebApplicationException(LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+
+        if (!(Strings.isNullOrEmpty(user.getSecondaryEmailAddress()))) {
+            if (!(emailValidator.validate(user.getSecondaryEmailAddress()))) {
+                throw new WebApplicationException(SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+            }
+        }
+
+        if (persistenceLayer.getUserbyLogin(user.getLoginName()) != null) {
+            throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+    }
 
 }
