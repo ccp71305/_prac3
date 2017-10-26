@@ -9,6 +9,7 @@ import com.inttra.mercury.auth.model.ClientRole;
 import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.security.CryptoLib;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
@@ -27,6 +28,8 @@ import java.util.stream.Collectors;
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class ClientResource {
+    public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
+
     private final ClientDao persistenceLayer;
     private final CryptoLib cryptoLib;
 
@@ -54,18 +57,29 @@ public class ClientResource {
     @POST
     @Timed
     public Client addClient(Client client) {
-        client.setClientSecret(cryptoLib.hash(client.getClientSecret()));
-        Client createdClient = persistenceLayer.createClient(client);
-        if (client.getRoles() != null && client.getRoles().size() > 0) {
-            createdClient.setRoles(new HashSet<>());
-            client.getRoles().forEach(role -> {
-                ClientRole clientRole = ClientRole.builder().clientId(client.getClientId()).role(role).effectiveStartDateUtc(new Date()).lastModifiedDateUtc(new Date()).build();
-                persistenceLayer.addClientRole(clientRole);
-                createdClient.getRoles().add(role);
-            });
+        try {
+            client.setClientSecret(cryptoLib.hash(client.getClientSecret()));
+            Client createdClient = persistenceLayer.createClient(client);
+
+            try {
+                if (client.getRoles() != null && client.getRoles().size() > 0) {
+                    createdClient.setRoles(new HashSet<>());
+                    client.getRoles().forEach(role -> {
+                        ClientRole clientRole = ClientRole.builder().clientId(client.getClientId()).role(role).effectiveStartDateUtc(new Date()).lastModifiedDateUtc(new Date()).build();
+                        persistenceLayer.addClientRole(clientRole);
+                        createdClient.getRoles().add(role);
+                    });
+                }
+            } catch (PersistenceException pe) {
+                persistenceLayer.delete(createdClient.getClientId());
+                throw new WebApplicationException(ROLE_CREATION_FAILED_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+            }
+
+            createdClient.setClientSecret(client.getClientSecret());
+            return createdClient;
+        } catch (PersistenceException pe) {
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
-        createdClient.setClientSecret(client.getClientSecret());
-        return createdClient;
     }
 
     @PUT

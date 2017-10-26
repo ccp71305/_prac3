@@ -60,7 +60,6 @@ public class UserResource {
         user.setEmailAddress(user.getLoginName());
 
         User newUser = null;
-
         try {
             newUser = createInttraUser(user);
             oktaUserService.createUser(newUser);
@@ -69,35 +68,12 @@ public class UserResource {
             if (newUser != null) {
                 persistenceLayer.deleteUser(newUser.getUserId());
             }
-
             throw wae;
         }
-
         return newUser;
     }
 
-    private User createInttraUser(User user) {
-        try {
-            User newUser = persistenceLayer.addUser(user);
-            Set<String> roles = user.getRoles();
 
-            try {
-                if (roles != null && roles.size() > 0) {
-                    newUser.setRoles(new HashSet<>());
-                    roles.forEach(role -> {
-                        UserRole userRole = UserRole.builder().userId(newUser.getUserId()).role(role).effectiveStartDateUtc(new Date()).lastModifiedDateUtc(new Date()).build();
-                        persistenceLayer.addUserRole(userRole);
-                        newUser.getRoles().add(role);
-                    });
-                }
-            } catch (PersistenceException pe) {
-                throw new WebApplicationException(ROLE_CREATION_FAILED_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
-            }
-            return newUser;
-        } catch (PersistenceException pe) {
-            throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
-        }
-    }
 
     @PUT
     @Path("/{userId}")
@@ -158,6 +134,29 @@ public class UserResource {
 
         if (persistenceLayer.getUserbyLogin(user.getLoginName()) != null) {
             throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+    }
+
+    private User createInttraUser(User user) {
+        try {
+            User newUser = persistenceLayer.addUser(user);
+            Set<String> roles = user.getRoles();
+
+            try {
+                if (roles != null && roles.size() > 0) {
+                    newUser.setRoles(new HashSet<>());
+                    roles.forEach(role -> {
+                        UserRole userRole = UserRole.builder().userId(newUser.getUserId()).role(role).effectiveStartDateUtc(new Date()).lastModifiedDateUtc(new Date()).build();
+                        persistenceLayer.addUserRole(userRole);
+                        newUser.getRoles().add(role);
+                    });
+                }
+            } catch (PersistenceException pe) {
+                throw new WebApplicationException(ROLE_CREATION_FAILED_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+            }
+            return newUser;
+        } catch (PersistenceException pe) {
+            throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 

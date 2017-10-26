@@ -30,6 +30,7 @@ public class ClientDao {
     }
 
     public int delete(String id) {
+        mapper.deleteClientRoles(id);
         return mapper.delete(id);
     }
 
