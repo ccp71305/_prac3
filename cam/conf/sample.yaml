@@ -10,7 +10,6 @@ server:
     - type: http
       port: 8081
 
-
 logging:
   level: DEBUG
   loggers:
@@ -25,35 +24,37 @@ jerseyClient:
   minThreads: 32
   maxThreads: 128
   workQueueSize: 8
-  gzipEnabled: true
+  gzipEnabled: false
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
   timeout: 2s
 
 securityResources:
-  ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: http://localhost:8095/network/auth/validate
-  userInfoUri: http://localhost:8095/network/auth/validate-user
+  ptuiAuthenticationUri: http://www1.alpha.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: http://mercury-api.local.inttra.com/network/auth/validate
+  userInfoUri: http://mercury-api.alpha.local.com/network/auth/validate-user
+  userPrincipalUri: http://mercury-api.local.inttra.com/network/auth/principal
 
 serviceDefinitions:
   - name: auth
-    uri: http://localhost:8095
-    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
-    clientId: AppianWaySvcs
+    uri: http://mercury-api.local.inttra.com
+    clientId: CAM_APP
     clientSecret: UltraSecretKey
   - name: network-participant
-    uri: http://localhost:8095
+    uri: http://mercury-api.local.inttra.com
   - name: geography
-    uri: http://localhost:8095
+    uri: http://mercury-api.local.inttra.com
   - name: carrier-service
-    uri: http://localhost:8095
+    uri: http://mercury-api.local.inttra.com
+
+dynamoDBPrefix: kkn001_inttra_int_cfast_
 
 redshiftDataSource:
   driverClass: com.amazon.redshift.jdbc42.Driver
   # plain text user. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
-  user:
+  user: ${awsps:/inttra/int/cam/mercuryservices/redshift/login}
   # # plain text password. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
-  password:
+  password: ${awsps:/inttra/int/cam/mercuryservices/redshift/password}
   url: jdbc:redshift://redshift-dvarsdw-1a8r0qkmbuptu.clg1zd6gqwew.us-east-1.redshift.amazonaws.com:5439/inttrars
   # Connection pool Settings
   initialSize: 1
@@ -69,10 +70,10 @@ metrics:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
-        - network-services-alpha            # Optional. Defaults to (empty)
+        - cam-alpha                          # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
       #excludes:                             # Optional. Defaults to (none).
-      prefix: inttra.alpha.networkservices   # Optional. Defaults to (none).
+      prefix: kkn001.inttra.local.cam               # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).
