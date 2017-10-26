@@ -9,7 +9,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.inttra.mercury.booking.dynamodb.AbstractDynamoDBRepository;
 import com.inttra.mercury.booking.model.Booking;
 
-public class BookingDao extends AbstractDynamoDBRepository<Booking, String>{
+public class BookingDao extends AbstractDynamoDBRepository<Booking, String> {
 
 	@Inject
 	public BookingDao(DynamoDBMapper ddm) {
