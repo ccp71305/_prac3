@@ -20,7 +20,12 @@ public class AbstractDaoTest {
 	public static void initClient() throws Exception {
 		String regionEndpoint = System.getProperty("regionEndpoint");
 		String signingRegion = System.getProperty("signingRegion");
-		client = DynamoSupport.newClient(regionEndpoint, signingRegion);
+		if (regionEndpoint != null && signingRegion != null) {
+			client = DynamoSupport.newClient(regionEndpoint, signingRegion);
+		}
+		else {
+			client = DynamoSupport.newClient();
+		}
 		String environment = System.getProperty("environment");
 		mapper = DynamoSupport.newMapper(client, environment);
 	}

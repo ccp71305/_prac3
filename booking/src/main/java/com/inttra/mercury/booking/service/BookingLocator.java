@@ -32,7 +32,7 @@ public class BookingLocator {
 			return Optional.of(bs.get(0));
 		}
 		else {
-			List<Booking> active = bs.stream().filter(x -> x.calcState().isActive()).collect(Collectors.toList());
+			List<Booking> active = bs.stream().filter(x -> x.getState().isActive()).collect(Collectors.toList());
 			if (active.size() == 1) {
 				return Optional.of(active.get(0));
 			}

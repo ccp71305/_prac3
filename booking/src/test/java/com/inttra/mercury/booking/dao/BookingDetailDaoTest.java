@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.dao;
 
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.Optional;
 
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -16,37 +15,35 @@ import com.inttra.mercury.booking.model.Input;
 public class BookingDetailDaoTest extends AbstractDaoTest {
 
 	@Test(groups = { "integration" })
-	public void testSaveFind() throws Exception {
+	public void testFindOne() throws Exception {
 
 		BookingDetailDao bdd = new BookingDetailDao(getMapper());
 
 		String bookingId = TestSupport.genRandomString("BOOKING_");
 		OffsetDateTime now = OffsetDateTime.now(); 
 		
-		BookingDetail bd = new BookingDetail();
+		BookingDetail detail = new BookingDetail();
 
-		bd.setBookingId(bookingId);
-		bd.setSequenceNumber(1);
-		bd.setCarrierId(TestSupport.genRandomString("CARRIER_"));
-		bd.setForwarderId(TestSupport.genRandomString("FORWARDER_"));
+		detail.setBookingId(bookingId);
+		detail.setSequenceNumber(1);
 		
 		Audit a = new Audit();
 		a.setCreatedBy("stooge@test.com");
 		a.setLastModifiedBy(a.getCreatedBy());
 		a.setCreatedDateUtc(now.toLocalDate());
 		a.setLastModifiedDateUtc(now.toLocalDate());
-		bd.setAudit(a);
+		detail.setAudit(a);
 		
 		Input i = new Input(bookingId, BookingAction.REQUEST);
-		bd.setPayload(i);
+		detail.setPayload(i);
 		
-		bdd.save(bd);
+		bdd.save(detail);
 
 		List<BookingDetail> bds = bdd.findByBookingId(bookingId);
 		
 		Assert.assertNotNull(bds);
 		Assert.assertEquals(bds.size(), 1);
-		Assert.assertEquals(bds.get(0), bd);
+		Assert.assertEquals(bds.get(0), detail);
 		
 	}
 

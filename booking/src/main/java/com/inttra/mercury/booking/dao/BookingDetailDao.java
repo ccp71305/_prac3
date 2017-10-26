@@ -14,7 +14,7 @@ import com.inttra.mercury.booking.model.BookingDetail;
 
 public class BookingDetailDao {
 
-	private DynamoDBTableMapper<BookingDetail, String, String> tableMapper;
+	private DynamoDBTableMapper<BookingDetail, String, Integer> tableMapper;
 	
 	@Inject
 	public BookingDetailDao(DynamoDBMapper ddm) {

@@ -26,6 +26,10 @@ public class Input {
 	
 	private Optional<String> carrierScac = Optional.empty();
 	
+	private Optional<String> shipperId = Optional.empty();
+	
+	private Optional<String> forwarderId = Optional.empty();
+	
 	public Input() {
 		super();
 	}
@@ -109,6 +113,24 @@ public class Input {
 
 	public void setCarrierReferenceNumber(Optional<String> carrierReferenceNumber) {
 		this.carrierReferenceNumber = carrierReferenceNumber;
+	}
+
+	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
+	public Optional<String> getShipperId() {
+		return shipperId;
+	}
+
+	public void setShipperId(Optional<String> shipperId) {
+		this.shipperId = shipperId;
+	}
+
+	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
+	public Optional<String> getForwarderId() {
+		return forwarderId;
+	}
+
+	public void setForwarderId(Optional<String> forwarderId) {
+		this.forwarderId = forwarderId;
 	}
 
 	@Override

@@ -36,9 +36,9 @@ public enum BookingState {
 	static {
 		transitions.put(new Transition(Optional.empty(),                    PartyRole.CARRIER_COUNTERPARTY, BookingAction.REQUEST),     Optional.of(BookingState.REQUESTED));
 		transitions.put(new Transition(Optional.of(BookingState.REQUESTED), PartyRole.CARRIER_COUNTERPARTY, BookingAction.CANCEL),      Optional.of(BookingState.CANCELLED));
-		transitions.put(new Transition(Optional.of(BookingState.PENDING),   PartyRole.CARRIER_COUNTERPARTY, BookingAction.AMEND),       Optional.of(BookingState.PENDING));
+		transitions.put(new Transition(Optional.of(BookingState.PENDING),   PartyRole.CARRIER_COUNTERPARTY, BookingAction.AMEND),       Optional.of(BookingState.AMENDED));
 		transitions.put(new Transition(Optional.of(BookingState.PENDING),   PartyRole.CARRIER_COUNTERPARTY, BookingAction.CANCEL),      Optional.of(BookingState.CANCELLED));
-		transitions.put(new Transition(Optional.of(BookingState.CONFIRMED), PartyRole.CARRIER_COUNTERPARTY, BookingAction.AMEND),       Optional.of(BookingState.PENDING));
+		transitions.put(new Transition(Optional.of(BookingState.CONFIRMED), PartyRole.CARRIER_COUNTERPARTY, BookingAction.AMEND),       Optional.of(BookingState.AMENDED));
 		transitions.put(new Transition(Optional.of(BookingState.CONFIRMED), PartyRole.CARRIER_COUNTERPARTY, BookingAction.CANCEL),      Optional.of(BookingState.CANCELLED));
 		transitions.put(new Transition(Optional.of(BookingState.AMENDED),   PartyRole.CARRIER_COUNTERPARTY, BookingAction.CANCEL),      Optional.of(BookingState.CANCELLED));
 		transitions.put(new Transition(Optional.of(BookingState.CANCELLED), PartyRole.CARRIER_COUNTERPARTY, BookingAction.CANCEL),      Optional.of(BookingState.CANCELLED));
@@ -80,6 +80,10 @@ public enum BookingState {
 		else {
 			return to;
 		}
+	}
+	
+	public static final Optional<BookingState> calcTransition(BookingState from, PartyRole pr, BookingAction action) throws Exception {
+		return calcTransition(Optional.of(from), pr, action);
 	}
 	
 	private static final class Transition {

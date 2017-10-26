@@ -16,7 +16,7 @@ public class BookingStateTest {
 		// shipper may amend a request in the confirmed or pending state only
 
 		for (BookingState from : CollectionSupport.list(BookingState.CONFIRMED, BookingState.PENDING)) {
-			Assert.assertEquals(BookingState.calcTransition(Optional.of(from), PartyRole.CARRIER_COUNTERPARTY, BookingAction.AMEND), Optional.of(BookingState.PENDING));
+			Assert.assertEquals(BookingState.calcTransition(Optional.of(from), PartyRole.CARRIER_COUNTERPARTY, BookingAction.AMEND), Optional.of(BookingState.AMENDED));
 		}
 
 		// but not in any other state

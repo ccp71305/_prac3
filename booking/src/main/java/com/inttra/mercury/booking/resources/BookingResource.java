@@ -12,7 +12,6 @@ import javax.ws.rs.core.Response.Status;
 import javax.ws.rs.core.SecurityContext;
 
 import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.booking.model.BookingAction;
 import com.inttra.mercury.booking.model.Input;
 import com.inttra.mercury.booking.service.BookingService;
 

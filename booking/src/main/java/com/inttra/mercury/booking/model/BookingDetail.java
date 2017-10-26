@@ -2,8 +2,6 @@ package com.inttra.mercury.booking.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
@@ -16,19 +14,13 @@ public class BookingDetail implements Versioned, Auditable {
 	
 	private String bookingId;
 
-	private Integer sequenceNumber;
+	private Integer version;
 	
 	private Audit audit;
 	
-	private Integer version;
+	private Integer sequenceNumber;
 	
 	private Input payload;
-	
-	private String carrierId;
-	
-	private String shipperId;
-	
-	private String forwarderId;
 	
 	public BookingDetail() {
 		super();
@@ -52,15 +44,6 @@ public class BookingDetail implements Versioned, Auditable {
 		this.sequenceNumber = sequenceNumber;
 	}
 	
-	@DynamoDBIndexRangeKey(globalSecondaryIndexNames = { "carrierId", "shipperId", "forwarderId" })
-	public String getBookingIdSequenceNumber() {
-		return String.format("%s:%s", getBookingId(), getSequenceNumber());
-	}
-	
-	public void setBookingIdSequenceNumber(String bookingIdSequenceNumber) {
-		// derived
-	}
-
 	@Override
 	@DynamoDBVersionAttribute
 	public Integer getVersion() {
@@ -92,44 +75,14 @@ public class BookingDetail implements Versioned, Auditable {
 		this.payload = payload;
 	}
 
-	@DynamoDBIndexHashKey(globalSecondaryIndexName = "carrierId")
-	public String getCarrierId() {
-		return carrierId;
-	}
-
-	public void setCarrierId(String carrierId) {
-		this.carrierId = carrierId;
-	}
-
-	@DynamoDBIndexHashKey(globalSecondaryIndexName = "shipperId")
-	public String getShipperId() {
-		return shipperId;
-	}
-
-	public void setShipperId(String shipperId) {
-		this.shipperId = shipperId;
-	}
-
-	@DynamoDBIndexHashKey(globalSecondaryIndexName = "forwarderId")
-	public String getForwarderId() {
-		return forwarderId;
-	}
-
-	public void setForwarderId(String forwarderId) {
-		this.forwarderId = forwarderId;
-	}
-
 	@Override
 	public int hashCode() {
 		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((audit == null) ? 0 : audit.hashCode());
 		result = prime * result + ((bookingId == null) ? 0 : bookingId.hashCode());
-		result = prime * result + ((carrierId == null) ? 0 : carrierId.hashCode());
-		result = prime * result + ((forwarderId == null) ? 0 : forwarderId.hashCode());
 		result = prime * result + ((payload == null) ? 0 : payload.hashCode());
 		result = prime * result + ((sequenceNumber == null) ? 0 : sequenceNumber.hashCode());
-		result = prime * result + ((shipperId == null) ? 0 : shipperId.hashCode());
 		result = prime * result + ((version == null) ? 0 : version.hashCode());
 		return result;
 	}
@@ -153,16 +106,6 @@ public class BookingDetail implements Versioned, Auditable {
 				return false;
 		} else if (!bookingId.equals(other.bookingId))
 			return false;
-		if (carrierId == null) {
-			if (other.carrierId != null)
-				return false;
-		} else if (!carrierId.equals(other.carrierId))
-			return false;
-		if (forwarderId == null) {
-			if (other.forwarderId != null)
-				return false;
-		} else if (!forwarderId.equals(other.forwarderId))
-			return false;
 		if (payload == null) {
 			if (other.payload != null)
 				return false;
@@ -173,11 +116,6 @@ public class BookingDetail implements Versioned, Auditable {
 				return false;
 		} else if (!sequenceNumber.equals(other.sequenceNumber))
 			return false;
-		if (shipperId == null) {
-			if (other.shipperId != null)
-				return false;
-		} else if (!shipperId.equals(other.shipperId))
-			return false;
 		if (version == null) {
 			if (other.version != null)
 				return false;
@@ -185,5 +123,5 @@ public class BookingDetail implements Versioned, Auditable {
 			return false;
 		return true;
 	}
-	
+
 }

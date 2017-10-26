@@ -1,5 +1,6 @@
 package com.inttra.mercury.util;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -10,6 +11,11 @@ public class CollectionSupport {
 	@SafeVarargs
 	public static final <E> List<E> list(E... es) {
 		return Arrays.asList(es);
+	}
+	
+	@SafeVarargs
+	public static final <E> List<E> mutableList(E... es) {
+		return new ArrayList<E>(Arrays.asList(es));
 	}
 	
 	@SafeVarargs

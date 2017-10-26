@@ -1,10 +1,16 @@
 package com.inttra.mercury.booking;
 
+import java.io.InputStream;
 import java.util.Random;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.util.JsonSupport;
 
 public final class TestSupport {
 
 	private static final Random random = new Random();
+	
+	private static final ObjectMapper om = JsonSupport.newObjectMapper();
 	
 	public static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
@@ -37,5 +43,14 @@ public final class TestSupport {
 		}
 		return sb.toString();
 	}
+	
+	public static final InputStream getResource(String resource) throws Exception {
+		return TestSupport.class.getClassLoader().getResourceAsStream(resource);
+	}
+	
+	public static final <E> E getJsonResource(String resource, Class<E> clazz) throws Exception {
+		return om.readValue(getResource(resource), clazz);
+	}
+
 
 }

@@ -32,7 +32,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		Booking b = new Booking();
 		
 		b.setCarrierId(TestSupport.genRandomString("CARRIER_"));
-		b.setForwarderId(TestSupport.genRandomString("FORWARDER_"));
+		b.setForwarderId(Optional.of(TestSupport.genRandomString("FORWARDER_")));
 		b.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b.setSubmitterId(b.getForwarderId());
 		b.setAudit(newAudit(now));
@@ -60,7 +60,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		Booking b = new Booking();
 		b.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b.setCarrierId(carrierId);
-		b.setCarrierReferenceNumber(carrierReferenceNumber);
+		b.setCarrierReferenceNumber(Optional.of(carrierReferenceNumber));
 		b.setAudit(newAudit(now));
 		
 		bd.save(b);
@@ -87,8 +87,8 @@ public class BookingDaoTest extends AbstractDaoTest {
 
 		Booking b = new Booking();
 		b.setBookingId(TestSupport.genRandomString("BOOKING_"));
-		b.setSubmitterId(submitterId);
-		b.setShipmentId(shipmentId);
+		b.setSubmitterId(Optional.of(submitterId));
+		b.setShipmentId(Optional.of(shipmentId));
 		b.setAudit(newAudit(now));
 		
 		bd.save(b);
@@ -101,5 +101,83 @@ public class BookingDaoTest extends AbstractDaoTest {
 		Assert.assertEquals(bs.size(), 1);
 		Assert.assertTrue(bs.contains(b));
 
+	}
+	
+	@Test(groups = { "integration" })
+	public void testFindBySubmitterId() throws Exception {
+		
+		BookingDao bd = new BookingDao(getMapper());
+
+		OffsetDateTime now = OffsetDateTime.now(); 
+		
+		String submitterId = TestSupport.genRandomString("SHIPPER_");
+		String carrierId = TestSupport.genRandomString("CARRIER_");
+
+		Booking b0 = new Booking();
+		b0.setBookingId(TestSupport.genRandomString("BOOKING_"));
+		b0.setCarrierId(carrierId);
+		b0.setSubmitterId(Optional.of(submitterId));
+		b0.setShipmentId(Optional.of(TestSupport.genRandomString("SHIPMENT_")));
+		b0.setAudit(newAudit(now));
+		bd.save(b0);
+		
+		Booking b1 = new Booking();
+		b1.setBookingId(TestSupport.genRandomString("BOOKING_"));
+		b1.setCarrierId(carrierId);
+		b1.setSubmitterId(Optional.of(submitterId));
+		b1.setAudit(newAudit(now));
+		bd.save(b1);
+		
+		List<Booking> bs = bd.findBySubmitterId(submitterId);
+		
+		Assert.assertNotNull(bs);
+		Assert.assertEquals(bs.size(), 2);
+		Assert.assertTrue(bs.contains(b0));
+		Assert.assertTrue(bs.contains(b1));
+
+	}
+	
+	@Test(groups = { "integration" })
+	public void testFindByCarrierId() throws Exception {
+		
+		BookingDao bd = new BookingDao(getMapper());
+
+		OffsetDateTime now = OffsetDateTime.now(); 
+		
+		String submitterId = TestSupport.genRandomString("SHIPPER_");
+		String carrierId = TestSupport.genRandomString("CARRIER_");
+
+		Booking b0 = new Booking();
+		b0.setBookingId(TestSupport.genRandomString("BOOKING_"));
+		b0.setCarrierId(carrierId);
+		b0.setSubmitterId(Optional.of(submitterId));
+		b0.setCarrierReferenceNumber(Optional.of(TestSupport.genRandomString("CARRIER_REFERENCE_")));
+		b0.setAudit(newAudit(now));
+		bd.save(b0);
+		
+		Booking b1 = new Booking();
+		b1.setBookingId(TestSupport.genRandomString("BOOKING_"));
+		b1.setCarrierId(carrierId);
+		b1.setSubmitterId(Optional.of(submitterId));
+		b1.setCarrierReferenceNumber(Optional.of(TestSupport.genRandomString("CARRIER_REFERENCE_")));
+		b1.setAudit(newAudit(now));
+		bd.save(b1);
+
+		// b2 has no carrierReferenceNumber
+		Booking b2 = new Booking();
+		b2.setBookingId(TestSupport.genRandomString("BOOKING_"));
+		b2.setCarrierId(carrierId);
+		b2.setSubmitterId(Optional.of(submitterId));
+		b2.setAudit(newAudit(now));
+		bd.save(b2);
+
+		List<Booking> bs = bd.findByCarrierId(carrierId);
+		
+		Assert.assertNotNull(bs);
+		Assert.assertEquals(bs.size(), 3);
+		Assert.assertTrue(bs.contains(b0));
+		Assert.assertTrue(bs.contains(b1));
+		Assert.assertTrue(bs.contains(b2));
+		
 	}
 }
