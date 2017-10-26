@@ -10,6 +10,7 @@ import com.inttra.mercury.auth.persistence.UserDao;
 import com.inttra.mercury.auth.providers.okta.OktaUserService;
 import com.inttra.mercury.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
@@ -31,6 +32,8 @@ public class UserResource {
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
     public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
     public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be a valid email address";
+    public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
+    public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
 
     private final UserDao persistenceLayer;
     private final EmailValidator emailValidator;
@@ -55,30 +58,45 @@ public class UserResource {
     public User addUser(User user) {
         validateUserBeforeAdd(user);
         user.setEmailAddress(user.getLoginName());
-        User newUser = persistenceLayer.addUser(user);
+
+        User newUser = null;
 
         try {
+            newUser = createInttraUser(user);
             oktaUserService.createUser(newUser);
         } catch (WebApplicationException wae) {
             //TODO: delete user or not - depending on decision to share same identity across environments
-            persistenceLayer.deleteUser(newUser.getUserId());
+            if (newUser != null) {
+                persistenceLayer.deleteUser(newUser.getUserId());
+            }
+
             throw wae;
         }
 
-        return addRolesToUser(user.getRoles(), newUser);
-
+        return newUser;
     }
 
-    private User addRolesToUser(Set<String> roles, User newUser) {
-        if (roles != null && roles.size() > 0) {
-            newUser.setRoles(new HashSet<>());
-            roles.forEach(role -> {
-                UserRole userRole = UserRole.builder().userId(newUser.getUserId()).role(role).effectiveStartDateUtc(new Date()).lastModifiedDateUtc(new Date()).build();
-                persistenceLayer.addUserRole(userRole);
-                newUser.getRoles().add(role);
-            });
+    private User createInttraUser(User user) {
+        try {
+            User newUser = persistenceLayer.addUser(user);
+            Set<String> roles = user.getRoles();
+
+            try {
+                if (roles != null && roles.size() > 0) {
+                    newUser.setRoles(new HashSet<>());
+                    roles.forEach(role -> {
+                        UserRole userRole = UserRole.builder().userId(newUser.getUserId()).role(role).effectiveStartDateUtc(new Date()).lastModifiedDateUtc(new Date()).build();
+                        persistenceLayer.addUserRole(userRole);
+                        newUser.getRoles().add(role);
+                    });
+                }
+            } catch (PersistenceException pe) {
+                throw new WebApplicationException(ROLE_CREATION_FAILED_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+            }
+            return newUser;
+        } catch (PersistenceException pe) {
+            throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
         }
-        return newUser;
     }
 
     @PUT

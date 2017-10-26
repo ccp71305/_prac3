@@ -27,6 +27,8 @@ public class UserResourceTest {
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
     public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
     public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be a valid email address";
+    public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
+
 
 
     private static UserResource instance;
@@ -113,6 +115,18 @@ public class UserResourceTest {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(USER_ALREADY_EXISTS_ERROR_MESSAGE));
         }
+
+        user.setLoginName("a@b.com");
+        user.setRoles(userRoles);
+        user.getRoles().add("Wrong Role");
+
+        try {
+            instance.addUser(user);
+        } catch (WebApplicationException wae) {
+            assertTrue(400 == wae.getResponse().getStatus());
+            assertTrue(wae.getMessage().equals(ROLE_CREATION_FAILED_ERROR_MESSAGE));
+        }
+
     }
 
 
