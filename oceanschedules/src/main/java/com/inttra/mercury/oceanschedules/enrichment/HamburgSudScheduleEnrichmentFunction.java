@@ -106,28 +106,31 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
      * @return
      */
     private List<TransportLeg> findTransshipments(Schedule schedule) {
+        log.info("findTransshipments");
         List<TransportLeg> transshipmentOnlyLegs = new ArrayList<>();
         if (schedule != null) {
             List<TransportLeg> transportLegs = schedule.getLegs();
-            TransportLeg departureLeg = null;
-            TransportLeg currentLeg = null;
-            TransportLeg arrivalLeg;
-            for (TransportLeg transportLeg : transportLegs) {
-                arrivalLeg = currentLeg;
-                currentLeg = transportLeg;
-                if (departureLeg == null) {
-                    departureLeg = handleNewDepartureLeg(arrivalLeg, currentLeg,
-                            transshipmentOnlyLegs,
-                            departureLeg);
+            TransportLeg previousLeg = transportLegs.get(0);
+            previousLeg.setTransshipmentIndicator(Boolean.FALSE);
+
+            for (int i = 1; i < transportLegs.size(); i++) {
+                TransportLeg currentLeg = transportLegs.get(i);
+                log.info("array leg = {}", currentLeg);
+
+                if (currentLeg.getTransportName().equalsIgnoreCase(previousLeg.getTransportName())) {
+                    previousLeg.setArrivalDate(currentLeg.getArrivalDate());
+                    previousLeg.setArrivalTerminal(currentLeg.getArrivalTerminal());
+                    previousLeg.setArrivalUnloc(currentLeg.getArrivalUnloc());
                 } else {
-                    departureLeg = handlePriorDepartureLeg(arrivalLeg, currentLeg,
-                            transshipmentOnlyLegs,
-                            departureLeg);
+                    transshipmentOnlyLegs.add(previousLeg);
+                    previousLeg = currentLeg;
+                    previousLeg.setTransshipmentIndicator(Boolean.TRUE);
                 }
             }
             //The transhipment indicator tells us the transhipment occurred on a previous leg so when the for loop exits,
             // the final leg has not been accounted for yet. Thus we add the leg to the tail of the transportLegs object.
-            transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, currentLeg));
+            transshipmentOnlyLegs.add(previousLeg);
+            log.info("final result = {}", transshipmentOnlyLegs);
 
         }
         return transshipmentOnlyLegs;
