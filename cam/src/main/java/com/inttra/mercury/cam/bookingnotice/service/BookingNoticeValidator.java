@@ -9,7 +9,6 @@ import com.inttra.mercury.cam.bookingnotice.model.Carrier;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.redshift.model.BookingState;
-import org.apache.commons.lang3.EnumUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,7 +52,7 @@ public class BookingNoticeValidator {
     }
 
     private boolean isBookingStateValidate(String state) {
-        return EnumUtils.isValidEnum(BookingState.class, state);
+        return BookingState.isCodeValid(state);
     }
 
     private boolean isCarrierScacValid(Carrier carrier) {
