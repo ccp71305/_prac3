@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.enrichment;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
@@ -113,10 +114,11 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
             TransportLeg previousLeg = transportLegs.get(0);
             previousLeg.setTransshipmentIndicator(Boolean.FALSE);
 
-            for (int i = 1; i < transportLegs.size(); i++) {
-                TransportLeg currentLeg = transportLegs.get(i);
+            for (TransportLeg currentLeg : transportLegs) {
 
-                if (currentLeg.getTransportName().equalsIgnoreCase(previousLeg.getTransportName())) {
+                // If the vessel doesn't change, then skip this leg
+                // A -> B , B -> C become A -> C
+                if (Strings.nullToEmpty(currentLeg.getTransportName()).equalsIgnoreCase(Strings.nullToEmpty(previousLeg.getTransportName()))) {
                     previousLeg.setArrivalDate(currentLeg.getArrivalDate());
                     previousLeg.setArrivalTerminal(currentLeg.getArrivalTerminal());
                     previousLeg.setArrivalUnloc(currentLeg.getArrivalUnloc());

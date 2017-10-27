@@ -50,6 +50,7 @@ public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunc
         return null;
     }
 
+    //TODO Refactor next 3 methods 
     @Override
     public String getVesselName(Map<String, Object> pointToPoint) {
         return getVesselDetails(pointToPoint,HamburgSudScheduleResponseAttribute.NAME.getAttribute());
