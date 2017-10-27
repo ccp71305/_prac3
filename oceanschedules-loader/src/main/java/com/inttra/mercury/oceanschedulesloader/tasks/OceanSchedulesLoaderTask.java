@@ -102,7 +102,7 @@ public class OceanSchedulesLoaderTask implements Serializable {
             Function fileToServicesTransshipmentPort = (Function<String, ServicesTransshipmentPort>) line -> {
                 if (!Strings.isNullOrEmpty(line)) {
                     String[] servicesTSFields = line.split("\t");
-                    if (servicesTSFields.length > 1) {
+                    if ( servicesTSFields.length == 4 ) {
                         return new ServicesTransshipmentPort(
                                 servicesTSFields[0],
                                 servicesTSFields[1],
