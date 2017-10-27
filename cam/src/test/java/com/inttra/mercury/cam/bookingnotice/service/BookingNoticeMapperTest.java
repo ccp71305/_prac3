@@ -46,7 +46,7 @@ public class BookingNoticeMapperTest {
     @Test
     public void shouldMapBookingRecordToBookingNotice() {
         BookingRecord booking = new BookingRecord();
-        booking.setSourceVersionId(316725590L);
+        booking.setBookingId(1047998929L);
         booking.setStatusId(3);
         booking.setStatusDescription("Confirmed");
         booking.setBookerCompanyId(896990);

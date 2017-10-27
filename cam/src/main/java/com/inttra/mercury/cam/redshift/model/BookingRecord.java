@@ -8,7 +8,7 @@ import java.util.List;
 @Data
 public class BookingRecord {
 
-    private Long sourceVersionId;
+    private Long bookingId;
     private Integer statusId;
     private String statusDescription;
     private Integer bookerCompanyId;
