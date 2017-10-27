@@ -32,7 +32,7 @@ public class BookingNoticeService {
         String trackingId = UUID.randomUUID().toString();
         for (BookingNotice bookingNotice : bookingNotices) {
             bookingNotice.setTrackingId(trackingId);
-            bookingNotice.setBookerParticipantId(user!=null?user.getCompanyId().toString() : ""); //TODO
+            bookingNotice.setBookerParticipantId(user != null ? user.getCompanyId().toString() : ""); //TODO
             Audit audit = new Audit();
             audit.setCreatedDateUtc(LocalDate.now());
         }
