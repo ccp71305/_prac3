@@ -4,7 +4,7 @@
 
     <select id="select" parameterType="list" resultMap="bookingResultMap" resultType="list">
         SELECT
-        b.source_version_id as source_version_id,
+        b.udl_booking_id as udl_booking_id,
         b.status_id as status_id,
         b.status_desc as status_desc,
         b.booker_company_id as booker_company_id,
@@ -25,19 +25,19 @@
         c.container_profile_code as container_profile_code
         FROM
         udl.udl_booking b
-        LEFT OUTER JOIN udl.udl_booking_reference r ON b.source_version_id = r.source_version_id AND r.reference_type_id
+        LEFT OUTER JOIN udl.udl_booking_reference r ON b.udl_booking_id = r.udl_booking_id AND r.reference_type_id
         IN
         <foreach item="item" index="index" collection="referenceTypes"
                  open="(" separator="," close=")">
             #{item}
         </foreach>
-        LEFT OUTER JOIN udl.udl_booking_party p ON b.source_version_id = p.source_version_id AND
+        LEFT OUTER JOIN udl.udl_booking_party p ON b.udl_booking_id = p.udl_booking_id AND
         p.company_type_id IN
         <foreach item="item" index="index" collection="partyTypes"
                  open="(" separator="," close=")">
             #{item}
         </foreach>
-        LEFT OUTER JOIN udl.udl_booking_container_group c ON b.source_version_id = c.source_version_id
+        LEFT OUTER JOIN udl.udl_booking_container_group c ON b.udl_booking_id = c.udl_booking_id
         WHERE b.inserted_process_id IN
         <foreach item="item" index="index" collection="processIds"
                  open="(" separator="," close=")">
@@ -56,7 +56,7 @@
     </select>
 
     <resultMap type="com.inttra.mercury.cam.redshift.model.BookingRecord" id="bookingResultMap">
-        <id property="sourceVersionId" column="source_version_id"/>
+        <id property="bookingId" column="udl_booking_id"/>
         <result property="statusId" column="status_id"/>
         <result property="statusDescription" column="status_desc"/>
         <result property="bookerCompanyId" column="booker_company_id"/>

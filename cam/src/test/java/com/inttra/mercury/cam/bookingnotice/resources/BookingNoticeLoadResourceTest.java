@@ -38,7 +38,7 @@ public class BookingNoticeLoadResourceTest {
         List<Integer> processId = null;
 
         //when
-        Throwable throwable = catchThrowable(() -> resource.loadBookingsTrigger(securityContextMock, 0, processId));
+        Throwable throwable = catchThrowable(() -> resource.loadBookingsTrigger(securityContextMock, processId));
 
         //then
         assertThat(throwable).isNotNull().isInstanceOf(BadRequestException.class);
@@ -50,7 +50,7 @@ public class BookingNoticeLoadResourceTest {
         List<Integer> processId = emptyList();
 
         //when
-        Throwable throwable = catchThrowable(() -> resource.loadBookingsTrigger(securityContextMock, 0, processId));
+        Throwable throwable = catchThrowable(() -> resource.loadBookingsTrigger(securityContextMock, processId));
 
         //then
         assertThat(throwable).isNotNull().isInstanceOf(BadRequestException.class);
@@ -62,7 +62,7 @@ public class BookingNoticeLoadResourceTest {
         List<Integer> processId = asList(1, null, 2);
 
         //when
-        Throwable throwable = catchThrowable(() -> resource.loadBookingsTrigger(securityContextMock, 0, processId));
+        Throwable throwable = catchThrowable(() -> resource.loadBookingsTrigger(securityContextMock, processId));
 
         //then
         assertThat(throwable).isNotNull().isInstanceOf(BadRequestException.class);
@@ -74,7 +74,7 @@ public class BookingNoticeLoadResourceTest {
         List<Integer> processId = asList(1, 2, 3);
 
         //when
-        Throwable throwable = catchThrowable(() -> resource.loadBookingsTrigger(securityContextMock, 0, processId));
+        Throwable throwable = catchThrowable(() -> resource.loadBookingsTrigger(securityContextMock, processId));
 
         //then
         assertThat(throwable).isNull();
