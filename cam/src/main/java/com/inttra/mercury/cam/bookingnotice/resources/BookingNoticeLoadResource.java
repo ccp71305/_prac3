@@ -37,7 +37,6 @@ public class BookingNoticeLoadResource {
     @GET
     @Timed
     public BookingNoticeSubmitResponse loadBookingsTrigger(@Context SecurityContext securityContext,
-                                                           @QueryParam("batchId") Integer batchId,
                                                            @QueryParam("processId") List<Integer> processIds) {
 
         final User user = (User) securityContext.getUserPrincipal();
