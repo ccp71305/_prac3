@@ -10,8 +10,6 @@ import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceCli
 import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
-import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
-import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.MatchedSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupplyExternalData;
@@ -33,7 +31,6 @@ public class SupplyService {
     private final SupplyExternalDataValidator supplyExternalDataValidator;
     private final SupplyFactory supplyFactory;
     private final AuditService auditService;
-    private final ForecastService forecastService;
 
     @Inject
     public SupplyService(SupplyDao supplyDao,
@@ -41,8 +38,7 @@ public class SupplyService {
                          SupplyExternalDataCollector supplyExternalDataCollector,
                          SupplyExternalDataValidator supplyExternalDataValidator,
                          SupplyFactory supplyFactory,
-                         AuditService auditService,
-                         ForecastService forecastService) {
+                         AuditService auditService) {
 
         this.supplyDao = supplyDao;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
@@ -50,7 +46,6 @@ public class SupplyService {
         this.supplyExternalDataValidator = supplyExternalDataValidator;
         this.supplyFactory = supplyFactory;
         this.auditService = auditService;
-        this.forecastService = forecastService;
     }
 
     public List<Supply> find(Integer inttraCompanyId, YearAndWeek from, YearAndWeek to) throws NetworkParticipantNotFoundException {

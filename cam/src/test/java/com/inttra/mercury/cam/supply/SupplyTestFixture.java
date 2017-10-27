@@ -29,7 +29,7 @@ public abstract class SupplyTestFixture extends TestDataContext {
             networkParticipantClientMock, null, null, null);
     protected SupplyService supplyService = new SupplyService(supplyDao,
             networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator,
-            supplyFactory, auditService, forecastService);
+            supplyFactory, auditService);
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()

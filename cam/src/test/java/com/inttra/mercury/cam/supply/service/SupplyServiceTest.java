@@ -1,7 +1,6 @@
 package com.inttra.mercury.cam.supply.service;
 
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.bookingnotice.model.Carrier;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.model.CarrierService;
@@ -25,13 +24,11 @@ import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
-import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.time.LocalDate;
@@ -99,17 +96,13 @@ public class SupplyServiceTest {
                 collector,
                 validator,
                 new SupplyFactory(auditService),
-                auditService,
-                forecastService);
+                auditService);
     }
 
     @Test
     public void shouldFindMatchingSupplies() throws Exception {
         //given
         when(networkParticipantServiceClient.getGlobalParticipantId(COMPANY_ID)).thenReturn(COMPANY_ID);
-        when(user.getCompanyId()).thenReturn(COMPANY_ID);
-
-        doNothing().when(validator).validate(Mockito.any(MultiSupply.class), Mockito.any(MultiSupplyExternalData.class));
 
         MultiSupplyExternalData externalData = mock(MultiSupplyExternalData.class);
 
