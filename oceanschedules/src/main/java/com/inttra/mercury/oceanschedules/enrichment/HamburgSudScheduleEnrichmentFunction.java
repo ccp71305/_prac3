@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
+import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleResponseData;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -106,7 +107,6 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
      * @return
      */
     private List<TransportLeg> findTransshipments(Schedule schedule) {
-        log.info("findTransshipments");
         List<TransportLeg> transshipmentOnlyLegs = new ArrayList<>();
         if (schedule != null) {
             List<TransportLeg> transportLegs = schedule.getLegs();
@@ -115,7 +115,6 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
 
             for (int i = 1; i < transportLegs.size(); i++) {
                 TransportLeg currentLeg = transportLegs.get(i);
-                log.info("array leg = {}", currentLeg);
 
                 if (currentLeg.getTransportName().equalsIgnoreCase(previousLeg.getTransportName())) {
                     previousLeg.setArrivalDate(currentLeg.getArrivalDate());
@@ -124,14 +123,16 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
                 } else {
                     transshipmentOnlyLegs.add(previousLeg);
                     previousLeg = currentLeg;
-                    previousLeg.setTransshipmentIndicator(Boolean.TRUE);
+                    if (previousLeg.getTransportType().equalsIgnoreCase(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute())) {
+                        previousLeg.setTransshipmentIndicator(Boolean.TRUE);
+                    } else {
+                        previousLeg.setTransshipmentIndicator(Boolean.FALSE);
+                    }
                 }
             }
             //The transhipment indicator tells us the transhipment occurred on a previous leg so when the for loop exits,
             // the final leg has not been accounted for yet. Thus we add the leg to the tail of the transportLegs object.
             transshipmentOnlyLegs.add(previousLeg);
-            log.info("final result = {}", transshipmentOnlyLegs);
-
         }
         return transshipmentOnlyLegs;
     }
