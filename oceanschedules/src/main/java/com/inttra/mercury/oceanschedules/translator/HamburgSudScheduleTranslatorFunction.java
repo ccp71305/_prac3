@@ -3,12 +3,13 @@ package com.inttra.mercury.oceanschedules.translator;
 import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleResponseAttribute;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import lombok.extern.slf4j.Slf4j;
+
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * handles data extraction from hamburg sud schedule data
@@ -47,6 +48,21 @@ public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunc
             return Integer.parseInt(commercialTransitTime);
         }
         return null;
+    }
+
+    @Override
+    public String getVesselName(Map<String, Object> pointToPoint) {
+        return getVesselDetails(pointToPoint,HamburgSudScheduleResponseAttribute.NAME.getAttribute());
+    }
+
+    @Override
+    public String getVoyageNumber(Map<String, Object> pointToPoint) {
+        return getVesselDetails(pointToPoint,HamburgSudScheduleResponseAttribute.VOYAGE.getAttribute());
+    }
+
+    @Override
+    public String getImoNumber(Map<String, Object> pointToPoint) {
+        return getVesselDetails(pointToPoint,HamburgSudScheduleResponseAttribute.IMO_NUMBER.getAttribute());
     }
 
     @Override
@@ -97,5 +113,21 @@ public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunc
             }
         }
         return null;
+    }
+
+    private String getVesselDetails(Map<String, Object> pointToPoint, String vesselElement) {
+        String vesselPart = null;
+        List<Map<String, Object>> linerTypeTransportLegs = getTransportLegs(pointToPoint);
+        for( Map<String, Object> leg : linerTypeTransportLegs) {
+            Map<String, Object> vesselAttributes = FunctionUtils.extractMapAttributes().apply(leg,
+                    HamburgSudScheduleResponseAttribute.VESSEL.getAttribute());
+            if (vesselAttributes.size() > 0) {
+                vesselPart = FunctionUtils.extractSingleMapAttribute().apply(vesselAttributes, vesselElement);
+                if (!(vesselPart == null || vesselPart.isEmpty())) {
+                    break;
+                }
+            }
+        }
+        return vesselPart;
     }
 }
