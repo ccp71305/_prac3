@@ -39,6 +39,13 @@ public class ClientResource {
         this.cryptoLib = cryptoLib;
     }
 
+    @POST
+    @Timed
+    @Path("/register")
+    public Client registerClient(Client client) {
+        return null;
+    }
+
     /**
      * get client for a client id
      */
