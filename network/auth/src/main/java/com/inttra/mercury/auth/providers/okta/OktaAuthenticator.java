@@ -1,6 +1,7 @@
 package com.inttra.mercury.auth.providers.okta;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.NetworkServicesConfig;
 import com.inttra.mercury.auth.model.OktaSession;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
@@ -28,10 +29,10 @@ public class OktaAuthenticator {
     private String octaAccessToken;
 
     @Inject
-    public OktaAuthenticator(ApplicationConfiguration applicationConfiguration, javax.ws.rs.client.Client jerseyClient) {
+    public OktaAuthenticator(NetworkServicesConfig networkServicesConfig, javax.ws.rs.client.Client jerseyClient) {
         this.jerseyClient = jerseyClient;
-        this.octaUrl = applicationConfiguration.getSecurityResources().getOktaConfig().getOktaUrl();
-        this.octaAccessToken = applicationConfiguration.getSecurityResources().getOktaConfig().getOktaAccessToken();
+        this.octaUrl = networkServicesConfig.getOktaConfig().getOktaUrl();
+        this.octaAccessToken = networkServicesConfig.getOktaConfig().getOktaAccessToken();
     }
 
     public User loginUser(@HeaderParam("username") String userId, @HeaderParam("password") String password) {

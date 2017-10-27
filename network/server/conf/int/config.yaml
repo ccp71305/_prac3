@@ -57,9 +57,13 @@ securityResources:
   oauthTokenValidationUri: https://mercury-api.alpha.inttra.com/network/auth/validate
   userInfoUri: https://mercury-api.alpha.inttra.com/network/auth/validate-user
   userPrincipalUri: https://mercury-api.alpha.inttra.com/network/auth/principal
-  oktaConfig:
-    oktaUrl: ${awsps:/inttra/int/mercuryservices/securityresources/oktaconfig/oktaurl}
-    oktaAccessToken: ${awsps:/inttra/int/mercuryservices/securityresources/oktaconfig/oktaaccesstoken}
+
+oktaConfig:
+  oktaUrl: ${awsps:/inttra/int/mercuryservices/securityresources/oktaconfig/oktaurl}
+  oktaAccessToken: ${awsps:/inttra/int/mercuryservices/securityresources/oktaconfig/oktaaccesstoken}
+
+mailConfig:
+  senderEmailAddress: raghul.nandagopal@inttra.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra-int-es-tx-tracker-dpoim7r77u3gen62ptekcw3tau.us-east-1.es.amazonaws.com/

@@ -1,6 +1,7 @@
 package com.inttra.mercury.auth.providers.okta;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.NetworkServicesConfig;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.okta.sdk.authc.credentials.ClientCredentials;
@@ -19,15 +20,13 @@ public class OktaUserService {
 
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
     public static final String INTTRA_COMPANY_ID = "inttraCompanyId";
-    private javax.ws.rs.client.Client jerseyClient;
     private String octaUrl;
     private String octaAccessToken;
 
     @Inject
-    public OktaUserService(ApplicationConfiguration applicationConfiguration, javax.ws.rs.client.Client jerseyClient) {
-        this.jerseyClient = jerseyClient;
-        this.octaUrl = applicationConfiguration.getSecurityResources().getOktaConfig().getOktaUrl();
-        this.octaAccessToken = applicationConfiguration.getSecurityResources().getOktaConfig().getOktaAccessToken();
+    public OktaUserService(NetworkServicesConfig networkServicesConfig) {
+        this.octaUrl = networkServicesConfig.getOktaConfig().getOktaUrl();
+        this.octaAccessToken = networkServicesConfig.getOktaConfig().getOktaAccessToken();
     }
 
     public void createUser(User user) {

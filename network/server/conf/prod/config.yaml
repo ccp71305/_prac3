@@ -56,9 +56,10 @@ securityResources:
   ptuiAuthenticationUri: https://www.ship.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://mercury-api.ship.inttra.com/network/auth/validate
   userInfoUri: https://mercury-api.ship.inttra.com/network/auth/validate-user
-  oktaConfig:
-    oktaUrl: https://dev-369520.oktapreview.com
-    oktaAccessToken: 00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV
+
+oktaConfig:
+  oktaUrl: https://dev-369520.oktapreview.com
+  oktaAccessToken: 00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-pr-es-tx-tracker-hljpocd7add6bbosl4rxl7yy54.us-east-1.es.amazonaws.com

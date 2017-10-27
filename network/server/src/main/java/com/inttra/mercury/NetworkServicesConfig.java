@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ElasticSearchServiceConfig;
+import com.inttra.mercury.config.OktaConfig;
 import com.inttra.mercury.txtracking.config.TxTrackingESConfiguration;
 import io.dropwizard.db.DataSourceFactory;
 
@@ -17,6 +18,9 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @NotNull
     private DataSourceFactory database;
 
+    @JsonProperty("oktaConfig")
+    private OktaConfig oktaConfig;
+
     @JsonProperty("database")
     public void setDataSourceFactory(DataSourceFactory factory) {
         this.database = factory;
@@ -26,6 +30,9 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     public DataSourceFactory getDataSourceFactory() {
         return database;
     }
+
+    private MailConfig mailConfig;
+
     @Valid
     //@NotNull <-- Commented until all environments are setup.
     @JsonProperty("txTrackingElasticSearch")
@@ -50,5 +57,21 @@ public class NetworkServicesConfig extends ApplicationConfiguration
 
     public String getService() {
         return getTxTrackingElasticSearch().getService();
+    }
+
+    public OktaConfig getOktaConfig() {
+        return oktaConfig;
+    }
+
+    public void setOktaConfig(OktaConfig oktaConfig) {
+        this.oktaConfig = oktaConfig;
+    }
+
+    public MailConfig getMailConfig() {
+        return mailConfig;
+    }
+
+    public void setMailConfig(MailConfig mailConfig) {
+        this.mailConfig = mailConfig;
     }
 }
