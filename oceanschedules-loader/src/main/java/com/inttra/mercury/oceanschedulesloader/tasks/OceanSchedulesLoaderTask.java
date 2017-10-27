@@ -59,6 +59,7 @@ public class OceanSchedulesLoaderTask implements Serializable {
         sparkConf.set("spark.hadoop.validateOutputSpecs", "false");
         sparkConf.set("spark.executor.memory", "15g");
         sparkConf.set("spark.driver.memory", "15g");
+        sparkConf.set("spark.local.dir", "/app/tmp");
 
         mapper.setPropertyNamingStrategy(PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES);
     }
