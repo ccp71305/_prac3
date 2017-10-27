@@ -13,7 +13,13 @@ import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -229,9 +235,6 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
             schedule.setOriginSubdivision(originTransportLeg.getDepartureSubdivision());
             schedule.setOriginTerminal(originTransportLeg.getDepartureTerminal());
             schedule.setOriginDepartureDate(originTransportLeg.getDepartureDate());
-            //schedule.setVesselName(originTransportLeg.getTransportName());
-            //schedule.setVoyageNumber(originTransportLeg.getConveyanceNumber());
-            //schedule.setImoNumber(originTransportLeg.getTransportID());
         }
     }
 
