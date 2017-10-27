@@ -5,10 +5,9 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeError;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeWriter;
-import com.inttra.mercury.cam.core.model.Audit;
+import com.inttra.mercury.cam.core.service.AuditService;
 
 import javax.inject.Inject;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -17,25 +16,27 @@ public class BookingNoticeService {
 
     private final BookingNoticeValidator bookingNoticeValidator;
     private final BookingNoticeWriter bookingNoticeWriter;
+    private final AuditService auditService;
 
     @Inject
-    public BookingNoticeService(BookingNoticeValidator bookingNoticeValidator, BookingNoticeWriter bookingNoticeWriter) {
+    public BookingNoticeService(BookingNoticeValidator bookingNoticeValidator, final AuditService auditService,
+                                BookingNoticeWriter bookingNoticeWriter) {
         this.bookingNoticeValidator = bookingNoticeValidator;
+        this.auditService = auditService;
         this.bookingNoticeWriter = bookingNoticeWriter;
     }
 
-    public List<BookingNoticeError> validate(List<BookingNotice> bookingNotices) {
+    protected List<BookingNoticeError> validate(List<BookingNotice> bookingNotices) {
         return bookingNoticeValidator.validate(bookingNotices);
     }
 
-    public String persist(List<BookingNotice> bookingNotices, final User user) {
+    protected String persist(List<BookingNotice> bookingNotices, final User user) {
         String trackingId = UUID.randomUUID().toString();
-        for (BookingNotice bookingNotice : bookingNotices) {
+        bookingNotices.forEach(bookingNotice -> {
             bookingNotice.setTrackingId(trackingId);
             bookingNotice.setBookerParticipantId(user != null ? user.getCompanyId().toString() : ""); //TODO
-            Audit audit = new Audit();
-            audit.setCreatedDateUtc(LocalDate.now());
-        }
+            bookingNotice.setAudit(auditService.generateAudit(bookingNotice, user));
+        });
         bookingNoticeWriter.saveAll(bookingNotices);
         return trackingId;
     }

@@ -8,13 +8,15 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeError;
 import com.inttra.mercury.cam.bookingnotice.model.Carrier;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.redshift.model.BookingState;
+import org.apache.commons.lang3.EnumUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Singleton
 public class BookingNoticeValidator {
-    private static final ImmutableList<String> VALID_STATE_VALUES =
+    private static final ImmutableList<String> VALID_STATE_VALUES1 =
             ImmutableList.of("Request", "Amend", "Cancel", "Confirm", "Decline");
     private NetworkParticipantServiceClient networkParticipantClient;
     private GeographyClient geographyClient;
@@ -51,7 +53,7 @@ public class BookingNoticeValidator {
     }
 
     private boolean isBookingStateValidate(String state) {
-        return VALID_STATE_VALUES.contains(state);
+        return EnumUtils.isValidEnum(BookingState.class, state);
     }
 
     private boolean isCarrierScacValid(Carrier carrier) {
