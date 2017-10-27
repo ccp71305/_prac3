@@ -67,7 +67,7 @@ jerseyClient:
   gzipEnabled: true
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
-  timeout: 15s
+  timeout: 10s
   gzipEnabled: false
   gzipEnabledForRequests: false
   retries: 1
