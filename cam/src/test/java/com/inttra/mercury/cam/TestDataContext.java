@@ -68,6 +68,7 @@ public abstract class TestDataContext {
     protected static final String CUSTOMER_PARTICIPANT_1_NAME = "INTTRA";
     protected static final String CUSTOMER_PARTICIPANT_2_NAME = "JAZ";
     protected static final int COMPANY_ID = 123;
+    protected static final int YEARANDWEEK = 201747;
 
     protected User user = createUser();
 
@@ -123,7 +124,7 @@ public abstract class TestDataContext {
 
     protected Forecast createForecast() {
         Forecast forecast = new Forecast();
-        forecast.setYearAndWeek(201747);
+        forecast.setYearAndWeek(YEARANDWEEK);
         forecast.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID);
         Seaport seaport1 = new Seaport(1, "unlocode1", "portname1");
         Seaport seaport2 = new Seaport(2, "unlocode2", "portname2");

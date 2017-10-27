@@ -5,7 +5,7 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-public class ValidationException extends Exception {
+public class ValidationException extends RuntimeException {
 
     private final List<String> errors;
 

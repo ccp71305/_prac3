@@ -2,12 +2,18 @@ package com.inttra.mercury.cam.supply.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @DynamoDBDocument
 public class SupplyDetails {
     private static final String TRADE_LANE_PATTERN = "(AF|AS|EU|OC|NA|SA)-(AF|AS|EU|OC|NA|SA)";

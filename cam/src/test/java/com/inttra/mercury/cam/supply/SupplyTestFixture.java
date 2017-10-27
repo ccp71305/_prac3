@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.resources.SupplyResource;
 import com.inttra.mercury.cam.supply.service.SupplyExternalDataCollector;
 import com.inttra.mercury.cam.supply.service.SupplyExternalDataValidator;
@@ -24,7 +25,11 @@ public abstract class SupplyTestFixture extends TestDataContext {
     private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock);
     private SupplyExternalDataValidator supplyExternalDataValidator = new SupplyExternalDataValidator(networkParticipantClientMock);
     private SupplyFactory supplyFactory = new SupplyFactory(auditService);
-    private SupplyService supplyService = new SupplyService(supplyDao, networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator, supplyFactory, auditService, forecastDao);
+    protected ForecastService forecastService = new ForecastService(forecastDao, auditService,
+            networkParticipantClientMock, null, null, null);
+    protected SupplyService supplyService = new SupplyService(supplyDao,
+            networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator,
+            supplyFactory, auditService, forecastService);
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
@@ -34,7 +39,7 @@ public abstract class SupplyTestFixture extends TestDataContext {
                     .setAuthenticator(credentials -> Optional.of(user))
                     .setPrefix("Bearer")
                     .buildAuthFilter())
-            .addResource(new SupplyResource(supplyService))
+            .addResource(new SupplyResource(supplyService, forecastService))
             .build();
 
 }
