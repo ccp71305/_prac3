@@ -42,7 +42,8 @@ public class OceanSchedulesLoaderTask implements Serializable {
     private final SparkConf sparkConf;
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final ObjectMapper mapper = new ObjectMapper();
-    private final char DELIMITER = ';';
+    private final char IFC_DELIMITER = ';';
+    private final String SERIVCE_TRANSSHIPMENT_DELIMITER = "\t";
     private final String ES_RESOURCE = "es.resource";
 
     @Inject
@@ -74,7 +75,7 @@ public class OceanSchedulesLoaderTask implements Serializable {
         try (JavaSparkContext jsc = new JavaSparkContext(sparkConf)) {
 
             Function fileToOSRecord = (Function<String, OSRecord>) line -> {
-                List<String> parsedLine = CSVReader.parseLine(line, DELIMITER);
+                List<String> parsedLine = CSVReader.parseLine(line, IFC_DELIMITER);
                 if (parsedLine.size() > 1) {
                     return new OSRecord(
                             parsedLine.get(OSRecordFieldIndex.SCHEDULE_ID.getIndex()),
@@ -101,13 +102,23 @@ public class OceanSchedulesLoaderTask implements Serializable {
 
             Function fileToServicesTransshipmentPort = (Function<String, ServicesTransshipmentPort>) line -> {
                 if (!Strings.isNullOrEmpty(line)) {
-                    String[] servicesTSFields = line.split("\t");
-                    if (servicesTSFields.length > 1) {
-                        return new ServicesTransshipmentPort(
-                                servicesTSFields[0],
-                                servicesTSFields[1],
-                                servicesTSFields[2],
-                                servicesTSFields[3]);
+                    String[] servicesTSFields = line.split(SERIVCE_TRANSSHIPMENT_DELIMITER,-1);
+                    // ensure all fields exist and have non empty values
+                    if ( servicesTSFields.length == 4 ) {
+                        boolean hasAllFields = true;
+                        for (String field: servicesTSFields) {
+                            if (Strings.isNullOrEmpty(field)) {
+                                hasAllFields = false;
+                                break;
+                            }
+                        }
+                        if (hasAllFields) {
+                            return new ServicesTransshipmentPort(
+                                    servicesTSFields[0],
+                                    servicesTSFields[1],
+                                    servicesTSFields[2],
+                                    servicesTSFields[3]);
+                        }
                     }
                 }
                 log.warn("Line format error. Line -> '{}'", line);
