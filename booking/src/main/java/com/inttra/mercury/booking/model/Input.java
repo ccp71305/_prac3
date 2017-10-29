@@ -2,6 +2,8 @@ package com.inttra.mercury.booking.model;
 
 import java.util.Optional;
 
+import javax.validation.constraints.NotNull;
+
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
@@ -53,6 +55,7 @@ public class Input {
 	}
 	
 	@DynamoDBTypeConvertedEnum
+	@NotNull
 	public BookingAction getAction() {
 		return action;
 	}

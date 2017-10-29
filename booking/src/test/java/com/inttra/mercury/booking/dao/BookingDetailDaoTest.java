@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.BookingAction;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Input;
+import com.inttra.mercury.booking.service.BookingService;
 
 public class BookingDetailDaoTest extends AbstractDaoTest {
 
@@ -26,7 +27,8 @@ public class BookingDetailDaoTest extends AbstractDaoTest {
 
 		detail.setBookingId(bookingId);
 		detail.setSequenceNumber(1);
-		
+		detail.setExpiresOn(BookingService.calcExpiresOn(now));
+
 		Audit a = new Audit();
 		a.setCreatedBy("stooge@test.com");
 		a.setLastModifiedBy(a.getCreatedBy());

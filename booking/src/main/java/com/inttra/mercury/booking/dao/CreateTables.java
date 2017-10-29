@@ -9,6 +9,9 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
+import com.amazonaws.services.dynamodbv2.model.TimeToLiveSpecification;
+import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
+import com.inttra.mercury.booking.dynamodb.Expires;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.util.CollectionSupport;
@@ -37,13 +40,29 @@ public class CreateTables extends AbstractDynamoCommand {
 		for (Class<?> table : tables) {
 			DynamoDBTableMapper<?, ?, ?> ddtm = mapper.newTableMapper(table);
 			if (ddtm.createTableIfNotExists(pt)) {
-				logger.info(String.format("Created %s", ddtm.describeTable().getTableName()));
+				String tableName = ddtm.describeTable().getTableName();
+				logger.info(String.format("Created %s", tableName));
+				try {
+					if (Expires.class.isAssignableFrom(table)) {
+						UpdateTimeToLiveRequest uttlr = new UpdateTimeToLiveRequest();
+						uttlr.setTableName(ddtm.describeTable().getTableName());
+						TimeToLiveSpecification ttls = new TimeToLiveSpecification();
+						ttls.setAttributeName(Expires.EXPIRES_ON_ATTRIBUTE_NAME);
+						ttls.setEnabled(true);
+						uttlr.setTimeToLiveSpecification(ttls);
+						client.updateTimeToLive(uttlr);
+						logger.info(String.format("Set TTL on table %s", tableName));
+					}
+				}
+				catch (Exception e) {
+					logger.warn(String.format("Unable to set TTL on table %s", tableName));
+				}
 			}
 			else {
 				logger.warn(String.format("Table for class %s already exists, skipping", table));
 			}
 		}
-
+		
 		logger.info("Created tables");
 	}
 	

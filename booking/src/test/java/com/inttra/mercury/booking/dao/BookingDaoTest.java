@@ -10,6 +10,7 @@ import org.testng.annotations.Test;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.service.BookingService;
 
 public class BookingDaoTest extends AbstractDaoTest {
 	
@@ -36,6 +37,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		b.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b.setSubmitterId(b.getForwarderId());
 		b.setAudit(newAudit(now));
+		b.setExpiresOn(BookingService.calcExpiresOn(now));
 		
 		bd.save(b);
 		
@@ -62,6 +64,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		b.setCarrierId(carrierId);
 		b.setCarrierReferenceNumber(Optional.of(carrierReferenceNumber));
 		b.setAudit(newAudit(now));
+		b.setExpiresOn(BookingService.calcExpiresOn(now));
 		
 		bd.save(b);
 
@@ -90,6 +93,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		b.setSubmitterId(Optional.of(submitterId));
 		b.setShipmentId(Optional.of(shipmentId));
 		b.setAudit(newAudit(now));
+		b.setExpiresOn(BookingService.calcExpiresOn(now));
 		
 		bd.save(b);
 
@@ -119,6 +123,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		b0.setSubmitterId(Optional.of(submitterId));
 		b0.setShipmentId(Optional.of(TestSupport.genRandomString("SHIPMENT_")));
 		b0.setAudit(newAudit(now));
+		b0.setExpiresOn(BookingService.calcExpiresOn(now));
 		bd.save(b0);
 		
 		Booking b1 = new Booking();
@@ -126,6 +131,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		b1.setCarrierId(carrierId);
 		b1.setSubmitterId(Optional.of(submitterId));
 		b1.setAudit(newAudit(now));
+		b1.setExpiresOn(BookingService.calcExpiresOn(now));
 		bd.save(b1);
 		
 		List<Booking> bs = bd.findBySubmitterId(submitterId);
@@ -153,6 +159,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		b0.setSubmitterId(Optional.of(submitterId));
 		b0.setCarrierReferenceNumber(Optional.of(TestSupport.genRandomString("CARRIER_REFERENCE_")));
 		b0.setAudit(newAudit(now));
+		b0.setExpiresOn(BookingService.calcExpiresOn(now));
 		bd.save(b0);
 		
 		Booking b1 = new Booking();
@@ -161,6 +168,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		b1.setSubmitterId(Optional.of(submitterId));
 		b1.setCarrierReferenceNumber(Optional.of(TestSupport.genRandomString("CARRIER_REFERENCE_")));
 		b1.setAudit(newAudit(now));
+		b1.setExpiresOn(BookingService.calcExpiresOn(now));
 		bd.save(b1);
 
 		// b2 has no carrierReferenceNumber
@@ -169,6 +177,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		b2.setCarrierId(carrierId);
 		b2.setSubmitterId(Optional.of(submitterId));
 		b2.setAudit(newAudit(now));
+		b2.setExpiresOn(BookingService.calcExpiresOn(now));
 		bd.save(b2);
 
 		List<Booking> bs = bd.findByCarrierId(carrierId);

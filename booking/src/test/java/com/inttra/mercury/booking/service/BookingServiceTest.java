@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.service;
 
 import java.security.Principal;
+import java.time.OffsetDateTime;
+import java.util.Date;
 import java.util.Optional;
 
 import org.mockito.Mockito;
@@ -94,6 +96,7 @@ public class BookingServiceTest {
 		Assert.assertEquals(res.getBooking().getVersion(), new Integer(1));
 		Assert.assertNotNull(res.getBooking().getAudit());
 		Assert.assertEquals(res.getBooking().getState(), expectedState);
+		Assert.assertNotNull(res.getBooking().getExpiresOn());
 
 		Assert.assertNotNull(res.getBookingDetails());
 		Assert.assertEquals(res.getBookingDetails().size(), 1);
@@ -102,7 +105,9 @@ public class BookingServiceTest {
 		Assert.assertEquals(res.getBookingDetails().get(0).getPayload(), i);
 		Assert.assertEquals(res.getBookingDetails().get(0).getVersion(), new Integer(1));
 		Assert.assertNotNull(res.getBookingDetails().get(0).getAudit());
-		
+		Assert.assertNotNull(res.getBookingDetails().get(0).getExpiresOn());
+		Assert.assertEquals(res.getBookingDetails().get(0).getExpiresOn(), res.getBooking().getExpiresOn());
+
 		Mockito.verify(i).getAction();
 		Mockito.verify(bs.getBookingDao()).save(Mockito.eq(res.getBooking()));
 		Mockito.verify(bs.getBookingDetailDao()).save(Mockito.eq(res.getBookingDetails().get(0)));
@@ -303,6 +308,8 @@ public class BookingServiceTest {
 	@SuppressWarnings("incomplete-switch")
 	void testUpdate(BookingState currentState, BookingAction action, BookingState expectedState) throws Exception {
 		
+		OffsetDateTime now = OffsetDateTime.now();
+		
 		Principal p = Mockito.mock(Principal.class);
 
 		String carrierId = TestSupport.genRandomString("CARRIER_");
@@ -325,12 +332,13 @@ public class BookingServiceTest {
 			
 		});
 		
-		Mockito.when(bs.getBookingDetailDao().findByBookingId(bookingId)).thenReturn(CollectionSupport.mutableList(new BookingDetail()));
-		
 		Booking b = new Booking();
 		b.setBookingId(bookingId);
 		b.setState(currentState);
-		
+		b.setExpiresOn(BookingService.calcExpiresOn(now));
+
+		Mockito.when(bs.getBookingDetailDao().findByBookingId(bookingId)).thenReturn(CollectionSupport.mutableList(new BookingDetail(1, b.getExpiresOn())));		
+
 		BookingResult res = null;
 		switch (action) {
 		case CONFIRM:
@@ -358,6 +366,7 @@ public class BookingServiceTest {
 		Assert.assertEquals(res.getBooking(), b);
 		Assert.assertEquals(res.getBooking().getState(), expectedState);
 		Assert.assertNotNull(res.getBooking().getAudit());
+		Assert.assertNotNull(res.getBooking().getExpiresOn());
 		Assert.assertNotNull(res.getBookingDetails());
 		Assert.assertTrue(res.getBookingDetails().size() > 0);
 		int last = res.getBookingDetails().size() - 1;
@@ -366,6 +375,9 @@ public class BookingServiceTest {
 		Assert.assertEquals(res.getBookingDetails().get(last).getPayload(), i);
 		Assert.assertEquals(res.getBookingDetails().get(last).getVersion(), new Integer(1));
 		Assert.assertNotNull(res.getBookingDetails().get(last).getAudit());
+		Assert.assertTrue(res.getBookingDetails().stream().allMatch(x -> x.getExpiresOn() != null));
+		Date bExpiresOn = res.getBooking().getExpiresOn();
+		Assert.assertTrue(res.getBookingDetails().stream().allMatch(x -> x.getExpiresOn().equals(bExpiresOn)));
 
 		Mockito.verify(bs.getBookingDao()).save(Mockito.eq(b));
 		Mockito.verify(bs.getBookingDetailDao()).findByBookingId(Mockito.eq(bookingId));

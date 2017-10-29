@@ -1,16 +1,20 @@
 package com.inttra.mercury.booking.model;
 
+import java.util.Date;
+
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEpochDate;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.Auditable;
+import com.inttra.mercury.booking.dynamodb.Expires;
 import com.inttra.mercury.booking.dynamodb.Versioned;
 
 @DynamoDBTable(tableName = "BookingDetail")
-public class BookingDetail implements Versioned, Auditable {
+public class BookingDetail implements Versioned, Auditable, Expires {
 	
 	private String bookingId;
 
@@ -22,8 +26,15 @@ public class BookingDetail implements Versioned, Auditable {
 	
 	private Input payload;
 	
+	private Date expiresOn;
+	
 	public BookingDetail() {
 		super();
+	}
+	
+	public BookingDetail(Integer version, Date expiresOn) {
+		this.version = version;
+		this.expiresOn = expiresOn;
 	}
 
 	@DynamoDBHashKey
@@ -74,6 +85,17 @@ public class BookingDetail implements Versioned, Auditable {
 	public void setPayload(Input payload) {
 		this.payload = payload;
 	}
+	
+	
+	@DynamoDBAttribute
+	@DynamoDBTypeConvertedEpochDate
+	public Date getExpiresOn() {
+		return expiresOn;
+	}
+
+	public void setExpiresOn(Date expiresOn) {
+		this.expiresOn = expiresOn;
+	}
 
 	@Override
 	public int hashCode() {
@@ -81,6 +103,7 @@ public class BookingDetail implements Versioned, Auditable {
 		int result = 1;
 		result = prime * result + ((audit == null) ? 0 : audit.hashCode());
 		result = prime * result + ((bookingId == null) ? 0 : bookingId.hashCode());
+		result = prime * result + ((expiresOn == null) ? 0 : expiresOn.hashCode());
 		result = prime * result + ((payload == null) ? 0 : payload.hashCode());
 		result = prime * result + ((sequenceNumber == null) ? 0 : sequenceNumber.hashCode());
 		result = prime * result + ((version == null) ? 0 : version.hashCode());
@@ -105,6 +128,11 @@ public class BookingDetail implements Versioned, Auditable {
 			if (other.bookingId != null)
 				return false;
 		} else if (!bookingId.equals(other.bookingId))
+			return false;
+		if (expiresOn == null) {
+			if (other.expiresOn != null)
+				return false;
+		} else if (!expiresOn.equals(other.expiresOn))
 			return false;
 		if (payload == null) {
 			if (other.payload != null)

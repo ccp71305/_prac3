@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.service;
 
 import java.security.Principal;
+import java.util.Date;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +41,7 @@ public class BookingService {
 	private BookingEventRelay relay;
 	
 	@Inject
-	public BookingService(PlatformService ps, BookingDao bd, BookingDetailDao bdd, PartyLocator cl, PartyLocator sl, BookingLocator bl, BookingEventRelay relay) {
+	public BookingService(PlatformService ps, BookingDao bd, BookingDetailDao bdd, CarrierLocator cl, SubmitterLocator sl, BookingLocator bl, BookingEventRelay relay) {
 		this.ps = ps;
 		this.bd = bd;
 		this.bdd = bdd;
@@ -57,6 +58,14 @@ public class BookingService {
 		a.setLastModifiedBy(p.getName());
 		a.setLastModifiedDateUtc(now.toLocalDate());
 		return a;
+	}
+	
+	/**
+	 * Compute a 400 day expiry date from the given instant.
+	 */
+	public static final Date calcExpiresOn(OffsetDateTime odt) {
+		OffsetDateTime expiresOn = odt.plusDays(400);
+		return Date.from(expiresOn.toInstant());
 	}
 	
 	BookingResult create(Principal p, String carrierId, Optional<String> submitterId, PartyRole role, Input i) throws Exception {
@@ -76,6 +85,7 @@ public class BookingService {
 		b.setForwarderId(i.getForwarderId());
 		b.setAudit(a);
 		b.setState(to.get());
+		b.setExpiresOn(calcExpiresOn(now));
 
 		bd.save(b);
 
@@ -84,6 +94,7 @@ public class BookingService {
 		detail.setSequenceNumber(0);
 		detail.setAudit(a);
 		detail.setPayload(i);
+		detail.setExpiresOn(b.getExpiresOn());
 		
 		bdd.save(detail);
 		
@@ -111,6 +122,7 @@ public class BookingService {
 		detail.setSequenceNumber(details.size());
 		detail.setAudit(a);
 		detail.setPayload(i);
+		detail.setExpiresOn(b.getExpiresOn());
 		bdd.save(detail);
 		
 		details = new ArrayList<BookingDetail>(details);
