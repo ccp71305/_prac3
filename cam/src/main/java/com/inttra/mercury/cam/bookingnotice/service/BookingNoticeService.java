@@ -35,7 +35,7 @@ public class BookingNoticeService {
         bookingNotices.forEach(bookingNotice -> {
             bookingNotice.setTrackingId(trackingId);
             bookingNotice.setBookerParticipantId(user != null ? user.getCompanyId().toString() : ""); //TODO
-            bookingNotice.setAudit(auditService.generateAudit(bookingNotice, user));
+//            bookingNotice.setAudit(auditService.generateAudit(bookingNotice, user));
         });
         bookingNoticeWriter.saveAll(bookingNotices);
         return trackingId;
