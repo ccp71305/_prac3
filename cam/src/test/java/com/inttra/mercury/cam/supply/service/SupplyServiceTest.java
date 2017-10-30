@@ -51,6 +51,7 @@ public class SupplyServiceTest {
 
     private static final Integer COMPANY_ID = 1;
     private static final Integer CARRIER_ID = 101;
+    private static final Integer CARRIER_ID_102 = 102;
     private static final String CARRIER_NAME = "Slomo";
     private static final String CONTRACT_ID = "BINDED";
     private static final Integer SERVICE_ID = 999;
@@ -174,27 +175,181 @@ public class SupplyServiceTest {
     }
 
     @Test
-    public void shouldFindMultipleAllocationPrefSupplies() throws Exception {
-
-    }
-
-    @Test
     public void shouldFindFAK() throws Exception {
+        // given
+        final List<Supply> supplies = new ArrayList<>();
+        supplies.add(Supply.builder().rateType(RateType.FAK)
+                .yearAndWeek(201750)
+                .port(SHANGHAI)
+                .details(SupplyDetails.builder()
+                        .carrierParticipantId(CARRIER_ID)
+                        .carrierName(CARRIER_NAME)
+                        .contractId(CONTRACT_ID)
+                        .serviceId(SERVICE_ID)
+                        .build())
+                .build());
+
+        List<AllocationPreference> allocationPreferences = new ArrayList<>();
+        allocationPreferences.add(generateAllocationPreferences(RateType.FAK, CARRIER_ID, null, null, null));
+        allocationPreferences.add(generateAllocationPreferences(RateType.NAC, null, null, null, null));
+
+        final Forecast forecast = Forecast.builder()
+                .yearAndWeek(201750)
+                .details(ForecastDetails.builder()
+                        .portOfLoad(SHANGHAI)
+                        .allocationPreferences(allocationPreferences)
+                        .build())
+                .build();
+
+        // when
+        final MatchedSupply supply = supplyService.findMatchedSupplies(supplies, forecast);
+
+        //then
+        assertNotNull(supply.getAllocationPreferenceMatches());
+        assertEquals(2, supply.getAllocationPreferenceMatches().size());
+        assertEquals(1, supply.getAllocationPreferenceMatches().get(0).size());
+        assertEquals(0, supply.getAllocationPreferenceMatches().get(1).size());
+
+        final List<Supply> ap1Matches = supply.getAllocationPreferenceMatches().get(0);
+        assertEquals(supplies.get(0), ap1Matches.get(0));
+
+
     }
 
     @Test
-    public void shouldFindNACCarrier() throws Exception {
+    public void shouldFindFAKAsSecond() throws Exception {
+        // given
+        final List<Supply> supplies = new ArrayList<>();
+        supplies.add(Supply.builder().rateType(RateType.FAK)
+                .yearAndWeek(201750)
+                .port(SHANGHAI)
+                .details(SupplyDetails.builder()
+                        .carrierParticipantId(CARRIER_ID)
+                        .carrierName(CARRIER_NAME)
+                        .contractId(CONTRACT_ID)
+                        .serviceId(SERVICE_ID)
+                        .build())
+                .build());
 
+        List<AllocationPreference> allocationPreferences = new ArrayList<>();
+        allocationPreferences.add(generateAllocationPreferences(RateType.NAC, null, null, null, null));
+        allocationPreferences.add(generateAllocationPreferences(RateType.FAK, null, null, null, null));
+
+        final Forecast forecast = Forecast.builder()
+                .yearAndWeek(201750)
+                .details(ForecastDetails.builder()
+                        .portOfLoad(SHANGHAI)
+                        .allocationPreferences(allocationPreferences)
+                        .build())
+                .build();
+
+        // when
+        final MatchedSupply supply = supplyService.findMatchedSupplies(supplies, forecast);
+
+        //then
+        assertNotNull(supply.getAllocationPreferenceMatches());
+        assertEquals(2, supply.getAllocationPreferenceMatches().size());
+        assertEquals(0, supply.getAllocationPreferenceMatches().get(0).size());
+        assertEquals(1, supply.getAllocationPreferenceMatches().get(1).size());
+
+        final List<Supply> ap2Matches = supply.getAllocationPreferenceMatches().get(1);
+        assertEquals(supplies.get(0), ap2Matches.get(0));
     }
 
     @Test
     public void shouldFindNACCarrierContract() throws Exception {
+        // given
+        final List<Supply> supplies = new ArrayList<>();
+        supplies.add(Supply.builder().rateType(RateType.NAC)
+                .yearAndWeek(201750)
+                .port(SHANGHAI)
+                .details(SupplyDetails.builder()
+                        .carrierParticipantId(CARRIER_ID)
+                        .carrierName(CARRIER_NAME)
+                        .contractId(CONTRACT_ID)
+                        .serviceId(SERVICE_ID)
+                        .build())
+                .build());
+        supplies.add(Supply.builder().rateType(RateType.FAK)
+                .yearAndWeek(201750)
+                .port(SHANGHAI)
+                .details(SupplyDetails.builder()
+                        .carrierParticipantId(CARRIER_ID)
+                        .carrierName(CARRIER_NAME)
+                        .contractId(CONTRACT_ID)
+                        .serviceId(SERVICE_ID)
+                        .build())
+                .build());
 
+        List<AllocationPreference> allocationPreferences = new ArrayList<>();
+        allocationPreferences.add(generateAllocationPreferences(RateType.NAC, CARRIER_ID, null, null, null));
+
+        final Forecast forecast = Forecast.builder()
+                .yearAndWeek(201750)
+                .details(ForecastDetails.builder()
+                        .portOfLoad(SHANGHAI)
+                        .allocationPreferences(allocationPreferences)
+                        .build())
+                .build();
+
+        // when
+        final MatchedSupply supply = supplyService.findMatchedSupplies(supplies, forecast);
+
+        //then
+        assertNotNull(supply.getAllocationPreferenceMatches());
+        assertEquals(1, supply.getAllocationPreferenceMatches().size());
+        assertEquals(1, supply.getAllocationPreferenceMatches().get(0).size());
+
+        final List<Supply> ap1Matches = supply.getAllocationPreferenceMatches().get(0);
+        assertEquals(supplies.get(0), ap1Matches.get(0));
     }
 
     @Test
     public void shouldFindNACCarrierContractService() throws Exception {
+        // given
+        final List<Supply> supplies = new ArrayList<>();
+        supplies.add(Supply.builder().rateType(RateType.NAC)
+                .yearAndWeek(201750)
+                .port(SHANGHAI)
+                .details(SupplyDetails.builder()
+                        .carrierParticipantId(CARRIER_ID)
+                        .carrierName(CARRIER_NAME)
+                        .contractId(CONTRACT_ID)
+                        .serviceId(SERVICE_ID)
+                        .build())
+                .build());
+        supplies.add(Supply.builder().rateType(RateType.NAC)
+                .yearAndWeek(201750)
+                .port(SHANGHAI)
+                .details(SupplyDetails.builder()
+                        .carrierParticipantId(CARRIER_ID_102)
+                        .carrierName(CARRIER_NAME)
+                        .contractId(CONTRACT_ID)
+                        .serviceId(SERVICE_ID)
+                        .build())
+                .build());
 
+        List<AllocationPreference> allocationPreferences = new ArrayList<>();
+        allocationPreferences.add(generateAllocationPreferences(RateType.NAC, CARRIER_ID, null, CONTRACT_ID, SERVICE_ID));
+
+        final Forecast forecast = Forecast.builder()
+                .yearAndWeek(201750)
+                .details(ForecastDetails.builder()
+                        .portOfLoad(SHANGHAI)
+                        .allocationPreferences(allocationPreferences)
+                        .build())
+                .build();
+
+        // when
+        final MatchedSupply supply = supplyService.findMatchedSupplies(supplies, forecast);
+
+        //then
+        assertNotNull(supply.getAllocationPreferenceMatches());
+        assertEquals(1, supply.getAllocationPreferenceMatches().size());
+        assertEquals(1, supply.getAllocationPreferenceMatches().get(0).size());
+
+        final List<Supply> ap1Matches = supply.getAllocationPreferenceMatches().get(0);
+        assertEquals(supplies.get(0), ap1Matches.get(0));
     }
 
     public Forecast generateForecast(int yearAndWeek, Integer companyId, Seaport seaport) {

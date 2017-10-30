@@ -79,17 +79,18 @@ public class SupplyService {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
 
         final YearAndWeek yearAndWeek = YearAndWeek.valueOf(forecast.getYearAndWeek());
-        final Seaport portOfLoad = forecast.getDetails().getPortOfLoad();
-        final List<AllocationPreference> allocationPreferences = forecast.getDetails().getAllocationPreferences();
+
 
         final List<Supply> matchedSuppliesByWeek = supplyDao.findSupplies(globalParticipantId, yearAndWeek, yearAndWeek);
         // TODO :match by service and trade lane if port of load does not match
-        return findMatchedSupplies(matchedSuppliesByWeek, portOfLoad, allocationPreferences);
+        return findMatchedSupplies(matchedSuppliesByWeek, forecast);
     }
 
-    private MatchedSupply findMatchedSupplies(final List<Supply> supplies,
-                                              final Seaport portOfLoad,
-                                              final List<AllocationPreference> allocationPreferences) {
+    MatchedSupply findMatchedSupplies(final List<Supply> supplies,
+                                      final Forecast forecast) {
+        final Seaport portOfLoad = forecast.getDetails().getPortOfLoad();
+        final List<AllocationPreference> allocationPreferences = forecast.getDetails().getAllocationPreferences();
+
         final List<Supply> matchedSuppliesByPortOfLoad = supplies.stream()
                 .filter(s -> s.getPort() != null && s.getPort().getLocationId() == portOfLoad.getLocationId())
                 .collect(Collectors.toList());
