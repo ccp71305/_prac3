@@ -7,7 +7,7 @@ import com.inttra.mercury.auth.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.auth.providers.okta.OktaUserService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
-import com.inttra.mercury.email.EmailValidator;
+import com.inttra.mercury.utils.email.EmailValidator;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -20,7 +20,6 @@ import static org.mockito.Mockito.mock;
 import java.util.*;
 
 import static org.junit.Assert.*;
-import static org.mockito.Mockito.when;
 
 public class UserResourceTest {
 
@@ -28,8 +27,6 @@ public class UserResourceTest {
     public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
     public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be a valid email address";
     public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
-
-
 
     private static UserResource instance;
 

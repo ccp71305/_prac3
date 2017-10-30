@@ -1,9 +1,10 @@
-package com.inttra.mercury.email;
+package com.inttra.mercury.utils.email;
 
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClientBuilder;
 import com.amazonaws.services.simpleemail.model.*;
-import com.inttra.mercury.NetworkServicesConfig;
+import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.MailConfig;
 
 import javax.inject.Inject;
 import java.io.IOException;
@@ -13,8 +14,8 @@ public class EmailClient {
     private final String fromAddress;
 
     @Inject
-    public EmailClient(NetworkServicesConfig networkServicesConfig) {
-        this.fromAddress = networkServicesConfig.getMailConfig().getSenderEmailAddress();
+    public EmailClient(ApplicationConfiguration applicationConfiguration) {
+        this.fromAddress = applicationConfiguration.getMailConfig().getSenderEmailAddress();
     }
 
     private void sendMessage(String to, Message message) {

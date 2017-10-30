@@ -1,9 +1,9 @@
 package com.inttra.mercury.auth.providers.okta;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.NetworkServicesConfig;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.OktaConfig;
 import com.okta.sdk.authc.credentials.ClientCredentials;
 import com.okta.sdk.authc.credentials.TokenClientCredentials;
 import com.okta.sdk.client.Client;
@@ -24,9 +24,9 @@ public class OktaUserService {
     private String octaAccessToken;
 
     @Inject
-    public OktaUserService(NetworkServicesConfig networkServicesConfig) {
-        this.octaUrl = networkServicesConfig.getOktaConfig().getOktaUrl();
-        this.octaAccessToken = networkServicesConfig.getOktaConfig().getOktaAccessToken();
+    public OktaUserService(ApplicationConfiguration applicationConfiguration) {
+        this.octaUrl = applicationConfiguration.getOktaConfig().getOktaUrl();
+        this.octaAccessToken = applicationConfiguration.getOktaConfig().getOktaAccessToken();
     }
 
     public void createUser(User user) {

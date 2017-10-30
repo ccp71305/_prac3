@@ -1,4 +1,4 @@
-package com.inttra.mercury.email;
+package com.inttra.mercury.utils.email;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

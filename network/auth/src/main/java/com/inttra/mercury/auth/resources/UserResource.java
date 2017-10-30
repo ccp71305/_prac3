@@ -8,7 +8,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserRole;
 import com.inttra.mercury.auth.persistence.UserDao;
 import com.inttra.mercury.auth.providers.okta.OktaUserService;
-import com.inttra.mercury.email.EmailValidator;
+import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 

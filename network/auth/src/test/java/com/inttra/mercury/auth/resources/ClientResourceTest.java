@@ -2,17 +2,23 @@ package com.inttra.mercury.auth.resources;
 
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.ClientRole;
+import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.utils.email.EmailClient;
+import com.inttra.mercury.utils.email.EmailValidator;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
+import javax.ws.rs.WebApplicationException;
 import java.util.*;
 
 import static org.junit.Assert.*;
@@ -22,6 +28,13 @@ import static org.junit.Assert.*;
  */
 @Category(IntegrationTest.class)
 public class ClientResourceTest {
+    public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
+    public static final String CLIENT_ALREADY_EXISTS_ERROR_MESSAGE = "Client Already Exists";
+    public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
+    public static final String MISSING_EMAIL_ERROR_MESSAGE = "Missing Customer Email Address";
+    public static final String EMAIL_ADDRESS_IS_INVALID = "Email Address is Invalid";
+    public static final String ROLES_MISSING_ERROR_MESSAGE = "Roles Missing";
+
 
     public static final String CLIENT_SECRET = "Secret";
 
@@ -41,14 +54,19 @@ public class ClientResourceTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Collections.singleton(ClientMapper.class),
             Collections.emptyList(),
-            ServiceName.AUTH
+            ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
     );
 
     @BeforeClass
     public static void before() {
-        instance = databaseRule.getInstance(ClientResource.class);
-        expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret(CLIENT_SECRET).clientType("Application").status("Active").build();
-        expectedClientResultForRole = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").build();
+        ClientDao clientDao = databaseRule.getInstance(ClientDao.class);
+        ApplicationConfiguration applicationConfiguration = new ApplicationConfiguration();
+        applicationConfiguration.setMailConfig(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
+        EmailClient emailClient = new EmailClient(applicationConfiguration);
+
+        instance = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient);
+        expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret(CLIENT_SECRET).companyId(1000).clientType("Application").status("Active").build();
+        expectedClientResultForRole = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").companyId(1000).status("Active").build();
         clientIds = new ArrayList<>();
 
         ClientRole role1 = ClientRole.builder().clientId(expectedClientResultForRole.getClientId()).role("NETWORK_USER").build();
@@ -70,6 +88,68 @@ public class ClientResourceTest {
         clientIds.add(expectedClientResult.getClientId());
         assertEquals(expectedClientResult.getClientId(), client.getClientId());
         assertTrue(cryptoLib.verifyHash(CLIENT_SECRET, client.getClientSecret()));
+        assertEquals(new Integer(1000), client.getCompanyId());
+    }
+
+    @Test
+    public void registerClient() throws Exception {
+        Client clientBase = Client.builder().build();
+        try {
+            instance.registerClient(clientBase);
+        } catch (WebApplicationException wae) {
+            assertEquals(MISSING_COMPANY_ID_ERROR_MESSAGE, wae.getMessage());
+        }
+
+        clientBase.setCompanyId(1000);
+
+        try {
+            instance.registerClient(clientBase);
+        } catch (WebApplicationException wae) {
+            assertEquals(MISSING_EMAIL_ERROR_MESSAGE, wae.getMessage());
+        }
+
+        clientBase.setEmailAddress("acom");
+
+        try {
+            instance.registerClient(clientBase);
+        } catch (WebApplicationException wae) {
+            assertEquals(EMAIL_ADDRESS_IS_INVALID, wae.getMessage());
+        }
+
+        clientBase.setEmailAddress("a@b.com");
+
+        try {
+            instance.registerClient(clientBase);
+        } catch (WebApplicationException wae) {
+            assertEquals(ROLES_MISSING_ERROR_MESSAGE, wae.getMessage());
+        }
+
+        Set<String> wrongRoles = new HashSet<>();
+        wrongRoles.add("wrong role");
+
+        clientBase.setRoles(wrongRoles);
+
+        try {
+            instance.registerClient(clientBase);
+        } catch (WebApplicationException wae) {
+            assertEquals(CLIENT_ALREADY_EXISTS_ERROR_MESSAGE, wae.getMessage());
+        }
+
+        clientBase.setCompanyId(800000);
+
+        try {
+            instance.registerClient(clientBase);
+        } catch (WebApplicationException wae) {
+            assertEquals(ROLE_CREATION_FAILED_ERROR_MESSAGE, wae.getMessage());
+        }
+
+        clientBase.setRoles(clientRoles);
+
+        Client client = instance.registerClient(clientBase);
+
+        clientIds.add(client.getClientId());
+        assertEquals("", client.getClientSecret());
+        assertEquals(new Integer(800000), client.getCompanyId());
     }
 
     @Test

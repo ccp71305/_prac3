@@ -8,6 +8,9 @@ import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.ClientRole;
 import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.utils.email.EmailClient;
+import com.inttra.mercury.utils.email.EmailValidator;
+import com.inttra.mercury.utils.misc.RandomGenerator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
@@ -29,21 +32,44 @@ import java.util.stream.Collectors;
 @Slf4j
 public class ClientResource {
     public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
+    public static final String CLIENT_ALREADY_EXISTS_ERROR_MESSAGE = "Client Already Exists";
+    public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
+    public static final String MISSING_EMAIL_ERROR_MESSAGE = "Missing Customer Email Address";
+    public static final String EMAIL_ADDRESS_IS_INVALID = "Email Address is Invalid";
+    public static final String ROLES_MISSING_ERROR_MESSAGE = "Roles Missing";
+
+    public static final String FIXED_TIMEOUT = "FixedTimeout";
+    public static final int TOKEN_TTL = 600;
 
     private final ClientDao persistenceLayer;
     private final CryptoLib cryptoLib;
+    private final EmailValidator emailValidator;
+    private final EmailClient emailClient;
 
     @Inject
-    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib) {
+    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib, EmailValidator emailValidator, EmailClient emailClient) {
         this.persistenceLayer = persistenceLayer;
         this.cryptoLib = cryptoLib;
+        this.emailValidator = emailValidator;
+        this.emailClient = emailClient;
     }
 
     @POST
     @Timed
     @Path("/register")
     public Client registerClient(Client client) {
-        return null;
+
+        validateClientBeforeCreate(client);
+
+        client.setClientId(RandomGenerator.generate());
+        client.setClientSecret(RandomGenerator.generate());
+        client.setClientType("API_Client");
+        client.setTokenExpiryType(FIXED_TIMEOUT);
+        client.setTokenTtl(TOKEN_TTL);
+        Client createdClient = this.addClient(client);
+
+        createdClient.setClientSecret("");
+        return createdClient;
     }
 
     /**
@@ -66,7 +92,7 @@ public class ClientResource {
     public Client addClient(Client client) {
         try {
             client.setClientSecret(cryptoLib.hash(client.getClientSecret()));
-            Client createdClient = persistenceLayer.createClient(client);
+            Client createdClient = persistenceLayer.createClientForCompanyId(client);
 
             try {
                 if (client.getRoles() != null && client.getRoles().size() > 0) {
@@ -85,6 +111,7 @@ public class ClientResource {
             createdClient.setClientSecret(client.getClientSecret());
             return createdClient;
         } catch (PersistenceException pe) {
+            log.error("Persistence Exception", pe);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
@@ -139,5 +166,30 @@ public class ClientResource {
     @Path("/{clientId}/roles")
     public void deleteClientRoles(String clientId) {
         persistenceLayer.deleteClientRoles(clientId);
+    }
+
+
+    private void validateClientBeforeCreate(Client client) {
+        if (client.getCompanyId() == null || client.getCompanyId() == 0) {
+            throw new WebApplicationException(MISSING_COMPANY_ID_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+
+        if (Strings.isNullOrEmpty(client.getEmailAddress())) {
+            throw new WebApplicationException(MISSING_EMAIL_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+
+        if (!emailValidator.validate(client.getEmailAddress())) {
+            throw new WebApplicationException(EMAIL_ADDRESS_IS_INVALID, Response.Status.BAD_REQUEST);
+        }
+
+        if (client.getRoles() == null || client.getRoles().size() == 0) {
+            throw new WebApplicationException(ROLES_MISSING_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+
+        List<Client> existingClients = persistenceLayer.getClientbyCompanyId(client.getCompanyId());
+        if (existingClients != null && existingClients.size() > 0) {
+            throw new WebApplicationException(CLIENT_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+
     }
 }

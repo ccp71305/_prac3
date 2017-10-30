@@ -1,4 +1,4 @@
-package com.inttra.mercury.email;
+package com.inttra.mercury.utils.email;
 
 import org.junit.Test;
 
