@@ -13,10 +13,14 @@ import com.inttra.mercury.cam.core.model.Auditable;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.Versioned;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
+@Builder
+@AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBTable(tableName = "Supply")
 public class Supply implements Versioned, Auditable {
