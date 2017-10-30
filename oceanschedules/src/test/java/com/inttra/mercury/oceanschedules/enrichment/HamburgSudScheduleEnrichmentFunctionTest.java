@@ -430,7 +430,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         Assert.assertEquals(Boolean.FALSE, result.get(0).getTransshipmentIndicator());
 
         Assert.assertEquals("departureCity2", result.get(1).getDepartureCityName());
-        Assert.assertEquals(Boolean.TRUE, result.get(1).getTransshipmentIndicator());
+        Assert.assertEquals(Boolean.FALSE, result.get(1).getTransshipmentIndicator());
     }
 
     /**
@@ -529,12 +529,11 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
     }
 
     /**
-     * Test of setScheduleType method, of class HamburgSudScheduleEnrichmentFunction. success
-     * transshipment
+     * Test of setScheduleType method, of class HamburgSudScheduleEnrichmentFunction.
+     * 2 Legs, without transshipmentIndicator
      */
     @Test
-    public void testSetScheduleTypeSuccessTransshipment() {
-        System.out.println("testSetScheduleTypeUnspecifiedEmptyNull");
+    public void testSetScheduleTypeWithoutTransshipmentIndicator() {
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
         List<TransportLeg> transportLegs = new ArrayList<>();
@@ -546,8 +545,225 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setScheduleType",
                 new Class<?>[]{List.class}, scheduleData);
-        Assert.assertEquals("Expected schedule type unspecified", scheduleData.get(0).
+        Assert.assertEquals("Expected schedule type direct", scheduleData.get(0).
+                getScheduleType(), ScheduleType.DIRECT.getType());
+    }
+
+    /**
+     * Test of setScheduleType method, of class HamburgSudScheduleEnrichmentFunction.
+     * 2 Legs, with false transshipmentIndicator
+     */
+    @Test
+    public void testSetScheduleTypeFalseTransshipment() {
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        List<TransportLeg> transportLegs = new ArrayList<>();
+        TransportLeg transportLeg = new TransportLeg();
+        transportLeg.setTransshipmentIndicator(false);
+        transportLegs.add(transportLeg);
+
+        transportLeg = new TransportLeg();
+        transportLeg.setTransshipmentIndicator(false);
+        transportLegs.add(transportLeg);
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setScheduleType",
+                new Class<?>[]{List.class}, scheduleData);
+        Assert.assertEquals("Expected schedule type direct", scheduleData.get(0).
+                getScheduleType(), ScheduleType.DIRECT.getType());
+    }
+
+    /**
+     * Test of setScheduleType method, of class HamburgSudScheduleEnrichmentFunction.
+     * 2 Legs, one true, one false transshipmentIndicator
+     */
+    @Test
+    public void testSetScheduleTypeMixedTransshipment() {
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        List<TransportLeg> transportLegs = new ArrayList<>();
+        TransportLeg transportLeg = new TransportLeg();
+        transportLeg.setTransshipmentIndicator(false);
+        transportLegs.add(transportLeg);
+
+        transportLeg = new TransportLeg();
+        transportLeg.setTransshipmentIndicator(true);
+        transportLegs.add(transportLeg);
+
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setScheduleType",
+                new Class<?>[]{List.class}, scheduleData);
+        Assert.assertEquals("Expected schedule type direct", scheduleData.get(0).
                 getScheduleType(), ScheduleType.TRANSSHIPMENT.getType());
+    }
+
+    /**
+     * Test of setScheduleVessel method, of class HamburgSudScheduleEnrichmentFunction.
+     * No legs
+     */
+    @Test
+    public void testSetScheduleVesselNullLegs() {
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        List<TransportLeg> transportLegs = null;
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setScheduleVessel",
+                new Class<?>[]{List.class}, scheduleData);
+        Assert.assertEquals(scheduleData.get(0).getVesselName(), null);
+    }
+
+    /**
+     * Test of setScheduleVessel method, of class HamburgSudScheduleEnrichmentFunction.
+     * 1 leg, with liner type
+     */
+    @Test
+    public void testSetScheduleVesselLinerLeg() {
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        List<TransportLeg> transportLegs = new ArrayList<>();
+        TransportLeg leg = new TransportLeg();
+        leg.setTransshipmentIndicator(false);
+        leg.setTransportName("Vessel");
+        leg.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute());
+        transportLegs.add(leg);
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setScheduleVessel",
+                new Class<?>[]{List.class}, scheduleData);
+        Assert.assertEquals(scheduleData.get(0).getVesselName(), "Vessel");
+    }
+
+    /**
+     * Test of setScheduleVessel method, of class HamburgSudScheduleEnrichmentFunction.
+     * 1 leg, with truck type
+     */
+    @Test
+    public void testSetScheduleVesselTruckLeg() {
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        List<TransportLeg> transportLegs = new ArrayList<>();
+        TransportLeg leg = new TransportLeg();
+        leg.setTransshipmentIndicator(false);
+        leg.setTransportName("truck");
+        leg.setTransportType("truck");
+        transportLegs.add(leg);
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setScheduleVessel",
+                new Class<?>[]{List.class}, scheduleData);
+        Assert.assertEquals(scheduleData.get(0).getVesselName(), null);
+    }
+
+    /**
+     * Test of setScheduleVessel method, of class HamburgSudScheduleEnrichmentFunction.
+     * 2 leg, one with with truck type, one with liner
+     */
+    @Test
+    public void testSetScheduleVesselTruckLinerLegs() {
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        List<TransportLeg> transportLegs = new ArrayList<>();
+        TransportLeg leg = new TransportLeg();
+        leg.setTransshipmentIndicator(false);
+        leg.setTransportName("truck");
+        leg.setTransportType("truck");
+        transportLegs.add(leg);
+
+        leg = new TransportLeg();
+        leg.setTransshipmentIndicator(true);
+        leg.setTransportName("Vessel");
+        leg.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute());
+        transportLegs.add(leg);
+
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setScheduleVessel",
+                new Class<?>[]{List.class}, scheduleData);
+        Assert.assertEquals(scheduleData.get(0).getVesselName(), "Vessel");
+    }
+
+    /**
+     * Test of setSchedulePorts method, of class HamburgSudScheduleEnrichmentFunction.
+     * No legs
+     */
+    @Test
+    public void testSetSchedulePortslNullLegs() {
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        List<TransportLeg> transportLegs = null;
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setSchedulePorts",
+                new Class<?>[]{List.class}, scheduleData);
+        Assert.assertEquals(scheduleData.get(0).getOriginUnloc(), null);
+        Assert.assertEquals(scheduleData.get(0).getDestinationUnloc(), null);
+    }
+
+    /**
+     * Test of setSchedulePorts method, of class HamburgSudScheduleEnrichmentFunction.
+     * 1 leg
+     */
+    @Test
+    public void testSetSchedulePortslOneLeg() {
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        List<TransportLeg> transportLegs = new ArrayList<>();
+        TransportLeg leg = new TransportLeg();
+        leg.setTransshipmentIndicator(false);
+        leg.setTransportName("Vessel");
+        leg.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute());
+        leg.setDepartureUnloc("ORIGIN");
+        leg.setArrivalUnloc("DESTINATION");
+        transportLegs.add(leg);
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setSchedulePorts",
+                new Class<?>[]{List.class}, scheduleData);
+        Assert.assertEquals(scheduleData.get(0).getOriginUnloc(), "ORIGIN");
+        Assert.assertEquals(scheduleData.get(0).getDestinationUnloc(), "DESTINATION");
+    }
+
+    /**
+     * Test of setSchedulePorts method, of class HamburgSudScheduleEnrichmentFunction.
+     * 2 legs
+     */
+    @Test
+    public void testSetSchedulePortslTwoLeg() {
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        List<TransportLeg> transportLegs = new ArrayList<>();
+        TransportLeg leg = new TransportLeg();
+        leg.setTransshipmentIndicator(false);
+        leg.setTransportName("Vessel");
+        leg.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute());
+        leg.setDepartureUnloc("ORIGIN");
+        leg.setArrivalUnloc("DESTINATION");
+        transportLegs.add(leg);
+
+        leg = new TransportLeg();
+        leg.setTransshipmentIndicator(true);
+        leg.setTransportName("Vessel2");
+        leg.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute());
+        leg.setDepartureUnloc("ORIGIN2");
+        leg.setArrivalUnloc("DESTINATION2");
+        transportLegs.add(leg);
+        schedule.setLegs(transportLegs);
+        scheduleData.add(schedule);
+
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setSchedulePorts",
+                new Class<?>[]{List.class}, scheduleData);
+        Assert.assertEquals(scheduleData.get(0).getOriginUnloc(), "ORIGIN");
+        Assert.assertEquals(scheduleData.get(0).getDestinationUnloc(), "DESTINATION2");
     }
 
     private TransportLeg getDepartureTransportLeg(ZonedDateTime now) {

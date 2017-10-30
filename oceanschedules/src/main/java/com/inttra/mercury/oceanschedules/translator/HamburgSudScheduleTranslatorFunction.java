@@ -1,7 +1,6 @@
 package com.inttra.mercury.oceanschedules.translator;
 
 import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleResponseAttribute;
-import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import lombok.extern.slf4j.Slf4j;
 
@@ -50,39 +49,6 @@ public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunc
         return null;
     }
 
-    //TODO Refactor next 3 methods 
-    @Override
-    public String getVesselName(Map<String, Object> pointToPoint) {
-        return getVesselDetails(pointToPoint,HamburgSudScheduleResponseAttribute.NAME.getAttribute());
-    }
-
-    @Override
-    public String getVoyageNumber(Map<String, Object> pointToPoint) {
-        return getVesselDetails(pointToPoint,HamburgSudScheduleResponseAttribute.VOYAGE.getAttribute());
-    }
-
-    @Override
-    public String getImoNumber(Map<String, Object> pointToPoint) {
-        return getVesselDetails(pointToPoint,HamburgSudScheduleResponseAttribute.IMO_NUMBER.getAttribute());
-    }
-
-    @Override
-    public String getScheduleType(Map<String, Object> pointToPoint) {
-        List<Map<String, Object>> linerTypeTransportLegs = getTransportLegs(pointToPoint);
-        boolean hasTransshipment = linerTypeTransportLegs.stream().anyMatch((
-                Map<String, Object> linerTypeTransportLeg) -> {
-            String isTransshipmentString = FunctionUtils.extractSingleMapAttribute().apply(
-                    linerTypeTransportLeg, HamburgSudScheduleResponseAttribute.IS_TRANSSHIPMENT.
-                            getAttribute());
-            boolean isTransshipment = Boolean.parseBoolean(isTransshipmentString);
-            return isTransshipment;
-        });
-        if (hasTransshipment) {
-            return ScheduleType.TRANSSHIPMENT.getType();
-        }
-        return ScheduleType.DIRECT.getType();
-    }
-
     /**
      * This method filters and returns only legs marked with "Transport Mode" = "Liner"
      *
@@ -116,19 +82,4 @@ public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunc
         return null;
     }
 
-    private String getVesselDetails(Map<String, Object> pointToPoint, String vesselElement) {
-        String vesselPart = null;
-        List<Map<String, Object>> linerTypeTransportLegs = getTransportLegs(pointToPoint);
-        for( Map<String, Object> leg : linerTypeTransportLegs) {
-            Map<String, Object> vesselAttributes = FunctionUtils.extractMapAttributes().apply(leg,
-                    HamburgSudScheduleResponseAttribute.VESSEL.getAttribute());
-            if (vesselAttributes.size() > 0) {
-                vesselPart = FunctionUtils.extractSingleMapAttribute().apply(vesselAttributes, vesselElement);
-                if (!(vesselPart == null || vesselPart.isEmpty())) {
-                    break;
-                }
-            }
-        }
-        return vesselPart;
-    }
 }

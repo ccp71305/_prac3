@@ -15,13 +15,7 @@ import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -59,37 +53,37 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
             setCarrierName(scheduleData, serviceDiscoveryConfig.getCarrierDataMapping());
         }
         convertLegsToTransshipments(scheduleData);
-        setSequenceNumberForLegs(scheduleData);
         enrichTransportLegsWithGeographyData(scheduleData, enrichmentParameters);
+
+        setScheduleVessel(scheduleData);
         setScheduleType(scheduleData);
-        updateScheduleOriginsAndDepartures(scheduleData);
+        setSchedulePorts(scheduleData);
+        setSequenceNumberForLegs(scheduleData);
         applyCutOffOffsetTerminal(scheduleData);
         setTransitDurationForLegs(scheduleData);
-        setTransshipmentIndicatorForFirstLegToFalse(scheduleData);
     }
 
-    private void enrichTransportLegsWithGeographyData(List<Schedule> scheduleData,
-            EnrichmentParameters enrichmentParameters) {
-        Set<String> unLocCodes = EnrichmentHelper.extractTransportLegUnLocCodes(scheduleData);
-        Map<String, Geography> geographyData = EnrichmentHelper.setAlternateUnloc(geographyClient.
-                buildGeographyMap(unLocCodes), enrichmentParameters.getRequestQueryParams());
-        applyTransportLegGeographyEnrichment(scheduleData, geographyData);
-    }
-
-    private void applyTransportLegGeographyEnrichment(List<Schedule> scheduleData,
-            Map<String, Geography> geographyData) {
-        scheduleData.stream().forEach((Schedule schedule) -> {
-            schedule.getLegs().stream().forEach((TransportLeg leg) -> {
-                if (FunctionUtils.mapContainsKey(geographyData, leg.getDepartureUnloc())) {
-                    EnrichmentHelper.applyDepartureEnrichment(leg, geographyData.get(leg.
-                            getDepartureUnloc()));
-                }
-                if (FunctionUtils.mapContainsKey(geographyData, leg.getArrivalUnloc())) {
-                    EnrichmentHelper.applyArrivalEnrichment(leg, geographyData.get(leg.
-                            getArrivalUnloc()));
+    private void setCarrierName(List<Schedule> scheduleData, Map<String, CarrierData> carrierDataMap) {
+        if (carrierDataMap != null) {
+            Map<String, String> scacToCarrierNameMapping = createScacToCarrierNameMapping(
+                    carrierDataMap);
+            scheduleData.stream().filter(Objects::nonNull).forEach((Schedule schedule) -> {
+                String scac = schedule.getScac();
+                if (FunctionUtils.mapContainsKey(scacToCarrierNameMapping, scac)) {
+                    schedule.setCarrierName(scacToCarrierNameMapping.get(scac));
                 }
             });
-        });
+        }
+    }
+
+    private Map<String, String> createScacToCarrierNameMapping(
+            Map<String, CarrierData> carrierDataMap) {
+        Map<String, String> scacToCarrierNameMapping = carrierDataMap.keySet().stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors
+                        .toMap((String key) -> carrierDataMap.get(key).getScacCode(),
+                                (String key) -> carrierDataMap.get(key).getCarrierName()));
+        return scacToCarrierNameMapping;
     }
 
     private void convertLegsToTransshipments(List<Schedule> scheduleData) {
@@ -102,7 +96,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
 
     /**
      * This method searches a schedule's transport legs to find transshipments and returns new
-     * transport legs containing only transshipment data
+     * transport legs containing only transshipment data (or list of legs when transport changes)
      *
      * @param schedule
      * @return
@@ -124,12 +118,13 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
                     previousLeg.setArrivalUnloc(currentLeg.getArrivalUnloc());
                 } else {
                     transshipmentOnlyLegs.add(previousLeg);
-                    previousLeg = currentLeg;
-                    if (previousLeg.getTransportType().equalsIgnoreCase(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute())) {
-                        previousLeg.setTransshipmentIndicator(Boolean.TRUE);
+                    if (previousLeg.getTransportType().equalsIgnoreCase(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute()) &&
+                            currentLeg.getTransportType().equalsIgnoreCase(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute())) {
+                        currentLeg.setTransshipmentIndicator(Boolean.TRUE);
                     } else {
-                        previousLeg.setTransshipmentIndicator(Boolean.FALSE);
+                        currentLeg.setTransshipmentIndicator(Boolean.FALSE);
                     }
+                    previousLeg = currentLeg;
                 }
             }
             //The transhipment indicator tells us the transhipment occurred on a previous leg so when the for loop exits,
@@ -137,6 +132,185 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
             transshipmentOnlyLegs.add(previousLeg);
         }
         return transshipmentOnlyLegs;
+    }
+
+    private void enrichTransportLegsWithGeographyData(List<Schedule> scheduleData,
+                                                      EnrichmentParameters enrichmentParameters) {
+        Set<String> unLocCodes = EnrichmentHelper.extractTransportLegUnLocCodes(scheduleData);
+        Map<String, Geography> geographyData = EnrichmentHelper.setAlternateUnloc(geographyClient.
+                buildGeographyMap(unLocCodes), enrichmentParameters.getRequestQueryParams());
+        applyTransportLegGeographyEnrichment(scheduleData, geographyData);
+    }
+
+    private void applyTransportLegGeographyEnrichment(List<Schedule> scheduleData,
+                                                      Map<String, Geography> geographyData) {
+        scheduleData.stream().forEach((Schedule schedule) -> {
+            schedule.getLegs().stream().forEach((TransportLeg leg) -> {
+                if (FunctionUtils.mapContainsKey(geographyData, leg.getDepartureUnloc())) {
+                    EnrichmentHelper.applyDepartureEnrichment(leg, geographyData.get(leg.
+                            getDepartureUnloc()));
+                }
+                if (FunctionUtils.mapContainsKey(geographyData, leg.getArrivalUnloc())) {
+                    EnrichmentHelper.applyArrivalEnrichment(leg, geographyData.get(leg.
+                            getArrivalUnloc()));
+                }
+            });
+        });
+    }
+
+    /**
+     * This method sets the Schedule Vessel from the first liner (i.e first vessel)
+     *
+     * @param scheduleData
+     */
+    private void setScheduleVessel(List<Schedule> scheduleData) {
+        if (scheduleData != null) {
+            for (Schedule schedule : scheduleData) {
+                List<TransportLeg> transportLegs = schedule.getLegs();
+                if (transportLegs != null && !transportLegs.isEmpty()) {
+                    // loop through legs until first liner is found
+                    for (TransportLeg leg : transportLegs) {
+                        if (leg.getTransportType().equalsIgnoreCase(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute())) {
+                            schedule.setVesselName(leg.getTransportName());
+                            schedule.setVoyageNumber(leg.getConveyanceNumber());
+                            schedule.setImoNumber(leg.getTransportID());
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * This method determines the ScheduleType based on the number and type of transshipment legs found.
+     * Assumes findTransshipments has been executed already
+     *
+     * @param scheduleData
+     */
+    private void setScheduleType(List<Schedule> scheduleData) {
+        if (scheduleData != null) {
+            for (Schedule schedule : scheduleData) {
+                schedule.setScheduleType(ScheduleType.DIRECT.getType());
+                List<TransportLeg> transportLegs = schedule.getLegs();
+                if (transportLegs != null && !transportLegs.isEmpty()) {
+                    if (transportLegs.size() > 1) {
+                        for (TransportLeg leg : transportLegs) {
+                            Boolean transshipmentIndicator = leg.getTransshipmentIndicator();
+                            if (transshipmentIndicator!= null && transshipmentIndicator) {
+                                schedule.setScheduleType(ScheduleType.TRANSSHIPMENT.getType());
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * This method set origin and destiantion ports of schedule
+     * And removes transshipment legs when only 1 leg exists
+     *
+     * @param scheduleData
+     */
+    private void setSchedulePorts(List<Schedule> scheduleData) {
+        if (scheduleData != null) {
+            for (Schedule schedule : scheduleData) {
+                List<TransportLeg> transportLegs = schedule.getLegs();
+                if (transportLegs != null && !transportLegs.isEmpty()) {
+                    TransportLeg transportLeg = transportLegs.get(0);
+                    updateScheduleOrigin(schedule, transportLeg);
+                    transportLeg = transportLegs.get(transportLegs.size()-1);
+                    updateScheduleDestination(schedule, transportLeg);
+                    if (transportLegs.size() == 1) {
+                        schedule.setLegs(Collections.emptyList());
+                    }
+                }
+            }
+        }
+    }
+
+    private void updateScheduleOrigin(Schedule schedule, TransportLeg originTransportLeg) {
+        if (schedule != null && originTransportLeg != null) {
+            schedule.setOriginUnloc(originTransportLeg.getDepartureUnloc());
+            schedule.setOriginCountry(originTransportLeg.getDepartureCountry());
+            schedule.setOriginCityName(originTransportLeg.getDepartureCityName());
+            schedule.setOriginSubdivision(originTransportLeg.getDepartureSubdivision());
+            schedule.setOriginTerminal(originTransportLeg.getDepartureTerminal());
+            schedule.setOriginDepartureDate(originTransportLeg.getDepartureDate());
+        }
+    }
+
+    private void updateScheduleDestination(Schedule schedule, TransportLeg destinationTransportLeg) {
+        if (schedule != null && destinationTransportLeg != null) {
+            schedule.setDestinationUnloc(destinationTransportLeg.getArrivalUnloc());
+            schedule.setDestinationCountry(destinationTransportLeg.getArrivalCountry());
+            schedule.setDestinationCityName(destinationTransportLeg.getArrivalCityName());
+            schedule.setDestinationSubdivision(destinationTransportLeg.getArrivalSubdivision());
+            schedule.setDestinationTerminal(destinationTransportLeg.getArrivalTerminal());
+            schedule.setDestinationArrivalDate(destinationTransportLeg.getArrivalDate());
+        }
+    }
+
+    private void setSequenceNumberForLegs(List<Schedule> scheduleData) {
+        if (scheduleData != null) {
+            for (Schedule schedule : scheduleData) {
+                int count = 0;
+                List<TransportLeg> legs = schedule.getLegs();
+                if (legs != null) {
+                    for (TransportLeg leg : legs) {
+                        leg.setSequence(++count);
+                    }
+                }
+            }
+        }
+    }
+
+    private void applyCutOffOffsetTerminal(List<Schedule> scheduleData) {
+        if (scheduleData != null) {
+            for (Schedule schedule : scheduleData) {
+                if ((schedule != null) && (schedule.getTerminalCutoff() == null)) {
+                    try {
+                        Optional<CutoffOffset> cutoffOffsetOptional = cutoffOffsetService.
+                                getByScacAndLocation(schedule.getScac(), schedule.getOriginUnloc());
+                        cutoffOffsetOptional.ifPresent((CutoffOffset cutoffOffset) ->
+                                setEstimatedTerminalCutoffOffset(schedule, cutoffOffset));
+                    } catch (PersistenceException pe) {
+                        log.error("Database connectivity error", pe);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    private void setEstimatedTerminalCutoffOffset(Schedule schedule, CutoffOffset cutOffOffset) {
+        schedule.setEstimatedTerminalCutoff(schedule.getOriginDepartureDate().minusDays(
+                cutOffOffset.getTerminalCutoff()));
+    }
+
+    private void setTransitDurationForLegs(List<Schedule> scheduleData) {
+        if (scheduleData != null) {
+            for (Schedule schedule : scheduleData) {
+                if (schedule != null) {
+                    List<TransportLeg> legs = schedule.getLegs();
+                    if (legs != null) {
+                        for (TransportLeg leg : legs) {
+                            if (leg != null && leg.getArrivalDate() != null && leg.
+                                    getDepartureDate() != null) {
+                                leg.setTransitDuration(setDayDifference(leg));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private int setDayDifference(TransportLeg leg) {
+        return FunctionUtils.calculateTransitDuration().apply(leg.getDepartureDate(), leg.
+                getArrivalDate());
     }
 
     /**
@@ -187,33 +361,6 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
     }
 
     /**
-     * This method determines the ScheduleType based on the number of transshipment legs found. If
-     * DIRECT, then updates the parent schedule as DIRECT scheduleType and remove the leg content
-     *
-     * @param scheduleData
-     */
-    private void setScheduleType(List<Schedule> scheduleData) {
-        if (scheduleData != null) {
-            scheduleData.stream().forEach((Schedule schedule) -> {
-                List<TransportLeg> transportLegs = schedule.getLegs();
-                if (transportLegs == null || transportLegs.isEmpty()) {
-                    schedule.setScheduleType(ScheduleType.DIRECT.getType());
-                } else {
-                    if (transportLegs.size() > 1) {
-                        schedule.setScheduleType(ScheduleType.TRANSSHIPMENT.getType());
-                    } else {
-                        schedule.setScheduleType(ScheduleType.DIRECT.getType());
-                        TransportLeg transportLeg = transportLegs.get(0);
-                        updateScheduleOrigin(schedule, transportLeg);
-                        updateScheduleDestination(schedule, transportLeg);
-                        schedule.setLegs(Collections.emptyList());
-                    }
-                }
-            });
-        }
-    }
-
-    /**
      * This method updates origin and departure data in the parent schedule object for each schedule
      * in the supplied list Hamburg Sud does not provide this data, hence, it must be built from the
      * transport leg data
@@ -231,110 +378,6 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
             }
         });
 
-    }
-
-    private void updateScheduleOrigin(Schedule schedule, TransportLeg originTransportLeg) {
-        if (schedule != null && originTransportLeg != null) {
-            schedule.setOriginUnloc(originTransportLeg.getDepartureUnloc());
-            schedule.setOriginCountry(originTransportLeg.getDepartureCountry());
-            schedule.setOriginCityName(originTransportLeg.getDepartureCityName());
-            schedule.setOriginSubdivision(originTransportLeg.getDepartureSubdivision());
-            schedule.setOriginTerminal(originTransportLeg.getDepartureTerminal());
-            schedule.setOriginDepartureDate(originTransportLeg.getDepartureDate());
-        }
-    }
-
-    private void updateScheduleDestination(Schedule schedule, TransportLeg destinationTransportLeg) {
-        if (schedule != null && destinationTransportLeg != null) {
-            schedule.setDestinationUnloc(destinationTransportLeg.getArrivalUnloc());
-            schedule.setDestinationCountry(destinationTransportLeg.getArrivalCountry());
-            schedule.setDestinationCityName(destinationTransportLeg.getArrivalCityName());
-            schedule.setDestinationSubdivision(destinationTransportLeg.getArrivalSubdivision());
-            schedule.setDestinationTerminal(destinationTransportLeg.getArrivalTerminal());
-            schedule.setDestinationArrivalDate(destinationTransportLeg.getArrivalDate());
-        }
-    }
-
-    private void applyCutOffOffsetTerminal(List<Schedule> scheduleData) {
-        if (scheduleData != null) {
-            for (Schedule schedule : scheduleData) {
-                if ((schedule != null) && (schedule.getTerminalCutoff() == null)) {
-                    try {
-                        Optional<CutoffOffset> cutoffOffsetOptional = cutoffOffsetService.
-                                getByScacAndLocation(schedule.getScac(), schedule.getOriginUnloc());
-                        cutoffOffsetOptional.ifPresent((CutoffOffset cutoffOffset) ->
-                                setEstimatedTerminalCutoffOffset(schedule, cutoffOffset));
-                    } catch (PersistenceException pe) {
-                        log.error("Database connectivity error", pe);
-                        return;
-                    }
-                }
-            }
-
-        }
-    }
-
-    private void setEstimatedTerminalCutoffOffset(Schedule schedule, CutoffOffset cutOffOffset) {
-        schedule.setEstimatedTerminalCutoff(schedule.getOriginDepartureDate().minusDays(
-                cutOffOffset.getTerminalCutoff()));
-    }
-
-    private void setCarrierName(List<Schedule> scheduleData, Map<String, CarrierData> carrierDataMap) {
-        if (carrierDataMap != null) {
-            Map<String, String> scacToCarrierNameMapping = createScacToCarrierNameMapping(
-                    carrierDataMap);
-            scheduleData.stream().filter(Objects::nonNull).forEach((Schedule schedule) -> {
-                String scac = schedule.getScac();
-                if (FunctionUtils.mapContainsKey(scacToCarrierNameMapping, scac)) {
-                    schedule.setCarrierName(scacToCarrierNameMapping.get(scac));
-                }
-            });
-        }
-    }
-
-    private Map<String, String> createScacToCarrierNameMapping(
-            Map<String, CarrierData> carrierDataMap) {
-        Map<String, String> scacToCarrierNameMapping = carrierDataMap.keySet().stream()
-                .filter(Objects::nonNull)
-                .collect(Collectors
-                        .toMap((String key) -> carrierDataMap.get(key).getScacCode(),
-                                (String key) -> carrierDataMap.get(key).getCarrierName()));
-        return scacToCarrierNameMapping;
-    }
-
-    private void setSequenceNumberForLegs(List<Schedule> scheduleData) {
-        if (scheduleData != null) {
-            for (Schedule schedule : scheduleData) {
-                int count = 0;
-                List<TransportLeg> legs = schedule.getLegs();
-                for (TransportLeg leg : legs) {
-                    leg.setSequence(++count);
-                }
-            }
-        }
-    }
-
-    private void setTransitDurationForLegs(List<Schedule> scheduleData) {
-        if (scheduleData != null) {
-            for (Schedule schedule : scheduleData) {
-                if (schedule != null) {
-                    List<TransportLeg> legs = schedule.getLegs();
-                    if (legs != null) {
-                        for (TransportLeg leg : legs) {
-                            if (leg != null && leg.getArrivalDate() != null && leg.
-                                    getDepartureDate() != null) {
-                                leg.setTransitDuration(setDayDifference(leg));
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private int setDayDifference(TransportLeg leg) {
-        return FunctionUtils.calculateTransitDuration().apply(leg.getDepartureDate(), leg.
-                getArrivalDate());
     }
 
     private void setTransshipmentIndicatorForFirstLegToFalse(List<Schedule> scheduleData) {

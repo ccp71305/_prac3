@@ -1,7 +1,10 @@
 package com.inttra.mercury.oceanschedules.translator;
 
 import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleResponseAttribute;
-import com.inttra.mercury.oceanschedules.util.ScheduleType;
+import junit.framework.Assert;
+import org.junit.Before;
+import org.junit.Test;
+
 import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -10,9 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import junit.framework.Assert;
-import org.junit.Before;
-import org.junit.Test;
 
 /**
  * Test class for HamburgSudScheduleTranslatorFunctionTest
@@ -301,7 +301,7 @@ public class HamburgSudScheduleTranslatorFunctionTest {
     public void testGetScheduleType() {
         System.out.println("getScheduleType");
         String scheduleType = hamburgSudScheduleTranslator.getScheduleType(null);
-        Assert.assertEquals("Expected direct only result ", ScheduleType.DIRECT.getType(),
+        Assert.assertEquals("Expected direct only result ", null,
                 scheduleType);
     }
 
