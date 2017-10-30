@@ -70,7 +70,7 @@ public class BookingNoticeMapperTest {
         assertThat(notice.getCarrier().getScac()).isEqualTo(MAERSK_SCAC);
         assertThat(notice.getParties())
                 .hasSize(1).containsExactly(
-                new Party("Consignor", "DHL LOGISTIKA DOO", 917958));
+                new Party("Consignor", "DHL LOGISTIKA DOO", null, 917958));
         assertThat(notice.getFirstMainCarriage()).isNotNull();
         assertThat(notice.getFirstMainCarriage().getPortOfLoadUNLoc()).isEqualTo("SIKOP");
         assertThat(notice.getFirstMainCarriage().getEstimatedDepartureDateTimeUTC()).isEqualTo("2017-01-31T07:00:00");

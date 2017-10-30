@@ -45,18 +45,12 @@ import static org.mockito.Mockito.verify;
 
 public class BookingNoticeLoadFunctionalTest extends TestDataContext {
 
-    private MyBatisRedshiftModule myBatisRedshiftModule = new MyBatisRedshiftModule(createH2DataSource());
-
-    private BookingNoticeService bookingNoticeServiceMock = mock(BookingNoticeService.class);
-
-    private ArgumentCaptor<List<BookingNotice>> bookingNoticeCaptor = ArgumentCaptor.forClass(List.class);
-
     private static final int KNOWN_PARENT_INTTRA_ID = 896990;
-
-    private JdbcDataSource h2DataSource;
-
     private final ContainerAllocationConfig containerAllocationConfig = initContainerAllocationConfig();
-
+    private BookingNoticeService bookingNoticeServiceMock = mock(BookingNoticeService.class);
+    private ArgumentCaptor<List<BookingNotice>> bookingNoticeCaptor = ArgumentCaptor.forClass(List.class);
+    private JdbcDataSource h2DataSource;
+    private MyBatisRedshiftModule myBatisRedshiftModule = new MyBatisRedshiftModule(createH2DataSource());
     private BookingLoaderService bookingLoaderService = new BookingLoaderService(createBookingRepository(), new BookingNoticeMapper(networkParticipantClientMock), networkParticipantClientMock, containerAllocationConfig);
 
     @Rule
@@ -132,7 +126,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
 
         assertThat(bookingNotice.getParties())
                 .hasSize(1)
-                .contains(new Party("Consignor", "DHL LOGISTIKA DOO", 917958));
+                .contains(new Party("Consignor", "DHL LOGISTIKA DOO", null, 917958));
 
         assertThat(bookingNotice.getContainers())
                 .hasSize(1)

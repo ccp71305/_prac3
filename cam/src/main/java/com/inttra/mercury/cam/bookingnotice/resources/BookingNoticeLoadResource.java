@@ -3,7 +3,6 @@ package com.inttra.mercury.cam.bookingnotice.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeSubmitResponse;
 import com.inttra.mercury.cam.bookingnotice.service.BookingLoaderService;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeService;
 
@@ -36,8 +35,8 @@ public class BookingNoticeLoadResource {
 
     @GET
     @Timed
-    public BookingNoticeSubmitResponse loadBookingsTrigger(@Context SecurityContext securityContext,
-                                                           @QueryParam("processId") List<Integer> processIds) {
+    public String loadBookingsTrigger(@Context SecurityContext securityContext,
+                                      @QueryParam("processId") List<Integer> processIds) {
 
         final User user = (User) securityContext.getUserPrincipal();
 

@@ -54,7 +54,7 @@ public class BookingNoticeMapper {
             String partyType = PartyType.getById(p.getPartyTypeId()).getCode();
             String partyName = p.getCompanyName();
             Integer inttraCompanyId = p.getCompanyId();
-            return new Party(partyType, partyName, inttraCompanyId);
+            return new Party(partyType, partyName, null, inttraCompanyId);
         }).collect(toList());
     }
 
