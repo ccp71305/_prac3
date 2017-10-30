@@ -53,6 +53,8 @@ VALUES('CAM_APP:4fc8f457fd7fc0f6', 'CAM_APP', 0, 'password', 'InactivityTimeout'
 update Token set tokenExpiryType = 'FixedTimeout';
 
 update Token set tokenTTL = 1234123412341234;
+
+update Token set grantType = 'client_credentials';
 ```
 
 # DynamoDB Setup
@@ -67,3 +69,8 @@ At any time you can drop your DynamoDB tables via `java -jar java -cp booking/ta
 
 # Integration Test Configuration
 
+If the system properties `regionEndpoint`, `signingRegion` and `environment` are set, the integration tests will use these to talk to a local Dynamo. Otherwise the AWS client will configure itself using its default behaviors.
+
+The integration tests can be run with the command:
+
+`mvn -DregionEndpoint=http://localhost:8000 -DsigningRegion=us-west-2 -Denvironment=local -pl booking -am clean verify`
