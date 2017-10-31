@@ -78,6 +78,7 @@
                         var domain = hostnameArr.join('.');
 
                         spa_createCookie("TOKEN", token.access_token, domain, 2);
+                        spa_createCookie("SCOPE", token.scope, domain, 2);
                         window.location = redirect_url;
                     } else if (xhr.readyState === XMLHttpRequest.DONE && this.status !== 200) {
                         var para = document.createElement("p");
