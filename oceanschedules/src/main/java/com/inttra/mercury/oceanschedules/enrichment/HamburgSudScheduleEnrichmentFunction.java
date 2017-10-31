@@ -152,22 +152,21 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
                                                       Map<String, Geography> geographyData) {
         scheduleData.stream().forEach((Schedule schedule) -> {
             schedule.getLegs().stream().forEach((TransportLeg leg) -> {
-                if (FunctionUtils.mapContainsKey(geographyData, leg.getDepartureUnloc())) {
-                    EnrichmentHelper.applyDepartureEnrichment(leg, geographyData.get(leg.
-                            getDepartureUnloc()));
+                String departureUnloc = leg.getDepartureUnloc();
+                if (FunctionUtils.mapContainsKey(geographyData, departureUnloc)) {
+                    EnrichmentHelper.applyDepartureEnrichment(leg, geographyData.get(departureUnloc));
                 }
-                if (FunctionUtils.mapContainsKey(geographyData, leg.getArrivalUnloc())) {
-                    EnrichmentHelper.applyArrivalEnrichment(leg, geographyData.get(leg.
-                            getArrivalUnloc()));
+                String arrivalUnloc = leg.getArrivalUnloc();
+                if (FunctionUtils.mapContainsKey(geographyData, arrivalUnloc)) {
+                    EnrichmentHelper.applyArrivalEnrichment(leg, geographyData.get(arrivalUnloc));
                 }
             });
         });
     }
 
     /**
-     * This method sets the Schedule Vessel from the first liner (i.e first vessel)
+     * This method sets the Schedule Vessel from the first liner (i.e., first vessel)
      *
-     * @param scheduleData
      */
     private void setScheduleVessel(List<Schedule> scheduleData) {
         if (scheduleData != null) {
@@ -176,7 +175,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
                 if (transportLegs != null && !transportLegs.isEmpty()) {
                     // loop through legs until first liner is found
                     for (TransportLeg leg : transportLegs) {
-                        if (leg.getTransportType().equalsIgnoreCase(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute())) {
+                        if (Strings.nullToEmpty(leg.getTransportType()).equalsIgnoreCase(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute())) {
                             schedule.setVesselName(leg.getTransportName());
                             schedule.setVoyageNumber(leg.getConveyanceNumber());
                             schedule.setImoNumber(leg.getTransportID());
@@ -203,7 +202,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
                     if (transportLegs.size() > 1) {
                         for (TransportLeg leg : transportLegs) {
                             Boolean transshipmentIndicator = leg.getTransshipmentIndicator();
-                            if (transshipmentIndicator!= null && transshipmentIndicator) {
+                            if (transshipmentIndicator != null && transshipmentIndicator) {
                                 schedule.setScheduleType(ScheduleType.TRANSSHIPMENT.getType());
                                 break;
                             }
@@ -330,10 +329,8 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
      */
     private TransportLeg handleNewDepartureLeg(TransportLeg arrivalLeg, TransportLeg currentLeg,
             List<TransportLeg> transshipmentOnlyLegs, TransportLeg departureLeg) {
-        if (currentLeg.getTransshipmentIndicator()) {
-            if (departureLeg != null && arrivalLeg != null) {
-                transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, arrivalLeg));
-            }
+        if (currentLeg.getTransshipmentIndicator() && departureLeg != null && arrivalLeg != null) {
+            transshipmentOnlyLegs.add(buildTransshipmentLeg(departureLeg, arrivalLeg));
         }
         return currentLeg;
     }
@@ -367,7 +364,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
     }
 
     /**
-     * This method updates origin and departure data in the parent schedule object for each schedule
+     * Updates origin and departure data in the parent schedule object for each schedule
      * in the supplied list Hamburg Sud does not provide this data, hence, it must be built from the
      * transport leg data
      *
