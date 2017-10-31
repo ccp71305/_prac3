@@ -46,7 +46,7 @@ public interface UserMapper {
 
     @Insert("INSERT INTO Network.`User` " +
             "(userId, login, networkParticipantId, firstName, surName, companyName, emailAddress, primaryPhone) " +
-            "VALUES(null, #{loginName}, #{networkParticipantId}, #{firstName}, #{surName}, #{companyName}, #{emailAddress}, #{primaryPhone})")
+            "VALUES(null, #{loginName}, (Select networkParticipantId from Identifier where type='inttraCompanyId' and value=#{companyId}), #{firstName}, #{surName}, #{companyName}, #{emailAddress}, #{primaryPhone})")
     @Options(useGeneratedKeys = true, keyProperty = "userId")
     int addUser(User user);
 

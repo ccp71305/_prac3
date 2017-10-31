@@ -27,6 +27,7 @@ public class UserResourceTest {
     public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
     public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be a valid email address";
     public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
+    public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
 
     private static UserResource instance;
 
@@ -60,7 +61,7 @@ public class UserResourceTest {
 
         instance = new UserResource(userDao, emailValidator, oktaUserService);
 
-        user = User.builder().userId(1).firstName("Joe").surName("Coder").networkParticipantId(1).loginName("joecoder@dev.org").companyId(99999)
+        user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
 
         userRoles.add("NETWORK_USER");
@@ -71,12 +72,13 @@ public class UserResourceTest {
         expectedUserResult = instance.addUser(user);
         userIds = Arrays.asList(expectedUserResult.getUserId());
 
-        assertTrue(user.getRoles().size() == 2);
+        assertTrue(expectedUserResult.getRoles().size() == 2);
+        assertTrue(expectedUserResult.getNetworkParticipantId() == 119);
     }
 
     @Test
     public void validateBeforeCreate() throws Exception {
-        User user = User.builder().companyId(99999).secondaryEmailAddress("test")
+        User user = User.builder().secondaryEmailAddress("test")
                 .primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
         try {
             instance.addUser(user);
@@ -84,8 +86,16 @@ public class UserResourceTest {
             assertTrue(400 == wae.getResponse().getStatus());
         }
 
-        user.setNetworkParticipantId(1);
         user.setLoginName("sdbsd");
+
+        try {
+            instance.addUser(user);
+        } catch (WebApplicationException wae) {
+            assertTrue(400 == wae.getResponse().getStatus());
+            assertTrue(wae.getMessage().equals(MISSING_COMPANY_ID_ERROR_MESSAGE));
+        }
+
+        user.setCompanyId(1000);
 
         try {
             instance.addUser(user);
@@ -125,7 +135,6 @@ public class UserResourceTest {
         }
 
     }
-
 
     @Test
     public void getUser() throws Exception {

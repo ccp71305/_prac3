@@ -30,6 +30,7 @@ import java.util.Set;
 @Slf4j
 public class UserResource {
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
+    public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
     public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
     public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be a valid email address";
     public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
@@ -118,8 +119,12 @@ public class UserResource {
     }
 
     private void validateUserBeforeAdd(User user) {
-        if (Strings.isNullOrEmpty(user.getLoginName()) || user.getNetworkParticipantId() == 0) {
+        if (Strings.isNullOrEmpty(user.getLoginName())) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        if (user.getCompanyId() == null || user.getCompanyId() == 0) {
+            throw new WebApplicationException(MISSING_COMPANY_ID_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
         }
 
         if (!(emailValidator.validate(user.getLoginName()))) {
