@@ -19,6 +19,7 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailValidator;
+import com.inttra.mercury.utils.templateengine.FTLUtil;
 import org.assertj.core.util.Strings;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -80,7 +81,7 @@ public class AuthResourceTest {
         ApplicationConfiguration applicationConfiguration = new ApplicationConfiguration();
         applicationConfiguration.setMailConfig(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         EmailClient emailClient = new EmailClient(applicationConfiguration);
-        clientResource = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient);
+        clientResource = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new FTLUtil());
 
         tokenService = databaseRule.getInstance(TokenService.class);
         clientService = databaseRule.getInstance(ClientService.class);

@@ -11,12 +11,15 @@ import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.misc.RandomGenerator;
+import com.inttra.mercury.utils.templateengine.FTLUtil;
+import freemarker.template.TemplateException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.io.IOException;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -40,18 +43,21 @@ public class ClientResource {
 
     public static final String FIXED_TIMEOUT = "FixedTimeout";
     public static final int TOKEN_TTL = 600;
+    public static final String EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE = "Email Communication Failed";
 
     private final ClientDao persistenceLayer;
     private final CryptoLib cryptoLib;
     private final EmailValidator emailValidator;
     private final EmailClient emailClient;
+    private final FTLUtil ftlUtil;
 
     @Inject
-    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib, EmailValidator emailValidator, EmailClient emailClient) {
+    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib, EmailValidator emailValidator, EmailClient emailClient, FTLUtil ftlUtil) {
         this.persistenceLayer = persistenceLayer;
         this.cryptoLib = cryptoLib;
         this.emailValidator = emailValidator;
         this.emailClient = emailClient;
+        this.ftlUtil = ftlUtil;
     }
 
     @POST
@@ -67,6 +73,14 @@ public class ClientResource {
         client.setTokenExpiryType(FIXED_TIMEOUT);
         client.setTokenTtl(TOKEN_TTL);
         Client createdClient = this.addClient(client);
+
+        try {
+            sendClientSetupEmail(client);
+        } catch (TemplateException | IOException e) {
+            log.error(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, e);
+            persistenceLayer.delete(client.getClientId());
+            throw new WebApplicationException(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
+        }
 
         createdClient.setClientSecret("");
         return createdClient;
@@ -135,7 +149,6 @@ public class ClientResource {
     @Path("/{clientId}")
     @Timed
     public void deleteClient(@PathParam("clientId") String clientId) {
-        persistenceLayer.deleteClientRoles(clientId);
         persistenceLayer.delete(clientId);
     }
 
@@ -191,5 +204,10 @@ public class ClientResource {
             throw new WebApplicationException(CLIENT_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
         }
 
+    }
+
+    private void sendClientSetupEmail(Client client) throws IOException, TemplateException {
+        String message = ftlUtil.prepareCustomerCommEmailMessage(client);
+        emailClient.sendClientSetupMail(client.getEmailAddress(), message);
     }
 }

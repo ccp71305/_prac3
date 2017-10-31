@@ -114,6 +114,11 @@
             <artifactId>aws-java-sdk-ses</artifactId>
             <version>1.11.101</version>
         </dependency>
+        <dependency>
+            <groupId>org.freemarker</groupId>
+            <artifactId>freemarker</artifactId>
+            <version>2.3.26-incubating</version>
+        </dependency>
     </dependencies>
     <repositories>
         <repository>
