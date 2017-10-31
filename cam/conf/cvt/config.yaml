@@ -1,0 +1,84 @@
+server:
+  type: default
+  rootPath: /cam
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+securityResources:
+  ptuiAuthenticationUri: https://test.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://mercury-api.test.inttra.com/network/auth/validate
+  userInfoUri: https://mercury-api.test.inttra.com/network/auth/validate-user
+  userPrincipalUri: https://mercury-api.test.inttra.com/network/auth/principal
+
+serviceDefinitions:
+  - name: auth
+    uri: https://mercury-api.test.inttra.com
+    clientId: ${awsps:/inttra/test/cam/mercuryservices/authclientid}
+    clientSecret: ${awsps:/inttra/test/cam/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://mercury-api.test.inttra.com
+  - name: geography
+    uri: https://mercury-api.test.inttra.com
+  - name: carrier-service
+    uri: https://mercury-api.test.inttra.com
+
+dynamoDBPrefix: inttra_test_cfast_
+
+redshiftDataSource:
+  driverClass: com.amazon.redshift.jdbc42.Driver
+  # plain text user. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
+  user: fake #${awsps:/inttra2/test/cam/mercuryservices/redshift/login}
+  # # plain text password. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
+  password: fake #${awsps:/inttra2/test/cam/mercuryservices/redshift/password}
+  url: jdbc:redshift://localhsot #redshift-dvarsdw-1a8r0qkmbuptu.clg1zd6gqwew.us-east-1.redshift.amazonaws.com:5439/inttrars
+  # Connection pool Settings
+  initialSize: 1
+  minSize: 1
+  maxSize: 5
+
+# Companies filter for booking import
+parentCompanyInttraIds: [834286]
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - cam-test                          # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      #excludes:                             # Optional. Defaults to (none).
+      prefix: inttra.test.cam               # Optional. Defaults to (none).
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds
