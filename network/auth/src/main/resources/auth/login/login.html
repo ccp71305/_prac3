@@ -34,6 +34,18 @@
         return decodeURIComponent(results[2].replace(/\+/g, " "));
     }
 
+    function spa_createCookie(name, value, hours) {
+        if (hours){
+            var date = new Date();
+            date.setTime(date.getTime()+(hours*60*60*1000));
+            var expires = "; expires="+date.toGMTString();
+        } else {
+            var expires = "";
+        }
+
+        document.cookie = name+"="+value+expires+";domain=.inttra.com;path=/";
+    }
+
     var redirect_url = getQueryParamByName("redirect_url");
 
     var oktaSignIn = new OktaSignIn({
@@ -60,7 +72,8 @@
                     if (xhr.readyState === XMLHttpRequest.DONE && this.status === 200) {
                         var token = JSON.parse(xhr.responseText);
                         redirect_url = window.atob(redirect_url);
-                        window.location = redirect_url + "?token=" + token.access_token;
+                        spa_createCookie("TOKEN", token.access_token, 2)
+                        window.location = redirect_url;
                     } else if (xhr.readyState === XMLHttpRequest.DONE && this.status !== 200) {
                         var para = document.createElement("p");
                         para.setAttribute('style', 'padding-left: 40px');
@@ -80,6 +93,22 @@
 
                         document.getElementsByClassName('o-form-error-container')[0].appendChild(parent_div);
                         document.getElementsByClassName('o-form-error-container')[0].setAttribute('style', 'margin-bottom: 15px');
+
+                        document.getElementsByClassName('beacon-loading')[0].setAttribute('style', 'display: none');
+
+                        document.getElementById('okta-signin-username').removeAttribute('disabled');
+                        document.getElementById('okta-signin-password').removeAttribute('disabled');
+
+
+                        var disabledElems = document.querySelectorAll('.o-form-disabled');
+                        for(i= 0; i < disabledElems.length; i++) {
+                            disabledElems[i].classList.remove('o-form-disabled');
+                        }
+
+                        var btnSignIn = document.querySelector('.button-primary');
+                        btnSignIn.removeAttribute('disabled');
+                        btnSignIn.classList.remove('btn-disabled');
+                        btnSignIn.classList.remove('link-button-disabled');
                     }
                 }
 
