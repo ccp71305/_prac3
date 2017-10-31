@@ -34,7 +34,7 @@
         return decodeURIComponent(results[2].replace(/\+/g, " "));
     }
 
-    function spa_createCookie(name, value, hours) {
+    function spa_createCookie(name, value, domain, hours) {
         if (hours){
             var date = new Date();
             date.setTime(date.getTime()+(hours*60*60*1000));
@@ -43,7 +43,7 @@
             var expires = "";
         }
 
-        document.cookie = name+"="+value+expires+";domain=.inttra.com;path=/";
+        document.cookie = name+"="+value+expires+";domain="+domain+";path=/";
     }
 
     var redirect_url = getQueryParamByName("redirect_url");
@@ -72,7 +72,12 @@
                     if (xhr.readyState === XMLHttpRequest.DONE && this.status === 200) {
                         var token = JSON.parse(xhr.responseText);
                         redirect_url = window.atob(redirect_url);
-                        spa_createCookie("TOKEN", token.access_token, 2)
+
+                        var hostnameArr = window.location.hostname.split('.');
+                        hostnameArr.shift();
+                        var domain = hostnameArr.join('.');
+
+                        spa_createCookie("TOKEN", token.access_token, domain, 2);
                         window.location = redirect_url;
                     } else if (xhr.readyState === XMLHttpRequest.DONE && this.status !== 200) {
                         var para = document.createElement("p");
