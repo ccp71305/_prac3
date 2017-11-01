@@ -151,7 +151,7 @@ public class ClientResourceTest {
         Client client = instance.registerClient(clientBase);
 
         clientIds.add(client.getClientId());
-        assertEquals("", client.getClientSecret());
+        assertEquals(null, client.getClientSecret());
         assertEquals(new Integer(800000), client.getCompanyId());
     }
 

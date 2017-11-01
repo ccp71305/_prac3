@@ -32,7 +32,8 @@ public class UserResource {
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
     public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
     public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
-    public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be a valid email address";
+    public static final String EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Email Address should be valid";
+    public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be valid";
     public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
     public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
 
@@ -58,8 +59,6 @@ public class UserResource {
     @Timed
     public User addUser(User user) {
         validateUserBeforeAdd(user);
-        user.setEmailAddress(user.getLoginName());
-
         User newUser = null;
         try {
             newUser = createInttraUser(user);
@@ -71,6 +70,9 @@ public class UserResource {
             }
             throw wae;
         }
+
+        log.info("User Created : " + newUser);
+
         return newUser;
     }
 
@@ -124,22 +126,32 @@ public class UserResource {
         }
 
         if (user.getCompanyId() == null || user.getCompanyId() == 0) {
-            throw new WebApplicationException(MISSING_COMPANY_ID_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+            throwError(user, MISSING_COMPANY_ID_ERROR_MESSAGE);
         }
 
         if (!(emailValidator.validate(user.getLoginName()))) {
-            throw new WebApplicationException(LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+            throwError(user, LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+        }
+
+        if (Strings.isNullOrEmpty(user.getEmailAddress()) || (!emailValidator.validate(user.getEmailAddress()))) {
+            throwError(user, EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
         }
 
         if (!(Strings.isNullOrEmpty(user.getSecondaryEmailAddress()))) {
             if (!(emailValidator.validate(user.getSecondaryEmailAddress()))) {
-                throw new WebApplicationException(SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+                throwError(user, SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
             }
         }
 
         if (persistenceLayer.getUserbyLogin(user.getLoginName()) != null) {
-            throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+            throwError(user, USER_ALREADY_EXISTS_ERROR_MESSAGE);
         }
+    }
+
+    private void throwError(User user, String errorMessage) {
+        WebApplicationException wae = new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
+        log.error("User Creation Failed: " + user, wae);
+        throw wae;
     }
 
     private User createInttraUser(User user) {

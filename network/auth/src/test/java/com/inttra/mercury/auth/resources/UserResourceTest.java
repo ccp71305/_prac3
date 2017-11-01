@@ -24,10 +24,12 @@ import static org.junit.Assert.*;
 public class UserResourceTest {
 
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
-    public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
-    public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be a valid email address";
-    public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
     public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
+    public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
+    public static final String EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Email Address should be valid";
+    public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be valid";
+    public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
+    public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
 
     private static UserResource instance;
 
@@ -105,6 +107,16 @@ public class UserResourceTest {
         }
 
         user.setLoginName("joecoder@dev.org");
+        user.setEmailAddress("abc");
+
+        try {
+            instance.addUser(user);
+        } catch (WebApplicationException wae) {
+            assertTrue(400 == wae.getResponse().getStatus());
+            assertTrue(wae.getMessage().equals(EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE));
+        }
+
+        user.setEmailAddress("sa@ba.com");
         user.setSecondaryEmailAddress("bhah");
 
         try {
