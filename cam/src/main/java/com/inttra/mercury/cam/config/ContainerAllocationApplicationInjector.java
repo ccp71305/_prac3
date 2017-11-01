@@ -49,7 +49,9 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
 
         environment.jersey().register(MultiPartFeature.class);
 
-        DataSource redshiftDatasource = config.getRedshiftDataSource().build(environment.metrics(), REDSHIFT_DATASOURCE_NAME);
-        install(new MyBatisRedshiftModule(redshiftDatasource));
+        if(config.getRedshiftDataSource() != null) {
+            DataSource redshiftDatasource = config.getRedshiftDataSource().build(environment.metrics(), REDSHIFT_DATASOURCE_NAME);
+            install(new MyBatisRedshiftModule(redshiftDatasource));
+        }
     }
 }
