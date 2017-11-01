@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.enrichment;
 
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
@@ -8,6 +9,12 @@ import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleResponseData;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import mockit.Deencapsulation;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -16,13 +23,6 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * Test class for HamburgSudScheduleEnrichmentFunction
@@ -57,8 +57,8 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
     public void testAcceptNull() {
         System.out.println("testAcceptNull");
         List<Schedule> scheduleData = null;
-        EnrichmentParameters enrichmentParameters = null;
-        hamburgSudScheduleEnrichmentFunction.accept(scheduleData, enrichmentParameters);
+        ServiceDiscoveryConfig serviceDiscoveryConfig = null;
+        hamburgSudScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
         Assert.assertNull(scheduleData);
     }
 
@@ -244,8 +244,9 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         Assert.assertEquals("Expected size = 1 ", 1, result.size());
 
         TransportLeg transshipmentLeg = result.get(0);
-        Assert.assertEquals("Expected single transport leg with departure city as new transshipment "
-                , "departureCity",
+        Assert.assertEquals(
+                "Expected single transport leg with departure city as new transshipment ",
+                "departureCity",
                 transshipmentLeg.getDepartureCityName());
         Assert.assertEquals(Boolean.FALSE, transshipmentLeg.getTransshipmentIndicator());
     }
@@ -262,14 +263,16 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         transportLeg.setTransportName("1");
         transportLeg.setDepartureCityName("departureCity1");
         transportLeg.setTransshipmentIndicator(Boolean.FALSE);
-        transportLeg.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute());
+        transportLeg.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.
+                getAttribute());
         transportLegs.add(transportLeg);
 
         TransportLeg transportLeg2 = new TransportLeg();
         transportLeg2.setTransportName("1");
         transportLeg2.setDepartureCityName("departureCity2");
         transportLeg2.setTransshipmentIndicator(Boolean.FALSE);
-        transportLeg2.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute());
+        transportLeg2.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.
+                getAttribute());
         transportLegs.add(transportLeg2);
 
         schedule.setLegs(transportLegs);
@@ -280,9 +283,11 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         Assert.assertEquals("Expected size = 1 ", 1, result.size());
 
         TransportLeg transshipmentLeg = result.get(0);
-        Assert.assertEquals("Expected single transport leg with vessel name 1 as new transshipment ",
-                "1",
-                transshipmentLeg.getTransportName());
+        Assert.
+                assertEquals(
+                        "Expected single transport leg with vessel name 1 as new transshipment ",
+                        "1",
+                        transshipmentLeg.getTransportName());
         Assert.assertEquals(Boolean.FALSE, transshipmentLeg.getTransshipmentIndicator());
     }
 
@@ -316,9 +321,11 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         Assert.assertEquals("Expected size = 1 ", 1, result.size());
 
         TransportLeg transshipmentLeg = result.get(0);
-        Assert.assertEquals("Expected single transport leg with vessel name 1 as new transshipment ",
-                "1",
-                transshipmentLeg.getTransportName());
+        Assert.
+                assertEquals(
+                        "Expected single transport leg with vessel name 1 as new transshipment ",
+                        "1",
+                        transshipmentLeg.getTransportName());
         Assert.assertEquals(Boolean.FALSE, transshipmentLeg.getTransshipmentIndicator());
     }
 
@@ -370,14 +377,16 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         transportLeg.setTransportName("1");
         transportLeg.setDepartureCityName("departureCity1");
         transportLeg.setTransshipmentIndicator(Boolean.FALSE);
-        transportLeg.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute());
+        transportLeg.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.
+                getAttribute());
         transportLegs.add(transportLeg);
 
         TransportLeg transportLeg2 = new TransportLeg();
         transportLeg2.setTransportName("2");
         transportLeg2.setDepartureCityName("departureCity2");
         transportLeg2.setTransshipmentIndicator(Boolean.FALSE);
-        transportLeg2.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute());
+        transportLeg2.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.
+                getAttribute());
         transportLegs.add(transportLeg2);
 
         schedule.setLegs(transportLegs);
@@ -415,7 +424,8 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         transportLeg2.setTransportName("2");
         transportLeg2.setDepartureCityName("departureCity2");
         transportLeg2.setTransshipmentIndicator(Boolean.FALSE);
-        transportLeg2.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute());
+        transportLeg2.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.
+                getAttribute());
         transportLegs.add(transportLeg2);
 
         schedule.setLegs(transportLegs);
@@ -445,7 +455,8 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         transportLeg.setTransportName("1");
         transportLeg.setDepartureCityName("departureCity1");
         transportLeg.setTransshipmentIndicator(Boolean.FALSE);
-        transportLeg.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute());
+        transportLeg.setTransportType(HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.
+                getAttribute());
         transportLegs.add(transportLeg);
 
         TransportLeg transportLeg2 = new TransportLeg();
@@ -792,9 +803,9 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
     public void testApplyCutOffOffsetTerminalNull() {
         System.out.println("testApplyCutOffOffsetTerminalNull");
         List<Schedule> scheduleData = null;
-        EnrichmentParameters enrichmentParameters = null;
+        ServiceDiscoveryConfig serviceDiscoveryConfig = null;
 
-        hamburgSudScheduleEnrichmentFunction.accept(scheduleData, enrichmentParameters);
+        hamburgSudScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
 
         Assert.assertNull(scheduleData);
     }
@@ -862,7 +873,7 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
 
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction,
                 "setEstimatedTerminalCutoffOffset", new Class<?>[]{Schedule.class,
-                        CutoffOffset.class}, schedule, cutoffOffset);
+                    CutoffOffset.class}, schedule, cutoffOffset);
 
         Assert.assertEquals("Expected getEstimatedTerminalCutoff value to be 2016-01-01T00:00:00Z",
                 ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME),
@@ -924,14 +935,17 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
         TransportLeg transportLeg1 = new TransportLeg();
-        transportLeg1.setArrivalDate(ZonedDateTime.parse("2016-01-10T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
-        transportLeg1.setDepartureDate(ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        transportLeg1.setArrivalDate(ZonedDateTime.parse("2016-01-10T00:00:00Z",
+                DateTimeFormatter.ISO_DATE_TIME));
+        transportLeg1.setDepartureDate(ZonedDateTime.parse("2016-01-01T00:00:00Z",
+                DateTimeFormatter.ISO_DATE_TIME));
         List<TransportLeg> transportLegs = Lists.newArrayList(transportLeg1);
         schedule.setLegs(transportLegs);
         scheduleData.add(schedule);
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setTransitDurationForLegs",
                 new Class<?>[]{List.class}, scheduleData);
-        Assert.assertEquals("Expected Transit Duration to be 10", 10, (int) transportLeg1.getTransitDuration());
+        Assert.assertEquals("Expected Transit Duration to be 10", 10, (int) transportLeg1.
+                getTransitDuration());
     }
 
     /**
@@ -944,14 +958,17 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
         TransportLeg transportLeg1 = new TransportLeg();
-        transportLeg1.setArrivalDate(ZonedDateTime.parse("2016-01-01T00:00:01Z", DateTimeFormatter.ISO_DATE_TIME));
-        transportLeg1.setDepartureDate(ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        transportLeg1.setArrivalDate(ZonedDateTime.parse("2016-01-01T00:00:01Z",
+                DateTimeFormatter.ISO_DATE_TIME));
+        transportLeg1.setDepartureDate(ZonedDateTime.parse("2016-01-01T00:00:00Z",
+                DateTimeFormatter.ISO_DATE_TIME));
         List<TransportLeg> transportLegs = Lists.newArrayList(transportLeg1);
         schedule.setLegs(transportLegs);
         scheduleData.add(schedule);
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setTransitDurationForLegs",
                 new Class<?>[]{List.class}, scheduleData);
-        Assert.assertEquals("Expected Transit Duration to be 1", 1, (int) transportLeg1.getTransitDuration());
+        Assert.assertEquals("Expected Transit Duration to be 1", 1, (int) transportLeg1.
+                getTransitDuration());
     }
 
     /**
@@ -964,14 +981,17 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
         TransportLeg transportLeg1 = new TransportLeg();
-        transportLeg1.setArrivalDate(ZonedDateTime.parse("2016-01-01T23:59:59Z", DateTimeFormatter.ISO_DATE_TIME));
-        transportLeg1.setDepartureDate(ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        transportLeg1.setArrivalDate(ZonedDateTime.parse("2016-01-01T23:59:59Z",
+                DateTimeFormatter.ISO_DATE_TIME));
+        transportLeg1.setDepartureDate(ZonedDateTime.parse("2016-01-01T00:00:00Z",
+                DateTimeFormatter.ISO_DATE_TIME));
         List<TransportLeg> transportLegs = Lists.newArrayList(transportLeg1);
         schedule.setLegs(transportLegs);
         scheduleData.add(schedule);
         Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setTransitDurationForLegs",
                 new Class<?>[]{List.class}, scheduleData);
-        Assert.assertEquals("Expected Transit Duration to be 1", 1, (int) transportLeg1.getTransitDuration());
+        Assert.assertEquals("Expected Transit Duration to be 1", 1, (int) transportLeg1.
+                getTransitDuration());
     }
 
     /**
@@ -989,9 +1009,11 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         List<TransportLeg> transportLegs = Lists.newArrayList(transportLeg1, transportLeg2);
         schedule.setLegs(transportLegs);
         scheduleData.add(schedule);
-        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setTransshipmentIndicatorForFirstLegToFalse",
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction,
+                "setTransshipmentIndicatorForFirstLegToFalse",
                 new Class<?>[]{List.class}, scheduleData);
-        Assert.assertFalse("Expected Transshipment Indicator to be false", transportLeg1.getTransshipmentIndicator());
+        Assert.assertFalse("Expected Transshipment Indicator to be false", transportLeg1.
+                getTransshipmentIndicator());
     }
 
     /**
@@ -1009,8 +1031,10 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         List<TransportLeg> transportLegs = Lists.newArrayList(transportLeg1, transportLeg2);
         schedule.setLegs(transportLegs);
         scheduleData.add(schedule);
-        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "setTransshipmentIndicatorForFirstLegToFalse",
+        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction,
+                "setTransshipmentIndicatorForFirstLegToFalse",
                 new Class<?>[]{List.class}, scheduleData);
-        Assert.assertFalse("Expected Transshipment Indicator to be false", transportLeg1.getTransshipmentIndicator());
+        Assert.assertFalse("Expected Transshipment Indicator to be false", transportLeg1.
+                getTransshipmentIndicator());
     }
 }

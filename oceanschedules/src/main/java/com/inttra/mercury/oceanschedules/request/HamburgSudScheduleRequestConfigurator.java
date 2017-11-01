@@ -6,6 +6,8 @@ import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
+import static com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria.DESTINATION_PORT;
+import static com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria.ORIGIN_PORT;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import java.time.ZoneId;
@@ -128,7 +130,10 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
                 }
             }
             serviceDiscoveryConfigs = buildServiceDiscoveryConfigPortPermutations(
-                    originDestinationPermutations, serviceDiscoveryConfig, hamburgSudQueryParameters);
+                    originDestinationPermutations,
+                    serviceDiscoveryConfig,
+                    hamburgSudQueryParameters,
+                    requestQueryParameters);
         }
         return serviceDiscoveryConfigs;
     }
@@ -215,7 +220,8 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
     private Set<ServiceDiscoveryConfig> buildServiceDiscoveryConfigPortPermutations(
             Multimap<String, String> originDestinationPermutations,
             ServiceDiscoveryConfig serviceDiscoveryConfig,
-            Map<String, Object> hamburgSudQueryParameters) {
+            Map<String, Object> hamburgSudQueryParameters,
+            Map<String, Object> requestQueryParameters) {
         Set<ServiceDiscoveryConfig> serviceDiscoveryConfigs = new HashSet<>();
         if (originDestinationPermutations != null && hamburgSudQueryParameters != null) {
             originDestinationPermutations.keySet().stream().forEach((String origin) -> {
@@ -228,6 +234,9 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
                     setFromParameter(origin, clonedHamburgSudQueryParameters);
                     setToParameter(destination, clonedHamburgSudQueryParameters);
                     serviceDiscoveryConfigClone.setQueryParams(clonedHamburgSudQueryParameters);
+                    serviceDiscoveryConfigClone.setHandledRequestParameters(
+                            buildHandledRequestParameters(requestQueryParameters, origin,
+                                    destination));
                     serviceDiscoveryConfigs.add(serviceDiscoveryConfigClone);
                 });
             });
@@ -244,5 +253,16 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
     private void setToParameter(String toUnlocCode, Map<String, Object> hamburgSudQueryParameters) {
         hamburgSudQueryParameters.put(HamburgSudQueryParameters.TO.getParam(), toUnlocCode.
                 toLowerCase());
+    }
+
+    private Map<String, Object> buildHandledRequestParameters(
+            Map<String, Object> requestQueryParameters,
+            String origin,
+            String destination) {
+        Map<String, Object> clonedRequestQueryParameters = SerializationUtils.clone(
+                (HashMap) requestQueryParameters);
+        clonedRequestQueryParameters.put(ORIGIN_PORT.getAttribute(), origin);
+        clonedRequestQueryParameters.put(DESTINATION_PORT.getAttribute(), destination);
+        return clonedRequestQueryParameters;
     }
 }

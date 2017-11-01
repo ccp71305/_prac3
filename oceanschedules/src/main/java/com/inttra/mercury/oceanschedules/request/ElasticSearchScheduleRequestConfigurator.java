@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -51,14 +52,19 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
     private static final long SINGLE_DAY_OFFSET = 1L;
 
     @Override
-    public Set<ServiceDiscoveryConfig> apply(ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> requestQueryParameters) {
-        serviceDiscoveryConfig.setPayload(buildInternalScheduleSearchPayload(requestQueryParameters));
-        serviceDiscoveryConfig.setCarrierDataMapping(serviceDiscoveryConfig.getCarrierDataMapping());
+    public Set<ServiceDiscoveryConfig> apply(ServiceDiscoveryConfig serviceDiscoveryConfig,
+            Map<String, Object> requestQueryParameters) {
+        serviceDiscoveryConfig.
+                setPayload(buildInternalScheduleSearchPayload(requestQueryParameters));
+        Map<String, Object> map = requestQueryParameters.keySet().stream().collect(Collectors.toMap(
+                (String key) -> key, (String key) -> requestQueryParameters.get(key)));
+        serviceDiscoveryConfig.setHandledRequestParameters(map);
         return Sets.newHashSet(serviceDiscoveryConfig);
     }
 
     private Object buildInternalScheduleSearchPayload(Map<String, Object> queryParams) {
-        InternalScheduleSearch internalScheduleSearchRTO = buildInternalScheduleSearchQuery(queryParams);
+        InternalScheduleSearch internalScheduleSearchRTO = buildInternalScheduleSearchQuery(
+                queryParams);
         return internalScheduleSearchRTO;
     }
 
@@ -66,7 +72,8 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
         InternalScheduleSearch internalScheduleSearch = new InternalScheduleSearch();
         internalScheduleSearch.setFrom(QUERY_FROM);
         if (FunctionUtils.mapContainsKey(queryParams, MAX_RESULTS_SIZE_QUERY_PARAM)) {
-            internalScheduleSearch.setSize(Integer.parseInt(queryParams.get(MAX_RESULTS_SIZE_QUERY_PARAM).toString()));
+            internalScheduleSearch.setSize(Integer.parseInt(queryParams.get(
+                    MAX_RESULTS_SIZE_QUERY_PARAM).toString()));
         }
         internalScheduleSearch.setQuery(buildScheduleSearchQuery(queryParams));
         return internalScheduleSearch;
@@ -106,13 +113,19 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
 
     private List<ScheduleFilter> buildFilterRanges(Map<String, Object> queryParams) {
         List<ScheduleFilter> filterRanges = new ArrayList<>();
-        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute())
-                && FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute())
-                && FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute())) {
+        if (FunctionUtils.mapContainsKey(queryParams,
+                ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute()) &&
+                FunctionUtils.mapContainsKey(queryParams,
+                        ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute()) &&
+                FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.WEEKS_OUT.
+                        getAttribute())) {
             RangeFilterType rangeFilter = new RangeFilterType();
-            String searchDateType = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute()).toString();
-            ZonedDateTime searchDateTime = parseStringToZonedDateTime(queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute()).toString());
-            int numWeeks = Integer.parseInt(queryParams.get(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute()).toString());
+            String searchDateType = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.
+                    getAttribute()).toString();
+            ZonedDateTime searchDateTime = parseStringToZonedDateTime(queryParams.get(
+                    ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute()).toString());
+            int numWeeks = Integer.parseInt(queryParams.get(
+                    ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute()).toString());
             if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase(searchDateType)) {
                 rangeFilter.setRange(buildLoadDepartureDateRange(searchDateTime, numWeeks));
             } else if (SearchDateType.ByArrivalDate.name().equalsIgnoreCase(searchDateType)) {
@@ -123,14 +136,16 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
         return filterRanges;
     }
 
-    private LoadDepartureDateRange buildLoadDepartureDateRange(ZonedDateTime searchDate, int weeksOut) {
+    private LoadDepartureDateRange buildLoadDepartureDateRange(ZonedDateTime searchDate,
+            int weeksOut) {
         LoadDepartureDateRange loadDepartureDateRange = new LoadDepartureDateRange();
         DateRange dateRange = buildWeeksOutDateRange(searchDate, weeksOut);
         loadDepartureDateRange.setDateRange(dateRange);
         return loadDepartureDateRange;
     }
 
-    private DestinationArrivalDateRange buildDestinationArrivalDateRange(ZonedDateTime searchDate, int weeksOut) {
+    private DestinationArrivalDateRange buildDestinationArrivalDateRange(ZonedDateTime searchDate,
+            int weeksOut) {
         DestinationArrivalDateRange destinationArrivalDateRange = new DestinationArrivalDateRange();
         DateRange dateRange = buildWeeksOutDateRange(searchDate, weeksOut);
         destinationArrivalDateRange.setDateRange(dateRange);
@@ -139,21 +154,25 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
 
     private DateRange buildWeeksOutDateRange(ZonedDateTime searchDateTime, int numWeeksOut) {
         DateRange dateRange = new DateRange();
-        dateRange.setGte(searchDateTime.format(DateTimeFormatter.ofPattern(TimeAttribute.SCHEDULE_DATE_PATTERN.getAttribute())));
-        dateRange.setLt(searchDateTime.plusWeeks(numWeeksOut).plusDays(SINGLE_DAY_OFFSET).format(DateTimeFormatter.ofPattern(TimeAttribute.SCHEDULE_DATE_PATTERN.getAttribute())));
+        dateRange.setGte(searchDateTime.format(DateTimeFormatter.ofPattern(
+                TimeAttribute.SCHEDULE_DATE_PATTERN.getAttribute())));
+        dateRange.setLt(searchDateTime.plusWeeks(numWeeksOut).plusDays(SINGLE_DAY_OFFSET).format(
+                DateTimeFormatter.ofPattern(TimeAttribute.SCHEDULE_DATE_PATTERN.getAttribute())));
         dateRange.setFormat(TimeAttribute.SCHEDULE_DATE_PATTERN.getAttribute());
         return dateRange;
     }
 
     private ZonedDateTime parseStringToZonedDateTime(String dateString) {
         try {
-            return ZonedDateTime.parse(dateString, new DateTimeFormatterBuilder().appendPattern(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute())
+            return ZonedDateTime.parse(dateString, new DateTimeFormatterBuilder().appendPattern(
+                    TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute())
                     .parseDefaulting(ChronoField.NANO_OF_DAY, 0)
                     .toFormatter()
                     .withZone(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())));
         } catch (DateTimeParseException dtpe) {
             log.error("DateTimeParseException occurred -> ", dtpe);
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.DATE_CONVERSION_EXCEPTION);
+            throw new MercuryOSServiceException(
+                    MercuryOSServiceException.MER_OSSVC_EX.DATE_CONVERSION_EXCEPTION);
         }
     }
 
@@ -165,19 +184,27 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
         return filterTerms;
     }
 
-    private void addServicesTermFilter(Map<String, Object> queryParams, List<ScheduleFilter> filterTerms) {
-        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.SERVICES.getAttribute())) {
+    private void addServicesTermFilter(Map<String, Object> queryParams,
+            List<ScheduleFilter> filterTerms) {
+        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.SERVICES.
+                getAttribute())) {
             TermsFilterType servicesTermFilter = new TermsFilterType();
             ServicesTerm servicesTerm = new ServicesTerm();
-            servicesTerm.setServices(Arrays.asList(queryParams.get(ScheduleSearchOptionalCriteria.SERVICES.getAttribute()).toString().split(Pattern.quote(","))));
+            servicesTerm.setServices(Arrays.asList(queryParams.get(
+                    ScheduleSearchOptionalCriteria.SERVICES.getAttribute()).toString().split(
+                    Pattern.quote(","))));
             servicesTermFilter.setTerms(servicesTerm);
             filterTerms.add(servicesTermFilter);
         }
     }
 
-    private void addDestinationPortTermFilter(Map<String, Object> queryParams, List<ScheduleFilter> filterTerms) {
-        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())) {
-            String[] destinationPorts = queryParams.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute()).toString().toUpperCase().split(Pattern.quote(","));
+    private void addDestinationPortTermFilter(Map<String, Object> queryParams,
+            List<ScheduleFilter> filterTerms) {
+        if (FunctionUtils.mapContainsKey(queryParams,
+                ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())) {
+            String[] destinationPorts = queryParams.get(
+                    ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute()).toString().
+                    toUpperCase().split(Pattern.quote(","));
             TermsFilterType destPortUnlocCodeTermFilter = new TermsFilterType();
             DestPortUnlocCodeTerm destPortUnlocCodeTerm = new DestPortUnlocCodeTerm();
             destPortUnlocCodeTerm.setDestinationPortUnlocCodes(destinationPorts);
@@ -186,9 +213,12 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
         }
     }
 
-    private void addOriginPortTermFilter(Map<String, Object> queryParams, List<ScheduleFilter> filterTerms) {
-        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute())) {
-            String[] originPorts = queryParams.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute()).toString().toUpperCase().split(Pattern.quote(","));
+    private void addOriginPortTermFilter(Map<String, Object> queryParams,
+            List<ScheduleFilter> filterTerms) {
+        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.ORIGIN_PORT.
+                getAttribute())) {
+            String[] originPorts = queryParams.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.
+                    getAttribute()).toString().toUpperCase().split(Pattern.quote(","));
             TermsFilterType loadPortUnlocCodeTermFilter = new TermsFilterType();
             LoadPortUnlocCodeTerm loadPortUnlocCodeTerm = new LoadPortUnlocCodeTerm();
             loadPortUnlocCodeTerm.setLoadPortUnlocCodes(originPorts);

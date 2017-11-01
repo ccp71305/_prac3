@@ -1,23 +1,21 @@
 package com.inttra.mercury.oceanschedules.enrichment;
 
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
-
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
-import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import mockit.Deencapsulation;
-import org.junit.Before;
-import org.junit.Test;
 import mockit.Mocked;
 import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
 
 /**
  * Test class for ElasticSearchScheduleEnrichmentFunction
@@ -38,8 +36,10 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
 
     @Before
     public void setUp() {
-        elasticSearchScheduleEnrichmentFunction = new ElasticSearchScheduleEnrichmentFunction(geographyClient, cutoffOffsetService);
-        elasticSearchScheduleEnrichmentFunctionMockUp = new ElasticSearchScheduleEnrichmentFunctionMockUp();
+        elasticSearchScheduleEnrichmentFunction = new ElasticSearchScheduleEnrichmentFunction(
+                geographyClient, cutoffOffsetService);
+        elasticSearchScheduleEnrichmentFunctionMockUp =
+                new ElasticSearchScheduleEnrichmentFunctionMockUp();
     }
 
     /**
@@ -51,11 +51,9 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
         System.out.println("testApplyGeographyEnrichmentNull");
         List<Schedule> scheduleData = null;
         Map<String, Object> requestQueryParams = null;
-        EnrichmentParameters enrichmentParameters = new EnrichmentParameters();
-        enrichmentParameters.setRequestQueryParams(requestQueryParams);
-
-        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, enrichmentParameters);
-
+        ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
+        serviceDiscoveryConfig.setHandledRequestParameters(requestQueryParams);
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
         Assert.assertNull(scheduleData);
     }
 
@@ -66,18 +64,20 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
     @Test
     public void testApplyGeographyEnrichmentSuccessCountryNameOrigin() {
         System.out.println("testApplyGeographyEnrichmentSuccessCountryNameOrigin");
-        elasticSearchScheduleEnrichmentFunctionMockUp.initializeApplyGeographyEnrichmentSuccessMockUp();
+        elasticSearchScheduleEnrichmentFunctionMockUp.
+                initializeApplyGeographyEnrichmentSuccessMockUp();
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
         schedule.setOriginUnloc("myUnLocCode");
         scheduleData.add(schedule);
         Map<String, Object> requestQueryParams = null;
-        EnrichmentParameters enrichmentParameters = new EnrichmentParameters();
-        enrichmentParameters.setRequestQueryParams(requestQueryParams);
+        ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
+        serviceDiscoveryConfig.setHandledRequestParameters(requestQueryParams);
 
-        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, enrichmentParameters);
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
 
-        Assert.assertEquals("Expected \"myCountryName\" value to be mapped ", "myCountryName", schedule.getOriginCountry());
+        Assert.assertEquals("Expected \"myCountryName\" value to be mapped ", "myCountryName",
+                schedule.getOriginCountry());
     }
 
     /**
@@ -87,18 +87,20 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
     @Test
     public void testApplyGeographyEnrichmentSuccessCityNameOrigin() {
         System.out.println("testApplyGeographyEnrichmentSuccessCityNameOrigin");
-        elasticSearchScheduleEnrichmentFunctionMockUp.initializeApplyGeographyEnrichmentSuccessMockUp();
+        elasticSearchScheduleEnrichmentFunctionMockUp.
+                initializeApplyGeographyEnrichmentSuccessMockUp();
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
         schedule.setOriginUnloc("myUnLocCode");
         scheduleData.add(schedule);
         Map<String, Object> requestQueryParams = null;
-        EnrichmentParameters enrichmentParameters = new EnrichmentParameters();
-        enrichmentParameters.setRequestQueryParams(requestQueryParams);
+        ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
+        serviceDiscoveryConfig.setHandledRequestParameters(requestQueryParams);
 
-        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, enrichmentParameters);
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
 
-        Assert.assertEquals("Expected \"myCityName\" value to be mapped ", "myCityName", schedule.getOriginCityName());
+        Assert.assertEquals("Expected \"myCityName\" value to be mapped ", "myCityName", schedule.
+                getOriginCityName());
     }
 
     /**
@@ -108,18 +110,20 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
     @Test
     public void testApplyGeographyEnrichmentSuccessSubdivisionOrigin() {
         System.out.println("testApplyGeographyEnrichmentSuccessSubdivisionOrigin");
-        elasticSearchScheduleEnrichmentFunctionMockUp.initializeApplyGeographyEnrichmentSuccessMockUp();
+        elasticSearchScheduleEnrichmentFunctionMockUp.
+                initializeApplyGeographyEnrichmentSuccessMockUp();
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
         schedule.setOriginUnloc("myUnLocCode");
         scheduleData.add(schedule);
         Map<String, Object> requestQueryParams = null;
-        EnrichmentParameters enrichmentParameters = new EnrichmentParameters();
-        enrichmentParameters.setRequestQueryParams(requestQueryParams);
+        ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
+        serviceDiscoveryConfig.setHandledRequestParameters(requestQueryParams);
 
-        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, enrichmentParameters);
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
 
-        Assert.assertEquals("Expected \"mySubdivisionName\" value to be mapped ", "mySubdivisionName", schedule.getOriginSubdivision());
+        Assert.assertEquals("Expected \"mySubdivisionName\" value to be mapped ",
+                "mySubdivisionName", schedule.getOriginSubdivision());
     }
 
     /**
@@ -129,18 +133,20 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
     @Test
     public void testApplyGeographyEnrichmentSuccessCountryNameDestination() {
         System.out.println("testApplyGeographyEnrichmentSuccessCountryNameDestination");
-        elasticSearchScheduleEnrichmentFunctionMockUp.initializeApplyGeographyEnrichmentSuccessMockUp();
+        elasticSearchScheduleEnrichmentFunctionMockUp.
+                initializeApplyGeographyEnrichmentSuccessMockUp();
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
         schedule.setDestinationUnloc("myUnLocCode");
         scheduleData.add(schedule);
         Map<String, Object> requestQueryParams = null;
-        EnrichmentParameters enrichmentParameters = new EnrichmentParameters();
-        enrichmentParameters.setRequestQueryParams(requestQueryParams);
+        ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
+        serviceDiscoveryConfig.setHandledRequestParameters(requestQueryParams);
 
-        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, enrichmentParameters);
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
 
-        Assert.assertEquals("Expected \"myCountryName\" value to be mapped ", "myCountryName", schedule.getDestinationCountry());
+        Assert.assertEquals("Expected \"myCountryName\" value to be mapped ", "myCountryName",
+                schedule.getDestinationCountry());
     }
 
     /**
@@ -150,18 +156,20 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
     @Test
     public void testApplyGeographyEnrichmentSuccessCityNameDestination() {
         System.out.println("testApplyGeographyEnrichmentSuccessCityNameDestination");
-        elasticSearchScheduleEnrichmentFunctionMockUp.initializeApplyGeographyEnrichmentSuccessMockUp();
+        elasticSearchScheduleEnrichmentFunctionMockUp.
+                initializeApplyGeographyEnrichmentSuccessMockUp();
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
         schedule.setDestinationUnloc("myUnLocCode");
         scheduleData.add(schedule);
         Map<String, Object> requestQueryParams = null;
-        EnrichmentParameters enrichmentParameters = new EnrichmentParameters();
-        enrichmentParameters.setRequestQueryParams(requestQueryParams);
+        ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
+        serviceDiscoveryConfig.setHandledRequestParameters(requestQueryParams);
 
-        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, enrichmentParameters);
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
 
-        Assert.assertEquals("Expected \"myCityName\" value to be mapped ", "myCityName", schedule.getDestinationCityName());
+        Assert.assertEquals("Expected \"myCityName\" value to be mapped ", "myCityName", schedule.
+                getDestinationCityName());
     }
 
     /**
@@ -171,19 +179,20 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
     @Test
     public void testApplyGeographyEnrichmentSuccessSubdivisionDestination() {
         System.out.println("testApplyGeographyEnrichmentSuccessSubdivisionDestination");
-        elasticSearchScheduleEnrichmentFunctionMockUp.initializeApplyGeographyEnrichmentSuccessMockUp();
+        elasticSearchScheduleEnrichmentFunctionMockUp.
+                initializeApplyGeographyEnrichmentSuccessMockUp();
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
         schedule.setDestinationUnloc("myUnLocCode");
         scheduleData.add(schedule);
         Map<String, Object> requestQueryParams = null;
-        EnrichmentParameters enrichmentParameters = new EnrichmentParameters();
-        enrichmentParameters.setRequestQueryParams(requestQueryParams);
+        ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
+        serviceDiscoveryConfig.setHandledRequestParameters(requestQueryParams);
 
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
 
-        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, enrichmentParameters);
-
-        Assert.assertEquals("Expected \"mySubdivisionName\" value to be mapped ", "mySubdivisionName", schedule.getDestinationSubdivision());
+        Assert.assertEquals("Expected \"mySubdivisionName\" value to be mapped ",
+                "mySubdivisionName", schedule.getDestinationSubdivision());
     }
 
     @Test
@@ -191,10 +200,10 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
         System.out.println("testApplyCutOffOffsetTerminalNull");
         List<Schedule> scheduleData = null;
         Map<String, Object> requestQueryParams = null;
-        EnrichmentParameters enrichmentParameters = new EnrichmentParameters();
-        enrichmentParameters.setRequestQueryParams(requestQueryParams);
+        ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
+        serviceDiscoveryConfig.setHandledRequestParameters(requestQueryParams);
 
-        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, enrichmentParameters);
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
 
         Assert.assertNull(scheduleData);
     }
@@ -202,16 +211,20 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
     @Test
     public void testApplyCutOffOffsetTerminalSuccessTerminalCutOff() {
         System.out.println("testApplyCutOffOffsetTerminalSuccessTerminalCutOff");
-        elasticSearchScheduleEnrichmentFunctionMockUp.initializeApplyCutOffOffsetTerminalSuccessMockUp();
+        elasticSearchScheduleEnrichmentFunctionMockUp.
+                initializeApplyCutOffOffsetTerminalSuccessMockUp();
         List<Schedule> scheduleData = new ArrayList<>();
         Schedule schedule = new Schedule();
         schedule.setScac("scac1");
         schedule.setOriginUnloc("myUnLocCode");
         scheduleData.add(schedule);
 
-        Deencapsulation.invoke(elasticSearchScheduleEnrichmentFunction, "applyCutOffOffsetTerminal", new Class<?>[]{List.class}, scheduleData);
+        Deencapsulation.invoke(elasticSearchScheduleEnrichmentFunction, "applyCutOffOffsetTerminal",
+                new Class<?>[]{List.class}, scheduleData);
 
-        Assert.assertEquals("Expected estimatedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
+        Assert.assertEquals("Expected estimatedTerminalCutoff value to be 2016-01-01T00:00:00Z",
+                ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME),
+                schedule.getEstimatedTerminalCutoff());
     }
 
     @Test
@@ -219,12 +232,17 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
         System.out.println("testSetTerminalCutOffOffsetSuccess");
         Schedule schedule = new Schedule();
         CutoffOffset cutoffOffset = new CutoffOffset();
-        schedule.setOriginDepartureDate(ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME));
+        schedule.setOriginDepartureDate(ZonedDateTime.parse("2016-01-03T00:00:00Z",
+                DateTimeFormatter.ISO_DATE_TIME));
         cutoffOffset.setTerminalCutoff(2);
 
-        Deencapsulation.invoke(elasticSearchScheduleEnrichmentFunction, "setEstimatedTerminalCutoffOffset", new Class<?>[]{Schedule.class, CutoffOffset.class}, schedule, cutoffOffset);
+        Deencapsulation.invoke(elasticSearchScheduleEnrichmentFunction,
+                "setEstimatedTerminalCutoffOffset", new Class<?>[]{Schedule.class,
+                    CutoffOffset.class}, schedule, cutoffOffset);
 
-        Assert.assertEquals("Expected estimatedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
+        Assert.assertEquals("Expected estimatedTerminalCutoff value to be 2016-01-01T00:00:00Z",
+                ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME),
+                schedule.getEstimatedTerminalCutoff());
     }
 
     /**
@@ -235,8 +253,10 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
     public void testApplyGeographyEnrichmentWithLegsCountryPass() {
         List<Schedule> scheduleData = executeApplyGeographyEnrichment("myUnLocCode");
 
-        Assert.assertEquals("myCountryName", scheduleData.get(0).getLegs().get(0).getDepartureCountry());
-        Assert.assertEquals("myCountryName", scheduleData.get(0).getLegs().get(0).getArrivalCountry());
+        Assert.assertEquals("myCountryName", scheduleData.get(0).getLegs().get(0).
+                getDepartureCountry());
+        Assert.assertEquals("myCountryName", scheduleData.get(0).getLegs().get(0).
+                getArrivalCountry());
     }
 
     /**
@@ -259,7 +279,8 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
     public void testApplyGeographyEnrichmentWithLegsCityNamePass() {
         List<Schedule> scheduleData = executeApplyGeographyEnrichment("myUnLocCode");
 
-        Assert.assertEquals("myCityName", scheduleData.get(0).getLegs().get(0).getDepartureCityName());
+        Assert.assertEquals("myCityName", scheduleData.get(0).getLegs().get(0).
+                getDepartureCityName());
         Assert.assertEquals("myCityName", scheduleData.get(0).getLegs().get(0).getArrivalCityName());
     }
 
@@ -275,18 +296,18 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
         Assert.assertEquals(null, scheduleData.get(0).getLegs().get(0).getArrivalCityName());
     }
 
-
-    private List<Schedule> executeApplyGeographyEnrichment(String unloc)  {
-        elasticSearchScheduleEnrichmentFunctionMockUp.initializeApplyGeographyEnrichmentSuccessMockUp();
+    private List<Schedule> executeApplyGeographyEnrichment(String unloc) {
+        elasticSearchScheduleEnrichmentFunctionMockUp.
+                initializeApplyGeographyEnrichmentSuccessMockUp();
         List<Schedule> scheduleData = createScheduleWithLegs(unloc);
 
         Map<String, Object> requestQueryParams = null;
-        EnrichmentParameters enrichmentParameters = new EnrichmentParameters();
-        enrichmentParameters.setRequestQueryParams(requestQueryParams);
+        ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
+        serviceDiscoveryConfig.setHandledRequestParameters(requestQueryParams);
 
-        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, enrichmentParameters);
+        elasticSearchScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
         return scheduleData;
-        }
+    }
 
     private List<Schedule> createScheduleWithLegs(String unloc) {
         List<Schedule> scheduleData = new ArrayList<>();

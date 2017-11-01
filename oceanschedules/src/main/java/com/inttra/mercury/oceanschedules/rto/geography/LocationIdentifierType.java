@@ -1,5 +1,7 @@
 package com.inttra.mercury.oceanschedules.rto.geography;
 
-public enum LocationIdentifierType {
+import java.io.Serializable;
+
+public enum LocationIdentifierType implements Serializable {
     UNLOCODE
 }

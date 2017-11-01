@@ -1,13 +1,13 @@
 package com.inttra.mercury.oceanschedules.rto.geography;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import java.io.Serializable;
+import java.util.Date;
+import javax.validation.constraints.Size;
 import lombok.Data;
 
-import javax.validation.constraints.Size;
-import java.util.Date;
-
 @Data
-public class LocationIdentifierAssociation {
+public class LocationIdentifierAssociation implements Serializable {
 
     private int id;
 
@@ -29,4 +29,3 @@ public class LocationIdentifierAssociation {
     @Size(max = 35)
     private String lastModifiedBy;
 }
-
