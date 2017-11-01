@@ -130,6 +130,7 @@ public class ClientResource {
         }
     }
 
+
     @PUT
     @Path("/{clientId}")
     @Timed
