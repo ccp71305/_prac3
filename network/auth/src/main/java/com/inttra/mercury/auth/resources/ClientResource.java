@@ -8,12 +8,22 @@ import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.ClientRole;
 import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.utils.email.EmailClient;
+import com.inttra.mercury.utils.email.EmailValidator;
+import com.inttra.mercury.utils.misc.RandomGenerator;
+import com.inttra.mercury.utils.templateengine.FTLUtil;
+import freemarker.template.TemplateException;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.io.IOException;
+import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Client Resource - Supports managing a client for a network participant
@@ -24,13 +34,56 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class ClientResource {
+    public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
+    public static final String CLIENT_ALREADY_EXISTS_ERROR_MESSAGE = "Client Already Exists";
+    public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
+    public static final String MISSING_EMAIL_ERROR_MESSAGE = "Missing Customer Email Address";
+    public static final String EMAIL_ADDRESS_IS_INVALID = "Email Address is Invalid";
+    public static final String ROLES_MISSING_ERROR_MESSAGE = "Roles Missing";
+
+    public static final String FIXED_TIMEOUT = "FixedTimeout";
+    public static final int TOKEN_TTL = 600;
+    public static final String EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE = "Email Communication Failed";
+
     private final ClientDao persistenceLayer;
     private final CryptoLib cryptoLib;
+    private final EmailValidator emailValidator;
+    private final EmailClient emailClient;
+    private final FTLUtil ftlUtil;
 
     @Inject
-    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib) {
+    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib, EmailValidator emailValidator, EmailClient emailClient, FTLUtil ftlUtil) {
         this.persistenceLayer = persistenceLayer;
         this.cryptoLib = cryptoLib;
+        this.emailValidator = emailValidator;
+        this.emailClient = emailClient;
+        this.ftlUtil = ftlUtil;
+    }
+
+    @POST
+    @Timed
+    @Path("/register")
+    public Client registerClient(Client client) {
+
+        validateClientBeforeCreate(client);
+
+        client.setClientId(RandomGenerator.generate());
+        client.setClientSecret(RandomGenerator.generate());
+        client.setClientType("API_Client");
+        client.setTokenExpiryType(FIXED_TIMEOUT);
+        client.setTokenTtl(TOKEN_TTL);
+        Client createdClient = this.addClient(client);
+
+        try {
+            sendClientSetupEmail(client);
+        } catch (TemplateException | IOException e) {
+            log.error(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, e);
+            persistenceLayer.delete(client.getClientId());
+            throw new WebApplicationException(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
+        }
+
+        createdClient.setClientSecret("");
+        return createdClient;
     }
 
     /**
@@ -40,14 +93,41 @@ public class ClientResource {
     @Timed
     @Path("/{clientId}")
     public Client getClient(@PathParam("clientId") String clientId) {
-        return persistenceLayer.getClient(clientId);
+        Client client = persistenceLayer.getClient(clientId);
+        List<ClientRole> clientRoles = persistenceLayer.getClientRoles(clientId);
+        if (clientRoles != null) {
+            client.setRoles(clientRoles.stream().map(ClientRole::getRole).collect(Collectors.toSet()));
+        }
+        return client;
     }
 
     @POST
     @Timed
     public Client addClient(Client client) {
-        client.setClientSecret(cryptoLib.hash(client.getClientSecret()));
-        return persistenceLayer.createClient(client);
+        try {
+            client.setClientSecret(cryptoLib.hash(client.getClientSecret()));
+            Client createdClient = persistenceLayer.createClientForCompanyId(client);
+
+            try {
+                if (client.getRoles() != null && client.getRoles().size() > 0) {
+                    createdClient.setRoles(new HashSet<>());
+                    client.getRoles().forEach(role -> {
+                        ClientRole clientRole = ClientRole.builder().clientId(client.getClientId()).role(role).effectiveStartDateUtc(new Date()).lastModifiedDateUtc(new Date()).build();
+                        persistenceLayer.addClientRole(clientRole);
+                        createdClient.getRoles().add(role);
+                    });
+                }
+            } catch (PersistenceException pe) {
+                persistenceLayer.delete(createdClient.getClientId());
+                throw new WebApplicationException(ROLE_CREATION_FAILED_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+            }
+
+            createdClient.setClientSecret(client.getClientSecret());
+            return createdClient;
+        } catch (PersistenceException pe) {
+            log.error("Persistence Exception", pe);
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
     }
 
     @PUT
@@ -72,6 +152,13 @@ public class ClientResource {
         persistenceLayer.delete(clientId);
     }
 
+    @GET
+    @Timed
+    @Path("/{clientId}/roles")
+    public List<ClientRole> getClientRoles(@PathParam("clientId") String clientId) {
+        return persistenceLayer.getClientRoles(clientId);
+    }
+
     @POST
     @Timed
     @Path("/{clientId}/roles")
@@ -87,17 +174,40 @@ public class ClientResource {
         }
     }
 
-    @GET
-    @Timed
-    @Path("/{clientId}/roles")
-    public List<ClientRole> getClientRoles(@PathParam("clientId") String clientId) {
-        return persistenceLayer.getClientRoles(clientId);
-    }
-
     @DELETE
     @Timed
     @Path("/{clientId}/roles")
     public void deleteClientRoles(String clientId) {
         persistenceLayer.deleteClientRoles(clientId);
+    }
+
+
+    private void validateClientBeforeCreate(Client client) {
+        if (client.getCompanyId() == null || client.getCompanyId() == 0) {
+            throw new WebApplicationException(MISSING_COMPANY_ID_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+
+        if (Strings.isNullOrEmpty(client.getEmailAddress())) {
+            throw new WebApplicationException(MISSING_EMAIL_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+
+        if (!emailValidator.validate(client.getEmailAddress())) {
+            throw new WebApplicationException(EMAIL_ADDRESS_IS_INVALID, Response.Status.BAD_REQUEST);
+        }
+
+        if (client.getRoles() == null || client.getRoles().size() == 0) {
+            throw new WebApplicationException(ROLES_MISSING_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+
+        List<Client> existingClients = persistenceLayer.getClientbyCompanyId(client.getCompanyId());
+        if (existingClients != null && existingClients.size() > 0) {
+            throw new WebApplicationException(CLIENT_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+
+    }
+
+    private void sendClientSetupEmail(Client client) throws IOException, TemplateException {
+        String message = ftlUtil.prepareCustomerCommEmailMessage(client);
+        emailClient.sendClientSetupMail(client.getEmailAddress(), message);
     }
 }

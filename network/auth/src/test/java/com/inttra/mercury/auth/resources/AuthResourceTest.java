@@ -1,6 +1,7 @@
 package com.inttra.mercury.auth.resources;
 
 import com.inttra.mercury.auth.model.*;
+import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.auth.persistence.EntitlementsDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
@@ -13,11 +14,12 @@ import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.config.OktaConfig;
-import com.inttra.mercury.config.PartnerDetails;
-import com.inttra.mercury.config.SecurityResources;
+import com.inttra.mercury.config.*;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.utils.email.EmailClient;
+import com.inttra.mercury.utils.email.EmailValidator;
+import com.inttra.mercury.utils.templateengine.FTLUtil;
 import org.assertj.core.util.Strings;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -75,7 +77,12 @@ public class AuthResourceTest {
 
     @BeforeClass
     public static void before() {
-        clientResource = databaseRule.getInstance(ClientResource.class);
+        ClientDao clientDao = databaseRule.getInstance(ClientDao.class);
+        ApplicationConfiguration applicationConfiguration = new ApplicationConfiguration();
+        applicationConfiguration.setMailConfig(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
+        EmailClient emailClient = new EmailClient(applicationConfiguration);
+        clientResource = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new FTLUtil());
+
         tokenService = databaseRule.getInstance(TokenService.class);
         clientService = databaseRule.getInstance(ClientService.class);
         userService = databaseRule.getInstance(UserService.class);
@@ -90,14 +97,17 @@ public class AuthResourceTest {
               .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
 
         oktaConfig = new OktaConfig("https://dev-369520.oktapreview.com", "00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV");
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri", "uri", oktaConfig));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri"));
         when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails("odex", "/redirect/validate"));
+        when(applicationConfiguration.getOktaConfig()).thenReturn(oktaConfig);
+        when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
+
         jerseyClient = ClientBuilder.newClient();
         oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
 
         authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService);
-        client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application")
-              .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").networkParticipantId(1).build();
+        client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application").companyId(1000)
+              .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);
         clientResource.addClientRole(client.getClientId(), Arrays.asList(ClientRole.builder().clientId(client.getClientId()).role("NETWORK_USER").build()));
     }
@@ -122,7 +132,7 @@ public class AuthResourceTest {
 
     @Test
     public void validateTokenPassEntitlements() throws Exception {
-        when(entitlementsDao.getEntitlements(1))
+        when(entitlementsDao.getEntitlements(119))
               .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
         Token token = authenticationResource.authenticate(client.getClientId(), CLIENT_SECRET, null, null, "client_credentials", "");
         authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
@@ -134,7 +144,7 @@ public class AuthResourceTest {
         Token token = authenticationResource.authenticate(client.getClientId(), CLIENT_SECRET, null, null, "client_credentials", "");
         assertTrue(token != null);
         InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken());
-        assertEquals(client.getNetworkParticipantId(), inttraPrincipal.getNetworkParticipantId());
+        assertEquals(new Integer(119), inttraPrincipal.getNetworkParticipantId());
     }
 
     @Test
@@ -176,7 +186,6 @@ public class AuthResourceTest {
 
     @AfterClass
     public static void after() {
-        clientResource.deleteClientRoles(client.getClientId());
         clientResource.deleteClient(client.getClientId());
         tokenService.deleteTokens(client.getClientId());
     }

@@ -17,8 +17,9 @@ import java.util.List;
 public interface ClientMapper {
 
     @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.tokenExpiryType, c.tokenTTL, " +
-          "c.networkParticipantId, c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
-            "from Network.Client c where c.clientId = #{id}")
+          "c.networkParticipantId, i.value as companyId, c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
+            "from Client c LEFT JOIN Identifier i on i.networkParticipantId = c.networkParticipantId and i.type='inttraCompanyId' " +
+            "where c.clientId = #{id}")
     @Results(id="ClientResult", value = {
           @Result(column = "clientId", property = "clientId", id = true),
           @Result(column = "clientName", property = "clientName"),
@@ -26,8 +27,9 @@ public interface ClientMapper {
           @Result(column = "clientType", property = "clientType"),
           @Result(column = "tokenExpiryType", property = "tokenExpiryType"),
           @Result(column = "tokenTTL", property = "tokenTtl"),
-            @Result(column = "networkParticipantId", property = "networkParticipantId"),
-            @Result(column = "status", property = "status"),
+          @Result(column = "networkParticipantId", property = "networkParticipantId"),
+          @Result(column = "companyId", property = "companyId"),
+          @Result(column = "status", property = "status"),
           @Result(column = "createdDate", property = "createdDateUtc"),
           @Result(column = "createdBy", property = "createdBy"),
           @Result(column = "lastModifiedDate", property = "lastModifiedByDateUtc"),
@@ -35,11 +37,23 @@ public interface ClientMapper {
     })
     Client selectById(String id);
 
+    @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.tokenExpiryType, c.tokenTTL, " +
+            "c.networkParticipantId, c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
+            "from Network.Client c where c.networkParticipantId in (select networkParticipantId from Identifier i where i.type='inttraCompanyId' and i.value=#{companyId})")
+    @ResultMap("ClientResult")
+    List<Client> selectByCompanyId(int companyId);
+
     @Insert("INSERT INTO `Network`.`Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `tokenExpiryType`, " +
             "`tokenTTL`, `status`, `networkParticipantId`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
           "VALUES (#{clientId}, #{clientSecret}, #{clientName}, #{clientType}, #{tokenExpiryType}, #{tokenTtl}, #{status}, " +
             "#{networkParticipantId}, #{createdDateUtc}, #{createdBy}, #{lastModifiedByDateUtc}, #{lastModifiedBy});")
     int insert(Client client);
+
+    @Insert("INSERT INTO `Network`.`Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `tokenExpiryType`, " +
+            "`tokenTTL`, `status`, `networkParticipantId`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
+            "VALUES (#{clientId}, #{clientSecret}, #{clientName}, #{clientType}, #{tokenExpiryType}, #{tokenTtl}, #{status}, " +
+            "(Select networkParticipantId from Identifier where type='inttraCompanyId' and value=#{companyId}), #{createdDateUtc}, #{createdBy}, #{lastModifiedByDateUtc}, #{lastModifiedBy});")
+    int insertWithCompanyId(Client client);
 
     @Insert("UPDATE `Network`.`Client` SET `clientId` = #{clientId}, `clientSecret` = #{clientSecret}, `clientName` = #{clientName}, `clientType` = #{clientType}, " +
           "`tokenExpiryType` = #{tokenExpiryType}, `tokenTTL` = #{tokenTtl}, `status` = #{status}, `networkParticipantId` = #{networkParticipantId}, " +
@@ -74,6 +88,8 @@ public interface ClientMapper {
             "cr.lastModifiedBy, cr.lastModifiedDt FROM Network.ClientRole cr where cr.clientId = #{clientId}")
     @ResultMap("ClientRoleResult")
     List<ClientRole> getClientRoles(String clientId);
+
+
 }
 
 

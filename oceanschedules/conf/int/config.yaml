@@ -73,7 +73,6 @@ jerseyClient:
   gzipEnabledForRequests: false
   
 securityResources:
-  securityContextMocked: true
   ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://mercury-api.alpha.inttra.com/network/auth/validate
   userInfoUri: https://mercury-api.alpha.inttra.com/network/auth/validate-user

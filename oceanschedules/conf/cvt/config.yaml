@@ -73,10 +73,11 @@ jerseyClient:
   retries: 1
 
 securityResources:
-  securityContextMocked: true
   ptuiAuthenticationUri: https://www.test.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://mercury-api.test.inttra.com/network/auth/validate
   userInfoUri: https://mercury-api.test.inttra.com/network/auth/validate-user
+  userPrincipalUri: https://mercury-api.test.inttra.com/network/auth/principal
+
 
 serviceDiscovery:
   inttraResources:
