@@ -39,7 +39,7 @@ serviceDefinitions:
   - name: auth
     uri: https://mercury-api.test.inttra.com
     clientId: CAM_APP
-    clientSecret: ${awsps:/inttra/test/cam/mercuryservices/authclientsecret}
+    clientSecret: ${awsps:/inttra2/cvt/cam/mercuryservices/authclientsecret}
   - name: network-participant
     uri: https://mercury-api.test.inttra.com
   - name: geography
