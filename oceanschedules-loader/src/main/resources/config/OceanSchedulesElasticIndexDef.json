@@ -88,6 +88,63 @@
         },
         "VOYAGE_NUMBER": {
           "type": "keyword"
+        },
+        "LEGS": {
+          "type": "nested",
+          "properties": {
+            "carrier_id": {
+              "type": "keyword"
+            },
+            "company_name": {
+              "type": "keyword"
+            },
+            "destination_arrival_date": {
+              "type": "date",
+              "ignore_malformed": true,
+              "format": "yyyy-MM-dd HH:mm:ss"
+            },
+            "destination_port_description": {
+              "type": "keyword"
+            },
+            "destination_port_id": {
+              "type": "keyword"
+            },
+            "destination_port_un_code": {
+              "type": "keyword"
+            },
+            "lloyds_number": {
+              "type": "keyword"
+            },
+            "load_departure_date": {
+              "type": "date",
+              "ignore_malformed": true,
+              "format": "yyyy-MM-dd HH:mm:ss"
+            },
+            "load_port_description": {
+              "type": "keyword"
+            },
+            "load_port_id": {
+              "type": "keyword"
+            },
+            "load_port_un_code": {
+              "type": "keyword"
+            },
+            "schedule_id": {
+              "type": "keyword"
+            },
+            "sequence": {
+              "type": "long"
+            },
+            "service_name": {
+              "type": "keyword"
+            },
+            "vessel_name": {
+              "type": "keyword"
+            },
+            "voyage_number": {
+              "type": "keyword"
+            }
+          }
         }
       }
     }

@@ -319,7 +319,7 @@ public class OceanSchedulesElasticAdminTask {
             String indexName = objectInArray.getString("index");
             if (!StringUtils.isNullOrEmpty(indexName) &&
                     !indexName.substring(0, 1).equals(".") &&
-                    !currentIndex.equals(indexName) &&
+                    !currentIndex.contains(indexName) &&
                     indexName.contains(es_alias)) {
                 indicesToRemove.add(indexName);
             }
