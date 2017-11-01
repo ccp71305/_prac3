@@ -64,7 +64,6 @@ public class ClientResource {
     @Timed
     @Path("/register")
     public Client registerClient(Client client) {
-
         validateClientBeforeCreate(client);
 
         client.setClientId(RandomGenerator.generate());
@@ -82,7 +81,7 @@ public class ClientResource {
             throw new WebApplicationException(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
         }
 
-        createdClient.setClientSecret("");
+        createdClient.setClientSecret(null);
         return createdClient;
     }
 
@@ -123,12 +122,14 @@ public class ClientResource {
             }
 
             createdClient.setClientSecret(client.getClientSecret());
+            log.info("Client Created: " + createdClient);
             return createdClient;
         } catch (PersistenceException pe) {
             log.error("Persistence Exception", pe);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
+
 
     @PUT
     @Path("/{clientId}")
@@ -184,26 +185,32 @@ public class ClientResource {
 
     private void validateClientBeforeCreate(Client client) {
         if (client.getCompanyId() == null || client.getCompanyId() == 0) {
-            throw new WebApplicationException(MISSING_COMPANY_ID_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+            throwError(client, MISSING_COMPANY_ID_ERROR_MESSAGE);
         }
 
         if (Strings.isNullOrEmpty(client.getEmailAddress())) {
-            throw new WebApplicationException(MISSING_EMAIL_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+            throwError(client, MISSING_EMAIL_ERROR_MESSAGE);
         }
 
         if (!emailValidator.validate(client.getEmailAddress())) {
-            throw new WebApplicationException(EMAIL_ADDRESS_IS_INVALID, Response.Status.BAD_REQUEST);
+            throwError(client, EMAIL_ADDRESS_IS_INVALID);
         }
 
         if (client.getRoles() == null || client.getRoles().size() == 0) {
-            throw new WebApplicationException(ROLES_MISSING_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+            throwError(client, ROLES_MISSING_ERROR_MESSAGE);
         }
 
         List<Client> existingClients = persistenceLayer.getClientbyCompanyId(client.getCompanyId());
         if (existingClients != null && existingClients.size() > 0) {
-            throw new WebApplicationException(CLIENT_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+            throwError(client, CLIENT_ALREADY_EXISTS_ERROR_MESSAGE);
         }
 
+    }
+
+    private void throwError(Client client, String errorMessage) {
+        WebApplicationException wae = new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
+        log.error("Client Creation Failed: " + client, wae);
+        throw wae;
     }
 
     private void sendClientSetupEmail(Client client) throws IOException, TemplateException {
