@@ -40,6 +40,11 @@ logging:
       level: INFO
     "org.coursera.metrics.datadog.transport":
       level: INFO
+  appenders:
+    - type: console
+      threshold: DEBUG
+      timeZone: "UTC"
+      logFormat: "[%d{yyyy-MM-dd HH:mm:ss.SSS}] [%-5level] [%class{0}:%method:%line] [%thread] [-[%msg]-] %n"
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
