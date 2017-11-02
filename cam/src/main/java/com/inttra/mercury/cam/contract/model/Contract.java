@@ -10,6 +10,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.core.converter.LocalDateTypeConverter;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
@@ -78,6 +79,9 @@ public class Contract implements Versioned, Auditable {
 
     @DynamoDBVersionAttribute
     private Integer version;
+
+    @DynamoDBAttribute(attributeName = "allocations")
+    private List<Allocation> allocations;
 
     public static String constructPrimaryKey(Integer globalParticipantId, String contractNumber, LocalDate effectiveFrom, LocalDate effectiveUntil) {
         return globalParticipantId + "|"
