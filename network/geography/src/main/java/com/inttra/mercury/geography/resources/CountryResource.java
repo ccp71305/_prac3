@@ -12,6 +12,7 @@ import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import io.dropwizard.validation.Validated;
 
+import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
@@ -42,6 +43,7 @@ public class CountryResource {
      * {@inheritDoc}
      */
     @POST
+    @RolesAllowed({"NETWORK_ADMIN"})
     @Timed
     public Country addNewCountry(@Validated Country country) {
         try {
@@ -55,6 +57,7 @@ public class CountryResource {
 
     @PUT
     @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     @Timed
     public Country updateCountry(@Validated Country country, @PathParam("id") int id) {
         try {
@@ -72,6 +75,7 @@ public class CountryResource {
 
     @DELETE
     @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     @Timed
     public void delete(@PathParam("id") int id) {
         persistenceLayer.deleteCountry(id);
@@ -83,6 +87,7 @@ public class CountryResource {
      */
     @GET
     @Path("/{id}")
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public Country getCountryById(@PathParam("id") int id) {
         try {
@@ -98,6 +103,7 @@ public class CountryResource {
      * {@inheritDoc}
      */
     @GET
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public List<Country> getCountry(@QueryParam("standardName") String standardName,
                                     @QueryParam("latitude") String latitude,

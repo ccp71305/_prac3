@@ -11,6 +11,7 @@ import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import lombok.extern.java.Log;
 import org.apache.commons.lang3.StringUtils;
 
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -47,6 +48,7 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     @Path("/{id}")
+    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     public NetworkParticipant getNetworkParticipant(@PathParam("id") int id) {
         return networkParticipantService.getNetworkParticipantById(id)
                 .orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
@@ -54,6 +56,7 @@ public class NetworkParticipantResource {
 
     @GET
     @Timed
+    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     public List<NetworkParticipant> getNetworkParticipant(@QueryParam("globalId") String globalId,
                                                           @QueryParam("name") String name,
                                                           @QueryParam("status") String status,
@@ -75,6 +78,7 @@ public class NetworkParticipantResource {
 
     @POST
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) {
         return networkParticipantService.addNetworkParticipant(networkParticipant);
     }
@@ -82,6 +86,7 @@ public class NetworkParticipantResource {
     @PUT
     @Path("/{id}")
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public NetworkParticipant updateNetworkParticipant(NetworkParticipant networkParticipant, @PathParam("id") int id) {
         if (id == networkParticipant.getId()) {
             return networkParticipantService.upsertNetworkParticipant(networkParticipant);
@@ -93,6 +98,7 @@ public class NetworkParticipantResource {
     @DELETE
     @Path("/{id}")
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteNetworkParticipant(@PathParam("id") int id) {
         networkParticipantService.deleteNetworkParticipant(id);
     }
@@ -107,6 +113,7 @@ public class NetworkParticipantResource {
     @GET
     @Path("/branches")
     @Timed
+    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     public List<NetworkParticipant> getParticipantsTree(@Context SecurityContext securityContext, @QueryParam("name") String name) {
         final User user = (User) securityContext.getUserPrincipal();
         final Integer inttraCompanyId = Optional.ofNullable(user)
@@ -127,6 +134,7 @@ public class NetworkParticipantResource {
     @GET
     @Path("/entitlements")
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public List<Entitlement> getEntitlements(@QueryParam("networkParticipantId") int networkParticipantId) {
         if (networkParticipantId == 0) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);

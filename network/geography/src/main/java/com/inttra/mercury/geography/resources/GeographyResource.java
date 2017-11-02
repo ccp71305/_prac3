@@ -51,6 +51,7 @@ public class GeographyResource {
 
     @GET
     @Path("/all")
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public List<Geography> getAll() {
         try {
@@ -63,8 +64,8 @@ public class GeographyResource {
 
     @GET
     @Path("/{code}")
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
-    @RolesAllowed("NETWORK_USER")
     public List<Geography> getByLocationCode(@PathParam("code") String code,
                                        @QueryParam("effectiveDate") String dateString) {
         try {
@@ -90,6 +91,7 @@ public class GeographyResource {
 
     @GET
     @Path("/codes")
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public List<Geography> getByLocationCodes(@QueryParam("code") final List<String> codes) {
         try {
@@ -107,6 +109,7 @@ public class GeographyResource {
 
     @GET
     @Path("/search")
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public List<Geography> search(@QueryParam("input") String input, @QueryParam("seaports") boolean seaportsOnly) {
         if (!Strings.isNullOrEmpty(input)) {

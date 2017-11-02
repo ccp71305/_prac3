@@ -12,6 +12,7 @@ import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import io.dropwizard.validation.Validated;
 
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -41,6 +42,7 @@ public class SubdivisionResource {
      * {@inheritDoc}
      */
     @POST
+    @RolesAllowed({"NETWORK_ADMIN"})
     @Timed
     public Subdivision addNewSubdivision(@Validated Subdivision subdivision) {
         try {
@@ -54,6 +56,7 @@ public class SubdivisionResource {
 
     @PUT
     @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     @Timed
     public Subdivision updateSubdivision(@Validated Subdivision subdivision, @PathParam("id") int id) {
         try {
@@ -71,6 +74,7 @@ public class SubdivisionResource {
 
     @DELETE
     @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     @Timed
     public void delete(@PathParam("id") int id) {
         persistenceLayer.deleteSubdivision(id);
@@ -82,6 +86,7 @@ public class SubdivisionResource {
      */
     @GET
     @Path("/{id}")
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public Subdivision getSubdivisionById(@PathParam("id") int id) {
         try {
@@ -97,6 +102,7 @@ public class SubdivisionResource {
      * {@inheritDoc}
      */
     @GET
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public List<Subdivision> getSubdivision(@QueryParam("standardName") String standardName,
                                             @QueryParam("countryReference") int countryReference,

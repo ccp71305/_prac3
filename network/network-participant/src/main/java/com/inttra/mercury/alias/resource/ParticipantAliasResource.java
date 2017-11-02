@@ -7,6 +7,7 @@ import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.service.ParticipantAliasService;
 
+import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
@@ -38,6 +39,7 @@ public class ParticipantAliasResource {
 
     @GET
     @Path("/{participantId}/aliases")
+    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Timed
     public Optional<Alias> findAlias(@PathParam("participantId") Integer refParticipantId,
                                      @NotNull @QueryParam("ownerId") Integer ownerId) {
@@ -46,6 +48,7 @@ public class ParticipantAliasResource {
 
     @GET
     @Path("/aliases/{alias}")
+    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Timed
     public Optional<Alias> findAlias(@NotNull @PathParam("alias") String alias,
                                      @NotNull @QueryParam("participantId") Integer ownerId) {
@@ -53,6 +56,7 @@ public class ParticipantAliasResource {
     }
 
     @POST
+    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Timed
     public Alias addAlias(@Valid Alias newAlias) {
         Optional<Alias> alias = aliasService.create(newAlias);
@@ -61,6 +65,7 @@ public class ParticipantAliasResource {
 
     @PUT
     @Path("/aliases/{id}")
+    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Timed
     public Alias updateAlias(@Valid Alias changedAlias, @PathParam("id") int aliasId) {
         changedAlias.setId(aliasId);
@@ -70,6 +75,7 @@ public class ParticipantAliasResource {
 
     @DELETE
     @Path("/aliases/{id}")
+    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Timed
     public void updateAlias(@PathParam("id") int aliasId) {
         aliasService.delete(aliasId);

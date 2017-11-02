@@ -16,6 +16,7 @@ import freemarker.template.TemplateException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -63,6 +64,7 @@ public class ClientResource {
     @POST
     @Timed
     @Path("/register")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Client registerClient(Client client) {
         validateClientBeforeCreate(client);
 
@@ -91,6 +93,7 @@ public class ClientResource {
     @GET
     @Timed
     @Path("/{clientId}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Client getClient(@PathParam("clientId") String clientId) {
         Client client = persistenceLayer.getClient(clientId);
         List<ClientRole> clientRoles = persistenceLayer.getClientRoles(clientId);
@@ -102,6 +105,7 @@ public class ClientResource {
 
     @POST
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Client addClient(Client client) {
         try {
             client.setClientSecret(cryptoLib.hash(client.getClientSecret()));
@@ -134,6 +138,7 @@ public class ClientResource {
     @PUT
     @Path("/{clientId}")
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Client updateClient(Client client, @PathParam("clientId") String clientId) {
         if (clientId == client.getClientId()) {
             if (!(Strings.isNullOrEmpty(client.getClientSecret()))) {
@@ -149,6 +154,7 @@ public class ClientResource {
     @DELETE
     @Path("/{clientId}")
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteClient(@PathParam("clientId") String clientId) {
         persistenceLayer.delete(clientId);
     }
@@ -156,6 +162,7 @@ public class ClientResource {
     @GET
     @Timed
     @Path("/{clientId}/roles")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public List<ClientRole> getClientRoles(@PathParam("clientId") String clientId) {
         return persistenceLayer.getClientRoles(clientId);
     }
@@ -163,6 +170,7 @@ public class ClientResource {
     @POST
     @Timed
     @Path("/{clientId}/roles")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void addClientRole(@PathParam("clientId") String clientId, List<ClientRole> clientRoles) {
         for (ClientRole clientRole : clientRoles) {
             if (!(clientRole.getClientId().equals(clientId))) {
@@ -178,6 +186,7 @@ public class ClientResource {
     @DELETE
     @Timed
     @Path("/{clientId}/roles")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteClientRoles(String clientId) {
         persistenceLayer.deleteClientRoles(clientId);
     }

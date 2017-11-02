@@ -17,6 +17,7 @@ import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.Consumes;
@@ -157,6 +158,7 @@ public class AuthResource {
     @GET
     @Timed
     @Path("/sso")
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     public String sso(@HeaderParam("referer") String origin, @HeaderParam("Authorization") String authorization, @QueryParam("partner") String partner) {
         if (Strings.isNullOrEmpty(partner) || Strings.isNullOrEmpty(authorization)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -175,6 +177,7 @@ public class AuthResource {
     @GET
     @Timed
     @Path("/validate-user")
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     public User validateUser(@HeaderParam("Authorization") String authorization) {
         if (!Strings.isNullOrEmpty(authorization)) {
             Token token = tokenService.validateToken(authorization);
@@ -191,6 +194,7 @@ public class AuthResource {
     @GET
     @Timed
     @Path(("/invalidate"))
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     public void invalidateToken(@HeaderParam("Authorization") String authorization) {
         tokenService.invalidateToken(authorization);
     }

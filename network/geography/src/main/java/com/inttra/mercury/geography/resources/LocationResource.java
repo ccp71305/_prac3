@@ -13,6 +13,7 @@ import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import io.dropwizard.validation.Validated;
 
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -42,6 +43,7 @@ public class LocationResource {
      * {@inheritDoc}
      */
     @POST
+    @RolesAllowed({"NETWORK_ADMIN"})
     @Timed
     public Location addNewLocation(@Validated Location location) {
         try {
@@ -55,6 +57,7 @@ public class LocationResource {
 
     @PUT
     @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     @Timed
     public Location updateLocation(@Validated Location location, @PathParam("id") int id) {
         try {
@@ -73,6 +76,7 @@ public class LocationResource {
 
     @DELETE
     @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     @Timed
     public void delete(@PathParam("id") int id) {
         persistenceLayer.deleteLocation(id);
@@ -83,6 +87,7 @@ public class LocationResource {
      */
     @GET
     @Path("/{id}")
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public Location getLocationById(@PathParam("id") int id) {
         try {
@@ -98,6 +103,7 @@ public class LocationResource {
      * {@inheritDoc}
      */
     @GET
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public List<Location> getLocation(@QueryParam("standardName") String standardName,
                                       @QueryParam("countryReference") int countryReference,
