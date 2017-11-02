@@ -78,17 +78,23 @@ public class NetworkParticipantResource {
 
     @POST
     @Timed
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public NetworkParticipant addNetworkParticipant(NetworkParticipant networkParticipant) {
+    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
+    public NetworkParticipant addNetworkParticipant(@Context SecurityContext context, NetworkParticipant networkParticipant) {
+        if ( (networkParticipant.isRegistered()) && (!(context.isUserInRole("NETWORK_ADMIN"))) ) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
         return networkParticipantService.addNetworkParticipant(networkParticipant);
     }
 
     @PUT
     @Path("/{id}")
     @Timed
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public NetworkParticipant updateNetworkParticipant(NetworkParticipant networkParticipant, @PathParam("id") int id) {
+    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
+    public NetworkParticipant updateNetworkParticipant(@Context SecurityContext context, NetworkParticipant networkParticipant, @PathParam("id") int id) {
         if (id == networkParticipant.getId()) {
+            if ( (networkParticipant.isRegistered()) && (!(context.isUserInRole("NETWORK_ADMIN"))) ) {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
+            }
             return networkParticipantService.upsertNetworkParticipant(networkParticipant);
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);

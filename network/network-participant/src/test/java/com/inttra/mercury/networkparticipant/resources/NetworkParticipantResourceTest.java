@@ -17,6 +17,7 @@ import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
 import java.sql.Date;
 import java.time.Instant;
@@ -33,6 +34,7 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * Test for Network Participant Resource
@@ -47,6 +49,8 @@ public class NetworkParticipantResourceTest {
 
     private static List<Integer> npIds = null;
 
+    private static SecurityContext securityContext = null;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(NetworkParticipantMapper.class, NetworkParticipantEntitlementsMapper.class),
@@ -58,6 +62,7 @@ public class NetworkParticipantResourceTest {
     public static void before() {
         instance = databaseRule.getInstance(NetworkParticipantResource.class);
         npIds = new ArrayList<>();
+        securityContext = mock(SecurityContext.class);
     }
 
     @AfterClass
@@ -69,7 +74,8 @@ public class NetworkParticipantResourceTest {
 
     @Test
     public void getNetworkParticipant() throws Exception {
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Get Test", false));
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Get Test", false));
         npIds.add(networkParticipant.getId());
         List<NetworkParticipant> participants = instance.getNetworkParticipant(null, networkParticipant.getName(),
                 null, null, null, null, null, null, true);
@@ -81,8 +87,9 @@ public class NetworkParticipantResourceTest {
 
     @Test
     public void getNetworkParticipant_Registered() throws Exception {
-        NetworkParticipant np1 = instance.addNetworkParticipant(buildNetworkParticipant("Participant Unregistered", false));
-        NetworkParticipant np2 = instance.addNetworkParticipant(buildNetworkParticipant("Participant Registered", true));
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
+        NetworkParticipant np1 = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Participant Unregistered", false));
+        NetworkParticipant np2 = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Participant Registered", true));
 
         npIds.add(np1.getId());
         npIds.add(np2.getId());
@@ -97,7 +104,8 @@ public class NetworkParticipantResourceTest {
 
     @Test
     public void getAllNetworkParticipant() throws Exception {
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Jeff Corporation", true));
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Jeff Corporation", true));
         npIds.add(networkParticipant.getId());
         List<NetworkParticipant> allNetworkParticipants = instance.getNetworkParticipant(null, null, null,
                 null, null, null, null, null, false);
@@ -105,26 +113,40 @@ public class NetworkParticipantResourceTest {
     }
 
     @Test
+    public void testRoleforRegisteredFlag() throws Exception {
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(false);
+        try {
+            NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Jeff Corporation", true));
+            npIds.add(networkParticipant.getId());
+        } catch (WebApplicationException wae) {
+            assertEquals(403, wae.getResponse().getStatus());
+        }
+    }
+
+    @Test
     public void addNetworkParticipant() throws Exception {
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
         NetworkParticipant participant = buildNetworkParticipant("Jeff Corporation", false);
 
-        final NetworkParticipant networkParticipant = instance.addNetworkParticipant(participant);
+        final NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, participant);
         npIds.add(networkParticipant.getId());
         assertEquals(participant.getName(), networkParticipant.getName());
     }
 
     @Test
     public void deleteNetworkParticipant() throws Exception {
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Jeff Corporation", false));
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Jeff Corporation", false));
         instance.deleteNetworkParticipant(networkParticipant.getId());
     }
 
     @Test
     public void updateNetworkParticipant() throws Exception {
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Jeff Corporation", false));
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Jeff Corporation", false));
         npIds.add(networkParticipant.getId());
         networkParticipant.setName("Sample Update");
-        NetworkParticipant networkParticipant1 = instance.updateNetworkParticipant(networkParticipant, networkParticipant.getId());
+        NetworkParticipant networkParticipant1 = instance.updateNetworkParticipant(securityContext, networkParticipant, networkParticipant.getId());
         assertEquals("Sample Update", networkParticipant1.getName());
     }
 
