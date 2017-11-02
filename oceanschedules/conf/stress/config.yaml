@@ -153,7 +153,7 @@ serviceDiscovery:
       owner: 3
       method: GET
       protocol: https
-      domain: kzm4j78xz8.execute-api.eu-central-1.amazonaws.com
+      domain: 5b7i6bwlol.execute-api.eu-central-1.amazonaws.com
       port:
       baseUri: /api/v1
       path: /schedules/pointtopoint
@@ -166,7 +166,7 @@ serviceDiscovery:
       owner: 8
       method: GET
       protocol: https
-      domain: kzm4j78xz8.execute-api.eu-central-1.amazonaws.com
+      domain: 5b7i6bwlol.execute-api.eu-central-1.amazonaws.com
       port:
       baseUri: /api/v1
       path: /schedules/pointtopoint
@@ -179,7 +179,7 @@ serviceDiscovery:
       owner: 81
       method: GET
       protocol: https
-      domain: kzm4j78xz8.execute-api.eu-central-1.amazonaws.com
+      domain: 5b7i6bwlol.execute-api.eu-central-1.amazonaws.com
       port:
       baseUri: /api/v1
       path: /schedules/pointtopoint
