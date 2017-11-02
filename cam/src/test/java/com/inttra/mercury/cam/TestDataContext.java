@@ -133,7 +133,7 @@ public abstract class TestDataContext {
     }
 
     protected Contract createContract() {
-        return new Contract("123", GLOBAL_PARTICIPANT_ID, MAERSK_PARTICIPANT_ID, "", null, null, "", "", null, emptyList(), null, null);
+        return new Contract("123", GLOBAL_PARTICIPANT_ID, MAERSK_PARTICIPANT_ID, "", null, null, "", "", null, emptyList(), null);
     }
 
     private void initGeographyData() {
