@@ -1,25 +1,20 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.oceanschedules.client.GeographyClient;
-import com.inttra.mercury.exception.MercuryUuidException;
-import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.enrichment.EnrichmentHelper;
-import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.exception.MercurySecurityException;
+import com.inttra.mercury.exception.MercuryUuidException;
+import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
-import com.inttra.mercury.oceanschedules.rto.geography.Aka;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
-import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierType;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchEnrichmentFields;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
-
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -73,18 +68,26 @@ public class ScheduleService {
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
         Map<String, Object> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
 
-        Geography originGeography =  getSearchPortAsGeography(queryParams,ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute());
-        queryParams.put(ScheduleSearchEnrichmentFields.ORIGIN_GEOGRAPHY.getAttribute(), originGeography);
-        addSearchLocations(queryParams, originGeography,ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute() );
+        Geography originGeography = getSearchPortAsGeography(queryParams,
+                ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute());
+        queryParams.put(ScheduleSearchEnrichmentFields.ORIGIN_GEOGRAPHY.getAttribute(),
+                originGeography);
+        addSearchLocations(queryParams, originGeography, ScheduleSearchRequiredCriteria.ORIGIN_PORT.
+                getAttribute(), ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.
+                        getAttribute());
 
-        Geography destinationGeography =  getSearchPortAsGeography(queryParams,ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute());
-        queryParams.put(ScheduleSearchEnrichmentFields.DESTINATION_GEOGRAPHY.getAttribute(), destinationGeography);
-        addSearchLocations(queryParams, destinationGeography,ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(), ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute() );
+        Geography destinationGeography = getSearchPortAsGeography(queryParams,
+                ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute());
+        queryParams.put(ScheduleSearchEnrichmentFields.DESTINATION_GEOGRAPHY.getAttribute(),
+                destinationGeography);
+        addSearchLocations(queryParams, destinationGeography,
+                ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(),
+                ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute());
 
         final List<ServiceDiscoveryConfig> serviceDiscoveryApis = apiBuilderService.getApiServices(
                 queryParams);
         if (null != serviceDiscoveryApis && !serviceDiscoveryApis.isEmpty()) {
-            return aggregateCarrierSchedules(serviceDiscoveryApis, queryParams);
+            return aggregateCarrierSchedules(serviceDiscoveryApis);
         }
         return null;
     }
@@ -92,13 +95,16 @@ public class ScheduleService {
     /**
      * This method will retrieve a Geography object matching the requested unlocation code (from queryParams)
      * If unlocation code is not found, a Geography object will be created, setting unlocation code only
+     *
      * @param queryParams
      * @param searchPortType
      * @return
      */
-    private Geography getSearchPortAsGeography(Map<String, Object> queryParams, String searchPortType) {
-        final String port = ScheduleSearchHelper.getQueryParameterValue (queryParams, searchPortType, String.class);
-        return  geographyClient.getGeoLocationDataByCode(port).orElseGet(()->{
+    private Geography getSearchPortAsGeography(Map<String, Object> queryParams,
+            String searchPortType) {
+        final String port = ScheduleSearchHelper.getQueryParameterValue(queryParams, searchPortType,
+                String.class);
+        return geographyClient.getGeoLocationDataByCode(port).orElseGet(() -> {
             Geography geography = new Geography();
             geography.setUnLocode(port);
             return geography;
@@ -111,13 +117,14 @@ public class ScheduleService {
      * 1. The requested un location code
      * 2. Previously used un location codes and AKA un location codes
      * 3. Nearby ports
+     *
      * @param geography
      * @param searchPortType
      */
     private void addSearchLocations(Map<String, Object> queryParams,
-                                    Geography geography,
-                                    String searchPortType,
-                                    String includeNearbyType) {
+            Geography geography,
+            String searchPortType,
+            String includeNearbyType) {
         Set<String> unlocs = new HashSet<>();
         // 1. Add request un location code
         unlocs.add(geography.getUnLocode());
@@ -126,13 +133,13 @@ public class ScheduleService {
         unlocs.addAll(geography.getIdentifiersAndAssociations());
 
         // 3. Add nearby ports (if any and if requested)
-        Boolean includeNearby = Boolean.parseBoolean(ScheduleSearchHelper.getQueryParameterValue(queryParams, includeNearbyType, String.class));
+        Boolean includeNearby = Boolean.parseBoolean(ScheduleSearchHelper.getQueryParameterValue(
+                queryParams, includeNearbyType, String.class));
         if (includeNearby) {
-            log.info("request includes nearby ports. for {}", searchPortType );
+            log.info("request includes nearby ports. for {}", searchPortType);
             Set<String> nearbyPorts = serviceLocator.getNearbyPortsAsSet(geography.getUnLocode());
             unlocs.addAll(nearbyPorts);
         }
-
 
         // Convert set to comma separated list
         queryParams.put(searchPortType,
@@ -148,12 +155,11 @@ public class ScheduleService {
      * @return
      */
     private List<Schedule> aggregateCarrierSchedules(
-            final List<ServiceDiscoveryConfig> serviceDiscoveryApis,
-            final Map<String, Object> queryParams) {
+            final List<ServiceDiscoveryConfig> serviceDiscoveryApis) {
         if (null != serviceDiscoveryApis && serviceDiscoveryApis.size() > 0) {
             return IntStream.range(0, serviceDiscoveryApis.size()).parallel()
                     .boxed()
-                    .map(executeScheduleListFuture(serviceDiscoveryApis, queryParams))
+                    .map(executeScheduleListFuture(serviceDiscoveryApis))
                     .map(CompletableFuture::join)
                     .filter(Objects::nonNull)
                     .flatMap((List<Schedule> scheduleRTOs) -> scheduleRTOs.stream())
@@ -174,43 +180,44 @@ public class ScheduleService {
      * @return
      */
     private Function<Integer, CompletableFuture<List<Schedule>>> executeScheduleListFuture(
-            List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, Object> queryParams) {
+            List<ServiceDiscoveryConfig> serviceDiscoveryApis) {
         ExecutorService executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
-        return (Integer index) -> CompletableFuture.supplyAsync(() -> restExchangeService.
-                exchange(serviceDiscoveryApis.get(index), Map.class), executorService)
-                .exceptionally((Throwable throwable) -> {
-                    logScheduleListFutureException(
-                            "executeScheduleListFuture() -> asynchronous rest request exception -> ",
-                            throwable, serviceDiscoveryApis.get(index));
-                    return handleCarrierResourceCompletionException(throwable, index,
-                            serviceDiscoveryApis,
-                            queryParams, executorService);
-                })
-                .thenApply((List<Map> restResponses) -> {
-                    return translatorService.translateCarrierSchedules(serviceDiscoveryApis.get(
-                            index), restResponses);
-                })
-                .exceptionally((Throwable throwable) -> {
-                    logScheduleListFutureException(
-                            "executeScheduleListFuture() -> translator exception -> ", throwable,
-                            serviceDiscoveryApis.get(index));
-                    return Collections.emptyList();
-                })
-                .thenApply((List<Schedule> translatedScheduleData) -> {
-                    return enrichmentService.enrichScheduleData(serviceDiscoveryApis.get(index),
-                            translatedScheduleData, queryParams);
-                })
-                .exceptionally((Throwable throwable) -> {
-                    if (throwable.getCause() instanceof MercurySecurityException) {
-                        MercurySecurityException mse = (MercurySecurityException) throwable.
-                                getCause();
-                        throw mse;
-                    }
-                    logScheduleListFutureException(
-                            "executeScheduleListFuture() -> enrichment exception -> ",
-                            throwable, serviceDiscoveryApis.get(index));
-                    return Collections.emptyList();
-                });
+        return (Integer index) -> CompletableFuture.supplyAsync(() -> {
+            try {
+                return restExchangeService.exchange(serviceDiscoveryApis.get(index), Map.class);
+            } catch (Exception ex) {
+                logScheduleListFutureException(
+                        "executeScheduleListFuture() -> asynchronous rest request exception -> ",
+                        ex, serviceDiscoveryApis.get(index));
+                return handleCarrierResourceCompletionException(ex, index,
+                        serviceDiscoveryApis, executorService);
+            }
+        }).thenApply((List<Map> restResponses) -> {
+            try {
+                return translatorService.translateCarrierSchedules(serviceDiscoveryApis.get(
+                        index), restResponses);
+            } catch (Exception ex) {
+                logScheduleListFutureException(
+                        "executeScheduleListFuture() -> translator exception -> ", ex,
+                        serviceDiscoveryApis.get(index));
+                throw ex;
+            }
+        }).thenApply((List<Schedule> translatedScheduleData) -> {
+            try {
+                return enrichmentService.enrichScheduleData(serviceDiscoveryApis.get(index),
+                        translatedScheduleData);
+            } catch (Exception ex) {
+                if (ex.getCause() instanceof MercurySecurityException) {
+                    MercurySecurityException mse = (MercurySecurityException) ex.
+                            getCause();
+                    throw mse;
+                }
+                logScheduleListFutureException(
+                        "executeScheduleListFuture() -> enrichment exception -> ",
+                        ex, serviceDiscoveryApis.get(index));
+                return Collections.emptyList();
+            }
+        });
     }
 
     private void logScheduleListFutureException(String message, Throwable throwable,
@@ -220,15 +227,14 @@ public class ScheduleService {
     }
 
     private List<Map> handleCarrierResourceCompletionException(Throwable throwable, int index,
-            List<ServiceDiscoveryConfig> serviceDiscoveryApis, Map<String, Object> queryParams,
-            ExecutorService executorService) {
+            List<ServiceDiscoveryConfig> serviceDiscoveryApis, ExecutorService executorService) {
         if (null != serviceDiscoveryApis) {
             ServiceDiscoveryConfig serviceDiscoveryConfig = serviceDiscoveryApis.get(index);
             if (null != serviceDiscoveryConfig && !ResourceOwner.INTTRA.getOwner().equals(
                     serviceDiscoveryConfig.getOwner())) {
                 ServiceDiscoveryConfig configuredInttraFallbackResource = apiBuilderService.
                         buildUnsubscribedCarrierApi(serviceDiscoveryConfig.getCarrierDataMapping(),
-                                queryParams);
+                                serviceDiscoveryConfig.getHandledRequestParameters());
                 serviceDiscoveryApis.set(index, configuredInttraFallbackResource);
                 return handleFallback(configuredInttraFallbackResource, executorService);
             } else {

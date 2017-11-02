@@ -1,11 +1,10 @@
 package com.inttra.mercury.oceanschedules.rto.geography;
 
-
 import com.fasterxml.jackson.annotation.JsonFormat;
-import lombok.Data;
-
-import javax.validation.constraints.Size;
+import java.io.Serializable;
 import java.util.Date;
+import javax.validation.constraints.Size;
+import lombok.Data;
 
 /**
  * This class defines the identifiers that can be used with a Geography class
@@ -15,7 +14,7 @@ import java.util.Date;
  * @param <T> - Defines the type of identifier. Preferably defined in LocationIdentifierType.
  */
 @Data
-public class GeographyIdentifier<T extends Enum<T>> {
+public class GeographyIdentifier<T extends Enum<T>> implements Serializable {
 
     private int id;
 
@@ -50,4 +49,3 @@ public class GeographyIdentifier<T extends Enum<T>> {
     private String lastModifiedBy;
 
 }
-
