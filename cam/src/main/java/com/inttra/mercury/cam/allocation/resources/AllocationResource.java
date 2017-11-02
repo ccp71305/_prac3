@@ -34,27 +34,4 @@ public class AllocationResource {
         return allocationService.updateAllocations(forecastId, supplyId, quantity);
     }
 
-    @GET
-    @Path("supply")
-    @Timed
-    public List<Allocation> getSupplyAllocation(@Context SecurityContext securityContext,
-                                                @QueryParam("supplyId") String supplyId) {
-        return null;
-    }
-
-    @GET
-    @Path("contract")
-    @Timed
-    public List<Allocation> getContractAllocation(@Context SecurityContext securityContext,
-                                                  @QueryParam("contractId") String contractId) {
-        return null;
-    }
-
-    @GET
-    @Path("forecast")
-    @Timed
-    public List<Allocation> getForecastAllocation(@Context SecurityContext securityContext,
-                                                  @QueryParam("forecastId") String forecastId) {
-        return null;
-    }
 }
