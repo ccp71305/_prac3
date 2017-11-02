@@ -312,6 +312,11 @@ public class OceanSchedulesElasticAdminTask {
      */
     private List<String> getIndicesFromJsonString(String indicesJsonString, String currentIndex) throws JSONException {
         final String es_alias = oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_index_alias();
+        // remove slash from current index, if it exists
+        String fixedCurrentIndex = currentIndex;
+        if (currentIndex.charAt(0) == '/') {
+            fixedCurrentIndex = currentIndex.substring(1);
+        }
         List<String> indicesToRemove = new ArrayList<>();
         JSONArray jsonArray = new JSONArray(new JSONTokener(indicesJsonString));
         for (int c = 0; c < jsonArray.length(); c++) {
@@ -319,7 +324,7 @@ public class OceanSchedulesElasticAdminTask {
             String indexName = objectInArray.getString("index");
             if (!StringUtils.isNullOrEmpty(indexName) &&
                     !indexName.substring(0, 1).equals(".") &&
-                    !currentIndex.equals(indexName) &&
+                    !indexName.equalsIgnoreCase(fixedCurrentIndex) &&
                     indexName.contains(es_alias)) {
                 indicesToRemove.add(indexName);
             }
