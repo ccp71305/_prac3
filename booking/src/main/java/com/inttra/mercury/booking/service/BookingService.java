@@ -1,9 +1,9 @@
 package com.inttra.mercury.booking.service;
 
 import java.security.Principal;
-import java.util.Date;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,6 +21,7 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Input;
 import com.inttra.mercury.booking.model.PartyRole;
+import com.inttra.mercury.booking.resources.BookingView;
 
 public class BookingService {
 	
@@ -68,6 +69,16 @@ public class BookingService {
 		return Date.from(expiresOn.toInstant());
 	}
 	
+	public Optional<BookingView> getBooking(Principal p, String bookingId) throws Exception {
+		Optional<Booking> b = bd.findOne(bookingId);
+		if (b.isPresent()) {
+			return Optional.of(new BookingView(b.get(), bdd.findByBookingId(bookingId)));
+		}
+		else {
+			return Optional.empty();
+		}
+	}
+	
 	BookingResult create(Principal p, String carrierId, Optional<String> submitterId, PartyRole role, Input i) throws Exception {
 
 		Optional<BookingState> to = BookingState.calcTransition(Optional.empty(), role, i.getAction());
@@ -113,6 +124,9 @@ public class BookingService {
 		
 		b.setAudit(a);
 		b.setState(to);
+		
+		i.getCarrierReferenceNumber().ifPresent(x -> b.setCarrierReferenceNumber(Optional.of(x)));
+		
 		bd.save(b);
 		
 		List<BookingDetail> details = bdd.findByBookingId(b.getBookingId());

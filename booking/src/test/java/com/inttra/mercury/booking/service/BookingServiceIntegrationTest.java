@@ -20,8 +20,12 @@ import com.inttra.mercury.booking.model.Input;
 public class BookingServiceIntegrationTest extends AbstractDaoTest {
 
 	private BookingService newBookingService() {
+
 		// XXX integrate with platform at some point
 		PlatformService ps = Mockito.mock(PlatformService.class);
+		Mockito.when(ps.resolveScac(Mockito.anyString())).thenReturn(Optional.of("800000"));	
+		Mockito.when(ps.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.anyString())).thenReturn(Optional.of("999999"));
+
 		Mockito.when(ps.isValidInttraId(Mockito.anyString())).thenReturn(true);
 		BookingDao bd = new BookingDao(getMapper());
 		BookingDetailDao bdd = new BookingDetailDao(getMapper());
@@ -33,16 +37,9 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 		return bs;
 	}
 	
-	@Test(groups = { "integration" })
-	public void testSubmitterRequest() throws Exception {
-		
-		Principal p = Mockito.mock(Principal.class);
-		
-		Input request = TestSupport.getJsonResource("request.json", Input.class);
+	private void verifyRequested(BookingService bs, Input request, BookingResult res) throws Exception {
 
-		BookingService bs = newBookingService();
-		
-		BookingResult res = bs.handle(p, request);
+		Assert.assertEquals(res.getDisposition(), BookingDisposition.APPLIED);
 		
 		BookingDao bd = bs.getBookingDao();
 		Optional<Booking> ob = bd.findOne(res.getBooking().getBookingId());
@@ -52,9 +49,11 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 
 		Booking b = ob.get();
 		Assert.assertNotNull(b.getBookingId());
-		Assert.assertEquals(b.getSubmitterId(), request.getSubmitterId());
-		Assert.assertEquals(b.getCarrierId(), request.getCarrierId().get());
+		Assert.assertNotNull(b.getSubmitterId());
+		Assert.assertNotNull(b.getCarrierId());
 		Assert.assertEquals(b.getState(), BookingState.REQUESTED);
+		Assert.assertNotNull(b.getExpiresOn());
+		Assert.assertNotNull(b.getAudit());
 		
 		BookingDetailDao bdd = bs.getBookingDetailDao();
 		List<BookingDetail> details = bdd.findByBookingId(ob.get().getBookingId());
@@ -66,11 +65,15 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 		Assert.assertNotNull(detail.getBookingId());
 		Assert.assertEquals(detail.getBookingId(), b.getBookingId());
 		Assert.assertEquals(detail.getPayload(), request);
+		Assert.assertNotNull(detail.getExpiresOn());
+		Assert.assertEquals(detail.getExpiresOn(), b.getExpiresOn());
+		Assert.assertNotNull(detail.getAudit());
 	
+
 	}
 	
 	@Test(groups = { "integration" })
-	public void testSubmitterRequestCarrierAcknowledge() throws Exception {
+	public void testRequest() throws Exception {
 		
 		Principal p = Mockito.mock(Principal.class);
 		
@@ -78,13 +81,72 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 
 		BookingService bs = newBookingService();
 		
-		BookingResult res0 = bs.handle(p, request);
+		BookingResult res = bs.handle(p, request);
+		
+		verifyRequested(bs, request, res);
+		
+		Assert.assertEquals(res.getBooking().getSubmitterId(), request.getSubmitterId());
+		Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId().get());
+		
+	}
+	
+	@Test(groups = { "integration" })
+	public void testRequestWithCarrierScac() throws Exception {
+		
+		Principal p = Mockito.mock(Principal.class);
+		
+		Input request = TestSupport.getJsonResource("request_scac.json", Input.class);
 
-		Input acknowledge = TestSupport.getJsonResource("acknowledge.json", Input.class);
-		acknowledge.setBookingId(Optional.of(res0.getBooking().getBookingId()));
+		BookingService bs = newBookingService();
 		
-		BookingResult res1 = bs.handle(p, acknowledge);
+		BookingResult res = bs.handle(p, request);
+
+		verifyRequested(bs, request, res);
 		
+		Assert.assertEquals(res.getBooking().getSubmitterId(), request.getSubmitterId());
+		Assert.assertEquals(res.getBooking().getCarrierId(), "800000"); // XXX see newBookingService()
+
+	}
+	
+	@Test(groups = { "integration" })
+	public void testRequestWithSubmitterAlias() throws Exception {
+		Principal p = Mockito.mock(Principal.class);
+		
+		Input request = TestSupport.getJsonResource("request_alias.json", Input.class);
+
+		BookingService bs = newBookingService();
+		
+		BookingResult res = bs.handle(p, request);
+
+		verifyRequested(bs, request, res);
+		
+		Assert.assertEquals(res.getBooking().getSubmitterId(), Optional.of("999999")); // XXX see newBookingService()
+		Assert.assertEquals(res.getBooking().getCarrierId(), "800000"); 
+
+	}
+	
+	@Test(groups = { "integration" })
+	public void testRequestWithSubmitterAliasAndCarrierScac() throws Exception {
+		
+		Principal p = Mockito.mock(Principal.class);
+		
+		Input request = TestSupport.getJsonResource("request_alias_scac.json", Input.class);
+
+		BookingService bs = newBookingService();
+		
+		BookingResult res = bs.handle(p, request);
+
+		verifyRequested(bs, request, res);
+		
+		Assert.assertEquals(res.getBooking().getSubmitterId(), Optional.of("999999")); // XXX see newBookingService()
+		Assert.assertEquals(res.getBooking().getCarrierId(), "800000"); 
+		
+	}
+	
+	private void verifyAcknowleged(BookingService bs, Input request, Input acknowledge, BookingResult res1) throws Exception {
+	
+		Assert.assertEquals(res1.getDisposition(), BookingDisposition.APPLIED);
+
 		BookingDao bd = bs.getBookingDao();
 		Optional<Booking> ob = bd.findOne(res1.getBooking().getBookingId());
 		
@@ -110,6 +172,51 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 		Assert.assertEquals(detail.getPayload(), acknowledge);
 
 	}
+	
+	@Test(groups = { "integration" })
+	public void testRequestAcknowledge() throws Exception {
+		
+		Principal p = Mockito.mock(Principal.class);
+		
+		Input request = TestSupport.getJsonResource("request.json", Input.class);
+
+		BookingService bs = newBookingService();
+		
+		BookingResult res0 = bs.handle(p, request);
+
+		Input acknowledge = TestSupport.getJsonResource("acknowledge.json", Input.class);
+		acknowledge.setBookingId(Optional.of(res0.getBooking().getBookingId()));
+		
+		BookingResult res1 = bs.handle(p, acknowledge);
+		
+		verifyAcknowleged(bs, request, acknowledge, res1);
+
+	}
+	
+	@Test(groups = { "integration" })
+	public void testRequestAcknowledgeWithCarrierReferenceNumber() throws Exception {
+		
+		Principal p = Mockito.mock(Principal.class);
+		
+		Input request = TestSupport.getJsonResource("request.json", Input.class);
+
+		BookingService bs = newBookingService();
+		
+		BookingResult res0 = bs.handle(p, request);
+
+		Input acknowledge = TestSupport.getJsonResource("acknowledge_carrier_reference_num.json", Input.class);
+		acknowledge.setBookingId(Optional.of(res0.getBooking().getBookingId()));
+		
+		BookingResult res1 = bs.handle(p, acknowledge);
+		
+		verifyAcknowleged(bs, request, acknowledge, res1);
+		
+		Assert.assertEquals(res1.getBooking().getCarrierReferenceNumber(), Optional.of("800000-123456"));
+
+		
+	}
+	
+	
 	
 
 

@@ -1,15 +1,23 @@
 package com.inttra.mercury.booking.resources;
 
+import java.util.Optional;
+
 import javax.inject.Inject;
 import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+
+import org.hibernate.validator.constraints.NotEmpty;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.booking.model.BookingAction;
@@ -26,6 +34,19 @@ public class BookingResource {
 	@Inject
 	public BookingResource(BookingService bs) {
 		this.bs = bs;
+	}
+	
+	@Timed
+	@GET
+	@Path("/{bookingId}")
+	public Response getBooking(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId) throws Exception {
+		Optional<BookingView> bv = bs.getBooking(sc.getUserPrincipal(), bookingId);
+		if (bv.isPresent()) {
+			return Response.ok(bv.get()).build();
+		}
+		else {
+			throw new NotFoundException();
+		}
 	}
 	
 	@Timed
@@ -46,49 +67,55 @@ public class BookingResource {
 
 	@Timed
 	@POST
-	@Path("/confirm")
-	public Response confirm(@Context SecurityContext sc, Input i) throws Exception {
+	@Path("/{bookingId}/confirm")
+	public Response confirm(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input i) throws Exception {
 		i.setAction(BookingAction.CONFIRM);
+		i.setBookingId(Optional.of(bookingId));
 		return Response.ok(bs.handle(sc.getUserPrincipal(), i)).build();
 	}
 	
 	@Timed
 	@POST
-	@Path("/amend")
-	public Response amend(@Context SecurityContext sc, Input i) throws Exception {
+	@Path("/{bookingId}/amend")
+	public Response amend(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input i) throws Exception {
 		i.setAction(BookingAction.AMEND);
+		i.setBookingId(Optional.of(bookingId));
 		return Response.ok(bs.handle(sc.getUserPrincipal(), i)).build();
 	}
 	
 	@Timed
 	@POST
-	@Path("/cancel")
-	public Response cancel(@Context SecurityContext sc, Input i) throws Exception {
+	@Path("/{bookingId}/cancel")
+	public Response cancel(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input i) throws Exception {
 		i.setAction(BookingAction.CANCEL);
+		i.setBookingId(Optional.of(bookingId));
 		return Response.ok(bs.handle(sc.getUserPrincipal(), i)).build();
 	}
 	
 	@Timed
 	@POST
-	@Path("/decline")
-	public Response decline(@Context SecurityContext sc, Input i) throws Exception {
+	@Path("/{bookingId}/decline")
+	public Response decline(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input i) throws Exception {
 		i.setAction(BookingAction.DECLINE);
+		i.setBookingId(Optional.of(bookingId));
 		return Response.ok(bs.handle(sc.getUserPrincipal(), i)).build();
 	}
 
 	@Timed
 	@POST
-	@Path("/replace")
-	public Response replace(@Context SecurityContext sc, Input i) throws Exception {
+	@Path("/{bookingId}/replace")
+	public Response replace(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input i) throws Exception {
 		i.setAction(BookingAction.REPLACE);
+		i.setBookingId(Optional.of(bookingId));
 		return Response.ok(bs.handle(sc.getUserPrincipal(), i)).build();
 	}
 
 	@Timed
 	@POST
-	@Path("/acknowledge")
-	public Response acknowledge(@Context SecurityContext sc, Input i) throws Exception {
+	@Path("/{bookingId}/acknowledge")
+	public Response acknowledge(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input i) throws Exception {
 		i.setAction(BookingAction.ACKNOWLEDGE);
+		i.setBookingId(Optional.of(bookingId));
 		return Response.ok(bs.handle(sc.getUserPrincipal(), i)).build();
 	}
 
