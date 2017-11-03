@@ -6,16 +6,20 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.forecast.model.Forecast;
+import com.inttra.mercury.cam.forecast.service.ForecastService;
+import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.service.SupplyService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.*;
 
-import org.eclipse.jetty.http.HttpMethod;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
+import java.util.Optional;
 
 @Path("/allocations")
 @Slf4j
@@ -25,9 +29,17 @@ public class AllocationResource {
 
     private AllocationService allocationService;
 
+    private SupplyService supplyService;
+
+    private ForecastService forecastService;
+
     @Inject
-    public AllocationResource(AllocationService allocationService) {
+    public AllocationResource(AllocationService allocationService,
+                              SupplyService supplyService,
+                              ForecastService forecastService) {
         this.allocationService = allocationService;
+        this.supplyService = supplyService;
+        this.forecastService = forecastService;
     }
 
     @POST
@@ -39,7 +51,24 @@ public class AllocationResource {
         final User user = (User) securityContext.getUserPrincipal();
 
         try {
-            return allocationService.changeAllocations(HttpMethod.POST, forecastId, supplyId, quantity, user);
+            final int inttraCompanyId = user.getCompanyId();
+            final Optional<Forecast> optionalForecast = forecastService.findOne(inttraCompanyId, forecastId);
+            final Optional<Supply> optionalSupply = supplyService.findOne(inttraCompanyId, supplyId);
+            final Allocation allocation = allocationService.generateAllocation(forecastId, supplyId, quantity);
+
+            optionalSupply.map(supply -> {
+                supply.setAllocations(allocationService.createAllocation(supply.getAllocations(), allocation));
+                supplyService.save(user, supply);
+                return supply;
+            }).orElseThrow(NotFoundException::new);
+
+            optionalForecast.map(forecast -> {
+                forecast.setAllocations(allocationService.createAllocation(forecast.getAllocations(), allocation));
+                forecastService.save(user, forecast);
+                return forecast;
+            }).orElseThrow(NotFoundException::new);
+
+            return optionalSupply.get().getAllocations();
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }
@@ -54,7 +83,24 @@ public class AllocationResource {
         final User user = (User) securityContext.getUserPrincipal();
 
         try {
-            return allocationService.changeAllocations(HttpMethod.PUT, forecastId, supplyId, quantity, user);
+            final int inttraCompanyId = user.getCompanyId();
+            final Optional<Forecast> optionalForecast = forecastService.findOne(inttraCompanyId, forecastId);
+            final Optional<Supply> optionalSupply = supplyService.findOne(inttraCompanyId, supplyId);
+            final Allocation allocation = allocationService.generateAllocation(forecastId, supplyId, quantity);
+
+            optionalSupply.map(supply -> {
+                supply.setAllocations(allocationService.updateAllocation(supply.getAllocations(), allocation));
+                supplyService.save(user, supply);
+                return supply;
+            }).orElseThrow(NotFoundException::new);
+
+            optionalForecast.map(forecast -> {
+                forecast.setAllocations(allocationService.updateAllocation(forecast.getAllocations(), allocation));
+                forecastService.save(user, forecast);
+                return forecast;
+            }).orElseThrow(NotFoundException::new);
+
+            return optionalSupply.get().getAllocations();
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }
@@ -68,7 +114,24 @@ public class AllocationResource {
         final User user = (User) securityContext.getUserPrincipal();
 
         try {
-            return allocationService.changeAllocations(HttpMethod.DELETE, forecastId, supplyId, 0, user);
+            final int inttraCompanyId = user.getCompanyId();
+            final Optional<Forecast> optionalForecast = forecastService.findOne(inttraCompanyId, forecastId);
+            final Optional<Supply> optionalSupply = supplyService.findOne(inttraCompanyId, supplyId);
+            final Allocation allocation = allocationService.generateAllocation(forecastId, supplyId, 0);
+
+            optionalSupply.map(supply -> {
+                supply.setAllocations(allocationService.deleteAllocation(supply.getAllocations(), allocation));
+                supplyService.save(user, supply);
+                return supply;
+            }).orElseThrow(NotFoundException::new);
+
+            optionalForecast.map(forecast -> {
+                forecast.setAllocations(allocationService.deleteAllocation(forecast.getAllocations(), allocation));
+                forecastService.save(user, forecast);
+                return forecast;
+            }).orElseThrow(NotFoundException::new);
+
+            return optionalSupply.get().getAllocations();
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }
