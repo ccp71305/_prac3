@@ -31,23 +31,23 @@ public class ForecastRegexUtilTest {
 
     @Test
     public void shouldParseContractNumber() {
-        assertThat(ForecastRegexUtil.parseContractNumber("123456789111111 (05-Oct-2017-06-Oct-18)")).isEqualTo("123456789111111");
+        assertThat(ForecastRegexUtil.parseContractNumber("123456789111111 (05-Oct-2017-06-Oct-2018)")).isEqualTo("123456789111111");
     }
 
     @Test
     public void shouldParseContractStartDate() {
-        assertThat(ForecastRegexUtil.parseContractEffectiveFrom("123456789111111 (05-Oct-2017-06-Oct-18)")).isEqualTo("05-Oct-2017");
+        assertThat(ForecastRegexUtil.parseContractEffectiveFrom("123456789111111 (05-Oct-2017-06-Oct-2018)")).isEqualTo("05-Oct-2017");
     }
 
     @Test
     public void shouldParseContractEndDate() {
-        assertThat(ForecastRegexUtil.parseContractEffectiveTo("123456789111111 (05-Oct-2017-06-Oct-18)")).isEqualTo("05-Oct-2017");
+        assertThat(ForecastRegexUtil.parseContractEffectiveTo("123456789111111 (05-Oct-2017-06-Oct-2018)")).isEqualTo("06-Oct-2018");
     }
 
     @Test
     public void shouldThrowExceptionOnInvalidContractNumber() {
         Throwable throwable = catchThrowable(() -> ForecastRegexUtil.parseContractNumber("1234567891111111111! (05/10/17-06/10/18)"));
-        assertThat(throwable).hasMessage("Unable to proceed due to wrong contract format: 1234567891111111111 (05/10/17-06/10/18)");
+        assertThat(throwable).hasMessage("Unable to proceed due to wrong contract format: 1234567891111111111! (05/10/17-06/10/18)");
     }
 
     @Test
