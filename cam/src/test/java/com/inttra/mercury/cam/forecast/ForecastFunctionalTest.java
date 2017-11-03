@@ -122,12 +122,15 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
 
         assertThat(customer2Forecasts.get(0).getYearAndWeek()).isEqualTo(201743);
         assertThat(customer2Forecasts.get(0).getQuantity()).isEqualTo(5);
-        assertThat(customer2Forecasts.get(0).getGlobalParticipantId()).isEqualTo(190);
+        assertThat(customer2Forecasts.get(0).getGlobalParticipantId()).isEqualTo(GLOBAL_PARTICIPANT_ID);
 
         assertThat(customer2Forecasts.get(0).getDetails().getCustomerParticipantId()).isEqualTo(CUSTOMER_PARTICIPANT_2_ID);
         assertThat(customer2Forecasts.get(0).getDetails().getCustomerName()).isEqualTo(CUSTOMER_PARTICIPANT_2_NAME);
         assertThat(customer2Forecasts.get(0).getDetails().getAllocationPreferences()).hasSize(3);
         assertThat(customer2Forecasts.get(0).getDetails().getAllocationPreferences().get(0).getRateType()).isEqualTo(RateType.NAC);
+        assertThat(customer2Forecasts.get(0).getDetails().getAllocationPreferences().get(1).getRateType()).isEqualTo(RateType.FAK);
+        assertThat(customer2Forecasts.get(0).getDetails().getAllocationPreferences().get(1).getServiceId()).isEqualTo(MAERSK_SERVICE_ID);
+        assertThat(customer2Forecasts.get(0).getDetails().getAllocationPreferences().get(1).getServiceName()).isEqualTo(MAERSK_SERVICE_NAME);
 
         String expectedContractId = Contract
                 .constructPrimaryKey(GLOBAL_PARTICIPANT_ID, "123456789111111",

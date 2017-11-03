@@ -58,6 +58,8 @@ public abstract class TestDataContext {
     protected static final String USNYC_UNLOCODE = "USNYC";
     protected static final String CNNGB_UNLOCODE = "CNNGB";
     protected static final String MAERSK_SCAC = "MAEU";
+    protected static final int MAERSK_SERVICE_ID = 242;
+    protected static final String MAERSK_SERVICE_NAME = "Amazonia Caribbean Express - Southbound";
     protected static final int MAERSK_INTTRA_ID = 800000;
     protected static final int JAS_INTTRA_ID = 896990;
     protected static final int GLOBAL_PARTICIPANT_ID = 190;
@@ -209,24 +211,24 @@ public abstract class TestDataContext {
     }
 
     private void initCarrierServiceData() {
-        String maerskServiceName = "Amazonia Caribbean Express - Southbound";
         String cmaServiceName = "AAX ANL";
 
         CarrierService maerskService = new CarrierService();
+        maerskService.setId(MAERSK_SERVICE_ID);
         maerskService.setCarrierParticipantId(MAERSK_PARTICIPANT_ID);
-        maerskService.setName(maerskServiceName);
+        maerskService.setName(MAERSK_SERVICE_NAME);
 
         CarrierService cmaService = new CarrierService();
         cmaService.setCarrierParticipantId(CMA_PARTICIPANT_ID);
         cmaService.setName(cmaServiceName);
 
-        CarrierServicePort carrierServicePort1 = new CarrierServicePort(242, 1);
-        CarrierServicePort carrierServicePort2 = new CarrierServicePort(242, 2);
+        CarrierServicePort carrierServicePort1 = new CarrierServicePort(MAERSK_SERVICE_ID, 1);
+        CarrierServicePort carrierServicePort2 = new CarrierServicePort(MAERSK_SERVICE_ID, 2);
         maerskService.setPorts(asList(carrierServicePort1, carrierServicePort2));
 
-        given(carrierServiceClientMock.getServiceById(242)).willReturn(Optional.of(maerskService));
+        given(carrierServiceClientMock.getServiceById(MAERSK_SERVICE_ID)).willReturn(Optional.of(maerskService));
 
-        given(carrierServiceClientMock.findServicesBy(eq(MAERSK_PARTICIPANT_ID), isNull(), isNull(), isNull(), eq(maerskServiceName))).willReturn(singletonList(maerskService));
+        given(carrierServiceClientMock.findServicesBy(eq(MAERSK_PARTICIPANT_ID), isNull(), isNull(), isNull(), eq(MAERSK_SERVICE_NAME))).willReturn(singletonList(maerskService));
         given(carrierServiceClientMock.findServicesBy(eq(CMA_PARTICIPANT_ID), isNull(), isNull(), isNull(), eq(cmaServiceName))).willReturn(singletonList(cmaService));
     }
 

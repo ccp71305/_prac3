@@ -153,6 +153,7 @@ public class ExcelRowToForecastMapper {
 
             if (isNotBlank(serviceName)) {
                 CarrierService service = findService(carrierParticipant.getId(), serviceName);
+                allocationPreference.setServiceName(service.getName());
                 allocationPreference.setServiceId(service.getId());
             }
         }
