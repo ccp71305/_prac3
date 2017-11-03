@@ -1,86 +1,108 @@
 package com.inttra.mercury.cam.allocation.service;
 
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.model.Allocation;
-import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.forecast.model.Forecast;
-import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
+import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.Supply;
-import com.inttra.mercury.cam.supply.persistence.SupplyDao;
+import com.inttra.mercury.cam.supply.service.SupplyService;
 import lombok.extern.slf4j.Slf4j;
+import org.eclipse.jetty.http.HttpMethod;
 
 import javax.inject.Inject;
 import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Singleton
 @Slf4j
 public class AllocationService {
 
-    private final SupplyDao supplyDao;
-    private final ForecastDao forecastDao;
-    private final ContractDao contractDao;
+    private SupplyService supplyService;
+
+    private ForecastService forecastService;
 
     @Inject
-    public AllocationService(SupplyDao supplyDao,
-                             ForecastDao forecastDao,
-                             ContractDao contractDao) {
-        this.supplyDao = supplyDao;
-        this.forecastDao = forecastDao;
-        this.contractDao = contractDao;
+    public AllocationService(ForecastService forecastService,
+                             SupplyService supplyService) {
+        this.supplyService = supplyService;
+        this.forecastService = forecastService;
     }
 
-    public List<Allocation> updateAllocations(final String forecastId,
+    public List<Allocation> changeAllocations(final HttpMethod httpMethod,
+                                              final String forecastId,
                                               final String supplyId,
-                                              final int quantity) {
-        // TODO : add transaction
-        final Optional<Supply> optionalSupply = supplyDao.findOne(supplyId);
-        final Optional<Forecast> optionalForecast = forecastDao.findOne(forecastId);
+                                              final int quantity,
+                                              final User user) {
+        final int inttraCompanyId = user.getCompanyId();
+        final Optional<Forecast> optionalForecast = forecastService.findOne(inttraCompanyId, supplyId);
+        final Optional<Supply> optionalSupply = supplyService.findOne(inttraCompanyId, forecastId);
 
-        if (!optionalForecast.isPresent() || !optionalSupply.isPresent()) {
-            throw new NotFoundException();
+        optionalSupply.orElseThrow(NotFoundException::new);
+        optionalForecast.orElseThrow(NotFoundException::new);
+
+        final Forecast forecast = optionalForecast.get();
+        final Supply supply = optionalSupply.get();
+
+        final Allocation allocation = generateAllocation(forecast, supply, quantity);
+
+        if (HttpMethod.POST == httpMethod) {
+            supply.setAllocations(createAllocation(supply.getAllocations(), allocation));
+            forecast.setAllocations(createAllocation(forecast.getAllocations(), allocation));
+        } else if (HttpMethod.PUT == httpMethod) {
+            supply.setAllocations(updateAllocation(supply.getAllocations(), allocation));
+            forecast.setAllocations(updateAllocation(forecast.getAllocations(), allocation));
+        } else if (HttpMethod.DELETE == httpMethod) {
+            supply.setAllocations(deleteAllocation(supply.getAllocations(), allocation));
+            forecast.setAllocations(deleteAllocation(forecast.getAllocations(), allocation));
         }
 
-        final Allocation allocation = Allocation.builder()
-                .forecastId(forecastId)
-                .supplyId(supplyId)
-                .quantity(quantity)
-                .build();
+        forecastService.save(user, forecast);
+        supplyService.save(user, supply);
 
-        optionalForecast.ifPresent(forecast -> {
-            final List<Allocation> allocations = forecast.getAllocations();
-            forecast.setAllocations(this.updateAllocation(allocations, allocation));
-            forecastDao.save(forecast);
-        });
-        optionalSupply.ifPresent(supply -> {
-            final List<Allocation> allocations = supply.getAllocations();
-            supply.setAllocations(this.updateAllocation(allocations, allocation));
-            supplyDao.save(supply);
-        });
+        return supply.getAllocations();
+    }
 
-        return optionalSupply.get().getAllocations();
+    private Allocation generateAllocation(final Forecast forecast,
+                                          final Supply supply,
+                                          final int quantity) {
+        return Allocation.builder()
+                    .allocationId(UUID.randomUUID().toString())
+                    .forecastId(forecast.getUniqueId())
+                    .supplyId(supply.getUniqueId())
+                    .quantity(quantity)
+                    .build();
+    }
+
+    private List<Allocation> createAllocation(final List<Allocation> allocations,
+                                              final Allocation allocation) {
+        final List<Allocation> results = allocations == null ? new ArrayList<>() : allocations;
+        if (!results.contains(allocation)) {
+            results.add(allocation);
+        }
+        return results;
     }
 
     private List<Allocation> updateAllocation(final List<Allocation> allocations,
-                                              final Allocation allocationToBeUpdate) {
+                                              final Allocation allocation) {
         final List<Allocation> results = allocations == null ? new ArrayList<>() : allocations;
-        final int index = results.indexOf(allocationToBeUpdate);
-        final boolean found = index != -1;
-        final boolean toRemove = allocationToBeUpdate.getQuantity() == 0;
-
-        if (found && toRemove) {
-            results.remove(index);
-        } else if (found && !toRemove) {
-            Allocation allocationAlreadyExist = results.get(index);
-            allocationAlreadyExist.setQuantity(allocationToBeUpdate.getQuantity());
-        } else if (!found && !toRemove) {
-            results.add(allocationToBeUpdate);
-        }
+        results.stream()
+                .filter(a -> a.equals(allocation))
+                .findFirst()
+                .ifPresent(a -> a.setQuantity(allocation.getQuantity()));
         return results;
+    }
+
+    private List<Allocation> deleteAllocation(final List<Allocation> allocations,
+                                              final Allocation allocation) {
+        final List<Allocation> results = allocations == null ? new ArrayList<>() : allocations;
+        return results.stream()
+                .filter(a -> !a.equals(allocation))
+                .collect(Collectors.toList());
     }
 
 }

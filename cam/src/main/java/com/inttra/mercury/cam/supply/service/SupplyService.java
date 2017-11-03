@@ -48,6 +48,11 @@ public class SupplyService {
         this.auditService = auditService;
     }
 
+    public Optional<Supply> findOne(Integer inttraCompanyId, String supplyId) {
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
+        return supplyDao.findOne(supplyId).filter(s -> s.getGlobalParticipantId() == globalParticipantId);
+    }
+
     public List<Supply> find(Integer inttraCompanyId, YearAndWeek from, YearAndWeek to) throws NetworkParticipantNotFoundException {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         return supplyDao.findSupplies(globalParticipantId, from, to);
@@ -59,6 +64,10 @@ public class SupplyService {
 
         final List<Supply> supplies = supplyFactory.createSupplies(user, multiSupply, collectedData);
         return supplyDao.saveAll(supplies);
+    }
+
+    public Supply save(User user, Supply supply) {
+        return supplyDao.save(supply);
     }
 
     public Supply update(String supplyId, Supply changedSupply, User user) throws CannotEditSupplyException {

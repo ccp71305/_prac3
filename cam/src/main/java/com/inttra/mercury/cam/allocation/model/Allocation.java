@@ -13,6 +13,8 @@ import lombok.*;
 @EqualsAndHashCode(of = {"supplyId", "forecastId"})
 public class Allocation {
 
+    private String allocationId;
+
     private String supplyId;
 
     private String forecastId;
