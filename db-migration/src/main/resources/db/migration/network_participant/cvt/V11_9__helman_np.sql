@@ -1,0 +1,75 @@
+
+INSERT INTO `NetworkParticipant` (`Id`,`globalId`,`name`,`name1`,`name2`,`registered`,`globalParentId`,`status`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (200,NULL,'Hellmann Worldwide Logistics Air & Sea GmbH & Co. KG',NULL,1,NULL,'Active','2017-08-18 12:00:00','Admin','2017-08-18 12:00:00','Admin');
+INSERT INTO `NetworkParticipant` (`Id`,`globalId`,`name`,`name1`,`name2`,`registered`,`globalParentId`,`status`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (201,NULL,'Hellmann Worldwide Logistics GmbH & Co KG(Bremen)',NULL,1,NULL,'Active','2017-08-18 12:00:00','Admin','2017-08-18 12:00:00','Admin');
+INSERT INTO `NetworkParticipant` (`Id`,`globalId`,`name`,`name1`,`name2`,`registered`,`globalParentId`,`status`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (202,NULL,'Hellmann Worldwide Logistics, Inc (LAX)',NULL,1,NULL,'Active','2017-08-18 12:00:00','Admin','2017-08-18 12:00:00','Admin');
+INSERT INTO `NetworkParticipant` (`Id`,`globalId`,`name`,`name1`,`name2`,`registered`,`globalParentId`,`status`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (203,NULL,'Hellmann Worldwide Logistics (South Africa)',NULL,1,NULL,'Active','2017-08-18 12:00:00','Admin','2017-08-18 12:00:00','Admin');
+INSERT INTO `NetworkParticipant` (`Id`,`globalId`,`name`,`name1`,`name2`,`registered`,`globalParentId`,`status`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (204,NULL,'Hellmann Worldwide Logistics, Inc (MIA)',NULL,1,NULL,'Active','2017-08-18 12:00:00','Admin','2017-08-18 12:00:00','Admin');
+INSERT INTO `NetworkParticipant` (`Id`,`globalId`,`name`,`name1`,`name2`,`registered`,`globalParentId`,`status`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (205,NULL,'Hellmann Worldwide Logistics GmbH & Co KG',NULL,1,NULL,'Active','2017-08-18 12:00:00','Admin','2017-08-18 12:00:00','Admin');
+INSERT INTO `NetworkParticipant` (`Id`,`globalId`,`name`,`name1`,`name2`,`registered`,`globalParentId`,`status`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (206,NULL,'Hellmann Worldwide Logistics (HQ) Miami',NULL,1,NULL,'Active','2017-08-18 12:00:00','Admin','2017-08-18 12:00:00','Admin');
+
+INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (NULL,200,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
+INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (NULL,201,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
+INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (NULL,202,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
+INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (NULL,203,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
+INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (NULL,204,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
+INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (NULL,205,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
+INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (NULL,26,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
+
+INSERT INTO `NetworkFunction` (`NetworkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (200,'Forwarder',1,'2017-08-18 12:00:00','Admin');
+INSERT INTO `NetworkFunction` (`NetworkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (201,'Forwarder',1,'2017-08-18 12:00:00','Admin');
+INSERT INTO `NetworkFunction` (`NetworkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (202,'Forwarder',1,'2017-08-18 12:00:00','Admin');
+INSERT INTO `NetworkFunction` (`NetworkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (203,'Forwarder',1,'2017-08-18 12:00:00','Admin');
+INSERT INTO `NetworkFunction` (`NetworkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (204,'Forwarder',1,'2017-08-18 12:00:00','Admin');
+INSERT INTO `NetworkFunction` (`NetworkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (205,'Forwarder',1,'2017-08-18 12:00:00','Admin');
+INSERT INTO `NetworkFunction` (`NetworkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (206,'Forwarder',1,'2017-08-18 12:00:00','Admin');
+
+INSERT INTO `Identifier` (`NetworkParticipantId`,`type`,`effectiveFrom`,`effectiveUntil`,`value`,`lastModifiedDate`,`lastModifiedBy`) VALUES
+(200,'inttraCompanyId','2017-01-01 12:00:00',NULL,'802998','2017-08-18 12:00:00','Admin');
+INSERT INTO `Identifier` (`NetworkParticipantId`,`type`,`effectiveFrom`,`effectiveUntil`,`value`,`lastModifiedDate`,`lastModifiedBy`) VALUES
+(201,'inttraCompanyId','2017-01-01 12:00:00',NULL,'804104','2017-08-18 12:00:00','Admin');
+INSERT INTO `Identifier` (`NetworkParticipantId`,`type`,`effectiveFrom`,`effectiveUntil`,`value`,`lastModifiedDate`,`lastModifiedBy`) VALUES
+(202,'inttraCompanyId','2017-01-01 12:00:00',NULL,'804142','2017-08-18 12:00:00','Admin');
+INSERT INTO `Identifier` (`NetworkParticipantId`,`type`,`effectiveFrom`,`effectiveUntil`,`value`,`lastModifiedDate`,`lastModifiedBy`) VALUES
+(203,'inttraCompanyId','2017-01-01 12:00:00',NULL,'805363','2017-08-18 12:00:00','Admin');
+INSERT INTO `Identifier` (`NetworkParticipantId`,`type`,`effectiveFrom`,`effectiveUntil`,`value`,`lastModifiedDate`,`lastModifiedBy`) VALUES
+(204,'inttraCompanyId','2017-01-01 12:00:00',NULL,'807176','2017-08-18 12:00:00','Admin');
+INSERT INTO `Identifier` (`NetworkParticipantId`,`type`,`effectiveFrom`,`effectiveUntil`,`value`,`lastModifiedDate`,`lastModifiedBy`) VALUES
+(205,'inttraCompanyId','2017-01-01 12:00:00',NULL,'828226','2017-08-18 12:00:00','Admin');
+INSERT INTO `Identifier` (`NetworkParticipantId`,`type`,`effectiveFrom`,`effectiveUntil`,`value`,`lastModifiedDate`,`lastModifiedBy`) VALUES
+(206,'inttraCompanyId','2017-01-01 12:00:00',NULL,'844759','2017-08-18 12:00:00','Admin');
+
+
+INSERT INTO Connections
+(globalNetworkParticipantId, sourceNetworkParticipantId, targetNetworkParticipantId, module, `type`, active, lastModifiedDate, lastModifiedBy)
+VALUES(200, 200, 120, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
+INSERT INTO Connections
+(globalNetworkParticipantId, sourceNetworkParticipantId, targetNetworkParticipantId, module, `type`, active, lastModifiedDate, lastModifiedBy)
+VALUES(200, 200, 121, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
+INSERT INTO Connections
+(globalNetworkParticipantId, sourceNetworkParticipantId, targetNetworkParticipantId, module, `type`, active, lastModifiedDate, lastModifiedBy)
+VALUES(200, 200, 123, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
+INSERT INTO Connections
+(globalNetworkParticipantId, sourceNetworkParticipantId, targetNetworkParticipantId, module, `type`, active, lastModifiedDate, lastModifiedBy)
+VALUES(200, 200, 124, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
+INSERT INTO Connections
+(globalNetworkParticipantId, sourceNetworkParticipantId, targetNetworkParticipantId, module, `type`, active, lastModifiedDate, lastModifiedBy)
+VALUES(200, 200, 125, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
+INSERT INTO Connections
+(globalNetworkParticipantId, sourceNetworkParticipantId, targetNetworkParticipantId, module, `type`, active, lastModifiedDate, lastModifiedBy)
+VALUES(200, 200, 126, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
+
+UPDATE `NetworkParticipant` SET `headquarter` = 1 WHERE `Id` = 200;
