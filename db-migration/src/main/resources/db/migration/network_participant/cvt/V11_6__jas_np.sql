@@ -21,19 +21,19 @@ INSERT INTO `Identifier` (`NetworkParticipantId`,`type`,`effectiveFrom`,`effecti
 
 INSERT INTO Connections
 (globalNetworkParticipantId, sourceNetworkParticipantId, targetNetworkParticipantId, module, `type`, active, lastModifiedDate, lastModifiedBy)
-VALUES(190, 190, 120, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
+VALUES(190, 190, 29, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
 INSERT INTO Connections
 (globalNetworkParticipantId, sourceNetworkParticipantId, targetNetworkParticipantId, module, `type`, active, lastModifiedDate, lastModifiedBy)
-VALUES(190, 190, 121, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
+VALUES(190, 190, 71, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
 INSERT INTO Connections
 (globalNetworkParticipantId, sourceNetworkParticipantId, targetNetworkParticipantId, module, `type`, active, lastModifiedDate, lastModifiedBy)
-VALUES(190, 190, 123, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
+VALUES(190, 190, 30, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
 INSERT INTO Connections
 (globalNetworkParticipantId, sourceNetworkParticipantId, targetNetworkParticipantId, module, `type`, active, lastModifiedDate, lastModifiedBy)
-VALUES(190, 190, 124, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
+VALUES(190, 190, 31, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
 INSERT INTO Connections
 (globalNetworkParticipantId, sourceNetworkParticipantId, targetNetworkParticipantId, module, `type`, active, lastModifiedDate, lastModifiedBy)
-VALUES(190, 190, 125, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
+VALUES(190, 190, 32, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
 INSERT INTO Connections
 (globalNetworkParticipantId, sourceNetworkParticipantId, targetNetworkParticipantId, module, `type`, active, lastModifiedDate, lastModifiedBy)
-VALUES(190, 190, 126, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
+VALUES(190, 190, 33, 'cam', 'carrier', 1, '2017-09-22 15:45:01.000', NULL);
