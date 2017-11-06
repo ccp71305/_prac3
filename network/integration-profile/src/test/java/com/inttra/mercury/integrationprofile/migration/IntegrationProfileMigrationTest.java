@@ -1,4 +1,4 @@
-package com.inttra.mercury.geography.migration;
+package com.inttra.mercury.integrationprofile.migration;
 
 import com.google.common.collect.ImmutableSet;
 import com.inttra.mercury.base.IntegrationTest;
