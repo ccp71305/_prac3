@@ -102,7 +102,7 @@ public class SupplyResource {
                                 @QueryParam("forecastUniqueId") String forecastUniqueId) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
-            final Optional<Forecast> optionalForecast = forecastService.findById(forecastUniqueId);
+            final Optional<Forecast> optionalForecast = forecastService.findOne(user.getCompanyId(), forecastUniqueId);
 
             return optionalForecast
                     .map(forecast -> supplyService.findMatchedSupplies(user.getCompanyId(), forecast))

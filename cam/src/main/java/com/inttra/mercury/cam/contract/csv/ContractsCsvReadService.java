@@ -47,19 +47,29 @@ public class ContractsCsvReadService {
 
     private List<ContractImportItem> convertToContractItems(List<ContractCsvRecord> records, Integer globalParticipantId) {
         Map<String, NetworkParticipant> scacToParticipant = getScacToNetworkParticipantMap(globalParticipantId, records);
-        Map<String, Integer> aliasToParticipantId = getAliasToRefIdMap(globalParticipantId, records);
+        Map<String, NetworkParticipant> aliasToParticipantId = getAliasToParticipantMap(globalParticipantId, records);
         return records.stream()
                 .map(new ContractImportItemConverter(globalParticipantId, scacToParticipant, aliasToParticipantId))
                 .collect(toList());
     }
 
-    private Map<String, Integer> getAliasToRefIdMap(Integer globalParticipantId, List<ContractCsvRecord> records) {
+    private Map<String, NetworkParticipant> getAliasToParticipantMap(Integer globalParticipantId, List<ContractCsvRecord> records) {
         Map<String, Integer> aliasToRefId = records.stream().map(ContractCsvRecord::getAccountAlias)
                 .filter(StringUtils::isNotBlank).distinct()
                 .map(alias -> participantServiceClient.findAlias(alias, globalParticipantId))
                 .flatMap(o -> o.map(Stream::of).orElseGet(Stream::empty))
                 .collect(Collectors.toMap(Alias::getAlias, Alias::getRefId));
-        return getConnectedAccounts(globalParticipantId, aliasToRefId);
+        Map<String, Integer> connectedAccounts = getConnectedAccounts(globalParticipantId, aliasToRefId);
+        return getAliasToNetworkParticipant(connectedAccounts);
+    }
+
+    private Map<String, NetworkParticipant> getAliasToNetworkParticipant(Map<String, Integer> connectedAccounts) {
+        Map<String, NetworkParticipant> aliasToAccountParticipant = new HashMap<>();
+        connectedAccounts.forEach((alias, refParticipantId) -> {
+            Optional<NetworkParticipant> accountById = participantServiceClient.getNetworkParticipantById(refParticipantId);
+            accountById.ifPresent((participant) -> aliasToAccountParticipant.put(alias, participant));
+        });
+        return aliasToAccountParticipant;
     }
 
     private Map<String, Integer> getConnectedAccounts(Integer globalParticipantId, Map<String, Integer> aliasToRefId) {

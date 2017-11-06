@@ -20,6 +20,7 @@ import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -30,7 +31,9 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 @Singleton
 public class ExcelRowToForecastMapper {
 
-    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yy");
+    private static final DateTimeFormatter DATE_FORMATTER = new DateTimeFormatterBuilder().parseCaseInsensitive()
+            .appendPattern("dd-MMM-yyyy")
+            .toFormatter();
 
     private GeographyClient geographyClient;
     private NetworkParticipantServiceClient networkParticipantClient;
@@ -153,6 +156,7 @@ public class ExcelRowToForecastMapper {
 
             if (isNotBlank(serviceName)) {
                 CarrierService service = findService(carrierParticipant.getId(), serviceName);
+                allocationPreference.setServiceName(service.getName());
                 allocationPreference.setServiceId(service.getId());
             }
         }
