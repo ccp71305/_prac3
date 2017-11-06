@@ -1,3 +1,5 @@
+ALTER Table CarrierServicePort drop column countryId;
+
 SELECT NetworkParticipantId INTO @carrier from Identifier WHERE `value` = 'MAEU';
 SELECT `value` INTO @inttraCompanyId FROM Identifier WHERE NetworkParticipantId = @carrier AND `type` = "inttraCompanyId";
 
