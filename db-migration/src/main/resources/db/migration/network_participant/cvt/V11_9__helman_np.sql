@@ -26,7 +26,7 @@ VALUES (NULL,204,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',N
 INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
 VALUES (NULL,205,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
 INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
-VALUES (NULL,26,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
+VALUES (NULL,206,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
 
 INSERT INTO `NetworkFunction` (`NetworkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (200,'Forwarder',1,'2017-08-18 12:00:00','Admin');
 INSERT INTO `NetworkFunction` (`NetworkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (201,'Forwarder',1,'2017-08-18 12:00:00','Admin');
