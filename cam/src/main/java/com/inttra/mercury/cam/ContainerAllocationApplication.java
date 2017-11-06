@@ -33,9 +33,10 @@ public class ContainerAllocationApplication {
         resourceList.add(ForecastResource.class);
         resourceList.add(SupplyResource.class);
         resourceList.add(BookingNoticeResource.class);
+        resourceList.add(BookingNoticeLoadResource.class);
         resourceList.add(ClientConfigurationResource.class);
         resourceList.add(AllocationResource.class);
-        
+
         InttraServer<ContainerAllocationConfig> server = InttraServer.<ContainerAllocationConfig>builder()
                 .moduleGenerator(ContainerAllocationApplicationInjector::new)
                 .command(new DynamoTableComand())
