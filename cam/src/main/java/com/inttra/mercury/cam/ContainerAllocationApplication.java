@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam;
 
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.cam.allocation.resources.AllocationResource;
 import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeLoadResource;
 import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeResource;
 import com.inttra.mercury.cam.clientconfig.ClientConfigurationResource;
@@ -34,6 +35,7 @@ public class ContainerAllocationApplication {
         resourceList.add(BookingNoticeResource.class);
         resourceList.add(BookingNoticeLoadResource.class);
         resourceList.add(ClientConfigurationResource.class);
+        resourceList.add(AllocationResource.class);
 
         InttraServer<ContainerAllocationConfig> server = InttraServer.<ContainerAllocationConfig>builder()
                 .moduleGenerator(ContainerAllocationApplicationInjector::new)

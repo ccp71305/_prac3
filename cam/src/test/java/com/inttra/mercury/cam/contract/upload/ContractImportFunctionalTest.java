@@ -44,6 +44,12 @@ public class ContractImportFunctionalTest extends ContractTestFixture {
 
         given(networkParticipantClientMock.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("customer"), anyList()))
                 .willReturn(ImmutableMap.of(365, true));
+
+        NetworkParticipant account = new NetworkParticipant();
+        account.setId(365);
+        account.setName("Nike Inc.");
+        given(networkParticipantClientMock.getNetworkParticipantById(365))
+                .willReturn(Optional.of(account));
     }
 
     @Test
