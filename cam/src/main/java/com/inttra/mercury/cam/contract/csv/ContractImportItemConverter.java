@@ -1,10 +1,10 @@
 package com.inttra.mercury.cam.contract.csv;
 
 import com.inttra.mercury.cam.contract.csv.model.ContractCsvRecord;
-import com.inttra.mercury.cam.contract.model.Commitment;
-import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.csv.model.ContractImportItem;
 import com.inttra.mercury.cam.contract.csv.model.ContractImportValidationError;
+import com.inttra.mercury.cam.contract.model.Commitment;
+import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import org.apache.commons.lang3.StringUtils;
@@ -35,9 +35,9 @@ public class ContractImportItemConverter implements Function<ContractCsvRecord, 
 
     private final Integer globalParticipantId;
     private final Map<String, NetworkParticipant> scacToParticipantId;
-    private final Map<String, Integer> aliasToParticipantId;
+    private final Map<String, NetworkParticipant> aliasToParticipantId;
 
-    public ContractImportItemConverter(Integer globalParticipantId, Map<String, NetworkParticipant> scacToParticipantId, Map<String, Integer> aliasToParticipantId) {
+    public ContractImportItemConverter(Integer globalParticipantId, Map<String, NetworkParticipant> scacToParticipantId, Map<String, NetworkParticipant> aliasToParticipantId) {
         this.globalParticipantId = globalParticipantId;
         this.scacToParticipantId = scacToParticipantId;
         this.aliasToParticipantId = aliasToParticipantId;
@@ -70,7 +70,9 @@ public class ContractImportItemConverter implements Function<ContractCsvRecord, 
         Commitment commitment = new Commitment();
         setRateType(contractCsvRecord.getRateType(), commitment, validationErrors);
         setMqc(contractCsvRecord.getMqc(), commitment, validationErrors);
-        setAccountByAlias(commitment, contractCsvRecord.getAccountAlias(), validationErrors);
+        if (commitment.getRateType() == RateType.NAC) {
+            setAccountByAlias(commitment, contractCsvRecord.getAccountAlias(), validationErrors);
+        }
 
         final List<Commitment> commitments = new ArrayList<>();
         commitments.add(commitment);
@@ -107,12 +109,13 @@ public class ContractImportItemConverter implements Function<ContractCsvRecord, 
 
     private void setAccountByAlias(Commitment commitment, String accountAlias, List<ContractImportValidationError> validationErrors) {
         if (StringUtils.isNotBlank(accountAlias)) {
-            final Integer accountId = aliasToParticipantId.get(accountAlias);
-            if (accountId == null) {
+            final NetworkParticipant account = aliasToParticipantId.get(accountAlias);
+            if (account == null) {
                 validationErrors.add(new ContractImportValidationError(ContractCsvRecord.ACCOUNT_ALIAS, CANNOT_RESOLVE_ALIAS));
+            } else {
+                commitment.setAccountId(account.getId());
+                commitment.setAccountName(account.getName());
             }
-            commitment.setAccountId(accountId);
-            commitment.setAccountName(accountAlias);
         }
     }
 

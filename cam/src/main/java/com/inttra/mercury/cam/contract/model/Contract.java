@@ -86,10 +86,6 @@ public class Contract implements Versioned, Auditable {
                 + (effectiveUntil == null ? "" : effectiveUntil.toEpochDay());
     }
 
-    public static String constructPrimaryKey(Contract contract) {
-        return constructPrimaryKey(contract.getGlobalParticipantId(), contract.getContractNumber(), contract.getEffectiveFrom(), contract.getEffectiveUntil());
-    }
-
     public String constructPrimaryKey() {
         return Contract.constructPrimaryKey(globalParticipantId, contractNumber, effectiveFrom, effectiveUntil);
     }
