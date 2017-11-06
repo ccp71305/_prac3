@@ -5,18 +5,18 @@ UPDATE Module set rootPath = 'cam' where code = 'ContainerAllocationManagement';
 UPDATE Module set rootPath = 'network' where code = 'Network';
 UPDATE Module set rootPath = 'booking' where code = 'Booking';
 
-INSERT INTO Network.Entitlement
+INSERT INTO Entitlement
 (networkParticipantId, module, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt)
 VALUES(10, 'OceanSchedule', '2017-10-01 00:00:00', null, 'Admin', '2017-10-01 00:00:00');
 
-INSERT INTO Network.Entitlement
+INSERT INTO Entitlement
 (networkParticipantId, module, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt)
 VALUES(10, 'ContainerAllocationManagement', '2017-10-01 00:00:00', null, 'Admin', '2017-10-01 00:00:00');
 
-INSERT INTO Network.Entitlement
+INSERT INTO Entitlement
 (networkParticipantId, module, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt)
 VALUES(10, 'Network', '2017-10-01 00:00:00', null, 'Admin', '2017-10-01 00:00:00');
 
-INSERT INTO Network.Entitlement
+INSERT INTO Entitlement
 (networkParticipantId, module, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt)
 VALUES(10, 'Booking', '2017-10-01 00:00:00', null, 'Admin', '2017-10-01 00:00:00');
