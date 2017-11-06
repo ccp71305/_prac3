@@ -15,7 +15,6 @@ import com.inttra.mercury.cam.redshift.model.BookingState;
 import com.inttra.mercury.cam.redshift.model.PartyType;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
 
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -77,7 +76,7 @@ public class BookingNoticeMapper {
         firstMainCarriage.setVesselName(booking.getMainTransportName());
         firstMainCarriage.setVoyageNumber(booking.getMainConveyanceNumber());
         Optional.ofNullable(booking.getMainEstimatedDepartureDateTime())
-                .ifPresent(dateTime -> firstMainCarriage.setEstimatedDepartureDateTimeUTC(dateTime.format(DateTimeFormatter.ISO_DATE_TIME)));
+                .ifPresent(dateTime -> firstMainCarriage.setEstimatedDepartureDateTimeUTC(dateTime));
         firstMainCarriage.setPortOfLoadUNLoc(booking.getMainPortOfLoadUnlocode());
         return firstMainCarriage;
     }

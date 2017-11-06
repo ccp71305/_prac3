@@ -55,13 +55,16 @@ public class BookingNoticeValidator {
         return BookingState.isCodeValid(state);
     }
 
+    private boolean isCarrierScacNullorEmpty(Carrier carrier) {
+        return carrier == null || carrier.getScac() == null;
+    }
+
     private boolean isCarrierScacValid(Carrier carrier) {
-        boolean result = false;
-        if (carrier.getScac() != null &&
+        if (isCarrierScacNullorEmpty(carrier) ||
                 networkParticipantClient.findNetworkParticipantByScac(carrier.getScac()).isPresent()) {
-            result = true;
+            return true;
         }
-        return result;
+        return false;
     }
 
     private boolean isPortOfLoadUNLocValid(BookingNotice data) {
