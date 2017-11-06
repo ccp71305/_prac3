@@ -13,20 +13,20 @@ VALUES (205,NULL,'Hellmann Worldwide Logistics GmbH & Co KG',NULL,1,NULL,'Active
 INSERT INTO `NetworkParticipant` (`Id`,`globalId`,`name`,`name1`,`name2`,`registered`,`globalParentId`,`status`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`)
 VALUES (206,NULL,'Hellmann Worldwide Logistics (HQ) Miami',NULL,1,NULL,'Active','2017-08-18 12:00:00','Admin','2017-08-18 12:00:00','Admin');
 
-INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
-VALUES (NULL,200,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
-INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
-VALUES (NULL,201,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
-INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
-VALUES (NULL,202,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
-INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
-VALUES (NULL,203,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
-INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
-VALUES (NULL,204,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
-INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
-VALUES (NULL,205,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
-INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
-VALUES (NULL,206,'Primary','Shannonweg 11','Noord-Holland','1118LA','Schiphol',NULL,'Netherlands',NULL,NULL,'NLSPL',NULL,'2017-08-22 00:00:00','Admin');
+INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`postalCode`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (NULL,200,'Primary','Industriestrasse 100',NULL,NULL,'21107','Hamburg',NULL,'Germany',NULL,NULL,'DEHAM',NULL,'2017-11-06 00:00:00','Admin');
+INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`postalCode`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (NULL,201,'Primary','Ludwig-Erhard-Strasse 7',NULL,NULL,'28197','Bremen','Baden-Wurttemberg','Germany',NULL,NULL,'DERME',NULL,'2017-11-06 00:00:00','Admin');
+INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`postalCode`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (NULL,202,'Primary','2270 East 220th Street',NULL,NULL,'90810','Carson','CA','United States',NULL,NULL,'USCRU',NULL,'2017-11-06 00:00:00','Admin');
+INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`postalCode`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (NULL,203,'Primary','48 Electron Ave','Isando','Kempton Park','1620','Johannesburg','Gauteng','South Africa',NULL,NULL,'ZAJNB',NULL,'2017-11-06 00:00:00','Admin');
+INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`postalCode`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (NULL,204,'Primary','10450 Doral Boulevard',NULL,NULL,'33178','Doral','FL','United States',NULL,NULL,'USPDQ',NULL,'2017-11-06 00:00:00','Admin');
+INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`postalCode`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (NULL,205,'Primary','Elbestrasse 1,',NULL,NULL,'49090','Osnabruck',NULL,'Germany',NULL,NULL,'DEOSN',NULL,'2017-11-06 00:00:00','Admin');
+INSERT INTO `Address` (`Id`,`NetworkParticipantId`,`type`,`street1`,`street2`,`street3`,`postalCode`,`city`,`subdivision`,`country`,`latitude`,`longitude`,`geoLocationId`,`url`,`lastModifiedDate`,`lastModifiedBy`)
+VALUES (NULL,206,'Primary','10450 Doral Boulevard',NULL,NULL,'33178','Doral','FL','United States',NULL,NULL,'USPDQ',NULL,'2017-11-06 00:00:00','Admin');
 
 INSERT INTO `NetworkFunction` (`NetworkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (200,'Forwarder',1,'2017-08-18 12:00:00','Admin');
 INSERT INTO `NetworkFunction` (`NetworkParticipantId`,`functionCode`,`active`,`lastModifiedDate`,`lastModifiedBy`) VALUES (201,'Forwarder',1,'2017-08-18 12:00:00','Admin');
