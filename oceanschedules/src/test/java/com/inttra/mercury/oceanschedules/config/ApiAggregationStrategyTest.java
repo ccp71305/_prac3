@@ -2,15 +2,12 @@ package com.inttra.mercury.oceanschedules.config;
 
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
-import com.inttra.mercury.oceanschedules.enrichment.ElasticSearchScheduleEnrichmentFunction;
 import com.inttra.mercury.oceanschedules.enrichment.EnrichmentFunction;
 import com.inttra.mercury.oceanschedules.enrichment.HamburgSudScheduleEnrichmentFunction;
 import com.inttra.mercury.oceanschedules.request.ApiRequestConfiguratorFunction;
-import com.inttra.mercury.oceanschedules.request.ElasticSearchScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.request.HamburgSudScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
-import com.inttra.mercury.oceanschedules.translator.ElasticSearchScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.translator.HamburgSudScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.translator.ScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
@@ -27,6 +24,7 @@ public class ApiAggregationStrategyTest {
 
     private final String functionMapKeySchedulePart = SpecialCharacter.UNDERSCORE.getCharacter() +
             ServiceLocator.SCHEDULE;
+    private ApiAggregationStrategyMockUp apiAggregationStrategyMockUp;
     private ApiAggregationStrategy apiAggregationStrategy;
 
     @Mocked
@@ -35,12 +33,18 @@ public class ApiAggregationStrategyTest {
     @Mocked
     private CutoffOffsetService cutoffOffsetService;
 
+    private ServiceLocator serviceLocatorMockUp;
+
     public ApiAggregationStrategyTest() {
     }
 
     @Before
     public void setUp() {
-        apiAggregationStrategy = new ApiAggregationStrategy(geographyClient, cutoffOffsetService);
+        apiAggregationStrategyMockUp = new ApiAggregationStrategyMockUp();
+        serviceLocatorMockUp = apiAggregationStrategyMockUp.
+                initializeServiceLocatorAllCarriersMockUp();
+        apiAggregationStrategy = new ApiAggregationStrategy(geographyClient, cutoffOffsetService,
+                serviceLocatorMockUp);
     }
 
     /**
@@ -103,7 +107,7 @@ public class ApiAggregationStrategyTest {
         System.out.println("getApiConfigurationFunctionMapSize");
         ImmutableMap<String, ApiRequestConfiguratorFunction> result = apiAggregationStrategy.
                 getApiConfigurationFunctionMap();
-        Assert.assertEquals("Size = 4 ", 4, result.size());
+        Assert.assertEquals("Size = 3 ", 3, result.size());
     }
 
     /**
@@ -116,11 +120,10 @@ public class ApiAggregationStrategyTest {
         ImmutableMap<String, ApiRequestConfiguratorFunction> apiConfigurationFunctionMap =
                 apiAggregationStrategy.getApiConfigurationFunctionMap();
         String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
-                ResourceOwner.INTTRA.getOwner());
+                ApiAggregationStrategyMockUp.INTTRA_ID);
         ApiRequestConfiguratorFunction apiRequestConfigurator = apiConfigurationFunctionMap.get(
                 buildInttraFunctionMapKey);
-        Assert.assertTrue("ApiRequestConfigurator implementation is of type ",
-                apiRequestConfigurator instanceof ElasticSearchScheduleRequestConfigurator);
+        Assert.assertNull(apiRequestConfigurator);
     }
 
     /**
@@ -133,7 +136,7 @@ public class ApiAggregationStrategyTest {
         ImmutableMap<String, ApiRequestConfiguratorFunction> apiConfigurationFunctionMap =
                 apiAggregationStrategy.getApiConfigurationFunctionMap();
         String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
-                ResourceOwner.HAMBURG_SUD.getOwner());
+                ApiAggregationStrategyMockUp.HAMBURG_SUD_ID);
         ApiRequestConfiguratorFunction apiRequestConfigurator = apiConfigurationFunctionMap.get(
                 buildInttraFunctionMapKey);
         Assert.assertTrue("ApiRequestConfigurator implementation is of type ",
@@ -150,7 +153,7 @@ public class ApiAggregationStrategyTest {
         ImmutableMap<String, ApiRequestConfiguratorFunction> apiConfigurationFunctionMap =
                 apiAggregationStrategy.getApiConfigurationFunctionMap();
         String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
-                ResourceOwner.ALIANCA.getOwner());
+                ApiAggregationStrategyMockUp.ALIANCA_ID);
         ApiRequestConfiguratorFunction apiRequestConfigurator = apiConfigurationFunctionMap.get(
                 buildInttraFunctionMapKey);
         Assert.assertTrue("ApiRequestConfigurator implementation is of type ",
@@ -167,7 +170,7 @@ public class ApiAggregationStrategyTest {
         ImmutableMap<String, ApiRequestConfiguratorFunction> apiConfigurationFunctionMap =
                 apiAggregationStrategy.getApiConfigurationFunctionMap();
         String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
-                ResourceOwner.CCNI.getOwner());
+                ApiAggregationStrategyMockUp.CCNI_ID);
         ApiRequestConfiguratorFunction apiRequestConfigurator = apiConfigurationFunctionMap.get(
                 buildInttraFunctionMapKey);
         Assert.assertTrue("ApiRequestConfigurator implementation is of type ",
@@ -184,11 +187,10 @@ public class ApiAggregationStrategyTest {
         ImmutableMap<String, ScheduleTranslatorFunction> apiConfigurationFunctionMap =
                 apiAggregationStrategy.getTranslatorFunctionMap();
         String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
-                ResourceOwner.INTTRA.getOwner());
+                ApiAggregationStrategyMockUp.INTTRA_ID);
         ScheduleTranslatorFunction scheduleTranslatorFunction = apiConfigurationFunctionMap.get(
                 buildInttraFunctionMapKey);
-        Assert.assertTrue("TranslatorFunction implementation must be same ",
-                scheduleTranslatorFunction instanceof ElasticSearchScheduleTranslatorFunction);
+        Assert.assertNull(scheduleTranslatorFunction);
     }
 
     /**
@@ -201,7 +203,7 @@ public class ApiAggregationStrategyTest {
         ImmutableMap<String, ScheduleTranslatorFunction> apiConfigurationFunctionMap =
                 apiAggregationStrategy.getTranslatorFunctionMap();
         String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
-                ResourceOwner.HAMBURG_SUD.getOwner());
+                ApiAggregationStrategyMockUp.HAMBURG_SUD_ID);
         ScheduleTranslatorFunction scheduleTranslatorFunction = apiConfigurationFunctionMap.get(
                 buildInttraFunctionMapKey);
         Assert.assertTrue("TranslatorFunction implementation must be same ",
@@ -218,7 +220,7 @@ public class ApiAggregationStrategyTest {
         ImmutableMap<String, ScheduleTranslatorFunction> apiConfigurationFunctionMap =
                 apiAggregationStrategy.getTranslatorFunctionMap();
         String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
-                ResourceOwner.ALIANCA.getOwner());
+                ApiAggregationStrategyMockUp.ALIANCA_ID);
         ScheduleTranslatorFunction scheduleTranslatorFunction = apiConfigurationFunctionMap.get(
                 buildInttraFunctionMapKey);
         Assert.assertTrue("TranslatorFunction implementation must be same ",
@@ -235,7 +237,7 @@ public class ApiAggregationStrategyTest {
         ImmutableMap<String, ScheduleTranslatorFunction> apiConfigurationFunctionMap =
                 apiAggregationStrategy.getTranslatorFunctionMap();
         String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
-                ResourceOwner.CCNI.getOwner());
+                ApiAggregationStrategyMockUp.CCNI_ID);
         ScheduleTranslatorFunction scheduleTranslatorFunction = apiConfigurationFunctionMap.get(
                 buildInttraFunctionMapKey);
         Assert.assertTrue("TranslatorFunction implementation must be same ",
@@ -252,10 +254,9 @@ public class ApiAggregationStrategyTest {
         ImmutableMap<String, EnrichmentFunction> enrichmentFunctionMap = apiAggregationStrategy.
                 getEnrichmentFunctionMap();
         String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
-                ResourceOwner.INTTRA.getOwner());
+                ApiAggregationStrategyMockUp.INTTRA_ID);
         EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(buildInttraFunctionMapKey);
-        Assert.assertTrue("EnrichmentFunction implementation is of type ",
-                enrichmentFunction instanceof ElasticSearchScheduleEnrichmentFunction);
+        Assert.assertNull(enrichmentFunction);
     }
 
     /**
@@ -268,7 +269,7 @@ public class ApiAggregationStrategyTest {
         ImmutableMap<String, EnrichmentFunction> enrichmentFunctionMap = apiAggregationStrategy.
                 getEnrichmentFunctionMap();
         String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
-                ResourceOwner.HAMBURG_SUD.getOwner());
+                ApiAggregationStrategyMockUp.HAMBURG_SUD_ID);
         EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(buildInttraFunctionMapKey);
         Assert.assertTrue("EnrichmentFunction implementation is of type ",
                 enrichmentFunction instanceof HamburgSudScheduleEnrichmentFunction);
@@ -284,7 +285,7 @@ public class ApiAggregationStrategyTest {
         ImmutableMap<String, EnrichmentFunction> enrichmentFunctionMap = apiAggregationStrategy.
                 getEnrichmentFunctionMap();
         String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
-                ResourceOwner.ALIANCA.getOwner());
+                ApiAggregationStrategyMockUp.ALIANCA_ID);
         EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(buildInttraFunctionMapKey);
         Assert.assertTrue("EnrichmentFunction implementation is of type ",
                 enrichmentFunction instanceof HamburgSudScheduleEnrichmentFunction);
@@ -300,7 +301,7 @@ public class ApiAggregationStrategyTest {
         ImmutableMap<String, EnrichmentFunction> enrichmentFunctionMap = apiAggregationStrategy.
                 getEnrichmentFunctionMap();
         String buildInttraFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
-                ResourceOwner.CCNI.getOwner());
+                ApiAggregationStrategyMockUp.CCNI_ID);
         EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(buildInttraFunctionMapKey);
         Assert.assertTrue("EnrichmentFunction implementation is of type ",
                 enrichmentFunction instanceof HamburgSudScheduleEnrichmentFunction);

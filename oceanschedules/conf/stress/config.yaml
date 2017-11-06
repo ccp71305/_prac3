@@ -83,6 +83,7 @@ securityResources:
 serviceDiscovery:
   inttraResources:
     - type: inttra-oauth
+      id: 0
       owner: inttra
       method: GET
       protocol: https
@@ -98,6 +99,7 @@ serviceDiscovery:
       payload:
       authorizationRequired: false
     - type: carrier-data
+      id: 0
       owner: inttra
       method: GET
       protocol: https
@@ -111,6 +113,7 @@ serviceDiscovery:
       payload:
       authorizationRequired: true
     - type: schedule
+      id: 0
       owner: inttra
       method: POST
       protocol: http
@@ -125,6 +128,7 @@ serviceDiscovery:
       payload:
       authorizationRequired: true
     - type: geography
+      id: 0
       owner: inttra
       method: GET
       protocol: http
@@ -137,6 +141,7 @@ serviceDiscovery:
       payload:
       authorizationRequired: true
     - type: geography-by-code
+      id: 0
       owner: inttra
       method: GET
       protocol: https
@@ -150,7 +155,8 @@ serviceDiscovery:
       authorizationRequired: true
   carrierResources:
     - type: schedule
-      owner: 3
+      id: 3
+      owner: hamburgSud
       method: GET
       protocol: https
       domain: 5b7i6bwlol.execute-api.eu-central-1.amazonaws.com
@@ -163,7 +169,8 @@ serviceDiscovery:
       payload:
       authorizationRequired: false
     - type: schedule
-      owner: 8
+      id: 8
+      owner: alianca
       method: GET
       protocol: https
       domain: 5b7i6bwlol.execute-api.eu-central-1.amazonaws.com
@@ -176,7 +183,8 @@ serviceDiscovery:
       payload:
       authorizationRequired: false
     - type: schedule
-      owner: 81
+      id: 81
+      owner: ccni
       method: GET
       protocol: https
       domain: 5b7i6bwlol.execute-api.eu-central-1.amazonaws.com

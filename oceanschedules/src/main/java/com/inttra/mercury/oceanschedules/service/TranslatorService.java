@@ -25,10 +25,13 @@ import lombok.extern.slf4j.Slf4j;
 public class TranslatorService {
 
     private final Map<String, ScheduleTranslatorFunction> translatorFunctionMap;
+    private final ScheduleTranslatorFunction elasticSearchScheduleTranslator;
 
     @Inject
     public TranslatorService(ApiAggregationStrategy apiAggregationStrategy) {
         translatorFunctionMap = apiAggregationStrategy.getTranslatorFunctionMap();
+        elasticSearchScheduleTranslator = apiAggregationStrategy.
+                getInttraScheduleTranslatorFunction();
     }
 
     /**
@@ -42,28 +45,28 @@ public class TranslatorService {
      */
     public List<Schedule> translateCarrierSchedules(ServiceDiscoveryConfig serviceDiscoveryConfig,
             List<Map> scheduleData) {
-        if (serviceDiscoveryConfig != null && FunctionUtils.mapContainsKey(translatorFunctionMap,
-                ApiAggregationStrategy.
-                        buildScheduleFunctionMapKey(serviceDiscoveryConfig.getOwner()))) {
-            String apiOwner = serviceDiscoveryConfig.getOwner();
-            ScheduleTranslatorFunction translatorFunction = translatorFunctionMap.get(
-                    ApiAggregationStrategy.buildScheduleFunctionMapKey(apiOwner));
-            List<Schedule> translatedSchedules;
-            if (ResourceOwner.INTTRA.getOwner().equals(apiOwner)) {
-                translatedSchedules = translatorFunction.translate(
-                        extractDefaultCarrierScheduleResultHits(scheduleData));
-                replaceCarrierIdWithScacCodes(translatedSchedules, serviceDiscoveryConfig.
-                        getCarrierDataMapping());
-            } else {
-                translatedSchedules = translatorFunction.translate(scheduleData);
-            }
-            return translatedSchedules;
+        List<Schedule> translatedSchedules;
+        if (ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryConfig.getOwner())) {
+            translatedSchedules = elasticSearchScheduleTranslator.translate(
+                    extractDefaultCarrierScheduleResultHits(scheduleData));
+            replaceCarrierIdWithScacCodes(translatedSchedules, serviceDiscoveryConfig.
+                    getCarrierDataMapping());
         } else {
-            log.error(
-                    "translateCarrierSchedules() -> no translator available to interpret schedule data");
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.SCHEDULE_TRANSLATOR_NOT_AVAILABLE);
+            String carrierIdKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
+                    serviceDiscoveryConfig.getId());
+            if (FunctionUtils.mapContainsKey(translatorFunctionMap, carrierIdKey)) {
+                String carrierId = serviceDiscoveryConfig.getId();
+                ScheduleTranslatorFunction translatorFunction = translatorFunctionMap.get(
+                        ApiAggregationStrategy.buildScheduleFunctionMapKey(carrierId));
+                translatedSchedules = translatorFunction.translate(scheduleData);
+            } else {
+                log.error(
+                        "translateCarrierSchedules() -> no translator available to interpret schedule data");
+                throw new MercuryOSServiceException(
+                        MercuryOSServiceException.MER_OSSVC_EX.SCHEDULE_TRANSLATOR_NOT_AVAILABLE);
+            }
         }
+        return translatedSchedules;
     }
 
     /**
