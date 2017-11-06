@@ -144,8 +144,8 @@ public class ExcelRowToForecastMapper {
         allocationPreference.setRateType(rate);
 
         if (isNotBlank(contractNumber)) {
-            LocalDate effectiveFrom = contractEffectiveFrom.isEmpty() ? null : LocalDate.parse(contractEffectiveFrom, DATE_FORMATTER);
-            LocalDate effectiveTo = contractEffectiveTo.isEmpty() ? null : LocalDate.parse(contractEffectiveTo, DATE_FORMATTER);
+            LocalDate effectiveFrom = (null!=contractEffectiveFrom && !contractEffectiveFrom.isEmpty())? LocalDate.parse(contractEffectiveFrom, DATE_FORMATTER) :null;
+            LocalDate effectiveTo   = (null!=contractEffectiveTo   && !contractEffectiveTo.isEmpty())  ? LocalDate.parse(contractEffectiveTo, DATE_FORMATTER)   :null;
             String contractId = Contract.constructPrimaryKey(globalParticipantId, contractNumber, effectiveFrom, effectiveTo);
             allocationPreference.setContractId(contractId);
         }

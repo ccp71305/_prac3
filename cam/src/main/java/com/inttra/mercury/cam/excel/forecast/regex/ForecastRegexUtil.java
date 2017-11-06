@@ -66,7 +66,7 @@ public class ForecastRegexUtil {
             throw new ExcelConversionException("Unable to proceed due to wrong contract format: " + contract);
         }
 
-        return matcher.group(2);
+        return matcher.group(3);
     }
 
     //'123456789111111' (05/10/17-06/10/19) -> '06/10/19'
@@ -80,6 +80,6 @@ public class ForecastRegexUtil {
             throw new ExcelConversionException("Unable to proceed due to wrong contract format: " + contract);
         }
 
-        return matcher.group(3);
+        return matcher.group(4);
     }
 }
