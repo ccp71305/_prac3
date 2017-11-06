@@ -22,27 +22,33 @@ public class CarrierLocator implements PartyLocator {
 	public Optional<String> getParty(Input i) {
 		Optional<String> carrierId = i.getCarrierId();
 		if (carrierId.isPresent()) {
+			// see if it is a valid inttra ID
 			if (ps.isValidInttraId(carrierId.get())) {
 				return carrierId;
 			}
 			else {
-				throw new IllegalArgumentException(String.format("Invalid INTTRA id %s", carrierId.get()));
+				Optional<String> scac = ps.resolveScac(carrierId.get());
+				if (scac.isPresent()) {
+					return scac;
+				}
+				else {
+					if (i.getSubmitterId().isPresent()) {
+						Optional<String> alias = ps.resolvePartyAlias(i.getSubmitterId().get(), carrierId.get());
+						if (alias.isPresent()) {
+							return alias;
+						}
+						else {
+							throw new IllegalArgumentException(String.format("Can't resolve carrier from partyId %s", carrierId));
+						}
+					}
+					else {
+						throw new IllegalArgumentException(String.format("Can't resolve carrier from partyId %s", carrierId));
+					}
+				}
 			}
 		}
 		else {
-			Optional<String> carrierScac = i.getCarrierScac();
-			if (carrierScac.isPresent()) {
-				carrierId = ps.resolveScac(carrierScac.get());
-				if (carrierId.isPresent()) {
-					return carrierId;
-				}
-				else {
-					throw new IllegalArgumentException(String.format("Can't resolve carrier from SCAC %s", carrierScac));
-				}
-			}
-			else {
-				return Optional.empty();
-			}
+			return Optional.empty();
 		}
 	}
 

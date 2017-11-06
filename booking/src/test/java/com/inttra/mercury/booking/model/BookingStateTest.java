@@ -6,6 +6,7 @@ import java.util.Set;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import com.inttra.mercury.booking.exceptions.BookingStateTransitionException;
 import com.inttra.mercury.util.CollectionSupport;
 
 public class BookingStateTest {
@@ -28,8 +29,10 @@ public class BookingStateTest {
 				BookingState.calcTransition(Optional.of(from), PartyRole.CARRIER_COUNTERPARTY, BookingAction.AMEND);
 				Assert.fail(String.format("Expected transition failure %s"));
 			}
-			catch (Exception e) {
-				// expected
+			catch (BookingStateTransitionException e) {
+				String messageTemplate = e.getMessageTemplate();
+				Assert.assertNotNull(messageTemplate);
+				Assert.assertEquals(messageTemplate, BookingState.MESSAGES.getString("calcTransition.AMEND").get());
 			}
 		}
 		
@@ -67,8 +70,10 @@ public class BookingStateTest {
 					BookingState.calcTransition(Optional.of(from), PartyRole.CARRIER_COUNTERPARTY, action);
 					Assert.fail(String.format("Expected transition failure for %s on %s", action, from));
 				}
-				catch (Exception e) {
-					// expected
+				catch (BookingStateTransitionException e) {
+					String messageTemplate = e.getMessageTemplate();
+					Assert.assertNotNull(messageTemplate);
+					Assert.assertEquals(messageTemplate, BookingState.MESSAGES.getString("calcTransition.default").get());
 				}
 			}
 		}
@@ -96,8 +101,10 @@ public class BookingStateTest {
 			BookingState.calcTransition(Optional.of(BookingState.REPLACED), PartyRole.CARRIER, BookingAction.DECLINE);
 			Assert.fail(String.format("Expected transition failure for %s on %s", BookingAction.DECLINE, BookingState.REPLACED));
 		}
-		catch (Exception e) { 
-			// expected
+		catch (BookingStateTransitionException e) { 
+			String messageTemplate = e.getMessageTemplate();
+			Assert.assertNotNull(messageTemplate);
+			Assert.assertEquals(messageTemplate, BookingState.MESSAGES.getString("calcTransition.default").get());
 		}
 
 	}
@@ -118,8 +125,10 @@ public class BookingStateTest {
 				BookingState.calcTransition(Optional.of(from), PartyRole.CARRIER, BookingAction.CONFIRM);
 				Assert.fail(String.format("Expected transition failure for %s on %s", BookingAction.CONFIRM, from));
 			}
-			catch (Exception e) {
-				// expected
+			catch (BookingStateTransitionException e) {
+				String messageTemplate = e.getMessageTemplate();
+				Assert.assertNotNull(messageTemplate);
+				Assert.assertEquals(messageTemplate, BookingState.MESSAGES.getString("calcTransition.default").get());
 			}
 		}
 
@@ -136,8 +145,10 @@ public class BookingStateTest {
 					BookingState.calcTransition(Optional.of(from), PartyRole.CARRIER, BookingAction.ACKNOWLEDGE);
 					Assert.fail(String.format("Expected transition failure for %s on %s", BookingAction.ACKNOWLEDGE, from));
 				}
-				catch (Exception e) {
-					// expected
+				catch (BookingStateTransitionException e) {
+					String messageTemplate = e.getMessageTemplate();
+					Assert.assertNotNull(messageTemplate);
+					Assert.assertEquals(messageTemplate, BookingState.MESSAGES.getString("calcTransition.default").get());
 				}
 			}
 			else {
@@ -152,8 +163,10 @@ public class BookingStateTest {
 				BookingState.calcTransition(Optional.of(from), PartyRole.CARRIER, BookingAction.ACKNOWLEDGE);
 				Assert.fail(String.format("Expected transition failure for %s on %s", BookingAction.ACKNOWLEDGE, from));
 			}
-			catch (Exception e) {
-				// expected
+			catch (BookingStateTransitionException e) {
+				String messageTemplate = e.getMessageTemplate();
+				Assert.assertNotNull(messageTemplate);
+				Assert.assertEquals(messageTemplate, BookingState.MESSAGES.getString("calcTransition.default").get());
 			}
 		}
 
@@ -174,8 +187,10 @@ public class BookingStateTest {
 			try {
 				BookingState.calcTransition(Optional.of(from), PartyRole.CARRIER, BookingAction.REPLACE);
 			}
-			catch (Exception e) {
-				// expected
+			catch (BookingStateTransitionException e) {
+				String messageTemplate = e.getMessageTemplate();
+				Assert.assertNotNull(messageTemplate);
+				Assert.assertEquals(messageTemplate, BookingState.MESSAGES.getString("calcTransition.default").get());
 			}
 		}
 
@@ -194,8 +209,9 @@ public class BookingStateTest {
 					BookingState.calcTransition(Optional.of(from), PartyRole.CARRIER, action);
 					Assert.fail();
 				}
-				catch (Exception e) {
-					// expected
+				catch (BookingStateTransitionException e) {
+					String messageTemplate = e.getMessageTemplate();
+					Assert.assertNotNull(messageTemplate);
 				}
 			}
 		}

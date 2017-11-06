@@ -19,29 +19,29 @@ public class SubmitterLocatorTest {
 		PlatformService ps = Mockito.mock(PlatformService.class);
 		Mockito.when(ps.isValidInttraId(Mockito.eq(submitterId))).thenReturn(true);
 		
-		Input i = Mockito.mock(Input.class);
-		Mockito.when(i.getSubmitterId()).thenReturn(Optional.of(submitterId));
+		Input i = new Input();
+		i.setSubmitterId(Optional.of(submitterId));
 		
 		SubmitterLocator sl = new SubmitterLocator(ps);
 
 		Assert.assertEquals(sl.getParty(i), Optional.of(submitterId));
 		
-		Mockito.verify(i).getSubmitterId();
 		Mockito.verify(ps).isValidInttraId(Mockito.eq(submitterId));
-		Mockito.verifyNoMoreInteractions(ps, i);
+		Mockito.verifyNoMoreInteractions(ps);
 
 	}
 	
 	@Test(expectedExceptions = IllegalArgumentException.class)
-	public void testGetPartyWithInvalidInttraId() throws Exception {
+	public void testGetPartyWithUnresolvableSubmitterId() throws Exception {
 		
 		String submitterId = TestSupport.genRandomString("SHIPPER_");
 		
 		PlatformService ps = Mockito.mock(PlatformService.class);
 		Mockito.when(ps.isValidInttraId(Mockito.eq(submitterId))).thenReturn(false);
-		
-		Input i = Mockito.mock(Input.class);
-		Mockito.when(i.getSubmitterId()).thenReturn(Optional.of(submitterId));
+		Mockito.when(ps.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterId))).thenReturn(Optional.empty());
+
+		Input i = new Input();
+		i.setSubmitterId(Optional.of(submitterId));
 		
 		SubmitterLocator sl = new SubmitterLocator(ps);
 		
@@ -56,19 +56,17 @@ public class SubmitterLocatorTest {
 		
 		PlatformService ps = Mockito.mock(PlatformService.class);
 		Mockito.when(ps.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterAlias))).thenReturn(Optional.of(submitterId));
-				
-		Input i = Mockito.mock(Input.class);
-		Mockito.when(i.getSubmitterId()).thenReturn(Optional.empty());
-		Mockito.when(i.getSubmitterAlias()).thenReturn(Optional.of(submitterAlias));
+
+		Input i = new Input();
+		i.setSubmitterId(Optional.of(submitterAlias));
 		
 		SubmitterLocator sl = new SubmitterLocator(ps);
 
 		Assert.assertEquals(sl.getParty(i), Optional.of(submitterId));
 		
+		Mockito.verify(ps).isValidInttraId(Mockito.eq(submitterAlias));
 		Mockito.verify(ps).resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterAlias));
-		Mockito.verify(i).getSubmitterId();
-		Mockito.verify(i).getSubmitterAlias();
-		Mockito.verifyNoMoreInteractions(ps, i);
+		Mockito.verifyNoMoreInteractions(ps);
 	}
 	
 	@Test(expectedExceptions = IllegalArgumentException.class)
@@ -80,8 +78,7 @@ public class SubmitterLocatorTest {
 		Mockito.when(ps.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(alias))).thenReturn(Optional.empty());
 				
 		Input i = Mockito.mock(Input.class);
-		Mockito.when(i.getSubmitterId()).thenReturn(Optional.empty());
-		Mockito.when(i.getSubmitterAlias()).thenReturn(Optional.of(alias));
+		Mockito.when(i.getSubmitterId()).thenReturn(Optional.of(alias));
 		
 		SubmitterLocator sl = new SubmitterLocator(ps);
 
@@ -90,13 +87,12 @@ public class SubmitterLocatorTest {
 	}
 	
 	@Test
-	public void testGetPartyWithNoInttraIdOrAlias() throws Exception {
+	public void testGetPartyWithNoSubmitterId() throws Exception {
 		
 		PlatformService ps = Mockito.mock(PlatformService.class);
 				
 		Input i = Mockito.mock(Input.class);
 		Mockito.when(i.getSubmitterId()).thenReturn(Optional.empty());
-		Mockito.when(i.getSubmitterAlias()).thenReturn(Optional.empty());
 
 		SubmitterLocator sl = new SubmitterLocator(ps);
 		

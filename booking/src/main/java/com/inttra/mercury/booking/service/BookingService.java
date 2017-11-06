@@ -26,7 +26,7 @@ import com.inttra.mercury.booking.resources.BookingView;
 public class BookingService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(BookingService.class);
-
+	
 	private PlatformService ps;
 	
 	private BookingDao bd;
@@ -40,7 +40,7 @@ public class BookingService {
 	private BookingLocator bl;
 	
 	private BookingEventRelay relay;
-	
+		
 	@Inject
 	public BookingService(PlatformService ps, BookingDao bd, BookingDetailDao bdd, CarrierLocator cl, SubmitterLocator sl, BookingLocator bl, BookingEventRelay relay) {
 		this.ps = ps;
@@ -235,9 +235,9 @@ public class BookingService {
 			throw new IllegalArgumentException(String.format("Can't determine action for input %s", i));
 		}
 		
-		Optional<String> carrierId = cl.getParty(i);
-		
 		Optional<String> submitterId = sl.getParty(i);
+		
+		Optional<String> carrierId = cl.getParty(i);
 		
 		// TODO: validate principal vs. carrierId/submitterId as defined in the message
 
@@ -258,10 +258,10 @@ public class BookingService {
 				return create(p, carrierId.get(), submitterId, PartyRole.CARRIER_COUNTERPARTY, i);
 			case CONFIRM:
 				if (b.isPresent()) {
-					return create(p, carrierId.get(), submitterId, PartyRole.CARRIER, i);
+					return confirm(p, carrierId, submitterId, b.get(), i);
 				}
 				else {
-					return confirm(p, carrierId, submitterId, b.get(), i);
+					return create(p, carrierId.get(), submitterId, PartyRole.CARRIER, i);
 				}
 			default:
 				throw new IllegalStateException(String.format("Unkown action %s", action));

@@ -1,17 +1,22 @@
 package com.inttra.mercury.booking.model;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import javax.validation.constraints.NotNull;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.dao.OptionalStringTypeConverter;
 
 @DynamoDBDocument
 public class Input {
 	
+	@NotNull
 	private BookingAction action;
 	
 	private Optional<String> bookingId = Optional.empty();
@@ -22,15 +27,7 @@ public class Input {
 	
 	private Optional<String> submitterId = Optional.empty();
 	
-	private Optional<String> submitterAlias = Optional.empty();
-	
-	private Optional<String> carrierId = Optional.empty();
-	
-	private Optional<String> carrierScac = Optional.empty();
-	
-	private Optional<String> shipperId = Optional.empty();
-	
-	private Optional<String> forwarderId = Optional.empty();
+	private List<Party> parties = new ArrayList<Party>();
 	
 	public Input() {
 		super();
@@ -82,31 +79,31 @@ public class Input {
 		this.submitterId = submitterInttraId;
 	}
 
-	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
-	public Optional<String> getSubmitterAlias() {
-		return submitterAlias;
+	@DynamoDBAttribute
+	public List<Party> getParties() {
+		return parties;
 	}
 
-	public void setSubmitterAlias(Optional<String> submitterPartnerAlias) {
-		this.submitterAlias = submitterPartnerAlias;
+	public void setParties(List<Party> parties) {
+		this.parties = parties;
+	}
+	
+	public void addParties(Party party) {
+		parties.add(party);
 	}
 
+	@JsonIgnore
+	public Optional<Party> getSinglePartyOfType(PartyRole pr) {
+		return parties.stream().filter(x -> x.getRole() == pr).findFirst();
+	}
+	
 	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
 	public Optional<String> getCarrierId() {
-		return carrierId;
+		return getSinglePartyOfType(PartyRole.CARRIER).map(x -> x.getPartyId());
 	}
 
-	public void setCarrierId(Optional<String> carrierInttraId) {
-		this.carrierId = carrierInttraId;
-	}
-
-	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
-	public Optional<String> getCarrierScac() {
-		return carrierScac;
-	}
-
-	public void setCarrierScac(Optional<String> carrierScac) {
-		this.carrierScac = carrierScac;
+	public void setCarrierId(Optional<String> carrierId) {
+		carrierId.ifPresent(x -> parties.add(new Party(PartyRole.CARRIER, x)));
 	}
 
 	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
@@ -120,20 +117,20 @@ public class Input {
 
 	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
 	public Optional<String> getShipperId() {
-		return shipperId;
+		return getSinglePartyOfType(PartyRole.SHIPPER).map(x -> x.getPartyId());
 	}
 
 	public void setShipperId(Optional<String> shipperId) {
-		this.shipperId = shipperId;
+		shipperId.ifPresent(x -> parties.add(new Party(PartyRole.CARRIER, x)));
 	}
 
 	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
 	public Optional<String> getForwarderId() {
-		return forwarderId;
+		return getSinglePartyOfType(PartyRole.FORWARDER).map(x -> x.getPartyId());
 	}
 
 	public void setForwarderId(Optional<String> forwarderId) {
-		this.forwarderId = forwarderId;
+		forwarderId.ifPresent(x -> parties.add(new Party(PartyRole.CARRIER, x)));
 	}
 
 	@Override
@@ -141,14 +138,11 @@ public class Input {
 		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((action == null) ? 0 : action.hashCode());
-		result = prime * result + ((carrierId == null) ? 0 : carrierId.hashCode());
-		result = prime * result + ((carrierScac == null) ? 0 : carrierScac.hashCode());
-		result = prime * result
-				+ ((bookingId == null) ? 0 : bookingId.hashCode());
+		result = prime * result + ((bookingId == null) ? 0 : bookingId.hashCode());
 		result = prime * result + ((carrierReferenceNumber == null) ? 0 : carrierReferenceNumber.hashCode());
+		result = prime * result + ((parties == null) ? 0 : parties.hashCode());
 		result = prime * result + ((shipmentId == null) ? 0 : shipmentId.hashCode());
 		result = prime * result + ((submitterId == null) ? 0 : submitterId.hashCode());
-		result = prime * result + ((submitterAlias == null) ? 0 : submitterAlias.hashCode());
 		return result;
 	}
 
@@ -163,16 +157,6 @@ public class Input {
 		Input other = (Input) obj;
 		if (action != other.action)
 			return false;
-		if (carrierId == null) {
-			if (other.carrierId != null)
-				return false;
-		} else if (!carrierId.equals(other.carrierId))
-			return false;
-		if (carrierScac == null) {
-			if (other.carrierScac != null)
-				return false;
-		} else if (!carrierScac.equals(other.carrierScac))
-			return false;
 		if (bookingId == null) {
 			if (other.bookingId != null)
 				return false;
@@ -183,6 +167,11 @@ public class Input {
 				return false;
 		} else if (!carrierReferenceNumber.equals(other.carrierReferenceNumber))
 			return false;
+		if (parties == null) {
+			if (other.parties != null)
+				return false;
+		} else if (!parties.equals(other.parties))
+			return false;
 		if (shipmentId == null) {
 			if (other.shipmentId != null)
 				return false;
@@ -192,11 +181,6 @@ public class Input {
 			if (other.submitterId != null)
 				return false;
 		} else if (!submitterId.equals(other.submitterId))
-			return false;
-		if (submitterAlias == null) {
-			if (other.submitterAlias != null)
-				return false;
-		} else if (!submitterAlias.equals(other.submitterAlias))
 			return false;
 		return true;
 	}

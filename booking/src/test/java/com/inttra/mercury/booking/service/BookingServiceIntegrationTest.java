@@ -23,10 +23,11 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 
 		// XXX integrate with platform at some point
 		PlatformService ps = Mockito.mock(PlatformService.class);
-		Mockito.when(ps.resolveScac(Mockito.anyString())).thenReturn(Optional.of("800000"));	
+		Mockito.when(ps.resolveScac(Mockito.eq("ABCD"))).thenReturn(Optional.of("800000"));	
 		Mockito.when(ps.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.anyString())).thenReturn(Optional.of("999999"));
-
-		Mockito.when(ps.isValidInttraId(Mockito.anyString())).thenReturn(true);
+		Mockito.when(ps.isValidInttraId(Mockito.eq("800000"))).thenReturn(true);
+		Mockito.when(ps.isValidInttraId(Mockito.eq("787878"))).thenReturn(true);
+		
 		BookingDao bd = new BookingDao(getMapper());
 		BookingDetailDao bdd = new BookingDetailDao(getMapper());
 		CarrierLocator cl = new CarrierLocator(ps);

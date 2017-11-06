@@ -28,23 +28,17 @@ public class SubmitterLocator implements PartyLocator {
 				return submitterId;
 			}
 			else {
-				throw new IllegalArgumentException(String.format("Invalid INTTRA id %s", submitterId));
+				Optional<String> submitterAlias = ps.resolvePartyAlias(INTTRA_ALIAS_OWNER, submitterId.get());
+				if (submitterAlias.isPresent()) {
+					return submitterAlias;
+				}
+				else {
+					throw new IllegalArgumentException(String.format("Can't resolve submitter from partyId %s", submitterId));
+				}
 			}
 		}
 		else {
-			Optional<String> submitterAlias = i.getSubmitterAlias(); 
-			if (submitterAlias.isPresent()) {
-				submitterId =  ps.resolvePartyAlias(INTTRA_ALIAS_OWNER, submitterAlias.get());
-				if (submitterId.isPresent()) {
-					return submitterId;
-				}
-				else {
-					throw new IllegalArgumentException(String.format("Can't resolve partner alias %s", i.getSubmitterAlias()));
-				}
-			}
-			else {
-				return Optional.empty();
-			}
+			return Optional.empty();
 		}
 	}
 

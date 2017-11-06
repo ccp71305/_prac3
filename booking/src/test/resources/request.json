@@ -1,1 +1,4 @@
-{ "carrierId" : "800000", "submitterId" : "787878", "action" : "REQUEST" }
+{ "parties": [ {
+    "role" : "CARRIER",
+    "partyId" : "800000" } ],
+  "submitterId" : "787878", "action" : "REQUEST" }

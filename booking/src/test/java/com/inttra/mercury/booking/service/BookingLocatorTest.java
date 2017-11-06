@@ -60,7 +60,6 @@ public class BookingLocatorTest {
 		Mockito.when(i.getAction()).thenReturn(BookingAction.ACKNOWLEDGE);
 		Mockito.when(i.getCarrierId()).thenReturn(Optional.of(carrierId));
 		Mockito.when(i.getSubmitterId()).thenReturn(Optional.empty());
-		Mockito.when(i.getSubmitterAlias()).thenReturn(Optional.empty());
 		
 		BookingLocator locator = new BookingLocator(bd);
 		

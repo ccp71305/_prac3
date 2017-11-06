@@ -39,6 +39,19 @@ public class BookingServiceTest {
 
 	}
 	
+	@Test(expectedExceptions = IllegalArgumentException.class)
+	public void testHandleNoAction() throws Exception {
+
+		Principal p = Mockito.mock(Principal.class);
+		
+		Input i = new Input();
+		
+		BookingService bs = newBookingServiceWithMocks();
+
+		bs.handle(p, i);
+		
+	}
+	
 	@Test
 	public void testCreateFromConfirm() throws Exception {
 		testCreate(BookingAction.CONFIRM, PartyRole.CARRIER, BookingState.CONFIRMED);

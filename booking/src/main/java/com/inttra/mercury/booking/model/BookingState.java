@@ -7,6 +7,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.inttra.mercury.booking.exceptions.BookingStateTransitionException;
+import com.inttra.mercury.util.MessageSupport;
+
 public enum BookingState {
 	
 	REQUESTED(true),
@@ -26,6 +29,8 @@ public enum BookingState {
 	public boolean isActive() {
 		return active;
 	}
+	
+	public static final MessageSupport MESSAGES = new MessageSupport("BookingState");
 	
 	public static final Set<BookingState> ACTIVE = Arrays.stream(values()).filter(x -> x.isActive()).collect(Collectors.toSet());
 	
@@ -68,14 +73,15 @@ public enum BookingState {
 	};
 	
 	/**
-	 * Return the state indicated by the combination of from, role and action or throw an IllegalStateException
+	 * Return the state indicated by the combination of from, role and action or throw an StateTransitionException if
 	 * no transition is defined.
 	 */
-	public static final Optional<BookingState> calcTransition(Optional<BookingState> from, PartyRole pr, BookingAction action) throws Exception {
+	public static final Optional<BookingState> calcTransition(Optional<BookingState> from, PartyRole pr, BookingAction action) {
 		Transition bst = new Transition(from, pr, action);
 		Optional<BookingState> to = transitions.get(bst);
 		if (to == null) {
-			throw new IllegalStateException(String.format("No transition defined for %s from %s by %s", action, from, pr));
+			String messageTemplate = MESSAGES.getString(String.format("calcTransition.%s", action), "calcTransition.default");
+			throw new BookingStateTransitionException(messageTemplate, from, pr, action);
 		}
 		else {
 			return to;

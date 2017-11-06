@@ -1,1 +1,1 @@
-{ "carrierScac" : "ABCD", "submitterId" : "787878", "action" : "REQUEST" }
+{ "parties" : [ { "role" : "CARRIER", "partyId" :"ABCD" } ], "submitterId" : "787878", "action" : "REQUEST" }

@@ -2,9 +2,13 @@ package com.inttra.mercury.booking.service;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+
+import javax.validation.ConstraintViolation;
 
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.Input;
 import com.inttra.mercury.util.CollectionSupport;
 
 public class BookingResult {
@@ -14,6 +18,8 @@ public class BookingResult {
 	private List<BookingDetail> details;
 	
 	private BookingDisposition disposition;
+	
+	private Set<ConstraintViolation<Input>> errors;
 	
 	public BookingResult() {
 		this(null, Collections.emptyList(), BookingDisposition.IGNORED);
@@ -33,6 +39,11 @@ public class BookingResult {
 		this.disposition = disposition;
 	}
 	
+	public BookingResult(Set<ConstraintViolation<Input>> errors) {
+		this.errors = errors;
+		this.disposition = BookingDisposition.REJECTED;
+	}
+	
 	public Booking getBooking() {
 		return b;
 	}
@@ -43,5 +54,9 @@ public class BookingResult {
 
 	public BookingDisposition getDisposition() {
 		return disposition;
+	}
+	
+	public Set<ConstraintViolation<Input>> getErrors() {
+		return errors;
 	}
 }
