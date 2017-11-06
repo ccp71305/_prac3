@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -30,22 +31,16 @@ public class AllocationService {
                     .build();
     }
 
-    public List<Allocation> createAllocation(final List<Allocation> allocations,
-                                              final Allocation allocation) {
+    public List<Allocation> updateAllocation(final List<Allocation> allocations,
+                                             final Allocation allocation) {
         final List<Allocation> results = allocations == null ? new ArrayList<>() : allocations;
-        if (!results.contains(allocation)) {
+        final Optional<Allocation> optionalAllocation = results.stream()
+                .filter(a -> a.equals(allocation))
+                .findFirst();
+        optionalAllocation.ifPresent(a -> a.setQuantity(allocation.getQuantity()));
+        if (!optionalAllocation.isPresent()) {
             results.add(allocation);
         }
-        return results;
-    }
-
-    public List<Allocation> updateAllocation(final List<Allocation> allocations,
-                                              final Allocation allocation) {
-        final List<Allocation> results = allocations == null ? new ArrayList<>() : allocations;
-        results.stream()
-                .filter(a -> a.equals(allocation))
-                .findFirst()
-                .ifPresent(a -> a.setQuantity(allocation.getQuantity()));
         return results;
     }
 

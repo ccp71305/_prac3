@@ -42,38 +42,6 @@ public class AllocationResource {
         this.forecastService = forecastService;
     }
 
-    @POST
-    @Timed
-    public List<Allocation> create(@Context SecurityContext securityContext,
-                                   @QueryParam("forecastId") String forecastId,
-                                   @QueryParam("supplyId") String supplyId,
-                                   @QueryParam("quantity") int quantity) {
-        final User user = (User) securityContext.getUserPrincipal();
-
-        try {
-            final int inttraCompanyId = user.getCompanyId();
-            final Optional<Forecast> optionalForecast = forecastService.findOne(inttraCompanyId, forecastId);
-            final Optional<Supply> optionalSupply = supplyService.findOne(inttraCompanyId, supplyId);
-            final Allocation allocation = allocationService.generateAllocation(forecastId, supplyId, quantity);
-
-            optionalSupply.map(supply -> {
-                supply.setAllocations(allocationService.createAllocation(supply.getAllocations(), allocation));
-                supplyService.save(user, supply);
-                return supply;
-            }).orElseThrow(NotFoundException::new);
-
-            optionalForecast.map(forecast -> {
-                forecast.setAllocations(allocationService.createAllocation(forecast.getAllocations(), allocation));
-                forecastService.save(user, forecast);
-                return forecast;
-            }).orElseThrow(NotFoundException::new);
-
-            return optionalSupply.get().getAllocations();
-        } catch (NetworkParticipantNotFoundException e) {
-            throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
-        }
-    }
-
     @PUT
     @Timed
     public List<Allocation> update(@Context SecurityContext securityContext,
