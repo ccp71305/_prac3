@@ -4,6 +4,8 @@ package com.inttra.mercury.booking;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.dao.CreateTables;
+import com.inttra.mercury.booking.dao.DeleteTables;
 import com.inttra.mercury.booking.resources.BookingResource;
 import com.inttra.mercury.util.CollectionSupport;
 
@@ -13,7 +15,8 @@ public class BookingApplication {
 
         InttraServer<BookingConfig> server = InttraServer.<BookingConfig>builder()
                 .moduleGenerator(BookingApplicationInjector::generator)
-                //.command() // Custom Commands
+                .command(new CreateTables()) // Custom Commands
+                .command(new DeleteTables())
                 //.tasks() // Custom Tasks.
                 //.bundle(Assets) // Include Asset Bundle
                 //.exceptionMappers(List<ExceptionMappers) //Custom Exception Mappers

@@ -9,6 +9,10 @@ public class BookingConfig extends ApplicationConfiguration {
 	private String signingRegion;
 	
 	private String environment;
+	
+	private Long readCapacityUnits = 25L;
+	
+	private Long writeCapacityUnits = 25L;
 
 	public String getRegionEndpoint() {
 		return regionEndpoint;
@@ -32,6 +36,22 @@ public class BookingConfig extends ApplicationConfiguration {
 
 	public void setEnvironment(String environment) {
 		this.environment = environment;
+	}
+
+	public Long getReadCapacityUnits() {
+		return readCapacityUnits;
+	}
+
+	public void setReadCapacityUnits(Long readCapacityUnits) {
+		this.readCapacityUnits = readCapacityUnits;
+	}
+
+	public Long getWriteCapacityUnits() {
+		return writeCapacityUnits;
+	}
+
+	public void setWriteCapacityUnits(Long writeCapacityUnits) {
+		this.writeCapacityUnits = writeCapacityUnits;
 	}
 	
 }

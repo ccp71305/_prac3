@@ -47,8 +47,8 @@ serviceDefinitions:
     uri: http://localhost:8095
 
 
-# set this specify a prefix for DynamoDB tables, e.g. local, dev, qa, cv, etc.
-#environment: local
+# set this specify a prefix for DynamoDB tables of the form <acct>_<env>_booking, e.g:
+#environment: inttra_int_booking
 
 # set these when running the local Dynamo emulator
 #regionEndpoint: http://localhost:8000

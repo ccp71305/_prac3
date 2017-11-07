@@ -63,9 +63,13 @@ update Token set grantType = 'client_credentials';
 
 2. `mvn -pl booking -am clean package`
 
-3. `java -jar java -cp booking/target/booking-1.0.jar com.inttra.mercury.booking.dao.CreateTables -e http://localhost:8000 -s us-west-2 -E local`
+3. Create a configuration file named `conf/local.yaml` as `cp conf/sample.yaml conf/local.yaml`
 
-At any time you can drop your DynamoDB tables via `java -jar java -cp booking/target/booking-1.0.jar com.inttra.mercury.booking.dao.DeleteTables -e http://localhost:8000 -s us-west-2 -E local`
+4. Edit this file and uncomment the regionEndpoint and signingRegion properties. Change the environment string to "local"
+
+5. `java -jar java -cp booking/target/booking-1.0.jar create-tables conf/local.yaml`
+
+At any time you can drop your DynamoDB tables via `java -jar java -cp booking/target/booking-1.0.jar delete-tables conf/local.yaml`
 
 # Integration Test Configuration
 

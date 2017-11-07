@@ -9,33 +9,37 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.ResourceNotFoundException;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.util.CollectionSupport;
 
+import io.dropwizard.cli.ConfiguredCommand;
+import io.dropwizard.setup.Bootstrap;
 import net.sourceforge.argparse4j.inf.Namespace;
 
-public class DeleteTables extends AbstractDynamoCommand {
+public class DeleteTables extends ConfiguredCommand<BookingConfig> {
 	
 	private static final Logger logger = LoggerFactory.getLogger(DeleteTables.class);
 	
-	@Override
-	public String getDescription() {
-		return "Delete all of the booking DynamoDB tables";
+	public DeleteTables() {
+		super("delete-tables", "Delete all of the booking DynamoDB tables");
 	}
 	
 	@Override
-	public void doCommand(AmazonDynamoDB client, Namespace ns) throws Exception {
+	protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace, BookingConfig bookingConfig) throws Exception {
 		
-		DynamoDBMapper mapper = DynamoSupport.newMapper(client, ns);
+		AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
+
+		DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
 		
 		List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, Booking.class);
 		
 		for (Class<?> table : tables) {
-			DynamoDBTableMapper<?, ?, ?> ddtm = mapper.newTableMapper(table);
+			DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
 			try {
-				String tableName = ddtm.describeTable().getTableName();
-				ddtm.deleteTableIfExists();
+				String tableName = tableMapper.describeTable().getTableName();
+				tableMapper.deleteTableIfExists();
 				logger.info(String.format("Deleted table %s", tableName));
 			}
 			catch (ResourceNotFoundException e) {
@@ -44,10 +48,6 @@ public class DeleteTables extends AbstractDynamoCommand {
 		}
 		
 		logger.info("Deleted tables");
-	}
-
-	public static void main(String[] args) throws Exception {
-		new DeleteTables().doMain(args);
 	}
 
 }
