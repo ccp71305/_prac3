@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.bookingnotice.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeService;
@@ -37,11 +38,11 @@ public class BookingNoticeResource {
     @Timed
     public Response submitBookings(@Context SecurityContext securityContext,
                                    List<BookingNotice> bookingNotices) {
-        final User user = (User) securityContext.getUserPrincipal();
+        final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
         Response response;
         try {
             checkIfRequestLarge(bookingNotices);
-            String trackingId = bookingNoticeService.submitBookings(bookingNotices, user);
+            String trackingId = bookingNoticeService.submitBookings(bookingNotices, principal);
             response = Response.status(Response.Status.OK)
                     .entity(responseHandler.createSuccessResponse(trackingId))
                     .build();
