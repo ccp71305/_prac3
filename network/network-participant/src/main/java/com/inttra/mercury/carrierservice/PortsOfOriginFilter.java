@@ -56,7 +56,6 @@ public class PortsOfOriginFilter {
         return firstOrigin == Integer.MAX_VALUE ? Optional.empty() : Optional.of(firstOrigin);
     }
 
-
     private Optional<Integer> getLastDestination(List<ServicePort> servicePorts, Continent destination) {
         int lastDest = Integer.MIN_VALUE;
         for (ServicePort port : servicePorts) {

@@ -81,7 +81,8 @@ public class CarrierServiceResource {
 
     /**
      * @param serviceId - unique id of carrier service
-     * @return single service with ports list
+     * @param portsOfLoadByTradeLane - trade-lane, if set then ports of origin are returned only
+     * @return ports list of the service
      */
     @GET
     @Timed
