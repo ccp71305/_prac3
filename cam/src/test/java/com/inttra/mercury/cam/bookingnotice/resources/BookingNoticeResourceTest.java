@@ -9,7 +9,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
@@ -29,6 +28,9 @@ public class BookingNoticeResourceTest {
 
     @Mock
     private SecurityContext securityContext;
+
+    @Mock
+    private ResponseHandler responseHandler;
 
     @InjectMocks
     private BookingNoticeResource bookingNoticeResource;
