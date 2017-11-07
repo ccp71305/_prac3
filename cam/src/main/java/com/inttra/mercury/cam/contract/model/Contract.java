@@ -19,7 +19,6 @@ import io.dropwizard.validation.ValidationMethod;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -37,7 +36,6 @@ import static com.amazonaws.util.StringUtils.upperCase;
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-@EqualsAndHashCode(of = {"globalParticipantId", "contractNumber", "effectiveFrom", "effectiveUntil"})
 @DynamoDBTable(tableName = "CAM_CONTRACT")
 public class Contract implements Versioned, Auditable {
 
@@ -148,5 +146,20 @@ public class Contract implements Versioned, Auditable {
             return fakTypeCount <= 1;
         }
         return true;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Contract)) return false;
+
+        Contract contract = (Contract) o;
+
+        return this.constructPrimaryKey().equals(contract.constructPrimaryKey());
+    }
+
+    @Override
+    public int hashCode() {
+        return this.constructPrimaryKey().hashCode();
     }
 }

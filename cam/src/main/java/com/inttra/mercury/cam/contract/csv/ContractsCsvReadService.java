@@ -4,7 +4,9 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.csv.model.ContractCsvRecord;
 import com.inttra.mercury.cam.contract.csv.model.ContractImportInvalidRow;
 import com.inttra.mercury.cam.contract.csv.model.ContractImportItem;
+import com.inttra.mercury.cam.contract.csv.model.ContractImportValidationError;
 import com.inttra.mercury.cam.contract.exceptions.CsvImportValidationException;
+import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
@@ -21,10 +23,13 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 
 @Singleton
 public class ContractsCsvReadService {
+    private static final String DIFFERENT_SCAC_CODE_CONTRACT = "Ambiguous data: different SCAC codes for the same contract";
+
     private static final String CUSTOMER_TYPE = "customer";
     private static final String CARRIER_TYPE = "carrier";
     private final NetworkParticipantServiceClient participantServiceClient;
@@ -41,6 +46,7 @@ public class ContractsCsvReadService {
     public List<ContractImportItem> readContracts(Integer globalParticipantId, InputStream fileInputStream) throws NetworkParticipantNotFoundException {
         List<ContractCsvRecord> records = contractCsvReader.read(fileInputStream);
         List<ContractImportItem> contractsImportItems = convertToContractItems(records, globalParticipantId);
+        validateDataAmbiguity(contractsImportItems);
         checkAllItemsValid(contractsImportItems);
         return commitmentsGrouper.groupCommitments(contractsImportItems);
     }
@@ -109,7 +115,7 @@ public class ContractsCsvReadService {
     }
 
 
-    public static void checkAllItemsValid(List<ContractImportItem> contractsImportItems) {
+    private static void checkAllItemsValid(List<ContractImportItem> contractsImportItems) {
         final List<ContractImportInvalidRow> contractImportInvalidRows = contractsImportItems.stream()
                 .filter(ContractImportItem::isNotValid)
                 .map(ContractImportInvalidRow::new)
@@ -117,5 +123,22 @@ public class ContractsCsvReadService {
         if (!contractImportInvalidRows.isEmpty()) {
             throw new CsvImportValidationException(contractImportInvalidRows);
         }
+    }
+
+    private void validateDataAmbiguity(List<ContractImportItem> contractsImportItems) {
+        Map<Contract, List<ContractImportItem>> contractToItems = contractsImportItems.stream().collect(groupingBy(ContractImportItem::getContract));
+        contractToItems.forEach((contract, contractItems) -> {
+            long distinctScacCount = contractItems.stream()
+                    .map(item -> item.getCsvRecord().getCarrierScac())
+                    .distinct().count();
+            if (distinctScacCount > 1) {
+                contractItems.forEach(item -> item.getValidationErrors().add(
+                        new ContractImportValidationError(
+                                ContractCsvRecord.CARRIER_SCAC,
+                                DIFFERENT_SCAC_CODE_CONTRACT
+                        )
+                ));
+            }
+        });
     }
 }

@@ -39,7 +39,7 @@ public class ContractImportResource {
     @Timed
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    public Response importCustomers(@FormDataParam("file") InputStream fileInputStream,
+    public Response importContracts(@FormDataParam("file") InputStream fileInputStream,
                                     @Context SecurityContext securityContext) {
         User user = (User) securityContext.getUserPrincipal();
         try {
