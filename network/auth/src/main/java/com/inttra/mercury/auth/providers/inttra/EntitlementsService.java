@@ -31,6 +31,7 @@ public class EntitlementsService {
         }
     }
 
+    //TODO: Revalidate the entitlements for network
     public void checkEntitlementsForSessionKeyGrant(String rootPath) {
         if (!("network".equals(rootPath) || "oceanschedules".equals(rootPath))) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);

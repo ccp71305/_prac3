@@ -2,12 +2,7 @@ package com.inttra.mercury.auth.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.ClientRole;
-import org.apache.ibatis.annotations.Delete;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.ResultMap;
-import org.apache.ibatis.annotations.Results;
-import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -16,7 +11,7 @@ import java.util.List;
  */
 public interface ClientMapper {
 
-    @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.tokenExpiryType, c.tokenTTL, " +
+    @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.emailAddress, c.tokenExpiryType, c.tokenTTL, " +
           "c.networkParticipantId, i.value as companyId, c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
             "from Client c LEFT JOIN Identifier i on i.networkParticipantId = c.networkParticipantId and i.type='inttraCompanyId' " +
             "where c.clientId = #{id}")
@@ -25,6 +20,7 @@ public interface ClientMapper {
           @Result(column = "clientName", property = "clientName"),
           @Result(column = "clientSecret", property = "clientSecret"),
           @Result(column = "clientType", property = "clientType"),
+          @Result(column = "emailAddress", property = "emailAddress"),
           @Result(column = "tokenExpiryType", property = "tokenExpiryType"),
           @Result(column = "tokenTTL", property = "tokenTtl"),
           @Result(column = "networkParticipantId", property = "networkParticipantId"),
@@ -37,26 +33,26 @@ public interface ClientMapper {
     })
     Client selectById(String id);
 
-    @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.tokenExpiryType, c.tokenTTL, " +
+    @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.emailAddress, c.tokenExpiryType, c.tokenTTL, " +
             "c.networkParticipantId, c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
             "from Network.Client c where c.networkParticipantId in (select networkParticipantId from Identifier i where i.type='inttraCompanyId' and i.value=#{companyId})")
     @ResultMap("ClientResult")
     List<Client> selectByCompanyId(int companyId);
 
-    @Insert("INSERT INTO `Network`.`Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `tokenExpiryType`, " +
+    @Insert("INSERT INTO `Network`.`Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `emailAddress`, `tokenExpiryType`, " +
             "`tokenTTL`, `status`, `networkParticipantId`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
-          "VALUES (#{clientId}, #{clientSecret}, #{clientName}, #{clientType}, #{tokenExpiryType}, #{tokenTtl}, #{status}, " +
+          "VALUES (#{clientId}, #{clientSecret}, #{clientName}, #{clientType}, #{emailAddress}, #{tokenExpiryType}, #{tokenTtl}, #{status}, " +
             "#{networkParticipantId}, #{createdDateUtc}, #{createdBy}, #{lastModifiedByDateUtc}, #{lastModifiedBy});")
     int insert(Client client);
 
-    @Insert("INSERT INTO `Network`.`Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `tokenExpiryType`, " +
+    @Insert("INSERT INTO `Network`.`Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `emailAddress`, `tokenExpiryType`, " +
             "`tokenTTL`, `status`, `networkParticipantId`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
-            "VALUES (#{clientId}, #{clientSecret}, #{clientName}, #{clientType}, #{tokenExpiryType}, #{tokenTtl}, #{status}, " +
+            "VALUES (#{clientId}, #{clientSecret}, #{clientName}, #{clientType}, #{emailAddress}, #{tokenExpiryType}, #{tokenTtl}, #{status}, " +
             "(Select networkParticipantId from Identifier where type='inttraCompanyId' and value=#{companyId}), #{createdDateUtc}, #{createdBy}, #{lastModifiedByDateUtc}, #{lastModifiedBy});")
     int insertWithCompanyId(Client client);
 
-    @Insert("UPDATE `Network`.`Client` SET `clientId` = #{clientId}, `clientSecret` = #{clientSecret}, `clientName` = #{clientName}, `clientType` = #{clientType}, " +
-          "`tokenExpiryType` = #{tokenExpiryType}, `tokenTTL` = #{tokenTtl}, `status` = #{status}, `networkParticipantId` = #{networkParticipantId}, " +
+    @Update("UPDATE `Network`.`Client` SET `clientId` = #{clientId}, `clientSecret` = #{clientSecret}, `clientName` = #{clientName}, `clientType` = #{clientType}, " +
+          "`emailAddress` = #{emailAddress}, `tokenExpiryType` = #{tokenExpiryType}, `tokenTTL` = #{tokenTtl}, `status` = #{status}, `networkParticipantId` = #{networkParticipantId}, " +
             "`createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, " +
           "`lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy} WHERE `clientId` = #{clientId}")
      int update(Client client);
