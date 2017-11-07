@@ -15,6 +15,7 @@ import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.service.TxTrackingService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -38,8 +39,8 @@ public class TxTrackingResource {
     }
 
     @GET
-    @Path("/rootworkflow")
     @Timed
+    @Path("/rootworkflow")
     public GetRootWorkflowsResult getRootWorkflowsByBatchCriterion(
             @QueryParam("inboundFileName") String inboundFilename,
             @QueryParam("integrationProfileName") String integrationProfileName,
@@ -69,8 +70,8 @@ public class TxTrackingResource {
 
 
     @GET
-    @Path("/workflow")
     @Timed
+    @Path("/workflow")
     public GetWorkflowsResult getWorkflowsByTransactionCriterion(
             @QueryParam("format") String format,
             @QueryParam("context") String context,
@@ -121,8 +122,8 @@ public class TxTrackingResource {
     }
 
     @GET
-    @Path("/workflow/{id}")
     @Timed
+    @Path("/workflow/{id}")
     public GetWorkflowDetailsResult getWorkflowDetails(@PathParam("id") String id) {
         GetWorkflowDetailsResult response;
         try {

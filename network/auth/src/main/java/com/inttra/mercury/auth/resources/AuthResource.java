@@ -17,6 +17,7 @@ import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.Consumes;
@@ -66,9 +67,6 @@ public class AuthResource {
         this.userService = userService;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @GET
     @Timed
     public Token authenticate(@HeaderParam("client_id") String client_id,

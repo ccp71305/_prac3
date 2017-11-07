@@ -13,6 +13,7 @@ import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import io.dropwizard.validation.Validated;
 
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -43,6 +44,7 @@ public class LocationResource {
      */
     @POST
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Location addNewLocation(@Validated Location location) {
         try {
             return persistenceLayer.addNewLocation(location);
@@ -54,8 +56,9 @@ public class LocationResource {
     }
 
     @PUT
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Location updateLocation(@Validated Location location, @PathParam("id") int id) {
         try {
             if (id == location.getId()) {
@@ -72,8 +75,9 @@ public class LocationResource {
 
 
     @DELETE
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void delete(@PathParam("id") int id) {
         persistenceLayer.deleteLocation(id);
     }
@@ -82,8 +86,8 @@ public class LocationResource {
      * {@inheritDoc}
      */
     @GET
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
     public Location getLocationById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getLocationById(id);

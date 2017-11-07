@@ -10,6 +10,7 @@ import com.inttra.mercury.carrierservice.model.TradeLane;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceDao;
 import org.apache.commons.lang3.StringUtils;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;

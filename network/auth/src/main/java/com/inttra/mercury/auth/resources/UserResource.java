@@ -12,6 +12,7 @@ import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -51,12 +52,14 @@ public class UserResource {
     @GET
     @Timed
     @Path("/{userId}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public User getUser(@PathParam("userId") int userId) {
         return persistenceLayer.getUserById(userId);
     }
 
     @POST
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public User addUser(User user) {
         validateUserBeforeAdd(user);
         User newUser = null;
@@ -81,6 +84,7 @@ public class UserResource {
     @PUT
     @Path("/{userId}")
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public User updateUser(User user, @PathParam("userId") int userId) {
         //ToDo: need to encrypt Client Secret
         if (userId == user.getUserId()) {
@@ -94,6 +98,7 @@ public class UserResource {
     @POST
     @Timed
     @Path("/{userId}/roles")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void addUserRole(@PathParam("userId") int userId, List<UserRole> userRoles) {
         for (UserRole userRole : userRoles) {
             if (!(userRole.getUserId() == userId)) {
@@ -109,6 +114,7 @@ public class UserResource {
     @GET
     @Timed
     @Path("/{userId}/roles")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public List<UserRole> getUserRoles(@PathParam("userId") int userId) {
         return persistenceLayer.getUserRoles(userId);
     }
@@ -116,6 +122,7 @@ public class UserResource {
     @DELETE
     @Timed
     @Path("/{userId}/roles")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteUserRoles(@PathParam("userId") int userId) {
         persistenceLayer.deleteRoles(userId);
     }

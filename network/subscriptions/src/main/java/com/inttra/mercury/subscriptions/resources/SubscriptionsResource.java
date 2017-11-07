@@ -8,6 +8,7 @@ import com.inttra.mercury.subscriptions.model.Subscriptions;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 import lombok.extern.java.Log;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
@@ -31,15 +32,15 @@ public class SubscriptionsResource {
     }
 
     @POST
-    @Path("/search")
     @Timed
+    @Path("/search")
     public Subscriptions searchSubscriptions(SubscriptionQuery query) {
         return new Subscriptions(persistenceLayer.find(query));
     }
 
     @GET
-    @Path("/{subscriptionId}")
     @Timed
+    @Path("/{subscriptionId}")
     public Subscription getSubscriptionById(@PathParam("subscriptionId") int subscriptionId) {
         return persistenceLayer.getSubscriptionById(subscriptionId);
     }

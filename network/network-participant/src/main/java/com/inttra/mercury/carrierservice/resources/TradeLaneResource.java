@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.carrierservice.model.Continent;
 import com.inttra.mercury.carrierservice.model.TradeLane;
 
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
