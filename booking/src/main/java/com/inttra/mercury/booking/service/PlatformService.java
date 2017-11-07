@@ -11,17 +11,17 @@ public interface PlatformService {
 	/**
 	 * Given a Principal, return the INTTRA ID of their organization.
 	 */
-	Optional<String> getOrganization(Principal actor);
+	String getOrganization(Principal actor);
 	
 	/**
 	 * Given an alias, resolve it to an INTTRA ID.
 	 */
-	Optional<String> resolvePartyAlias(String aliasOwner, String alias);
+	String resolvePartyAlias(String aliasOwner, String alias);
 	
 	/**
 	 * Given a SCAC, resolve it to an INTTRA ID.
 	 */
-	Optional<String> resolveScac(String scac);
+	String resolveScac(String scac);
 	
 	/**
 	 * Indicate whether the supplied string is a valid INTTRA ID.

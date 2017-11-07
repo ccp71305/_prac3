@@ -6,29 +6,29 @@ import java.util.Optional;
 
 import javax.validation.constraints.NotNull;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.inttra.mercury.booking.dao.OptionalStringTypeConverter;
 
 import lombok.EqualsAndHashCode;
+import lombok.ToString;
 
 @DynamoDBDocument
 @EqualsAndHashCode
+@ToString
 public class Input {
 	
 	@NotNull
 	private BookingAction action;
 	
-	private Optional<String> bookingId = Optional.empty();
+	private String bookingId;
 	
-	private Optional<String> carrierReferenceNumber = Optional.empty();
+	private String carrierReferenceNumber;
 	
-	private Optional<String> shipmentId = Optional.empty();
+	private String shipmentId;
 	
-	private Optional<String> submitterId = Optional.empty();
+	private String submitterId;
 	
 	private List<Party> parties = new ArrayList<Party>();
 	
@@ -41,16 +41,15 @@ public class Input {
 	}
 	
 	public Input(String bookingId, BookingAction action) {
-		this.bookingId = Optional.ofNullable(bookingId);
+		this.bookingId = bookingId;
 		this.action = action;
 	}
 
-	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
-	public Optional<String> getBookingId() {
+	public String getBookingId() {
 		return bookingId;
 	}
 	
-	public void setBookingId(Optional<String> bookingId) {
+	public void setBookingId(String bookingId) {
 		this.bookingId = bookingId;
 	}
 	
@@ -64,25 +63,22 @@ public class Input {
 		this.action = action;
 	}
 	
-	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
-	public Optional<String> getShipmentId() {
+	public String getShipmentId() {
 		return shipmentId;
 	}
 
-	public void setShipmentId(Optional<String> shipmentId) {
+	public void setShipmentId(String shipmentId) {
 		this.shipmentId = shipmentId;
 	}
 	
-	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
-	public Optional<String> getSubmitterId() {
+	public String getSubmitterId() {
 		return submitterId;
 	}
 
-	public void setSubmitterId(Optional<String> submitterInttraId) {
+	public void setSubmitterId(String submitterInttraId) {
 		this.submitterId = submitterInttraId;
 	}
 
-	@DynamoDBAttribute
 	public List<Party> getParties() {
 		return parties;
 	}
@@ -91,49 +87,37 @@ public class Input {
 		this.parties = parties;
 	}
 	
-	public void addParties(Party party) {
-		parties.add(party);
-	}
-
-	@JsonIgnore
+	@DynamoDBIgnore
 	public Optional<Party> getSinglePartyOfType(PartyRole pr) {
 		return parties.stream().filter(x -> x.getRole() == pr).findFirst();
 	}
 	
-	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
-	public Optional<String> getCarrierId() {
-		return getSinglePartyOfType(PartyRole.CARRIER).map(x -> x.getPartyId());
+	@DynamoDBIgnore
+	@JsonIgnore
+	public String getCarrierId() {
+		return getSinglePartyOfType(PartyRole.CARRIER).map(x -> x.getPartyId()).orElse(null);
 	}
 
-	public void setCarrierId(Optional<String> carrierId) {
-		carrierId.ifPresent(x -> parties.add(new Party(PartyRole.CARRIER, x)));
-	}
-
-	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
-	public Optional<String> getCarrierReferenceNumber() {
+	public String getCarrierReferenceNumber() {
 		return carrierReferenceNumber;
 	}
 
-	public void setCarrierReferenceNumber(Optional<String> carrierReferenceNumber) {
+	public void setCarrierReferenceNumber(String carrierReferenceNumber) {
 		this.carrierReferenceNumber = carrierReferenceNumber;
 	}
 
-	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
-	public Optional<String> getShipperId() {
-		return getSinglePartyOfType(PartyRole.SHIPPER).map(x -> x.getPartyId());
+	@DynamoDBIgnore
+	public String getShipperId() {
+		return getSinglePartyOfType(PartyRole.SHIPPER).map(x -> x.getPartyId()).orElse(null);
 	}
 
-	public void setShipperId(Optional<String> shipperId) {
-		shipperId.ifPresent(x -> parties.add(new Party(PartyRole.CARRIER, x)));
-	}
-
-	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
-	public Optional<String> getForwarderId() {
-		return getSinglePartyOfType(PartyRole.FORWARDER).map(x -> x.getPartyId());
-	}
-
-	public void setForwarderId(Optional<String> forwarderId) {
-		forwarderId.ifPresent(x -> parties.add(new Party(PartyRole.CARRIER, x)));
+	@DynamoDBIgnore
+	public String getForwarderId() {
+		return getSinglePartyOfType(PartyRole.FORWARDER).map(x -> x.getPartyId()).orElse(null);
 	}
 	
+	public void addParty(Party party) {
+		parties.add(party);
+	}
+
 }

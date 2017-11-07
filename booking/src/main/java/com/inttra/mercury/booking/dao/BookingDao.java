@@ -3,7 +3,6 @@ package com.inttra.mercury.booking.dao;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import javax.inject.Inject;
 
@@ -28,7 +27,7 @@ public class BookingDao extends AbstractDynamoDBRepository<Booking, String> {
 		
 		Booking booking = new Booking();
 		booking.setCarrierId(carrierId);
-		booking.setCarrierReferenceNumber(Optional.of(carrierReferenceNumber));
+		booking.setCarrierReferenceNumber(carrierReferenceNumber);
 		
 		DynamoDBQueryExpression<Booking> query = new DynamoDBQueryExpression<Booking>()
 				.withIndexName(Booking.CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX)
@@ -41,8 +40,8 @@ public class BookingDao extends AbstractDynamoDBRepository<Booking, String> {
 	public List<Booking> findBySubmitterIdAndShipmentId(String submitterId, String shipmentId) throws Exception {
 		
 		Booking booking = new Booking();
-		booking.setSubmitterId(Optional.of(submitterId));
-		booking.setShipmentId(Optional.of(shipmentId));
+		booking.setSubmitterId(submitterId);
+		booking.setShipmentId(shipmentId);
 		
 		DynamoDBQueryExpression<Booking> query = new DynamoDBQueryExpression<Booking>()
 				.withIndexName(Booking.SUBMITTER_ID_SHIPMENT_ID_INDEX)

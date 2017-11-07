@@ -3,7 +3,6 @@ package com.inttra.mercury.booking.service;
 import java.security.Principal;
 import java.time.OffsetDateTime;
 import java.util.Date;
-import java.util.Optional;
 
 import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
@@ -98,14 +97,14 @@ public class BookingServiceTest {
 			
 		});
 		
-		BookingResult res = bookingService.create(actor, carrierId, Optional.of(submitterId), role, input);
+		BookingResult res = bookingService.create(actor, carrierId, submitterId, role, input);
 		
 		Assert.assertNotNull(res);
 		Assert.assertEquals(res.getDisposition(), BookingDisposition.APPLIED);
 		Assert.assertNotNull(res.getBooking());
 		Assert.assertNotNull(res.getBooking().getBookingId());
 		Assert.assertEquals(res.getBooking().getCarrierId(), carrierId);
-		Assert.assertEquals(res.getBooking().getSubmitterId(), Optional.of(submitterId));
+		Assert.assertEquals(res.getBooking().getSubmitterId(), submitterId);
 		Assert.assertEquals(res.getBooking().getVersion(), new Integer(1));
 		Assert.assertNotNull(res.getBooking().getAudit());
 		Assert.assertEquals(res.getBooking().getState(), expectedState);
@@ -131,21 +130,21 @@ public class BookingServiceTest {
 
 	@Test
 	public void testAcknowledgeNonexistentBookingIsIgnored() throws Exception {
-		testIsIgnored(BookingAction.ACKNOWLEDGE, Optional.empty());
+		testIsIgnored(BookingAction.ACKNOWLEDGE, null);
 	}
 	
 	@Test
 	public void testDeclineNonexistentBookingIsIgnored() throws Exception {
-		testIsIgnored(BookingAction.DECLINE, Optional.empty());
+		testIsIgnored(BookingAction.DECLINE, null);
 	}
 	
 	@Test
 	public void testReplaceNonexistentBookingIsIgnored() throws Exception {
-		testIsIgnored(BookingAction.REPLACE, Optional.empty());
+		testIsIgnored(BookingAction.REPLACE, null);
 	}
 	
 	@SuppressWarnings("incomplete-switch")
-	void testIsIgnored(BookingAction action, Optional<Booking> b) throws Exception {
+	void testIsIgnored(BookingAction action, Booking booking) throws Exception {
 		
 		Principal actor = Mockito.mock(Principal.class);
 
@@ -160,16 +159,16 @@ public class BookingServiceTest {
 		BookingResult res = null;
 		switch (action) {
 		case ACKNOWLEDGE:
-			res = bookingService.acknowledge(actor, Optional.of(carrierId), Optional.of(submitterId), b, input);
+			res = bookingService.acknowledge(actor, carrierId, submitterId, booking, input);
 			break;
 		case DECLINE:
-			res = bookingService.decline(actor, Optional.of(carrierId), Optional.of(submitterId), b, input);
+			res = bookingService.decline(actor, carrierId, submitterId, booking, input);
 			break;
 		case REPLACE:
-			res = bookingService.replace(actor, Optional.of(carrierId), Optional.of(submitterId), b, input);
+			res = bookingService.replace(actor, carrierId, submitterId, booking, input);
 			break;
 		case CANCEL:
-			res = bookingService.cancel(actor, Optional.of(carrierId), Optional.of(submitterId), b.get(), input);
+			res = bookingService.cancel(actor, carrierId, submitterId, booking, input);
 			break;
 		}
 		
@@ -228,7 +227,7 @@ public class BookingServiceTest {
 		Booking booking = Mockito.mock(Booking.class);
 		Mockito.when(booking.getState()).thenReturn(BookingState.CANCELLED);
 		Mockito.when(booking.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-		testIsIgnored(BookingAction.DECLINE, Optional.of(booking));
+		testIsIgnored(BookingAction.DECLINE, booking);
 	}
 	
 	@Test
@@ -236,7 +235,7 @@ public class BookingServiceTest {
 		Booking booking = Mockito.mock(Booking.class);
 		Mockito.when(booking.getState()).thenReturn(BookingState.DECLINED);
 		Mockito.when(booking.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-		testIsIgnored(BookingAction.DECLINE, Optional.of(booking));
+		testIsIgnored(BookingAction.DECLINE, booking);
 	}
 	
 	@Test
@@ -289,7 +288,7 @@ public class BookingServiceTest {
 		Booking booking = Mockito.mock(Booking.class);
 		Mockito.when(booking.getState()).thenReturn(BookingState.CANCELLED);
 		Mockito.when(booking.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-		testIsIgnored(BookingAction.CANCEL, Optional.of(booking));
+		testIsIgnored(BookingAction.CANCEL, booking);
 	}
 	
 	@Test
@@ -307,7 +306,7 @@ public class BookingServiceTest {
 		Booking booking = Mockito.mock(Booking.class);
 		Mockito.when(booking.getState()).thenReturn(BookingState.DECLINED);
 		Mockito.when(booking.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-		testIsIgnored(BookingAction.CANCEL, Optional.of(booking));
+		testIsIgnored(BookingAction.CANCEL, booking);
 	}
 	
 	@Test
@@ -315,7 +314,7 @@ public class BookingServiceTest {
 		Booking booking = Mockito.mock(Booking.class);
 		Mockito.when(booking.getState()).thenReturn(BookingState.REPLACED);
 		Mockito.when(booking.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-		testIsIgnored(BookingAction.CANCEL, Optional.of(booking));
+		testIsIgnored(BookingAction.CANCEL, booking);
 	}
 	
 	@SuppressWarnings("incomplete-switch")
@@ -355,22 +354,22 @@ public class BookingServiceTest {
 		BookingResult res = null;
 		switch (action) {
 		case CONFIRM:
-			res = bookingService.confirm(actor, Optional.of(carrierId), Optional.of(submitterId), booking, input);
+			res = bookingService.confirm(actor, carrierId, submitterId, booking, input);
 			break;
 		case ACKNOWLEDGE:
-			res = bookingService.acknowledge(actor, Optional.of(carrierId), Optional.of(submitterId), Optional.of(booking), input);
+			res = bookingService.acknowledge(actor, carrierId, submitterId, booking, input);
 			break;
 		case DECLINE:
-			res = bookingService.decline(actor, Optional.of(carrierId), Optional.of(submitterId), Optional.of(booking), input);
+			res = bookingService.decline(actor, carrierId, submitterId, booking, input);
 			break;
 		case REPLACE:
-			res = bookingService.replace(actor, Optional.of(carrierId), Optional.of(submitterId), Optional.of(booking), input);
+			res = bookingService.replace(actor, carrierId, submitterId, booking, input);
 			break;
 		case AMEND:
-			res = bookingService.amend(actor, Optional.of(carrierId), Optional.of(submitterId), booking, input);
+			res = bookingService.amend(actor, carrierId, submitterId, booking, input);
 			break;
 		case CANCEL:
-			res = bookingService.amend(actor, Optional.of(carrierId), Optional.of(submitterId), booking, input);
+			res = bookingService.amend(actor, carrierId, submitterId, booking, input);
 			break;
 		}
 		

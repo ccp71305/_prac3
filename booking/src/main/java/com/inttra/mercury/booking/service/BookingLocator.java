@@ -23,18 +23,18 @@ public class BookingLocator {
 		this.bookingDao = bookingDao;
 	}
 
-	public Optional<Booking> findBySubmitterIdAndShipmentId(String submitterId, String shipmentId) throws Exception {
+	public Booking findBySubmitterIdAndShipmentId(String submitterId, String shipmentId) throws Exception {
 		List<Booking> bookings = bookingDao.findBySubmitterIdAndShipmentId(submitterId, shipmentId);
 		if (bookings.isEmpty()) {
-			return Optional.empty();
+			return null;
 		}
 		else if (bookings.size() == 1) {
-			return Optional.of(bookings.get(0));
+			return bookings.get(0);
 		}
 		else {
 			List<Booking> active = bookings.stream().filter(x -> x.getState().isActive()).collect(Collectors.toList());
 			if (active.size() == 1) {
-				return Optional.of(active.get(0));
+				return active.get(0);
 			}
 			else {
 				throw new IllegalStateException(String.format("Multiple bookings (%d) found for submitter %s, shipment id %s", bookings.size(), submitterId, shipmentId));
@@ -42,42 +42,48 @@ public class BookingLocator {
 		}
 	}
 	
-	public Optional<Booking> findByCarrierIdAndCarrierReferenceNumber(String carrierId, String carrierReferenceNumber) throws Exception {
+	public Booking findByCarrierIdAndCarrierReferenceNumber(String carrierId, String carrierReferenceNumber) throws Exception {
 		List<Booking> bookings = bookingDao.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
 		if (bookings.isEmpty()) {
-			return Optional.empty();
+			return null;
 		}
 		else if (bookings.size() == 1) {
-			return Optional.of(bookings.get(0));
+			return bookings.get(0);
 		}
 		else {
 			throw new IllegalStateException(String.format("Multiple bookings (%d) found for carrier %s, carrier reference number %s", bookings.size(), carrierId, carrierReferenceNumber));
 		}
 	}
 	
-	public Optional<Booking> getBooking(Optional<String> carrierId, Optional<String> submitterId, Input input) throws Exception {
+	public Booking getBooking(String carrierId, String submitterId, Input input) throws Exception {
 
-		Optional<String> bookingId = input.getBookingId();
+		String bookingId = input.getBookingId();
 
-		if (bookingId.isPresent()) {
-			return bookingDao.findOne(bookingId.get());
-		}
-		else if (BookingAction.CARRIER_ACTIONS.contains(input.getAction())) {
-			Optional<String> carrierReferenceNumber = input.getCarrierReferenceNumber();
-			if (carrierId.isPresent() && carrierReferenceNumber.isPresent()) {
-				return findByCarrierIdAndCarrierReferenceNumber(carrierId.get(), carrierReferenceNumber.get());
+		if (bookingId != null) {
+			Optional<Booking> booking = bookingDao.findOne(bookingId);
+			if (booking.isPresent()) {
+				return booking.get();
 			}
 			else {
-				return Optional.empty();
+				return null;
+			}
+		}
+		else if (BookingAction.CARRIER_ACTIONS.contains(input.getAction())) {
+			String carrierReferenceNumber = input.getCarrierReferenceNumber();
+			if (carrierId != null && carrierReferenceNumber != null) {
+				return findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
+			}
+			else {
+				return null;
 			}
 		}
 		else {
-			Optional<String> shipmentId = input.getShipmentId();
-			if (submitterId.isPresent() && shipmentId.isPresent()) {
-				return findBySubmitterIdAndShipmentId(shipmentId.get(), submitterId.get());
+			String shipmentId = input.getShipmentId();
+			if (submitterId != null && shipmentId != null) {
+				return findBySubmitterIdAndShipmentId(shipmentId, submitterId);
 			}
 			else {
-				return Optional.empty();
+				return null;
 			}
 		}
 	}

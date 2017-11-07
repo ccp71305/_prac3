@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.service;
 
-import java.util.Optional;
-
 import javax.inject.Inject;
 
 import com.inttra.mercury.booking.model.Input;
@@ -21,15 +19,15 @@ public class SubmitterLocator implements PartyLocator {
 	}
 	
 	@Override
-	public Optional<String> getParty(Input input) {
-		Optional<String> submitterId = input.getSubmitterId();
-		if (submitterId.isPresent()) {
-			if (platformService.isValidInttraId(submitterId.get())) {
+	public String getParty(Input input) {
+		String submitterId = input.getSubmitterId();
+		if (submitterId != null) {
+			if (platformService.isValidInttraId(submitterId)) {
 				return submitterId;
 			}
 			else {
-				Optional<String> submitterAlias = platformService.resolvePartyAlias(INTTRA_ALIAS_OWNER, submitterId.get());
-				if (submitterAlias.isPresent()) {
+				String submitterAlias = platformService.resolvePartyAlias(INTTRA_ALIAS_OWNER, submitterId);
+				if (submitterAlias != null) {
 					return submitterAlias;
 				}
 				else {
@@ -38,7 +36,7 @@ public class SubmitterLocator implements PartyLocator {
 			}
 		}
 		else {
-			return Optional.empty();
+			return null;
 		}
 	}
 

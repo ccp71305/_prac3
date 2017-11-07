@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.service;
 
 import java.security.Principal;
-import java.util.Optional;
 
 public class PlatformServiceImpl implements PlatformService {
 
@@ -10,18 +9,18 @@ public class PlatformServiceImpl implements PlatformService {
 	}
 
 	@Override
-	public Optional<String> getOrganization(Principal actor) {
-		return Optional.empty();
+	public String getOrganization(Principal actor) {
+		return null;
 	}
 
 	@Override
-	public Optional<String> resolvePartyAlias(String aliasOwner, String alias) {
-		return Optional.empty();
+	public String resolvePartyAlias(String aliasOwner, String alias) {
+		return null;
 	}
 
 	@Override
-	public Optional<String> resolveScac(String scac) {
-		return Optional.empty();
+	public String resolveScac(String scac) {
+		return null;
 	}
 
 	@Override

@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.model;
 
 import java.util.Date;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -11,11 +10,9 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEpochDate;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
-import com.inttra.mercury.booking.dao.OptionalStringTypeConverter;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.Auditable;
 import com.inttra.mercury.booking.dynamodb.Expires;
@@ -38,19 +35,19 @@ public class Booking implements Versioned, Auditable, Expires {
 	
 	private Audit audit;
 	
-	private Optional<String> parentBookingId;
+	private String parentBookingId;
 	
 	private String carrierId;
 	
-	private Optional<String> shipperId = Optional.empty();
+	private String shipperId;
 	
-	private Optional<String> forwarderId = Optional.empty();
+	private String forwarderId;
 	
-	private Optional<String> submitterId = Optional.empty();
+	private String submitterId;
 	
-	private Optional<String> shipmentId = Optional.empty();
+	private String shipmentId;
 	
-	private Optional<String> carrierReferenceNumber = Optional.empty();
+	private String carrierReferenceNumber;
 	
 	private BookingState state;
 	
@@ -92,13 +89,12 @@ public class Booking implements Versioned, Auditable, Expires {
 		this.audit = audit;
 	}
 	
-	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
 	@DynamoDBAttribute
-	public Optional<String> getParentBookingId() {
+	public String getParentBookingId() {
 		return parentBookingId;
 	}
 
-	public void setParentBookingId(Optional<String> parentBookingId) {
+	public void setParentBookingId(String parentBookingId) {
 		this.parentBookingId = parentBookingId;
 	}
 
@@ -112,58 +108,53 @@ public class Booking implements Versioned, Auditable, Expires {
 	}
 
 	@DynamoDBAttribute
-	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
-	public Optional<String> getShipperId() {
+	public String getShipperId() {
 		return shipperId;
 	}
 
-	public void setShipperId(Optional<String> shipperId) {
+	public void setShipperId(String shipperId) {
 		this.shipperId = shipperId;
 	}
 
 	@DynamoDBAttribute
-	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
-	public Optional<String> getForwarderId() {
+	public String getForwarderId() {
 		return forwarderId;
 	}
 
-	public void setForwarderId(Optional<String> forwarderId) {
+	public void setForwarderId(String forwarderId) {
 		this.forwarderId = forwarderId;
 	}
 
-	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
 	@DynamoDBIndexHashKey(globalSecondaryIndexName = SUBMITTER_ID_SHIPMENT_ID_INDEX)
-	public Optional<String> getSubmitterId() {
+	public String getSubmitterId() {
 		return submitterId;
 	}
 
 	@DynamoDBAttribute
-	public void setSubmitterId(Optional<String> submitterId) {
+	public void setSubmitterId(String submitterId) {
 		this.submitterId = submitterId;
 	}
 
-	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
 	@DynamoDBIndexRangeKey(globalSecondaryIndexName = SUBMITTER_ID_SHIPMENT_ID_INDEX)
-	public Optional<String> getShipmentId() {
+	public String getShipmentId() {
 		return shipmentId;
 	}
 
-	public void setShipmentId(Optional<String> shipmentId) {
+	public void setShipmentId(String shipmentId) {
 		this.shipmentId = shipmentId;
 	}
 
-	@DynamoDBTypeConverted(converter = OptionalStringTypeConverter.class)
 	@DynamoDBIndexRangeKey(globalSecondaryIndexName = CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX)
-	public Optional<String> getCarrierReferenceNumber() {
+	public String getCarrierReferenceNumber() {
 		return carrierReferenceNumber;
 	}
 
-	public void setCarrierReferenceNumber(Optional<String> carrierReferenceNumber) {
+	public void setCarrierReferenceNumber(String carrierReferenceNumber) {
 		this.carrierReferenceNumber = carrierReferenceNumber;
 	}
 
 	public Set<String> calcCarrierCounterParties() {
-		return CollectionSupport.list(getShipperId(), getForwarderId()).stream().filter(x -> x.isPresent()).map(y -> y.get()).collect(Collectors.toSet());
+		return CollectionSupport.list(getShipperId(), getForwarderId()).stream().filter(x -> x != null).collect(Collectors.toSet());
 	}
 
 	@DynamoDBAttribute

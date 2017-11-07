@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.service;
 
-import java.util.Optional;
-
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -20,11 +18,12 @@ public class SubmitterLocatorTest {
 		Mockito.when(platformService.isValidInttraId(Mockito.eq(submitterId))).thenReturn(true);
 		
 		Input input = new Input();
-		input.setSubmitterId(Optional.of(submitterId));
+		input.setSubmitterId(submitterId);
 		
 		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
 
-		Assert.assertEquals(submitterLocator.getParty(input), Optional.of(submitterId));
+		Assert.assertNotNull(submitterId);
+		Assert.assertEquals(submitterLocator.getParty(input), submitterId);
 		
 		Mockito.verify(platformService).isValidInttraId(Mockito.eq(submitterId));
 		Mockito.verifyNoMoreInteractions(platformService);
@@ -38,10 +37,10 @@ public class SubmitterLocatorTest {
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
 		Mockito.when(platformService.isValidInttraId(Mockito.eq(submitterId))).thenReturn(false);
-		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterId))).thenReturn(Optional.empty());
+		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterId))).thenReturn(null);
 
 		Input input = new Input();
-		input.setSubmitterId(Optional.of(submitterId));
+		input.setSubmitterId(submitterId);
 		
 		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
 		
@@ -55,14 +54,15 @@ public class SubmitterLocatorTest {
 		String submitterId = TestSupport.genRandomString("SHIPPER_");
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterAlias))).thenReturn(Optional.of(submitterId));
+		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterAlias))).thenReturn(submitterId);
 
 		Input input = new Input();
-		input.setSubmitterId(Optional.of(submitterAlias));
+		input.setSubmitterId(submitterAlias);
 		
 		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
 
-		Assert.assertEquals(submitterLocator.getParty(input), Optional.of(submitterId));
+		Assert.assertNotNull(submitterId);
+		Assert.assertEquals(submitterLocator.getParty(input), submitterId);
 		
 		Mockito.verify(platformService).isValidInttraId(Mockito.eq(submitterAlias));
 		Mockito.verify(platformService).resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterAlias));
@@ -75,10 +75,10 @@ public class SubmitterLocatorTest {
 		String alias = TestSupport.genRandomString("ALIAS_");
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(alias))).thenReturn(Optional.empty());
+		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(alias))).thenReturn(null);
 				
 		Input input = Mockito.mock(Input.class);
-		Mockito.when(input.getSubmitterId()).thenReturn(Optional.of(alias));
+		Mockito.when(input.getSubmitterId()).thenReturn(alias);
 		
 		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
 
@@ -92,13 +92,13 @@ public class SubmitterLocatorTest {
 		PlatformService platformService = Mockito.mock(PlatformService.class);
 				
 		Input input = Mockito.mock(Input.class);
-		Mockito.when(input.getSubmitterId()).thenReturn(Optional.empty());
+		Mockito.when(input.getSubmitterId()).thenReturn(null);
 
 		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
 		
-		Optional<String> submitterId = submitterLocator.getParty(input);
+		String submitterId = submitterLocator.getParty(input);
 		
-		Assert.assertEquals(submitterId, Optional.empty());
+		Assert.assertNull(submitterId);
 
 	}
 	

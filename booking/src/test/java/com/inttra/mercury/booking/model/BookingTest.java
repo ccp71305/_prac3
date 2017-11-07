@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.model;
 
-import java.util.Optional;
 import java.util.Set;
 
 import org.testng.Assert;
@@ -13,8 +12,8 @@ public class BookingTest {
 
 		// shipper and forwarder
 		Booking booking0 = new Booking();
-		booking0.setShipperId(Optional.of("shipperId"));
-		booking0.setForwarderId(Optional.of("forwarderId"));
+		booking0.setShipperId("shipperId");
+		booking0.setForwarderId("forwarderId");
 		Set<String> counterParties0 = booking0.calcCarrierCounterParties();
 		Assert.assertNotNull(counterParties0);
 		Assert.assertEquals(counterParties0.size(), 2);
@@ -23,7 +22,7 @@ public class BookingTest {
 		
 		// shipper only
 		Booking booking1 = new Booking();
-		booking1.setShipperId(Optional.of("shipperId"));
+		booking1.setShipperId("shipperId");
 		Set<String> counterParties1 = booking1.calcCarrierCounterParties();
 		Assert.assertNotNull(counterParties1);
 		Assert.assertEquals(counterParties1.size(), 1);
@@ -31,7 +30,7 @@ public class BookingTest {
 		
 		// forwarder only
 		Booking booking2 = new Booking();
-		booking2.setShipperId(Optional.of("forwarderId"));
+		booking2.setShipperId("forwarderId");
 		Set<String> counterParties2 = booking2.calcCarrierCounterParties();
 		Assert.assertNotNull(counterParties2);
 		Assert.assertEquals(counterParties2.size(), 1);

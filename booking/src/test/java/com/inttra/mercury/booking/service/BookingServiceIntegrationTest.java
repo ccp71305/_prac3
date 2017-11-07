@@ -23,8 +23,8 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 
 		// XXX integrate with platform at some point
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.resolveScac(Mockito.eq("ABCD"))).thenReturn(Optional.of("800000"));	
-		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.anyString())).thenReturn(Optional.of("999999"));
+		Mockito.when(platformService.resolveScac(Mockito.eq("ABCD"))).thenReturn("800000");	
+		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.anyString())).thenReturn("999999");
 		Mockito.when(platformService.isValidInttraId(Mockito.eq("800000"))).thenReturn(true);
 		Mockito.when(platformService.isValidInttraId(Mockito.eq("787878"))).thenReturn(true);
 		
@@ -86,8 +86,10 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 		
 		verifyRequested(bookingService, request, res);
 		
+		Assert.assertNotNull(res.getBooking().getSubmitterId());
 		Assert.assertEquals(res.getBooking().getSubmitterId(), request.getSubmitterId());
-		Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId().get());
+		Assert.assertNotNull(res.getBooking().getCarrierId());
+		Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId());
 		
 	}
 	
@@ -104,7 +106,9 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 
 		verifyRequested(bookingService, request, res);
 		
+		Assert.assertNotNull(res.getBooking().getSubmitterId());
 		Assert.assertEquals(res.getBooking().getSubmitterId(), request.getSubmitterId());
+		Assert.assertNotNull(res.getBooking().getCarrierId());
 		Assert.assertEquals(res.getBooking().getCarrierId(), "800000"); // XXX see newBookingService()
 
 	}
@@ -122,7 +126,7 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 
 		verifyRequested(bookingService, request, res);
 		
-		Assert.assertEquals(res.getBooking().getSubmitterId(), Optional.of("999999")); // XXX see newBookingService()
+		Assert.assertEquals(res.getBooking().getSubmitterId(), "999999"); // XXX see newBookingService()
 		Assert.assertEquals(res.getBooking().getCarrierId(), "800000"); 
 
 	}
@@ -139,8 +143,10 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 		BookingResult res = bookingService.handle(actor, request);
 
 		verifyRequested(bookingService, request, res);
-		
-		Assert.assertEquals(res.getBooking().getSubmitterId(), Optional.of("999999")); // XXX see newBookingService()
+
+		Assert.assertNotNull(res.getBooking().getSubmitterId());
+		Assert.assertEquals(res.getBooking().getSubmitterId(), "999999"); // XXX see newBookingService()
+		Assert.assertNotNull(res.getBooking().getCarrierId());
 		Assert.assertEquals(res.getBooking().getCarrierId(), "800000"); 
 		
 	}
@@ -157,8 +163,11 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 
 		Booking booking = ob.get();
 		Assert.assertNotNull(booking.getBookingId());
+		Assert.assertNotNull(booking.getSubmitterId());
 		Assert.assertEquals(booking.getSubmitterId(), request.getSubmitterId());
-		Assert.assertEquals(booking.getCarrierId(), request.getCarrierId().get());
+		Assert.assertNotNull(booking.getCarrierId());
+		Assert.assertEquals(booking.getCarrierId(), request.getCarrierId());
+		Assert.assertNotNull(booking.getState());
 		Assert.assertEquals(booking.getState(), BookingState.PENDING);
 		
 		BookingDetailDao bookingDetailDao = bookingService.getBookingDetailDao();
@@ -187,7 +196,7 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 		BookingResult res0 = bookingService.handle(actor, request);
 
 		Input acknowledge = TestSupport.getJsonResource("acknowledge.json", Input.class);
-		acknowledge.setBookingId(Optional.of(res0.getBooking().getBookingId()));
+		acknowledge.setBookingId(res0.getBooking().getBookingId());
 		
 		BookingResult res1 = bookingService.handle(actor, acknowledge);
 		
@@ -207,13 +216,15 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 		BookingResult res0 = bookingService.handle(actor, request);
 
 		Input acknowledge = TestSupport.getJsonResource("acknowledge_carrier_reference_num.json", Input.class);
-		acknowledge.setBookingId(Optional.of(res0.getBooking().getBookingId()));
+		acknowledge.setBookingId(res0.getBooking().getBookingId());
 		
 		BookingResult res1 = bookingService.handle(actor, acknowledge);
 		
 		verifyAcknowleged(bookingService, request, acknowledge, res1);
 		
-		Assert.assertEquals(res1.getBooking().getCarrierReferenceNumber(), Optional.of("800000-123456"));
+		Assert.assertNotNull(res1.getBooking());
+		Assert.assertNotNull(res1.getBooking().getCarrierReferenceNumber());
+		Assert.assertEquals(res1.getBooking().getCarrierReferenceNumber(), "800000-123456");
 
 		
 	}

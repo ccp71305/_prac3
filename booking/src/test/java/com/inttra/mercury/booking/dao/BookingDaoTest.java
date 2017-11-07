@@ -33,7 +33,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		Booking b = new Booking();
 		
 		b.setCarrierId(TestSupport.genRandomString("CARRIER_"));
-		b.setForwarderId(Optional.of(TestSupport.genRandomString("FORWARDER_")));
+		b.setForwarderId(TestSupport.genRandomString("FORWARDER_"));
 		b.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b.setSubmitterId(b.getForwarderId());
 		b.setAudit(newAudit(now));
@@ -62,7 +62,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		Booking b = new Booking();
 		b.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b.setCarrierId(carrierId);
-		b.setCarrierReferenceNumber(Optional.of(carrierReferenceNumber));
+		b.setCarrierReferenceNumber(carrierReferenceNumber);
 		b.setAudit(newAudit(now));
 		b.setExpiresOn(BookingService.calcExpiresOn(now));
 		
@@ -90,8 +90,8 @@ public class BookingDaoTest extends AbstractDaoTest {
 
 		Booking b = new Booking();
 		b.setBookingId(TestSupport.genRandomString("BOOKING_"));
-		b.setSubmitterId(Optional.of(submitterId));
-		b.setShipmentId(Optional.of(shipmentId));
+		b.setSubmitterId(submitterId);
+		b.setShipmentId(shipmentId);
 		b.setAudit(newAudit(now));
 		b.setExpiresOn(BookingService.calcExpiresOn(now));
 		
@@ -120,8 +120,8 @@ public class BookingDaoTest extends AbstractDaoTest {
 		Booking b0 = new Booking();
 		b0.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b0.setCarrierId(carrierId);
-		b0.setSubmitterId(Optional.of(submitterId));
-		b0.setShipmentId(Optional.of(TestSupport.genRandomString("SHIPMENT_")));
+		b0.setSubmitterId(submitterId);
+		b0.setShipmentId(TestSupport.genRandomString("SHIPMENT_"));
 		b0.setAudit(newAudit(now));
 		b0.setExpiresOn(BookingService.calcExpiresOn(now));
 		bd.save(b0);
@@ -129,7 +129,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		Booking b1 = new Booking();
 		b1.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b1.setCarrierId(carrierId);
-		b1.setSubmitterId(Optional.of(submitterId));
+		b1.setSubmitterId(submitterId);
 		b1.setAudit(newAudit(now));
 		b1.setExpiresOn(BookingService.calcExpiresOn(now));
 		bd.save(b1);
@@ -156,8 +156,8 @@ public class BookingDaoTest extends AbstractDaoTest {
 		Booking b0 = new Booking();
 		b0.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b0.setCarrierId(carrierId);
-		b0.setSubmitterId(Optional.of(submitterId));
-		b0.setCarrierReferenceNumber(Optional.of(TestSupport.genRandomString("CARRIER_REFERENCE_")));
+		b0.setSubmitterId(submitterId);
+		b0.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
 		b0.setAudit(newAudit(now));
 		b0.setExpiresOn(BookingService.calcExpiresOn(now));
 		bd.save(b0);
@@ -165,8 +165,8 @@ public class BookingDaoTest extends AbstractDaoTest {
 		Booking b1 = new Booking();
 		b1.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b1.setCarrierId(carrierId);
-		b1.setSubmitterId(Optional.of(submitterId));
-		b1.setCarrierReferenceNumber(Optional.of(TestSupport.genRandomString("CARRIER_REFERENCE_")));
+		b1.setSubmitterId(submitterId);
+		b1.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
 		b1.setAudit(newAudit(now));
 		b1.setExpiresOn(BookingService.calcExpiresOn(now));
 		bd.save(b1);
@@ -175,7 +175,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		Booking b2 = new Booking();
 		b2.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b2.setCarrierId(carrierId);
-		b2.setSubmitterId(Optional.of(submitterId));
+		b2.setSubmitterId(submitterId);
 		b2.setAudit(newAudit(now));
 		b2.setExpiresOn(BookingService.calcExpiresOn(now));
 		bd.save(b2);
