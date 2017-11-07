@@ -8,7 +8,6 @@ import com.inttra.mercury.cam.bookingnotice.service.ValidationException;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
-import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
@@ -24,7 +23,7 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 @Slf4j
 public class BookingNoticeResource {
-    private final static int REQUEST_SIZE_LIMIT_IN_KB = 32 * 1024;
+    private final static int REQUEST_SIZE_LIMIT = 20;
     private final BookingNoticeService bookingNoticeService;
     private final ResponseHandler responseHandler;
 
@@ -36,14 +35,12 @@ public class BookingNoticeResource {
 
     @POST
     @Timed
-    @Path("/")
-    public Response submitBookings(@Context final HttpServletRequest request,
-                                   @Context SecurityContext securityContext,
+    public Response submitBookings(@Context SecurityContext securityContext,
                                    List<BookingNotice> bookingNotices) {
         final User user = (User) securityContext.getUserPrincipal();
         Response response;
         try {
-            checkIfRequestLarge(request);
+            checkIfRequestLarge(bookingNotices);
             String trackingId = bookingNoticeService.submitBookings(bookingNotices, user);
             response = Response.status(Response.Status.OK)
                     .entity(responseHandler.createSuccessResponse(trackingId))
@@ -60,8 +57,8 @@ public class BookingNoticeResource {
         return response;
     }
 
-    private void checkIfRequestLarge(final HttpServletRequest request) throws RequestLargeException {
-        if (request.getContentLength() > REQUEST_SIZE_LIMIT_IN_KB)
+    private void checkIfRequestLarge(final List<BookingNotice> bookingNotices) throws RequestLargeException {
+        if (bookingNotices.size() > REQUEST_SIZE_LIMIT)
             throw new RequestLargeException("Request payload large");
     }
 }

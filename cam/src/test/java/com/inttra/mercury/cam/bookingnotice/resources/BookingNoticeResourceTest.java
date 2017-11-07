@@ -18,7 +18,6 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.verify;
 
@@ -31,12 +30,6 @@ public class BookingNoticeResourceTest {
     @Mock
     private SecurityContext securityContext;
 
-    @Mock
-    private HttpServletRequest request;
-
-    @Mock
-    private ResponseHandler responseHandler;
-
     @InjectMocks
     private BookingNoticeResource bookingNoticeResource;
 
@@ -44,10 +37,9 @@ public class BookingNoticeResourceTest {
     public void shouldInvokeBookingNoticeService() throws Exception {
         //given
         List<BookingNotice> bookingNotices = Stream.of(BookingNotice.builder().build()).collect(Collectors.toList());
-        given(request.getContentLength()).willReturn(1000);
 
         //when
-        bookingNoticeResource.submitBookings(request, securityContext, bookingNotices);
+        bookingNoticeResource.submitBookings(securityContext, bookingNotices);
 
         //then
         verify(bookingNoticeService).submitBookings(any(), any());
@@ -58,10 +50,9 @@ public class BookingNoticeResourceTest {
     public void shouldCreateSuccessResponse() throws Exception {
         //given
         List<BookingNotice> bookingNotices = Stream.of(BookingNotice.builder().build()).collect(Collectors.toList());
-        given(request.getContentLength()).willReturn(1000);
 
         //when
-        Response response = bookingNoticeResource.submitBookings(request, securityContext, bookingNotices);
+        Response response = bookingNoticeResource.submitBookings(securityContext, bookingNotices);
 
         // then
         assertThat(response.getStatus()).isEqualTo(Response.Status.OK.getStatusCode());
@@ -69,16 +60,7 @@ public class BookingNoticeResourceTest {
 
     @Test
     public void shouldCreateResponseWithRequestEntityLargeCode() throws Exception {
-        //given
-        List<BookingNotice> bookingNotices = Stream.of(BookingNotice.builder().build()).collect(Collectors.toList());
-        given(request.getContentLength()).willReturn(500000);
-
-        //when
-        Response resp = bookingNoticeResource.submitBookings(request, securityContext, bookingNotices);
-
-        // then
-        assertThat(resp.getStatus()).isEqualTo(Response.Status.REQUEST_ENTITY_TOO_LARGE.getStatusCode());
-
+        //TODO
     }
 
     @Test
@@ -88,7 +70,7 @@ public class BookingNoticeResourceTest {
         willThrow(ValidationException.class).given(bookingNoticeService).submitBookings(any(), any());
 
         //when
-        Response resp = bookingNoticeResource.submitBookings(request, securityContext, bookingNotices);
+        Response resp = bookingNoticeResource.submitBookings(securityContext, bookingNotices);
 
         // then
         assertThat(resp.getStatus()).isEqualTo(Response.Status.BAD_REQUEST.getStatusCode());
