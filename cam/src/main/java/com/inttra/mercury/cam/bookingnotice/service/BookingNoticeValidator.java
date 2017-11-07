@@ -15,8 +15,6 @@ import java.util.List;
 
 @Singleton
 public class BookingNoticeValidator {
-    private static final ImmutableList<String> VALID_STATE_VALUES1 =
-            ImmutableList.of("Request", "Amend", "Cancel", "Confirm", "Decline");
     private NetworkParticipantServiceClient networkParticipantClient;
     private GeographyClient geographyClient;
 
@@ -55,16 +53,12 @@ public class BookingNoticeValidator {
         return BookingState.isCodeValid(state);
     }
 
-    private boolean isCarrierScacNullorEmpty(Carrier carrier) {
-        return carrier == null || carrier.getScac() == null;
+    private boolean isCarrierScacNotNull(Carrier carrier) {
+        return carrier != null && carrier.getScac() != null;
     }
 
     private boolean isCarrierScacValid(Carrier carrier) {
-        if (isCarrierScacNullorEmpty(carrier) ||
-                networkParticipantClient.findNetworkParticipantByScac(carrier.getScac()).isPresent()) {
-            return true;
-        }
-        return false;
+        return networkParticipantClient.findNetworkParticipantByScac(carrier.getScac()).isPresent();
     }
 
     private boolean isPortOfLoadUNLocValid(BookingNotice data) {
@@ -94,7 +88,7 @@ public class BookingNoticeValidator {
     }
 
     protected void validateCarrierAndAddErrors(Carrier carrier, int index, List<BookingNoticeError> errors) {
-        if (!isCarrierScacValid(carrier)) {
+        if (isCarrierScacNotNull(carrier) && !isCarrierScacValid(carrier) ) {
             addError(index, "InvalidCarrierSCAC", errors);
         }
     }

@@ -19,7 +19,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Data
 @Builder
@@ -50,10 +52,15 @@ public class BookingNotice implements Versioned, Auditable {
 
     @DynamoDBIndexHashKey(attributeName = "freightForwarderReference", globalSecondaryIndexName = "globalFreightForwarderReference-index")
     public String getFreightForwarderReference() {
-        return this.getReferences().stream()
-                                   .filter(reference -> "FFReferenceNumber".equals(reference.getType()))
-                                   .findFirst()
-                                   .get()
-                                   .getValue();
+        Optional<Reference> optionalReference = Optional.ofNullable(this.getReferences())
+                                                .orElse(Collections.emptyList())
+                                                .stream()
+                                                .filter(reference -> "FFReferenceNumber".equals(reference.getType()))
+                                                .findFirst();
+        if(optionalReference.isPresent()){
+            return optionalReference.get().getValue();
+        } else {
+            return null;
+        }
     }
 }
