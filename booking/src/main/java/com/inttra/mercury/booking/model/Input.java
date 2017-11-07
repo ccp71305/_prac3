@@ -13,7 +13,10 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.dao.OptionalStringTypeConverter;
 
+import lombok.EqualsAndHashCode;
+
 @DynamoDBDocument
+@EqualsAndHashCode
 public class Input {
 	
 	@NotNull
@@ -131,58 +134,6 @@ public class Input {
 
 	public void setForwarderId(Optional<String> forwarderId) {
 		forwarderId.ifPresent(x -> parties.add(new Party(PartyRole.CARRIER, x)));
-	}
-
-	@Override
-	public int hashCode() {
-		final int prime = 31;
-		int result = 1;
-		result = prime * result + ((action == null) ? 0 : action.hashCode());
-		result = prime * result + ((bookingId == null) ? 0 : bookingId.hashCode());
-		result = prime * result + ((carrierReferenceNumber == null) ? 0 : carrierReferenceNumber.hashCode());
-		result = prime * result + ((parties == null) ? 0 : parties.hashCode());
-		result = prime * result + ((shipmentId == null) ? 0 : shipmentId.hashCode());
-		result = prime * result + ((submitterId == null) ? 0 : submitterId.hashCode());
-		return result;
-	}
-
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
-		Input other = (Input) obj;
-		if (action != other.action)
-			return false;
-		if (bookingId == null) {
-			if (other.bookingId != null)
-				return false;
-		} else if (!bookingId.equals(other.bookingId))
-			return false;
-		if (carrierReferenceNumber == null) {
-			if (other.carrierReferenceNumber != null)
-				return false;
-		} else if (!carrierReferenceNumber.equals(other.carrierReferenceNumber))
-			return false;
-		if (parties == null) {
-			if (other.parties != null)
-				return false;
-		} else if (!parties.equals(other.parties))
-			return false;
-		if (shipmentId == null) {
-			if (other.shipmentId != null)
-				return false;
-		} else if (!shipmentId.equals(other.shipmentId))
-			return false;
-		if (submitterId == null) {
-			if (other.submitterId != null)
-				return false;
-		} else if (!submitterId.equals(other.submitterId))
-			return false;
-		return true;
 	}
 	
 }

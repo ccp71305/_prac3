@@ -13,7 +13,10 @@ import com.inttra.mercury.booking.dynamodb.Auditable;
 import com.inttra.mercury.booking.dynamodb.Expires;
 import com.inttra.mercury.booking.dynamodb.Versioned;
 
+import lombok.EqualsAndHashCode;
+
 @DynamoDBTable(tableName = "BookingDetail")
+@EqualsAndHashCode
 public class BookingDetail implements Versioned, Auditable, Expires {
 	
 	private String bookingId;
@@ -95,61 +98,6 @@ public class BookingDetail implements Versioned, Auditable, Expires {
 
 	public void setExpiresOn(Date expiresOn) {
 		this.expiresOn = expiresOn;
-	}
-
-	@Override
-	public int hashCode() {
-		final int prime = 31;
-		int result = 1;
-		result = prime * result + ((audit == null) ? 0 : audit.hashCode());
-		result = prime * result + ((bookingId == null) ? 0 : bookingId.hashCode());
-		result = prime * result + ((expiresOn == null) ? 0 : expiresOn.hashCode());
-		result = prime * result + ((payload == null) ? 0 : payload.hashCode());
-		result = prime * result + ((sequenceNumber == null) ? 0 : sequenceNumber.hashCode());
-		result = prime * result + ((version == null) ? 0 : version.hashCode());
-		return result;
-	}
-
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
-		BookingDetail other = (BookingDetail) obj;
-		if (audit == null) {
-			if (other.audit != null)
-				return false;
-		} else if (!audit.equals(other.audit))
-			return false;
-		if (bookingId == null) {
-			if (other.bookingId != null)
-				return false;
-		} else if (!bookingId.equals(other.bookingId))
-			return false;
-		if (expiresOn == null) {
-			if (other.expiresOn != null)
-				return false;
-		} else if (!expiresOn.equals(other.expiresOn))
-			return false;
-		if (payload == null) {
-			if (other.payload != null)
-				return false;
-		} else if (!payload.equals(other.payload))
-			return false;
-		if (sequenceNumber == null) {
-			if (other.sequenceNumber != null)
-				return false;
-		} else if (!sequenceNumber.equals(other.sequenceNumber))
-			return false;
-		if (version == null) {
-			if (other.version != null)
-				return false;
-		} else if (!version.equals(other.version))
-			return false;
-		return true;
 	}
 
 }

@@ -10,6 +10,8 @@ import java.util.stream.Collectors;
 import com.inttra.mercury.booking.exceptions.BookingStateTransitionException;
 import com.inttra.mercury.util.MessageSupport;
 
+import lombok.EqualsAndHashCode;
+
 public enum BookingState {
 	
 	REQUESTED(true),
@@ -92,6 +94,7 @@ public enum BookingState {
 		return calcTransition(Optional.of(from), pr, action);
 	}
 	
+	@EqualsAndHashCode
 	private static final class Transition {
 
 		private Optional<BookingState> from;
@@ -105,38 +108,6 @@ public enum BookingState {
 			this.role = role;
 			this.action = action;
 		}
-
-		@Override
-		public int hashCode() {
-			final int prime = 31;
-			int result = 1;
-			result = prime * result + ((action == null) ? 0 : action.hashCode());
-			result = prime * result + ((from == null) ? 0 : from.hashCode());
-			result = prime * result + ((role == null) ? 0 : role.hashCode());
-			return result;
-		}
-
-		@Override
-		public boolean equals(Object obj) {
-			if (this == obj)
-				return true;
-			if (obj == null)
-				return false;
-			if (getClass() != obj.getClass())
-				return false;
-			Transition other = (Transition) obj;
-			if (action != other.action)
-				return false;
-			if (from == null) {
-				if (other.from != null)
-					return false;
-			} else if (!from.equals(other.from))
-				return false;
-			if (role != other.role)
-				return false;
-			return true;
-		}
-
 		
 	}
 
