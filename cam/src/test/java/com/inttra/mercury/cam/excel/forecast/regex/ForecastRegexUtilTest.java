@@ -35,6 +35,12 @@ public class ForecastRegexUtilTest {
     }
 
     @Test
+    public void shouldParseContractNumberWithNoDates() {
+        assertThat(ForecastRegexUtil.parseContractNumber("123456789111111")).isEqualTo("123456789111111");
+    }
+
+
+    @Test
     public void shouldParseContractStartDate() {
         assertThat(ForecastRegexUtil.parseContractEffectiveFrom("123456789111111 (05-Oct-2017-06-Oct-2018)")).isEqualTo("05-Oct-2017");
     }
