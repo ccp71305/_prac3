@@ -2,7 +2,7 @@ package com.inttra.mercury.carrierservice.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Singleton;
-import com.inttra.mercury.carrierservice.PortsOfOriginFilter;
+import com.inttra.mercury.carrierservice.PortsFilter;
 import com.inttra.mercury.carrierservice.model.CarrierService;
 import com.inttra.mercury.carrierservice.model.Continent;
 import com.inttra.mercury.carrierservice.model.ServicePort;
@@ -99,8 +99,8 @@ public class CarrierServiceResource {
             if (StringUtils.isNotBlank(portsOfLoadByTradeLane)) {
                 final Continent origin = TradeLane.getOrigin(portsOfLoadByTradeLane);
                 final Continent destination = TradeLane.getDestination(portsOfLoadByTradeLane);
-                final PortsOfOriginFilter portsOfOriginFilter = new PortsOfOriginFilter(origin, destination);
-                return portsOfOriginFilter.filter(service.getPorts());
+                final PortsFilter portsFilter = new PortsFilter(origin, destination);
+                return portsFilter.getPortsOfOrigin(service.getPorts());
             }
             return service.getPorts();
         }
