@@ -90,7 +90,6 @@ public class ClientResourceTest {
         Client client = instance.addClient(expectedClientResult);
         clientIds.add(expectedClientResult.getClientId());
         assertEquals(expectedClientResult.getClientId(), client.getClientId());
-        assertTrue(cryptoLib.verifyHash(CLIENT_SECRET, client.getClientSecret()));
         assertEquals(new Integer(1000), client.getCompanyId());
     }
 
@@ -151,7 +150,6 @@ public class ClientResourceTest {
         Client client = instance.registerClient(clientBase);
 
         clientIds.add(client.getClientId());
-        assertEquals(null, client.getClientSecret());
         assertEquals(new Integer(800000), client.getCompanyId());
     }
 

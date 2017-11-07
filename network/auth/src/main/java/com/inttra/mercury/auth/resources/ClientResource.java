@@ -76,7 +76,7 @@ public class ClientResource {
     public Client registerClient(Client client) {
         validateClientBeforeCreate(client);
 
-        String clientId = client.getClientName().replaceAll("\\s+","") + "-" + RandomGenerator.generateRandomInt();
+        String clientId = client.getCompanyId() + "-" + RandomGenerator.generateRandomInt();
         String clientSecret = RandomGenerator.generate();
 
         client.setClientId(clientId);
@@ -95,7 +95,6 @@ public class ClientResource {
             throw new WebApplicationException(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
         }
 
-        createdClient.setClientSecret(null);
         return createdClient;
     }
 
@@ -124,7 +123,6 @@ public class ClientResource {
             throw new WebApplicationException(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
         }
 
-        updatedClient.setClientSecret(null);
         return updatedClient;
     }
 
@@ -141,7 +139,6 @@ public class ClientResource {
         if (clientRoles != null) {
             client.setRoles(clientRoles.stream().map(ClientRole::getRole).collect(Collectors.toSet()));
         }
-        client.setClientSecret(null);
         return client;
     }
 

@@ -28,7 +28,7 @@ public class Client extends InttraPrincipal {
     @JsonProperty("client_id")
     private String clientId;
 
-    @JsonProperty("client_secret")
+    @JsonProperty(value = "client_secret", access = JsonProperty.Access.WRITE_ONLY)
     private String clientSecret;
 
     @JsonProperty("client_type")
