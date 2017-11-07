@@ -29,6 +29,9 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+import static com.amazonaws.util.StringUtils.trim;
+import static com.amazonaws.util.StringUtils.upperCase;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -81,7 +84,7 @@ public class Contract implements Versioned, Auditable {
 
     public static String constructPrimaryKey(Integer globalParticipantId, String contractNumber, LocalDate effectiveFrom, LocalDate effectiveUntil) {
         return globalParticipantId + "|"
-                + contractNumber + "|"
+                + trim(upperCase(contractNumber)) + "|"
                 + (effectiveFrom == null ? "" : effectiveFrom.toEpochDay()) + "|"
                 + (effectiveUntil == null ? "" : effectiveUntil.toEpochDay());
     }
