@@ -12,7 +12,7 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailValidator;
-import com.inttra.mercury.utils.templateengine.FTLUtil;
+import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -67,7 +67,7 @@ public class ClientResourceTest {
         applicationConfiguration.setMailConfig(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         EmailClient emailClient = mock(EmailClient.class);
 
-        instance = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new FTLUtil());
+        instance = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine());
         expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret(CLIENT_SECRET).companyId(1000).clientType("Application").status("Active").build();
         expectedClientResultForRole = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").companyId(1000).status("Active").build();
         clientIds = new ArrayList<>();

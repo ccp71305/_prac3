@@ -12,20 +12,23 @@ import java.io.StringWriter;
 import java.io.Writer;
 
 @Slf4j
-public class FTLUtil {
+public class TemplateEngine {
 
     private static Configuration cfg;
+    private static Template clientResetPwdTemplate;
     private static Template customerCommEmailTemplate;
 
-    public FTLUtil() {
+
+    public TemplateEngine() {
         try {
             cfg = new Configuration(Configuration.VERSION_2_3_26);
-            cfg.setClassForTemplateLoading(FTLUtil.class, "templates");
+            cfg.setClassForTemplateLoading(TemplateEngine.class, "templates");
             cfg.setDefaultEncoding("UTF-8");
             cfg.setTemplateExceptionHandler(TemplateExceptionHandler.RETHROW_HANDLER);
             cfg.setLogTemplateExceptions(false);
 
             customerCommEmailTemplate = cfg.getTemplate("ClientIdSecretMailBody.ftl");
+            clientResetPwdTemplate = cfg.getTemplate("ClientResetPwdMailBody.ftl");
         } catch (IOException e) {
             log.error("Failed Freemarker Initialization", e);
             e.printStackTrace();
@@ -35,6 +38,12 @@ public class FTLUtil {
     public String prepareCustomerCommEmailMessage(Client client) throws IOException, TemplateException {
         Writer writer = new StringWriter();
         customerCommEmailTemplate.process(client, writer);
+        return writer.toString();
+    }
+
+    public String prepareClientPwdResetEmail(Client client) throws IOException, TemplateException {
+        Writer writer = new StringWriter();
+        clientResetPwdTemplate.process(client, writer);
         return writer.toString();
     }
 

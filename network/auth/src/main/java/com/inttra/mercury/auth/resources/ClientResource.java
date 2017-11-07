@@ -11,7 +11,7 @@ import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.misc.RandomGenerator;
-import com.inttra.mercury.utils.templateengine.FTLUtil;
+import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import freemarker.template.TemplateException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
@@ -50,15 +50,15 @@ public class ClientResource {
     private final CryptoLib cryptoLib;
     private final EmailValidator emailValidator;
     private final EmailClient emailClient;
-    private final FTLUtil ftlUtil;
+    private final TemplateEngine templateEngine;
 
     @Inject
-    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib, EmailValidator emailValidator, EmailClient emailClient, FTLUtil ftlUtil) {
+    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib, EmailValidator emailValidator, EmailClient emailClient, TemplateEngine templateEngine) {
         this.persistenceLayer = persistenceLayer;
         this.cryptoLib = cryptoLib;
         this.emailValidator = emailValidator;
         this.emailClient = emailClient;
-        this.ftlUtil = ftlUtil;
+        this.templateEngine = templateEngine;
     }
 
     @POST
@@ -91,6 +91,35 @@ public class ClientResource {
         return createdClient;
     }
 
+    @POST
+    @Timed
+    @Path("/{clientId}/resetpassword")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public Client resetPassword(@PathParam("clientId") String clientId) {
+        String clientSecret = RandomGenerator.generate();
+
+        Client client = this.getClient(clientId);
+
+        if(Strings.isNullOrEmpty(client.getEmailAddress())) {
+            throw new WebApplicationException(MISSING_EMAIL_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
+        }
+
+        client.setClientSecret(clientSecret);
+        Client updatedClient = this.updateClient(client, clientId);
+
+        try {
+            client.setClientSecret(clientSecret);
+            sendClientPwdResetEmail(client);
+        } catch (TemplateException | IOException e) {
+            log.error(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, e);
+            persistenceLayer.delete(client.getClientId());
+            throw new WebApplicationException(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
+        }
+
+        updatedClient.setClientSecret(null);
+        return updatedClient;
+    }
+
     /**
      * get client for a client id
      */
@@ -104,6 +133,7 @@ public class ClientResource {
         if (clientRoles != null) {
             client.setRoles(clientRoles.stream().map(ClientRole::getRole).collect(Collectors.toSet()));
         }
+        client.setClientSecret(null);
         return client;
     }
 
@@ -145,7 +175,7 @@ public class ClientResource {
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})
     public Client updateClient(Client client, @PathParam("clientId") String clientId) {
-        if (clientId == client.getClientId()) {
+        if (clientId.equals(client.getClientId())) {
             if (!(Strings.isNullOrEmpty(client.getClientSecret()))) {
                 client.setClientSecret(cryptoLib.hash(client.getClientSecret()));
             }
@@ -228,7 +258,14 @@ public class ClientResource {
     }
 
     private void sendClientSetupEmail(Client client) throws IOException, TemplateException {
-        String message = ftlUtil.prepareCustomerCommEmailMessage(client);
+        String message = templateEngine.prepareCustomerCommEmailMessage(client);
+        emailClient.sendClientSetupMail(client.getEmailAddress(), message);
+    }
+
+    private void sendClientPwdResetEmail(Client client) throws IOException, TemplateException {
+        String message = templateEngine.prepareClientPwdResetEmail(client);
+        System.out.println("Here" + message);
+
         emailClient.sendClientSetupMail(client.getEmailAddress(), message);
     }
 }
