@@ -30,7 +30,6 @@ public class TradeLaneResource {
     }
 
     @GET
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Timed
     public List<TradeLane> getTradeLanes() {
         return tradeLanes;

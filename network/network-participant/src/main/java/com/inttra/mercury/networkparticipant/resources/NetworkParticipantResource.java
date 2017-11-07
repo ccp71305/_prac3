@@ -48,7 +48,6 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     @Path("/{id}")
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     public NetworkParticipant getNetworkParticipant(@PathParam("id") int id) {
         return networkParticipantService.getNetworkParticipantById(id)
                 .orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
@@ -56,7 +55,6 @@ public class NetworkParticipantResource {
 
     @GET
     @Timed
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     public List<NetworkParticipant> getNetworkParticipant(@QueryParam("globalId") String globalId,
                                                           @QueryParam("name") String name,
                                                           @QueryParam("status") String status,
@@ -78,7 +76,6 @@ public class NetworkParticipantResource {
 
     @POST
     @Timed
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     public NetworkParticipant addNetworkParticipant(@Context SecurityContext context, NetworkParticipant networkParticipant) {
         if ( (networkParticipant.isRegistered()) && (!(context.isUserInRole("NETWORK_ADMIN"))) ) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
@@ -87,9 +84,8 @@ public class NetworkParticipantResource {
     }
 
     @PUT
-    @Path("/{id}")
     @Timed
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
+    @Path("/{id}")
     public NetworkParticipant updateNetworkParticipant(@Context SecurityContext context, NetworkParticipant networkParticipant, @PathParam("id") int id) {
         if (id == networkParticipant.getId()) {
             if ( (networkParticipant.isRegistered()) && (!(context.isUserInRole("NETWORK_ADMIN"))) ) {
@@ -102,8 +98,8 @@ public class NetworkParticipantResource {
     }
 
     @DELETE
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteNetworkParticipant(@PathParam("id") int id) {
         networkParticipantService.deleteNetworkParticipant(id);
@@ -117,9 +113,8 @@ public class NetworkParticipantResource {
      * @return list of matching participants
      */
     @GET
-    @Path("/branches")
     @Timed
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
+    @Path("/branches")
     public List<NetworkParticipant> getParticipantsTree(@Context SecurityContext securityContext, @QueryParam("name") String name) {
         final User user = (User) securityContext.getUserPrincipal();
         final Integer inttraCompanyId = Optional.ofNullable(user)
@@ -138,8 +133,8 @@ public class NetworkParticipantResource {
     }
 
     @GET
-    @Path("/entitlements")
     @Timed
+    @Path("/entitlements")
     @RolesAllowed({"NETWORK_ADMIN"})
     public List<Entitlement> getEntitlements(@QueryParam("networkParticipantId") int networkParticipantId) {
         if (networkParticipantId == 0) {

@@ -62,7 +62,6 @@ public class ConnectionsResource {
      * @throws 404 if no result found, 400 if params are invalid
      */
     @GET
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Timed
     public List<Connection> searchConnections(@Context SecurityContext securityContext,
                                               @NotNull @QueryParam("type") final ConnectionType type,
@@ -82,7 +81,6 @@ public class ConnectionsResource {
 
     @GET
     @Timed
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Path("verify")
     public Map<Integer, Boolean> verifyConnection(
             @NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
@@ -93,7 +91,6 @@ public class ConnectionsResource {
     }
 
     @POST
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Timed
     @Path("/invite")
     public Optional<Connection> inviteCustomer(@Context SecurityContext securityContext,

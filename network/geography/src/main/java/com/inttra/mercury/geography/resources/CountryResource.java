@@ -43,8 +43,8 @@ public class CountryResource {
      * {@inheritDoc}
      */
     @POST
-    @RolesAllowed({"NETWORK_ADMIN"})
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Country addNewCountry(@Validated Country country) {
         try {
             return persistenceLayer.addNewCountry(country);
@@ -56,9 +56,9 @@ public class CountryResource {
     }
 
     @PUT
+    @Timed
     @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    @Timed
     public Country updateCountry(@Validated Country country, @PathParam("id") int id) {
         try {
             if (id == country.getId()) {
@@ -74,9 +74,9 @@ public class CountryResource {
     }
 
     @DELETE
+    @Timed
     @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    @Timed
     public void delete(@PathParam("id") int id) {
         persistenceLayer.deleteCountry(id);
     }
@@ -86,9 +86,8 @@ public class CountryResource {
      * {@inheritDoc}
      */
     @GET
-    @Path("/{id}")
-    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
+    @Path("/{id}")
     public Country getCountryById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getCountryById(id);
@@ -103,7 +102,6 @@ public class CountryResource {
      * {@inheritDoc}
      */
     @GET
-    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public List<Country> getCountry(@QueryParam("standardName") String standardName,
                                     @QueryParam("latitude") String latitude,

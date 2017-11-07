@@ -18,7 +18,6 @@ import java.util.List;
 public class ContainerTypeResource {
 
     @GET
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Timed
     @Path("/all")
     public List<ContainerType> getContainerTypes() {

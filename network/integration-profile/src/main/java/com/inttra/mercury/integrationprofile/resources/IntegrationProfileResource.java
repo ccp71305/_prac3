@@ -38,8 +38,8 @@ public class IntegrationProfileResource {
      * {@inheritDoc}
      */
     @GET
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
     public IntegrationProfile getIntegrationProfileById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getIntegrationProfileById(id);
@@ -54,7 +54,6 @@ public class IntegrationProfileResource {
      * {@inheritDoc}
      */
     @GET
-    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public IntegrationProfiles getIntegrationProfile(@QueryParam("networkParticipantId") int networkParticipantId,
                                                      @QueryParam("name") String name,
@@ -74,7 +73,6 @@ public class IntegrationProfileResource {
     }
 
     @POST
-    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     @Path("/search")
     public IntegrationProfiles searchIntegrationProfile(IntegrationProfile integrationProfile) {
@@ -82,16 +80,16 @@ public class IntegrationProfileResource {
     }
 
     @POST
-    @RolesAllowed({"NETWORK_ADMIN"})
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile) {
         return persistenceLayer.addIntegrationProfile(integrationProfile);
     }
 
     @PUT
+    @Timed
     @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    @Timed
     public IntegrationProfile updateIntegrationProfile(@PathParam("id") int id, IntegrationProfile integrationProfile) {
         if (id == integrationProfile.getIntegrationProfileId()) {
             return persistenceLayer.updateIntegrationProfile(integrationProfile);
@@ -101,9 +99,9 @@ public class IntegrationProfileResource {
     }
 
     @DELETE
+    @Timed
     @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    @Timed
     public void deleteIntegrationProfile(@PathParam("id") int id) {
         persistenceLayer.deleteIntegrationProfile(id);
     }

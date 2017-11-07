@@ -40,7 +40,6 @@ public class CarrierServiceResource {
      * @return list of carrier services without ports list
      */
     @GET
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Timed
     public List<CarrierService> getServices(@QueryParam("load") int loadLocationId,
                                             @QueryParam("discharge") int dischargeLocationId,
@@ -71,7 +70,6 @@ public class CarrierServiceResource {
      * @return single service with ports list
      */
     @GET
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Timed
     @Path("/{serviceId}")
     public Optional<CarrierService> getServiceById(@PathParam("serviceId") int serviceId) {

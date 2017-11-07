@@ -42,8 +42,8 @@ public class SubdivisionResource {
      * {@inheritDoc}
      */
     @POST
-    @RolesAllowed({"NETWORK_ADMIN"})
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Subdivision addNewSubdivision(@Validated Subdivision subdivision) {
         try {
             return persistenceLayer.addNewSubdivision(subdivision);
@@ -55,9 +55,9 @@ public class SubdivisionResource {
     }
 
     @PUT
+    @Timed
     @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    @Timed
     public Subdivision updateSubdivision(@Validated Subdivision subdivision, @PathParam("id") int id) {
         try {
             if (id == subdivision.getId()) {
@@ -73,9 +73,9 @@ public class SubdivisionResource {
     }
 
     @DELETE
+    @Timed
     @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    @Timed
     public void delete(@PathParam("id") int id) {
         persistenceLayer.deleteSubdivision(id);
     }
@@ -85,9 +85,8 @@ public class SubdivisionResource {
      * {@inheritDoc}
      */
     @GET
-    @Path("/{id}")
-    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
+    @Path("/{id}")
     public Subdivision getSubdivisionById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getSubdivisionById(id);
@@ -102,7 +101,6 @@ public class SubdivisionResource {
      * {@inheritDoc}
      */
     @GET
-    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public List<Subdivision> getSubdivision(@QueryParam("standardName") String standardName,
                                             @QueryParam("countryReference") int countryReference,

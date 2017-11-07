@@ -38,25 +38,22 @@ public class ParticipantAliasResource {
     }
 
     @GET
-    @Path("/{participantId}/aliases")
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Timed
+    @Path("/{participantId}/aliases")
     public Optional<Alias> findAlias(@PathParam("participantId") Integer refParticipantId,
                                      @NotNull @QueryParam("ownerId") Integer ownerId) {
         return aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, refParticipantId);
     }
 
     @GET
-    @Path("/aliases/{alias}")
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Timed
+    @Path("/aliases/{alias}")
     public Optional<Alias> findAlias(@NotNull @PathParam("alias") String alias,
                                      @NotNull @QueryParam("participantId") Integer ownerId) {
         return aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
     }
 
     @POST
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Timed
     public Alias addAlias(@Valid Alias newAlias) {
         Optional<Alias> alias = aliasService.create(newAlias);
@@ -64,9 +61,8 @@ public class ParticipantAliasResource {
     }
 
     @PUT
-    @Path("/aliases/{id}")
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Timed
+    @Path("/aliases/{id}")
     public Alias updateAlias(@Valid Alias changedAlias, @PathParam("id") int aliasId) {
         changedAlias.setId(aliasId);
         Optional<Alias> alias = aliasService.update(changedAlias);
@@ -74,9 +70,8 @@ public class ParticipantAliasResource {
     }
 
     @DELETE
-    @Path("/aliases/{id}")
-    @RolesAllowed({"NETWORK_USER","NETWORK_ADMIN"})
     @Timed
+    @Path("/aliases/{id}")
     public void updateAlias(@PathParam("id") int aliasId) {
         aliasService.delete(aliasId);
     }

@@ -43,8 +43,8 @@ public class LocationResource {
      * {@inheritDoc}
      */
     @POST
-    @RolesAllowed({"NETWORK_ADMIN"})
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Location addNewLocation(@Validated Location location) {
         try {
             return persistenceLayer.addNewLocation(location);
@@ -56,9 +56,9 @@ public class LocationResource {
     }
 
     @PUT
+    @Timed
     @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    @Timed
     public Location updateLocation(@Validated Location location, @PathParam("id") int id) {
         try {
             if (id == location.getId()) {
@@ -75,9 +75,9 @@ public class LocationResource {
 
 
     @DELETE
+    @Timed
     @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    @Timed
     public void delete(@PathParam("id") int id) {
         persistenceLayer.deleteLocation(id);
     }
@@ -86,9 +86,8 @@ public class LocationResource {
      * {@inheritDoc}
      */
     @GET
-    @Path("/{id}")
-    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
+    @Path("/{id}")
     public Location getLocationById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getLocationById(id);
@@ -103,7 +102,6 @@ public class LocationResource {
      * {@inheritDoc}
      */
     @GET
-    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public List<Location> getLocation(@QueryParam("standardName") String standardName,
                                       @QueryParam("countryReference") int countryReference,
