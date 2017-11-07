@@ -27,14 +27,20 @@ public class ContractImportFunctionalTest extends ContractTestFixture {
     @Before
     public void setUp() throws Exception {
         super.setUp();
-        NetworkParticipant carrier = new NetworkParticipant();
-        carrier.setId(120);
-        carrier.setName("Maersk Line");
+        NetworkParticipant maerskCarrier = new NetworkParticipant();
+        maerskCarrier.setId(120);
+        maerskCarrier.setName("Maersk Line");
         given(networkParticipantClientMock.findNetworkParticipantByScac("MAEU"))
-                .willReturn(Optional.of(carrier));
+                .willReturn(Optional.of(maerskCarrier));
+
+        NetworkParticipant cmaCarrier = new NetworkParticipant();
+        cmaCarrier.setId(125);
+        cmaCarrier.setName("CMA Line");
+        given(networkParticipantClientMock.findNetworkParticipantByScac("CMDU"))
+                .willReturn(Optional.of(cmaCarrier));
 
         given(networkParticipantClientMock.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("carrier"), anyList()))
-                .willReturn(ImmutableMap.of(120, true));
+                .willReturn(ImmutableMap.of(120, true, 125, true));
 
         Alias alias = new Alias();
         alias.setAlias("Nike Global");
@@ -91,6 +97,28 @@ public class ContractImportFunctionalTest extends ContractTestFixture {
 
         //then
         verify(networkParticipantClientMock).findNetworkParticipantByScac("MAEU");
+        assertThat(response.getStatus()).isEqualTo(422);
+        assertThat(response.getBody()).isEqualTo(expectedResponse);
+    }
+
+    @Test
+    public void shouldFailImportAmbiguousData() throws Exception {
+        // given
+        String fileName = "ambiguous_data_template.txt";
+        InputStream fileStream = getClass().getResourceAsStream(fileName);
+        final FormDataMultiPart multiPart = new FormDataMultiPart();
+        multiPart.bodyPart(new FormDataBodyPart("file", fileStream, MediaType.APPLICATION_OCTET_STREAM_TYPE));
+        String expectedResponse = readFile("ambiguous_data_response.json", getClass());
+
+        //when
+        HttpResponse response = executeRequest(() -> resources
+                .target("/contracts/import").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.entity(multiPart, MediaType.MULTIPART_FORM_DATA)));
+
+        //then
+        verify(networkParticipantClientMock).findNetworkParticipantByScac("MAEU");
+        verify(networkParticipantClientMock).findNetworkParticipantByScac("CMDU");
         assertThat(response.getStatus()).isEqualTo(422);
         assertThat(response.getBody()).isEqualTo(expectedResponse);
     }
