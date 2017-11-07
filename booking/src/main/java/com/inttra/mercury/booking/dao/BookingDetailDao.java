@@ -17,8 +17,8 @@ public class BookingDetailDao {
 	private DynamoDBTableMapper<BookingDetail, String, Integer> tableMapper;
 	
 	@Inject
-	public BookingDetailDao(DynamoDBMapper ddm) {
-		tableMapper = ddm.newTableMapper(BookingDetail.class);
+	public BookingDetailDao(DynamoDBMapper mapper) {
+		tableMapper = mapper.newTableMapper(BookingDetail.class);
 	}
 	
 	public List<BookingDetail> findByBookingId(String bookingId) {
@@ -26,11 +26,11 @@ public class BookingDetailDao {
 		Map<String, AttributeValue> eav = new HashMap<String, AttributeValue>();
 		eav.put(":bookingId", new AttributeValue().withS(bookingId));
 
-		DynamoDBQueryExpression<BookingDetail> q = new DynamoDBQueryExpression<BookingDetail>()
+		DynamoDBQueryExpression<BookingDetail> query = new DynamoDBQueryExpression<BookingDetail>()
 				.withKeyConditionExpression("bookingId = :bookingId")
 				.withExpressionAttributeValues(eav);
 		
-		return tableMapper.query(q);
+		return tableMapper.query(query);
 	}
 
     public BookingDetail save(BookingDetail entity) {

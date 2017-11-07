@@ -11,19 +11,19 @@ import io.dropwizard.setup.Environment;
 
 public class BookingApplicationInjector extends AbstractModule {
 
-	private BookingConfig bc;
+	private BookingConfig bookingConfig;
 	
-	public BookingApplicationInjector(BookingConfig bc) {
-		this.bc = bc;
+	public BookingApplicationInjector(BookingConfig bookingConfig) {
+		this.bookingConfig = bookingConfig;
 	}
 
 	@Override
 	public void configure() {
 		
-		AmazonDynamoDB client = DynamoSupport.newClient(bc);
+		AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
 		bind(AmazonDynamoDB.class).toInstance(client);
 
-		DynamoDBMapper mapper = DynamoSupport.newMapper(client, bc);
+		DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
 		bind(DynamoDBMapper.class).toInstance(mapper);
 		
 		bind(PlatformService.class).to(PlatformServiceImpl.class);

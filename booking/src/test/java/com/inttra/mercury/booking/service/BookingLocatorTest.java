@@ -25,23 +25,23 @@ public class BookingLocatorTest {
 				
 		String bookingId = TestSupport.genRandomString("BOOKING_");
 		
-		BookingDao bd = Mockito.mock(BookingDao.class);
-		Mockito.when(bd.findOne(Mockito.eq(bookingId))).thenReturn(Optional.of(new Booking()));
+		BookingDao bookingDao = Mockito.mock(BookingDao.class);
+		Mockito.when(bookingDao.findOne(Mockito.eq(bookingId))).thenReturn(Optional.of(new Booking()));
 		
-		Input i = Mockito.mock(Input.class);
-		Mockito.when(i.getBookingId()).thenReturn(Optional.of(bookingId));
-		Mockito.when(i.getAction()).thenReturn(BookingAction.ACKNOWLEDGE);
+		Input input = Mockito.mock(Input.class);
+		Mockito.when(input.getBookingId()).thenReturn(Optional.of(bookingId));
+		Mockito.when(input.getAction()).thenReturn(BookingAction.ACKNOWLEDGE);
 		
-		BookingLocator locator = new BookingLocator(bd);
+		BookingLocator locator = new BookingLocator(bookingDao);
 		
-		Optional<Booking> b = locator.getBooking(Optional.of(carrierId), Optional.empty(), i);
+		Optional<Booking> booking = locator.getBooking(Optional.of(carrierId), Optional.empty(), input);
 		
-		Assert.assertNotNull(b);
-		Assert.assertTrue(b.isPresent());
+		Assert.assertNotNull(booking);
+		Assert.assertTrue(booking.isPresent());
 		
-		Mockito.verify(i).getBookingId();
-		Mockito.verify(bd).findOne(Mockito.eq(bookingId));
-		Mockito.verifyNoMoreInteractions(bd, i);
+		Mockito.verify(input).getBookingId();
+		Mockito.verify(bookingDao).findOne(Mockito.eq(bookingId));
+		Mockito.verifyNoMoreInteractions(bookingDao, input);
 		
 	}
 	
@@ -52,25 +52,25 @@ public class BookingLocatorTest {
 		
 		String bookingId = TestSupport.genRandomString("BOOKING_");
 		
-		BookingDao bd = Mockito.mock(BookingDao.class);
-		Mockito.when(bd.findOne(Mockito.anyString())).thenReturn(Optional.empty());
+		BookingDao bookingDao = Mockito.mock(BookingDao.class);
+		Mockito.when(bookingDao.findOne(Mockito.anyString())).thenReturn(Optional.empty());
 		
-		Input i = Mockito.mock(Input.class);
-		Mockito.when(i.getBookingId()).thenReturn(Optional.of(bookingId));
-		Mockito.when(i.getAction()).thenReturn(BookingAction.ACKNOWLEDGE);
-		Mockito.when(i.getCarrierId()).thenReturn(Optional.of(carrierId));
-		Mockito.when(i.getSubmitterId()).thenReturn(Optional.empty());
+		Input input = Mockito.mock(Input.class);
+		Mockito.when(input.getBookingId()).thenReturn(Optional.of(bookingId));
+		Mockito.when(input.getAction()).thenReturn(BookingAction.ACKNOWLEDGE);
+		Mockito.when(input.getCarrierId()).thenReturn(Optional.of(carrierId));
+		Mockito.when(input.getSubmitterId()).thenReturn(Optional.empty());
 		
-		BookingLocator locator = new BookingLocator(bd);
+		BookingLocator locator = new BookingLocator(bookingDao);
 		
-		Optional<Booking> b = locator.getBooking(Optional.of(carrierId), Optional.empty(), i);
+		Optional<Booking> booking = locator.getBooking(Optional.of(carrierId), Optional.empty(), input);
 		
-		Assert.assertNotNull(b);
-		Assert.assertFalse(b.isPresent());
+		Assert.assertNotNull(booking);
+		Assert.assertFalse(booking.isPresent());
 		
-		Mockito.verify(i).getBookingId();
-		Mockito.verify(bd).findOne(Mockito.eq(bookingId));
-		Mockito.verifyNoMoreInteractions(bd, i);
+		Mockito.verify(input).getBookingId();
+		Mockito.verify(bookingDao).findOne(Mockito.eq(bookingId));
+		Mockito.verifyNoMoreInteractions(bookingDao, input);
 		
 	}
 	
@@ -80,31 +80,31 @@ public class BookingLocatorTest {
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
 		
-		Booking b = new Booking();
-		b.setBookingId(TestSupport.genRandomString("BOOKING_"));
-		b.setCarrierId(carrierId);
-		b.setCarrierReferenceNumber(Optional.of(carrierReferenceNumber));
+		Booking booking0 = new Booking();
+		booking0.setBookingId(TestSupport.genRandomString("BOOKING_"));
+		booking0.setCarrierId(carrierId);
+		booking0.setCarrierReferenceNumber(Optional.of(carrierReferenceNumber));
 		
-		BookingDao bd = Mockito.mock(BookingDao.class);
-		Mockito.when(bd.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(b));
+		BookingDao bookingDao = Mockito.mock(BookingDao.class);
+		Mockito.when(bookingDao.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(booking0));
 		
-		Input i = Mockito.mock(Input.class);
-		Mockito.when(i.getAction()).thenReturn(BookingAction.CONFIRM);
-		Mockito.when(i.getCarrierId()).thenReturn(Optional.of(carrierId));
-		Mockito.when(i.getCarrierReferenceNumber()).thenReturn(Optional.of(carrierReferenceNumber));
+		Input input = Mockito.mock(Input.class);
+		Mockito.when(input.getAction()).thenReturn(BookingAction.CONFIRM);
+		Mockito.when(input.getCarrierId()).thenReturn(Optional.of(carrierId));
+		Mockito.when(input.getCarrierReferenceNumber()).thenReturn(Optional.of(carrierReferenceNumber));
 		
-		BookingLocator locator = new BookingLocator(bd);
+		BookingLocator locator = new BookingLocator(bookingDao);
 
-		Optional<Booking> b1 = locator.getBooking(Optional.of(carrierId), Optional.empty(), i);
+		Optional<Booking> booking1 = locator.getBooking(Optional.of(carrierId), Optional.empty(), input);
 		
-		Assert.assertNotNull(b1);
-		Assert.assertEquals(b1, Optional.of(b));
+		Assert.assertNotNull(booking1);
+		Assert.assertEquals(booking1, Optional.of(booking0));
 		
-		Mockito.verify(i).getBookingId();
-		Mockito.verify(i).getAction();
-		Mockito.verify(i).getCarrierReferenceNumber();
-		Mockito.verify(bd).findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
-		Mockito.verifyNoMoreInteractions(bd, i);
+		Mockito.verify(input).getBookingId();
+		Mockito.verify(input).getAction();
+		Mockito.verify(input).getCarrierReferenceNumber();
+		Mockito.verify(bookingDao).findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
+		Mockito.verifyNoMoreInteractions(bookingDao, input);
 
 	}
 	
@@ -114,31 +114,31 @@ public class BookingLocatorTest {
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
 		
-		Booking b = new Booking();
-		b.setBookingId(TestSupport.genRandomString("BOOKING_"));
-		b.setCarrierId(carrierId);
-		b.setCarrierReferenceNumber(Optional.of(carrierReferenceNumber));
+		Booking booking0 = new Booking();
+		booking0.setBookingId(TestSupport.genRandomString("BOOKING_"));
+		booking0.setCarrierId(carrierId);
+		booking0.setCarrierReferenceNumber(Optional.of(carrierReferenceNumber));
 		
-		BookingDao bd = Mockito.mock(BookingDao.class);
-		Mockito.when(bd.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list());
+		BookingDao bookingDao = Mockito.mock(BookingDao.class);
+		Mockito.when(bookingDao.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list());
 		
-		Input i = Mockito.mock(Input.class);
-		Mockito.when(i.getAction()).thenReturn(BookingAction.CONFIRM);
-		Mockito.when(i.getCarrierId()).thenReturn(Optional.of(carrierId));
-		Mockito.when(i.getCarrierReferenceNumber()).thenReturn(Optional.of(carrierReferenceNumber));
+		Input input = Mockito.mock(Input.class);
+		Mockito.when(input.getAction()).thenReturn(BookingAction.CONFIRM);
+		Mockito.when(input.getCarrierId()).thenReturn(Optional.of(carrierId));
+		Mockito.when(input.getCarrierReferenceNumber()).thenReturn(Optional.of(carrierReferenceNumber));
 
-		BookingLocator locator = new BookingLocator(bd);
+		BookingLocator locator = new BookingLocator(bookingDao);
 
-		Optional<Booking> b1 = locator.getBooking(Optional.of(carrierId), Optional.empty(), i);
+		Optional<Booking> booking1 = locator.getBooking(Optional.of(carrierId), Optional.empty(), input);
 		
-		Assert.assertNotNull(b1);
-		Assert.assertEquals(b1, Optional.empty());
+		Assert.assertNotNull(booking1);
+		Assert.assertEquals(booking1, Optional.empty());
 		
-		Mockito.verify(i).getBookingId();
-		Mockito.verify(i).getAction();
-		Mockito.verify(i).getCarrierReferenceNumber();
-		Mockito.verify(bd).findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
-		Mockito.verifyNoMoreInteractions(bd, i);
+		Mockito.verify(input).getBookingId();
+		Mockito.verify(input).getAction();
+		Mockito.verify(input).getCarrierReferenceNumber();
+		Mockito.verify(bookingDao).findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
+		Mockito.verifyNoMoreInteractions(bookingDao, input);
 
 	}
 
@@ -149,19 +149,19 @@ public class BookingLocatorTest {
 		String submitterId = TestSupport.genRandomString("SHIPPER_");
 		String shipmentId = TestSupport.genRandomString("SHIPMENT_");
 		
-		Booking b = new Booking();
-		b.setBookingId(TestSupport.genRandomString("BOOKING_"));
-		b.setSubmitterId(Optional.of(submitterId));
-		b.setShipmentId(Optional.of(shipmentId));
+		Booking booking0 = new Booking();
+		booking0.setBookingId(TestSupport.genRandomString("BOOKING_"));
+		booking0.setSubmitterId(Optional.of(submitterId));
+		booking0.setShipmentId(Optional.of(shipmentId));
 
-		BookingDao bd = Mockito.mock(BookingDao.class);
-		Mockito.when(bd.findBySubmitterIdAndShipmentId(Mockito.eq(submitterId), Mockito.eq(shipmentId))).thenReturn(CollectionSupport.list(b));
+		BookingDao bookingDao = Mockito.mock(BookingDao.class);
+		Mockito.when(bookingDao.findBySubmitterIdAndShipmentId(Mockito.eq(submitterId), Mockito.eq(shipmentId))).thenReturn(CollectionSupport.list(booking0));
 
-		BookingLocator locator = new BookingLocator(bd);
+		BookingLocator locator = new BookingLocator(bookingDao);
 		
-		Optional<Booking> b1 = locator.findBySubmitterIdAndShipmentId(submitterId, shipmentId);
+		Optional<Booking> booking1 = locator.findBySubmitterIdAndShipmentId(submitterId, shipmentId);
 		
-		Assert.assertEquals(b1, Optional.of(b));
+		Assert.assertEquals(booking1, Optional.of(booking0));
 
 	}
 	
@@ -171,14 +171,14 @@ public class BookingLocatorTest {
 		String submitterId = TestSupport.genRandomString("SHIPPER_");
 		String shipmentId = TestSupport.genRandomString("SHIPMENT_");
 		
-		BookingDao bd = Mockito.mock(BookingDao.class);
-		Mockito.when(bd.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(submitterId), Mockito.eq(shipmentId))).thenReturn(new ArrayList<Booking>());
+		BookingDao bookingDao = Mockito.mock(BookingDao.class);
+		Mockito.when(bookingDao.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(submitterId), Mockito.eq(shipmentId))).thenReturn(new ArrayList<Booking>());
 		
-		BookingLocator locator = new BookingLocator(bd);
+		BookingLocator locator = new BookingLocator(bookingDao);
 		
-		Optional<Booking> b = locator.findBySubmitterIdAndShipmentId(submitterId, shipmentId);
+		Optional<Booking> booking = locator.findBySubmitterIdAndShipmentId(submitterId, shipmentId);
 		
-		Assert.assertEquals(b, Optional.empty());
+		Assert.assertEquals(booking, Optional.empty());
 		
 	}
 	
@@ -188,22 +188,22 @@ public class BookingLocatorTest {
 		String submitterId = TestSupport.genRandomString("SHIPPER_");
 		String shipmentId = TestSupport.genRandomString("SHIPMENT_");
 		
-		Booking b0 = Mockito.mock(Booking.class);
-		Mockito.when(b0.getState()).thenReturn(BookingState.CONFIRMED);
-		Mockito.when(b0.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-		Mockito.when(b0.getSubmitterId()).thenReturn(Optional.of(submitterId));
-		Mockito.when(b0.getShipmentId()).thenReturn(Optional.of(shipmentId));
+		Booking booking0 = Mockito.mock(Booking.class);
+		Mockito.when(booking0.getState()).thenReturn(BookingState.CONFIRMED);
+		Mockito.when(booking0.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
+		Mockito.when(booking0.getSubmitterId()).thenReturn(Optional.of(submitterId));
+		Mockito.when(booking0.getShipmentId()).thenReturn(Optional.of(shipmentId));
 		
-		Booking b1 = Mockito.mock(Booking.class);
-		Mockito.when(b1.getState()).thenReturn(BookingState.CONFIRMED);
-		Mockito.when(b1.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-		Mockito.when(b1.getSubmitterId()).thenReturn(Optional.of(submitterId));
-		Mockito.when(b1.getShipmentId()).thenReturn(Optional.of(shipmentId));
+		Booking booking1 = Mockito.mock(Booking.class);
+		Mockito.when(booking1.getState()).thenReturn(BookingState.CONFIRMED);
+		Mockito.when(booking1.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
+		Mockito.when(booking1.getSubmitterId()).thenReturn(Optional.of(submitterId));
+		Mockito.when(booking1.getShipmentId()).thenReturn(Optional.of(shipmentId));
 
-		BookingDao bd = Mockito.mock(BookingDao.class);
-		Mockito.when(bd.findBySubmitterIdAndShipmentId(Mockito.eq(submitterId), Mockito.eq(shipmentId))).thenReturn(CollectionSupport.list(b0, b1));
+		BookingDao bookingDao = Mockito.mock(BookingDao.class);
+		Mockito.when(bookingDao.findBySubmitterIdAndShipmentId(Mockito.eq(submitterId), Mockito.eq(shipmentId))).thenReturn(CollectionSupport.list(booking0, booking1));
 		
-		BookingLocator locator = new BookingLocator(bd);
+		BookingLocator locator = new BookingLocator(bookingDao);
 		
 		locator.findBySubmitterIdAndShipmentId(submitterId, shipmentId);
 
@@ -215,27 +215,27 @@ public class BookingLocatorTest {
 		String submitterId = TestSupport.genRandomString("SHIPPER_");
 		String shipmentId = TestSupport.genRandomString("SHIPMENT_");
 		
-		Booking b0 = Mockito.mock(Booking.class);
-		Mockito.when(b0.getState()).thenReturn(BookingState.CANCELLED);
-		Mockito.when(b0.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-		Mockito.when(b0.getSubmitterId()).thenReturn(Optional.of(submitterId));
-		Mockito.when(b0.getShipmentId()).thenReturn(Optional.of(shipmentId));
+		Booking booking0 = Mockito.mock(Booking.class);
+		Mockito.when(booking0.getState()).thenReturn(BookingState.CANCELLED);
+		Mockito.when(booking0.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
+		Mockito.when(booking0.getSubmitterId()).thenReturn(Optional.of(submitterId));
+		Mockito.when(booking0.getShipmentId()).thenReturn(Optional.of(shipmentId));
 		
-		Booking b1 = Mockito.mock(Booking.class);
-		Mockito.when(b1.getState()).thenReturn(BookingState.CONFIRMED);
-		Mockito.when(b1.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-		Mockito.when(b1.getSubmitterId()).thenReturn(Optional.of(submitterId));
-		Mockito.when(b1.getShipmentId()).thenReturn(Optional.of(shipmentId));
+		Booking booking1 = Mockito.mock(Booking.class);
+		Mockito.when(booking1.getState()).thenReturn(BookingState.CONFIRMED);
+		Mockito.when(booking1.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
+		Mockito.when(booking1.getSubmitterId()).thenReturn(Optional.of(submitterId));
+		Mockito.when(booking1.getShipmentId()).thenReturn(Optional.of(shipmentId));
 
-		BookingDao bd = Mockito.mock(BookingDao.class);
-		Mockito.when(bd.findBySubmitterIdAndShipmentId(Mockito.eq(submitterId), Mockito.eq(shipmentId))).thenReturn(CollectionSupport.list(b0, b1));
+		BookingDao bookingDao = Mockito.mock(BookingDao.class);
+		Mockito.when(bookingDao.findBySubmitterIdAndShipmentId(Mockito.eq(submitterId), Mockito.eq(shipmentId))).thenReturn(CollectionSupport.list(booking0, booking1));
 		
-		BookingLocator locator = new BookingLocator(bd);
+		BookingLocator locator = new BookingLocator(bookingDao);
 		
 		Optional<Booking> active = locator.findBySubmitterIdAndShipmentId(submitterId, shipmentId);
 		
 		Assert.assertNotNull(active);
-		Assert.assertEquals(active, Optional.of(b1));
+		Assert.assertEquals(active, Optional.of(booking1));
 
 	}
 
@@ -245,19 +245,19 @@ public class BookingLocatorTest {
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
 		
-		Booking b = new Booking();
-		b.setBookingId(TestSupport.genRandomString("BOOKING_"));
-		b.setCarrierId(carrierId);
-		b.setCarrierReferenceNumber(Optional.of(carrierReferenceNumber));
+		Booking booking = new Booking();
+		booking.setBookingId(TestSupport.genRandomString("BOOKING_"));
+		booking.setCarrierId(carrierId);
+		booking.setCarrierReferenceNumber(Optional.of(carrierReferenceNumber));
 		
-		BookingDao bd = Mockito.mock(BookingDao.class);
-		Mockito.when(bd.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(b));
+		BookingDao bookingDao = Mockito.mock(BookingDao.class);
+		Mockito.when(bookingDao.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(booking));
 		
-		BookingLocator locator = new BookingLocator(bd);
+		BookingLocator locator = new BookingLocator(bookingDao);
 		
-		Optional<Booking> b1 = locator.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
+		Optional<Booking> booking1 = locator.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
 		
-		Assert.assertEquals(b1, Optional.of(b));
+		Assert.assertEquals(booking1, Optional.of(booking));
 
 	}
 	
@@ -267,14 +267,14 @@ public class BookingLocatorTest {
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
 		
-		BookingDao bd = Mockito.mock(BookingDao.class);
-		Mockito.when(bd.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(new ArrayList<Booking>());
+		BookingDao bookingDao = Mockito.mock(BookingDao.class);
+		Mockito.when(bookingDao.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(new ArrayList<Booking>());
 		
-		BookingLocator locator = new BookingLocator(bd);
+		BookingLocator locator = new BookingLocator(bookingDao);
 		
-		Optional<Booking> b = locator.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
+		Optional<Booking> booking = locator.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
 		
-		Assert.assertEquals(b, Optional.empty());
+		Assert.assertEquals(booking, Optional.empty());
 		
 	}
 	
@@ -284,20 +284,20 @@ public class BookingLocatorTest {
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
 		
-		Booking b0 = new Booking();
-		b0.setBookingId(TestSupport.genRandomString("BOOKING_"));
-		b0.setCarrierId(carrierId);
-		b0.setCarrierReferenceNumber(Optional.of(carrierReferenceNumber));
+		Booking booking0 = new Booking();
+		booking0.setBookingId(TestSupport.genRandomString("BOOKING_"));
+		booking0.setCarrierId(carrierId);
+		booking0.setCarrierReferenceNumber(Optional.of(carrierReferenceNumber));
 		
-		Booking b1 = new Booking();
-		b1.setBookingId(TestSupport.genRandomString("BOOKING_"));
-		b1.setCarrierId(carrierId);
-		b1.setCarrierReferenceNumber(Optional.of(carrierReferenceNumber));
+		Booking booking1 = new Booking();
+		booking1.setBookingId(TestSupport.genRandomString("BOOKING_"));
+		booking1.setCarrierId(carrierId);
+		booking1.setCarrierReferenceNumber(Optional.of(carrierReferenceNumber));
 
-		BookingDao bd = Mockito.mock(BookingDao.class);
-		Mockito.when(bd.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(b0, b1));
+		BookingDao bookingDao = Mockito.mock(BookingDao.class);
+		Mockito.when(bookingDao.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(booking0, booking1));
 		
-		BookingLocator locator = new BookingLocator(bd);
+		BookingLocator locator = new BookingLocator(bookingDao);
 		
 		locator.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
 

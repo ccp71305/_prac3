@@ -16,54 +16,54 @@ import com.inttra.mercury.booking.model.Input;
  */
 public class BookingLocator {
 	
-	private BookingDao bd;
+	private BookingDao bookingDao;
 	
 	@Inject
-	public BookingLocator(BookingDao bd) {
-		this.bd = bd;
+	public BookingLocator(BookingDao bookingDao) {
+		this.bookingDao = bookingDao;
 	}
 
 	public Optional<Booking> findBySubmitterIdAndShipmentId(String submitterId, String shipmentId) throws Exception {
-		List<Booking> bs = bd.findBySubmitterIdAndShipmentId(submitterId, shipmentId);
-		if (bs.isEmpty()) {
+		List<Booking> bookings = bookingDao.findBySubmitterIdAndShipmentId(submitterId, shipmentId);
+		if (bookings.isEmpty()) {
 			return Optional.empty();
 		}
-		else if (bs.size() == 1) {
-			return Optional.of(bs.get(0));
+		else if (bookings.size() == 1) {
+			return Optional.of(bookings.get(0));
 		}
 		else {
-			List<Booking> active = bs.stream().filter(x -> x.getState().isActive()).collect(Collectors.toList());
+			List<Booking> active = bookings.stream().filter(x -> x.getState().isActive()).collect(Collectors.toList());
 			if (active.size() == 1) {
 				return Optional.of(active.get(0));
 			}
 			else {
-				throw new IllegalStateException(String.format("Multiple bookings (%d) found for submitter %s, shipment id %s", bs.size(), submitterId, shipmentId));
+				throw new IllegalStateException(String.format("Multiple bookings (%d) found for submitter %s, shipment id %s", bookings.size(), submitterId, shipmentId));
 			}
 		}
 	}
 	
 	public Optional<Booking> findByCarrierIdAndCarrierReferenceNumber(String carrierId, String carrierReferenceNumber) throws Exception {
-		List<Booking> bs = bd.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
-		if (bs.isEmpty()) {
+		List<Booking> bookings = bookingDao.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
+		if (bookings.isEmpty()) {
 			return Optional.empty();
 		}
-		else if (bs.size() == 1) {
-			return Optional.of(bs.get(0));
+		else if (bookings.size() == 1) {
+			return Optional.of(bookings.get(0));
 		}
 		else {
-			throw new IllegalStateException(String.format("Multiple bookings (%d) found for carrier %s, carrier reference number %s", bs.size(), carrierId, carrierReferenceNumber));
+			throw new IllegalStateException(String.format("Multiple bookings (%d) found for carrier %s, carrier reference number %s", bookings.size(), carrierId, carrierReferenceNumber));
 		}
 	}
 	
-	public Optional<Booking> getBooking(Optional<String> carrierId, Optional<String> submitterId, Input i) throws Exception {
+	public Optional<Booking> getBooking(Optional<String> carrierId, Optional<String> submitterId, Input input) throws Exception {
 
-		Optional<String> bookingId = i.getBookingId();
+		Optional<String> bookingId = input.getBookingId();
 
 		if (bookingId.isPresent()) {
-			return bd.findOne(bookingId.get());
+			return bookingDao.findOne(bookingId.get());
 		}
-		else if (BookingAction.CARRIER_ACTIONS.contains(i.getAction())) {
-			Optional<String> carrierReferenceNumber = i.getCarrierReferenceNumber();
+		else if (BookingAction.CARRIER_ACTIONS.contains(input.getAction())) {
+			Optional<String> carrierReferenceNumber = input.getCarrierReferenceNumber();
 			if (carrierId.isPresent() && carrierReferenceNumber.isPresent()) {
 				return findByCarrierIdAndCarrierReferenceNumber(carrierId.get(), carrierReferenceNumber.get());
 			}
@@ -72,7 +72,7 @@ public class BookingLocator {
 			}
 		}
 		else {
-			Optional<String> shipmentId = i.getShipmentId();
+			Optional<String> shipmentId = input.getShipmentId();
 			if (submitterId.isPresent() && shipmentId.isPresent()) {
 				return findBySubmitterIdAndShipmentId(shipmentId.get(), submitterId.get());
 			}

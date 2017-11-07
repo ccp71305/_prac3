@@ -13,7 +13,7 @@ import com.inttra.mercury.util.CollectionSupport;
 
 public class BookingResult {
 
-	private Booking b;
+	private Booking booking;
 	
 	private List<BookingDetail> details;
 	
@@ -25,16 +25,16 @@ public class BookingResult {
 		this(null, Collections.emptyList(), BookingDisposition.IGNORED);
 	}
 	
-	public BookingResult(Booking b, BookingDetail detail) {
-		this(b, CollectionSupport.list(detail), BookingDisposition.APPLIED);
+	public BookingResult(Booking booking, BookingDetail detail) {
+		this(booking, CollectionSupport.list(detail), BookingDisposition.APPLIED);
 	}
 	
-	public BookingResult(Booking b, List<BookingDetail> details) {
-		this(b, details, BookingDisposition.APPLIED);
+	public BookingResult(Booking booking, List<BookingDetail> details) {
+		this(booking, details, BookingDisposition.APPLIED);
 	}
 	
-	public BookingResult(Booking b, List<BookingDetail> details, BookingDisposition disposition) {
-		this.b = b;
+	public BookingResult(Booking booking, List<BookingDetail> details, BookingDisposition disposition) {
+		this.booking = booking;
 		this.details = details;
 		this.disposition = disposition;
 	}
@@ -45,7 +45,7 @@ public class BookingResult {
 	}
 	
 	public Booking getBooking() {
-		return b;
+		return booking;
 	}
 	
 	public List<BookingDetail> getBookingDetails() {

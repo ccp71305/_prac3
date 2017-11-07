@@ -10,7 +10,7 @@ public class PlatformServiceImpl implements PlatformService {
 	}
 
 	@Override
-	public Optional<String> getOrganization(Principal p) {
+	public Optional<String> getOrganization(Principal actor) {
 		return Optional.empty();
 	}
 

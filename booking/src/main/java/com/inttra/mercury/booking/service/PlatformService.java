@@ -11,7 +11,7 @@ public interface PlatformService {
 	/**
 	 * Given a Principal, return the INTTRA ID of their organization.
 	 */
-	Optional<String> getOrganization(Principal p);
+	Optional<String> getOrganization(Principal actor);
 	
 	/**
 	 * Given an alias, resolve it to an INTTRA ID.

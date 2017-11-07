@@ -16,18 +16,18 @@ public class SubmitterLocatorTest {
 		
 		String submitterId = TestSupport.genRandomString("SHIPPER_");
 		
-		PlatformService ps = Mockito.mock(PlatformService.class);
-		Mockito.when(ps.isValidInttraId(Mockito.eq(submitterId))).thenReturn(true);
+		PlatformService platformService = Mockito.mock(PlatformService.class);
+		Mockito.when(platformService.isValidInttraId(Mockito.eq(submitterId))).thenReturn(true);
 		
-		Input i = new Input();
-		i.setSubmitterId(Optional.of(submitterId));
+		Input input = new Input();
+		input.setSubmitterId(Optional.of(submitterId));
 		
-		SubmitterLocator sl = new SubmitterLocator(ps);
+		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
 
-		Assert.assertEquals(sl.getParty(i), Optional.of(submitterId));
+		Assert.assertEquals(submitterLocator.getParty(input), Optional.of(submitterId));
 		
-		Mockito.verify(ps).isValidInttraId(Mockito.eq(submitterId));
-		Mockito.verifyNoMoreInteractions(ps);
+		Mockito.verify(platformService).isValidInttraId(Mockito.eq(submitterId));
+		Mockito.verifyNoMoreInteractions(platformService);
 
 	}
 	
@@ -36,16 +36,16 @@ public class SubmitterLocatorTest {
 		
 		String submitterId = TestSupport.genRandomString("SHIPPER_");
 		
-		PlatformService ps = Mockito.mock(PlatformService.class);
-		Mockito.when(ps.isValidInttraId(Mockito.eq(submitterId))).thenReturn(false);
-		Mockito.when(ps.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterId))).thenReturn(Optional.empty());
+		PlatformService platformService = Mockito.mock(PlatformService.class);
+		Mockito.when(platformService.isValidInttraId(Mockito.eq(submitterId))).thenReturn(false);
+		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterId))).thenReturn(Optional.empty());
 
-		Input i = new Input();
-		i.setSubmitterId(Optional.of(submitterId));
+		Input input = new Input();
+		input.setSubmitterId(Optional.of(submitterId));
 		
-		SubmitterLocator sl = new SubmitterLocator(ps);
+		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
 		
-		sl.getParty(i);
+		submitterLocator.getParty(input);
 	}
 	
 	@Test
@@ -54,19 +54,19 @@ public class SubmitterLocatorTest {
 		String submitterAlias = TestSupport.genRandomString("ALIAS_");
 		String submitterId = TestSupport.genRandomString("SHIPPER_");
 		
-		PlatformService ps = Mockito.mock(PlatformService.class);
-		Mockito.when(ps.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterAlias))).thenReturn(Optional.of(submitterId));
+		PlatformService platformService = Mockito.mock(PlatformService.class);
+		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterAlias))).thenReturn(Optional.of(submitterId));
 
-		Input i = new Input();
-		i.setSubmitterId(Optional.of(submitterAlias));
+		Input input = new Input();
+		input.setSubmitterId(Optional.of(submitterAlias));
 		
-		SubmitterLocator sl = new SubmitterLocator(ps);
+		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
 
-		Assert.assertEquals(sl.getParty(i), Optional.of(submitterId));
+		Assert.assertEquals(submitterLocator.getParty(input), Optional.of(submitterId));
 		
-		Mockito.verify(ps).isValidInttraId(Mockito.eq(submitterAlias));
-		Mockito.verify(ps).resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterAlias));
-		Mockito.verifyNoMoreInteractions(ps);
+		Mockito.verify(platformService).isValidInttraId(Mockito.eq(submitterAlias));
+		Mockito.verify(platformService).resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterAlias));
+		Mockito.verifyNoMoreInteractions(platformService);
 	}
 	
 	@Test(expectedExceptions = IllegalArgumentException.class)
@@ -74,29 +74,29 @@ public class SubmitterLocatorTest {
 
 		String alias = TestSupport.genRandomString("ALIAS_");
 		
-		PlatformService ps = Mockito.mock(PlatformService.class);
-		Mockito.when(ps.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(alias))).thenReturn(Optional.empty());
+		PlatformService platformService = Mockito.mock(PlatformService.class);
+		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(alias))).thenReturn(Optional.empty());
 				
-		Input i = Mockito.mock(Input.class);
-		Mockito.when(i.getSubmitterId()).thenReturn(Optional.of(alias));
+		Input input = Mockito.mock(Input.class);
+		Mockito.when(input.getSubmitterId()).thenReturn(Optional.of(alias));
 		
-		SubmitterLocator sl = new SubmitterLocator(ps);
+		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
 
-		sl.getParty(i);
+		submitterLocator.getParty(input);
 
 	}
 	
 	@Test
 	public void testGetPartyWithNoSubmitterId() throws Exception {
 		
-		PlatformService ps = Mockito.mock(PlatformService.class);
+		PlatformService platformService = Mockito.mock(PlatformService.class);
 				
-		Input i = Mockito.mock(Input.class);
-		Mockito.when(i.getSubmitterId()).thenReturn(Optional.empty());
+		Input input = Mockito.mock(Input.class);
+		Mockito.when(input.getSubmitterId()).thenReturn(Optional.empty());
 
-		SubmitterLocator sl = new SubmitterLocator(ps);
+		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
 		
-		Optional<String> submitterId = sl.getParty(i);
+		Optional<String> submitterId = submitterLocator.getParty(input);
 		
 		Assert.assertEquals(submitterId, Optional.empty());
 

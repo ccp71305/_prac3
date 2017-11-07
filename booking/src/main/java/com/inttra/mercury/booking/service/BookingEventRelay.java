@@ -8,10 +8,10 @@ public class BookingEventRelay {
 	public BookingEventRelay() {
 	}
 
-	public void bookingWasUpdated(Booking b, BookingDetail detail) {
+	public void bookingWasUpdated(Booking booking, BookingDetail detail) {
 	}
 	
-	public void bookingWasCreated(Booking b, BookingDetail detail) {
+	public void bookingWasCreated(Booking booking, BookingDetail detail) {
 	}
 	
 }

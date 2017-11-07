@@ -16,18 +16,18 @@ public class CarrierLocatorTest {
 		
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 		
-		PlatformService ps = Mockito.mock(PlatformService.class);
-		Mockito.when(ps.isValidInttraId(Mockito.eq(carrierId))).thenReturn(true);
+		PlatformService platformService = Mockito.mock(PlatformService.class);
+		Mockito.when(platformService.isValidInttraId(Mockito.eq(carrierId))).thenReturn(true);
 
-		Input i  = new Input();
-		i.setCarrierId(Optional.of(carrierId));
+		Input input = new Input();
+		input.setCarrierId(Optional.of(carrierId));
 		
-		CarrierLocator cl = new CarrierLocator(ps);
+		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 
-		Assert.assertEquals(cl.getParty(i), Optional.of(carrierId));
+		Assert.assertEquals(carrierLocator.getParty(input), Optional.of(carrierId));
 		
-		Mockito.verify(ps).isValidInttraId(Mockito.eq(carrierId));
-		Mockito.verifyNoMoreInteractions(ps);
+		Mockito.verify(platformService).isValidInttraId(Mockito.eq(carrierId));
+		Mockito.verifyNoMoreInteractions(platformService);
 
 	}
 	
@@ -38,18 +38,18 @@ public class CarrierLocatorTest {
 		String alias = TestSupport.genRandomString("ALIAS_");
 		String aliasOwner = TestSupport.genRandomString("ALIAS_OWNER_");		
 		
-		PlatformService ps = Mockito.mock(PlatformService.class);
-		Mockito.when(ps.isValidInttraId(Mockito.eq(carrierId))).thenReturn(false);
-		Mockito.when(ps.resolveScac(Mockito.eq(carrierId))).thenReturn(Optional.empty());
-		Mockito.when(ps.resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(alias))).thenReturn(Optional.empty());
+		PlatformService platformService = Mockito.mock(PlatformService.class);
+		Mockito.when(platformService.isValidInttraId(Mockito.eq(carrierId))).thenReturn(false);
+		Mockito.when(platformService.resolveScac(Mockito.eq(carrierId))).thenReturn(Optional.empty());
+		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(alias))).thenReturn(Optional.empty());
 		
-		Input i  = new Input();
-		i.setCarrierId(Optional.of(carrierId));
-		i.setSubmitterId(Optional.of(aliasOwner));
+		Input input = new Input();
+		input.setCarrierId(Optional.of(carrierId));
+		input.setSubmitterId(Optional.of(aliasOwner));
 
-		CarrierLocator cl = new CarrierLocator(ps);
+		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 		
-		cl.getParty(i);
+		carrierLocator.getParty(input);
 
 	}
 	
@@ -59,19 +59,19 @@ public class CarrierLocatorTest {
 		String scac = TestSupport.genRandomString("SCAC_");
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 		
-		PlatformService ps = Mockito.mock(PlatformService.class);
-		Mockito.when(ps.resolveScac(Mockito.eq(scac))).thenReturn(Optional.of(carrierId));
+		PlatformService platformService = Mockito.mock(PlatformService.class);
+		Mockito.when(platformService.resolveScac(Mockito.eq(scac))).thenReturn(Optional.of(carrierId));
 				
-		Input i  = new Input();
-		i.setCarrierId(Optional.of(scac));
+		Input input = new Input();
+		input.setCarrierId(Optional.of(scac));
 		
-		CarrierLocator cl = new CarrierLocator(ps);
+		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 
-		Assert.assertEquals(cl.getParty(i), Optional.of(carrierId));
+		Assert.assertEquals(carrierLocator.getParty(input), Optional.of(carrierId));
 		
-		Mockito.verify(ps).isValidInttraId(Mockito.eq(scac));
-		Mockito.verify(ps).resolveScac(Mockito.eq(scac));
-		Mockito.verifyNoMoreInteractions(ps);
+		Mockito.verify(platformService).isValidInttraId(Mockito.eq(scac));
+		Mockito.verify(platformService).resolveScac(Mockito.eq(scac));
+		Mockito.verifyNoMoreInteractions(platformService);
 
 	}
 	
@@ -82,36 +82,36 @@ public class CarrierLocatorTest {
 		String alias = TestSupport.genRandomString("ALIAS_");
 		String aliasOwner = TestSupport.genRandomString("ALIAS_OWNER_");
 		
-		PlatformService ps = Mockito.mock(PlatformService.class);
-		Mockito.when(ps.isValidInttraId(Mockito.eq(alias))).thenReturn(false);
-		Mockito.when(ps.resolveScac(Mockito.eq(alias))).thenReturn(Optional.empty());
-		Mockito.when(ps.resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(alias))).thenReturn(Optional.of(carrierId));
+		PlatformService platformService = Mockito.mock(PlatformService.class);
+		Mockito.when(platformService.isValidInttraId(Mockito.eq(alias))).thenReturn(false);
+		Mockito.when(platformService.resolveScac(Mockito.eq(alias))).thenReturn(Optional.empty());
+		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(alias))).thenReturn(Optional.of(carrierId));
 
-		Input i = new Input();
-		i.setSubmitterId(Optional.of(aliasOwner));
-		i.setCarrierId(Optional.of(alias));
+		Input input = new Input();
+		input.setSubmitterId(Optional.of(aliasOwner));
+		input.setCarrierId(Optional.of(alias));
 		
-		CarrierLocator cl = new CarrierLocator(ps);
+		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 
-		Assert.assertEquals(cl.getParty(i), Optional.of(carrierId));
+		Assert.assertEquals(carrierLocator.getParty(input), Optional.of(carrierId));
 		
-		Mockito.verify(ps).isValidInttraId(Mockito.eq(alias));
-		Mockito.verify(ps).resolveScac(Mockito.eq(alias));
-		Mockito.verify(ps).resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(alias));
-		Mockito.verifyNoMoreInteractions(ps);
+		Mockito.verify(platformService).isValidInttraId(Mockito.eq(alias));
+		Mockito.verify(platformService).resolveScac(Mockito.eq(alias));
+		Mockito.verify(platformService).resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(alias));
+		Mockito.verifyNoMoreInteractions(platformService);
 	}
 	
 	@Test
 	public void testGetPartyWithNoCarrierId() throws Exception {
 		
-		PlatformService ps = Mockito.mock(PlatformService.class);
+		PlatformService platformService = Mockito.mock(PlatformService.class);
 				
-		Input i = Mockito.mock(Input.class);
-		Mockito.when(i.getCarrierId()).thenReturn(Optional.empty());
+		Input input = Mockito.mock(Input.class);
+		Mockito.when(input.getCarrierId()).thenReturn(Optional.empty());
 
-		CarrierLocator cl = new CarrierLocator(ps);
+		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 		
-		Optional<String> carrierId = cl.getParty(i);
+		Optional<String> carrierId = carrierLocator.getParty(input);
 		
 		Assert.assertEquals(carrierId, Optional.empty());
 	}

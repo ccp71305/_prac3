@@ -7,7 +7,7 @@ import com.inttra.mercury.booking.model.BookingDetail;
 
 public class BookingView {
 
-	private Booking b;
+	private Booking booking;
 	
 	private List<BookingDetail> details;
 	
@@ -15,17 +15,17 @@ public class BookingView {
 		super();
 	}
 	
-	public BookingView(Booking b, List<BookingDetail> details) {
-		this.b = b;
+	public BookingView(Booking booking, List<BookingDetail> details) {
+		this.booking = booking;
 		this.details = details;
 	}
 
-	public Booking getB() {
-		return b;
+	public Booking getBooking() {
+		return booking;
 	}
 
-	public void setB(Booking b) {
-		this.b = b;
+	public void setBooking(Booking b) {
+		this.booking = b;
 	}
 
 	public List<BookingDetail> getDetails() {

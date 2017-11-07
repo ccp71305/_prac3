@@ -11,29 +11,29 @@ import com.inttra.mercury.booking.model.Input;
  */
 public class CarrierLocator implements PartyLocator {
 
-	private PlatformService ps;
+	private PlatformService platformService;
 	
 	@Inject
-	public CarrierLocator(PlatformService ps) {
-		this.ps = ps;
+	public CarrierLocator(PlatformService platformService) {
+		this.platformService = platformService;
 	}
 	
 	@Override
-	public Optional<String> getParty(Input i) {
-		Optional<String> carrierId = i.getCarrierId();
+	public Optional<String> getParty(Input input) {
+		Optional<String> carrierId = input.getCarrierId();
 		if (carrierId.isPresent()) {
 			// see if it is a valid inttra ID
-			if (ps.isValidInttraId(carrierId.get())) {
+			if (platformService.isValidInttraId(carrierId.get())) {
 				return carrierId;
 			}
 			else {
-				Optional<String> scac = ps.resolveScac(carrierId.get());
+				Optional<String> scac = platformService.resolveScac(carrierId.get());
 				if (scac.isPresent()) {
 					return scac;
 				}
 				else {
-					if (i.getSubmitterId().isPresent()) {
-						Optional<String> alias = ps.resolvePartyAlias(i.getSubmitterId().get(), carrierId.get());
+					if (input.getSubmitterId().isPresent()) {
+						Optional<String> alias = platformService.resolvePartyAlias(input.getSubmitterId().get(), carrierId.get());
 						if (alias.isPresent()) {
 							return alias;
 						}

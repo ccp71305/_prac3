@@ -13,22 +13,22 @@ public class SubmitterLocator implements PartyLocator {
 	
 	public static final String INTTRA_ALIAS_OWNER = "1000";
 
-	private PlatformService ps;
+	private PlatformService platformService;
 
 	@Inject
-	public SubmitterLocator(PlatformService ps) {
-		this.ps = ps;
+	public SubmitterLocator(PlatformService platformService) {
+		this.platformService = platformService;
 	}
 	
 	@Override
-	public Optional<String> getParty(Input i) {
-		Optional<String> submitterId = i.getSubmitterId();
+	public Optional<String> getParty(Input input) {
+		Optional<String> submitterId = input.getSubmitterId();
 		if (submitterId.isPresent()) {
-			if (ps.isValidInttraId(submitterId.get())) {
+			if (platformService.isValidInttraId(submitterId.get())) {
 				return submitterId;
 			}
 			else {
-				Optional<String> submitterAlias = ps.resolvePartyAlias(INTTRA_ALIAS_OWNER, submitterId.get());
+				Optional<String> submitterAlias = platformService.resolvePartyAlias(INTTRA_ALIAS_OWNER, submitterId.get());
 				if (submitterAlias.isPresent()) {
 					return submitterAlias;
 				}

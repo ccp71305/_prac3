@@ -29,18 +29,18 @@ import com.inttra.mercury.booking.service.BookingService;
 @Produces(MediaType.APPLICATION_JSON)
 public class BookingResource {
 
-	private BookingService bs;
+	private BookingService bookingService;
 	
 	@Inject
-	public BookingResource(BookingService bs) {
-		this.bs = bs;
+	public BookingResource(BookingService bookingService) {
+		this.bookingService = bookingService;
 	}
 	
 	@Timed
 	@GET
 	@Path("/{bookingId}")
 	public Response getBooking(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId) throws Exception {
-		Optional<BookingView> bv = bs.getBooking(sc.getUserPrincipal(), bookingId);
+		Optional<BookingView> bv = bookingService.getBooking(sc.getUserPrincipal(), bookingId);
 		if (bv.isPresent()) {
 			return Response.ok(bv.get()).build();
 		}
@@ -53,7 +53,7 @@ public class BookingResource {
 	@POST
 	@Path("/")
 	public Response handle(@Context SecurityContext sc, @Valid Input i) throws Exception {
-		return Response.ok(bs.handle(sc.getUserPrincipal(), i)).build();
+		return Response.ok(bookingService.handle(sc.getUserPrincipal(), i)).build();
 	}	
 	
 	@Timed
@@ -61,7 +61,7 @@ public class BookingResource {
 	@Path("/request")
 	public Response request(@Context SecurityContext sc, Input i) throws Exception {
 		i.setAction(BookingAction.REQUEST);
-		return Response.ok(bs.handle(sc.getUserPrincipal(), i)).build();
+		return Response.ok(bookingService.handle(sc.getUserPrincipal(), i)).build();
 	}
 	
 
@@ -71,7 +71,7 @@ public class BookingResource {
 	public Response confirm(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input i) throws Exception {
 		i.setAction(BookingAction.CONFIRM);
 		i.setBookingId(Optional.of(bookingId));
-		return Response.ok(bs.handle(sc.getUserPrincipal(), i)).build();
+		return Response.ok(bookingService.handle(sc.getUserPrincipal(), i)).build();
 	}
 	
 	@Timed
@@ -80,7 +80,7 @@ public class BookingResource {
 	public Response amend(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input i) throws Exception {
 		i.setAction(BookingAction.AMEND);
 		i.setBookingId(Optional.of(bookingId));
-		return Response.ok(bs.handle(sc.getUserPrincipal(), i)).build();
+		return Response.ok(bookingService.handle(sc.getUserPrincipal(), i)).build();
 	}
 	
 	@Timed
@@ -89,7 +89,7 @@ public class BookingResource {
 	public Response cancel(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input i) throws Exception {
 		i.setAction(BookingAction.CANCEL);
 		i.setBookingId(Optional.of(bookingId));
-		return Response.ok(bs.handle(sc.getUserPrincipal(), i)).build();
+		return Response.ok(bookingService.handle(sc.getUserPrincipal(), i)).build();
 	}
 	
 	@Timed
@@ -98,7 +98,7 @@ public class BookingResource {
 	public Response decline(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input i) throws Exception {
 		i.setAction(BookingAction.DECLINE);
 		i.setBookingId(Optional.of(bookingId));
-		return Response.ok(bs.handle(sc.getUserPrincipal(), i)).build();
+		return Response.ok(bookingService.handle(sc.getUserPrincipal(), i)).build();
 	}
 
 	@Timed
@@ -107,7 +107,7 @@ public class BookingResource {
 	public Response replace(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input i) throws Exception {
 		i.setAction(BookingAction.REPLACE);
 		i.setBookingId(Optional.of(bookingId));
-		return Response.ok(bs.handle(sc.getUserPrincipal(), i)).build();
+		return Response.ok(bookingService.handle(sc.getUserPrincipal(), i)).build();
 	}
 
 	@Timed
@@ -116,7 +116,7 @@ public class BookingResource {
 	public Response acknowledge(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input i) throws Exception {
 		i.setAction(BookingAction.ACKNOWLEDGE);
 		i.setBookingId(Optional.of(bookingId));
-		return Response.ok(bs.handle(sc.getUserPrincipal(), i)).build();
+		return Response.ok(bookingService.handle(sc.getUserPrincipal(), i)).build();
 	}
 
 }

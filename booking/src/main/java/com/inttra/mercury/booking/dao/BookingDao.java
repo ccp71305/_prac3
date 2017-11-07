@@ -16,40 +16,40 @@ import com.inttra.mercury.booking.model.Booking;
 
 public class BookingDao extends AbstractDynamoDBRepository<Booking, String> {
 
-	private DynamoDBMapper ddm;
+	private DynamoDBMapper mapper;
 	
 	@Inject
-	public BookingDao(DynamoDBMapper ddm) {
-		super(ddm.newTableMapper(Booking.class));
-		this.ddm = ddm;
+	public BookingDao(DynamoDBMapper mapper) {
+		super(mapper.newTableMapper(Booking.class));
+		this.mapper = mapper;
 	}
 	
 	public List<Booking> findByCarrierIdAndCarrierReferenceNumber(String carrierId, String carrierReferenceNumber) throws Exception {
 		
-		Booking b = new Booking();
-		b.setCarrierId(carrierId);
-		b.setCarrierReferenceNumber(Optional.of(carrierReferenceNumber));
+		Booking booking = new Booking();
+		booking.setCarrierId(carrierId);
+		booking.setCarrierReferenceNumber(Optional.of(carrierReferenceNumber));
 		
-		DynamoDBQueryExpression<Booking> q = new DynamoDBQueryExpression<Booking>()
+		DynamoDBQueryExpression<Booking> query = new DynamoDBQueryExpression<Booking>()
 				.withIndexName(Booking.CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX)
-				.withHashKeyValues(b)
+				.withHashKeyValues(booking)
 				.withConsistentRead(false);
 		
-		return query(q);
+		return query(query);
 	}
 	
 	public List<Booking> findBySubmitterIdAndShipmentId(String submitterId, String shipmentId) throws Exception {
 		
-		Booking b = new Booking();
-		b.setSubmitterId(Optional.of(submitterId));
-		b.setShipmentId(Optional.of(shipmentId));
+		Booking booking = new Booking();
+		booking.setSubmitterId(Optional.of(submitterId));
+		booking.setShipmentId(Optional.of(shipmentId));
 		
-		DynamoDBQueryExpression<Booking> q = new DynamoDBQueryExpression<Booking>()
+		DynamoDBQueryExpression<Booking> query = new DynamoDBQueryExpression<Booking>()
 				.withIndexName(Booking.SUBMITTER_ID_SHIPMENT_ID_INDEX)
-				.withHashKeyValues(b)
+				.withHashKeyValues(booking)
 				.withConsistentRead(false);
 		
-		return query(q);
+		return query(query);
 
 	}
 	
@@ -58,11 +58,11 @@ public class BookingDao extends AbstractDynamoDBRepository<Booking, String> {
 		Map<String, AttributeValue> eav = new HashMap<String, AttributeValue>();
 		eav.put(":submitterId", new AttributeValue().withS(submitterId));
 		
-		DynamoDBScanExpression s = new DynamoDBScanExpression()
+		DynamoDBScanExpression scan = new DynamoDBScanExpression()
 				.withFilterExpression("submitterId = :submitterId")
 				.withExpressionAttributeValues(eav);
 		
-		return ddm.scan(Booking.class, s);
+		return mapper.scan(Booking.class, scan);
 
 	}
 	
@@ -71,11 +71,11 @@ public class BookingDao extends AbstractDynamoDBRepository<Booking, String> {
 		Map<String, AttributeValue> eav = new HashMap<String, AttributeValue>();
 		eav.put(":carrierId", new AttributeValue().withS(carrierId));
 		
-		DynamoDBScanExpression s = new DynamoDBScanExpression()
+		DynamoDBScanExpression scan = new DynamoDBScanExpression()
 				.withFilterExpression("carrierId = :carrierId")
 				.withExpressionAttributeValues(eav);
 		
-		return ddm.scan(Booking.class, s);
+		return mapper.scan(Booking.class, scan);
 	}
     
 }
