@@ -68,14 +68,18 @@ public class ClientResource {
     public Client registerClient(Client client) {
         validateClientBeforeCreate(client);
 
-        client.setClientId(RandomGenerator.generate());
-        client.setClientSecret(RandomGenerator.generate());
+        String clientId = client.getClientName().replaceAll("\\s+","") + "-" + RandomGenerator.generateRandomInt();
+        String clientSecret = RandomGenerator.generate();
+
+        client.setClientId(clientId);
+        client.setClientSecret(clientSecret);
         client.setClientType("API_Client");
         client.setTokenExpiryType(FIXED_TIMEOUT);
         client.setTokenTtl(TOKEN_TTL);
         Client createdClient = this.addClient(client);
 
         try {
+            client.setClientSecret(clientSecret);
             sendClientSetupEmail(client);
         } catch (TemplateException | IOException e) {
             log.error(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, e);
@@ -108,6 +112,7 @@ public class ClientResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public Client addClient(Client client) {
         try {
+            String clientSecret = client.getClientSecret();
             client.setClientSecret(cryptoLib.hash(client.getClientSecret()));
             Client createdClient = persistenceLayer.createClientForCompanyId(client);
 
@@ -125,7 +130,7 @@ public class ClientResource {
                 throw new WebApplicationException(ROLE_CREATION_FAILED_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
             }
 
-            createdClient.setClientSecret(client.getClientSecret());
+            createdClient.setClientSecret(clientSecret);
             log.info("Client Created: " + createdClient);
             return createdClient;
         } catch (PersistenceException pe) {
