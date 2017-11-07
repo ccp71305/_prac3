@@ -12,6 +12,7 @@ import com.inttra.mercury.cam.contract.resources.ContractImportResource;
 import com.inttra.mercury.cam.contract.resources.ContractResource;
 import com.inttra.mercury.cam.forecast.resources.ForecastResource;
 import com.inttra.mercury.cam.supply.resources.SupplyResource;
+import com.inttra.mercury.cam.supply.resources.SupplySearchResource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +33,7 @@ public class ContainerAllocationApplication {
         resourceList.add(ContractImportResource.class);
         resourceList.add(ForecastResource.class);
         resourceList.add(SupplyResource.class);
+        resourceList.add(SupplySearchResource.class);
         resourceList.add(BookingNoticeResource.class);
         resourceList.add(BookingNoticeLoadResource.class);
         resourceList.add(ClientConfigurationResource.class);
