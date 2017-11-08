@@ -57,15 +57,15 @@ public class AllocationResource {
             final Allocation allocation = allocationService.generateAllocation(forecastId, supplyId, quantity);
 
             optionalSupply.map(supply -> {
-                supply.setAllocations(allocationService.updateAllocation(supply.getAllocations(), allocation));
-                supplyService.save(user, supply);
+                optionalForecast.map(forecast -> {
+                    supply.setAllocations(allocationService.updateAllocation(supply.getAllocations(), allocation));
+                    forecast.setAllocations(allocationService.updateAllocation(forecast.getAllocations(), allocation));
+                    // TODO : transaction required
+                    supplyService.save(user, supply);
+                    forecastService.save(user, forecast);
+                    return forecast;
+                }).orElseThrow(NotFoundException::new);
                 return supply;
-            }).orElseThrow(NotFoundException::new);
-
-            optionalForecast.map(forecast -> {
-                forecast.setAllocations(allocationService.updateAllocation(forecast.getAllocations(), allocation));
-                forecastService.save(user, forecast);
-                return forecast;
             }).orElseThrow(NotFoundException::new);
 
             return optionalSupply.get().getAllocations();
@@ -88,15 +88,15 @@ public class AllocationResource {
             final Allocation allocation = allocationService.generateAllocation(forecastId, supplyId, 0);
 
             optionalSupply.map(supply -> {
-                supply.setAllocations(allocationService.deleteAllocation(supply.getAllocations(), allocation));
-                supplyService.save(user, supply);
+                optionalForecast.map(forecast -> {
+                    supply.setAllocations(allocationService.deleteAllocation(supply.getAllocations(), allocation));
+                    forecast.setAllocations(allocationService.deleteAllocation(forecast.getAllocations(), allocation));
+                    // TODO : transaction required
+                    supplyService.save(user, supply);
+                    forecastService.save(user, forecast);
+                    return forecast;
+                }).orElseThrow(NotFoundException::new);
                 return supply;
-            }).orElseThrow(NotFoundException::new);
-
-            optionalForecast.map(forecast -> {
-                forecast.setAllocations(allocationService.deleteAllocation(forecast.getAllocations(), allocation));
-                forecastService.save(user, forecast);
-                return forecast;
             }).orElseThrow(NotFoundException::new);
 
             return optionalSupply.get().getAllocations();
