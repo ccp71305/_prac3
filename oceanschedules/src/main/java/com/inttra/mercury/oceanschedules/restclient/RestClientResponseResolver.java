@@ -117,11 +117,10 @@ public class RestClientResponseResolver {
             return (List<T>) objectMapper.convertValue(response.getHeaders(), type);
         } else {
             String responseString = response.readEntity(String.class);
-            log.debug("api response string -> " + responseString);
             try {
                 return (List<T>) objectMapper.readValue(responseString, type);
             } catch (IOException ex) {
-                log.error("mapResponseEntity() -> ", ex);
+                log.error("mapResponseEntity() -> failed to map response entity -> ", ex);
                 throw new MercuryOSServiceException(
                         MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESPONSE_MAPPING_ERROR);
             }
