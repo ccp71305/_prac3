@@ -63,7 +63,7 @@ oktaConfig:
   oktaAccessToken: 00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV
 
 mailConfig:
-  senderEmailAddress: raghul.nandagopal@inttra.com
+  senderEmailAddress: no-reply@developer-beta.inttra.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-qa-es-tx-tracker-mu26gj3twl5io444fqids6ahee.us-east-1.es.amazonaws.com/

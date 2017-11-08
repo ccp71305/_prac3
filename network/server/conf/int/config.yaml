@@ -63,7 +63,7 @@ oktaConfig:
   oktaAccessToken: ${awsps:/inttra/int/mercuryservices/securityresources/oktaconfig/oktaaccesstoken}
 
 mailConfig:
-  senderEmailAddress: raghul.nandagopal@inttra.com
+  senderEmailAddress: no-reply@developer-alpha.inttra.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra-int-es-tx-tracker-dpoim7r77u3gen62ptekcw3tau.us-east-1.es.amazonaws.com/

@@ -7,7 +7,7 @@ import com.inttra.mercury.testing.MigrationsTestBase;
 import org.junit.experimental.categories.Category;
 
 @Category(IntegrationTest.class)
-public class NetworkParticipantMigrationTest extends MigrationsTestBase {
+    public class NetworkParticipantMigrationTest extends MigrationsTestBase {
 
     public NetworkParticipantMigrationTest() {
         super(ImmutableSet.of(
