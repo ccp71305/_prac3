@@ -1,11 +1,10 @@
-package com.inttra.mercury.oceanschedules.controller;
+package com.inttra.mercury.controller;
 
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import com.inttra.mercury.resources.util.LanguageMapper;
-
-import javax.servlet.http.HttpServletRequest;
 import java.util.Locale;
 import java.util.UUID;
+import javax.servlet.http.HttpServletRequest;
 
 /**
  * Helper methods for common ExceptionMapper logic
@@ -27,11 +26,11 @@ public class ExceptionMapperHelper {
     }
 
     public static final String extractRequestId(HttpServletRequest httpServletRequest) {
-        String xRequestIdHeader = httpServletRequest.getHeader(HttpHeaderEnum.X_REQUEST_ID.
-                getAttribute());
-        if (xRequestIdHeader == null) {
-            xRequestIdHeader = UUID.randomUUID().toString();
+        Object xRequestIdHeaderAttribute = httpServletRequest.getAttribute(
+                HttpHeaderEnum.X_REQUEST_ID.getAttribute());
+        if (xRequestIdHeaderAttribute == null) {
+            xRequestIdHeaderAttribute = UUID.randomUUID();
         }
-        return xRequestIdHeader;
+        return xRequestIdHeaderAttribute.toString();
     }
 }
