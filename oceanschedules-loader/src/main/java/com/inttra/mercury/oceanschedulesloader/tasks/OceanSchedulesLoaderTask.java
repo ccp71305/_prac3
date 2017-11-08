@@ -23,6 +23,12 @@ import org.elasticsearch.spark.rdd.api.java.JavaEsSpark;
 
 import java.io.IOException;
 import java.io.Serializable;
+import java.sql.Date;
+import java.sql.Time;
+import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -88,11 +94,11 @@ public class OceanSchedulesLoaderTask implements Serializable {
                             parsedLine.get(OSRecordFieldIndex.LOAD_PORT_ID.getIndex()),
                             parsedLine.get(OSRecordFieldIndex.LOAD_PORT_DESCRIPTION.getIndex()),
                             parsedLine.get(OSRecordFieldIndex.LOAD_PORT_UN_CODE.getIndex()),
-                            parsedLine.get(OSRecordFieldIndex.LOAD_DEPARTURE_DATE.getIndex()),
+                            Timestamp.valueOf(parsedLine.get(OSRecordFieldIndex.LOAD_DEPARTURE_DATE.getIndex())),
                             parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_ID.getIndex()),
                             parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_DESCRIPTION.getIndex()),
                             parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_UN_CODE.getIndex()),
-                            parsedLine.get(OSRecordFieldIndex.DESTINATION_ARRIVAL_DATE.getIndex()),
+                            Timestamp.valueOf(parsedLine.get(OSRecordFieldIndex.DESTINATION_ARRIVAL_DATE.getIndex())),
                             parsedLine.get(OSRecordFieldIndex.SERVICE_NAME.getIndex()),
                             null);
                 } else {
@@ -138,6 +144,7 @@ public class OceanSchedulesLoaderTask implements Serializable {
             try (SparkSession ss = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate()) {
                 MapFunction sqlResultsToOSRecord = (MapFunction<Row, OSRecord>) row -> {
                     List<Map<String, Object>> legs = new ArrayList<>();
+                    log.info("Timestamp return ", row.<Timestamp>getAs("direct_LOAD_DEPARTURE_DATE"));
                     OSRecord rec = new OSRecord(
                             row.getAs("direct_SCHEDULE_ID"),
                             row.getAs("direct_CARRIER_ID"),
@@ -148,16 +155,17 @@ public class OceanSchedulesLoaderTask implements Serializable {
                             row.getAs("direct_LOAD_PORT_ID"),
                             row.getAs("direct_LOAD_PORT_DESCRIPTION"),
                             row.getAs("direct_LOAD_PORT_UN_CODE"),
-                            row.getAs("direct_LOAD_DEPARTURE_DATE"),
+                            row.<Timestamp>getAs("direct_LOAD_DEPARTURE_DATE"),
                             row.getAs("direct_DESTINATION_PORT_ID"),
                             row.getAs("direct_DESTINATION_PORT_DESCRIPTION"),
                             row.getAs("direct_DESTINATION_PORT_UN_CODE"),
-                            row.getAs("direct_DESTINATION_ARRIVAL_DATE"),
+                            row.<Timestamp>getAs("direct_DESTINATION_ARRIVAL_DATE"),
                             row.getAs("direct_SERVICE_NAME"),
                             null);
 
                     if (row.<String>getAs("leg1_SCHEDULE_ID") != null &&
                             !row.<String>getAs("leg1_SCHEDULE_ID").isEmpty()) {
+                        log.info("Timestamp return legs ", row.<Timestamp>getAs("leg1_LOAD_DEPARTURE_DATE"));
                         OSRecord leg1 = new OSRecord(
                                 row.getAs("leg1_SCHEDULE_ID"),
                                 row.getAs("leg1_CARRIER_ID"),
@@ -168,11 +176,11 @@ public class OceanSchedulesLoaderTask implements Serializable {
                                 row.getAs("leg1_LOAD_PORT_ID"),
                                 row.getAs("leg1_LOAD_PORT_DESCRIPTION"),
                                 row.getAs("leg1_LOAD_PORT_UN_CODE"),
-                                row.getAs("leg1_LOAD_DEPARTURE_DATE"),
+                                row.<Timestamp>getAs("leg1_LOAD_DEPARTURE_DATE"),
                                 row.getAs("leg1_DESTINATION_PORT_ID"),
                                 row.getAs("leg1_DESTINATION_PORT_DESCRIPTION"),
                                 row.getAs("leg1_DESTINATION_PORT_UN_CODE"),
-                                row.getAs("leg1_DESTINATION_ARRIVAL_DATE"),
+                                row.<Timestamp>getAs("leg1_DESTINATION_ARRIVAL_DATE"),
                                 row.getAs("leg1_SERVICE_NAME"),
                                 null);
                         Map<String, Object> leg1Map = mapper.convertValue(leg1, Map.class);
@@ -190,11 +198,11 @@ public class OceanSchedulesLoaderTask implements Serializable {
                                 row.getAs("leg2_LOAD_PORT_ID"),
                                 row.getAs("leg2_LOAD_PORT_DESCRIPTION"),
                                 row.getAs("leg2_LOAD_PORT_UN_CODE"),
-                                row.getAs("leg2_LOAD_DEPARTURE_DATE"),
+                                row.<Timestamp>getAs("leg2_LOAD_DEPARTURE_DATE"),
                                 row.getAs("leg2_DESTINATION_PORT_ID"),
                                 row.getAs("leg2_DESTINATION_PORT_DESCRIPTION"),
                                 row.getAs("leg2_DESTINATION_PORT_UN_CODE"),
-                                row.getAs("leg2_DESTINATION_ARRIVAL_DATE"),
+                                row.<Timestamp>getAs("leg2_DESTINATION_ARRIVAL_DATE"),
                                 row.getAs("leg2_SERVICE_NAME"),
                                 null);
                         Map<String, Object> leg2Map = mapper.convertValue(leg2, Map.class);
@@ -217,11 +225,11 @@ public class OceanSchedulesLoaderTask implements Serializable {
                             row.getAs("LOAD_PORT_ID"),
                             row.getAs("LOAD_PORT_DESCRIPTION"),
                             row.getAs("LOAD_PORT_UN_CODE"),
-                            row.getAs("LOAD_DEPARTURE_DATE"),
+                            row.<Timestamp>getAs("LOAD_DEPARTURE_DATE"),
                             row.getAs("DESTINATION_PORT_ID"),
                             row.getAs("DESTINATION_PORT_DESCRIPTION"),
                             row.getAs("DESTINATION_PORT_UN_CODE"),
-                            row.getAs("DESTINATION_ARRIVAL_DATE"),
+                            row.<Timestamp>getAs("DESTINATION_ARRIVAL_DATE"),
                             row.getAs("SERVICE_NAME"),
                             null);
                 };

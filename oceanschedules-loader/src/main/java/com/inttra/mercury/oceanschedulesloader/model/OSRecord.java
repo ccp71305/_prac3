@@ -1,11 +1,13 @@
 package com.inttra.mercury.oceanschedulesloader.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
+import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
 
@@ -55,11 +57,11 @@ public class OSRecord implements Serializable {
     private String LOAD_PORT_ID;
     private String LOAD_PORT_DESCRIPTION;
     private String LOAD_PORT_UN_CODE;
-    private String LOAD_DEPARTURE_DATE;
+    private Timestamp LOAD_DEPARTURE_DATE;
     private String DESTINATION_PORT_ID;
     private String DESTINATION_PORT_DESCRIPTION;
     private String DESTINATION_PORT_UN_CODE;
-    private String DESTINATION_ARRIVAL_DATE;
+    private Timestamp DESTINATION_ARRIVAL_DATE;
     private String SERVICE_NAME;
     private List<Map<String,Object>> LEGS;
 }

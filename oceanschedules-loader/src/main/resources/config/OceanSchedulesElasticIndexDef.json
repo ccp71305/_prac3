@@ -100,8 +100,8 @@
             },
             "destination_arrival_date": {
               "type": "date",
-              "ignore_malformed": true,
-              "format": "yyyy-MM-dd HH:mm:ss"
+              "format": "yyyy-MM-dd HH:mm:ss",
+              "ignore_malformed": true
             },
             "destination_port_description": {
               "type": "keyword"
@@ -117,8 +117,8 @@
             },
             "load_departure_date": {
               "type": "date",
-              "ignore_malformed": true,
-              "format": "yyyy-MM-dd HH:mm:ss"
+              "format": "yyyy-MM-dd HH:mm:ss",
+              "ignore_malformed": true
             },
             "load_port_description": {
               "type": "keyword"
