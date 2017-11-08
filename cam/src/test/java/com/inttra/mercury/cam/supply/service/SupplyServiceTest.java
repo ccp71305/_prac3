@@ -36,6 +36,7 @@ import java.time.temporal.IsoFields;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import java.util.stream.IntStream;
 
@@ -99,6 +100,48 @@ public class SupplyServiceTest {
                 new SupplyFactory(auditService),
                 auditService);
     }
+
+    @Test
+    public void shouldCallDeleteSupply() throws Exception {
+        final String supplyId = "hashkey";
+
+        when(supplyDao.findOne(supplyId)).thenReturn(Optional.of(Supply.builder().uniqueId(supplyId).build()));
+
+        supplyService.delete(supplyId);
+
+        verify(supplyDao).delete(supplyId);
+    }
+
+    @Test
+    public void shouldNotDeleteSupply() throws Exception {
+        final String supplyId = "hashkey";
+
+        when(supplyDao.findOne(supplyId)).thenReturn(Optional.empty());
+
+        try {
+            supplyService.delete(supplyId);
+            fail();
+        } catch (SupplyService.CannotDeleteSupplyException ex) {
+        }
+    }
+
+    @Test
+    public void shouldNotDeleteAllocatedSupply() throws Exception {
+        final String supplyId = "hashkey";
+
+        when(supplyDao.findOne(supplyId)).thenReturn(Optional.of(Supply.builder()
+                .uniqueId(supplyId)
+                .teuQuantity(50)
+                .teuAllocated(20)
+                .build()));
+
+        try {
+            supplyService.delete(supplyId);
+            fail();
+        } catch (SupplyService.CannotDeleteSupplyException ex) {
+        }
+    }
+
 
     @Test
     public void shouldFindMatchingSupplies() throws Exception {
