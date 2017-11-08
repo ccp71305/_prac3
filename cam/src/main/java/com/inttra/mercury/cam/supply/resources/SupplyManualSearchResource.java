@@ -3,10 +3,13 @@ package com.inttra.mercury.cam.supply.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.search.ManualSearchCriteria;
+import com.inttra.mercury.cam.supply.search.SupplyManualSearchService;
 import com.inttra.mercury.cam.supply.service.SupplyService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -16,6 +19,7 @@ import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
@@ -32,18 +36,25 @@ import java.util.Optional;
 public class SupplyManualSearchResource {
     private final SupplyService supplyService;
     private final ForecastService forecastService;
+    private final SupplyManualSearchService manualSearchService;
 
     @Inject
-    public SupplyManualSearchResource(SupplyService supplyService, ForecastService forecastService) {
+    public SupplyManualSearchResource(SupplyService supplyService, ForecastService forecastService, SupplyManualSearchService manualSearchService) {
         this.supplyService = supplyService;
         this.forecastService = forecastService;
+        this.manualSearchService = manualSearchService;
     }
 
     @GET
     @Path("/search/{forecastId}")
     @Timed
     public List<Supply> search(@Context SecurityContext securityContext,
-                               @PathParam("forecastId") String forecastId) {
+                               @PathParam("forecastId") String forecastId,
+                               @QueryParam("pol") Integer portOfLoadLocationId,
+                               @QueryParam("rateType") RateType rateType,
+                               @QueryParam("carrierId") Integer carrierId,
+                               @QueryParam("contractId") String contractId,
+                               @QueryParam("carrierServiceId") Integer carrierServiceId) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
             final Optional<Forecast> optionalForecast = forecastService.findOne(user.getCompanyId(), forecastId);
@@ -51,9 +62,16 @@ public class SupplyManualSearchResource {
             if (optionalForecast.isPresent()) {
                 Forecast forecast = optionalForecast.get();
                 YearAndWeek yearAndWeek = YearAndWeek.valueOf(forecast.getYearAndWeek());
+                List<Supply> sameWeekSupplies = supplyService.find(user.getCompanyId(), yearAndWeek, yearAndWeek);
 
-                // first cut is to return all supplies of the same week
-                return supplyService.find(user.getCompanyId(), yearAndWeek, yearAndWeek);
+                ManualSearchCriteria searchCriteria = ManualSearchCriteria.builder()
+                        .portOfLoadLocationId(portOfLoadLocationId)
+                        .rateType(rateType)
+                        .carrierId(carrierId)
+                        .contractId(contractId)
+                        .carrierServiceId(carrierServiceId)
+                        .build();
+                return manualSearchService.search(sameWeekSupplies, searchCriteria);
             }
         } catch (NetworkParticipantNotFoundException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
