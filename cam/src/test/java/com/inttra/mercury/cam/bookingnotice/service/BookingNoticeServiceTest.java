@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeError;
-import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeWriter;
+import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -32,7 +32,7 @@ public class BookingNoticeServiceTest {
     private BookingNoticeValidator bookingNoticeValidator;
 
     @Mock
-    private BookingNoticeWriter bookingNoticeWriter;
+    private BookingNoticeDao bookingNoticeDao;
 
     @InjectMocks
     private BookingNoticeService bookingNoticeService;
@@ -43,11 +43,11 @@ public class BookingNoticeServiceTest {
         List<BookingNotice> bookingNotices = Stream.of(BookingNotice.builder().build()).collect(Collectors.toList());
 
         //when
-        String response = bookingNoticeService.submitBookings(bookingNotices, user);
+        String response = bookingNoticeService.submitBookingNotices(bookingNotices, user);
 
         //then
         assertThat(response).hasSize(36);
-        verify(bookingNoticeWriter).saveAll(any());
+        verify(bookingNoticeDao).saveAll(any());
     }
 
     @Test
@@ -58,13 +58,22 @@ public class BookingNoticeServiceTest {
         List<BookingNotice> bookingNotices = ImmutableList.of(BookingNotice.builder().build());
 
         //when
-        assertThatThrownBy(() -> bookingNoticeService.submitBookings(
+        assertThatThrownBy(() -> bookingNoticeService.submitBookingNotices(
                 bookingNotices,
                 user))
                 .isExactlyInstanceOf(ValidationException.class);
 
         //then
-        verifyZeroInteractions(bookingNoticeWriter);
+        verifyZeroInteractions(bookingNoticeDao);
+    }
+
+    @Test
+    public void shouldInvokeBookingNoticeDaoWithFreightForwardReference() {
+        // when
+        bookingNoticeService.getBookingNotices("test");
+
+        // then
+        verify(bookingNoticeDao).getBookingNotices(any(String.class));
     }
 
 }

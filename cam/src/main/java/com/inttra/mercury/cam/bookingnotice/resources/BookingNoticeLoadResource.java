@@ -43,7 +43,7 @@ public class BookingNoticeLoadResource {
         verifyQuery(processIds);
 
         List<BookingNotice> notices = bookingLoadService.loadBookings(processIds);
-        return bookingNoticeService.submitBookings(notices, user);
+        return bookingNoticeService.submitBookingNotices(notices, user);
     }
 
     private void verifyQuery(List<Integer> processIds) {

@@ -49,15 +49,16 @@ public class BookingNotice implements Versioned, Auditable {
     private String trackingId;
     @DynamoDBAttribute
     private Audit audit;
+    private String freightForwarderReference;
 
     @DynamoDBIndexHashKey(attributeName = "freightForwarderReference", globalSecondaryIndexName = "globalFreightForwarderReference-index")
     public String getFreightForwarderReference() {
         Optional<Reference> optionalReference = Optional.ofNullable(this.getReferences())
-                                                .orElse(Collections.emptyList())
-                                                .stream()
-                                                .filter(reference -> "FFReferenceNumber".equals(reference.getType()))
-                                                .findFirst();
-        if(optionalReference.isPresent()){
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(reference -> "FFReferenceNumber".equals(reference.getType()))
+                .findFirst();
+        if (optionalReference.isPresent()) {
             return optionalReference.get().getValue();
         } else {
             return null;

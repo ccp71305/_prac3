@@ -6,7 +6,7 @@ import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeWriter;
+import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
@@ -83,7 +83,7 @@ public abstract class TestDataContext {
     private DynamoDBTableMapper<Forecast, String, ?> forecastTableMapper = createForecastMapper();
     protected ForecastDao forecastDao = new ForecastDao(forecastTableMapper);
     private DynamoDBTableMapper<BookingNotice, String, ?> bookingNoticeTableMapper = createBookingNoticeMapper();
-    protected BookingNoticeWriter bookingNoticeWriter = new BookingNoticeWriter(bookingNoticeTableMapper);
+    protected BookingNoticeDao bookingNoticeDao = new BookingNoticeDao(bookingNoticeTableMapper);
 
     @Before
     public void setUp() throws Exception {
