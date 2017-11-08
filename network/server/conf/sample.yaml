@@ -60,7 +60,7 @@ oktaConfig:
   oktaAccessToken: 00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV
 
 mailConfig:
-  senderEmailAddress: raghul.nandagopal@inttra.com
+  senderEmailAddress: no-reply@developer-alpha.inttra.com
 
 partnerDetails:
   partnerName: odex
