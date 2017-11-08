@@ -41,10 +41,10 @@ public class BookingNoticeResourceTest {
         List<BookingNotice> bookingNotices = Stream.of(BookingNotice.builder().build()).collect(Collectors.toList());
 
         //when
-        bookingNoticeResource.submitBookings(securityContext, bookingNotices);
+        bookingNoticeResource.submitBookingNotices(securityContext, bookingNotices);
 
         //then
-        verify(bookingNoticeService).submitBookings(any(), any());
+        verify(bookingNoticeService).submitBookingNotices(any(), any());
 
     }
 
@@ -54,7 +54,7 @@ public class BookingNoticeResourceTest {
         List<BookingNotice> bookingNotices = Stream.of(BookingNotice.builder().build()).collect(Collectors.toList());
 
         //when
-        Response response = bookingNoticeResource.submitBookings(securityContext, bookingNotices);
+        Response response = bookingNoticeResource.submitBookingNotices(securityContext, bookingNotices);
 
         // then
         assertThat(response.getStatus()).isEqualTo(Response.Status.OK.getStatusCode());
@@ -69,10 +69,10 @@ public class BookingNoticeResourceTest {
     public void shouldCreateResponseWithBadRequestCode() throws Exception {
         //given
         List<BookingNotice> bookingNotices = Stream.of(BookingNotice.builder().build()).collect(Collectors.toList());
-        willThrow(ValidationException.class).given(bookingNoticeService).submitBookings(any(), any());
+        willThrow(ValidationException.class).given(bookingNoticeService).submitBookingNotices(any(), any());
 
         //when
-        Response resp = bookingNoticeResource.submitBookings(securityContext, bookingNotices);
+        Response resp = bookingNoticeResource.submitBookingNotices(securityContext, bookingNotices);
 
         // then
         assertThat(resp.getStatus()).isEqualTo(Response.Status.BAD_REQUEST.getStatusCode());

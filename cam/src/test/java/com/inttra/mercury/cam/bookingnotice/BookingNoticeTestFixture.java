@@ -19,7 +19,7 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
 
     private AuditService auditService = new AuditService(CLOCK);
     private BookingNoticeValidator bookingNoticeValidator = new BookingNoticeValidator(geographyClientMock, networkParticipantClientMock);
-    private BookingNoticeService bookingNoticeService = new BookingNoticeService(bookingNoticeValidator, auditService, bookingNoticeWriter);
+    private BookingNoticeService bookingNoticeService = new BookingNoticeService(bookingNoticeValidator, auditService, bookingNoticeDao);
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
