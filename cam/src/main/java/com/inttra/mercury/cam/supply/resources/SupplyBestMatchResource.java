@@ -3,61 +3,55 @@ package com.inttra.mercury.cam.supply.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
-import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
-import com.inttra.mercury.cam.supply.model.Supply;
-import com.inttra.mercury.cam.supply.service.SupplyService;
+import com.inttra.mercury.cam.supply.model.MatchedSupply;
+import com.inttra.mercury.cam.supply.service.SupplyBestMatchService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
+
 
 @Path("/supplies")
 @Slf4j
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
-public class SupplySearchResource {
-    private final SupplyService supplyService;
+public class SupplyBestMatchResource {
+    private final SupplyBestMatchService supplyBestMatchService;
     private final ForecastService forecastService;
 
     @Inject
-    public SupplySearchResource(SupplyService supplyService, ForecastService forecastService) {
-        this.supplyService = supplyService;
+    public SupplyBestMatchResource(SupplyBestMatchService supplyBestMatchService, ForecastService forecastService) {
+        this.supplyBestMatchService = supplyBestMatchService;
         this.forecastService = forecastService;
     }
 
     @GET
-    @Path("/search/{forecastId}")
+    @Path("/best-match")
     @Timed
-    public List<Supply> search(@Context SecurityContext securityContext,
-                               @PathParam("forecastId") String forecastId) {
+    public MatchedSupply search(@Context SecurityContext securityContext,
+                                @QueryParam("forecastUniqueId") String forecastUniqueId) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
-            final Optional<Forecast> optionalForecast = forecastService.findOne(user.getCompanyId(), forecastId);
+            final Optional<Forecast> optionalForecast = forecastService.findOne(user.getCompanyId(), forecastUniqueId);
 
-            if (optionalForecast.isPresent()) {
-                Forecast forecast = optionalForecast.get();
-                YearAndWeek yearAndWeek = YearAndWeek.valueOf(forecast.getYearAndWeek());
-
-                // first cut is to return all supplies of the same week
-                return supplyService.find(user.getCompanyId(), yearAndWeek, yearAndWeek);
-            }
+            return optionalForecast
+                    .map(forecast -> supplyBestMatchService.findMatchedSupplies(user.getCompanyId(), forecast))
+                    .orElseThrow(NotFoundException::new);
         } catch (NetworkParticipantNotFoundException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         }
-        return Collections.emptyList();
     }
 }

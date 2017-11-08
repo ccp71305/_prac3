@@ -25,8 +25,6 @@ public abstract class SupplyTestFixture extends TestDataContext {
     private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock);
     private SupplyExternalDataValidator supplyExternalDataValidator = new SupplyExternalDataValidator(networkParticipantClientMock);
     private SupplyFactory supplyFactory = new SupplyFactory(auditService);
-    protected ForecastService forecastService = new ForecastService(forecastDao, auditService,
-            networkParticipantClientMock, null, null, null);
     protected SupplyService supplyService = new SupplyService(supplyDao,
             networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator,
             supplyFactory, auditService);
@@ -39,7 +37,6 @@ public abstract class SupplyTestFixture extends TestDataContext {
                     .setAuthenticator(credentials -> Optional.of(user))
                     .setPrefix("Bearer")
                     .buildAuthFilter())
-            .addResource(new SupplyResource(supplyService, forecastService))
+            .addResource(new SupplyResource(supplyService))
             .build();
-
 }
