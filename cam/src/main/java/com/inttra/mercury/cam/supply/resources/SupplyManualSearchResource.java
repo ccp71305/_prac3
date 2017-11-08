@@ -64,14 +64,14 @@ public class SupplyManualSearchResource {
                 YearAndWeek yearAndWeek = YearAndWeek.valueOf(forecast.getYearAndWeek());
                 List<Supply> sameWeekSupplies = supplyService.find(user.getCompanyId(), yearAndWeek, yearAndWeek);
 
-                return manualSearchService.search(sameWeekSupplies,
-                        ManualSearchCriteria.builder()
-                                .portOfLoadLocationId(portOfLoadLocationId)
-                                .rateType(rateType)
-                                .carrierId(carrierId)
-                                .contractId(contractId)
-                                .carrierServiceId(carrierServiceId)
-                                .build());
+                ManualSearchCriteria searchCriteria = ManualSearchCriteria.builder()
+                        .portOfLoadLocationId(portOfLoadLocationId)
+                        .rateType(rateType)
+                        .carrierId(carrierId)
+                        .contractId(contractId)
+                        .carrierServiceId(carrierServiceId)
+                        .build();
+                return manualSearchService.search(sameWeekSupplies, searchCriteria);
             }
         } catch (NetworkParticipantNotFoundException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
