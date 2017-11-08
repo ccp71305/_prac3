@@ -26,9 +26,9 @@ public class MercuryDefaultExceptionMapper implements ExceptionMapper<Exception>
     public final Response toResponse(Exception exception) {
         log.error("Logging in MercuryExceptionMapper:");
         log.error("mercuryException -> ", exception);
-        String requestId = ExceptionMapperHelper.extractRequestId(httpServletRequest);
+        String xRequestId = ExceptionMapperHelper.extractRequestId(httpServletRequest);
         return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(
-                new ExceptionResponse(requestId, 0, Sets.newHashSet(exception.
+                new ExceptionResponse(xRequestId, 0, Sets.newHashSet(exception.
                         getClass().getSimpleName()))).build();
     }
 }
