@@ -82,6 +82,16 @@ public class SupplyService {
         throw new CannotEditSupplyException("Supply not found");
     }
 
+    public void delete(String supplyId) {
+        Optional<Supply> supplyOptional = supplyDao.findOne(supplyId);
+        Supply supply = supplyOptional.orElseThrow(() -> new CannotDeleteSupplyException("Supply not found"));
+
+        if (supply.getTeuAllocated() > 0) {
+            throw new CannotDeleteSupplyException("Cannot delete supply that has been allocated");
+        }
+        supplyDao.delete(supplyId);
+    }
+
     public MatchedSupply findMatchedSupplies(final int inttraCompanyId,
                                              final Forecast forecast)
             throws NetworkParticipantNotFoundException {
@@ -132,8 +142,14 @@ public class SupplyService {
                 .collect(Collectors.toList());
     }
 
-    public static class CannotEditSupplyException extends Exception {
+    public static class CannotEditSupplyException extends RuntimeException {
         public CannotEditSupplyException(String message) {
+            super(message);
+        }
+    }
+
+    public static class CannotDeleteSupplyException extends RuntimeException {
+        public CannotDeleteSupplyException(String message) {
             super(message);
         }
     }
