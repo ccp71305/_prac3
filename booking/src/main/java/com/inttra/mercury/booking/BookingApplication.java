@@ -11,9 +11,8 @@ import com.inttra.mercury.util.CollectionSupport;
 
 public class BookingApplication {
 
-    public static void main(final String[] args) throws Exception {
-
-        InttraServer<BookingConfig> server = InttraServer.<BookingConfig>builder()
+	public static InttraServer<BookingConfig> newServer() {
+		return InttraServer.<BookingConfig>builder()
                 .moduleGenerator(BookingApplicationInjector::generator)
                 .command(new CreateTables()) // Custom Commands
                 .command(new DeleteTables())
@@ -23,7 +22,9 @@ public class BookingApplication {
                 .configurationClass(BookingConfig.class) // App Config
                 .resources(CollectionSupport.list(BookingResource.class)) // Jersey Resources
                 .build();
-
-        server.run(args);
+	}
+	
+    public static void main(final String[] args) throws Exception {
+    	newServer().run(args);
     }
 }

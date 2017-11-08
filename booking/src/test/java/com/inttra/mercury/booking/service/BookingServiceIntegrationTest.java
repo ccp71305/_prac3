@@ -8,8 +8,8 @@ import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.dao.AbstractDaoTest;
 import com.inttra.mercury.booking.dao.BookingDao;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
@@ -17,25 +17,10 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Input;
 
-public class BookingServiceIntegrationTest extends AbstractDaoTest {
+public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
 	private BookingService newBookingService() {
-
-		// XXX integrate with platform at some point
-		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.resolveScac(Mockito.eq("ABCD"))).thenReturn("800000");	
-		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.anyString())).thenReturn("999999");
-		Mockito.when(platformService.isValidInttraId(Mockito.eq("800000"))).thenReturn(true);
-		Mockito.when(platformService.isValidInttraId(Mockito.eq("787878"))).thenReturn(true);
-		
-		BookingDao bookingDao = new BookingDao(getMapper());
-		BookingDetailDao bookingDetailDao = new BookingDetailDao(getMapper());
-		CarrierLocator carrierLocator = new CarrierLocator(platformService);
-		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
-		BookingLocator bookingLocator = new BookingLocator(bookingDao);
-		BookingEventRelay relay = Mockito.mock(BookingEventRelay.class);
-		BookingService bookingService = new BookingService(platformService, bookingDao, bookingDetailDao, carrierLocator, submitterLocator, bookingLocator, relay);
-		return bookingService;
+		return getInstance(BookingService.class);
 	}
 	
 	private void verifyRequested(BookingService bs, Input request, BookingResult res) throws Exception {
@@ -109,7 +94,7 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 		Assert.assertNotNull(res.getBooking().getSubmitterId());
 		Assert.assertEquals(res.getBooking().getSubmitterId(), request.getSubmitterId());
 		Assert.assertNotNull(res.getBooking().getCarrierId());
-		Assert.assertEquals(res.getBooking().getCarrierId(), "800000"); // XXX see newBookingService()
+		Assert.assertEquals(res.getBooking().getCarrierId(), "800000"); 
 
 	}
 	
@@ -126,7 +111,7 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 
 		verifyRequested(bookingService, request, res);
 		
-		Assert.assertEquals(res.getBooking().getSubmitterId(), "999999"); // XXX see newBookingService()
+		Assert.assertEquals(res.getBooking().getSubmitterId(), "802435");
 		Assert.assertEquals(res.getBooking().getCarrierId(), "800000"); 
 
 	}
@@ -145,7 +130,7 @@ public class BookingServiceIntegrationTest extends AbstractDaoTest {
 		verifyRequested(bookingService, request, res);
 
 		Assert.assertNotNull(res.getBooking().getSubmitterId());
-		Assert.assertEquals(res.getBooking().getSubmitterId(), "999999"); // XXX see newBookingService()
+		Assert.assertEquals(res.getBooking().getSubmitterId(), "802435");
 		Assert.assertNotNull(res.getBooking().getCarrierId());
 		Assert.assertEquals(res.getBooking().getCarrierId(), "800000"); 
 		

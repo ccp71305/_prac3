@@ -19,6 +19,7 @@
 	<argparse4j.version>0.7.0</argparse4j.version>
 	<testng.version>6.8</testng.version>
 	<mockito.version>2.7.13</mockito.version>
+	<dropwizard.version>1.1.0</dropwizard.version>
     </properties>
     <dependencies>
         <dependency>
@@ -194,18 +195,13 @@
 		    </includes>
 		    <systemProperties>
 			<property>
-			    <name>regionEndpoint</name>
-			    <value>${regionEndpoint}</value>
-			</property>
-			<property>
-			    <name>environment</name>
-			    <value>${environment}</value>
-			</property>
-			<property>
-			    <name>signingRegion</name>
-			    <value>${signingRegion></value>
+			    <name>config</name>
+			    <value>${config}</value>
 			</property>
 		    </systemProperties>
+		    <classpathDependencyExcludes>
+			<classpathDependencyExcludes>com.inttra.mercury:booking:1.0:jar</classpathDependencyExcludes>
+		    </classpathDependencyExcludes>
                 </configuration>
 		<executions>
 		    <execution>

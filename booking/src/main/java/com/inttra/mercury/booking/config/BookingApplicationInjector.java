@@ -4,8 +4,6 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.booking.dao.DynamoSupport;
-import com.inttra.mercury.booking.service.PlatformService;
-import com.inttra.mercury.booking.service.PlatformServiceImpl;
 
 import io.dropwizard.setup.Environment;
 
@@ -25,8 +23,6 @@ public class BookingApplicationInjector extends AbstractModule {
 
 		DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
 		bind(DynamoDBMapper.class).toInstance(mapper);
-		
-		bind(PlatformService.class).to(PlatformServiceImpl.class);
 		
 	}
 	

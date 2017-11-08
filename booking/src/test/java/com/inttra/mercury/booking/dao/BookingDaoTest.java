@@ -7,12 +7,13 @@ import java.util.Optional;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.service.BookingService;
 
-public class BookingDaoTest extends AbstractDaoTest {
+public class BookingDaoTest extends AbstractIntegrationTest {
 	
 	private Audit newAudit(OffsetDateTime now) {
 		Audit a = new Audit();
@@ -26,7 +27,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 	@Test(groups = { "integration" })
 	public void testFindOne() throws Exception {
 		
-		BookingDao bd = new BookingDao(getMapper());
+		BookingDao bd = getInstance(BookingDao.class);
 		
 		OffsetDateTime now = OffsetDateTime.now(); 
 
@@ -52,7 +53,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 	@Test(groups = { "integration" })
 	public void testFindByCarrierIdAndCarrierReferenceNumber() throws Exception {
 		
-		BookingDao bd = new BookingDao(getMapper());
+		BookingDao bookingDao = getInstance(BookingDao.class);
 		
 		OffsetDateTime now = OffsetDateTime.now(); 
 		
@@ -66,11 +67,11 @@ public class BookingDaoTest extends AbstractDaoTest {
 		b.setAudit(newAudit(now));
 		b.setExpiresOn(BookingService.calcExpiresOn(now));
 		
-		bd.save(b);
+		bookingDao.save(b);
 
 		Assert.assertNotNull(b.getVersion());
 
-		List<Booking> bs = bd.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
+		List<Booking> bs = bookingDao.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
 		
 		Assert.assertNotNull(bs);
 		Assert.assertEquals(bs.size(), 1);
@@ -81,7 +82,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 	@Test(groups = { "integration" })
 	public void testFindBySubmitterIdAndShipmentId() throws Exception {
 		
-		BookingDao bd = new BookingDao(getMapper());
+		BookingDao bookingDao = getInstance(BookingDao.class);
 		
 		OffsetDateTime now = OffsetDateTime.now(); 
 		
@@ -95,11 +96,11 @@ public class BookingDaoTest extends AbstractDaoTest {
 		b.setAudit(newAudit(now));
 		b.setExpiresOn(BookingService.calcExpiresOn(now));
 		
-		bd.save(b);
+		bookingDao.save(b);
 
 		Assert.assertNotNull(b.getVersion());
 
-		List<Booking> bs = bd.findBySubmitterIdAndShipmentId(submitterId, shipmentId);
+		List<Booking> bs = bookingDao.findBySubmitterIdAndShipmentId(submitterId, shipmentId);
 		
 		Assert.assertNotNull(bs);
 		Assert.assertEquals(bs.size(), 1);
@@ -110,7 +111,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 	@Test(groups = { "integration" })
 	public void testFindBySubmitterId() throws Exception {
 		
-		BookingDao bd = new BookingDao(getMapper());
+		BookingDao bookingDao = getInstance(BookingDao.class);
 
 		OffsetDateTime now = OffsetDateTime.now(); 
 		
@@ -124,7 +125,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		b0.setShipmentId(TestSupport.genRandomString("SHIPMENT_"));
 		b0.setAudit(newAudit(now));
 		b0.setExpiresOn(BookingService.calcExpiresOn(now));
-		bd.save(b0);
+		bookingDao.save(b0);
 		
 		Booking b1 = new Booking();
 		b1.setBookingId(TestSupport.genRandomString("BOOKING_"));
@@ -132,9 +133,9 @@ public class BookingDaoTest extends AbstractDaoTest {
 		b1.setSubmitterId(submitterId);
 		b1.setAudit(newAudit(now));
 		b1.setExpiresOn(BookingService.calcExpiresOn(now));
-		bd.save(b1);
+		bookingDao.save(b1);
 		
-		List<Booking> bs = bd.findBySubmitterId(submitterId);
+		List<Booking> bs = bookingDao.findBySubmitterId(submitterId);
 		
 		Assert.assertNotNull(bs);
 		Assert.assertEquals(bs.size(), 2);
@@ -146,7 +147,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 	@Test(groups = { "integration" })
 	public void testFindByCarrierId() throws Exception {
 		
-		BookingDao bd = new BookingDao(getMapper());
+		BookingDao bookingDao = getInstance(BookingDao.class);
 
 		OffsetDateTime now = OffsetDateTime.now(); 
 		
@@ -160,7 +161,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		b0.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
 		b0.setAudit(newAudit(now));
 		b0.setExpiresOn(BookingService.calcExpiresOn(now));
-		bd.save(b0);
+		bookingDao.save(b0);
 		
 		Booking b1 = new Booking();
 		b1.setBookingId(TestSupport.genRandomString("BOOKING_"));
@@ -169,7 +170,7 @@ public class BookingDaoTest extends AbstractDaoTest {
 		b1.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
 		b1.setAudit(newAudit(now));
 		b1.setExpiresOn(BookingService.calcExpiresOn(now));
-		bd.save(b1);
+		bookingDao.save(b1);
 
 		// b2 has no carrierReferenceNumber
 		Booking b2 = new Booking();
@@ -178,9 +179,9 @@ public class BookingDaoTest extends AbstractDaoTest {
 		b2.setSubmitterId(submitterId);
 		b2.setAudit(newAudit(now));
 		b2.setExpiresOn(BookingService.calcExpiresOn(now));
-		bd.save(b2);
+		bookingDao.save(b2);
 
-		List<Booking> bs = bd.findByCarrierId(carrierId);
+		List<Booking> bs = bookingDao.findByCarrierId(carrierId);
 		
 		Assert.assertNotNull(bs);
 		Assert.assertEquals(bs.size(), 3);
