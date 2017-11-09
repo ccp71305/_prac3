@@ -8,6 +8,7 @@ import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.validation.constraints.Min;
 import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
@@ -34,7 +35,7 @@ public class AllocationResource {
     public List<Allocation> update(@Context SecurityContext securityContext,
                                    @QueryParam("forecastId") String forecastId,
                                    @QueryParam("supplyId") String supplyId,
-                                   @QueryParam("quantity") int quantity) {
+                                   @QueryParam("quantity") @Min(value = 0L, message = "The value must be positive") int quantity) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
             return allocationService.updateAllocationsQuantity(forecastId, supplyId, quantity, user);
