@@ -60,7 +60,7 @@ public class AllocationService {
 
         // Add into the set to remove duplicates allocation that exist in both supply and forecast
         allocationsResult.addAll(forecast.getAllocations());
-        allocationsResult.addAll(forecast.getAllocations());
+        allocationsResult.addAll(supply.getAllocations());
 
         return new ArrayList<>(allocationsResult);
     }
