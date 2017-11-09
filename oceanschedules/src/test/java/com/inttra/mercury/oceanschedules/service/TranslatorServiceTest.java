@@ -4,11 +4,9 @@ import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
-import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategyMockUp;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
-import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -32,7 +30,6 @@ public class TranslatorServiceTest {
     private TranslatorService translatorService;
     private TranslatorServiceMockUp translatorServiceMockUp;
     private ApiAggregationStrategy apiAggregationStrategy;
-    private ApiAggregationStrategyMockUp apiAggregationStrategyMockUp;
 
     @Mocked
     private GeographyClient geographyClient;
@@ -40,18 +37,12 @@ public class TranslatorServiceTest {
     @Mocked
     private CutoffOffsetService cutoffOffsetService;
 
-    private ServiceLocator serviceLocatorMockUp;
-
     public TranslatorServiceTest() {
     }
 
     @Before
     public void setUp() {
-        apiAggregationStrategyMockUp = new ApiAggregationStrategyMockUp();
-        serviceLocatorMockUp = apiAggregationStrategyMockUp.
-                initializeServiceLocatorAllCarriersMockUp();
-        apiAggregationStrategy = new ApiAggregationStrategy(geographyClient, cutoffOffsetService,
-                serviceLocatorMockUp);
+        apiAggregationStrategy = new ApiAggregationStrategy(geographyClient, cutoffOffsetService);
         translatorService = new TranslatorService(apiAggregationStrategy);
         translatorServiceMockUp = new TranslatorServiceMockUp();
     }

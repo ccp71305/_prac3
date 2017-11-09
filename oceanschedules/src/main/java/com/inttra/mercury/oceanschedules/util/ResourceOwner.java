@@ -7,9 +7,9 @@ package com.inttra.mercury.oceanschedules.util;
 public enum ResourceOwner {
 
     INTTRA("inttra"),
-    HAMBURG_SUD("hamburgSud"),
-    ALIANCA("alianca"),
-    CCNI("ccni"),
+    HAMBURG_SUD("sudu"),
+    ALIANCA("anrm"),
+    CCNI("ccnr"),
     UNKNOWN("unknown");
 
     private final String owner;

@@ -160,10 +160,10 @@ public class CarrierApiBuilderService {
     private ApiRequestConfiguratorFunction extractApiConfiguratorFunction(
             ServiceDiscoveryConfig subscribedCarrierResource) {
         String configuratorFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
-                subscribedCarrierResource.getId());
+                subscribedCarrierResource.getOwner());
         if (!FunctionUtils.mapContainsKey(configuratorFunctionMap, configuratorFunctionMapKey)) {
-            log.error("No external carrier mapping found for subscribed carrier id = " +
-                    subscribedCarrierResource.getId());
+            log.error("No external carrier mapping found for subscribed carrier = " +
+                    subscribedCarrierResource.getOwner());
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.API_REQUEST_CONFIGURATOR_NOT_AVAILABLE);
         }

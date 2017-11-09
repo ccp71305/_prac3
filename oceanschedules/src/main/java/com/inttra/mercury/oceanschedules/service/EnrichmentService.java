@@ -34,17 +34,17 @@ public class EnrichmentService {
             if (serviceDiscoveryConfig.getOwner().equals(ResourceOwner.INTTRA.getOwner())) {
                 inttraScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
             } else {
-                String carrierId = serviceDiscoveryConfig.getId();
+                String owner = serviceDiscoveryConfig.getOwner();
                 String enrichmentFunctionMapKey = ApiAggregationStrategy.
-                        buildScheduleFunctionMapKey(carrierId);
+                        buildScheduleFunctionMapKey(owner);
                 if (FunctionUtils.mapContainsKey(enrichmentFunctionMap, enrichmentFunctionMapKey)) {
                     EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(
                             enrichmentFunctionMapKey);
                     enrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
                 } else {
                     log.error(
-                            "enrichScheduleData() -> no function available to enrich schedule data for " +
-                            carrierId);
+                            "enrichScheduleData() -> no function available to enrich schedule data for owner " +
+                            owner);
                 }
             }
         }

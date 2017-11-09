@@ -52,12 +52,10 @@ public class TranslatorService {
             replaceCarrierIdWithScacCodes(translatedSchedules, serviceDiscoveryConfig.
                     getCarrierDataMapping());
         } else {
-            String carrierIdKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
-                    serviceDiscoveryConfig.getId());
-            if (FunctionUtils.mapContainsKey(translatorFunctionMap, carrierIdKey)) {
-                String carrierId = serviceDiscoveryConfig.getId();
-                ScheduleTranslatorFunction translatorFunction = translatorFunctionMap.get(
-                        ApiAggregationStrategy.buildScheduleFunctionMapKey(carrierId));
+            String ownerKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
+                    serviceDiscoveryConfig.getOwner());
+            if (FunctionUtils.mapContainsKey(translatorFunctionMap, ownerKey)) {
+                ScheduleTranslatorFunction translatorFunction = translatorFunctionMap.get(ownerKey);
                 translatedSchedules = translatorFunction.translate(scheduleData);
             } else {
                 log.error(

@@ -17,10 +17,10 @@ import mockit.MockUp;
  */
 public class ApiAggregationStrategyMockUp {
 
-    public static final String INTTRA_ID = "0";
-    public static final String HAMBURG_SUD_ID = "3";
-    public static final String ALIANCA_ID = "9";
-    public static final String CCNI_ID = "276";
+    public static final String INTTRA_OWNER = "inttra";
+    public static final String HAMBURG_SUD_OWNER = "sudu";
+    public static final String ALIANCA_OWNER = "anrm";
+    public static final String CCNI_OWNER = "ccnr";
 
     public ServiceLocator initializeServiceLocatorAllCarriersMockUp() {
         return new MockUp<ServiceLocator>() {
@@ -28,10 +28,11 @@ public class ApiAggregationStrategyMockUp {
             Map<String, ServiceDiscoveryConfig> buildSubscribedCarrierResourceMap() {
                 return new HashMap<String, ServiceDiscoveryConfig>() {
                     {
-                        put(INTTRA_ID, getServiceDiscoveryObject(INTTRA_ID, INTTRA));
-                        put(HAMBURG_SUD_ID, getServiceDiscoveryObject(HAMBURG_SUD_ID, HAMBURG_SUD));
-                        put(ALIANCA_ID, getServiceDiscoveryObject(ALIANCA_ID, ALIANCA));
-                        put(CCNI_ID, getServiceDiscoveryObject(CCNI_ID, CCNI));
+                        put(INTTRA_OWNER, getServiceDiscoveryObject(INTTRA_OWNER, INTTRA));
+                        put(HAMBURG_SUD_OWNER, getServiceDiscoveryObject(HAMBURG_SUD_OWNER,
+                                HAMBURG_SUD));
+                        put(ALIANCA_OWNER, getServiceDiscoveryObject(ALIANCA_OWNER, ALIANCA));
+                        put(CCNI_OWNER, getServiceDiscoveryObject(CCNI_OWNER, CCNI));
                     }
                 };
             }

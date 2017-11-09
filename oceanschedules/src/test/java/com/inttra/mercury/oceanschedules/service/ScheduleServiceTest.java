@@ -79,8 +79,7 @@ public class ScheduleServiceTest {
         networkParticipantService =
                 new NetworkParticipantClient(restExchangeService, serviceLocator);
         geoLocationService = new GeographyClient(restExchangeService, serviceLocator);
-        apiAggregationStrategy = new ApiAggregationStrategy(geoLocationService, cutoffOffsetService,
-                serviceLocator);
+        apiAggregationStrategy = new ApiAggregationStrategy(geoLocationService, cutoffOffsetService);
         translatorService = new TranslatorService(apiAggregationStrategy);
         enrichmentService = new EnrichmentService(apiAggregationStrategy);
         apiConfigurationService = new CarrierApiBuilderService(networkParticipantService,

@@ -155,7 +155,7 @@ serviceDiscovery:
   carrierResources:
     - type: schedule
       id: 3
-      owner: hamburgSud
+      owner: sudu
       method: GET
       protocol: https
       domain: 5b7i6bwlol.execute-api.eu-central-1.amazonaws.com
@@ -169,7 +169,7 @@ serviceDiscovery:
       authorizationRequired: false
     - type: schedule
       id: 276
-      owner: ccni
+      owner: ccnr
       method: GET
       protocol: https
       domain: 5b7i6bwlol.execute-api.eu-central-1.amazonaws.com
@@ -183,7 +183,7 @@ serviceDiscovery:
       authorizationRequired: false
     - type: schedule
       id: 8
-      owner: alianca
+      owner: anrm
       method: GET
       protocol: https
       domain: 5b7i6bwlol.execute-api.eu-central-1.amazonaws.com
