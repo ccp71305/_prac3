@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import org.junit.Test;
 
@@ -19,6 +20,7 @@ public class SupplyManualSearchServiceTest {
                     .carrierParticipantId(120)
                     .contractId("190|ABC||")
                     .serviceId(365)
+                    .supplyBy(SupplyBy.PORT)
                     .build())
             .globalParticipantId(190)
             .rateType(RateType.FAK)
@@ -31,6 +33,7 @@ public class SupplyManualSearchServiceTest {
                     .carrierParticipantId(124)
                     .contractId("190|XYZ||")
                     .serviceId(500)
+                    .supplyBy(SupplyBy.PORT)
                     .build())
             .globalParticipantId(190)
             .rateType(RateType.NAC)
