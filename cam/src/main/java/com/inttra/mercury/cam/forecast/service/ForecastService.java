@@ -50,8 +50,9 @@ public class ForecastService {
         return forecastDao.findForecasts(globalParticipantId, from, to);
     }
 
-    public Optional<Forecast> findById(final String forecastId) {
-        return forecastDao.findOne(forecastId);
+    public Optional<Forecast> findOne(final int inttraCompanyId, final String forecastId) {
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
+        return forecastDao.findOne(forecastId).filter(s -> s.getGlobalParticipantId() == globalParticipantId);
     }
 
     public List<Forecast> save(final User user,

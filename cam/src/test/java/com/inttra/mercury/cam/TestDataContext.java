@@ -5,6 +5,8 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
@@ -52,12 +54,11 @@ import static org.mockito.Mockito.mock;
 public abstract class TestDataContext {
 
     protected static final Clock CLOCK = Clock.fixed(Instant.parse("2017-10-09T10:15:30.00Z"), ZoneOffset.UTC);
-
-    public final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
-
     protected static final String USNYC_UNLOCODE = "USNYC";
     protected static final String CNNGB_UNLOCODE = "CNNGB";
     protected static final String MAERSK_SCAC = "MAEU";
+    protected static final int MAERSK_SERVICE_ID = 242;
+    protected static final String MAERSK_SERVICE_NAME = "Amazonia Caribbean Express - Southbound";
     protected static final int MAERSK_INTTRA_ID = 800000;
     protected static final int JAS_INTTRA_ID = 896990;
     protected static final int GLOBAL_PARTICIPANT_ID = 190;
@@ -69,22 +70,20 @@ public abstract class TestDataContext {
     protected static final String CUSTOMER_PARTICIPANT_2_NAME = "JAZ";
     protected static final int COMPANY_ID = 123;
     protected static final int YEARANDWEEK = 201747;
-
-    protected User user = createUser();
-
+    public final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
     private final DynamoDBMapper dbMapper = createDynamoDBMapper();
-
-    private DynamoDBTableMapper<Supply, String, ?> supplyTableMapper = createSupplyMapper();
-    private DynamoDBTableMapper<Contract, String, ?> contractTableMapper = createContractMapper();
-    private DynamoDBTableMapper<Forecast, String, ?> forecastTableMapper = createForecastMapper();
-
-    protected SupplyDao supplyDao = new SupplyDao(supplyTableMapper);
-    protected ContractDao contractDao = new ContractDao(contractTableMapper);
-    protected ForecastDao forecastDao = new ForecastDao(forecastTableMapper);
-
+    protected User user = createUser();
     protected NetworkParticipantServiceClient networkParticipantClientMock = mock(NetworkParticipantServiceClient.class);
     protected CarrierServiceServiceClient carrierServiceClientMock = mock(CarrierServiceServiceClient.class);
     protected GeographyClient geographyClientMock = mock(GeographyClient.class);
+    private DynamoDBTableMapper<Supply, String, ?> supplyTableMapper = createSupplyMapper();
+    protected SupplyDao supplyDao = new SupplyDao(supplyTableMapper);
+    private DynamoDBTableMapper<Contract, String, ?> contractTableMapper = createContractMapper();
+    protected ContractDao contractDao = new ContractDao(contractTableMapper);
+    private DynamoDBTableMapper<Forecast, String, ?> forecastTableMapper = createForecastMapper();
+    protected ForecastDao forecastDao = new ForecastDao(forecastTableMapper);
+    private DynamoDBTableMapper<BookingNotice, String, ?> bookingNoticeTableMapper = createBookingNoticeMapper();
+    protected BookingNoticeDao bookingNoticeDao = new BookingNoticeDao(bookingNoticeTableMapper);
 
     @Before
     public void setUp() throws Exception {
@@ -209,24 +208,24 @@ public abstract class TestDataContext {
     }
 
     private void initCarrierServiceData() {
-        String maerskServiceName = "Amazonia Caribbean Express - Southbound";
         String cmaServiceName = "AAX ANL";
 
         CarrierService maerskService = new CarrierService();
+        maerskService.setId(MAERSK_SERVICE_ID);
         maerskService.setCarrierParticipantId(MAERSK_PARTICIPANT_ID);
-        maerskService.setName(maerskServiceName);
+        maerskService.setName(MAERSK_SERVICE_NAME);
 
         CarrierService cmaService = new CarrierService();
         cmaService.setCarrierParticipantId(CMA_PARTICIPANT_ID);
         cmaService.setName(cmaServiceName);
 
-        CarrierServicePort carrierServicePort1 = new CarrierServicePort(242, 1);
-        CarrierServicePort carrierServicePort2 = new CarrierServicePort(242, 2);
+        CarrierServicePort carrierServicePort1 = new CarrierServicePort(MAERSK_SERVICE_ID, 1);
+        CarrierServicePort carrierServicePort2 = new CarrierServicePort(MAERSK_SERVICE_ID, 2);
         maerskService.setPorts(asList(carrierServicePort1, carrierServicePort2));
 
-        given(carrierServiceClientMock.getServiceById(242)).willReturn(Optional.of(maerskService));
+        given(carrierServiceClientMock.getServiceById(MAERSK_SERVICE_ID)).willReturn(Optional.of(maerskService));
 
-        given(carrierServiceClientMock.findServicesBy(eq(MAERSK_PARTICIPANT_ID), isNull(), isNull(), isNull(), eq(maerskServiceName))).willReturn(singletonList(maerskService));
+        given(carrierServiceClientMock.findServicesBy(eq(MAERSK_PARTICIPANT_ID), isNull(), isNull(), isNull(), eq(MAERSK_SERVICE_NAME))).willReturn(singletonList(maerskService));
         given(carrierServiceClientMock.findServicesBy(eq(CMA_PARTICIPANT_ID), isNull(), isNull(), isNull(), eq(cmaServiceName))).willReturn(singletonList(cmaService));
     }
 
@@ -244,6 +243,12 @@ public abstract class TestDataContext {
 
     private DynamoDBTableMapper<Forecast, String, Object> createForecastMapper() {
         DynamoDBTableMapper<Forecast, String, Object> mapper = dbMapper.newTableMapper(Forecast.class);
+        mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
+        return mapper;
+    }
+
+    private DynamoDBTableMapper<BookingNotice, String, Object> createBookingNoticeMapper() {
+        DynamoDBTableMapper<BookingNotice, String, Object> mapper = dbMapper.newTableMapper(BookingNotice.class);
         mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
         return mapper;
     }

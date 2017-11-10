@@ -12,6 +12,7 @@ import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import io.dropwizard.validation.Validated;
 
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -42,6 +43,7 @@ public class SubdivisionResource {
      */
     @POST
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Subdivision addNewSubdivision(@Validated Subdivision subdivision) {
         try {
             return persistenceLayer.addNewSubdivision(subdivision);
@@ -53,8 +55,9 @@ public class SubdivisionResource {
     }
 
     @PUT
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Subdivision updateSubdivision(@Validated Subdivision subdivision, @PathParam("id") int id) {
         try {
             if (id == subdivision.getId()) {
@@ -70,8 +73,9 @@ public class SubdivisionResource {
     }
 
     @DELETE
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void delete(@PathParam("id") int id) {
         persistenceLayer.deleteSubdivision(id);
     }
@@ -81,8 +85,8 @@ public class SubdivisionResource {
      * {@inheritDoc}
      */
     @GET
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
     public Subdivision getSubdivisionById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getSubdivisionById(id);

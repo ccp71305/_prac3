@@ -19,7 +19,7 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailValidator;
-import com.inttra.mercury.utils.templateengine.FTLUtil;
+import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import org.assertj.core.util.Strings;
 import org.junit.*;
@@ -84,7 +84,7 @@ public class OAuthResourceTest {
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
 
         EmailClient emailClient = new EmailClient(applicationConfiguration);
-        clientResource = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new FTLUtil());
+        clientResource = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine());
         tokenService = databaseRule.getInstance(TokenService.class);
         clientService = databaseRule.getInstance(ClientService.class);
         userService = databaseRule.getInstance(UserService.class);

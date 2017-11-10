@@ -29,9 +29,12 @@ public class ContractImportItemConverterTest {
     public void setUp() {
         NetworkParticipant carrier = new NetworkParticipant();
         carrier.setId(120);
+
+        NetworkParticipant account = new NetworkParticipant();
+        carrier.setId(25);
         converter = new ContractImportItemConverter(190,
                 ImmutableMap.of("MAEU", carrier),
-                ImmutableMap.of("Nike NJ", 300));
+                ImmutableMap.of("Nike NJ", account));
     }
 
     @Test
@@ -138,7 +141,7 @@ public class ContractImportItemConverterTest {
     @Test
     public void shouldValidateAlias() {
         //given
-        String csvRow = "MAEU |Contract #2 |03/10/2017 |09/10/2018 | | FAK | 20 | Not Existing Alias";
+        String csvRow = "MAEU |Contract #2 |03/10/2017 |09/10/2018 | | NAC | 20 | Not Existing Alias";
         ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
 
         //when

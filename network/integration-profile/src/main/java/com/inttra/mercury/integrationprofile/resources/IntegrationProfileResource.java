@@ -10,6 +10,7 @@ import com.inttra.mercury.integrationprofile.model.IntegrationProfiles;
 import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
 import lombok.extern.java.Log;
 
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -37,8 +38,8 @@ public class IntegrationProfileResource {
      * {@inheritDoc}
      */
     @GET
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
     public IntegrationProfile getIntegrationProfileById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getIntegrationProfileById(id);
@@ -80,13 +81,15 @@ public class IntegrationProfileResource {
 
     @POST
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public IntegrationProfile addIntegrationProfile(IntegrationProfile integrationProfile) {
         return persistenceLayer.addIntegrationProfile(integrationProfile);
     }
 
     @PUT
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public IntegrationProfile updateIntegrationProfile(@PathParam("id") int id, IntegrationProfile integrationProfile) {
         if (id == integrationProfile.getIntegrationProfileId()) {
             return persistenceLayer.updateIntegrationProfile(integrationProfile);
@@ -96,8 +99,9 @@ public class IntegrationProfileResource {
     }
 
     @DELETE
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteIntegrationProfile(@PathParam("id") int id) {
         persistenceLayer.deleteIntegrationProfile(id);
     }

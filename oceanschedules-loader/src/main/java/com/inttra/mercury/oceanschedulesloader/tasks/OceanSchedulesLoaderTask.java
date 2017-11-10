@@ -25,7 +25,10 @@ import org.elasticsearch.spark.rdd.api.java.JavaEsSpark;
 import java.io.IOException;
 import java.io.Serializable;
 import java.sql.Timestamp;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * This class will manage the loading of OS data file into Elasticsearch index

@@ -4,7 +4,9 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.csv.model.ContractCsvRecord;
 import com.inttra.mercury.cam.contract.csv.model.ContractImportInvalidRow;
 import com.inttra.mercury.cam.contract.csv.model.ContractImportItem;
+import com.inttra.mercury.cam.contract.csv.model.ContractImportValidationError;
 import com.inttra.mercury.cam.contract.exceptions.CsvImportValidationException;
+import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
@@ -21,10 +23,13 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 
 @Singleton
 public class ContractsCsvReadService {
+    private static final String DIFFERENT_SCAC_CODE_CONTRACT = "Ambiguous data: different SCAC codes for the same contract";
+
     private static final String CUSTOMER_TYPE = "customer";
     private static final String CARRIER_TYPE = "carrier";
     private final NetworkParticipantServiceClient participantServiceClient;
@@ -41,25 +46,36 @@ public class ContractsCsvReadService {
     public List<ContractImportItem> readContracts(Integer globalParticipantId, InputStream fileInputStream) throws NetworkParticipantNotFoundException {
         List<ContractCsvRecord> records = contractCsvReader.read(fileInputStream);
         List<ContractImportItem> contractsImportItems = convertToContractItems(records, globalParticipantId);
+        validateDataAmbiguity(contractsImportItems);
         checkAllItemsValid(contractsImportItems);
         return commitmentsGrouper.groupCommitments(contractsImportItems);
     }
 
     private List<ContractImportItem> convertToContractItems(List<ContractCsvRecord> records, Integer globalParticipantId) {
         Map<String, NetworkParticipant> scacToParticipant = getScacToNetworkParticipantMap(globalParticipantId, records);
-        Map<String, Integer> aliasToParticipantId = getAliasToRefIdMap(globalParticipantId, records);
+        Map<String, NetworkParticipant> aliasToParticipantId = getAliasToParticipantMap(globalParticipantId, records);
         return records.stream()
                 .map(new ContractImportItemConverter(globalParticipantId, scacToParticipant, aliasToParticipantId))
                 .collect(toList());
     }
 
-    private Map<String, Integer> getAliasToRefIdMap(Integer globalParticipantId, List<ContractCsvRecord> records) {
+    private Map<String, NetworkParticipant> getAliasToParticipantMap(Integer globalParticipantId, List<ContractCsvRecord> records) {
         Map<String, Integer> aliasToRefId = records.stream().map(ContractCsvRecord::getAccountAlias)
                 .filter(StringUtils::isNotBlank).distinct()
                 .map(alias -> participantServiceClient.findAlias(alias, globalParticipantId))
                 .flatMap(o -> o.map(Stream::of).orElseGet(Stream::empty))
                 .collect(Collectors.toMap(Alias::getAlias, Alias::getRefId));
-        return getConnectedAccounts(globalParticipantId, aliasToRefId);
+        Map<String, Integer> connectedAccounts = getConnectedAccounts(globalParticipantId, aliasToRefId);
+        return getAliasToNetworkParticipant(connectedAccounts);
+    }
+
+    private Map<String, NetworkParticipant> getAliasToNetworkParticipant(Map<String, Integer> connectedAccounts) {
+        Map<String, NetworkParticipant> aliasToAccountParticipant = new HashMap<>();
+        connectedAccounts.forEach((alias, refParticipantId) -> {
+            Optional<NetworkParticipant> accountById = participantServiceClient.getNetworkParticipantById(refParticipantId);
+            accountById.ifPresent((participant) -> aliasToAccountParticipant.put(alias, participant));
+        });
+        return aliasToAccountParticipant;
     }
 
     private Map<String, Integer> getConnectedAccounts(Integer globalParticipantId, Map<String, Integer> aliasToRefId) {
@@ -99,7 +115,7 @@ public class ContractsCsvReadService {
     }
 
 
-    public static void checkAllItemsValid(List<ContractImportItem> contractsImportItems) {
+    private static void checkAllItemsValid(List<ContractImportItem> contractsImportItems) {
         final List<ContractImportInvalidRow> contractImportInvalidRows = contractsImportItems.stream()
                 .filter(ContractImportItem::isNotValid)
                 .map(ContractImportInvalidRow::new)
@@ -107,5 +123,22 @@ public class ContractsCsvReadService {
         if (!contractImportInvalidRows.isEmpty()) {
             throw new CsvImportValidationException(contractImportInvalidRows);
         }
+    }
+
+    private void validateDataAmbiguity(List<ContractImportItem> contractsImportItems) {
+        Map<Contract, List<ContractImportItem>> contractToItems = contractsImportItems.stream().collect(groupingBy(ContractImportItem::getContract));
+        contractToItems.forEach((contract, contractItems) -> {
+            long distinctScacCount = contractItems.stream()
+                    .map(item -> item.getCsvRecord().getCarrierScac())
+                    .distinct().count();
+            if (distinctScacCount > 1) {
+                contractItems.forEach(item -> item.getValidationErrors().add(
+                        new ContractImportValidationError(
+                                ContractCsvRecord.CARRIER_SCAC,
+                                DIFFERENT_SCAC_CODE_CONTRACT
+                        )
+                ));
+            }
+        });
     }
 }

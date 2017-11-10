@@ -66,6 +66,20 @@ public class CarrierServiceResourceTest {
         assertThat(readResponseBody(response)).contains("{\"errors\":[\"query param tradelane is invalid, should consist of 2 continent codes separated by dash: AF-EU\"]}");
     }
 
+    @Test
+    public void shouldReturnPortsByService() throws IOException {
+        //given
+        Invocation.Builder request = resources.client().target("/carrier/service/150/ports?polByTradeLane=AS-AS")
+                .request();
+        // when
+        Response response = request.get();
+
+        //then
+        // then
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(readResponseBody(response)).contains("[]");
+    }
+
 
     private String readResponseBody(Response response) throws IOException {
         return IOUtils.readLines((InputStream) response.getEntity()).stream().collect(Collectors.joining());

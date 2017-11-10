@@ -11,12 +11,21 @@ import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.misc.RandomGenerator;
-import com.inttra.mercury.utils.templateengine.FTLUtil;
+import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import freemarker.template.TemplateException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
-import javax.ws.rs.*;
+import javax.annotation.security.RolesAllowed;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
@@ -49,31 +58,36 @@ public class ClientResource {
     private final CryptoLib cryptoLib;
     private final EmailValidator emailValidator;
     private final EmailClient emailClient;
-    private final FTLUtil ftlUtil;
+    private final TemplateEngine templateEngine;
 
     @Inject
-    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib, EmailValidator emailValidator, EmailClient emailClient, FTLUtil ftlUtil) {
+    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib, EmailValidator emailValidator, EmailClient emailClient, TemplateEngine templateEngine) {
         this.persistenceLayer = persistenceLayer;
         this.cryptoLib = cryptoLib;
         this.emailValidator = emailValidator;
         this.emailClient = emailClient;
-        this.ftlUtil = ftlUtil;
+        this.templateEngine = templateEngine;
     }
 
     @POST
     @Timed
     @Path("/register")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Client registerClient(Client client) {
         validateClientBeforeCreate(client);
 
-        client.setClientId(RandomGenerator.generate());
-        client.setClientSecret(RandomGenerator.generate());
+        String clientId = client.getCompanyId() + "-" + RandomGenerator.generateRandomInt();
+        String clientSecret = RandomGenerator.generate();
+
+        client.setClientId(clientId);
+        client.setClientSecret(clientSecret);
         client.setClientType("API_Client");
         client.setTokenExpiryType(FIXED_TIMEOUT);
         client.setTokenTtl(TOKEN_TTL);
         Client createdClient = this.addClient(client);
 
         try {
+            client.setClientSecret(clientSecret);
             sendClientSetupEmail(client);
         } catch (TemplateException | IOException e) {
             log.error(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, e);
@@ -81,8 +95,35 @@ public class ClientResource {
             throw new WebApplicationException(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
         }
 
-        createdClient.setClientSecret(null);
         return createdClient;
+    }
+
+    @POST
+    @Timed
+    @Path("/{clientId}/resetpassword")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public Client resetPassword(@PathParam("clientId") String clientId) {
+        String clientSecret = RandomGenerator.generate();
+
+        Client client = this.getClient(clientId);
+
+        if(Strings.isNullOrEmpty(client.getEmailAddress())) {
+            throw new WebApplicationException(MISSING_EMAIL_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
+        }
+
+        client.setClientSecret(clientSecret);
+        Client updatedClient = this.updateClient(client, clientId);
+
+        try {
+            client.setClientSecret(clientSecret);
+            sendClientPwdResetEmail(client);
+        } catch (TemplateException | IOException e) {
+            log.error(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, e);
+            persistenceLayer.delete(client.getClientId());
+            throw new WebApplicationException(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
+        }
+
+        return updatedClient;
     }
 
     /**
@@ -91,6 +132,7 @@ public class ClientResource {
     @GET
     @Timed
     @Path("/{clientId}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Client getClient(@PathParam("clientId") String clientId) {
         Client client = persistenceLayer.getClient(clientId);
         List<ClientRole> clientRoles = persistenceLayer.getClientRoles(clientId);
@@ -102,8 +144,10 @@ public class ClientResource {
 
     @POST
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Client addClient(Client client) {
         try {
+            String clientSecret = client.getClientSecret();
             client.setClientSecret(cryptoLib.hash(client.getClientSecret()));
             Client createdClient = persistenceLayer.createClientForCompanyId(client);
 
@@ -121,7 +165,7 @@ public class ClientResource {
                 throw new WebApplicationException(ROLE_CREATION_FAILED_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
             }
 
-            createdClient.setClientSecret(client.getClientSecret());
+            createdClient.setClientSecret(clientSecret);
             log.info("Client Created: " + createdClient);
             return createdClient;
         } catch (PersistenceException pe) {
@@ -134,8 +178,9 @@ public class ClientResource {
     @PUT
     @Path("/{clientId}")
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Client updateClient(Client client, @PathParam("clientId") String clientId) {
-        if (clientId == client.getClientId()) {
+        if (clientId.equals(client.getClientId())) {
             if (!(Strings.isNullOrEmpty(client.getClientSecret()))) {
                 client.setClientSecret(cryptoLib.hash(client.getClientSecret()));
             }
@@ -149,6 +194,7 @@ public class ClientResource {
     @DELETE
     @Path("/{clientId}")
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteClient(@PathParam("clientId") String clientId) {
         persistenceLayer.delete(clientId);
     }
@@ -156,6 +202,7 @@ public class ClientResource {
     @GET
     @Timed
     @Path("/{clientId}/roles")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public List<ClientRole> getClientRoles(@PathParam("clientId") String clientId) {
         return persistenceLayer.getClientRoles(clientId);
     }
@@ -163,6 +210,7 @@ public class ClientResource {
     @POST
     @Timed
     @Path("/{clientId}/roles")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void addClientRole(@PathParam("clientId") String clientId, List<ClientRole> clientRoles) {
         for (ClientRole clientRole : clientRoles) {
             if (!(clientRole.getClientId().equals(clientId))) {
@@ -178,6 +226,7 @@ public class ClientResource {
     @DELETE
     @Timed
     @Path("/{clientId}/roles")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteClientRoles(String clientId) {
         persistenceLayer.deleteClientRoles(clientId);
     }
@@ -214,7 +263,14 @@ public class ClientResource {
     }
 
     private void sendClientSetupEmail(Client client) throws IOException, TemplateException {
-        String message = ftlUtil.prepareCustomerCommEmailMessage(client);
+        String message = templateEngine.prepareCustomerCommEmailMessage(client);
+        emailClient.sendClientSetupMail(client.getEmailAddress(), message);
+    }
+
+    private void sendClientPwdResetEmail(Client client) throws IOException, TemplateException {
+        String message = templateEngine.prepareClientPwdResetEmail(client);
+        System.out.println("Here" + message);
+
         emailClient.sendClientSetupMail(client.getEmailAddress(), message);
     }
 }

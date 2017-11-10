@@ -8,6 +8,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.cam.redshift.MyBatisRedshiftModule;
+import com.inttra.mercury.cam.redshift.mapper.BookingRepository;
 import io.dropwizard.setup.Environment;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
 
@@ -49,9 +50,13 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
 
         environment.jersey().register(MultiPartFeature.class);
 
-        if(config.getRedshiftDataSource() != null) {
+        if (config.getRedshiftDataSource() != null) {
             DataSource redshiftDatasource = config.getRedshiftDataSource().build(environment.metrics(), REDSHIFT_DATASOURCE_NAME);
             install(new MyBatisRedshiftModule(redshiftDatasource));
+        } else {
+            bind(BookingRepository.class).toInstance((processIds, bookerIds, bookingStatuses, referenceTypes, partyTypes) -> {
+                throw new RuntimeException("Redshift datasource is not configured");
+            });
         }
     }
 }

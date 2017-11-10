@@ -50,7 +50,7 @@ public class SupplyDaoTest {
     }
 
     @Test
-    public void shouldRetrieveSupplies() {
+    public void shouldRetrieveSupply() {
         //given
         Supply supply1 = createSupply();
         Supply supply2 = createSupply();
@@ -62,6 +62,19 @@ public class SupplyDaoTest {
 
         // then
         assertThat(supplies).contains(supply1, supply2);
+    }
+
+    @Test
+    public void shouldDeleteSupplies() {
+        Supply supply1 = createSupply();
+
+        tableMapper.save(supply1);
+
+        supplyDao.delete(supply1.getUniqueId());
+
+        Supply s = tableMapper.load(supply1.getUniqueId());
+
+        assertThat(s).isNull();
     }
 
     private Supply createSupply() {

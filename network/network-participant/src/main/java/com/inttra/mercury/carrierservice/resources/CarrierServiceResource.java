@@ -2,11 +2,15 @@ package com.inttra.mercury.carrierservice.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Singleton;
+import com.inttra.mercury.carrierservice.PortsFilter;
 import com.inttra.mercury.carrierservice.model.CarrierService;
+import com.inttra.mercury.carrierservice.model.Continent;
+import com.inttra.mercury.carrierservice.model.ServicePort;
 import com.inttra.mercury.carrierservice.model.TradeLane;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceDao;
 import org.apache.commons.lang3.StringUtils;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
@@ -17,6 +21,7 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -73,5 +78,33 @@ public class CarrierServiceResource {
     @Path("/{serviceId}")
     public Optional<CarrierService> getServiceById(@PathParam("serviceId") int serviceId) {
         return Optional.ofNullable(carrierServiceDao.getServiceById(serviceId));
+    }
+
+    /**
+     * @param serviceId - unique id of carrier service
+     * @param portsOfLoadByTradeLane - trade-lane, if set then ports of origin are returned only
+     * @return ports list of the service
+     */
+    @GET
+    @Timed
+    @Path("/{serviceId}/ports")
+    public List<ServicePort> getServicePorts(@PathParam("serviceId") int serviceId,
+                                             @Pattern(regexp = TradeLane.TRADELANE_OR_EMPTY,
+                                                     message = TradeLane.VALIDATION_MESSAGE)
+                                             @QueryParam("polByTradeLane") String portsOfLoadByTradeLane) {
+        Optional<CarrierService> serviceById = Optional.ofNullable(carrierServiceDao.getServiceById(serviceId));
+
+        if (serviceById.isPresent()) {
+            final CarrierService service = serviceById.get();
+
+            if (StringUtils.isNotBlank(portsOfLoadByTradeLane)) {
+                final Continent origin = TradeLane.getOrigin(portsOfLoadByTradeLane);
+                final Continent destination = TradeLane.getDestination(portsOfLoadByTradeLane);
+                final PortsFilter portsFilter = new PortsFilter(origin, destination);
+                return portsFilter.getPortsOfOrigin(service.getPorts());
+            }
+            return service.getPorts();
+        }
+        return Collections.emptyList();
     }
 }

@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.restclient;
 
-import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.exception.MercurySecurityException;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.util.HttpResponseRange;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.Status;
@@ -33,7 +33,6 @@ public class RestClientErrorResolver {
     }
 
     private void handleServerError(int httpStatusCode) {
-        log.error("Encountered http server error response code -> " + httpStatusCode);
         if (Status.INTERNAL_SERVER_ERROR.getStatusCode() == httpStatusCode) {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESOURCE_ISE);
@@ -59,7 +58,6 @@ public class RestClientErrorResolver {
     }
 
     private void handleClientError(int httpStatusCode) {
-        log.error("Encountered http client error response code -> " + httpStatusCode);
         if (Status.BAD_REQUEST.getStatusCode() == httpStatusCode) {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_RESOURCE_BAD_REQUEST);

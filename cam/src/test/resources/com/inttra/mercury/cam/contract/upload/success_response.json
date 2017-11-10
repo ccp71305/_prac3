@@ -1,6 +1,6 @@
 [
   {
-    "uniqueId": "190|Contract #2|18184|19274",
+    "uniqueId": "190|CONTRACT #2|18184|19274",
     "globalParticipantId": 190,
     "carrierParticipantId": 120,
     "contractNumber": "Contract #2",
@@ -19,7 +19,7 @@
         "rateType": "NAC",
         "mqcsInTEUs": 25,
         "accountId": 365,
-        "accountName": "Nike Global"
+        "accountName": "Nike Inc."
       },
       {
         "rateType": "FAK",

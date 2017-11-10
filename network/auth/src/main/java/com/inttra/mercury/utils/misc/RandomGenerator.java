@@ -27,6 +27,10 @@ public final class RandomGenerator {
         return hexEncode(result);
     }
 
+    public static int generateRandomInt(){
+        return prng.nextInt(100000);
+    }
+
     private static String hexEncode(byte[] aInput){
         StringBuilder result = new StringBuilder();
         char[] digits = {'0', '1', '2', '3', '4','5','6','7','8','9','a','b','c','d','e','f'};

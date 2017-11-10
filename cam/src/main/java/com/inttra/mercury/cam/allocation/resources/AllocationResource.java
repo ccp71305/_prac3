@@ -1,0 +1,47 @@
+package com.inttra.mercury.cam.allocation.resources;
+
+import com.codahale.metrics.annotation.Timed;
+import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.allocation.model.Allocation;
+import com.inttra.mercury.cam.allocation.service.AllocationService;
+import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.validation.constraints.Min;
+import javax.ws.rs.*;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
+import java.util.List;
+
+@Path("/allocations")
+@Slf4j
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+public class AllocationResource {
+
+    private AllocationService allocationService;
+
+    @Inject
+    public AllocationResource(AllocationService allocationService) {
+        this.allocationService = allocationService;
+    }
+
+    @PUT
+    @Path("allocate-teu")
+    @Timed
+    public List<Allocation> update(@Context SecurityContext securityContext,
+                                   @QueryParam("forecastId") String forecastId,
+                                   @QueryParam("supplyId") String supplyId,
+                                   @QueryParam("quantity") @Min(value = 0L, message = "The value must be positive") int quantity) {
+        final User user = (User) securityContext.getUserPrincipal();
+        try {
+            return allocationService.updateAllocationsQuantity(forecastId, supplyId, quantity, user);
+        } catch (NetworkParticipantNotFoundException e) {
+            throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
+        }
+    }
+
+}

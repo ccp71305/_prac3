@@ -37,13 +37,10 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
         if (httpServletRequest != null) {
             xRequestIdHeader = httpServletRequest.getHeader(xRequestIdHeaderAttribute);
         }
-        MultivaluedMap<String, String> headers = containerRequestContext.getHeaders();
-        if (xRequestIdHeader != null) {
-            headers.add(xRequestIdHeaderAttribute,
-                    xRequestIdHeader);
+        if (xRequestIdHeader == null) {
+            httpServletRequest.setAttribute(xRequestIdHeaderAttribute, UUID.randomUUID().toString());
         } else {
-            headers.add(xRequestIdHeaderAttribute,
-                    UUID.randomUUID().toString());
+            httpServletRequest.setAttribute(xRequestIdHeaderAttribute, xRequestIdHeader);
         }
         REQUEST_LOGGER.logRequest(containerRequestContext);
     }
@@ -51,6 +48,9 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
     @Override
     public void filter(ContainerRequestContext containerRequestContext,
             ContainerResponseContext containerResponseContext) throws IOException {
+        MultivaluedMap<String, Object> headers = containerResponseContext.getHeaders();
+        headers.add(xRequestIdHeaderAttribute, httpServletRequest.getAttribute(
+                xRequestIdHeaderAttribute));
         REQUEST_LOGGER.logResponse(containerResponseContext);
     }
 }

@@ -63,7 +63,7 @@ oktaConfig:
   oktaAccessToken: 00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV
 
 mailConfig:
-  senderEmailAddress: raghul.nandagopal@inttra.com
+  senderEmailAddress: no-reply@developer-test.inttra.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-cv-es-tx-tracker-ajsxfyrhwcufgnixvxllrnf3fu.us-east-1.es.amazonaws.com
@@ -78,7 +78,11 @@ metrics:
       tags:
         - network-services-test            # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
-      #excludes:                             # Optional. Defaults to (none).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
       prefix: inttra.test.networkservices   # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".

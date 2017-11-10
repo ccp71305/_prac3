@@ -47,7 +47,7 @@ serviceDefinitions:
   - name: carrier-service
     uri: https://mercury-api.test.inttra.com
 
-dynamoDBPrefix: inttra_test_cfast_
+dynamoDBPrefix: inttra2_test_cfast_
 
 # Companies filter for booking import
 parentCompanyInttraIds: [834286]

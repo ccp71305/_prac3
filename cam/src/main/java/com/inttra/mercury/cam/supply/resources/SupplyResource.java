@@ -3,27 +3,19 @@ package com.inttra.mercury.cam.supply.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
-import com.inttra.mercury.cam.core.model.RateType;
-import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
-import com.inttra.mercury.cam.forecast.model.AllocationPreference;
-import com.inttra.mercury.cam.forecast.model.Forecast;
-import com.inttra.mercury.cam.forecast.service.ForecastService;
-import com.inttra.mercury.cam.supply.model.MatchedSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.service.SupplyService;
 import lombok.extern.slf4j.Slf4j;
-import org.omg.CosNaming.NamingContextPackage.NotFound;
 
 import javax.inject.Inject;
 import javax.validation.Valid;
-import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
-import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
@@ -36,7 +28,6 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
-import java.util.Optional;
 
 @Path("/supplies")
 @Slf4j
@@ -44,12 +35,10 @@ import java.util.Optional;
 @Produces(MediaType.APPLICATION_JSON)
 public class SupplyResource {
     private final SupplyService supplyService;
-    private final ForecastService forecastService;
 
     @Inject
-    public SupplyResource(SupplyService supplyService, ForecastService forecastService) {
+    public SupplyResource(SupplyService supplyService) {
         this.supplyService = supplyService;
-        this.forecastService = forecastService;
     }
 
     @GET
@@ -95,20 +84,16 @@ public class SupplyResource {
         }
     }
 
-    @GET
-    @Path("/best-match")
+    @DELETE
+    @Path("/{id}")
     @Timed
-    public MatchedSupply search(@Context SecurityContext securityContext,
-                                @QueryParam("forecastUniqueId") String forecastUniqueId) {
+    public void deleteById(@Context SecurityContext securityContext,
+                           @PathParam("id") String supplyId) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
-            final Optional<Forecast> optionalForecast = forecastService.findById(forecastUniqueId);
-
-            return optionalForecast
-                    .map(forecast -> supplyService.findMatchedSupplies(user.getCompanyId(), forecast))
-                    .orElseThrow(NotFoundException::new);
-        } catch (NetworkParticipantNotFoundException ex) {
-            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
+            supplyService.delete(supplyId, user);
+        } catch (SupplyService.CannotDeleteSupplyException e) {
+            throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }
     }
 }

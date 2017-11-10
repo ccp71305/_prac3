@@ -19,7 +19,6 @@ import io.dropwizard.validation.ValidationMethod;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -29,12 +28,14 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+import static com.amazonaws.util.StringUtils.trim;
+import static com.amazonaws.util.StringUtils.upperCase;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-@EqualsAndHashCode(of = {"globalParticipantId", "contractNumber", "effectiveFrom", "effectiveUntil"})
 @DynamoDBTable(tableName = "CAM_CONTRACT")
 public class Contract implements Versioned, Auditable {
 
@@ -81,13 +82,9 @@ public class Contract implements Versioned, Auditable {
 
     public static String constructPrimaryKey(Integer globalParticipantId, String contractNumber, LocalDate effectiveFrom, LocalDate effectiveUntil) {
         return globalParticipantId + "|"
-                + contractNumber + "|"
+                + trim(upperCase(contractNumber)) + "|"
                 + (effectiveFrom == null ? "" : effectiveFrom.toEpochDay()) + "|"
                 + (effectiveUntil == null ? "" : effectiveUntil.toEpochDay());
-    }
-
-    public static String constructPrimaryKey(Contract contract) {
-        return constructPrimaryKey(contract.getGlobalParticipantId(), contract.getContractNumber(), contract.getEffectiveFrom(), contract.getEffectiveUntil());
     }
 
     public String constructPrimaryKey() {
@@ -149,5 +146,20 @@ public class Contract implements Versioned, Auditable {
             return fakTypeCount <= 1;
         }
         return true;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Contract)) return false;
+
+        Contract contract = (Contract) o;
+
+        return this.constructPrimaryKey().equals(contract.constructPrimaryKey());
+    }
+
+    @Override
+    public int hashCode() {
+        return this.constructPrimaryKey().hashCode();
     }
 }

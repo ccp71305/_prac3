@@ -11,6 +11,7 @@ import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.excel.forecast.ExcelRowToForecastMapper;
+import com.inttra.mercury.cam.excel.forecast.ExcelRowsThresholdExceeded;
 import com.inttra.mercury.cam.excel.forecast.ForecastExcelRow;
 import com.inttra.mercury.cam.excel.forecast.ForecastRecordParser;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -33,6 +34,8 @@ import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
 
 public class ForecastImportService {
+
+    private static final int RECORDS_THRESHOLD = 1000;
 
     private final ForecastDao forecastDao;
     private final AuditService auditService;
@@ -63,6 +66,10 @@ public class ForecastImportService {
         ExcelWorksheet excelWorksheet = workbook.getWorksheets().get(0);
 
         List<ExcelRow> excelRows = getFilledExcelRows(excelWorksheet);
+
+        if (excelRows.size() > RECORDS_THRESHOLD) {
+            throw new ExcelRowsThresholdExceeded(String.format("Maximum number of rows allowed %s, but was %s", RECORDS_THRESHOLD, excelRows.size()));
+        }
 
         ExcelRow headersRow = excelRows.get(0);
         List<ExcelRow> multiforecastRows = excelRows.subList(1, excelRows.size());

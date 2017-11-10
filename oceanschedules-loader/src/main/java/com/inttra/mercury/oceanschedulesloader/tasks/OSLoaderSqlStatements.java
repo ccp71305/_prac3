@@ -35,7 +35,7 @@ public enum OSLoaderSqlStatements {
                     "from lp, dp " +
                     "where dp.load_port_id = lp.destination_port_id " +
                     "and TO_DATE(dp.load_departure_date) >= date_add(TO_DATE(lp.destination_arrival_date)   ,1) " +
-                    "and TO_DATE(dp.load_departure_date) < date_add(TO_DATE(lp.destination_arrival_date)   ,31) " +
+                    "and TO_DATE(dp.load_departure_date) < date_add(TO_DATE(lp.destination_arrival_date)   ,11) " +
                     "and dp.vessel_name != lp.vessel_name "
     ),
 
