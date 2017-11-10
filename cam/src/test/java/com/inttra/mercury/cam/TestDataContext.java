@@ -178,8 +178,8 @@ public abstract class TestDataContext {
         given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(JAS_INTTRA_ID)).willReturn(Optional.of(jasParticipant));
         given(networkParticipantClientMock.findNetworkParticipantsByGlobalParentId(GLOBAL_PARTICIPANT_ID)).willReturn(singletonList(jasParticipant));
 
-        ContainerType containerType42R1 = new ContainerType("42R1", 40, 8.5f, "40 Reefer", 1, "");
-        ContainerType containerType22U0 = new ContainerType("22U0", 20, 8.5f, "20 Open Top", 0, "22U1");
+        ContainerType containerType42R1 = new ContainerType("42R1", 40, 8.5f, "40 Reefer", 1, "",2);
+        ContainerType containerType22U0 = new ContainerType("22U0", 20, 8.5f, "20 Open Top", 0, "22U1",1);
         given(networkParticipantClientMock.getContainerTypes()).willReturn(asList(containerType42R1, containerType22U0));
     }
 

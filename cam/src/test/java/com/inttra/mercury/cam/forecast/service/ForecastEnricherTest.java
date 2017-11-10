@@ -136,7 +136,7 @@ public class ForecastEnricherTest {
     @Test
     public void shouldEnrichContainerType() {
         // given
-        final ContainerType containerType = new ContainerType("L5R1", 45, 9.5f, "45 Reefer High Cube", 1, "L5R1");
+        final ContainerType containerType = new ContainerType("L5R1", 45, 9.5f, "45 Reefer High Cube", 1, "L5R1",2);
         final ForecastExternalData externalData = ForecastExternalData.builder()
                 .containerType(containerType)
                 .build();

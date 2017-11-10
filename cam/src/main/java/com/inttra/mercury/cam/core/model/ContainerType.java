@@ -14,4 +14,5 @@ public class ContainerType {
     private String description;
     private int reefer;
     private String equivalentToCode;
+    private double teu;
 }
