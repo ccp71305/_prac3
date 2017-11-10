@@ -8,7 +8,8 @@ public class SearchResultsSortComparator implements Comparator<Supply> {
     private final Comparator<Supply> compositeComparator;
 
     public SearchResultsSortComparator() {
-        Comparator<Supply> byServiceComparator = Comparator.comparing(supply -> supply.getDetails().getSupplyBy());
+        Comparator<Supply> byServiceComparator = Comparator.comparingInt(supply -> supply.getDetails()
+                .getSupplyBy().getOrder());
         Comparator<Supply> teuComparator = Comparator.comparingInt(Supply::getTeuQuantity).reversed();
         Comparator<Supply> carrierNameComparator = Comparator.comparing(Supply ->
                         Supply.getDetails().getCarrierName(),
