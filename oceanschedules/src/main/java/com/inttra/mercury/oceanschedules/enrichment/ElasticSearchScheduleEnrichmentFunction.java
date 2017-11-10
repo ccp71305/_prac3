@@ -7,7 +7,7 @@ import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -45,22 +45,22 @@ public class ElasticSearchScheduleEnrichmentFunction implements EnrichmentFuncti
             Map<String, Geography> unLocationCodeMap) {
         if (scheduleData != null && unLocationCodeMap != null) {
             for (Schedule schedule : scheduleData) {
-                if (FunctionUtils.mapContainsKey(unLocationCodeMap, schedule.getOriginUnloc())) {
+                if (mapContainsKey(unLocationCodeMap, schedule.getOriginUnloc())) {
                     EnrichmentHelper.applyOriginEnrichment(schedule, unLocationCodeMap.get(schedule.
                             getOriginUnloc()));
                 }
-                if (FunctionUtils.mapContainsKey(unLocationCodeMap, schedule.getDestinationUnloc())) {
+                if (mapContainsKey(unLocationCodeMap, schedule.getDestinationUnloc())) {
                     EnrichmentHelper.applyDestinationEnrichment(schedule, unLocationCodeMap.get(
                             schedule.getDestinationUnloc()));
                 }
                 List<TransportLeg> legs = schedule.getLegs();
                 if (legs != null) {
                     for (TransportLeg leg : legs) {
-                        if (FunctionUtils.mapContainsKey(unLocationCodeMap, leg.getDepartureUnloc())) {
+                        if (mapContainsKey(unLocationCodeMap, leg.getDepartureUnloc())) {
                             EnrichmentHelper.applyDepartureEnrichment(leg, unLocationCodeMap.get(
                                     leg.getDepartureUnloc()));
                         }
-                        if (FunctionUtils.mapContainsKey(unLocationCodeMap, leg.getArrivalUnloc())) {
+                        if (mapContainsKey(unLocationCodeMap, leg.getArrivalUnloc())) {
                             EnrichmentHelper.applyArrivalEnrichment(leg, unLocationCodeMap.get(leg.
                                     getArrivalUnloc()));
                         }

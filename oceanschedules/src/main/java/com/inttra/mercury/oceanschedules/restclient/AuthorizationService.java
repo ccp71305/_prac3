@@ -9,7 +9,7 @@ import com.inttra.mercury.oceanschedules.rto.InttraAuthorization;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ResourceType;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import java.util.HashMap;
 import java.util.Map;
@@ -145,7 +145,7 @@ public class AuthorizationService {
     private String extractCachedOwnerAuthorization(ServiceDiscoveryConfig serviceDiscoveryConfig) {
         if (ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryConfig.getOwner())) {
             Map<String, String> headers = serviceDiscoveryConfig.getHeaders();
-            if (FunctionUtils.mapContainsKey(headers, AUTHORIZATION_HEADER)) {
+            if (mapContainsKey(headers, AUTHORIZATION_HEADER)) {
                 return headers.get(AUTHORIZATION_HEADER);
             }
         }

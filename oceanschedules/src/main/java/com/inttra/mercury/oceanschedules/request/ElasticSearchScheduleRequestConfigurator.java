@@ -21,7 +21,7 @@ import com.inttra.mercury.oceanschedules.rto.elastic.searchquery.TermsFilterType
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -71,7 +71,7 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
     public InternalScheduleSearch buildInternalScheduleSearchQuery(Map<String, Object> queryParams) {
         InternalScheduleSearch internalScheduleSearch = new InternalScheduleSearch();
         internalScheduleSearch.setFrom(QUERY_FROM);
-        if (FunctionUtils.mapContainsKey(queryParams, MAX_RESULTS_SIZE_QUERY_PARAM)) {
+        if (mapContainsKey(queryParams, MAX_RESULTS_SIZE_QUERY_PARAM)) {
             internalScheduleSearch.setSize(Integer.parseInt(queryParams.get(
                     MAX_RESULTS_SIZE_QUERY_PARAM).toString()));
         }
@@ -113,11 +113,11 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
 
     private List<ScheduleFilter> buildFilterRanges(Map<String, Object> queryParams) {
         List<ScheduleFilter> filterRanges = new ArrayList<>();
-        if (FunctionUtils.mapContainsKey(queryParams,
+        if (mapContainsKey(queryParams,
                 ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute()) &&
-                FunctionUtils.mapContainsKey(queryParams,
+                mapContainsKey(queryParams,
                         ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute()) &&
-                FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.WEEKS_OUT.
+                mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.WEEKS_OUT.
                         getAttribute())) {
             RangeFilterType rangeFilter = new RangeFilterType();
             String searchDateType = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.
@@ -186,7 +186,7 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
 
     private void addServicesTermFilter(Map<String, Object> queryParams,
             List<ScheduleFilter> filterTerms) {
-        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.SERVICES.
+        if (mapContainsKey(queryParams, ScheduleSearchOptionalCriteria.SERVICES.
                 getAttribute())) {
             TermsFilterType servicesTermFilter = new TermsFilterType();
             ServicesTerm servicesTerm = new ServicesTerm();
@@ -200,7 +200,7 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
 
     private void addDestinationPortTermFilter(Map<String, Object> queryParams,
             List<ScheduleFilter> filterTerms) {
-        if (FunctionUtils.mapContainsKey(queryParams,
+        if (mapContainsKey(queryParams,
                 ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())) {
             String[] destinationPorts = queryParams.get(
                     ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute()).toString().
@@ -215,7 +215,7 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
 
     private void addOriginPortTermFilter(Map<String, Object> queryParams,
             List<ScheduleFilter> filterTerms) {
-        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.ORIGIN_PORT.
+        if (mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.ORIGIN_PORT.
                 getAttribute())) {
             String[] originPorts = queryParams.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.
                     getAttribute()).toString().toUpperCase().split(Pattern.quote(","));

@@ -12,7 +12,7 @@ import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -52,7 +52,7 @@ public class CarrierApiBuilderService {
             throw new MercuryOSRequestException(
                     MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
         }
-        if (FunctionUtils.mapContainsKey(resolvedQueryParams, ScheduleSearchRequiredCriteria.SCACS.
+        if (mapContainsKey(resolvedQueryParams, ScheduleSearchRequiredCriteria.SCACS.
                 getAttribute())) {
             String scacString = resolvedQueryParams.get(ScheduleSearchRequiredCriteria.SCACS.
                     getAttribute()).toString();
@@ -131,7 +131,7 @@ public class CarrierApiBuilderService {
         Iterator carrierDataIterator = carrierData.iterator();
         while (carrierDataIterator.hasNext()) {
             CarrierData cData = (CarrierData) carrierDataIterator.next();
-            if (FunctionUtils.mapContainsKey(subscribedCarrierResourcesMap, cData.getCarrierId())) {
+            if (mapContainsKey(subscribedCarrierResourcesMap, cData.getCarrierId())) {
                 ServiceDiscoveryConfig subscribedCarrierResource = subscribedCarrierResourcesMap.
                         get(cData.getCarrierId());
                 buildCarrierDataToIdMapping(subscribedCarrierResource, cData.getCarrierId(), cData);
@@ -161,7 +161,7 @@ public class CarrierApiBuilderService {
             ServiceDiscoveryConfig subscribedCarrierResource) {
         String configuratorFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
                 subscribedCarrierResource.getOwner());
-        if (!FunctionUtils.mapContainsKey(configuratorFunctionMap, configuratorFunctionMapKey)) {
+        if (!mapContainsKey(configuratorFunctionMap, configuratorFunctionMapKey)) {
             log.error("No external carrier mapping found for subscribed carrier = " +
                     subscribedCarrierResource.getOwner());
             throw new MercuryOSServiceException(
