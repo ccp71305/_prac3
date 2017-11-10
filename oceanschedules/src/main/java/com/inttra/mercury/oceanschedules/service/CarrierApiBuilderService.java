@@ -32,6 +32,7 @@ public class CarrierApiBuilderService {
     private final Map<String, ApiRequestConfiguratorFunction> configuratorFunctionMap;
     private final NetworkParticipantClient networkParticipantClient;
     private final ServiceLocator serviceLocator;
+    private final ApiRequestConfiguratorFunction inttraRequestConfiguratorFunction;
 
     @Inject
     public CarrierApiBuilderService(NetworkParticipantClient networkParticipantClient,
@@ -39,6 +40,8 @@ public class CarrierApiBuilderService {
         this.networkParticipantClient = networkParticipantClient;
         this.serviceLocator = servicelocator;
         configuratorFunctionMap = apiAggregationStrategy.getApiConfigurationFunctionMap();
+        inttraRequestConfiguratorFunction = apiAggregationStrategy.
+                getInttraScheduleRequestConfiguratorFunction();
     }
 
     /*
@@ -108,7 +111,7 @@ public class CarrierApiBuilderService {
         resolvedQueryParams.put(
                 ElasticSearchScheduleRequestConfigurator.MAX_RESULTS_SIZE_QUERY_PARAM,
                 serviceLocator.getMaxInttraScheduleQueryResultSize());
-        return configureDynamicRequestProperties(fallbackScheduleDataResource, resolvedQueryParams);
+        return configureInttraRequestProperties(fallbackScheduleDataResource, resolvedQueryParams);
     }
 
     private void addSubscribedCarrierApis(List<CarrierData> carrierData,
@@ -132,7 +135,7 @@ public class CarrierApiBuilderService {
                 ServiceDiscoveryConfig subscribedCarrierResource = subscribedCarrierResourcesMap.
                         get(cData.getCarrierId());
                 buildCarrierDataToIdMapping(subscribedCarrierResource, cData.getCarrierId(), cData);
-                extractedCarrierSubscribedResources.addAll(configureDynamicRequestProperties(
+                extractedCarrierSubscribedResources.addAll(configureSubscribedRequestProperties(
                         subscribedCarrierResource, resolvedQueryParams));
                 carrierDataIterator.remove();
             }
@@ -140,7 +143,7 @@ public class CarrierApiBuilderService {
         return extractedCarrierSubscribedResources;
     }
 
-    private Set<ServiceDiscoveryConfig> configureDynamicRequestProperties(
+    private Set<ServiceDiscoveryConfig> configureSubscribedRequestProperties(
             ServiceDiscoveryConfig subscribedCarrierResource,
             Map<String, Object> resolvedQueryParams) {
         ApiRequestConfiguratorFunction apiRequestConfiguratorFunction =
@@ -148,12 +151,18 @@ public class CarrierApiBuilderService {
         return apiRequestConfiguratorFunction.apply(subscribedCarrierResource, resolvedQueryParams);
     }
 
+    private Set<ServiceDiscoveryConfig> configureInttraRequestProperties(
+            ServiceDiscoveryConfig inttraScheduleResource,
+            Map<String, Object> resolvedQueryParams) {
+        return inttraRequestConfiguratorFunction.apply(inttraScheduleResource, resolvedQueryParams);
+    }
+
     private ApiRequestConfiguratorFunction extractApiConfiguratorFunction(
             ServiceDiscoveryConfig subscribedCarrierResource) {
         String configuratorFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
                 subscribedCarrierResource.getOwner());
         if (!FunctionUtils.mapContainsKey(configuratorFunctionMap, configuratorFunctionMapKey)) {
-            log.error("No external carrier mapping found for subscribed carrier id = " +
+            log.error("No external carrier mapping found for subscribed carrier = " +
                     subscribedCarrierResource.getOwner());
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.API_REQUEST_CONFIGURATOR_NOT_AVAILABLE);

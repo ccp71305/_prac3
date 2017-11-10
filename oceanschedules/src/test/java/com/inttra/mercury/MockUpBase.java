@@ -27,6 +27,7 @@ public class MockUpBase {
     private final ObjectMapper objectMapper = new ObjectMapper().enable(
             DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
     private static final String INTTRA_OWNER = "inttra";
+    private static final String INTTRA_ID = "0";
     private static final String SCHEDULE_TYPE = "schedule";
     private OceanSchedulesConfig config;
     private ServiceDiscoveryConfig inttraFallBackResource;
@@ -82,6 +83,7 @@ public class MockUpBase {
 
     private void initializeInttraFallbackResource(List<ServiceDiscoveryConfig> inttraResources) {
         ServiceDiscoveryConfig inttraScheduleResource = new ServiceDiscoveryConfig();
+        inttraScheduleResource.setId(INTTRA_ID);
         inttraScheduleResource.setOwner(INTTRA_OWNER);
         inttraScheduleResource.setType(SCHEDULE_TYPE);
         inttraResources.add(inttraScheduleResource);

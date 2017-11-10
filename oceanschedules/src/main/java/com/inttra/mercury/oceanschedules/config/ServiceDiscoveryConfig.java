@@ -18,6 +18,7 @@ public class ServiceDiscoveryConfig implements Serializable {
 
     private static final long serialVersionUID = 1943L;
     private String type;
+    private String id;
     private String owner;
     private String method;
     private String protocol;
@@ -38,6 +39,14 @@ public class ServiceDiscoveryConfig implements Serializable {
 
     public void setType(String type) {
         this.type = type;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     public String getOwner() {
@@ -150,6 +159,7 @@ public class ServiceDiscoveryConfig implements Serializable {
     public int hashCode() {
         int hash = 7;
         hash = 67 * hash + Objects.hashCode(this.type);
+        hash = 67 * hash + Objects.hashCode(this.id);
         hash = 67 * hash + Objects.hashCode(this.owner);
         hash = 67 * hash + Objects.hashCode(this.method);
         hash = 67 * hash + Objects.hashCode(this.protocol);
@@ -182,6 +192,9 @@ public class ServiceDiscoveryConfig implements Serializable {
             return false;
         }
         if (!Objects.equals(this.type, other.type)) {
+            return false;
+        }
+        if (!Objects.equals(this.id, other.id)) {
             return false;
         }
         if (!Objects.equals(this.owner, other.owner)) {
@@ -217,10 +230,7 @@ public class ServiceDiscoveryConfig implements Serializable {
         if (!Objects.equals(this.carrierDataMapping, other.carrierDataMapping)) {
             return false;
         }
-        if (!Objects.equals(this.handledRequestParameters, other.handledRequestParameters)) {
-            return false;
-        }
-        return true;
+        return Objects.equals(this.handledRequestParameters, other.handledRequestParameters);
     }
 
 }

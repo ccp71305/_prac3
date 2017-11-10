@@ -121,9 +121,9 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
                     serviceDiscoveryConfig.getCarrierDataMapping();
             if (carrierDataMapping != null) {
                 if (FunctionUtils.mapContainsKey(carrierDataMapping,
-                        serviceDiscoveryConfig.getOwner())) {
+                        serviceDiscoveryConfig.getId())) {
                     CarrierData carrierData = carrierDataMapping.get(serviceDiscoveryConfig.
-                            getOwner());
+                            getId());
                     if (carrierData != null) {
                         setScacCode(carrierData.getScacCode(), hamburgSudQueryParameters);
                     }

@@ -79,6 +79,7 @@ public class ServiceLocator {
     }
 
     /**
+     * Returns a map of ServiceDiscoveryConfig objects with the carrierId as the key
      *
      * @return a map of ServiceDiscoveryConfig objects
      */
@@ -86,11 +87,12 @@ public class ServiceLocator {
         Map<String, ServiceDiscoveryConfig> allCarrierResourcesMap = null;
         if (null != allCarrierResources) {
             allCarrierResourcesMap = allCarrierResources.stream()
-                    .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> null !=
-                            serviceDiscoveryConfig.getOwner())
+                    .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) ->
+                            serviceDiscoveryConfig.getOwner() != null && serviceDiscoveryConfig.
+                            getId() != null)
                     .map(this::buildNewServiceDiscoveryConfig)
                     .collect(Collectors.toMap((ServiceDiscoveryConfig serviceDiscoveryConfig) ->
-                            serviceDiscoveryConfig.getOwner(),
+                            serviceDiscoveryConfig.getId(),
                             (ServiceDiscoveryConfig serviceDiscoveryConfig) ->
                             serviceDiscoveryConfig));
         }
@@ -101,6 +103,7 @@ public class ServiceLocator {
             ServiceDiscoveryConfig fromServiceDiscoveryConfig) {
         ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
         serviceDiscoveryConfig.setType(fromServiceDiscoveryConfig.getType());
+        serviceDiscoveryConfig.setId(fromServiceDiscoveryConfig.getId());
         serviceDiscoveryConfig.setOwner(fromServiceDiscoveryConfig.getOwner());
         serviceDiscoveryConfig.setBaseUri(fromServiceDiscoveryConfig.getBaseUri());
         serviceDiscoveryConfig.setDomain(fromServiceDiscoveryConfig.getDomain());
