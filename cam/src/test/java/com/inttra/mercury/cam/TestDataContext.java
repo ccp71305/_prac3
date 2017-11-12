@@ -14,9 +14,8 @@ import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.CarrierServicePort;
 import com.inttra.mercury.cam.core.model.ContainerType;
-import com.inttra.mercury.cam.core.model.Location;
+import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.LocationFunction;
-import com.inttra.mercury.cam.core.model.LocationIdentifier;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
@@ -125,8 +124,8 @@ public abstract class TestDataContext {
         Forecast forecast = new Forecast();
         forecast.setYearAndWeek(YEARANDWEEK);
         forecast.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID);
-        Seaport seaport1 = new Seaport(1, "unlocode1", "portname1");
-        Seaport seaport2 = new Seaport(2, "unlocode2", "portname2");
+        Seaport seaport1 = new Seaport(1, "unlocode1", "portname1", 100);
+        Seaport seaport2 = new Seaport(2, "unlocode2", "portname2", 200);
         forecast.setDetails(new ForecastDetails(1, "cuname", seaport1, seaport2, "R2D2", "Hemisphere Cylinder", "comments...", emptyList()));
         return forecast;
     }
@@ -136,13 +135,29 @@ public abstract class TestDataContext {
     }
 
     private void initGeographyData() {
-        LocationIdentifier unlocodeIdentifierNY = LocationIdentifier.builder().type(Location.UNLOCODE).value(USNYC_UNLOCODE).build();
-        LocationIdentifier unlocodeIdentifierCNNGB = LocationIdentifier.builder().type(Location.UNLOCODE).value(CNNGB_UNLOCODE).build();
-        Location locationNY = new Location(1, "New York", singletonList(LocationFunction.builder().functionCode(LocationFunction.Code.SEAPORT).build()), singletonList(unlocodeIdentifierNY));
-        Location locationNingboLishe = new Location(2, "Ningbo Lishe International Apt", singletonList(LocationFunction.builder().functionCode(LocationFunction.Code.SEAPORT).build()), singletonList(unlocodeIdentifierCNNGB));
+        Geography locationNY = Geography.builder()
+                .locationId(1)
+                .locationName("New York")
+                .subdivisionName("NY")
+                .countryName("United States")
+                .countryId(100)
+                .functions(singletonList(LocationFunction.builder()
+                        .functionCode(LocationFunction.Code.SEAPORT)
+                        .build()))
+                .unLocode(USNYC_UNLOCODE)
+                .build();
+        Geography locationNingboLishe = Geography.builder()
+                .locationId(2)
+                .locationName("Ningbo Lishe International Apt")
+                .countryId(200)
+                .functions(singletonList(LocationFunction.builder()
+                        .functionCode(LocationFunction.Code.SEAPORT)
+                        .build()))
+                .unLocode(CNNGB_UNLOCODE)
+                .build();
 
-        given(geographyClientMock.getLocationById(1)).willReturn(Optional.of(locationNY));
-        given(geographyClientMock.getLocationById(2)).willReturn(Optional.of(locationNingboLishe));
+        given(geographyClientMock.getGeographyById(1)).willReturn(Optional.of(locationNY));
+        given(geographyClientMock.getGeographyById(2)).willReturn(Optional.of(locationNingboLishe));
 
         given(geographyClientMock.getByUnlocCode(USNYC_UNLOCODE)).willReturn(Optional.of(locationNY));
         given(geographyClientMock.getByUnlocCode(CNNGB_UNLOCODE)).willReturn(Optional.of(locationNingboLishe));

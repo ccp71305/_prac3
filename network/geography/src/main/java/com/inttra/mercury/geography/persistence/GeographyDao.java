@@ -10,7 +10,10 @@ import com.inttra.mercury.model.Aka;
 
 import java.io.IOException;
 import java.time.LocalDate;
-import java.util.*;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class GeographyDao {
@@ -24,6 +27,17 @@ public class GeographyDao {
         return geographyList.stream()
                 .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
                 .collect(Collectors.toList());
+    }
+
+    public Optional<Geography> getById(int locationId) {
+        Optional<Geography> geographyOptional = Optional.ofNullable(mapper.selectById(locationId));
+        geographyOptional.ifPresent(geography -> {
+            geography.setFunctions(mapper.getLocationFunctions(geography.getLocationId()));
+            geography.setIdentifiers(mapper.getIdentifier(geography.getLocationId()));
+            geography.setAka(mapper.getAka(geography.getLocationId()));
+            geography.setIdentifierAssociations(mapper.getLocationIdentifierAssociation(geography.getLocationId()));
+        });
+        return geographyOptional;
     }
 
     public List<Geography> getAllByFunction(String function) {
@@ -58,15 +72,16 @@ public class GeographyDao {
 
     private void enrichGeoWithIdentifiers(List<Geography> geographyList) {
         Map<Integer, List<GeographyIdentifier<LocationIdentifierType>>> geographyIdentifierMap =
-                mapper.getAllIdentifiers().stream().collect(Collectors.groupingBy(geographyIdentifier -> geographyIdentifier.getParentId()));
+                mapper.getAllIdentifiers().stream().collect(Collectors.groupingBy(GeographyIdentifier::getParentId));
 
         Map<Integer, List<Aka>> geographyAKAMap =
-                mapper.getAllAka().stream().collect(Collectors.groupingBy(geographyAKA -> geographyAKA.getParentId()));
+                mapper.getAllAka().stream().collect(Collectors.groupingBy(Aka::getParentId));
 
         Map<Integer, List<LocationIdentifierAssociation>> geoLocIdentAssocMap =
-                mapper.getAllLocationIdentifierAssociation().stream().collect(Collectors.groupingBy(geoLocIdentAssoc -> geoLocIdentAssoc.getParentId()));
+                mapper.getAllLocationIdentifierAssociation().stream()
+                        .collect(Collectors.groupingBy(LocationIdentifierAssociation::getParentId));
 
-        geographyList.stream().forEach(geography -> {
+        geographyList.forEach(geography -> {
             if (geographyIdentifierMap.containsKey(geography.getLocationId())) {
                 geography.setIdentifiers(geographyIdentifierMap.get(geography.getLocationId()));
             }

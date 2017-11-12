@@ -11,12 +11,14 @@
       "portOfLoad": {
         "locationId": 1,
         "unlocCode": "USNYC",
-        "portName": "New York"
+        "portName": "New York, NY, United States (USNYC)",
+        "countryId" : 100
       },
       "portOfDischarge": {
         "locationId": 2,
         "unlocCode": "CNNGB",
-        "portName": "Ningbo Lishe International Apt"
+        "portName": "Ningbo Lishe International Apt (CNNGB)",
+        "countryId" : 200
       },
       "containerType": "42R1",
       "containerTypeDescription": "40 Reefer",

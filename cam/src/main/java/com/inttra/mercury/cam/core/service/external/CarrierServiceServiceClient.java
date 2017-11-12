@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.cam.core.model.CarrierService;
+import com.inttra.mercury.cam.core.model.CarrierServicePort;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +22,7 @@ import java.util.Optional;
 public class CarrierServiceServiceClient {
     private static final String SERVICE_NAME = "carrier-service";
     private static final String GET_SERVICE_BY_ID = "/network/carrier/service/{serviceId}";
+    private static final String GET_PORTS_BY_SERVICE_ID = "/network/carrier/service/{serviceId}/ports";
     private static final String GET_SERVICES_BY_PATH = "/network/carrier/service/";
     private final Client jerseyClient;
     private final String serviceUrl;
@@ -28,8 +30,8 @@ public class CarrierServiceServiceClient {
 
     @Inject
     public CarrierServiceServiceClient(final Client jerseyClient,
-                           final ServiceLocator serviceLocator,
-                           final AuthClient authClient) {
+                                       final ServiceLocator serviceLocator,
+                                       final AuthClient authClient) {
         this.jerseyClient = jerseyClient;
         final ServiceDefinition serviceDefinition = serviceLocator.findService(SERVICE_NAME)
                 .orElseThrow(() -> new RuntimeException("Cannot find service:" + SERVICE_NAME));
@@ -66,6 +68,18 @@ public class CarrierServiceServiceClient {
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 
         return request.get(new GenericType<List<CarrierService>>() {
+        });
+    }
+
+    public List<CarrierServicePort> getPorts(final Integer serviceId, String tradeLane) {
+        final Token token = authClient.getToken();
+        final Invocation.Builder request = jerseyClient.target(serviceUrl + GET_PORTS_BY_SERVICE_ID)
+                .resolveTemplate("serviceId", serviceId)
+                .queryParam("polByTradeLane", tradeLane)
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
+
+        return request.get(new GenericType<List<CarrierServicePort>>() {
         });
     }
 }

@@ -181,7 +181,7 @@ public class SupplyExternalDataValidatorTest {
         carrierService.setPorts(ImmutableList.of(carrierServicePort));
         data.setCarrierService(carrierService);
         data.setSeaports(ImmutableList.of(
-                new Seaport(100, "NCCGF", "Port #1")
+                new Seaport(100, "NCCGF", "Port #1", 1)
         ));
         return data;
     }

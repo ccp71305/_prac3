@@ -73,7 +73,7 @@ public class ExcelRowToForecastMapper {
 
     private Optional<Seaport> getSeaport(String portUnlocCode) {
         return geographyClient.getByUnlocCode(portUnlocCode)
-                .map(location -> new Seaport(location.getId()));
+                .map(location -> new Seaport(location.getLocationId()));
     }
 
 

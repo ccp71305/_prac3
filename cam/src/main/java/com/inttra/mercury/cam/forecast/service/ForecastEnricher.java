@@ -1,16 +1,15 @@
 package com.inttra.mercury.cam.forecast.service;
 
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.core.LocationUtil;
 import com.inttra.mercury.cam.core.TeuUtil;
 import com.inttra.mercury.cam.core.model.ContainerType;
-import com.inttra.mercury.cam.core.model.Location;
+import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
-import com.inttra.mercury.cam.core.model.Seaport;
 
 import java.util.List;
 
@@ -43,17 +42,19 @@ public class ForecastEnricher {
 
     private void enrichForecastSeaports(final ForecastExternalData data, final ForecastDetails details) {
         final Seaport portOfLoad = details.getPortOfLoad();
-        final Location portOfLoadExternal = data.getPortOfLoad();
+        final Geography portOfLoadExternal = data.getPortOfLoad();
         if (portOfLoad != null && portOfLoadExternal != null) {
-            portOfLoad.setUnlocCode(LocationUtil.getIdentifier(portOfLoadExternal, Location.UNLOCODE).orElse(null));
-            portOfLoad.setPortName(portOfLoadExternal.getStandardName());
+            portOfLoad.setUnlocCode(portOfLoadExternal.getUnLocode());
+            portOfLoad.setCountryId(portOfLoadExternal.getCountryId());
+            portOfLoad.setPortName(portOfLoadExternal.getFormattedName());
         }
 
         final Seaport portOfDischarge = details.getPortOfDischarge();
-        final Location portOfDischargeExternal = data.getPortOfDischarge();
+        final Geography portOfDischargeExternal = data.getPortOfDischarge();
         if (portOfDischarge != null && portOfDischargeExternal != null) {
-            portOfDischarge.setUnlocCode(LocationUtil.getIdentifier(portOfDischargeExternal, Location.UNLOCODE).orElse(null));
-            portOfDischarge.setPortName(portOfDischargeExternal.getStandardName());
+            portOfDischarge.setUnlocCode(portOfDischargeExternal.getUnLocode());
+            portOfDischarge.setCountryId(portOfDischargeExternal.getCountryId());
+            portOfDischarge.setPortName(portOfDischargeExternal.getFormattedName());
         }
     }
 

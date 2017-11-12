@@ -2,9 +2,8 @@ package com.inttra.mercury.cam.core.service.external;
 
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.cam.core.model.Location;
+import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.LocationFunction;
-import com.inttra.mercury.cam.core.model.LocationIdentifier;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
 import org.junit.Before;
@@ -69,46 +68,46 @@ public class GeographyClientTest {
     @Test
     public void getLocationById_shouldReturnEmptyOptional_whenLocationNotFound() {
         // given
-        given(invocation.get(Location.class)).willReturn(null);
+        given(invocation.get(Geography.class)).willReturn(null);
 
         // when
-        final Optional<Location> locationOpt = geographyClient.getLocationById(LOCATION_ID);
+        final Optional<Geography> geographyOptional = geographyClient.getGeographyById(LOCATION_ID);
 
         // then
-        assertThat(locationOpt.isPresent()).isFalse();
+        assertThat(geographyOptional.isPresent()).isFalse();
     }
 
     @Test
     public void getLocationById_shouldReturnEmptyOptional_whenErrorOccurred() {
         // given
-        given(invocation.get(Location.class)).willThrow(NullPointerException.class);
+        given(invocation.get(Geography.class)).willThrow(NullPointerException.class);
 
         // when
-        final Optional<Location> locationOpt = geographyClient.getLocationById(LOCATION_ID);
+        final Optional<Geography> geographyById = geographyClient.getGeographyById(LOCATION_ID);
 
         // then
-        assertThat(locationOpt.isPresent()).isFalse();
+        assertThat(geographyById.isPresent()).isFalse();
     }
 
     @Test
     public void getLocationById_shouldReturnNonEmptyOptional_whenLocationFound() {
         // given
-        final Location location = createLocation();
-        given(invocation.get(Location.class)).willReturn(location);
+        final Geography geography = createLocation();
+        given(invocation.get(Geography.class)).willReturn(geography);
 
 
         // when
-        final Optional<Location> locationOpt = geographyClient.getLocationById(LOCATION_ID);
+        final Optional<Geography> locationOpt = geographyClient.getGeographyById(LOCATION_ID);
 
         // then
         assertThat(locationOpt.isPresent()).isTrue();
-        assertThat(locationOpt.get()).isEqualTo(location);
+        assertThat(locationOpt.get()).isEqualTo(geography);
     }
 
-    private Location createLocation() {
-        return Location.builder()
-                .id(LOCATION_ID)
-                .identifiers(ImmutableList.of(LocationIdentifier.builder().type("UNLOCODE").value("XXX").build()))
+    private Geography createLocation() {
+        return Geography.builder()
+                .locationId(LOCATION_ID)
+                .unLocode("XXX")
                 .functions(ImmutableList.of(LocationFunction.builder().functionCode("port").build()))
                 .build();
     }

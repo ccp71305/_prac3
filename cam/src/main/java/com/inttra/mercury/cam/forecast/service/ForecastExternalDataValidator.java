@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.core.model.Location;
+import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.LocationFunction;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
@@ -79,7 +79,7 @@ public class ForecastExternalDataValidator {
         return errors;
     }
 
-    private List<String> validatePort(final Location port,
+    private List<String> validatePort(final Geography port,
                                       final String invalidPortMessage,
                                       final String notWaterPortMessage) {
         final List<String> errors = new ArrayList<>();

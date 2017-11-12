@@ -19,7 +19,8 @@
     "port": {
       "locationId": 1,
       "unlocCode": "USNYC",
-      "portName": "New York"
+      "portName": "New York, NY, United States (USNYC)",
+      "countryId" : 100
     },
     "audit": {
       "createdDateUtc": "2017-10-09",
@@ -47,7 +48,8 @@
     "port": {
       "locationId": 1,
       "unlocCode": "USNYC",
-      "portName": "New York"
+      "portName": "New York, NY, United States (USNYC)",
+      "countryId" : 100
     },
     "audit": {
       "createdDateUtc": "2017-10-09",
@@ -75,7 +77,8 @@
     "port": {
       "locationId": 2,
       "unlocCode": "CNNGB",
-      "portName": "Ningbo Lishe International Apt"
+      "portName": "Ningbo Lishe International Apt (CNNGB)",
+      "countryId" : 200
     },
     "audit": {
       "createdDateUtc": "2017-10-09",

@@ -97,7 +97,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
     public void multiForecast_shouldNotAllowSamePorts() {
         //given
         final ForecastDetails details = createValidForecastDetails();
-        final Seaport seaport = new Seaport(1, "AAA", "Shanghai, China");
+        final Seaport seaport = new Seaport(1, "AAA", "Shanghai, China", 1);
         details.setPortOfLoad(seaport);
         details.setPortOfDischarge(seaport);
         multiForecast.setDetails(details);
@@ -188,8 +188,8 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         final ForecastDetails details = new ForecastDetails();
         details.setCustomerParticipantId(100);
         details.setContainerType("42R1");
-        details.setPortOfLoad(new Seaport(1, null, "Shanghai, China"));
-        details.setPortOfDischarge(new Seaport(2, null, "Shanghai, China"));
+        details.setPortOfLoad(new Seaport(1, null, "Shanghai, China", 1));
+        details.setPortOfDischarge(new Seaport(2, null, "Shanghai, China", 1));
 
         final AllocationPreference ap = AllocationPreference.builder().rateType(FAK).build();
         details.setAllocationPreferences(ImmutableList.of(ap));

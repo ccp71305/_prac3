@@ -26,6 +26,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 
 /**
@@ -115,4 +116,10 @@ public class GeographyResource {
         }
     }
 
+    @GET
+    @Timed
+    @Path("/search/{id}")
+    public Optional<Geography> getByGeographyCode(@PathParam("id") Integer id) {
+            return persistenceLayer.getById(id);
+    }
 }
