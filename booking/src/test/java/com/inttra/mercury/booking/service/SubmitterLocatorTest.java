@@ -6,6 +6,7 @@ import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Input;
+import com.inttra.mercury.booking.model.Party;
 
 public class SubmitterLocatorTest {
 
@@ -22,8 +23,11 @@ public class SubmitterLocatorTest {
 		
 		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
 
+		Party submitter = submitterLocator.getParty(input);
+		
 		Assert.assertNotNull(submitterId);
-		Assert.assertEquals(submitterLocator.getParty(input), submitterId);
+		Assert.assertNotNull(submitter.getPartyId());
+		Assert.assertEquals(submitter.getPartyId(), submitterId);
 		
 		Mockito.verify(platformService).isValidInttraId(Mockito.eq(submitterId));
 		Mockito.verifyNoMoreInteractions(platformService);
@@ -61,8 +65,10 @@ public class SubmitterLocatorTest {
 		
 		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
 
-		Assert.assertNotNull(submitterId);
-		Assert.assertEquals(submitterLocator.getParty(input), submitterId);
+		Party submitter = submitterLocator.getParty(input);
+		Assert.assertNotNull(submitter);
+		Assert.assertNotNull(submitter.getPartyId());
+		Assert.assertEquals(submitter.getPartyId(), submitterId);
 		
 		Mockito.verify(platformService).isValidInttraId(Mockito.eq(submitterAlias));
 		Mockito.verify(platformService).resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterAlias));
@@ -96,9 +102,9 @@ public class SubmitterLocatorTest {
 
 		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
 		
-		String submitterId = submitterLocator.getParty(input);
+		Party submitter = submitterLocator.getParty(input);
 		
-		Assert.assertNull(submitterId);
+		Assert.assertNull(submitter);
 
 	}
 	

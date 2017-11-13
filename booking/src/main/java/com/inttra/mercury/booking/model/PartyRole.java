@@ -19,7 +19,8 @@ public enum PartyRole {
 	SUPPLIER,
 	SHIP_TO_DOOR,
 	
-	
+	SUBMITTER,
+	BOOKER,
 	
 	CARRIER_COUNTERPARTY
 }

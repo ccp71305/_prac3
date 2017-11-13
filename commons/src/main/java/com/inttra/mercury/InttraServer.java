@@ -244,5 +244,17 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
             }
         }
     }
+    
+    public Configuration getConfiguration() {
+    	return config;
+    }
+    
+    public Injector getInjector() {
+    	return injector;
+    }
+    
+    public Environment getEnvironment() {
+    	return environment;
+    }
 
 }

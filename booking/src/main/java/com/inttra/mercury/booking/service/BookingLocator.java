@@ -1,20 +1,28 @@
 package com.inttra.mercury.booking.service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import javax.el.ELContext;
 import javax.inject.Inject;
+import javax.inject.Singleton;
 
 import com.inttra.mercury.booking.dao.BookingDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingAction;
 import com.inttra.mercury.booking.model.Input;
+import com.inttra.mercury.booking.util.MessageSupport;
 
 /**
  * Logic for deriving booking records from inputs.
  */
+@Singleton
 public class BookingLocator {
+	
+	private static final MessageSupport messages = new MessageSupport("BookingLocator");
 	
 	private BookingDao bookingDao;
 	
@@ -23,7 +31,7 @@ public class BookingLocator {
 		this.bookingDao = bookingDao;
 	}
 
-	public Booking findBySubmitterIdAndShipmentId(String submitterId, String shipmentId) throws Exception {
+	public Booking findBySubmitterIdAndShipmentId(String submitterId, String shipmentId, Input input) throws Exception {
 		List<Booking> bookings = bookingDao.findBySubmitterIdAndShipmentId(submitterId, shipmentId);
 		if (bookings.isEmpty()) {
 			return null;
@@ -37,12 +45,13 @@ public class BookingLocator {
 				return active.get(0);
 			}
 			else {
-				throw new IllegalStateException(String.format("Multiple bookings (%d) found for submitter %s, shipment id %s", bookings.size(), submitterId, shipmentId));
+				// UR-1: For Bookings, Shipment ID must be Unique among all Active bookings for the booking Submitter company.
+				throw new IllegalStateException(messages.resolveMessage("UR-1", newELContext(null, submitterId, input)));
 			}
 		}
 	}
 	
-	public Booking findByCarrierIdAndCarrierReferenceNumber(String carrierId, String carrierReferenceNumber) throws Exception {
+	public Booking findByCarrierIdAndCarrierReferenceNumber(String carrierId, String carrierReferenceNumber, Input input) throws Exception {
 		List<Booking> bookings = bookingDao.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
 		if (bookings.isEmpty()) {
 			return null;
@@ -51,10 +60,14 @@ public class BookingLocator {
 			return bookings.get(0);
 		}
 		else {
-			throw new IllegalStateException(String.format("Multiple bookings (%d) found for carrier %s, carrier reference number %s", bookings.size(), carrierId, carrierReferenceNumber));
+			// UR-3: The combination of Carrier ID and Booking Number must resolve to no more than one booking record.
+			throw new IllegalStateException(messages.resolveMessage("UR-2", newELContext(carrierId, null, input)));
 		}
 	}
 	
+	/**
+	 * Gets the booking referenced by the supplied input and resolved carrier/submitter IDs, if present.
+	 */
 	public Booking getBooking(String carrierId, String submitterId, Input input) throws Exception {
 
 		String bookingId = input.getBookingId();
@@ -65,13 +78,14 @@ public class BookingLocator {
 				return booking.get();
 			}
 			else {
-				return null;
+				// UR-3: INTTRA Ref provided must reference a single booking assigned to the carrier.
+				throw new IllegalArgumentException(messages.resolveMessage("UR-3", newELContext(carrierId, submitterId, input)));
 			}
 		}
 		else if (BookingAction.CARRIER_ACTIONS.contains(input.getAction())) {
 			String carrierReferenceNumber = input.getCarrierReferenceNumber();
 			if (carrierId != null && carrierReferenceNumber != null) {
-				return findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
+				return findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber, input);
 			}
 			else {
 				return null;
@@ -80,12 +94,20 @@ public class BookingLocator {
 		else {
 			String shipmentId = input.getShipmentId();
 			if (submitterId != null && shipmentId != null) {
-				return findBySubmitterIdAndShipmentId(shipmentId, submitterId);
+				return findBySubmitterIdAndShipmentId(submitterId, shipmentId, input);
 			}
 			else {
 				return null;
 			}
 		}
+	}
+	
+	ELContext newELContext(String carrierId, String submitterId, Input input) {
+		Map<String, Object> root = new HashMap<String, Object>();
+		root.put("carrierId", carrierId);
+		root.put("submitterId", submitterId);
+		root.put("input", input);
+		return MessageSupport.newELContext(root);
 	}
 	
 }

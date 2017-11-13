@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.client;
 
 import java.util.List;
 
+import javax.inject.Singleton;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
@@ -19,6 +20,7 @@ import com.inttra.mercury.booking.model.NetworkParticipant;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
 
+@Singleton
 public class NetworkParticipantServiceClient {
 	
 	private static final Logger logger = LoggerFactory.getLogger(NetworkParticipantServiceClient.class);

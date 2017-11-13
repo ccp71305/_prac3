@@ -24,8 +24,11 @@ public class CarrierLocatorTest {
 		
 		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 
-		Assert.assertNotNull(carrierId);
-		Assert.assertEquals(carrierLocator.getParty(input), carrierId);
+		Party carrier = carrierLocator.getParty(input);
+		
+		Assert.assertNotNull(carrier);
+		Assert.assertNotNull(carrier.getPartyId());
+		Assert.assertEquals(carrier.getPartyId(), carrierId);
 		
 		Mockito.verify(platformService).isValidInttraId(Mockito.eq(carrierId));
 		Mockito.verifyNoMoreInteractions(platformService);
@@ -68,8 +71,11 @@ public class CarrierLocatorTest {
 		
 		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 
-		Assert.assertNotNull(carrierId);
-		Assert.assertEquals(carrierLocator.getParty(input), carrierId);
+		Party carrier = carrierLocator.getParty(input);
+		
+		Assert.assertNotNull(carrier);
+		Assert.assertNotNull(carrier.getPartyId());
+		Assert.assertEquals(carrier.getPartyId(), carrierId);
 		
 		Mockito.verify(platformService).isValidInttraId(Mockito.eq(scac));
 		Mockito.verify(platformService).resolveScac(Mockito.eq(scac));
@@ -95,8 +101,11 @@ public class CarrierLocatorTest {
 		
 		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 
-		Assert.assertNotNull(carrierId);
-		Assert.assertEquals(carrierLocator.getParty(input), carrierId);
+		Party carrier = carrierLocator.getParty(input);
+		
+		Assert.assertNotNull(carrier);
+		Assert.assertNotNull(carrier.getPartyId());
+		Assert.assertEquals(carrier.getPartyId(), carrierId);
 		
 		Mockito.verify(platformService).isValidInttraId(Mockito.eq(alias));
 		Mockito.verify(platformService).resolveScac(Mockito.eq(alias));
@@ -114,9 +123,9 @@ public class CarrierLocatorTest {
 
 		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 		
-		String carrierId = carrierLocator.getParty(input);
+		Party carrier = carrierLocator.getParty(input);
 		
-		Assert.assertNull(carrierId);
+		Assert.assertNull(carrier);
 	}
 
 }

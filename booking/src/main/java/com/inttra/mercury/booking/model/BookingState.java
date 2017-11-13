@@ -7,9 +7,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import com.inttra.mercury.booking.exceptions.BookingStateTransitionException;
-import com.inttra.mercury.util.MessageSupport;
-
 import lombok.EqualsAndHashCode;
 
 public enum BookingState {
@@ -31,8 +28,6 @@ public enum BookingState {
 	public boolean isActive() {
 		return active;
 	}
-	
-	public static final MessageSupport MESSAGES = new MessageSupport("BookingState");
 	
 	public static final Set<BookingState> ACTIVE = Arrays.stream(values()).filter(x -> x.isActive()).collect(Collectors.toSet());
 	
@@ -82,8 +77,7 @@ public enum BookingState {
 		Transition bst = new Transition(from, pr, action);
 		Optional<BookingState> to = transitions.get(bst);
 		if (to == null) {
-			String messageTemplate = MESSAGES.getString(String.format("calcTransition.%s", action), "calcTransition.default");
-			throw new BookingStateTransitionException(messageTemplate, from, pr, action);
+			throw new IllegalArgumentException(String.format("No transition from %s for action %s (%s)", from, action, pr)); 
 		}
 		else {
 			return to;
