@@ -6,6 +6,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedulesloader.model.OSRecord;
+import com.inttra.mercury.oceanschedulesloader.model.ElasticSearchOSRecord;
 import com.inttra.mercury.oceanschedulesloader.model.OSRecordFieldIndex;
 import com.inttra.mercury.oceanschedulesloader.model.ServicesTransshipmentPort;
 import com.inttra.mercury.oceanschedulesloader.utility.CSVReader;
@@ -23,6 +24,7 @@ import org.elasticsearch.spark.rdd.api.java.JavaEsSpark;
 
 import java.io.IOException;
 import java.io.Serializable;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -70,31 +72,36 @@ public class OceanSchedulesLoaderTask implements Serializable {
     }
 
     // TODO:Refactor this method into smaller methods
-    public void loadOceanSchedulesData(String indexName, OceanSchedulesS3FileGrabberTask oceanSchedulesS3FileGrabberTask) throws IOException{
-        addTosparkConf(ES_RESOURCE,  indexName + "/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_resource());
+    public void loadOceanSchedulesData(String indexName, OceanSchedulesS3FileGrabberTask oceanSchedulesS3FileGrabberTask) throws IOException {
+        addTosparkConf(ES_RESOURCE, indexName + "/" + oceanSchedulesLoaderConfig.getElasticSearchConfig().getEs_resource());
 
         try (JavaSparkContext jsc = new JavaSparkContext(sparkConf)) {
 
             Function fileToOSRecord = (Function<String, OSRecord>) line -> {
                 List<String> parsedLine = CSVReader.parseLine(line, IFC_DELIMITER);
                 if (parsedLine.size() > 1) {
-                    return new OSRecord(
-                            parsedLine.get(OSRecordFieldIndex.SCHEDULE_ID.getIndex()),
-                            parsedLine.get(OSRecordFieldIndex.CARRIER_ID.getIndex()),
-                            parsedLine.get(OSRecordFieldIndex.COMPANY_NAME.getIndex()),
-                            parsedLine.get(OSRecordFieldIndex.VESSEL_NAME.getIndex()),
-                            parsedLine.get(OSRecordFieldIndex.VOYAGE_NUMBER.getIndex()),
-                            parsedLine.get(OSRecordFieldIndex.LLOYDS_NUMBER.getIndex()),
-                            parsedLine.get(OSRecordFieldIndex.LOAD_PORT_ID.getIndex()),
-                            parsedLine.get(OSRecordFieldIndex.LOAD_PORT_DESCRIPTION.getIndex()),
-                            parsedLine.get(OSRecordFieldIndex.LOAD_PORT_UN_CODE.getIndex()),
-                            parsedLine.get(OSRecordFieldIndex.LOAD_DEPARTURE_DATE.getIndex()),
-                            parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_ID.getIndex()),
-                            parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_DESCRIPTION.getIndex()),
-                            parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_UN_CODE.getIndex()),
-                            parsedLine.get(OSRecordFieldIndex.DESTINATION_ARRIVAL_DATE.getIndex()),
-                            parsedLine.get(OSRecordFieldIndex.SERVICE_NAME.getIndex()),
-                            null);
+                    try {
+                        return new OSRecord(
+                                parsedLine.get(OSRecordFieldIndex.SCHEDULE_ID.getIndex()),
+                                Long.parseLong(parsedLine.get(OSRecordFieldIndex.CARRIER_ID.getIndex())),
+                                parsedLine.get(OSRecordFieldIndex.COMPANY_NAME.getIndex()),
+                                parsedLine.get(OSRecordFieldIndex.VESSEL_NAME.getIndex()),
+                                parsedLine.get(OSRecordFieldIndex.VOYAGE_NUMBER.getIndex()),
+                                parsedLine.get(OSRecordFieldIndex.LLOYDS_NUMBER.getIndex()),
+                                Long.parseLong(parsedLine.get(OSRecordFieldIndex.LOAD_PORT_ID.getIndex())),
+                                parsedLine.get(OSRecordFieldIndex.LOAD_PORT_DESCRIPTION.getIndex()),
+                                parsedLine.get(OSRecordFieldIndex.LOAD_PORT_UN_CODE.getIndex()),
+                                Timestamp.valueOf(parsedLine.get(OSRecordFieldIndex.LOAD_DEPARTURE_DATE.getIndex())),
+                                Long.parseLong(parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_ID.getIndex())),
+                                parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_DESCRIPTION.getIndex()),
+                                parsedLine.get(OSRecordFieldIndex.DESTINATION_PORT_UN_CODE.getIndex()),
+                                Timestamp.valueOf(parsedLine.get(OSRecordFieldIndex.DESTINATION_ARRIVAL_DATE.getIndex())),
+                                parsedLine.get(OSRecordFieldIndex.SERVICE_NAME.getIndex()),
+                                null);
+                    } catch (Exception e) {
+                        log.warn("Parse exception: " + e.toString());
+                        return new OSRecord();
+                    }
                 } else {
                     log.warn("Line format error. Line -> '{}'", line);
                     return new OSRecord();
@@ -103,11 +110,11 @@ public class OceanSchedulesLoaderTask implements Serializable {
 
             Function fileToServicesTransshipmentPort = (Function<String, ServicesTransshipmentPort>) line -> {
                 if (!Strings.isNullOrEmpty(line)) {
-                    String[] servicesTSFields = line.split(SERIVCE_TRANSSHIPMENT_DELIMITER,-1);
+                    String[] servicesTSFields = line.split(SERIVCE_TRANSSHIPMENT_DELIMITER, -1);
                     // ensure all fields exist and have non empty values
-                    if ( servicesTSFields.length == 4 ) {
+                    if (servicesTSFields.length == 4) {
                         boolean hasAllFields = true;
-                        for (String field: servicesTSFields) {
+                        for (String field : servicesTSFields) {
                             if (Strings.isNullOrEmpty(field)) {
                                 hasAllFields = false;
                                 break;
@@ -136,43 +143,43 @@ public class OceanSchedulesLoaderTask implements Serializable {
             Set<String> excludedCarriers = oceanSchedulesS3FileGrabberTask.getExcludedCarriers(oceanSchedulesLoaderConfig.getS3Config());
 
             try (SparkSession ss = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate()) {
-                MapFunction sqlResultsToOSRecord = (MapFunction<Row, OSRecord>) row -> {
+                MapFunction sqlResultsToOSRecord = (MapFunction<Row, ElasticSearchOSRecord>) row -> {
                     List<Map<String, Object>> legs = new ArrayList<>();
-                    OSRecord rec = new OSRecord(
+                    ElasticSearchOSRecord rec = new ElasticSearchOSRecord(
                             row.getAs("direct_SCHEDULE_ID"),
-                            row.getAs("direct_CARRIER_ID"),
+                            Long.toString(row.getAs("direct_CARRIER_ID")),
                             row.getAs("direct_COMPANY_NAME"),
                             row.getAs("direct_VESSEL_NAME"),
                             row.getAs("direct_VOYAGE_NUMBER"),
                             row.getAs("direct_LLOYDS_NUMBER"),
-                            row.getAs("direct_LOAD_PORT_ID"),
+                            Long.toString(row.getAs("direct_LOAD_PORT_ID")),
                             row.getAs("direct_LOAD_PORT_DESCRIPTION"),
                             row.getAs("direct_LOAD_PORT_UN_CODE"),
-                            row.getAs("direct_LOAD_DEPARTURE_DATE"),
-                            row.getAs("direct_DESTINATION_PORT_ID"),
+                            row.getAs("direct_LOAD_DEPARTURE_DATE").toString(),
+                            Long.toString(row.getAs("direct_DESTINATION_PORT_ID")),
                             row.getAs("direct_DESTINATION_PORT_DESCRIPTION"),
                             row.getAs("direct_DESTINATION_PORT_UN_CODE"),
-                            row.getAs("direct_DESTINATION_ARRIVAL_DATE"),
+                            row.getAs("direct_DESTINATION_ARRIVAL_DATE").toString(),
                             row.getAs("direct_SERVICE_NAME"),
                             null);
 
                     if (row.<String>getAs("leg1_SCHEDULE_ID") != null &&
                             !row.<String>getAs("leg1_SCHEDULE_ID").isEmpty()) {
-                        OSRecord leg1 = new OSRecord(
+                        ElasticSearchOSRecord leg1 = new ElasticSearchOSRecord(
                                 row.getAs("leg1_SCHEDULE_ID"),
-                                row.getAs("leg1_CARRIER_ID"),
+                                Long.toString(row.getAs("leg1_CARRIER_ID")),
                                 row.getAs("leg1_COMPANY_NAME"),
                                 row.getAs("leg1_VESSEL_NAME"),
                                 row.getAs("leg1_VOYAGE_NUMBER"),
                                 row.getAs("leg1_LLOYDS_NUMBER"),
-                                row.getAs("leg1_LOAD_PORT_ID"),
+                                Long.toString(row.getAs("leg1_LOAD_PORT_ID")),
                                 row.getAs("leg1_LOAD_PORT_DESCRIPTION"),
                                 row.getAs("leg1_LOAD_PORT_UN_CODE"),
-                                row.getAs("leg1_LOAD_DEPARTURE_DATE"),
-                                row.getAs("leg1_DESTINATION_PORT_ID"),
+                                row.getAs("leg1_LOAD_DEPARTURE_DATE").toString(),
+                                Long.toString(row.getAs("leg1_DESTINATION_PORT_ID")),
                                 row.getAs("leg1_DESTINATION_PORT_DESCRIPTION"),
                                 row.getAs("leg1_DESTINATION_PORT_UN_CODE"),
-                                row.getAs("leg1_DESTINATION_ARRIVAL_DATE"),
+                                row.getAs("leg1_DESTINATION_ARRIVAL_DATE").toString(),
                                 row.getAs("leg1_SERVICE_NAME"),
                                 null);
                         Map<String, Object> leg1Map = mapper.convertValue(leg1, Map.class);
@@ -180,21 +187,21 @@ public class OceanSchedulesLoaderTask implements Serializable {
                         leg1Map.put("sequence", 1);
                         legs.add(leg1Map);
 
-                        OSRecord leg2 = new OSRecord(
+                        ElasticSearchOSRecord leg2 = new ElasticSearchOSRecord(
                                 row.getAs("leg2_SCHEDULE_ID"),
-                                row.getAs("leg2_CARRIER_ID"),
+                                Long.toString(row.getAs("leg2_CARRIER_ID")),
                                 row.getAs("leg2_COMPANY_NAME"),
                                 row.getAs("leg2_VESSEL_NAME"),
                                 row.getAs("leg2_VOYAGE_NUMBER"),
                                 row.getAs("leg2_LLOYDS_NUMBER"),
-                                row.getAs("leg2_LOAD_PORT_ID"),
+                                Long.toString(row.getAs("leg2_LOAD_PORT_ID")),
                                 row.getAs("leg2_LOAD_PORT_DESCRIPTION"),
                                 row.getAs("leg2_LOAD_PORT_UN_CODE"),
-                                row.getAs("leg2_LOAD_DEPARTURE_DATE"),
-                                row.getAs("leg2_DESTINATION_PORT_ID"),
+                                row.getAs("leg2_LOAD_DEPARTURE_DATE").toString(),
+                                Long.toString(row.getAs("leg2_DESTINATION_PORT_ID")),
                                 row.getAs("leg2_DESTINATION_PORT_DESCRIPTION"),
                                 row.getAs("leg2_DESTINATION_PORT_UN_CODE"),
-                                row.getAs("leg2_DESTINATION_ARRIVAL_DATE"),
+                                row.getAs("leg2_DESTINATION_ARRIVAL_DATE").toString(),
                                 row.getAs("leg2_SERVICE_NAME"),
                                 null);
                         Map<String, Object> leg2Map = mapper.convertValue(leg2, Map.class);
@@ -206,22 +213,22 @@ public class OceanSchedulesLoaderTask implements Serializable {
                     return rec;
                 };
 
-                MapFunction excludedRowToOSRecord = (MapFunction<Row, OSRecord>) row -> {
-                    return new OSRecord(
+                MapFunction excludedRowToOSRecord = (MapFunction<Row, ElasticSearchOSRecord>) row -> {
+                    return new ElasticSearchOSRecord(
                             row.getAs("SCHEDULE_ID"),
-                            row.getAs("CARRIER_ID"),
+                            Long.toString(row.getAs("CARRIER_ID")),
                             row.getAs("COMPANY_NAME"),
                             row.getAs("VESSEL_NAME"),
                             row.getAs("VOYAGE_NUMBER"),
                             row.getAs("LLOYDS_NUMBER"),
-                            row.getAs("LOAD_PORT_ID"),
+                            Long.toString(row.getAs("LOAD_PORT_ID")),
                             row.getAs("LOAD_PORT_DESCRIPTION"),
                             row.getAs("LOAD_PORT_UN_CODE"),
-                            row.getAs("LOAD_DEPARTURE_DATE"),
-                            row.getAs("DESTINATION_PORT_ID"),
+                            row.getAs("LOAD_DEPARTURE_DATE").toString(),
+                            Long.toString(row.getAs("DESTINATION_PORT_ID")),
                             row.getAs("DESTINATION_PORT_DESCRIPTION"),
                             row.getAs("DESTINATION_PORT_UN_CODE"),
-                            row.getAs("DESTINATION_ARRIVAL_DATE"),
+                            row.getAs("DESTINATION_ARRIVAL_DATE").toString(),
                             row.getAs("SERVICE_NAME"),
                             null);
                 };
@@ -260,7 +267,7 @@ public class OceanSchedulesLoaderTask implements Serializable {
                     carrierData.createOrReplaceTempView("lp");
 
                     //JavaRDD<OSRecordWithLegs> es_upload;
-                    JavaRDD<OSRecord> es_upload;
+                    JavaRDD<ElasticSearchOSRecord> es_upload;
 
                     // Only process (find transhipment) for carrier which are not excluded
                     if (!excludedCarriers.contains(carrier)) {
@@ -285,9 +292,9 @@ public class OceanSchedulesLoaderTask implements Serializable {
                         Dataset<Row> direct_and_ts = ss.sql(OSLoaderSqlStatements.GET_DIRECT_AND_TS.getSql());
                         log.info("Save direct + ts to es");
 
-                        es_upload = direct_and_ts.map(sqlResultsToOSRecord,Encoders.bean(OSRecord.class)).toJavaRDD();
+                        es_upload = direct_and_ts.map(sqlResultsToOSRecord, Encoders.bean(ElasticSearchOSRecord.class)).toJavaRDD();
                     } else {
-                        es_upload = carrierData.map(excludedRowToOSRecord,Encoders.bean(OSRecord.class)).toJavaRDD();
+                        es_upload = carrierData.map(excludedRowToOSRecord, Encoders.bean(ElasticSearchOSRecord.class)).toJavaRDD();
                     }
                     JavaEsSpark.saveToEs(es_upload, sparkConf.get("es.resource"));
                 }

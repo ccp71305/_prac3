@@ -34,8 +34,8 @@ public enum OSLoaderSqlStatements {
                     " dp.SERVICE_NAME as leg2_SERVICE_NAME " +
                     "from lp, dp " +
                     "where dp.load_port_id = lp.destination_port_id " +
-                    "and TO_DATE(CAST(UNIX_TIMESTAMP(dp.load_departure_date) AS TIMESTAMP)) >= date_add(TO_DATE(CAST(UNIX_TIMESTAMP(lp.destination_arrival_date) AS TIMESTAMP))   ,1) " +
-                    "and TO_DATE(CAST(UNIX_TIMESTAMP(dp.load_departure_date) AS TIMESTAMP)) < date_add(TO_DATE(CAST(UNIX_TIMESTAMP(lp.destination_arrival_date) AS TIMESTAMP))   ,11) " +
+                    "and TO_DATE(dp.load_departure_date) >= date_add(TO_DATE(lp.destination_arrival_date)   ,1) " +
+                    "and TO_DATE(dp.load_departure_date) < date_add(TO_DATE(lp.destination_arrival_date)   ,11) " +
                     "and dp.vessel_name != lp.vessel_name "
     ),
 
@@ -111,12 +111,12 @@ public enum OSLoaderSqlStatements {
                     " ts_legs.leg2_DESTINATION_ARRIVAL_DATE, " +
                     " ts_legs.leg2_SERVICE_NAME " +
                     "from ts_legs " +
-                    "where not exists ( " +
+                    "where exists ( " +
                     "  select 1 " +
                     "  from services_ts_filter f " +
                     "  where f.leg1ServiceName = ts_legs.leg1_SERVICE_NAME " +
                     "  and f.leg2ServiceName = ts_legs.leg2_SERVICE_NAME " +
-                    "  and f.transshipmentPortUncode != ts_legs.leg2_LOAD_PORT_UN_CODE " +
+                    "  and f.transshipmentPortUncode = ts_legs.leg2_LOAD_PORT_UN_CODE " +
                     ")"
     ),
 
