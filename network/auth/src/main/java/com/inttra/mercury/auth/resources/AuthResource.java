@@ -115,7 +115,7 @@ public class AuthResource {
         User user = oktaAuthenticator.validateSessionToken(sessionToken);
         User inttraUser = userService.getUser(user.getLoginName());
         Token token = tokenService.generateToken(inttraUser, PASSWORD, null);
-        if (user.getRoles() != null) {
+        if (inttraUser.getRoles() != null) {
             token.setScope(Joiner.on(" ").join(inttraUser.getRoles()));
         }
         return token;
