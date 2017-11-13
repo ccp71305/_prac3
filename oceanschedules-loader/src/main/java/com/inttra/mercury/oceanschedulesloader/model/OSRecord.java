@@ -48,16 +48,16 @@ import java.util.Map;
 @AllArgsConstructor
 public class OSRecord implements Serializable {
     private String SCHEDULE_ID;
-    private String CARRIER_ID;
+    private Long CARRIER_ID;
     private String COMPANY_NAME;
     private String VESSEL_NAME;
     private String VOYAGE_NUMBER;
     private String LLOYDS_NUMBER;
-    private String LOAD_PORT_ID;
+    private Long LOAD_PORT_ID;
     private String LOAD_PORT_DESCRIPTION;
     private String LOAD_PORT_UN_CODE;
     private Timestamp LOAD_DEPARTURE_DATE;
-    private String DESTINATION_PORT_ID;
+    private Long DESTINATION_PORT_ID;
     private String DESTINATION_PORT_DESCRIPTION;
     private String DESTINATION_PORT_UN_CODE;
     private Timestamp DESTINATION_ARRIVAL_DATE;

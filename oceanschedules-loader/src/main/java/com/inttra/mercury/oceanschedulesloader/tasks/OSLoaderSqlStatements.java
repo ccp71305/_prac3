@@ -111,12 +111,12 @@ public enum OSLoaderSqlStatements {
                     " ts_legs.leg2_DESTINATION_ARRIVAL_DATE, " +
                     " ts_legs.leg2_SERVICE_NAME " +
                     "from ts_legs " +
-                    "where not exists ( " +
+                    "where exists ( " +
                     "  select 1 " +
                     "  from services_ts_filter f " +
                     "  where f.leg1ServiceName = ts_legs.leg1_SERVICE_NAME " +
                     "  and f.leg2ServiceName = ts_legs.leg2_SERVICE_NAME " +
-                    "  and f.transshipmentPortUncode != ts_legs.leg2_LOAD_PORT_UN_CODE " +
+                    "  and f.transshipmentPortUncode = ts_legs.leg2_LOAD_PORT_UN_CODE " +
                     ")"
     ),
 
