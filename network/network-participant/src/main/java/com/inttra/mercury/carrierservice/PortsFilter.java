@@ -4,10 +4,13 @@ import com.inttra.mercury.carrierservice.model.Continent;
 import com.inttra.mercury.carrierservice.model.ServicePort;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.OptionalInt;
+import java.util.function.Function;
 
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
 
 /**
  * Each Carrier Service has list of ports, each port assigned to continent.
@@ -18,6 +21,9 @@ import static java.util.stream.Collectors.toList;
  *  For trade lane EU-NA first 4 EU ports are ports of origin, but not the last one.
  *  For trade lane NA-EU all NA ports are ports of origin.
  *  For trade lane AS-NA - no ports available.
+ *
+ *  Often ports are doubled when changing direction, like: arrived to NY, start from NY,
+ *  so that NA-NA are the same ports. That is the reason to return distinct list of ports.
  *
  *  Filter returns all ports of origin which are before the destination.
  */
@@ -37,13 +43,27 @@ public class PortsFilter {
         OptionalInt firstOrigin = getFirstOrigin(servicePorts, origin);
         OptionalInt lastDestination = getLastDestination(servicePorts, destination);
         if (firstOrigin.isPresent() && lastDestination.isPresent()) {
-            return servicePorts.stream()
-                    .filter(servicePort -> servicePort.getContinent() == origin)
-                    .filter(servicePort -> servicePort.getPortOrder() >= firstOrigin.getAsInt())
-                    .filter(servicePort -> servicePort.getPortOrder() < lastDestination.getAsInt())
-                    .collect(toList());
+            final List<ServicePort> matchingPorts = collectMatchingPorts(servicePorts,
+                    firstOrigin.getAsInt(), lastDestination.getAsInt());
+            return distinctByLocation(matchingPorts);
         }
         return Collections.emptyList();
+    }
+
+    private List<ServicePort> distinctByLocation(List<ServicePort> matchingPorts) {
+        return matchingPorts.stream()
+                .collect(toMap(ServicePort::getLocationId, Function.identity(), (first, second) -> second))
+                .values().stream()
+                .sorted(Comparator.comparingInt(ServicePort::getPortOrder))
+                .collect(toList());
+    }
+
+    private List<ServicePort> collectMatchingPorts(List<ServicePort> servicePorts, int firstOrigin, int lastDestination) {
+        return servicePorts.stream()
+                .filter(servicePort -> servicePort.getContinent() == origin)
+                .filter(servicePort -> servicePort.getPortOrder() >= firstOrigin)
+                .filter(servicePort -> servicePort.getPortOrder() < lastDestination)
+                .collect(toList());
     }
 
     private OptionalInt getFirstOrigin(List<ServicePort> servicePorts, Continent origin) {
