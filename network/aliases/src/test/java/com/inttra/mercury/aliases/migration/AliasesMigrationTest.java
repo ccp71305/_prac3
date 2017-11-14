@@ -11,6 +11,8 @@ public class AliasesMigrationTest extends MigrationsTestBase {
 
     public AliasesMigrationTest() {
         super(ImmutableSet.of(
+                ServiceName.NETWORK_PARTICIPANT,
+                ServiceName.GEOGRAPHY,
                 ServiceName.ALIASES
         ));
     }
