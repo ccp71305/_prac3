@@ -9,6 +9,7 @@ import com.inttra.mercury.cam.supply.model.MatchedSupply;
 import com.inttra.mercury.cam.supply.service.SupplyBestMatchService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
@@ -41,6 +42,7 @@ public class SupplyBestMatchResource {
     @GET
     @Path("/best-match")
     @Timed
+    @RolesAllowed({"SUPPLY_VIEW"})
     public MatchedSupply search(@Context SecurityContext securityContext,
                                 @QueryParam("forecastUniqueId") String forecastUniqueId) {
         final User user = (User) securityContext.getUserPrincipal();
