@@ -11,6 +11,7 @@ import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.service.SupplyService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.Valid;
 import javax.ws.rs.Consumes;
@@ -43,6 +44,7 @@ public class SupplyResource {
 
     @GET
     @Timed
+    @RolesAllowed({"SUPPLY_VIEW"})
     public List<Supply> getSupplies(@Context SecurityContext securityContext,
                                     @ValidYearAndWeek @QueryParam("from") Integer from,
                                     @ValidYearAndWeek @QueryParam("to") Integer to) throws NetworkParticipantNotFoundException {
@@ -59,6 +61,7 @@ public class SupplyResource {
 
     @POST
     @Timed
+    @RolesAllowed({"SUPPLY_EDIT"})
     public List<Supply> saveSupplies(@Context SecurityContext securityContext, @Valid MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
         final User user = (User) securityContext.getUserPrincipal();
         try {
@@ -73,6 +76,7 @@ public class SupplyResource {
     @PUT
     @Path("/{id}")
     @Timed
+    @RolesAllowed({"SUPPLY_EDIT"})
     public Supply update(@Context SecurityContext securityContext,
                          @PathParam("id") String supplyId,
                          @Valid Supply supply) {
@@ -87,6 +91,7 @@ public class SupplyResource {
     @DELETE
     @Path("/{id}")
     @Timed
+    @RolesAllowed({"SUPPLY_EDIT"})
     public void deleteById(@Context SecurityContext securityContext,
                            @PathParam("id") String supplyId) {
         final User user = (User) securityContext.getUserPrincipal();

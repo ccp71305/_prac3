@@ -8,6 +8,7 @@ import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.validation.constraints.Min;
 import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
@@ -32,6 +33,7 @@ public class AllocationResource {
     @PUT
     @Path("allocate-teu")
     @Timed
+    @RolesAllowed({"ALLOCATION_EDIT", "ALLOCATION_SUPER"})
     public List<Allocation> update(@Context SecurityContext securityContext,
                                    @QueryParam("forecastId") String forecastId,
                                    @QueryParam("supplyId") String supplyId,

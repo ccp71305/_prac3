@@ -7,6 +7,7 @@ import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeService;
 import com.inttra.mercury.cam.bookingnotice.service.ValidationException;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.POST;
@@ -35,6 +36,7 @@ public class BookingNoticeResource {
 
     @POST
     @Timed
+    @RolesAllowed({"BOOKING_NOTICE_ADD"})
     public Response submitBookingNotices(@Context SecurityContext securityContext,
                                          List<BookingNotice> bookingNotices) {
         final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();

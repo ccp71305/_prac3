@@ -13,6 +13,7 @@ import com.inttra.mercury.cam.supply.search.SupplyManualSearchService;
 import com.inttra.mercury.cam.supply.service.SupplyService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
@@ -48,6 +49,7 @@ public class SupplyManualSearchResource {
     @GET
     @Path("/search/{forecastId}")
     @Timed
+    @RolesAllowed({"SUPPLY_VIEW"})
     public List<Supply> search(@Context SecurityContext securityContext,
                                @PathParam("forecastId") String forecastId,
                                @QueryParam("pol") Integer portOfLoadLocationId,
