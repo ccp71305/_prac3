@@ -9,6 +9,7 @@ import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundExceptio
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.Consumes;
@@ -39,6 +40,7 @@ public class ContractImportResource {
     @Timed
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @RolesAllowed({"CONTRACT_EDIT"})
     public Response importContracts(@FormDataParam("file") InputStream fileInputStream,
                                     @Context SecurityContext securityContext) {
         User user = (User) securityContext.getUserPrincipal();

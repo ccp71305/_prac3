@@ -13,6 +13,7 @@ import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundExceptio
 import io.dropwizard.jersey.jsr310.LocalDateParam;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
@@ -55,6 +56,7 @@ public class ContractResource {
 
     @GET
     @Path("/{contractNumber}")
+    @RolesAllowed({"CONTRACT_VIEW"})
     public Contract getById(@Context SecurityContext securityContext,
                             @PathParam("contractNumber") String contractNumber,
                             @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
@@ -68,6 +70,7 @@ public class ContractResource {
 
     @POST
     @Timed
+    @RolesAllowed({"CONTRACT_EDIT"})
     public Contract save(@Context SecurityContext securityContext, @Valid Contract contract) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
@@ -81,6 +84,7 @@ public class ContractResource {
 
     @PUT
     @Timed
+    @RolesAllowed({"CONTRACT_EDIT"})
     public Contract update(@Context SecurityContext securityContext, @Valid Contract contract) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
@@ -95,6 +99,7 @@ public class ContractResource {
     @DELETE
     @Timed
     @Path("/{contractNumber}")
+    @RolesAllowed({"CONTRACT_EDIT"})
     public void deleteById(@Context SecurityContext securityContext,
                            @PathParam("contractNumber") String contractNumber,
                            @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
