@@ -1,0 +1,1 @@
+ALTER TABLE ParticipantAlias DROP refType;

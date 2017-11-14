@@ -1,0 +1,1 @@
+ALTER TABLE LocationAlias DROP refType;

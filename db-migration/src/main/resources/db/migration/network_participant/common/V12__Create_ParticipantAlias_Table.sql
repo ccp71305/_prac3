@@ -1,4 +1,4 @@
-CREATE TABLE `ParticipantAlias` (
+CREATE TABLE IF NOT EXISTS `ParticipantAlias` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `ownerType` varchar(35) NOT NULL,
   `ownerId` int(11) unsigned NOT NULL,
