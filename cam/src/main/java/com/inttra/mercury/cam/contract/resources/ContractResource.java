@@ -56,7 +56,6 @@ public class ContractResource {
 
     @GET
     @Path("/{contractNumber}")
-    @RolesAllowed({"CONTRACT_VIEW"})
     public Contract getById(@Context SecurityContext securityContext,
                             @PathParam("contractNumber") String contractNumber,
                             @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
