@@ -1,8 +1,10 @@
 package com.inttra.mercury.cam.supply.search;
 
 import com.google.common.collect.ImmutableList;
+import com.inttra.mercury.cam.core.model.CarrierServicePort;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
+import com.inttra.mercury.cam.core.service.external.CachingCarrierServicePortsService;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
@@ -11,9 +13,14 @@ import org.junit.Test;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 public class SupplyManualSearchServiceTest {
-    private SupplyManualSearchService manualSearchService = new SupplyManualSearchService();
+    private CachingCarrierServicePortsService cachingCarrierServicePortsService = mock(CachingCarrierServicePortsService.class);
+    private SupplyManualSearchService manualSearchService = new SupplyManualSearchService(cachingCarrierServicePortsService);
 
     private final Supply supply1 = Supply.builder()
             .details(SupplyDetails.builder()
@@ -148,5 +155,32 @@ public class SupplyManualSearchServiceTest {
 
         //then
         assertThat(result).containsExactly(supply2);
+    }
+
+    @Test
+    public void shouldSearchSupplyByServicePortInclusion() {
+        //given
+        given(cachingCarrierServicePortsService.getPorts(100, "AS-AF"))
+                .willReturn(ImmutableList.of(
+                        new CarrierServicePort(100, 10),
+                        new CarrierServicePort(100, 20)
+                ));
+        Supply supply = Supply.builder()
+                .details(SupplyDetails.builder()
+                        .supplyBy(SupplyBy.SERVICE)
+                        .serviceId(100)
+                        .tradeLane("AS-AF")
+                        .build())
+                .build();
+
+        //when
+        List<Supply> result = manualSearchService.search(ImmutableList.of(supply, supply1, supply2),
+                ManualSearchCriteria.builder()
+                        .portOfLoadLocationId(20)
+                        .build());
+
+        //then
+        assertThat(result).containsOnly(supply);
+        verify(cachingCarrierServicePortsService).getPorts(100, "AS-AF");
     }
 }

@@ -17,10 +17,6 @@ public class ManualSearchCriteria {
     private String contractId;
     private Integer carrierServiceId;
 
-    SeaportPredicate getSeaportPredicate(){
-        return new SeaportPredicate(portOfLoadLocationId);
-    }
-
     Predicate<Supply> getRateTypePredicate() {
         return (supply) -> rateType == null || supply.getRateType() == rateType;
     }
