@@ -122,12 +122,15 @@ public class OceanSchedulesLoaderTask implements Serializable {
                         }
                         if (hasAllFields) {
                             return new ServicesTransshipmentPort(
-                                    servicesTSFields[0],
-                                    servicesTSFields[1],
-                                    servicesTSFields[2],
-                                    servicesTSFields[3]);
+                                    servicesTSFields[0].trim(),
+                                    servicesTSFields[1].trim(),
+                                    servicesTSFields[2].trim(),
+                                    servicesTSFields[3].trim());
                         }
+                        log.warn("Line has empty fields. Line -> '{}'", line);
                     }
+                    log.warn("Line does not have 4 fields: " + servicesTSFields.length);
+                    log.warn("Line -> '{}'", line);
                 }
                 log.warn("Line format error. Line -> '{}'", line);
                 return new ServicesTransshipmentPort();
@@ -141,6 +144,7 @@ public class OceanSchedulesLoaderTask implements Serializable {
 
             // Get list of excluded carriers
             Set<String> excludedCarriers = oceanSchedulesS3FileGrabberTask.getExcludedCarriers(oceanSchedulesLoaderConfig.getS3Config());
+            log.info("Excluded Carrier List: {}", excludedCarriers);
 
             try (SparkSession ss = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate()) {
                 MapFunction sqlResultsToOSRecord = (MapFunction<Row, ElasticSearchOSRecord>) row -> {
