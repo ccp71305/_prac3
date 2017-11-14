@@ -85,7 +85,9 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     private boolean isExemptedPath(ContainerRequestContext containerRequestContext, String path) {
         return "/oceanschedules/services/ping".equals(path)
               || "/network/services/ping".equals(path)
+              || "/network/services/version".equals(path)
               || "/cam/services/ping".equals(path)
+              || "/cam/services/version".equals(path)
               || "/network/auth".equals(path)
               || "/network/auth/validate".equals(path)
               || "/network/auth/token".equals(path)
