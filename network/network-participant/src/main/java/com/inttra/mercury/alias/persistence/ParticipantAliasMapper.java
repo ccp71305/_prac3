@@ -46,7 +46,7 @@ public interface ParticipantAliasMapper {
     @ResultMap("AliasResult")
     @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, ",
             "active, lastModifiedDate, lastModifiedBy",
-            "FROM Alias WHERE id = #{id}"})
+            "FROM " + TABLE_NAME + " WHERE id = #{id}"})
     Alias getAliasById(@Param("id") int id);
 
     @Insert({"INSERT INTO " + TABLE_NAME + " (id, ownerType, ownerId, alias, refId, prime, active, lastModifiedDate, lastModifiedBy) ",
