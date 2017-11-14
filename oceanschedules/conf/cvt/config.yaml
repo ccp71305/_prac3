@@ -49,7 +49,11 @@ metrics:
       tags:
         - ocean-schedules-test            # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
-      #excludes:                             # Optional. Defaults to (none).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
       prefix: inttra.test.oceanschedules   # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".
