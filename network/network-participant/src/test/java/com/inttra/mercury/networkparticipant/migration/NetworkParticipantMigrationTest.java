@@ -11,7 +11,6 @@ public class NetworkParticipantMigrationTest extends MigrationsTestBase {
 
     public NetworkParticipantMigrationTest() {
         super(ImmutableSet.of(
-                ServiceName.ALIASES,
                 ServiceName.NETWORK_PARTICIPANT
         ));
     }

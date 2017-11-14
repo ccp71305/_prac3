@@ -1,0 +1,1 @@
+ALTER TABLE LocationAlias MODIFY refType VARCHAR(35);
