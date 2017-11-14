@@ -1,0 +1,1 @@
+ALTER TABLE ParticipantAlias MODIFY refType VARCHAR(35);
