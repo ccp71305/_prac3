@@ -140,7 +140,7 @@ public class OceanSchedulesS3FileGrabberTask {
         if (carrierExclude == null) {
             log.warn("Could not find carrier excluded file {} in bucket {}", s3Config.getS3CarrierExcludeObjectName(), s3Config.getS3BucketPath());
         } else {
-            try (FileReader fileReaderr = new FileReader(carrierExclude); BufferedReader br = new BufferedReader(fileReaderr)) {
+            try (FileReader fileReader = new FileReader(carrierExclude); BufferedReader br = new BufferedReader(fileReader)) {
                 String line;
                 while ((line = br.readLine()) != null) {
                     line = line.trim();
