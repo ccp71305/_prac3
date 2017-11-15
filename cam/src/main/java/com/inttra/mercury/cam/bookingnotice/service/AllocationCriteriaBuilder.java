@@ -1,6 +1,5 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
-import com.google.inject.Inject;
 import com.inttra.mercury.cam.allocation.service.AllocationSearchCriteria;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeUtil;
@@ -13,6 +12,7 @@ import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
 
+import javax.inject.Inject;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -78,7 +78,7 @@ public class AllocationCriteriaBuilder {
     private Container getContainer(BookingNotice bookingNotice) {
         List<Container> containers = bookingNotice.getContainers();
         if (containers.isEmpty() || containers.size() > 1) {
-            throw new InvalidBookingNoticeException("Multiple containers per request are not supported");
+            throw new InvalidBookingNoticeException("Only one container per bookingNotice is supported.");
         }
 
         return containers.get(0);

@@ -197,7 +197,7 @@ public class AllocationService {
         final Set<Allocation> allocationsResult = new HashSet<>();
 
         if (!optionalForecast.isPresent()) {
-            throw new ForecastSupplyNotFoundException(allocation.getForecastId(), null);
+            throw new ForecastSupplyNotFoundException(allocation.getForecastId(), allocation.getSupplyId());
         }
         final Forecast forecast = optionalForecast.get();
 

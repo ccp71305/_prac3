@@ -7,6 +7,7 @@ import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.redshift.model.BookingState;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.inject.Inject;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -24,7 +25,7 @@ public class BookingNoticeMatcher {
     private final BookingNoticeDao bookingNoticeDao;
     private final BookingAllocationService bookingAllocationService;
 
-    @javax.inject.Inject
+    @Inject
     public BookingNoticeMatcher(AllocationMatchingService allocationMatchingService, BookingNoticeDao bookingNoticeDao,
                                 BookingAllocationService bookingAllocationService) {
         this.allocationMatchingService = allocationMatchingService;
@@ -32,7 +33,7 @@ public class BookingNoticeMatcher {
         this.bookingAllocationService = bookingAllocationService;
     }
 
-    void matchAllocations(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNotices) {
+    public void matchAllocations(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNotices) {
         Map<BookingNoticeIdentifiers, Allocation> identifierToAllocationMap = matchAllRequestParamsWithAllocations(inttraPrincipal, bookingNotices);
 
         Map<BookingNoticeIdentifiers, List<BookingNotice>> identifierToBookingNoticesMap = groupBookingNoticesByIdentifiers(bookingNotices);
@@ -58,15 +59,14 @@ public class BookingNoticeMatcher {
                                                                                    List<BookingNotice> bookingNotices) {
         List<BookingNotice> requests = getRequestNotices(bookingNotices);
         Map<BookingNoticeIdentifiers, Allocation> identifierToAllocationMap = new HashMap<>();
-        requests.forEach(requestNotice -> matchRequestBkNoticeAndUpdateAllocation(inttraPrincipal, requestNotice, identifierToAllocationMap));
+        requests.forEach(requestNotice -> matchRequestBookingNoticeAndUpdateAllocation(inttraPrincipal, requestNotice, identifierToAllocationMap));
         return identifierToAllocationMap;
     }
 
-    private void matchRequestBkNoticeAndUpdateAllocation(InttraPrincipal inttraPrincipal, BookingNotice requestNotice,
-                                                         Map<BookingNoticeIdentifiers, Allocation>
-                                                                 identifierToAllocationMap) {
+    private void matchRequestBookingNoticeAndUpdateAllocation(InttraPrincipal inttraPrincipal, BookingNotice requestNotice,
+                                                              Map<BookingNoticeIdentifiers, Allocation>
+                                                                      identifierToAllocationMap) {
         try {
-            requestNotice.setBookerParticipantId("834286"); //TODO: hardcoded
             Allocation allocation = allocationMatchingService.matchAllocation(requestNotice);
             requestNotice.setMatched(true);
             BookingNoticeIdentifiers bookingNoticeIdentifiers = BookingNoticeIdentifiers.builder()
@@ -92,8 +92,10 @@ public class BookingNoticeMatcher {
 
     private List<BookingNotice> addBookingNoticesFromAllSources(BookingNoticeIdentifiers bookingNoticeIdentifiers,
                                                                 List<BookingNotice> newBookingNotices) {
-        return Stream.of(newBookingNotices, getBookingNoticesByFFRef(bookingNoticeIdentifiers.getFfReferenceNumber()))
-                .flatMap(Collection::stream)  //getBookingNoticesByInttraRef(ffRef.getFfReferenceNumber()
+        return Stream.of(newBookingNotices,
+                getBookingNoticesByFFRef(bookingNoticeIdentifiers.getFfReferenceNumber()),
+                getBookingNoticesByINTTRARef(bookingNoticeIdentifiers.getInttraReferenceNumber()))
+                .flatMap(Collection::stream)
                 .collect(Collectors.toList());
     }
 
@@ -168,4 +170,9 @@ public class BookingNoticeMatcher {
     private List<BookingNotice> getBookingNoticesByFFRef(String freightForwardReference) {
         return bookingNoticeDao.getBookingNoticesByFreightForwarderRef(freightForwardReference);
     }
+
+    private List<BookingNotice> getBookingNoticesByINTTRARef(String inttraReference) {
+        return bookingNoticeDao.getBookingNoticesByINTTRARef(inttraReference);
+    }
+
 }
