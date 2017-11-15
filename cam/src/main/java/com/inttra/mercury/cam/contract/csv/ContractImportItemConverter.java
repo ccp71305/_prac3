@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 
 /**
  * Class is responsible for initial conversion and basic validation of csv record.
@@ -23,6 +24,7 @@ import java.util.function.Function;
  */
 public class ContractImportItemConverter implements Function<ContractCsvRecord, ContractImportItem> {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("d/M/yyyy");
+    public static final Pattern CONTRACT_NUMBER_REGEX = Pattern.compile("[a-zA-Z0-9_.-]{1,35}");
 
     static final String CANNOT_PARSE_START_DATE = "Cannot parse start date, dd/MM/YYYY format is required";
     static final String CANNOT_PARSE_EXPIRATION_DATE = "Cannot parse expiration date, dd/MM/YYYY format is required";
@@ -32,6 +34,7 @@ public class ContractImportItemConverter implements Function<ContractCsvRecord, 
     static final String CONTRACT_NUMBER_BLANK = "Contract number cannot be blank";
     static final String CANNOT_FIND_CARRIER = "Cannot find carrier by SCAC connected to company";
     static final String CARRIER_SCAC_BLANK = "Carrier SCAC cannot be blank";
+    public static final String CONTRACT_NUMBER_WRONG_FORMAT = "Contract number is of wrong format";
 
     private final Integer globalParticipantId;
     private final Map<String, NetworkParticipant> scacToParticipantId;
@@ -121,7 +124,11 @@ public class ContractImportItemConverter implements Function<ContractCsvRecord, 
 
     private void setContractNumber(String contractNumber, Contract contract, List<ContractImportValidationError> validationErrors) {
         if (StringUtils.isNotBlank(contractNumber)) {
-            contract.setContractNumber(contractNumber);
+            if (!CONTRACT_NUMBER_REGEX.matcher(contractNumber).matches()) {
+                validationErrors.add(new ContractImportValidationError(ContractCsvRecord.CONTRACT_NUMBER, CONTRACT_NUMBER_WRONG_FORMAT));
+            } else {
+                contract.setContractNumber(contractNumber);
+            }
         } else {
             validationErrors.add(new ContractImportValidationError(ContractCsvRecord.CONTRACT_NUMBER, CONTRACT_NUMBER_BLANK));
         }

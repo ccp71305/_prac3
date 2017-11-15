@@ -1,9 +1,9 @@
 [
   {
-    "uniqueId": "190|CONTRACT #2|18184|19274",
+    "uniqueId": "190|CONTRACT-2|18184|19274",
     "globalParticipantId": 190,
     "carrierParticipantId": 120,
-    "contractNumber": "Contract #2",
+    "contractNumber": "Contract-2",
     "effectiveFrom": "2019-10-15",
     "effectiveUntil": "2022-10-09",
     "carrierName": "Maersk Line",

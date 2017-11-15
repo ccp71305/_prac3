@@ -3,7 +3,7 @@
     "row": {
       "rowNumber": 1,
       "Carrier ID": "MAEU",
-      "Contract Number": "Contract #2",
+      "Contract Number": "Contract-2",
       "Start Date": "15/10/2019",
       "Expiration Date": "9/10/2022",
       "Comment": "No comments",
@@ -22,7 +22,7 @@
     "row": {
       "rowNumber": 2,
       "Carrier ID": "CMDU",
-      "Contract Number": "Contract #2",
+      "Contract Number": "Contract-2",
       "Start Date": "15/10/2019",
       "Expiration Date": "09/10/2022",
       "Comment": "No comments",
