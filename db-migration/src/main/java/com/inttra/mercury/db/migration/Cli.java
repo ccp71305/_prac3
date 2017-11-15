@@ -8,7 +8,7 @@ import org.apache.commons.cli.Option;
 import org.apache.commons.cli.Options;
 import org.apache.commons.cli.ParseException;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -45,8 +45,8 @@ public class Cli {
     private Set<String> getProjectNames(String projectsArg) throws ParseException {
         List<String> inputProjectNames = parseProjectNames(asList(projectsArg.split(",")));
 
-        Set<String> projectsToMigrate = new HashSet<>();
-        Set<String> unknownProjects = new HashSet<>();
+        Set<String> projectsToMigrate = new LinkedHashSet<>();
+        Set<String> unknownProjects = new LinkedHashSet<>();
 
         for (String project: inputProjectNames) {
             if (ALL_SERVICES_ALIAS.equalsIgnoreCase(project)) {
