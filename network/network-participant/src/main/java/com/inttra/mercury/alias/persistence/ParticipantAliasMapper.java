@@ -30,7 +30,7 @@ public interface ParticipantAliasMapper {
             " WHERE " +
             "ownerType = #{ownerType} AND " +
             "ownerId = #{ownerId} AND " +
-            "alias = #{alias}'"})
+            "alias = #{alias}"})
     Alias findByAliasName(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("alias") String alias);
 
     @ResultMap("AliasResult")
