@@ -1,14 +1,17 @@
 package com.inttra.mercury.cam.supply.service;
 
+import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.model.CarrierService;
+import com.inttra.mercury.cam.core.model.CarrierServicePort;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.external.CachingCarrierServicePortsService;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
@@ -39,9 +42,12 @@ import java.util.List;
 import java.util.Random;
 import java.util.stream.IntStream;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -96,7 +102,7 @@ public class SupplyBestMatchServiceTest {
                 validator,
                 new SupplyFactory(auditService),
                 auditService);
-        supplyBestMatchService = new SupplyBestMatchService(supplyService);
+        supplyBestMatchService = new SupplyBestMatchService(supplyService, new CachingCarrierServicePortsService(serviceServiceClient));
     }
 
     @Test
@@ -425,5 +431,39 @@ public class SupplyBestMatchServiceTest {
         }
     }
 
+    @Test
+    public void shouldMatchSuppliesByService() {
+        //given
+        given(serviceServiceClient.getPorts(100, "AS-AF"))
+                .willReturn(ImmutableList.of(
+                        new CarrierServicePort(100, 10),
+                        new CarrierServicePort(100, 20)
+                ));
+        Supply supply = Supply.builder()
+                .rateType(RateType.FAK)
+                .details(SupplyDetails.builder()
+                        .supplyBy(SupplyBy.SERVICE)
+                        .serviceId(100)
+                        .tradeLane("AS-AF")
+                        .build())
+                .build();
+        //when
+        MatchedSupply result = supplyBestMatchService.findMatchedSupplies(ImmutableList.of(supply),
+                Forecast.builder()
+                        .details(ForecastDetails.builder()
+                                .portOfLoad(new Seaport(20))
+                                .allocationPreferences(ImmutableList.of(
+                                        AllocationPreference.builder()
+                                                .rateType(RateType.FAK)
+                                                .build()
+                                ))
+                                .build())
+                        .build());
 
+        //then
+        assertThat(result.getAllocationPreferenceMatches())
+                .isNotEmpty().hasSize(1);
+        assertThat(result.getAllocationPreferenceMatches().get(0)).containsOnly(supply);
+        verify(serviceServiceClient).getPorts(100, "AS-AF");
+    }
 }
