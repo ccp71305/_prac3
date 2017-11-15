@@ -5,6 +5,7 @@ import lombok.Getter;
 
 import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Year;
 import java.time.temporal.WeekFields;
 import java.util.regex.Pattern;
@@ -27,6 +28,11 @@ public final class YearAndWeek {
         checkValidValue(week, year);
         this.week = week;
         this.year = year;
+    }
+
+    public YearAndWeek(LocalDateTime localDateTime) {
+        this.week = localDateTime.get(WeekFields.ISO.weekOfYear());
+        this.year = localDateTime.getYear();
     }
 
     public static YearAndWeek valueOf(Integer yearAndWeek) {

@@ -11,8 +11,10 @@ public class BookingRecord {
     private Long bookingId;
     private Integer statusId;
     private String statusDescription;
+    private LocalDateTime dateOfIssue;
     private Integer bookerCompanyId;
     private Integer carrierCompanyId;
+    private String inttraReference;
     private String mainPortOfLoadUnlocode;
     private LocalDateTime mainEstimatedDepartureDateTime;
     private String mainTransportName;

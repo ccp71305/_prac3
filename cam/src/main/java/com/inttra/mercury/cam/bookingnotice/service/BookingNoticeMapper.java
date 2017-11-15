@@ -37,9 +37,11 @@ public class BookingNoticeMapper {
         List<Container> containers = getContainers(booking);
 
         BookingNotice bookingNotice = new BookingNotice();
-
         bookingNotice.setState(BookingState.getById(booking.getStatusId()).getCode());
+        bookingNotice.setCreatedDateTimeUTC(booking.getDateOfIssue());
+        bookingNotice.setBookerParticipantId(getBookerParitipantId(booking.getBookerCompanyId()));
         bookingNotice.setCarrier(carrier);
+        bookingNotice.setInttraReference(booking.getInttraReference());
         bookingNotice.setFirstMainCarriage(firstMainCarriage);
         bookingNotice.setLastMainCarriage(lastMainCarriage);
         bookingNotice.setContainers(containers);
@@ -94,4 +96,14 @@ public class BookingNoticeMapper {
         return carrier;
     }
 
+    private String getBookerParitipantId(Integer inttraCompanyId) {
+        Optional<NetworkParticipant> networkParticipant = networkParticipantsClient.getNetworkParticipantByInttraCompanyId(inttraCompanyId);
+        if (networkParticipant.isPresent()) {
+            return networkParticipant.get().getGlobalParentId() != null ?
+                    networkParticipant.get().getGlobalParentId().toString() :
+                    null;
+        } else {
+            throw new RuntimeException("No Booker Participant Found");
+        }
+    }
 }
