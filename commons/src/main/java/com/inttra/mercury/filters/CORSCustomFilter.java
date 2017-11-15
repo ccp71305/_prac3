@@ -1,7 +1,12 @@
 package com.inttra.mercury.filters;
 
 import com.google.common.base.Strings;
-import static com.google.common.net.HttpHeaders.*;
+import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS;
+import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS;
+import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS;
+import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN;
+import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS;
+import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_MAX_AGE;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import java.io.IOException;
 import javax.ws.rs.container.ContainerRequestContext;
