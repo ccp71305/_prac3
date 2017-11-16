@@ -55,7 +55,7 @@ public class ExternalConfirmBookingAllocationRuleTest {
         Optional<BookingAllocation> bookingAllocation = externalConfirmBookingAllocationRule.getBookingAllocation(bookingNotices);
 
         //then
-        assertThat(bookingAllocation.get().getTeu()).isEqualTo(4.0);
+        assertThat(bookingAllocation.get().getTeu()).isEqualTo(2.0);
         assertThat(bookingAllocation.get().getState()).isEqualTo(Confirmed);
     }
 

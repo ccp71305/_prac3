@@ -61,7 +61,7 @@ public class INTTRAConfirmBookingAllocationRuleTest {
         Optional<BookingAllocation> bookingAllocation = inttraConfirmBookingAllocationRule.getBookingAllocation(bookingNotices);
 
         //then
-        assertThat(bookingAllocation.get().getTeu()).isEqualTo(8.0);
+        assertThat(bookingAllocation.get().getTeu()).isEqualTo(4.0);
         assertThat(bookingAllocation.get().getState()).isEqualTo(Confirmed);
     }
 

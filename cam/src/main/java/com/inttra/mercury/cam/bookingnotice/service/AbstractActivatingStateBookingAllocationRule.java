@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.bookingnotice.service;
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
+import com.inttra.mercury.cam.core.TeuUtil;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 import com.inttra.mercury.cam.redshift.model.BookingState;
@@ -24,16 +25,14 @@ public abstract class AbstractActivatingStateBookingAllocationRule implements Bo
     }
 
     protected double calculateTotalTEU(List<Container> containers) {
-        double total = 0;
-        for (Container container : containers) {
-            Optional<ContainerType> containerType = containerTypeService.getContainerType(container.getContainerISOCode());
-            if (containerType.isPresent()) {
-                total = total + container.getCount() * containerType.get().getTeu();
-            } else {
-                throw new RuntimeException("Container Type Not in List");
-            }
+        Container container = containers.get(0);
+        Optional<ContainerType> containerType = containerTypeService.getContainerType(container.getContainerISOCode());
+
+        if (containerType.isPresent()) {
+            return TeuUtil.calculateTeu(containerType.get(), container.getCount());
+        } else {
+            throw new RuntimeException("unknown Container type.");
         }
-        return total;
     }
 
     protected boolean isExternalSource(BookingNotice bookingNotice) {

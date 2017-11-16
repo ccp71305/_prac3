@@ -36,7 +36,7 @@ public class BookingNoticeMatcherTest {
     private BookingNoticeMatcherHelper bookingNoticeMatcherHelper;
 
     @InjectMocks
-    private BookingNoticeMatcher BookingNoticeMatcher;
+    private BookingNoticeMatcher bookingNoticeMatcher;
 
     @Test
     public void shouldMatchForNewAllocationMappings() {
@@ -50,7 +50,7 @@ public class BookingNoticeMatcherTest {
         List<BookingNotice> bookingNotices = Arrays.asList(externalRequestBookingNotice);
 
         //when
-        BookingNoticeMatcher.matchAllocations(inttraPrincipal, bookingNotices);
+        bookingNoticeMatcher.matchAllocations(inttraPrincipal, bookingNotices);
 
         //then
         verify(allocationMatchingService).matchAllocations(any());
