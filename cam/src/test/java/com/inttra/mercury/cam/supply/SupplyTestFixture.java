@@ -4,11 +4,11 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.service.AuditService;
-import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.resources.SupplyResource;
 import com.inttra.mercury.cam.supply.service.SupplyExternalDataCollector;
 import com.inttra.mercury.cam.supply.service.SupplyExternalDataValidator;
 import com.inttra.mercury.cam.supply.service.SupplyFactory;
+import com.inttra.mercury.cam.supply.service.SupplyImportService;
 import com.inttra.mercury.cam.supply.service.SupplyService;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
@@ -37,6 +37,6 @@ public abstract class SupplyTestFixture extends TestDataContext {
                     .setAuthenticator(credentials -> Optional.of(user))
                     .setPrefix("Bearer")
                     .buildAuthFilter())
-            .addResource(new SupplyResource(supplyService))
+            .addResource(new SupplyResource(supplyService, new SupplyImportService()))
             .build();
 }

@@ -11,7 +11,7 @@ import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.excel.forecast.ExcelRowToForecastMapper;
-import com.inttra.mercury.cam.excel.forecast.ExcelRowsThresholdExceeded;
+import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
 import com.inttra.mercury.cam.excel.forecast.ForecastExcelRow;
 import com.inttra.mercury.cam.excel.forecast.ForecastRecordParser;
 import com.inttra.mercury.cam.forecast.model.Forecast;

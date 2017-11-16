@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.excel.forecast;
+package com.inttra.mercury.cam.excel;
 
 public class ExcelRowsThresholdExceeded extends RuntimeException {
 
