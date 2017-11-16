@@ -47,14 +47,14 @@ serviceDefinitions:
   - name: carrier-service
     uri: https://mercury-api.alpha.inttra.com
 
-dynamoDBPrefix: jva001_inttra_dev_cfast_
+dynamoDBPrefix: inttra_int_cfast_
 
 redshiftDataSource:
   driverClass: com.amazon.redshift.jdbc42.Driver
   # plain text user. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
-  user: edwudl_prod
+  user: ${awsps:/inttra/int/cam/mercuryservices/redshift/login}
   # # plain text password. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
-  password: edwudlInttra1
+  password: ${awsps:/inttra/int/cam/mercuryservices/redshift/password}
   url: jdbc:redshift://redshift-dvarsdw-1a8r0qkmbuptu.clg1zd6gqwew.us-east-1.redshift.amazonaws.com:5439/inttrars
   # Connection pool Settings
   initialSize: 1
