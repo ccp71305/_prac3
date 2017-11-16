@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.util;
 
 /**
- * holds api resource owner name values format: networkParticipantName(carrierId)
+ * holds api resource owner name values format: networkParticipantName(scac)
  *
  */
 public enum ResourceOwner {
