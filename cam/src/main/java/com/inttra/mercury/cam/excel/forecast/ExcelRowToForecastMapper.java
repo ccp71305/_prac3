@@ -149,11 +149,13 @@ public class ExcelRowToForecastMapper {
             LocalDate effectiveTo   = StringUtils.isNotEmpty(contractEffectiveTo)  ? LocalDate.parse(contractEffectiveTo, DATE_FORMATTER)   :null;
             String contractId = Contract.constructPrimaryKey(globalParticipantId, contractNumber, effectiveFrom, effectiveTo);
             allocationPreference.setContractId(contractId);
+            allocationPreference.setContractNumber(contractNumber);
         }
 
         if (isNotBlank(carrierScac)) {
             NetworkParticipant carrierParticipant = networkParticipantClient.findNetworkParticipantByScac(carrierScac).orElseThrow(() -> new ExcelConversionException("Unable to find carrier with SCAC: " + carrierScac));
             allocationPreference.setCarrierParticipantId(carrierParticipant.getId());
+            allocationPreference.setCarrierName(carrierParticipant.getName());
 
             if (isNotBlank(serviceName)) {
                 CarrierService service = findService(carrierParticipant.getId(), serviceName);
