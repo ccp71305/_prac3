@@ -109,6 +109,7 @@ public class BookingNoticeMapperTest {
         BookingRecord booking = new BookingRecord();
         booking.setStatusId(3);
         booking.setContainers(emptyList());
+        booking.setBookerCompanyId(896990);
         booking.setParties(emptyList());
         booking.setReferences(emptyList());
         return booking;
@@ -117,5 +118,9 @@ public class BookingNoticeMapperTest {
     private void initNetworkParticipantClientMock() {
         NetworkParticipant maerskParticipant = new NetworkParticipant(1, "Maersk", CARRIER_COMPANY_ID, MAERSK_SCAC, 1);
         given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(eq(CARRIER_COMPANY_ID))).willReturn(Optional.of(maerskParticipant));
+
+        NetworkParticipant jasParticipant = new NetworkParticipant(2, "JAS", CARRIER_COMPANY_ID, MAERSK_SCAC, 1);
+        given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(eq(896990))).willReturn(Optional.of(jasParticipant));
+
     }
 }

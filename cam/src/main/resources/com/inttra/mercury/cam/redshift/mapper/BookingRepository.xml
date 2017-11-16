@@ -7,8 +7,10 @@
         b.udl_booking_id as udl_booking_id,
         b.status_id as status_id,
         b.status_desc as status_desc,
+        b.date_of_issue as date_of_issue,
         b.booker_company_id as booker_company_id,
         b.carrier_company_id as carrier_company_id,
+        b.inttra_reference as inttra_reference,
         b.main_pol_city_un_code as main_pol_city_un_code,
         b.main_pol_etd as main_pol_etd,
         b.main_transport_name as main_transport_name,
@@ -59,8 +61,10 @@
         <id property="bookingId" column="udl_booking_id"/>
         <result property="statusId" column="status_id"/>
         <result property="statusDescription" column="status_desc"/>
+        <result property="dateOfIssue" column="date_of_issue"/>
         <result property="bookerCompanyId" column="booker_company_id"/>
         <result property="carrierCompanyId" column="carrier_company_id"/>
+        <result property="inttraReference" column="inttra_reference"/>
         <result property="mainPortOfLoadUnlocode" column="main_pol_city_un_code"/>
         <result property="mainEstimatedDepartureDateTime" column="main_pol_etd"/>
         <result property="mainTransportName" column="main_transport_name"/>

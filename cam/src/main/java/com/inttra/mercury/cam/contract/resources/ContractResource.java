@@ -9,6 +9,7 @@ import com.inttra.mercury.cam.contract.exceptions.CarrierIsNotConnectedException
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
+import com.inttra.mercury.cam.core.HttpStatus;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
 import lombok.extern.slf4j.Slf4j;
@@ -38,8 +39,6 @@ import java.util.Optional;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 public class ContractResource {
-    private static final int VALIDATION_FAILED_STATUS = 422;
-
     private final ContractService contractService;
 
     @Inject
@@ -77,7 +76,7 @@ public class ContractResource {
         } catch (NetworkParticipantNotFoundException | ContractAlreadyExistsException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         } catch (CarrierIsNotConnectedException | AccountIsNotConnectedException e) {
-            throw new WebApplicationException(e.getMessage(), VALIDATION_FAILED_STATUS);
+            throw new WebApplicationException(e.getMessage(), HttpStatus.UNPROCESSABLE_ENTITY);
         }
     }
 
@@ -91,7 +90,7 @@ public class ContractResource {
         } catch (NetworkParticipantNotFoundException | CannotEditContractException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         } catch (CarrierIsNotConnectedException | AccountIsNotConnectedException e) {
-            throw new WebApplicationException(e.getMessage(), VALIDATION_FAILED_STATUS);
+            throw new WebApplicationException(e.getMessage(), HttpStatus.UNPROCESSABLE_ENTITY);
         }
     }
 

@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.forecast.service;
 
 
 import com.google.common.base.Preconditions;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
@@ -65,10 +66,10 @@ public class ForecastService {
         return forecastDao.saveAll(forecasts);
     }
 
-    public Forecast save(final User user, final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
-        final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(Collections.singletonList(forecast), user.getCompanyId());
+    public Forecast save(final InttraPrincipal inttraPrincipal, final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
+        final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(Collections.singletonList(forecast), inttraPrincipal.getCompanyId());
         forecastEnricher.enrichWithExternalData(forecast, externalData);
-        forecast.setAudit(auditService.generateAudit(forecast, user));
+        forecast.setAudit(auditService.generateAudit(forecast, inttraPrincipal));
         return forecastDao.save(forecast);
     }
 

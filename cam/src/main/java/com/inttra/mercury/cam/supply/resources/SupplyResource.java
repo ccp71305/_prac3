@@ -2,18 +2,24 @@ package com.inttra.mercury.cam.supply.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.core.HttpStatus;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
+import com.inttra.mercury.cam.excel.ExcelWorkbook;
+import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.service.SupplyImportService;
 import com.inttra.mercury.cam.supply.service.SupplyService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.Valid;
+import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -36,10 +42,12 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 public class SupplyResource {
     private final SupplyService supplyService;
+    private final SupplyImportService supplyImportService;
 
     @Inject
-    public SupplyResource(SupplyService supplyService) {
+    public SupplyResource(SupplyService supplyService, SupplyImportService supplyImportService) {
         this.supplyService = supplyService;
+        this.supplyImportService = supplyImportService;
     }
 
     @GET
@@ -99,6 +107,24 @@ public class SupplyResource {
             supplyService.delete(supplyId, user);
         } catch (SupplyService.CannotDeleteSupplyException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @POST
+    @Path("/import")
+    @RolesAllowed({"SUPPLY_EDIT"})
+    public Response importSupplies(@Context SecurityContext securityContext,
+                                    @Valid ExcelWorkbook workbook) {
+        final User user = (User) securityContext.getUserPrincipal();
+        try {
+            ImportResult importResult = supplyImportService.importSupplies(workbook, user);
+            if (importResult.getValidationErrors().isEmpty()) {
+                return Response.status(Response.Status.OK).entity(importResult).build();
+            }
+            return Response.status(HttpStatus.UNPROCESSABLE_ENTITY).entity(importResult).build();
+
+        } catch (NetworkParticipantNotFoundException | ExcelRowsThresholdExceeded e) {
+            throw new BadRequestException(e.getMessage(), e);
         }
     }
 }

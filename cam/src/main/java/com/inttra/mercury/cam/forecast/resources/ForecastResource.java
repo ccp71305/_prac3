@@ -2,13 +2,14 @@ package com.inttra.mercury.cam.forecast.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.core.HttpStatus;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ImportResult;
-import com.inttra.mercury.cam.excel.forecast.ExcelRowsThresholdExceeded;
+import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
 import com.inttra.mercury.cam.forecast.service.ForecastImportService;
@@ -39,9 +40,6 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 public class ForecastResource {
-
-    private static final int UNPROCESSABLE_ENTITY_STATUS = 422;
-
     private final ForecastService forecastService;
     private final ForecastImportService forecastImportService;
 
@@ -79,7 +77,7 @@ public class ForecastResource {
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
-            throw new WebApplicationException(e.getMessage(),Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
         }
     }
 
@@ -97,7 +95,7 @@ public class ForecastResource {
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
-            throw new WebApplicationException(e.getMessage(),Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
         }
     }
 
@@ -112,9 +110,9 @@ public class ForecastResource {
             if (importResult.getValidationErrors().isEmpty()) {
                 return Response.status(Response.Status.OK).entity(importResult).build();
             }
-            return Response.status(UNPROCESSABLE_ENTITY_STATUS).entity(importResult).build();
+            return Response.status(HttpStatus.UNPROCESSABLE_ENTITY).entity(importResult).build();
 
-        } catch (NetworkParticipantNotFoundException|ExcelRowsThresholdExceeded e) {
+        } catch (NetworkParticipantNotFoundException | ExcelRowsThresholdExceeded e) {
             throw new BadRequestException(e.getMessage(), e);
         }
     }

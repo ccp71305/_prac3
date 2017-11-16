@@ -3,7 +3,7 @@ package com.inttra.mercury.cam.forecast.service;
 import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
-import com.inttra.mercury.cam.excel.forecast.ExcelRowsThresholdExceeded;
+import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
 import org.assertj.core.api.Assertions;
 import org.junit.Test;
 import org.junit.runner.RunWith;

@@ -22,7 +22,7 @@ public class BookingNoticeDao extends AbstractDynamoDBRepository<BookingNotice, 
         super(mapper);
     }
 
-    public List<BookingNotice> getBookingNotices(String freightForwarderReference) {
+    public List<BookingNotice> getBookingNoticesByFreightForwarderRef(String freightForwarderReference) {
         final Map<String, AttributeValue> eav = new HashMap<>();
         eav.put(":freightForwarderReference", new AttributeValue().withS(freightForwarderReference));
 
@@ -30,6 +30,32 @@ public class BookingNoticeDao extends AbstractDynamoDBRepository<BookingNotice, 
                 .withIndexName("globalFreightForwarderReference-index")
                 .withConsistentRead(false)
                 .withKeyConditionExpression("freightForwarderReference = :freightForwarderReference")
+                .withExpressionAttributeValues(eav);
+
+        return query(queryExpression);
+    }
+
+    public List<BookingNotice> getBookingNoticesByINTTRARef(String inttraReference) {
+        final Map<String, AttributeValue> eav = new HashMap<>();
+        eav.put(":inttraReference", new AttributeValue().withS(inttraReference));
+
+        final DynamoDBQueryExpression<BookingNotice> queryExpression = new DynamoDBQueryExpression<BookingNotice>()
+                .withIndexName("globalInttraReference-index")
+                .withConsistentRead(false)
+                .withKeyConditionExpression("inttraReference = :inttraReference")
+                .withExpressionAttributeValues(eav);
+
+        return query(queryExpression);
+    }
+
+    public List<BookingNotice> getBookingNoticesByCarrierBookingNumber(String carrierBookingNumber) {
+        final Map<String, AttributeValue> eav = new HashMap<>();
+        eav.put(":carrierBookingNumber", new AttributeValue().withS(carrierBookingNumber));
+
+        final DynamoDBQueryExpression<BookingNotice> queryExpression = new DynamoDBQueryExpression<BookingNotice>()
+                .withIndexName("globalCarrierBookingNumber-index")
+                .withConsistentRead(false)
+                .withKeyConditionExpression("carrierBookingNumber = :carrierBookingNumber")
                 .withExpressionAttributeValues(eav);
 
         return query(queryExpression);

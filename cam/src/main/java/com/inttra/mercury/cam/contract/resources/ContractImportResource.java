@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.exceptions.CsvImportValidationException;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractImportService;
+import com.inttra.mercury.cam.core.HttpStatus;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataParam;
@@ -29,7 +30,6 @@ import java.util.List;
 @Slf4j
 @Produces(MediaType.APPLICATION_JSON)
 public class ContractImportResource {
-    private static final int VALIDATION_FAILED_STATUS = 422;
     private final ContractImportService contractImportService;
 
     @Inject
@@ -50,7 +50,7 @@ public class ContractImportResource {
                     .entity(contractImportItems)
                     .build();
         } catch (CsvImportValidationException e) {
-            return Response.status(VALIDATION_FAILED_STATUS)
+            return Response.status(HttpStatus.UNPROCESSABLE_ENTITY)
                     .entity(e.getInvalidItems())
                     .build();
         } catch (NetworkParticipantNotFoundException e) {

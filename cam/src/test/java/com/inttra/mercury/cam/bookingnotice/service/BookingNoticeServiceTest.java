@@ -1,7 +1,7 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
 import com.google.common.collect.ImmutableList;
-import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeError;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
@@ -26,10 +26,13 @@ import static org.mockito.Mockito.verifyZeroInteractions;
 public class BookingNoticeServiceTest {
 
     @Mock
-    private User user;
+    private InttraPrincipal inttraPrincipal;
 
     @Mock
     private BookingNoticeValidator bookingNoticeValidator;
+
+    @Mock
+    private BookingNoticeMatcher bookingNoticeMatcher;
 
     @Mock
     private BookingNoticeDao bookingNoticeDao;
@@ -38,17 +41,30 @@ public class BookingNoticeServiceTest {
     private BookingNoticeService bookingNoticeService;
 
     @Test
-    public void shouldInvokeWriterAndReturnValidTrackingId() {
+    public void shouldInvokePersistenceWriterAndReturnValidTrackingId() {
         //given
         List<BookingNotice> bookingNotices = Stream.of(BookingNotice.builder().build()).collect(Collectors.toList());
 
         //when
-        String response = bookingNoticeService.submitBookingNotices(bookingNotices, user);
+        String response = bookingNoticeService.submitBookingNotices(inttraPrincipal, bookingNotices);
 
         //then
         assertThat(response).hasSize(36);
         verify(bookingNoticeDao).saveAll(any());
     }
+
+    @Test
+    public void shouldInvokeMatcher() {
+        //given
+        List<BookingNotice> bookingNotices = Stream.of(BookingNotice.builder().build()).collect(Collectors.toList());
+
+        //when
+        String response = bookingNoticeService.submitBookingNotices(inttraPrincipal, bookingNotices);
+
+        //then
+        verify(bookingNoticeMatcher).matchAllocations(any(), any());
+    }
+
 
     @Test
     public void shouldThrowValidationException() {
@@ -59,8 +75,8 @@ public class BookingNoticeServiceTest {
 
         //when
         assertThatThrownBy(() -> bookingNoticeService.submitBookingNotices(
-                bookingNotices,
-                user))
+                any(),
+                bookingNotices))
                 .isExactlyInstanceOf(ValidationException.class);
 
         //then
@@ -70,10 +86,10 @@ public class BookingNoticeServiceTest {
     @Test
     public void shouldInvokeBookingNoticeDaoWithFreightForwardReference() {
         // when
-        bookingNoticeService.getBookingNotices("test");
+        bookingNoticeService.getBookingNoticesByFreightForwarderRef("test");
 
         // then
-        verify(bookingNoticeDao).getBookingNotices(any(String.class));
+        verify(bookingNoticeDao).getBookingNoticesByFreightForwarderRef(any(String.class));
     }
 
 }
