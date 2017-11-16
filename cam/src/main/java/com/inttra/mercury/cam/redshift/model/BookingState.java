@@ -26,6 +26,15 @@ public enum BookingState {
         return UNKNOWN;
     }
 
+    public static BookingState getByCode(String code) {
+        for (BookingState state : values()) {
+            if (state.code.equals(code)) {
+                return state;
+            }
+        }
+        return UNKNOWN;
+    }
+
     public static boolean isCodeValid(String code) {
         for (BookingState bookingState : BookingState.values()) {
             if (bookingState.getCode().equals(code)) {

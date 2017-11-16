@@ -21,4 +21,10 @@ public class Allocation {
 
     private int quantity;
 
+    private double bookedTEU;
+
+    private String fFReferenceNumber;
+
+    private String inttraReferenceNumber;
+
 }

@@ -1,6 +1,5 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
-import com.google.common.collect.ImmutableList;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
@@ -88,7 +87,7 @@ public class BookingNoticeValidator {
     }
 
     protected void validateCarrierAndAddErrors(Carrier carrier, int index, List<BookingNoticeError> errors) {
-        if (isCarrierScacNotNull(carrier) && !isCarrierScacValid(carrier) ) {
+        if (isCarrierScacNotNull(carrier) && !isCarrierScacValid(carrier)) {
             addError(index, "InvalidCarrierSCAC", errors);
         }
     }
