@@ -10,6 +10,7 @@ public enum ResourceOwner {
     HAMBURG_SUD("sudu"),
     ALIANCA("anrm"),
     CCNI("ccnr"),
+    WEC_LINES("wecc"),
     UNKNOWN("unknown");
 
     private final String owner;
