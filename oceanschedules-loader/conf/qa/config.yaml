@@ -7,8 +7,8 @@ elasticSearchConfig:
   requires_authorization: true
 
 s3Config:
-  s3BucketPath: inttra2-qa-osifc
-  s3OSCarrierDataObjectName: carrierschedule.tar.gz
+  s3BucketPath: inttra-config
+  s3OSCarrierDataObjectName: qa/oceanschedules-loader/carrierschedule.tar.gz
   fileStashLocation: /app/oceanschedules-loader/carrierschedules
   s3ServiceTranshipmentObjectName: service_transhipment.txt
   s3CarrierExcludeObjectName: carrier_exclude.txt
