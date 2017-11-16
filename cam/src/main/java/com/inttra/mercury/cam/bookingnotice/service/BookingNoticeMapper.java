@@ -38,6 +38,7 @@ public class BookingNoticeMapper {
 
         BookingNotice bookingNotice = new BookingNotice();
         bookingNotice.setState(BookingState.getById(booking.getStatusId()).getCode());
+        bookingNotice.setSource(BookingNoticeSourceType.INTTRA.name());
         bookingNotice.setCreatedDateTimeUTC(booking.getDateOfIssue());
         bookingNotice.setBookerParticipantId(getBookerParitipantId(booking.getBookerCompanyId()));
         bookingNotice.setCarrier(carrier);

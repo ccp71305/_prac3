@@ -39,6 +39,8 @@ public class BookingNoticeService {
         String trackingId = UUID.randomUUID().toString();
         bookingNotices.forEach(bookingNotice -> {
             bookingNotice.setTrackingId(trackingId);
+            if (bookingNotice.getSource() != null)
+                bookingNotice.setSource(BookingNoticeSourceType.External.name());
             if (bookingNotice.getBookerParticipantId() == null)
                 bookingNotice.setBookerParticipantId(principal != null ? principal.getCompanyId().toString() : "");
             //bookingNotice.setAudit(auditService.generateAudit(bookingNotice, principal));
@@ -56,7 +58,8 @@ public class BookingNoticeService {
         if (!responseErrors.isEmpty()) {
             throw new ValidationException(responseErrors);
         }
+        String trackingId = persist(bookingNotices, inttraPrincipal);
         bookingNoticeMatcher.matchAllocations(inttraPrincipal, bookingNotices);
-        return persist(bookingNotices, inttraPrincipal);
+        return trackingId;
     }
 }

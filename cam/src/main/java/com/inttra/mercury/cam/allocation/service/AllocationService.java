@@ -183,16 +183,14 @@ public class AllocationService {
         return results;
     }
 
+
     public List<Allocation> updateAllocationsWithBookingInfo(Allocation allocation,
-                                                             final double bookingTEU,
-                                                             final String inttraReference,
-                                                             final String freightForwarderReference,
                                                              final InttraPrincipal inttraPrincipal) {
         final int inttraCompanyId = inttraPrincipal.getCompanyId();
         final Optional<Forecast> optionalForecast = forecastService.findOne(inttraCompanyId, allocation.getForecastId());
-        allocation.setBookedTEU(bookingTEU);
-        allocation.setInttraReferenceNumber(inttraReference);
-        allocation.setFFReferenceNumber(freightForwarderReference);
+        //allocation.setBookedTEU(bookingTEU);
+        //allocation.setInttraReferenceNumber(inttraReference);
+        //allocation.setFFReferenceNumber(freightForwarderReference);
 
         final Set<Allocation> allocationsResult = new HashSet<>();
 
@@ -201,9 +199,9 @@ public class AllocationService {
         }
         final Forecast forecast = optionalForecast.get();
 
-        if (bookingTEU >= 0) {
+        if (allocation.getBookedTEU() >= 0) {
             forecast.setAllocations(this.updateAllocationWithBookingInfo(forecast.getAllocations(), allocation));
-        } else if (bookingTEU == -1) {
+        } else if (allocation.getBookedTEU() == -1) {
             allocation.setFFReferenceNumber(null);
             allocation.setInttraReferenceNumber(null);
             allocation.setBookedTEU(0);
@@ -223,7 +221,7 @@ public class AllocationService {
         return forecasts.stream()
                 .flatMap(forecast ->
                         forecast.getAllocations().stream())
-                .filter(x -> x.getFFReferenceNumber().equals(ffRef)).findFirst();
+                .filter(x -> ffRef.equals(x.getFFReferenceNumber())).findFirst();
     }
 
     @RequiredArgsConstructor

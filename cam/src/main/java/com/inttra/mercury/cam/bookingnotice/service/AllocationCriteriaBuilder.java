@@ -39,7 +39,7 @@ public class AllocationCriteriaBuilder {
 
         try {
             Integer carrierParticipantId = getCarrierParticipantId(bookingNotice.getCarrier().getScac());
-            Integer yearWeek = toYearAndWeek(bookingNotice.getCreatedDateTimeUTC());
+            Integer yearWeek = toYearAndWeek(bookingNotice.getFirstMainCarriage().getEstimatedDepartureDateTimeUTC());
             Integer portOfLoadLocationId = getLocationId(bookingNotice.getFirstMainCarriage().getPortOfLoadUNLoc());
             Integer portOfDischargeLocationId = getLocationId(bookingNotice.getLastMainCarriage().getPortOfDischargeUNLoc());
             Integer teuQuantity = getTeuQuantity(bookingNotice).intValue();

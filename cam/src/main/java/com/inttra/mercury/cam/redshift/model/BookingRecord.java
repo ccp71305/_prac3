@@ -20,7 +20,6 @@ public class BookingRecord {
     private String mainTransportName;
     private String mainConveyanceNumber;
     private String mainPortOfDischargeUnlocode;
-
     private List<ReferenceRecord> references;
     private List<PartyRecord> parties;
     private List<ContainerRecord> containers;

@@ -14,9 +14,6 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -87,66 +84,6 @@ public class BookingNoticeMatcherTest {
 
     }
 
-    @Test
-    public void shouldMatchRequestParamsWithAllocations() throws UnableToMatchAllocationException {
-        //given
-        given(allocationMatchingService.matchAllocation(any(BookingNotice.class))).willReturn(allocation);
-
-        //when
-        Map<BookingNoticeIdentifiers, Allocation> map = BookingNoticeMatcher
-                .matchAllRequestParamsWithAllocations(inttraPrincipal, Arrays.asList(externalRequestBookingNotice));
-
-        //then
-        assertThat(map.keySet().stream().findFirst().get().getFfReferenceNumber()).isEqualTo("FFREF");
-        assertThat(map.entrySet().stream().findFirst().get().getValue().getAllocationId()).isEqualTo("ALLOCATION_ID");
-    }
-
-    @Test
-    public void shouldNotMatchRequestParamsWithAllocations() throws UnableToMatchAllocationException {
-        //given
-        given(allocationMatchingService.matchAllocation(any(BookingNotice.class)))
-                .willThrow(new UnableToMatchAllocationException(""));
-
-        //when
-        Map<BookingNoticeIdentifiers, Allocation> map = BookingNoticeMatcher
-                .matchAllRequestParamsWithAllocations(inttraPrincipal, Arrays.asList(externalRequestBookingNotice));
-
-        //then
-        assertThat(map.size()).isEqualTo(0);
-    }
-
-    @Test
-    public void shouldMatchFreightForwarderRefWithAllocations() throws UnableToMatchAllocationException {
-        //given
-        given(allocationMatchingService.matchAllocation(any(String.class))).willReturn(allocation);
-        Map<BookingNoticeIdentifiers, List<BookingNotice>> groupFFRefMap = new HashMap<>();
-        BookingNoticeIdentifiers bkIdentifier = new BookingNoticeIdentifiers("FFREF", null);
-        groupFFRefMap.put(bkIdentifier, Arrays.asList(externalConfirmBookingNoticeWithFFRef));
-        Map<BookingNoticeIdentifiers, Allocation> identifierToAllocationMap = new HashMap<>();
-
-        //when
-        Map<BookingNoticeIdentifiers, Allocation> map = BookingNoticeMatcher.matchAllocationsWithIdentifiers(groupFFRefMap, identifierToAllocationMap);
-
-        //then
-        Allocation result = map.get(bkIdentifier);
-        assertThat(result.getAllocationId()).isEqualTo("ALLOCATION_ID");
-    }
-
-    @Test
-    public void shouldNotMatchFreightForwarderRefWithAllocations() throws UnableToMatchAllocationException {
-        //given
-        given(allocationMatchingService.matchAllocation(any(String.class))).willThrow(new UnableToMatchAllocationException(""));
-        Map<BookingNoticeIdentifiers, List<BookingNotice>> groupFFRefMap = new HashMap<>();
-        BookingNoticeIdentifiers bkIdentifier = new BookingNoticeIdentifiers("FFREF", null);
-        groupFFRefMap.put(bkIdentifier, Arrays.asList(externalConfirmBookingNoticeWithFFRef));
-        Map<BookingNoticeIdentifiers, Allocation> identifierToAllocationMap = new HashMap<>();
-
-        //when
-        Map<BookingNoticeIdentifiers, Allocation> map = BookingNoticeMatcher.matchAllocationsWithIdentifiers(groupFFRefMap, identifierToAllocationMap);
-
-        //then
-        assertThat(map.size()).isEqualTo(0);
-    }
 
     @Test
     public void shouldMatchCarrierBookingNumberAndFindINTTRARef() throws UnableToMatchAllocationException {

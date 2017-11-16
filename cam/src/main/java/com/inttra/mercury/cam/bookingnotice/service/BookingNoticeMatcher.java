@@ -9,11 +9,11 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -34,7 +34,8 @@ public class BookingNoticeMatcher {
     }
 
     public void matchAllocations(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNotices) {
-        Map<BookingNoticeIdentifiers, Allocation> identifierToAllocationMap = matchAllRequestParamsWithAllocations(inttraPrincipal, bookingNotices);
+        Map<BookingNoticeIdentifiers, Allocation> identifierToAllocationMap =
+                allocationMatchingService.matchAllocations(inttraPrincipal, getRequestNotices(bookingNotices));
 
         Map<BookingNoticeIdentifiers, List<BookingNotice>> identifierToBookingNoticesMap = groupBookingNoticesByIdentifiers(bookingNotices);
 
@@ -53,33 +54,6 @@ public class BookingNoticeMatcher {
         return bookingNotices.stream()
                 .filter(notice -> BookingState.REQUEST.getCode().equals(notice.getState()))
                 .collect(toList());
-    }
-
-    Map<BookingNoticeIdentifiers, Allocation> matchAllRequestParamsWithAllocations(InttraPrincipal inttraPrincipal,
-                                                                                   List<BookingNotice> bookingNotices) {
-        List<BookingNotice> requests = getRequestNotices(bookingNotices);
-        Map<BookingNoticeIdentifiers, Allocation> identifierToAllocationMap = new HashMap<>();
-        requests.forEach(requestNotice -> matchRequestBookingNoticeAndUpdateAllocation(inttraPrincipal, requestNotice, identifierToAllocationMap));
-        return identifierToAllocationMap;
-    }
-
-    private void matchRequestBookingNoticeAndUpdateAllocation(InttraPrincipal inttraPrincipal, BookingNotice requestNotice,
-                                                              Map<BookingNoticeIdentifiers, Allocation>
-                                                                      identifierToAllocationMap) {
-        try {
-            Allocation allocation = allocationMatchingService.matchAllocation(requestNotice);
-            requestNotice.setMatched(true);
-            BookingNoticeIdentifiers bookingNoticeIdentifiers = BookingNoticeIdentifiers.builder()
-                    .ffReferenceNumber(requestNotice.getFreightForwarderReference())
-                    .build();
-            identifierToAllocationMap.put(bookingNoticeIdentifiers, allocation);
-            allocationMatchingService.persist(inttraPrincipal, allocation,
-                    bookingNoticeIdentifiers.getInttraReferenceNumber(),
-                    bookingNoticeIdentifiers.getFfReferenceNumber(), 0);
-            log.info("Allocation found for Request -" + allocation.getAllocationId());
-        } catch (UnableToMatchAllocationException e) {
-            log.warn("Could not match booking request with allocation");
-        }
     }
 
     private Map<BookingNoticeIdentifiers, List<BookingNotice>> groupBookingNoticesByIdentifiers(List<BookingNotice> bookingNotices) {
@@ -104,36 +78,36 @@ public class BookingNoticeMatcher {
         return bookingAllocationService.getBookingAllocation(bookingNotices).orElse(null);
     }
 
-    Map<BookingNoticeIdentifiers, Allocation> matchAllocationsWithIdentifiers
+    private Map<BookingNoticeIdentifiers, Allocation> matchAllocationsWithIdentifiers
             (Map<BookingNoticeIdentifiers, List<BookingNotice>> groupFFRefMap,
              Map<BookingNoticeIdentifiers, Allocation> identifierToAllocationMap) {
-        groupFFRefMap.keySet()
+        Set<BookingNoticeIdentifiers> identifiers = groupFFRefMap.keySet()
                 .stream()
                 .filter(bnIdentifier -> !identifierToAllocationMap.containsKey(bnIdentifier))
-                .forEach(bnIdentifier -> matchExistingAllocation(bnIdentifier, identifierToAllocationMap));
+                .collect(Collectors.toSet());
+        identifierToAllocationMap.putAll(allocationMatchingService.matchAllocations(identifiers));
         return identifierToAllocationMap;
     }
 
-    private void matchExistingAllocation(BookingNoticeIdentifiers bnIdentifier,
-                                         Map<BookingNoticeIdentifiers, Allocation> identifierToAllocationMap) {
-        try {
-            Allocation allocation = allocationMatchingService.matchAllocation(bnIdentifier.getFfReferenceNumber());
-            identifierToAllocationMap.put(bnIdentifier, allocation);
-            log.info("Existing Allocations found -" + allocation.getAllocationId());
-        } catch (UnableToMatchAllocationException ex) {
-            log.warn("Unable to Match");
-        }
+    private boolean isIdentifiersComplete(BookingNoticeIdentifiers bnIdentifier) {
+        return bnIdentifier.getFfReferenceNumber() != null && bnIdentifier.getInttraReferenceNumber() != null;
     }
 
-    void enrichIdentifiersWithCarrierBookingNumberMapping(BookingNoticeIdentifiers bnIdentifier, List<BookingNotice> bkNotices) {
-        Optional<String> carrierBookingNumber = bkNotices.stream()
+    private Optional<String> getCarrierBookingNumber(List<BookingNotice> bkNotices) {
+        return bkNotices.stream()
                 .filter(notice -> BookingState.CONFIRM.getCode().equals(notice.getState()))
                 .filter(bkNotice -> bkNotice.getCarrierBookingNumber() != null)
                 .map(BookingNotice::getCarrierBookingNumber)
                 .findFirst();
+    }
 
-        if ((bnIdentifier.getFfReferenceNumber() == null || bnIdentifier.getInttraReferenceNumber() == null)
-                && carrierBookingNumber.isPresent()) {
+    void enrichIdentifiersWithCarrierBookingNumberMapping(BookingNoticeIdentifiers bnIdentifier, List<BookingNotice> bkNotices) {
+        if (isIdentifiersComplete(bnIdentifier)) {
+            return;
+        }
+        Optional<String> carrierBookingNumber = getCarrierBookingNumber(bkNotices);
+
+        if (getCarrierBookingNumber(bkNotices).isPresent()) {
             List<BookingNotice> bns = bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(carrierBookingNumber.get());
             if (bnIdentifier.getFfReferenceNumber() != null) {
                 bns.stream().filter(bn -> Objects.nonNull(bn.getInttraReference()))
@@ -152,7 +126,6 @@ public class BookingNoticeMatcher {
     void updateAllocationsAndContracts(InttraPrincipal inttraPrincipal, BookingNoticeIdentifiers bnIdentifier,
                                        BookingAllocation bookingAllocation,
                                        Allocation allocation) {
-
         if (bookingAllocation != null) {
             log.info("Allocation Action -" + bookingAllocation.getState() + "; teu -" + bookingAllocation.getTeu());
             if (BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {

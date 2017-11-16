@@ -9,7 +9,11 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class AllocationMatchingService {
@@ -35,8 +39,12 @@ public class AllocationMatchingService {
 
     public void persist(InttraPrincipal inttraPrincipal, Allocation allocation, String inttraReference,
                         String freightForwarderRef, double bookingTEU) {
-        allocationService.updateAllocationsWithBookingInfo(allocation, bookingTEU,
-                inttraReference, freightForwarderRef, inttraPrincipal);
+        allocationService.updateAllocationsWithBookingInfo(allocation, inttraPrincipal);
+    }
+
+    public Allocation persist(InttraPrincipal inttraPrincipal, Allocation allocation) {
+        allocationService.updateAllocationsWithBookingInfo(allocation, inttraPrincipal);
+        return allocation;
     }
 
     private Optional<Allocation> findMatch(BookingNotice requestNotice) {
@@ -54,4 +62,55 @@ public class AllocationMatchingService {
         }
         return Optional.empty();
     }
+
+    public Map<BookingNoticeIdentifiers, Allocation> matchAllocations(InttraPrincipal inttraPrincipal,
+                                                                      List<BookingNotice> bookingNotices) {
+        return bookingNotices
+                .stream()
+                .map(this::matchAllocationAndUpdateIdentifers)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap((Allocation allocation) -> new BookingNoticeIdentifiers(allocation.getFFReferenceNumber(),
+                                allocation.getInttraReferenceNumber()),
+                        allocation -> allocation));
+
+    }
+
+    public Map<BookingNoticeIdentifiers, Allocation> matchAllocations(
+            //InttraPrincipal inttraPrincipal,
+            Set<BookingNoticeIdentifiers> bkIdentifiers) {
+
+        return bkIdentifiers
+                .stream()
+                .map(bkIdentifier -> matchAllocationAndUpdateIdentifers(bkIdentifier.getFfReferenceNumber()))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap((Allocation allocation) -> new BookingNoticeIdentifiers(allocation.getFFReferenceNumber(),
+                                allocation.getInttraReferenceNumber()),
+                        allocation -> allocation));
+
+    }
+
+    private Allocation matchAllocationAndUpdateIdentifers(BookingNotice requestNotice) {
+        Allocation allocation = null;
+        try {
+            allocation = matchAllocation(requestNotice);
+            allocation.setFFReferenceNumber(requestNotice.getFreightForwarderReference());
+            allocation.setInttraReferenceNumber(requestNotice.getInttraReference());
+        } catch (UnableToMatchAllocationException e) {
+            log.warn("Could not match booking request with allocation");
+        }
+        return allocation;
+    }
+
+    private Allocation matchAllocationAndUpdateIdentifers(String ffRef) {
+        Allocation allocation = null;
+        try {
+            allocation = matchAllocation(ffRef);
+            allocation.setFFReferenceNumber(ffRef);
+        } catch (UnableToMatchAllocationException e) {
+            log.warn("Could not match booking request with allocation");
+        }
+        return allocation;
+    }
+
+
 }
