@@ -161,13 +161,13 @@ serviceDiscovery:
       owner: sudu
       method: GET
       protocol: https
-      domain: 5b7i6bwlol.execute-api.eu-central-1.amazonaws.com
+      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
       port:
       baseUri: /api/v1
       path: /schedules/pointtopoint
       queryParams:
       headers:
-        x-api-key: SCyBiPwTVj6Nb7JiknQMBktqJfkobit4T0AGFOad
+        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
       payload:
       authorizationRequired: false
     - type: schedule
@@ -175,13 +175,13 @@ serviceDiscovery:
       owner: anrm
       method: GET
       protocol: https
-      domain: 5b7i6bwlol.execute-api.eu-central-1.amazonaws.com
+      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
       port:
       baseUri: /api/v1
       path: /schedules/pointtopoint
       queryParams:
       headers:
-        x-api-key: SCyBiPwTVj6Nb7JiknQMBktqJfkobit4T0AGFOad
+        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
       payload:
       authorizationRequired: false
     - type: schedule
@@ -189,13 +189,13 @@ serviceDiscovery:
       owner: ccnr
       method: GET
       protocol: https
-      domain: 5b7i6bwlol.execute-api.eu-central-1.amazonaws.com
+      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
       port:
       baseUri: /api/v1
       path: /schedules/pointtopoint
       queryParams:
       headers:
-        x-api-key: SCyBiPwTVj6Nb7JiknQMBktqJfkobit4T0AGFOad
+        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
       payload:
       authorizationRequired: false
 
