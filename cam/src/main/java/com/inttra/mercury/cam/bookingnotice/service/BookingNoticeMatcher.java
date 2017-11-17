@@ -8,10 +8,12 @@ import com.inttra.mercury.cam.redshift.model.BookingState;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -91,11 +93,13 @@ public class BookingNoticeMatcher {
     }
 
     private List<BookingNotice> getBookingNoticesByFFRef(String freightForwardReference) {
-        return bookingNoticeDao.getBookingNoticesByFreightForwarderRef(freightForwardReference);
+        List<BookingNotice> bookingNotices = bookingNoticeDao.getBookingNoticesByFreightForwarderRef(freightForwardReference);
+        return Optional.ofNullable(bookingNotices).orElse(new ArrayList<>());
     }
 
     private List<BookingNotice> getBookingNoticesByINTTRARef(String inttraReference) {
-        return bookingNoticeDao.getBookingNoticesByINTTRARef(inttraReference);
+        List<BookingNotice> bookingNotices = bookingNoticeDao.getBookingNoticesByINTTRARef(inttraReference);
+        return Optional.ofNullable(bookingNotices).orElse(new ArrayList<>());
     }
 
 }
