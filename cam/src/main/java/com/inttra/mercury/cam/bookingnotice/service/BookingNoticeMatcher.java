@@ -70,10 +70,10 @@ public class BookingNoticeMatcher {
     private List<BookingNotice> addBookingNoticesFromAllSources(BookingNoticeIdentifiers bookingNoticeIdentifiers,
                                                                 List<BookingNotice> newBookingNotices) {
         return Stream.of(newBookingNotices,
-               getBookingNoticesByFFRef(bookingNoticeIdentifiers.getFfReferenceNumber()),
-               getBookingNoticesByINTTRARef(bookingNoticeIdentifiers.getInttraReferenceNumber()))
-               .flatMap(Collection::stream)
-               .collect(Collectors.toList());
+                getBookingNoticesByFFRef(bookingNoticeIdentifiers.getFfReferenceNumber()),
+                getBookingNoticesByINTTRARef(bookingNoticeIdentifiers.getInttraReferenceNumber()))
+                .flatMap(Collection::stream)
+                .collect(Collectors.toList());
     }
 
     private BookingAllocation getBookingAllocation(List<BookingNotice> bookingNotices) {
@@ -93,7 +93,7 @@ public class BookingNoticeMatcher {
     }
 
     private List<BookingNotice> getBookingNoticesByFFRef(String freightForwardReference) {
-        List<BookingNotice> bookingNotices =bookingNoticeDao.getBookingNoticesByFreightForwarderRef(freightForwardReference);
+        List<BookingNotice> bookingNotices = bookingNoticeDao.getBookingNoticesByFreightForwarderRef(freightForwardReference);
         return Optional.ofNullable(bookingNotices).orElse(new ArrayList<>());
     }
 

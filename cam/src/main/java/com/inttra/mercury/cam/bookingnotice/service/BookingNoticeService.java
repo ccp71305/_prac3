@@ -39,7 +39,7 @@ public class BookingNoticeService {
         String trackingId = UUID.randomUUID().toString();
         bookingNotices.forEach(bookingNotice -> {
             bookingNotice.setTrackingId(trackingId);
-            if(bookingNotice.getSource() == null)
+            if (bookingNotice.getSource() == null)
                 bookingNotice.setSource(BookingNoticeSourceType.External.toString());
             if (bookingNotice.getBookerParticipantId() == null)
                 bookingNotice.setBookerParticipantId(principal != null ? principal.getCompanyId().toString() : "");
