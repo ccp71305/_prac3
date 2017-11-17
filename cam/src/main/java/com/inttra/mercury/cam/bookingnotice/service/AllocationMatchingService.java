@@ -39,6 +39,9 @@ public class AllocationMatchingService {
 
     public void persist(InttraPrincipal inttraPrincipal, Allocation allocation, String inttraReference,
                         String freightForwarderRef, double bookingTEU) {
+        allocation.setFFReferenceNumber(freightForwarderRef);
+        allocation.setInttraReferenceNumber(inttraReference);
+        allocation.setBookedTEU(bookingTEU);
         allocationService.updateAllocationsWithBookingInfo(allocation, inttraPrincipal);
     }
 
@@ -69,10 +72,10 @@ public class AllocationMatchingService {
                 .stream()
                 .map(this::matchAllocationAndUpdateIdentifers)
                 .filter(Objects::nonNull)
+                .map(allocation -> persist(inttraPrincipal, allocation))
                 .collect(Collectors.toMap((Allocation allocation) -> new BookingNoticeIdentifiers(allocation.getFFReferenceNumber(),
                                 allocation.getInttraReferenceNumber()),
                         allocation -> allocation));
-
     }
 
     public Map<BookingNoticeIdentifiers, Allocation> matchAllocations(
