@@ -93,6 +93,7 @@ public class ConnectionsResource {
     @POST
     @Timed
     @Path("/invite")
+    @RolesAllowed({"CONNECTION_EDIT"})
     public Optional<Connection> inviteCustomer(@Context SecurityContext securityContext,
                                                @NotNull @Valid ParticipantInvitation invitation) {
         try {
