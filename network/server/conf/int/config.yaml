@@ -59,8 +59,8 @@ securityResources:
   userPrincipalUri: https://mercury-api.alpha.inttra.com/network/auth/principal
 
 oktaConfig:
-  oktaUrl: ${awsps:/inttra/int/mercuryservices/securityresources/oktaconfig/oktaurl}
-  oktaAccessToken: ${awsps:/inttra/int/mercuryservices/securityresources/oktaconfig/oktaaccesstoken}
+  oktaUrl: https://dev-931225.oktapreview.com
+  oktaAccessToken: 00KLFCs2_d1ru4n8c6oIpj2ZVM8ka9dOY-gN24-IGG
 
 mailConfig:
   senderEmailAddress: no-reply@developer-alpha.inttra.com
