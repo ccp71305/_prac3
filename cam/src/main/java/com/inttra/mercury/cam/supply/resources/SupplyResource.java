@@ -56,7 +56,7 @@ public class SupplyResource {
     @Timed
     @RolesAllowed({"SUPPLY_VIEW"})
     public Optional<Supply> getSupply(@Context SecurityContext securityContext,
-                            @PathParam("id") String supplyId) throws NetworkParticipantNotFoundException {
+                            @PathParam("id") String supplyId) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
             return supplyService.findOne(user.getCompanyId(), supplyId);
