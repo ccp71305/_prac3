@@ -65,8 +65,8 @@ public class AllocationService {
         }
 
         // TODO : transaction required
-        supplyService.save(user, supply);
         forecastService.save(user, forecast);
+        supplyService.save(user, supply);
 
         // Add into the set to remove duplicates allocation that exist in both supply and forecast
         allocationsResult.addAll(forecast.getAllocations());
@@ -87,7 +87,7 @@ public class AllocationService {
                 .build();
     }
 
-    public List<Allocation> updateAllocation(final List<Allocation> allocations,
+    private List<Allocation> updateAllocation(final List<Allocation> allocations,
                                              final Allocation allocation) {
         final List<Allocation> results = allocations == null ? new ArrayList<>() : allocations;
         final Optional<Allocation> optionalAllocation = results.stream()
@@ -100,7 +100,7 @@ public class AllocationService {
         return results;
     }
 
-    public List<Allocation> deleteAllocation(final List<Allocation> allocations,
+    private List<Allocation> deleteAllocation(final List<Allocation> allocations,
                                              final Allocation allocation) {
         final List<Allocation> results = allocations == null ? new ArrayList<>() : allocations;
         return results.stream()
