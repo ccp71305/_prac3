@@ -101,7 +101,7 @@ public class WecLinesTransportLegTranslatorFunction extends TransportLegTranslat
         if (mapContainsKey(legData, transshipmentIndicator)) {
             return Boolean.parseBoolean(legData.get(transshipmentIndicator).toString());
         }
-        return null;
+        return false;
     }
 
     @Override

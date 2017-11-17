@@ -166,7 +166,7 @@ public class WecLinesScheduleTranslatorFunction extends ScheduleTranslatorFuncti
     @Override
     public List<Map<String, Object>> getTransportLegs(Map<String, Object> scheduleData) {
         List<Map<String, Object>> transportLegs = extractListOfMapAttributes().apply(
-                scheduleData, LEGS.name());
+                scheduleData, LEGS.getAttribute());
         return transportLegs;
     }
 
