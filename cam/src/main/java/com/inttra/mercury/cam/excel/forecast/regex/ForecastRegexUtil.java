@@ -27,7 +27,7 @@ public class ForecastRegexUtil {
         return containerRawStr;
     }
 
-    //'Wk34, 2017' -> '201734'
+    //'Wk 34, 2017' -> '201734', 'Wk 1, 2017' -> '201701'
     public static String toYearWeekString(String weekYearHeader) {
         if (isBlank(weekYearHeader)) {
             return weekYearHeader;
@@ -38,10 +38,11 @@ public class ForecastRegexUtil {
             throw new ExcelConversionException("Unable to proceed due to wrong weak year header format: " + weekYearHeader);
         }
 
-        return matcher.group(2) + matcher.group(1);
+        final String year = matcher.group(2);
+        final String week = matcher.group(1);
+        return year + (week.length() == 1 ? "0" + week : week);
     }
 
-    //'123456789111111' (05/10/17-05/10/17) -> '123456789111111'
     public static String parseContractNumber(String contract) {
         if (isBlank(contract)) {
             return contract;
@@ -55,7 +56,6 @@ public class ForecastRegexUtil {
         return matcher.group(1);
     }
 
-    //'123456789111111' (05/10/17-06/10/19) -> '05/10/17'
     public static String parseContractEffectiveFrom(String contract) {
         if (isBlank(contract)) {
             return contract;
@@ -69,7 +69,6 @@ public class ForecastRegexUtil {
         return matcher.group(3);
     }
 
-    //'123456789111111' (05/10/17-06/10/19) -> '06/10/19'
     public static String parseContractEffectiveTo(String contract) {
         if (isBlank(contract)) {
             return contract;

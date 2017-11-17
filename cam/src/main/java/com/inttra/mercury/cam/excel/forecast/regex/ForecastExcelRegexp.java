@@ -14,7 +14,7 @@ public final class ForecastExcelRegexp {
     public static final Pattern WEEK_YEAR_REGEX = Pattern.compile("^\\s*Wk\\s(\\d{1,2}),\\s?(\\d{4})\\s*$", Pattern.CASE_INSENSITIVE);
 
     /**
-     * Sample value: 111111111111111 (05/10/17-05/10/17)
+     * Sample value: 111111111111111 (05-Oct-17-Oct-17)
      * <br>
      * Group #1 - contract number
      * <br>
