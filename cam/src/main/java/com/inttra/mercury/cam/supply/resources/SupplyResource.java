@@ -35,6 +35,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
+import java.util.Optional;
 
 @Path("/supplies")
 @Slf4j
@@ -48,6 +49,20 @@ public class SupplyResource {
     public SupplyResource(SupplyService supplyService, SupplyImportService supplyImportService) {
         this.supplyService = supplyService;
         this.supplyImportService = supplyImportService;
+    }
+
+    @GET
+    @Path("/{id}")
+    @Timed
+    @RolesAllowed({"SUPPLY_VIEW"})
+    public Optional<Supply> getSupply(@Context SecurityContext securityContext,
+                            @PathParam("id") String supplyId) {
+        final User user = (User) securityContext.getUserPrincipal();
+        try {
+            return supplyService.findOne(user.getCompanyId(), supplyId);
+        } catch (NetworkParticipantNotFoundException e) {
+            throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
+        }
     }
 
     @GET
