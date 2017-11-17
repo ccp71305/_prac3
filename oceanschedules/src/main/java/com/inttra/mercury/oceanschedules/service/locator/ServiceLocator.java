@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.util.ResourceType;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -120,7 +120,7 @@ public class ServiceLocator {
     }
 
     public String getNearbyPorts(String unLocationCodePort) {
-        if (FunctionUtils.mapContainsKey(unlocCodeToPortGroupMapping, unLocationCodePort)) {
+        if (mapContainsKey(unlocCodeToPortGroupMapping, unLocationCodePort)) {
             String portGroup = unlocCodeToPortGroupMapping.get(unLocationCodePort);
             return unlocCodeToPortGroupMapping.keySet().stream()
                     .filter((String key) -> portGroup.equals(unlocCodeToPortGroupMapping.get(key))).
@@ -132,7 +132,7 @@ public class ServiceLocator {
 
     public Set<String> getNearbyPortsAsSet(String unLocationCodePort) {
         Set<String> unlocs = new HashSet();
-        if (FunctionUtils.mapContainsKey(unlocCodeToPortGroupMapping, unLocationCodePort)) {
+        if (mapContainsKey(unlocCodeToPortGroupMapping, unLocationCodePort)) {
             String portGroup = unlocCodeToPortGroupMapping.get(unLocationCodePort);
             for (String unloc : unlocCodeToPortGroupMapping.keySet()) {
                 if (portGroup.equalsIgnoreCase(unlocCodeToPortGroupMapping.get(unloc))) {

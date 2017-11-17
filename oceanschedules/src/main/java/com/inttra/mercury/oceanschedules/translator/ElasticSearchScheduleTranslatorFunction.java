@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.translator;
 
 import com.inttra.mercury.oceanschedules.util.*;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -124,14 +125,14 @@ public class ElasticSearchScheduleTranslatorFunction extends ScheduleTranslatorF
 
     private String extractAttributeFromSourceAttribute(Map scheduleDataHit, String attribute) {
         HashMap sourceAttribute = getSourceAttribute(scheduleDataHit);
-        if (null != sourceAttribute && FunctionUtils.mapContainsKey(sourceAttribute, attribute)) {
+        if (null != sourceAttribute && mapContainsKey(sourceAttribute, attribute)) {
             return sourceAttribute.get(attribute).toString();
         }
         return null;
     }
 
     private HashMap getSourceAttribute(Map scheduleDataHit) {
-        if (FunctionUtils.mapContainsKey(scheduleDataHit, InttraScheduleDataResponse.SOURCE.
+        if (mapContainsKey(scheduleDataHit, InttraScheduleDataResponse.SOURCE.
                 getAttribute())) {
             return (HashMap) scheduleDataHit.get(InttraScheduleDataResponse.SOURCE.getAttribute());
         }

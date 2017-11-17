@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.controller;
 
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
@@ -65,7 +65,7 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
                 getHeaderMap(crc.getHeaders()),
                 getEntityByteArray(crc.getEntity()));
         signedHeaders.entrySet().forEach((Entry<String, Object> headerEntry) -> {
-            if (FunctionUtils.mapContainsKey(crc.getHeaders(), headerEntry.getKey())) {
+            if (mapContainsKey(crc.getHeaders(), headerEntry.getKey())) {
                 crc.getHeaders().remove(headerEntry.getKey());
             }
             crc.getHeaders().add(headerEntry.getKey(), headerEntry.getValue());

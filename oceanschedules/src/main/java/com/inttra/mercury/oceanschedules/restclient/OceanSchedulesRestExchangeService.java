@@ -12,7 +12,7 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ResourceType;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -129,7 +129,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private ResourceOwner getAuthRequestLockByResourceOwner(String owner) {
-        if (FunctionUtils.mapContainsKey(authRequestOwnerLocks, owner)) {
+        if (mapContainsKey(authRequestOwnerLocks, owner)) {
             return authRequestOwnerLocks.get(owner);
         }
         return authRequestOwnerLocks.get(ResourceOwner.UNKNOWN.getOwner());
