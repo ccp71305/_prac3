@@ -153,7 +153,8 @@ public class ExcelRowToForecastMapper {
         }
 
         if (isNotBlank(carrierScac)) {
-            NetworkParticipant carrierParticipant = networkParticipantClient.findNetworkParticipantByScac(carrierScac).orElseThrow(() -> new ExcelConversionException("Unable to find carrier with SCAC: " + carrierScac));
+            NetworkParticipant carrierParticipant = networkParticipantClient.findNetworkParticipantByScac(carrierScac)
+                    .orElseThrow(() -> new ExcelConversionException("Unable to find carrier with SCAC: " + carrierScac));
             allocationPreference.setCarrierParticipantId(carrierParticipant.getId());
             allocationPreference.setCarrierName(carrierParticipant.getName());
 
@@ -170,22 +171,18 @@ public class ExcelRowToForecastMapper {
     private Integer getCustomerParticipantId(Integer globalParticipantId, String customerAlias) {
         try {
             Optional<Alias> aliasOpt = networkParticipantClient.findAlias(customerAlias, globalParticipantId);
-            return aliasOpt
-                    .orElseThrow(() -> new ExcelConversionException("Unable to find customer for given alias: " + customerAlias))
-                    .getRefId();
+            return aliasOpt.map(Alias::getRefId)
+                    .orElseThrow(() -> new ExcelConversionException("Unable to find customer for given alias: " + customerAlias));
         } catch (Exception e) {
             throw new ExcelConversionException("Unable to find customer for given alias: " + customerAlias);
         }
     }
 
     private Integer getGlobalParticipantId(Integer companyId) {
-        Integer globalParticipant;
-
         try {
-            globalParticipant = networkParticipantClient.getGlobalParticipantId(companyId);
+            return networkParticipantClient.getGlobalParticipantId(companyId);
         } catch (NetworkParticipantNotFoundException e) {
             throw new ExcelConversionException("Unable to find global network participant for user's companyId: " + companyId);
         }
-        return globalParticipant;
     }
 }

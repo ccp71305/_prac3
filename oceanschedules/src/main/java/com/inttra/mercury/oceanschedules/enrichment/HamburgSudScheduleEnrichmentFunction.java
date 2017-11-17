@@ -12,6 +12,7 @@ import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleResponseData;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -74,7 +75,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
                     carrierDataMap);
             scheduleData.stream().filter(Objects::nonNull).forEach((Schedule schedule) -> {
                 String scac = schedule.getScac();
-                if (FunctionUtils.mapContainsKey(scacToCarrierNameMapping, scac)) {
+                if (mapContainsKey(scacToCarrierNameMapping, scac)) {
                     schedule.setCarrierName(scacToCarrierNameMapping.get(scac));
                 }
             });
@@ -156,12 +157,12 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
         scheduleData.stream().forEach((Schedule schedule) -> {
             schedule.getLegs().stream().forEach((TransportLeg leg) -> {
                 String departureUnloc = leg.getDepartureUnloc();
-                if (FunctionUtils.mapContainsKey(geographyData, departureUnloc)) {
+                if (mapContainsKey(geographyData, departureUnloc)) {
                     EnrichmentHelper.
                             applyDepartureEnrichment(leg, geographyData.get(departureUnloc));
                 }
                 String arrivalUnloc = leg.getArrivalUnloc();
-                if (FunctionUtils.mapContainsKey(geographyData, arrivalUnloc)) {
+                if (mapContainsKey(geographyData, arrivalUnloc)) {
                     EnrichmentHelper.applyArrivalEnrichment(leg, geographyData.get(arrivalUnloc));
                 }
             });

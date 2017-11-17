@@ -5,13 +5,12 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.validation.ValidationException;
-import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelRow;
+import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.excel.forecast.ExcelRowToForecastMapper;
-import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
 import com.inttra.mercury.cam.excel.forecast.ForecastExcelRow;
 import com.inttra.mercury.cam.excel.forecast.ForecastRecordParser;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -29,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static com.inttra.mercury.cam.excel.ExcelRow.fromWorksheet;
 import static java.util.Collections.singletonList;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
@@ -65,7 +65,7 @@ public class ForecastImportService {
     public ImportResult importForecasts(ExcelWorkbook workbook, User user) throws NetworkParticipantNotFoundException {
         ExcelWorksheet excelWorksheet = workbook.getWorksheets().get(0);
 
-        List<ExcelRow> excelRows = getFilledExcelRows(excelWorksheet);
+        List<ExcelRow> excelRows = fromWorksheet(excelWorksheet);
 
         if (excelRows.size() > RECORDS_THRESHOLD) {
             throw new ExcelRowsThresholdExceeded(String.format("Maximum number of rows allowed %s, but was %s", RECORDS_THRESHOLD, excelRows.size()));
@@ -84,17 +84,16 @@ public class ForecastImportService {
         return new ImportResult(workbook.getUniqueId(), rowErrors);
     }
 
-    private List<ProcessedRecord> processRecords(ExcelRow headersRow, List<ExcelRow> multiforecastRows, User user) throws NetworkParticipantNotFoundException {
+    private List<ProcessedRecord> processRecords(ExcelRow headersRow, List<ExcelRow> multiForecastRows, User user) throws NetworkParticipantNotFoundException {
         List<ProcessedRecord> processedRecords = new LinkedList<>();
 
-        for (int i = 0; i < multiforecastRows.size(); i++) {
-            int rowIndex = i + 1;
+        for (ExcelRow multiForecastRow : multiForecastRows) {
             try {
-                MultiForecast multiForecast = parseMultiforecast(user, headersRow, multiforecastRows.get(i));
-                ProcessedRecord processedRecord = processMultiforecast(rowIndex, multiForecast, user);
+                MultiForecast multiForecast = parseMultiforecast(user, headersRow, multiForecastRow);
+                ProcessedRecord processedRecord = processMultiforecast(multiForecastRow.getRowIndex(), multiForecast, user);
                 processedRecords.add(processedRecord);
             } catch (Exception e) {
-                ProcessedRecord processedRecord = new ProcessedRecord(rowIndex, singletonList(e.getMessage()));
+                ProcessedRecord processedRecord = new ProcessedRecord(multiForecastRow.getRowIndex(), singletonList(e.getMessage()));
                 processedRecords.add(processedRecord);
             }
         }
@@ -137,19 +136,6 @@ public class ForecastImportService {
     private MultiForecast parseMultiforecast(User user, ExcelRow headersRow, ExcelRow valuesRow) {
         ForecastExcelRow row = forecastRecordParser.parse(headersRow, valuesRow);
         return forecastMapper.convert(row, user);
-    }
-
-    private List<ExcelRow> getFilledExcelRows(ExcelWorksheet excelWorksheet) {
-        List<ExcelRow> rows = new LinkedList<>();
-        for (List<Cell> cells : excelWorksheet.getCells()) {
-            ExcelRow row = ExcelRow.fromCells(cells);
-            if (row.isEmpty()) {
-                return rows;
-            } else {
-               rows.add(row);
-            }
-        }
-        return rows;
     }
 
     private List<String> validate(MultiForecast multiForecast, ForecastExternalData externalData) throws NetworkParticipantNotFoundException {

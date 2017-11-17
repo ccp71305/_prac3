@@ -6,7 +6,7 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.enrichment.EnrichmentFunction;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
@@ -37,7 +37,7 @@ public class EnrichmentService {
                 String owner = serviceDiscoveryConfig.getOwner();
                 String enrichmentFunctionMapKey = ApiAggregationStrategy.
                         buildScheduleFunctionMapKey(owner);
-                if (FunctionUtils.mapContainsKey(enrichmentFunctionMap, enrichmentFunctionMapKey)) {
+                if (mapContainsKey(enrichmentFunctionMap, enrichmentFunctionMapKey)) {
                     EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(
                             enrichmentFunctionMapKey);
                     enrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);

@@ -6,6 +6,8 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.model.Geography;
+import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
@@ -16,6 +18,7 @@ import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -41,9 +44,9 @@ public class ForecastExternalDataReceiver {
 
     public ForecastExternalData getForecastExternalData(final ForecastDetails forecastDetails,
                                                         final int inttraCompanyId) throws NetworkParticipantNotFoundException {
-        final int polLocationId = forecastDetails.getPortOfLoad().getLocationId();
-        final int podLocationId = forecastDetails.getPortOfDischarge().getLocationId();
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
+        Optional<Geography> portOfLoadGeography = getPortGeography(forecastDetails.getPortOfLoad());
+        Optional<Geography> portOfDischargeGeography = getPortGeography(forecastDetails.getPortOfDischarge());
         final int customerParticipantId = forecastDetails.getCustomerParticipantId();
         final String containerType = forecastDetails.getContainerType();
 
@@ -51,12 +54,18 @@ public class ForecastExternalDataReceiver {
                 .globalParticipantId(globalParticipantId)
                 .customer(networkParticipantServiceClient.getNetworkParticipantById(customerParticipantId).orElse(null))
                 .isCustomerValid(isMyCustomer(globalParticipantId, customerParticipantId))
-                .portOfLoad(geographyClient.getGeographyById(polLocationId).orElse(null))
-                .portOfDischarge(geographyClient.getGeographyById(podLocationId).orElse(null))
+                .portOfLoad(portOfLoadGeography.orElse(null))
+                .portOfDischarge(portOfDischargeGeography.orElse(null))
                 .contracts(getContractsMap(forecastDetails))
                 .carriersValidity(getCarriersValidityMap(globalParticipantId, forecastDetails))
                 .containerType(containerTypeService.getContainerType(containerType).orElse(null))
                 .build();
+    }
+
+    private Optional<Geography> getPortGeography(Seaport seaport) {
+        return Optional.ofNullable(seaport)
+                .map(Seaport::getLocationId)
+                .flatMap(geographyClient::getGeographyById);
     }
 
     private Map<String, Contract> getContractsMap(final ForecastDetails forecastDetails) {

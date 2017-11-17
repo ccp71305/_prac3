@@ -10,6 +10,7 @@ import static com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCrite
 import static com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria.ORIGIN_PORT;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -88,7 +89,7 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
         if (ScheduleSearchRequiredCriteria.ORIGIN_PORT.equals(scheduleSearchRequiredCriteria) ||
                 ScheduleSearchRequiredCriteria.DESTINATION_PORT.equals(
                         scheduleSearchRequiredCriteria)) {
-            if (FunctionUtils.mapContainsKey(requestQueryParameters, scheduleSearchRequiredCriteria.
+            if (mapContainsKey(requestQueryParameters, scheduleSearchRequiredCriteria.
                     getAttribute())) {
                 String originUnlocCodeString = requestQueryParameters.get(
                         scheduleSearchRequiredCriteria.getAttribute()).toString();
@@ -120,7 +121,7 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
             Map<String, CarrierData> carrierDataMapping =
                     serviceDiscoveryConfig.getCarrierDataMapping();
             if (carrierDataMapping != null) {
-                if (FunctionUtils.mapContainsKey(carrierDataMapping,
+                if (mapContainsKey(carrierDataMapping,
                         serviceDiscoveryConfig.getId())) {
                     CarrierData carrierData = carrierDataMapping.get(serviceDiscoveryConfig.
                             getId());
@@ -140,7 +141,7 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
 
     private void mapSearchDateParameter(Map<String, Object> requestQueryParameters,
             Map<String, Object> hamburgSudQueryParameters) {
-        if (FunctionUtils.mapContainsKey(requestQueryParameters,
+        if (mapContainsKey(requestQueryParameters,
                 ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute())) {
             String searchDate = requestQueryParameters.get(
                     ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute()).toString();
@@ -159,7 +160,7 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
 
     private void mapDateQualifierParameter(Map<String, Object> requestQueryParameters,
             Map<String, Object> hamburgSudQueryParameters) {
-        if (FunctionUtils.mapContainsKey(requestQueryParameters,
+        if (mapContainsKey(requestQueryParameters,
                 ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute())) {
             String searchDateType = requestQueryParameters.get(
                     ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute()).toString();
@@ -195,7 +196,7 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
 
     private void setDirectOnly(Map<String, Object> requestQueryParameters,
             Map<String, Object> hamburgSudQueryParameters) {
-        if (FunctionUtils.mapContainsKey(requestQueryParameters,
+        if (mapContainsKey(requestQueryParameters,
                 ScheduleSearchOptionalCriteria.DIRECT_ONLY.getAttribute())) {
             Boolean directOnly = Boolean.parseBoolean(requestQueryParameters.get(
                     ScheduleSearchOptionalCriteria.DIRECT_ONLY.getAttribute()).toString());

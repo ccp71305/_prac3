@@ -8,6 +8,7 @@ package com.inttra.mercury.oceanschedules.util.function;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -32,7 +33,7 @@ public class FunctionUtilsTest {
     public void testMapContainsKeyNullMap() {
         System.out.println("testMapContainsKeyNullMap");
         Map map = null;
-        Assert.assertFalse("Expected boolean false ", FunctionUtils.mapContainsKey(map, "someKey"));
+        Assert.assertFalse("Expected boolean false ", mapContainsKey(map, "someKey"));
     }
 
     /**
@@ -43,7 +44,7 @@ public class FunctionUtilsTest {
         System.out.println("testMapContainsKeyEmptyMap");
         Map<String, String> map = new HashMap<>();
 
-        Assert.assertFalse("Expected boolean false ", FunctionUtils.mapContainsKey(map, "someKey"));
+        Assert.assertFalse("Expected boolean false ", mapContainsKey(map, "someKey"));
     }
 
     /**
@@ -55,7 +56,7 @@ public class FunctionUtilsTest {
         Map<String, String> map = new HashMap<>();
         map.put("someKey", "someValue");
 
-        Assert.assertTrue("Expected boolean true ", FunctionUtils.mapContainsKey(map, "someKey"));
+        Assert.assertTrue("Expected boolean true ", mapContainsKey(map, "someKey"));
     }
 
     /**

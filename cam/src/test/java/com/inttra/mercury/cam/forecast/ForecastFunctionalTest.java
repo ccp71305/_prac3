@@ -161,7 +161,7 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
     }
 
     @Test
-    public void shouldNotImportForecastsIfParsingFalied() throws Exception {
+    public void shouldNotImportForecastsIfParsingFailed() throws Exception {
         String request = readFile("import/import_forecasts_bad_format_excel_data.json", getClass());
         String expectedResponse = readFile("import/import_forecasts_parsing_failed_response.json", getClass());
 
@@ -178,6 +178,27 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
         assertThat(toJson(actual)).isEqualTo(expectedResponse);
         assertThat(forecastDao.findAll()).isEmpty();
     }
+
+
+    @Test
+    public void shouldSkipEmptyLinesAndFailPortsAreSame() throws Exception {
+        String request = readFile("import/import_forecast_empty_line_data.json", getClass());
+        String expectedResponse = readFile("import/import_forecast_empty_line_response.json", getClass());
+
+        //when
+        HttpResponse response = executeRequest(() -> resources.target("/forecasts/import").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(request)));
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(422);
+
+        ImportResult actual = fromJson(response.getBody(), ImportResult.class);
+
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
+        assertThat(forecastDao.findAll()).isEmpty();
+    }
+
 
     private Contract createCmaContract() {
         Contract contract = new Contract();

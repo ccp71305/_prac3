@@ -4,8 +4,8 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import static com.inttra.mercury.oceanschedules.util.TimeAttribute.WEC_LINES_SCHEDULE_DATE_PATTERN;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.convertToZonedDateTimeByPattern;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.ZonedDateTime;
@@ -93,8 +93,7 @@ public class ScheduleSearchHelper {
             Map<String, Object> queryParams) {
         for (ScheduleSearchOptionalCriteria scheduleSearchOptionalCriteria
                 : ScheduleSearchOptionalCriteria.values()) {
-            if (FunctionUtils.mapContainsKey(filterMap, scheduleSearchOptionalCriteria.
-                    getAttribute())) {
+            if (mapContainsKey(filterMap, scheduleSearchOptionalCriteria.getAttribute())) {
                 String optionalParam = filterMap.getFirst(scheduleSearchOptionalCriteria.
                         getAttribute());
                 if (null != optionalParam && !optionalParam.isEmpty()) {
@@ -110,7 +109,7 @@ public class ScheduleSearchHelper {
             Map<String, Object> queryParams) throws MercuryOSRequestException {
         for (ScheduleSearchRequiredCriteria scheduleSearchRequiredCriteria
                 : ScheduleSearchRequiredCriteria.values()) {
-            if (FunctionUtils.mapContainsKey(filterMap, scheduleSearchRequiredCriteria.
+            if (mapContainsKey(filterMap, scheduleSearchRequiredCriteria.
                     getAttribute()) &&
                     !Strings.isNullOrEmpty(filterMap.getFirst(scheduleSearchRequiredCriteria.
                             getAttribute()))) {
@@ -128,7 +127,7 @@ public class ScheduleSearchHelper {
     public static boolean isIncludingNearbyOriginPorts(Map<String, Object> queryParams) {
         String includeNearbyOriginPortsParam =
                 ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute();
-        if (FunctionUtils.mapContainsKey(queryParams, includeNearbyOriginPortsParam)) {
+        if (mapContainsKey(queryParams, includeNearbyOriginPortsParam)) {
             return Boolean.parseBoolean(queryParams.get(includeNearbyOriginPortsParam).toString());
         } else {
             return false;
@@ -138,7 +137,7 @@ public class ScheduleSearchHelper {
     public static boolean isIncludingNearbyDestinationPorts(Map<String, Object> queryParams) {
         String includeNearbyDestinationPortsParam =
                 ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute();
-        if (FunctionUtils.mapContainsKey(queryParams, includeNearbyDestinationPortsParam)) {
+        if (mapContainsKey(queryParams, includeNearbyDestinationPortsParam)) {
             return Boolean.parseBoolean(queryParams.get(includeNearbyDestinationPortsParam).
                     toString());
         } else {
@@ -147,8 +146,8 @@ public class ScheduleSearchHelper {
     }
 
     private static void enforceSearchByTypeParamValue(Map<String, Object> queryParams) {
-        if (FunctionUtils.mapContainsKey(queryParams,
-                ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute())) {
+        if (mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.
+                getAttribute())) {
             String searchDateType = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.
                     getAttribute()).toString();
             if (!searchDateType.equalsIgnoreCase(SearchDateType.ByDepartureDate.name()) &&
@@ -160,7 +159,7 @@ public class ScheduleSearchHelper {
     }
 
     private static void enforceRequestDateFormat(Map<String, Object> queryParams) {
-        if (FunctionUtils.mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.SEARCH_DATE.
+        if (mapContainsKey(queryParams, ScheduleSearchRequiredCriteria.SEARCH_DATE.
                 getAttribute()) &&
                 null != queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute())) {
             String searchDate = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.
@@ -173,7 +172,7 @@ public class ScheduleSearchHelper {
     }
 
     private static void enforceNearbyOriginPortsParamValue(Map<String, Object> queryParams) {
-        if (FunctionUtils.mapContainsKey(queryParams,
+        if (mapContainsKey(queryParams,
                 ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute())) {
             String includeNearbyOriginPorts = queryParams.get(
                     ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute()).
@@ -187,7 +186,7 @@ public class ScheduleSearchHelper {
     }
 
     private static void enforceNearbyDestinationPortsParamValue(Map<String, Object> queryParams) {
-        if (FunctionUtils.mapContainsKey(queryParams,
+        if (mapContainsKey(queryParams,
                 ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute())) {
             String includeNearbyDestinationPorts = queryParams.get(
                     ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute()).

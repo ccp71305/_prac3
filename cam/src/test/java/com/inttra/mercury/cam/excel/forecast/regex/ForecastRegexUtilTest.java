@@ -67,4 +67,13 @@ public class ForecastRegexUtilTest {
         Throwable throwable = catchThrowable(() -> ForecastRegexUtil.parseContractEffectiveTo("123456789111111 (05-Oct-2017-06/10/218)"));
         assertThat(throwable).hasMessage("Unable to proceed due to wrong contract format: 123456789111111 (05-Oct-2017-06/10/218)");
     }
+
+    @Test
+    public void shouldParseYearAndWeek() {
+        assertThat(ForecastRegexUtil.toYearWeekString("Wk 34, 2017"))
+                .isEqualTo("201734");
+
+        assertThat(ForecastRegexUtil.toYearWeekString("Wk 1,2017"))
+                .isEqualTo("201701");
+    }
 }
