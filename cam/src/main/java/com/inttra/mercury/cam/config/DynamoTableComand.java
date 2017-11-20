@@ -13,6 +13,7 @@ import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.clientconfig.ClientConfiguration;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.model.ContractAssociation;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.supply.model.Supply;
 import io.dropwizard.cli.ConfiguredCommand;
@@ -48,6 +49,7 @@ public class DynamoTableComand extends ConfiguredCommand<ContainerAllocationConf
         models.add(Supply.class);
         models.add(ClientConfiguration.class);
         models.add(BookingNotice.class);
+        models.add(ContractAssociation.class);
 
         // DynamoDB client
         AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
