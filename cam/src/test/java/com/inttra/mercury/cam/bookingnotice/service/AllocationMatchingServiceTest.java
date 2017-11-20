@@ -14,9 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -44,15 +42,12 @@ public class AllocationMatchingServiceTest {
     private AllocationMatchingService allocationMatchingService;
 
     private Allocation allocation;
-    private List<Allocation> allocations;
     private BookingNotice externalRequestBookingNotice;
-    private BookingNotice externalConfirmBookingNoticeWithFFRef;
 
     @Before
     public void setUp() throws Exception {
         allocation = new Allocation();
         allocation.setAllocationId("ALLOCATION_ID");
-        allocations = Arrays.asList(allocation);
 
         externalRequestBookingNotice = BookingNotice.builder()
                 .createdDateTimeUTC(LocalDateTime.now())
@@ -60,19 +55,13 @@ public class AllocationMatchingServiceTest {
                 .references(Arrays.asList(new Reference("FFReferenceNumber", "FFREF")))
                 .state("Request")
                 .build();
-        externalConfirmBookingNoticeWithFFRef = BookingNotice.builder()
-                .createdDateTimeUTC(LocalDateTime.now())
-                .source("External")
-                .references(Arrays.asList(new Reference("FFReferenceNumber", "FFREF")))
-                .state("Confirm")
-                .build();
     }
 
     @Test
     public void shouldMatchRequestParamsWithAllocations() throws UnableToMatchAllocationException {
         //given
         given(allocationMatchingHelper.prepareAllocationSearchCriteria(any(BookingNotice.class))).willReturn(allocationSearchCriteria);
-        given(allocationService.findAllocations(any(AllocationSearchCriteria.class))).willReturn(allocations);
+        given(allocationService.findAllocations(any(AllocationSearchCriteria.class))).willReturn(Optional.of(allocation));
 
         //when
         Map<BookingNoticeIdentifiers, Allocation> map = allocationMatchingService
@@ -88,7 +77,7 @@ public class AllocationMatchingServiceTest {
     public void shouldNotMatchRequestParamsWithAllocations() throws UnableToMatchAllocationException {
         //given
         given(allocationMatchingHelper.prepareAllocationSearchCriteria(any(BookingNotice.class))).willReturn(allocationSearchCriteria);
-        given(allocationService.findAllocations(any(AllocationSearchCriteria.class))).willReturn(new ArrayList<>());
+        given(allocationService.findAllocations(any(AllocationSearchCriteria.class))).willReturn(Optional.empty());
 
         //when
         Map<BookingNoticeIdentifiers, Allocation> map = allocationMatchingService
@@ -98,16 +87,15 @@ public class AllocationMatchingServiceTest {
         assertThat(map.size()).isEqualTo(0);
     }
 
-
     @Test
     public void shouldMatchFreightForwarderRefWithAllocations() throws UnableToMatchAllocationException {
         //given
         BookingNoticeIdentifiers bkIdentifier = new BookingNoticeIdentifiers("FFREF", null);
-        Set<BookingNoticeIdentifiers> set = Stream.of(bkIdentifier).collect(Collectors.toSet());
-        given(allocationService.findAllocations(any(String.class))).willReturn(Optional.of(allocation));
+        Set<BookingNoticeIdentifiers> bkIndentifiers = Stream.of(bkIdentifier).collect(Collectors.toSet());
+        given(allocationService.findAllocations(any(), any(), any())).willReturn(Optional.of(allocation));
 
         //when
-        Map<BookingNoticeIdentifiers, Allocation> map = allocationMatchingService.matchAllocations(set);
+        Map<BookingNoticeIdentifiers, Allocation> map = allocationMatchingService.matchAllocations(inttraPrincipal, bkIndentifiers);
 
         //then
         Allocation result = map.get(bkIdentifier);

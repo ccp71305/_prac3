@@ -3,11 +3,13 @@ package com.inttra.mercury.cam.contract.service;
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.exceptions.AccountIsNotConnectedException;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.CarrierIsNotConnectedException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
+import com.inttra.mercury.cam.contract.model.Booking;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
@@ -17,6 +19,7 @@ import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceCli
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -24,6 +27,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
 
 @Singleton
 @Slf4j
@@ -118,9 +123,9 @@ public class ContractService {
         return contractDao.findByIds(contractIds);
     }
 
-    public List<Contract> saveAll(User user, final List<Contract> contracts) {
+    public List<Contract> saveAll(InttraPrincipal inttraPrincipal, final List<Contract> contracts) {
         contracts.forEach(contract ->
-                contract.setAudit(auditService.generateAudit(contract, user)));
+                contract.setAudit(auditService.generateAudit(contract, inttraPrincipal)));
         return contractDao.saveAll(contracts);
     }
 
@@ -163,5 +168,44 @@ public class ContractService {
                 .build();
 
         return contract.constructPrimaryKey();
+    }
+
+    public void updateContracts(InttraPrincipal inttraPrincipal, String contractId, Booking booking) {
+        List<Contract> contracts = getContractsByIds(Arrays.asList(contractId));
+        Contract contract = contracts.get(0);
+
+        if (booking.getBookedTEU() >= 0) {
+            contract.setBookings(this.updateBookings(contract.getBookings(), booking));
+        } else {
+            contract.setBookings(this.deleteBookings(contract.getBookings(), booking));
+        }
+        saveAll(inttraPrincipal, Arrays.asList(contract));
+    }
+
+    public List<Booking> updateBookings(final List<Booking> bookings,
+                                        final Booking booking) {
+        final List<Booking> results = bookings == null ? new ArrayList<>() : bookings;
+        final Optional<Booking> optionalBooking = results.stream()
+                .filter(a -> a.equals(booking))
+                .findFirst();
+        optionalBooking.ifPresent(b -> {
+            b.setBookedTEU(booking.getBookedTEU());
+            b.setFFReferenceNumber(booking.getFFReferenceNumber());
+            b.setInttraReferenceNumber(booking.getInttraReferenceNumber());
+            b.setAllocationId(booking.getAllocationId());
+        });
+
+        if (!optionalBooking.isPresent()) {
+            results.add(booking);
+        }
+        return results;
+    }
+
+    public List<Booking> deleteBookings(final List<Booking> bookings,
+                                        final Booking booking) {
+        final List<Booking> results = bookings == null ? new ArrayList<>() : bookings;
+        return results.stream()
+                .filter(a -> !a.equals(booking))
+                .collect(toList());
     }
 }

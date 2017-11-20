@@ -1,7 +1,5 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
-import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.Reference;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
@@ -92,7 +90,7 @@ public class BookingNoticeMatcherHelperTest {
         BookingNoticeIdentifiers bkIdentifier = new BookingNoticeIdentifiers("12345", "99999");
 
         //when
-        bookingNoticeMatcherHelperTest.updateAllocationsAndContracts(null, bkIdentifier, bookingAllocation, null);
+        bookingNoticeMatcherHelperTest.updateAllocations(null, bkIdentifier, bookingAllocation, null);
 
         //then
         verify(allocationMatchingService).persist(any(), any(), any(String.class), any(String.class), anyDouble());
@@ -105,7 +103,7 @@ public class BookingNoticeMatcherHelperTest {
         BookingNoticeIdentifiers bkIdentifier = new BookingNoticeIdentifiers("12345", "99999");
 
         //when
-        bookingNoticeMatcherHelperTest.updateAllocationsAndContracts(null, bkIdentifier, bookingAllocation, null);
+        bookingNoticeMatcherHelperTest.updateAllocations(null, bkIdentifier, bookingAllocation, null);
 
         //then
         verify(allocationMatchingService).persist(any(), any(), any(String.class), any(String.class), anyDouble());

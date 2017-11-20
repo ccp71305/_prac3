@@ -53,6 +53,6 @@ public class BookingNoticeMatcherTest {
         bookingNoticeMatcher.matchAllocations(inttraPrincipal, bookingNotices);
 
         //then
-        verify(allocationMatchingService).matchAllocations(any());
+        verify(allocationMatchingService).matchAllocations(any(), any(List.class));
     }
 }

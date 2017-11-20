@@ -9,6 +9,7 @@ import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.service.SupplyService;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -108,24 +109,38 @@ public class AllocationService {
                 .collect(toList());
     }
 
-    public List<Allocation> findAllocations(AllocationSearchCriteria searchCriteria) {
+    public Optional<Allocation> findAllocations(AllocationSearchCriteria searchCriteria) {
         List<Forecast> forecasts = forecastService.find(searchCriteria.getInttraCompanyId(), YearAndWeek.valueOf(searchCriteria.getYearWeek()),
                 YearAndWeek.valueOf(searchCriteria.getYearWeek().intValue()));
 
         List<Forecast> forecastsFiltered = filterByForecast(searchCriteria, forecasts);
-        List<Allocation> simpleAllocations = filterBySupply(searchCriteria, forecastsFiltered);
+        List<RichAllocation> richAllocations = filterBySupply(searchCriteria, forecastsFiltered);
+        List<Allocation> simpleAllocations = filterAllocationByPOL(searchCriteria, richAllocations);
 
         return reduceAllocationChoicesByTeu(simpleAllocations, searchCriteria.getTeuQuantity());
     }
 
-    private List<Allocation> filterBySupply(AllocationSearchCriteria searchCriteria, List<Forecast> forecastsFiltered) {
+    private List<RichAllocation> filterBySupply(AllocationSearchCriteria searchCriteria, List<Forecast> forecastsFiltered) {
         List<RichAllocation> richAllocation = getRichAllocations(searchCriteria.getInttraCompanyId(), forecastsFiltered);
 
         List<RichAllocation> filteredAllocations = richAllocation.stream()
                 .filter(allocation -> searchCriteria.getCarrierParticipantId().equals(allocation.getSupply().getDetails().getCarrierParticipantId()))
                 .filter(allocation -> searchCriteria.getContractNumber().equals(allocation.getSupply().getDetails().getContractNumber())).collect(toList());
 
-        return filteredAllocations.stream().map(RichAllocation::getAllocation).collect(toList());
+        return filteredAllocations.stream().collect(toList());
+    }
+
+    private List<Allocation> filterAllocationByPOL(AllocationSearchCriteria searchCriteria, List<RichAllocation> richAllocations) {
+        return richAllocations.stream().filter(x -> filterBySupplySeaPort(searchCriteria, x)).map(RichAllocation::getAllocation).collect(toList());
+    }
+
+    private boolean filterBySupplySeaPort(AllocationSearchCriteria searchCriteria, RichAllocation richAllocation) {
+        SupplyBy supplyBy = richAllocation.getSupply().getDetails().getSupplyBy();
+        if (SupplyBy.PORT == supplyBy) {
+            return searchCriteria.getPortOfLoadLocationId().equals(richAllocation.getSupply().getPort().getLocationId());
+        } else {
+            return searchCriteria.getPortOfLoadLocationId().equals(richAllocation.getForecast().getDetails().getPortOfLoad().getLocationId());
+        }
     }
 
     private List<Forecast> filterByForecast(AllocationSearchCriteria searchCriteria, List<Forecast> forecasts) {
@@ -133,7 +148,6 @@ public class AllocationService {
                 .filter(forecast -> !forecast.getAllocations().isEmpty())
                 .filter(forecast -> searchCriteria.getConsignee().equals(forecast.getDetails().getCustomerParticipantId()) ||
                         searchCriteria.getConsignor().equals(forecast.getDetails().getCustomerParticipantId()))
-                .filter(forecast -> searchCriteria.getPortOfLoadLocationId().equals(forecast.getDetails().getPortOfLoad().getLocationId()))
                 .filter(forecast -> searchCriteria.getPortOfDischargeLocationId().equals(forecast.getDetails().getPortOfDischarge().getLocationId()))
                 .filter(forecast -> searchCriteria.getYearWeek().equals(forecast.getYearAndWeek()))
                 .collect(toList());
@@ -147,16 +161,17 @@ public class AllocationService {
                 .collect(toList());
     }
 
-    private List<Allocation> reduceAllocationChoicesByTeu(List<Allocation> allocations, Integer teuQuantity) {
+    private Optional<Allocation> reduceAllocationChoicesByTeu(List<Allocation> allocations, Integer teuQuantity) {
         List<Allocation> reducedAllocations = allocations.stream()
                 .filter(a -> teuQuantity.equals(a.getQuantity()))
                 .collect(toList());
 
-        if (reducedAllocations.isEmpty()) {
-            return allocations;
+        if (reducedAllocations.size() > 0) {
+            return Optional.of(reducedAllocations.get(0));
         }
 
-        return reducedAllocations;
+        return allocations.stream().filter(allocation -> allocation.getQuantity() > teuQuantity)
+                .max((x, y) -> x.getQuantity() - y.getQuantity());
     }
 
     private Supply findSupply(Integer companyId, String supplyId) {
@@ -216,12 +231,17 @@ public class AllocationService {
         return new ArrayList<>(allocationsResult);
     }
 
-    public Optional<Allocation> findAllocations(String ffRef) {
-        List<Forecast> forecasts = forecastService.find(834286, new YearAndWeek(2017, 47), new YearAndWeek(2017, 47));
+    public Optional<Allocation> findAllocations(final InttraPrincipal inttraPrincipal, String freightForwarderRef,
+                                                String inttraReference) {
+        List<Forecast> forecasts = forecastService.findall(inttraPrincipal.getCompanyId());
         return forecasts.stream()
                 .flatMap(forecast ->
                         forecast.getAllocations().stream())
-                .filter(x -> ffRef.equals(x.getFFReferenceNumber())).findFirst();
+                .filter(x ->
+                        (freightForwarderRef != null && freightForwarderRef.equals(x.getFFReferenceNumber())) ||
+                                (inttraReference != null && inttraReference.equals(x.getInttraReferenceNumber()))
+                )
+                .findFirst();
     }
 
     @RequiredArgsConstructor

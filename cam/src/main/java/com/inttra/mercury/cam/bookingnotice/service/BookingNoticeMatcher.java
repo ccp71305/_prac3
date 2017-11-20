@@ -9,14 +9,12 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.toList;
 
@@ -42,13 +40,17 @@ public class BookingNoticeMatcher {
 
         Map<BookingNoticeIdentifiers, List<BookingNotice>> identifierToBookingNoticesMap = groupBookingNoticesByIdentifiers(bookingNotices);
 
-        final Map<BookingNoticeIdentifiers, Allocation> updIdentifierToAllocationMap = matchAllocationsWithIdentifiers(identifierToBookingNoticesMap, identifierToAllocationMap);
+        final Map<BookingNoticeIdentifiers, Allocation> updIdentifierToAllocationMap = matchAllocationsWithIdentifiers(inttraPrincipal, identifierToBookingNoticesMap, identifierToAllocationMap);
 
         identifierToBookingNoticesMap.forEach((bnIdentifier, bkNotices) -> {
             bookingNoticeMatcherHelper.enrichIdentifiersWithCarrierBookingNumberMapping(bnIdentifier, bkNotices);
             List<BookingNotice> allbookingNotices = addBookingNoticesFromAllSources(bnIdentifier, bkNotices);
             BookingAllocation bookingAllocation = getBookingAllocation(allbookingNotices);
-            bookingNoticeMatcherHelper.updateAllocationsAndContracts(inttraPrincipal, bnIdentifier, bookingAllocation, updIdentifierToAllocationMap.get(bnIdentifier));
+            Allocation allocation = updIdentifierToAllocationMap.get(bnIdentifier);
+            if (allocation != null) {
+                bookingNoticeMatcherHelper.updateAllocations(inttraPrincipal, bnIdentifier, bookingAllocation, allocation);
+                bookingNoticeMatcherHelper.updateContracts(inttraPrincipal, bookingAllocation, allocation);
+            }
         });
 
     }
@@ -69,11 +71,14 @@ public class BookingNoticeMatcher {
 
     private List<BookingNotice> addBookingNoticesFromAllSources(BookingNoticeIdentifiers bookingNoticeIdentifiers,
                                                                 List<BookingNotice> newBookingNotices) {
-        return Stream.of(newBookingNotices,
-                getBookingNoticesByFFRef(bookingNoticeIdentifiers.getFfReferenceNumber()),
-                getBookingNoticesByINTTRARef(bookingNoticeIdentifiers.getInttraReferenceNumber()))
-                .flatMap(Collection::stream)
-                .collect(Collectors.toList());
+        List<BookingNotice> allBookings = new ArrayList<>();
+        allBookings.addAll(newBookingNotices);
+        if (bookingNoticeIdentifiers.getFfReferenceNumber() != null)
+            allBookings.addAll(getBookingNoticesByFFRef(bookingNoticeIdentifiers.getFfReferenceNumber()));
+        if (bookingNoticeIdentifiers.getInttraReferenceNumber() != null)
+            allBookings.addAll(getBookingNoticesByINTTRARef(bookingNoticeIdentifiers.getInttraReferenceNumber()));
+
+        return allBookings.stream().distinct().collect(Collectors.toList());
     }
 
     private BookingAllocation getBookingAllocation(List<BookingNotice> bookingNotices) {
@@ -82,13 +87,13 @@ public class BookingNoticeMatcher {
     }
 
     private Map<BookingNoticeIdentifiers, Allocation> matchAllocationsWithIdentifiers
-            (Map<BookingNoticeIdentifiers, List<BookingNotice>> groupFFRefMap,
+            (InttraPrincipal inttraPrincipal, Map<BookingNoticeIdentifiers, List<BookingNotice>> groupFFRefMap,
              Map<BookingNoticeIdentifiers, Allocation> identifierToAllocationMap) {
         Set<BookingNoticeIdentifiers> identifiers = groupFFRefMap.keySet()
                 .stream()
                 .filter(bnIdentifier -> !identifierToAllocationMap.containsKey(bnIdentifier))
                 .collect(Collectors.toSet());
-        identifierToAllocationMap.putAll(allocationMatchingService.matchAllocations(identifiers));
+        identifierToAllocationMap.putAll(allocationMatchingService.matchAllocations(inttraPrincipal, identifiers));
         return identifierToAllocationMap;
     }
 
