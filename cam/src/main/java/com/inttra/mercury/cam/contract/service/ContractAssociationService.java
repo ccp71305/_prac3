@@ -33,7 +33,7 @@ public class ContractAssociationService {
 
     public void updateForcastAssociations(final Forecast forecast) {
         final List<AllocationPreference> preferences = forecast.getDetails().getAllocationPreferences();
-        final List<ContractAssociation> updateContractAssociations = preferences.stream()
+        final List<ContractAssociation> latestAssociations = preferences.stream()
                 .map(preference -> ContractAssociation.builder()
                         .uniqueId(UUID.randomUUID().toString())
                         .forecastId(forecast.getUniqueId())
@@ -41,12 +41,13 @@ public class ContractAssociationService {
                         .build())
                 .collect(Collectors.toList());
         final List<ContractAssociation> existingContractAssociations = contractAssociationDao.findByForecastId(forecast.getUniqueId());
-        this.updateAssociations(updateContractAssociations, existingContractAssociations);
+        this.updateAssociations(latestAssociations, existingContractAssociations);
     }
 
     public void deleteAllForcastAssociations(String forecastId) {
         final List<ContractAssociation> existingContractAssociations = contractAssociationDao.findByForecastId(forecastId);
-        this.updateAssociations(Collections.emptyList(), existingContractAssociations);
+        final List<ContractAssociation> latestAssociations = Collections.emptyList();
+        this.updateAssociations(latestAssociations, existingContractAssociations);
     }
 
     public void updateSupplyAssociations(Supply supply) {
@@ -55,19 +56,21 @@ public class ContractAssociationService {
                 .supplyId(supply.getUniqueId())
                 .contractId(supply.getDetails().getContractId())
                 .build();
+        final List<ContractAssociation> latestAssociations = Collections.singletonList(contractAssociation);
         final List<ContractAssociation> existingContractAssociations = contractAssociationDao.findBySupplyId(supply.getUniqueId());
-        this.updateAssociations(Collections.singletonList(contractAssociation), existingContractAssociations);
+        this.updateAssociations(latestAssociations, existingContractAssociations);
     }
 
     public void deleteAllSupplyAssociations(String supplyId) {
         final List<ContractAssociation> existingContractAssociations = contractAssociationDao.findBySupplyId(supplyId);
-        this.updateAssociations(Collections.emptyList(), existingContractAssociations);
+        final List<ContractAssociation> latestAssociations = Collections.emptyList();
+        this.updateAssociations(latestAssociations, existingContractAssociations);
     }
 
-    private void updateAssociations(final List<ContractAssociation> updateContractAssociations,
+    private void updateAssociations(final List<ContractAssociation> latestAssociations,
                                     final List<ContractAssociation> existingContractAssociations) {
         // Add new associations if association does not exist
-        final List<ContractAssociation> newAssociations = new ArrayList<>(updateContractAssociations);
+        final List<ContractAssociation> newAssociations = new ArrayList<>(latestAssociations);
         newAssociations.removeAll(existingContractAssociations);
         newAssociations.stream()
                 .forEach(contractAssociation -> contractAssociationDao.save(contractAssociation));
