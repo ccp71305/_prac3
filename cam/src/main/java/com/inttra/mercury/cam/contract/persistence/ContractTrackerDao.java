@@ -5,7 +5,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.cam.contract.model.ContractAssociation;
+import com.inttra.mercury.cam.contract.model.ContractTracker;
 import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
 import lombok.extern.slf4j.Slf4j;
 
@@ -15,18 +15,18 @@ import java.util.Map;
 
 @Slf4j
 @Singleton
-public class ContractAssociationDao extends AbstractDynamoDBRepository<ContractAssociation, String> {
+public class ContractTrackerDao extends AbstractDynamoDBRepository<ContractTracker, String> {
 
     @Inject
-    public ContractAssociationDao(final DynamoDBMapper dynamoDBMapper) {
-        super(dynamoDBMapper.newTableMapper(ContractAssociation.class));
+    public ContractTrackerDao(final DynamoDBMapper dynamoDBMapper) {
+        super(dynamoDBMapper.newTableMapper(ContractTracker.class));
     }
 
-    public List<ContractAssociation> findByForecastId(final String forecastId) {
+    public List<ContractTracker> findByForecastId(final String forecastId) {
         final Map<String, AttributeValue> eav = new HashMap<>();
         eav.put(":val1", new AttributeValue().withS(forecastId));
 
-        final DynamoDBQueryExpression<ContractAssociation> queryExpression = new DynamoDBQueryExpression<ContractAssociation>()
+        final DynamoDBQueryExpression<ContractTracker> queryExpression = new DynamoDBQueryExpression<ContractTracker>()
                 .withIndexName("forecastId-index")
                 .withConsistentRead(false)
                 .withKeyConditionExpression("forecastId = :val1")
@@ -35,11 +35,11 @@ public class ContractAssociationDao extends AbstractDynamoDBRepository<ContractA
         return query(queryExpression);
     }
 
-    public List<ContractAssociation> findBySupplyId(final String supplyId) {
+    public List<ContractTracker> findBySupplyId(final String supplyId) {
         final Map<String, AttributeValue> eav = new HashMap<>();
         eav.put(":val1", new AttributeValue().withS(supplyId));
 
-        final DynamoDBQueryExpression<ContractAssociation> queryExpression = new DynamoDBQueryExpression<ContractAssociation>()
+        final DynamoDBQueryExpression<ContractTracker> queryExpression = new DynamoDBQueryExpression<ContractTracker>()
                 .withIndexName("supplyId-index")
                 .withConsistentRead(false)
                 .withKeyConditionExpression("supplyId = :val1")
@@ -48,11 +48,11 @@ public class ContractAssociationDao extends AbstractDynamoDBRepository<ContractA
         return query(queryExpression);
     }
 
-    public List<ContractAssociation> findByContractId(final String contractId) {
+    public List<ContractTracker> findByContractId(final String contractId) {
         final Map<String, AttributeValue> eav = new HashMap<>();
         eav.put(":val1", new AttributeValue().withS(contractId));
 
-        final DynamoDBQueryExpression<ContractAssociation> queryExpression = new DynamoDBQueryExpression<ContractAssociation>()
+        final DynamoDBQueryExpression<ContractTracker> queryExpression = new DynamoDBQueryExpression<ContractTracker>()
                 .withIndexName("contractId-index")
                 .withConsistentRead(false)
                 .withKeyConditionExpression("contractId = :val1")

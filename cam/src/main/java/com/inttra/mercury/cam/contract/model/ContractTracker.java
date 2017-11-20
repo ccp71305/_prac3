@@ -13,9 +13,9 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-@DynamoDBTable(tableName = "CAM_CONTRACT_ASSOCIATION")
+@DynamoDBTable(tableName = "CAM_CONTRACT_TRACKER")
 @EqualsAndHashCode(of = {"contractId", "forecastId", "supplyId"})
-public class ContractAssociation implements Versioned {
+public class ContractTracker implements Versioned {
 
     @DynamoDBHashKey(attributeName = "uniqueId")
     private String uniqueId;
