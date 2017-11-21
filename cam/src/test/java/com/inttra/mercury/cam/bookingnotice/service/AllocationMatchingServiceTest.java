@@ -16,12 +16,8 @@ import org.mockito.junit.MockitoJUnitRunner;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -44,15 +40,12 @@ public class AllocationMatchingServiceTest {
     private AllocationMatchingService allocationMatchingService;
 
     private Allocation allocation;
-    private List<Allocation> allocations;
     private BookingNotice externalRequestBookingNotice;
-    private BookingNotice externalConfirmBookingNoticeWithFFRef;
 
     @Before
     public void setUp() throws Exception {
         allocation = new Allocation();
         allocation.setAllocationId("ALLOCATION_ID");
-        allocations = Arrays.asList(allocation);
 
         externalRequestBookingNotice = BookingNotice.builder()
                 .createdDateTimeUTC(LocalDateTime.now())
@@ -60,26 +53,20 @@ public class AllocationMatchingServiceTest {
                 .references(Arrays.asList(new Reference("FFReferenceNumber", "FFREF")))
                 .state("Request")
                 .build();
-        externalConfirmBookingNoticeWithFFRef = BookingNotice.builder()
-                .createdDateTimeUTC(LocalDateTime.now())
-                .source("External")
-                .references(Arrays.asList(new Reference("FFReferenceNumber", "FFREF")))
-                .state("Confirm")
-                .build();
     }
 
     @Test
     public void shouldMatchRequestParamsWithAllocations() throws UnableToMatchAllocationException {
         //given
         given(allocationMatchingHelper.prepareAllocationSearchCriteria(any(BookingNotice.class))).willReturn(allocationSearchCriteria);
-        given(allocationService.findAllocations(any(AllocationSearchCriteria.class))).willReturn(allocations);
+        given(allocationService.findAllocations(any(AllocationSearchCriteria.class))).willReturn(Arrays.asList(allocation));
 
         //when
-        Map<BookingNoticeIdentifiers, Allocation> map = allocationMatchingService
+        Map<String, Allocation> map = allocationMatchingService
                 .matchAllocations(inttraPrincipal, Arrays.asList(externalRequestBookingNotice));
 
         //then
-        assertThat(map.keySet().stream().findFirst().get().getFfReferenceNumber()).isEqualTo("FFREF");
+        assertThat(map.keySet().stream().findFirst().get()).isEqualTo("FFREF");
         assertThat(map.entrySet().stream().findFirst().get().getValue().getAllocationId()).isEqualTo("ALLOCATION_ID");
     }
 
@@ -91,28 +78,23 @@ public class AllocationMatchingServiceTest {
         given(allocationService.findAllocations(any(AllocationSearchCriteria.class))).willReturn(new ArrayList<>());
 
         //when
-        Map<BookingNoticeIdentifiers, Allocation> map = allocationMatchingService
+        Map<String, Allocation> map = allocationMatchingService
                 .matchAllocations(inttraPrincipal, Arrays.asList(externalRequestBookingNotice));
 
         //then
         assertThat(map.size()).isEqualTo(0);
     }
 
-
     @Test
     public void shouldMatchFreightForwarderRefWithAllocations() throws UnableToMatchAllocationException {
         //given
-        BookingNoticeIdentifiers bkIdentifier = new BookingNoticeIdentifiers("FFREF", null);
-        Set<BookingNoticeIdentifiers> set = Stream.of(bkIdentifier).collect(Collectors.toSet());
-        given(allocationService.findAllocations(any(String.class))).willReturn(Optional.of(allocation));
+        given(allocationService.findAllocations(any(), any())).willReturn(Optional.of(allocation));
 
         //when
-        Map<BookingNoticeIdentifiers, Allocation> map = allocationMatchingService.matchAllocations(set);
+        Allocation allocation = allocationMatchingService.matchAllocation(inttraPrincipal, "FFREF");
 
         //then
-        Allocation result = map.get(bkIdentifier);
-        assertThat(result.getAllocationId()).isEqualTo("ALLOCATION_ID");
+        assertThat(allocation.getAllocationId()).isEqualTo("ALLOCATION_ID");
     }
-
 
 }

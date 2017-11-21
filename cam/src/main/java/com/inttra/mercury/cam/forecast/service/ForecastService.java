@@ -19,6 +19,7 @@ import javax.inject.Singleton;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Singleton
 public class ForecastService {
@@ -54,6 +55,11 @@ public class ForecastService {
     public Optional<Forecast> findOne(final int inttraCompanyId, final String forecastId) {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         return forecastDao.findOne(forecastId).filter(s -> s.getGlobalParticipantId() == globalParticipantId);
+    }
+
+    public List<Forecast> findall(final int inttraCompanyId) throws NetworkParticipantNotFoundException {
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
+        return forecastDao.findAll().stream().filter(s -> s.getGlobalParticipantId() == globalParticipantId).collect(Collectors.toList());
     }
 
     public List<Forecast> save(final User user,

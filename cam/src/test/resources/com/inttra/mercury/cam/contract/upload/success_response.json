@@ -28,6 +28,7 @@
         "accountName": null
       }
     ],
+    "bookings": null,
     "version": 1,
     "active": false
   }
