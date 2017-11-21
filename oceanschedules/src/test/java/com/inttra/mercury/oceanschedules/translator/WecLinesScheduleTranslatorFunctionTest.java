@@ -9,7 +9,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
@@ -26,6 +26,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
 
     private WecLinesScheduleTranslatorFunctionMockUp wecLinesScheduleTranslatorMockUp;
     private WecLinesScheduleTranslatorFunction wecLinesScheduleTranslator;
+    private static final Map<String, Object> EMPTY_HASH_MAP = Collections.emptyMap();
 
     public WecLinesScheduleTranslatorFunctionTest() {
     }
@@ -52,7 +53,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetScacNotFound() {
         System.out.println("getScacNotFound");
-        String scac = wecLinesScheduleTranslator.getScac(new HashMap<>());
+        String scac = wecLinesScheduleTranslator.getScac(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", scac);
     }
 
@@ -82,7 +83,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetCarrierNameNotFound() {
         System.out.println("getCarrierNameNotFound");
-        String carrierName = wecLinesScheduleTranslator.getCarrierName(new HashMap<>());
+        String carrierName = wecLinesScheduleTranslator.getCarrierName(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", carrierName);
     }
 
@@ -112,7 +113,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetServiceNameNotFound() {
         System.out.println("getServiceNameNotFound");
-        String serviceName = wecLinesScheduleTranslator.getServiceName(new HashMap<>());
+        String serviceName = wecLinesScheduleTranslator.getServiceName(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", serviceName);
     }
 
@@ -143,7 +144,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetVesselNameNotFound() {
         System.out.println("getVesselNameNotFound");
-        String vesselName = wecLinesScheduleTranslator.getVesselName(new HashMap<>());
+        String vesselName = wecLinesScheduleTranslator.getVesselName(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", vesselName);
     }
 
@@ -173,7 +174,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetVoyageNumberNotFound() {
         System.out.println("getVoyageNumberNotFound");
-        String voyageNumber = wecLinesScheduleTranslator.getVoyageNumber(new HashMap<>());
+        String voyageNumber = wecLinesScheduleTranslator.getVoyageNumber(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", voyageNumber);
     }
 
@@ -203,7 +204,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetImoNumberNotFound() {
         System.out.println("getImoNumberNotFound");
-        String imoNumber = wecLinesScheduleTranslator.getImoNumber(new HashMap<>());
+        String imoNumber = wecLinesScheduleTranslator.getImoNumber(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", imoNumber);
     }
 
@@ -233,7 +234,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetOriginUnlocNotFound() {
         System.out.println("getOriginUnlocNotFound");
-        String originUnloc = wecLinesScheduleTranslator.getOriginUnloc(new HashMap<>());
+        String originUnloc = wecLinesScheduleTranslator.getOriginUnloc(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", originUnloc);
     }
 
@@ -323,7 +324,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetOriginTerminalNotFound() {
         System.out.println("getOriginTerminalNotFound");
-        String originTerminal = wecLinesScheduleTranslator.getOriginTerminal(new HashMap<>());
+        String originTerminal = wecLinesScheduleTranslator.getOriginTerminal(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", originTerminal);
     }
 
@@ -353,7 +354,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetDestinationUnlocNotFound() {
         System.out.println("getDestinationUnlocNotFound");
-        String destinationUnloc = wecLinesScheduleTranslator.getDestinationUnloc(new HashMap<>());
+        String destinationUnloc = wecLinesScheduleTranslator.getDestinationUnloc(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", destinationUnloc);
     }
 
@@ -447,7 +448,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     public void testGetDestinationTerminalNotFound() {
         System.out.println("getDestinationTerminalNotFound");
         String destinationTerminal = wecLinesScheduleTranslator.getDestinationTerminal(
-                new HashMap<>());
+                EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", destinationTerminal);
     }
 
@@ -469,7 +470,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     public void testGetOriginDepartureDateNull() {
         System.out.println("getOriginDepartureDateNull");
         ZonedDateTime originDepartureDate = wecLinesScheduleTranslator.
-                getOriginDepartureDate(new HashMap<>());
+                getOriginDepartureDate(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", originDepartureDate);
     }
 
@@ -480,7 +481,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     public void testGetOriginDepartureDateNotFound() {
         System.out.println("getOriginDepartureDateNotFound");
         ZonedDateTime originDepartureDate = wecLinesScheduleTranslator.
-                getOriginDepartureDate(new HashMap<>());
+                getOriginDepartureDate(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", originDepartureDate);
     }
 
@@ -516,7 +517,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     public void testGetDestinationArrivalDateNotFound() {
         System.out.println("getDestinationArrivalDateNotFound");
         ZonedDateTime destinationArrivalDate = wecLinesScheduleTranslator.
-                getDestinationArrivalDate(new HashMap<>());
+                getDestinationArrivalDate(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", destinationArrivalDate);
     }
 
@@ -537,7 +538,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     public void testGetTerminalCutoffNotFound() {
         System.out.println("getTerminalCutoffNotFound");
         ZonedDateTime terminalCutoffDate = wecLinesScheduleTranslator.getTerminalCutoff(
-                new HashMap<>());
+                EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", terminalCutoffDate);
     }
 
@@ -559,7 +560,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     public void testGetEstimatedTerminalCutoffNotFound() {
         System.out.println("getEstiamtedTerminalCutoffNotFound");
         ZonedDateTime estimatedTerminalCutoff = wecLinesScheduleTranslator.
-                getEstimatedTerminalCutoff(new HashMap<>());
+                getEstimatedTerminalCutoff(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", estimatedTerminalCutoff);
     }
 
@@ -579,7 +580,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetBkCutoffNotFound() {
         System.out.println("getBkCutoffNotFound");
-        ZonedDateTime bkCutoff = wecLinesScheduleTranslator.getBkCutoff(new HashMap<>());
+        ZonedDateTime bkCutoff = wecLinesScheduleTranslator.getBkCutoff(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", bkCutoff);
     }
 
@@ -599,7 +600,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetSiCutoffNotFound() {
         System.out.println("getSiCutoffNotFound");
-        ZonedDateTime siCutoff = wecLinesScheduleTranslator.getSiCutoff(new HashMap<>());
+        ZonedDateTime siCutoff = wecLinesScheduleTranslator.getSiCutoff(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", siCutoff);
     }
 
@@ -619,7 +620,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetHazBkCutoffNotFound() {
         System.out.println("getHazBkCutoffNotFound");
-        ZonedDateTime hazBkCutoff = wecLinesScheduleTranslator.getHazBkCutoff(new HashMap<>());
+        ZonedDateTime hazBkCutoff = wecLinesScheduleTranslator.getHazBkCutoff(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", hazBkCutoff);
     }
 
@@ -639,7 +640,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetVgmCutoffNotFound() {
         System.out.println("getVgmCutoffNotFound");
-        ZonedDateTime vgmCutoff = wecLinesScheduleTranslator.getVgmCutoff(new HashMap<>());
+        ZonedDateTime vgmCutoff = wecLinesScheduleTranslator.getVgmCutoff(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", vgmCutoff);
     }
 
@@ -659,7 +660,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetReeferCutoffNotFound() {
         System.out.println("getReeferCutoffNotFound");
-        ZonedDateTime reeferCutoff = wecLinesScheduleTranslator.getReeferCutoff(new HashMap<>());
+        ZonedDateTime reeferCutoff = wecLinesScheduleTranslator.getReeferCutoff(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", reeferCutoff);
     }
 
@@ -679,7 +680,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetTotalDurationNotFound() {
         System.out.println("getTotalDurationNotFound");
-        Integer totalDuration = wecLinesScheduleTranslator.getTotalDuration(new HashMap<>());
+        Integer totalDuration = wecLinesScheduleTranslator.getTotalDuration(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", totalDuration);
     }
 
@@ -709,7 +710,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetScheduleTypeNotFound() {
         System.out.println("getScheduleTypeNotFound");
-        String scheduleType = wecLinesScheduleTranslator.getScheduleType(new HashMap<>());
+        String scheduleType = wecLinesScheduleTranslator.getScheduleType(EMPTY_HASH_MAP);
         Assert.assertEquals("Expected direct only result ", ScheduleType.DIRECT.getType(),
                 scheduleType);
     }
@@ -766,7 +767,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     @Test
     public void testGetTerminaCutoffNotFound() {
         System.out.println("getTerminalCutoffNotFound");
-        ZonedDateTime terminalCutoff = wecLinesScheduleTranslator.getTerminalCutoff(new HashMap<>());
+        ZonedDateTime terminalCutoff = wecLinesScheduleTranslator.getTerminalCutoff(EMPTY_HASH_MAP);
         Assert.assertNull("Expected null result ", terminalCutoff);
     }
 
