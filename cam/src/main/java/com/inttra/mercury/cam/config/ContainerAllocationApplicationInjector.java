@@ -4,21 +4,32 @@ import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.regions.Regions;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClient;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClientOptions;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3ClientBuilder;
+import com.coreoz.wisp.Job;
 import com.google.inject.AbstractModule;
+import com.inttra.mercury.cam.audit.MyBatisAuditModule;
+import com.inttra.mercury.cam.audit.mapper.AuditRepository;
+import com.inttra.mercury.cam.bookingnotice.LockClient;
 import com.inttra.mercury.cam.redshift.MyBatisRedshiftModule;
 import com.inttra.mercury.cam.redshift.mapper.BookingRepository;
 import io.dropwizard.setup.Environment;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
 
 import javax.sql.DataSource;
+import java.util.concurrent.TimeUnit;
 
 public class ContainerAllocationApplicationInjector extends AbstractModule {
+
     private final ContainerAllocationConfig config;
     private final Environment environment;
 
-    private static final String REDSHIFT_DATASOURCE_NAME = "redshift";
+    private static final String REDSHIFT_DATASOURCE_NAME = "redshiftDatasource";
+    private static final String AUDIT_DATASOURCE_NAME = "auditDatasource";
 
     public ContainerAllocationApplicationInjector(ContainerAllocationConfig config, Environment environment) {
         this.config = config;
@@ -29,11 +40,23 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
     protected void configure() {
         bind(Environment.class).toInstance(environment);
 
-        // DynamoDB client
-        AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
+        final AmazonDynamoDB dynamoDbClient = AmazonDynamoDBClientBuilder.standard()
                 .withRegion(Regions.US_EAST_1)
                 .withCredentials(new DefaultAWSCredentialsProviderChain())
                 .build();
+
+        final AmazonS3 s3Client = AmazonS3ClientBuilder.standard()
+                .withRegion(Regions.US_EAST_1)
+                .withCredentials(new DefaultAWSCredentialsProviderChain())
+                .build();
+
+        final AmazonDynamoDBLockClient dynamoDBLockClient = new AmazonDynamoDBLockClient(
+                AmazonDynamoDBLockClientOptions.builder(dynamoDbClient, config.getDynamoDBPrefix() + LockClient.LOCK_TABLE)
+                        .withTimeUnit(TimeUnit.SECONDS)
+                        .withLeaseDuration(30L)
+                        .withHeartbeatPeriod(3L)
+                        .withCreateHeartbeatBackgroundThread(true)
+                        .build());
 
         final String prefix = (config.getDynamoDBPrefix() != null) ? config.getDynamoDBPrefix() : "";
 
@@ -44,19 +67,47 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
         DynamoDBMapperConfig dynamoDBMapperConfig = builder.build();
 
         // Reuse mapper for ORM as documented in aws
-        DynamoDBMapper mapper = new DynamoDBMapper(client, dynamoDBMapperConfig);
-        bind(AmazonDynamoDB.class).toInstance(client);
+        DynamoDBMapper mapper = new DynamoDBMapper(dynamoDbClient, dynamoDBMapperConfig);
+        bind(AmazonDynamoDB.class).toInstance(dynamoDbClient);
+        bind(AmazonS3.class).toInstance(s3Client);
         bind(DynamoDBMapper.class).toInstance(mapper);
+        bind(AmazonDynamoDBLockClient.class).toInstance(dynamoDBLockClient);
+
+        BookingNoticePollerConfig bookingNoticePollerConfig = config.getBookingNoticePollerConfig();
+        if (bookingNoticePollerConfig != null) {
+            bind(BookingNoticePollerConfig.class).toInstance(bookingNoticePollerConfig);
+
+            if (bookingNoticePollerConfig.getBookingNoticePollIntervalInSec() != null) {
+                bind(Job.class).toProvider(PollerJobProvider.class).asEagerSingleton();
+            }
+        }
+
+        bindRedshiftDatasource();
+        bindAuditDatasource();
 
         environment.jersey().register(MultiPartFeature.class);
+    }
 
+    private void bindRedshiftDatasource() {
         if (config.getRedshiftDataSource() != null) {
             DataSource redshiftDatasource = config.getRedshiftDataSource().build(environment.metrics(), REDSHIFT_DATASOURCE_NAME);
             install(new MyBatisRedshiftModule(redshiftDatasource));
         } else {
             bind(BookingRepository.class).toInstance((processIds, bookerIds, bookingStatuses, referenceTypes, partyTypes) -> {
-                throw new RuntimeException("Redshift datasource is not configured");
+                throw new MisconfigurationException("Redshift datasource is not configured");
             });
         }
     }
+
+    private void bindAuditDatasource() {
+        if (config.getAuditDataSource() != null) {
+            DataSource auditDataSource = config.getAuditDataSource().build(environment.metrics(), AUDIT_DATASOURCE_NAME);
+            install(new MyBatisAuditModule(auditDataSource));
+        } else {
+            bind(AuditRepository.class).toInstance((fromProcessId, loadType, targetName, batchLoadStatus, batchName) -> {
+                throw new MisconfigurationException("Audit datasource is not configured");
+            });
+        }
+    }
+
 }

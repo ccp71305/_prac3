@@ -4,12 +4,15 @@ import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.regions.Regions;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClient;
+import com.amazonaws.services.dynamodbv2.CreateDynamoDBTableOptions;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
+import com.inttra.mercury.cam.bookingnotice.LockClient;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.clientconfig.ClientConfiguration;
 import com.inttra.mercury.cam.contract.model.Contract;
@@ -85,7 +88,12 @@ public class DynamoTableComand extends ConfiguredCommand<ContainerAllocationConf
             log.info(model.getSimpleName() + " - created? " + created);
         }
 
-    }
+        CreateDynamoDBTableOptions lockTableOptions = CreateDynamoDBTableOptions
+                .builder(client, new ProvisionedThroughput(8L, 1L), prefix + LockClient.LOCK_TABLE)
+                .build();
 
+        AmazonDynamoDBLockClient.createLockTableInDynamoDB(lockTableOptions);
+
+    }
 
 }
