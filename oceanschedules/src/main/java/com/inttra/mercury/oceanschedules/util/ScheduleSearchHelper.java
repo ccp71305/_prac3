@@ -3,9 +3,12 @@ package com.inttra.mercury.oceanschedules.util;
 import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
+import static com.inttra.mercury.oceanschedules.util.TimeAttribute.WEC_LINES_SCHEDULE_DATE_PATTERN;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.convertToZonedDateTimeByPattern;
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.ZonedDateTime;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
@@ -57,6 +60,14 @@ public class ScheduleSearchHelper {
             resolveRequiredQueryParams(filterMap, queryParams);
             resolveOptionalQueryParams(filterMap, queryParams);
             return queryParams;
+        }
+        return null;
+    }
+
+    public static ZonedDateTime verifyAndParseDate(String terminalCutoff, TimeAttribute datePattern) {
+        if (enforceDatePattern(terminalCutoff, datePattern)) {
+            return convertToZonedDateTimeByPattern().apply(terminalCutoff,
+                    WEC_LINES_SCHEDULE_DATE_PATTERN);
         }
         return null;
     }

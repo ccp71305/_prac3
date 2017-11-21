@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.util;
 
 /**
- * holds api resource owner name values format: networkParticipantName(carrierId)
+ * holds api resource owner name values format: networkParticipantName(scac)
  *
  */
 public enum ResourceOwner {
@@ -10,6 +10,7 @@ public enum ResourceOwner {
     HAMBURG_SUD("sudu"),
     ALIANCA("anrm"),
     CCNI("ccnr"),
+    WEC_LINES("wecc"),
     UNKNOWN("unknown");
 
     private final String owner;

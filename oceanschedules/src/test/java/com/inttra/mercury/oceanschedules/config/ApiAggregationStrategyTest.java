@@ -10,8 +10,10 @@ import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.translator.HamburgSudScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.translator.ScheduleTranslatorFunction;
+import com.inttra.mercury.oceanschedules.translator.WecLinesScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.SpecialCharacter;
+import mockit.Deencapsulation;
 import mockit.Mocked;
 import org.junit.Assert;
 import org.junit.Before;
@@ -87,6 +89,19 @@ public class ApiAggregationStrategyTest {
     public void testBuildScheduleFunctionMapKeyCCNIOwner() {
         System.out.println("testBuildScheduleFunctionMapKeyCCNIOwner");
         String owner = ResourceOwner.CCNI.getOwner();
+        String expected = owner + functionMapKeySchedulePart;
+        String result = ApiAggregationStrategy.buildScheduleFunctionMapKey(owner);
+        Assert.assertEquals(expected, result);
+    }
+
+    /**
+     * Test of buildScheduleFunctionMapKey method, of class ApiAggregationStrategy. success WECC
+     * owner
+     */
+    @Test
+    public void testBuildScheduleFunctionMapKeyWECCOwner() {
+        System.out.println("testBuildScheduleFunctionMapKeyWECCOwner");
+        String owner = ResourceOwner.WEC_LINES.getOwner();
         String expected = owner + functionMapKeySchedulePart;
         String result = ApiAggregationStrategy.buildScheduleFunctionMapKey(owner);
         Assert.assertEquals(expected, result);
@@ -235,6 +250,19 @@ public class ApiAggregationStrategyTest {
                 buildInttraFunctionMapKey);
         Assert.assertTrue("TranslatorFunction implementation must be same ",
                 scheduleTranslatorFunction instanceof HamburgSudScheduleTranslatorFunction);
+    }
+
+    @Test
+    public void testGetTranslatorFunctionMapGetWECCByKey() {
+        System.out.println("testGetTranslatorFunctionMapGetWECCByKey");
+        ImmutableMap<String, ScheduleTranslatorFunction> translatorFunctionMap =
+                Deencapsulation.invoke(apiAggregationStrategy, "buildTranslatorFunctionMapByOwner");
+        String weccLinesFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
+                ResourceOwner.WEC_LINES.getOwner());
+        ScheduleTranslatorFunction scheduleTranslatorFunction = translatorFunctionMap.get(
+                weccLinesFunctionMapKey);
+        Assert.assertTrue("TranslatorFunction implementation must be same WECC Lines ",
+                scheduleTranslatorFunction instanceof WecLinesScheduleTranslatorFunction);
     }
 
     /**
