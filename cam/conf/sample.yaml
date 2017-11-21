@@ -71,7 +71,7 @@ auditDataSource:
   password: inttraro
   # the JDBC URL; the database is called Network
   #  url: jdbc:mysql://network.cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/Network
-  url: jdbc:postgresql://prpgudl.cnxcksehojac.us-east-1.rds.amazonaws.com:5432/inttrapg
+  url: jdbc:postgresql://rd1p30kof2ylrrz.cwn04vp6nhxu.us-east-1.rds.amazonaws.com:5432/inttrapg
   # Connection pool Settings
   initialSize: 1
   minSize: 1
