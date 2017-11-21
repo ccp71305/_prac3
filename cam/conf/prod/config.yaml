@@ -1,0 +1,53 @@
+server:
+  type: default
+  rootPath: /cam
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+securityResources:
+  ptuiAuthenticationUri: https://www.ship.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://mercury-api.ship.inttra.com/network/auth/validate
+  userInfoUri: https://mercury-api.ship.inttra.com/network/auth/validate-user
+  userPrincipalUri: https://mercury-api.ship.inttra.com/network/auth/principal
+
+serviceDefinitions:
+  - name: auth
+    uri: https://mercury-api.ship.inttra.com
+    clientId: CAM_APP
+    clientSecret: ${awsps:/inttra2/prod/cam/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://mercury-api.ship.inttra.com
+  - name: geography
+    uri: https://mercury-api.ship.inttra.com
+  - name: carrier-service
+    uri: https://mercury-api.ship.inttra.com
+
+# Companies filter for booking import
+parentCompanyInttraIds: [834286]
+
+dynamoDBPrefix: inttra2_pr_cfast_

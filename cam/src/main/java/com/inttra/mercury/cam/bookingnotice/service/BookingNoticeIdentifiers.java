@@ -1,11 +1,14 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
-import lombok.Builder;
-import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
-@Data
-@Builder
+
+@RequiredArgsConstructor
+@Getter
+@EqualsAndHashCode(of = {"ffReferenceNumber", "inttraReferenceNumber"})
 class BookingNoticeIdentifiers {
-    private String ffReferenceNumber;
-    private String inttraReferenceNumber;
+    private final String ffReferenceNumber;
+    private final String inttraReferenceNumber;
 }

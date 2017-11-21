@@ -20,6 +20,13 @@ public class ContainerAllocationConfig extends ApplicationConfiguration {
     @Valid
     private DataSourceFactory redshiftDataSource;
 
+    @Valid
+    private DataSourceFactory auditDataSource;
+
+    @Valid
+    private BookingNoticePollerConfig bookingNoticePollerConfig;
+
     @NotNull
     private List<Integer> parentCompanyInttraIds;
+
 }

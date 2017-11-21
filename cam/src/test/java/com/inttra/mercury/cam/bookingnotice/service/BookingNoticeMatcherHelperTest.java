@@ -1,7 +1,5 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
-import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.Reference;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
@@ -65,34 +63,21 @@ public class BookingNoticeMatcherHelperTest {
         given(bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(any())).willReturn(Arrays.asList(inttraConfirmBNWithCarrierBNInttraRef));
 
         //when
-        BookingNoticeIdentifiers bkIdentifier = new BookingNoticeIdentifiers("FFREF", null);
-        bookingNoticeMatcherHelperTest.enrichIdentifiersWithCarrierBookingNumberMapping(bkIdentifier, Arrays.asList(externalConfirmBNWithCarrierBNFFRef));
+        String inttraRef = bookingNoticeMatcherHelperTest
+                .findInttraRefFromCarrierBookingNumber(Arrays.asList(externalConfirmBNWithCarrierBNFFRef));
 
         //then
-        assertThat(bkIdentifier.getInttraReferenceNumber()).isEqualTo("INTTRAREF");
+        assertThat(inttraRef).isEqualTo("INTTRAREF");
     }
 
-    @Test
-    public void shouldMatchCarrierBookingNumberAndFindFFRef() throws UnableToMatchAllocationException {
-        //given
-        given(bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(any())).willReturn(Arrays.asList(externalConfirmBNWithCarrierBNFFRef));
-
-        //when
-        BookingNoticeIdentifiers bkIdentifier = new BookingNoticeIdentifiers(null, "INTTRAREF");
-        bookingNoticeMatcherHelperTest.enrichIdentifiersWithCarrierBookingNumberMapping(bkIdentifier, Arrays.asList(inttraConfirmBNWithCarrierBNInttraRef));
-
-        //then
-        assertThat(bkIdentifier.getFfReferenceNumber()).isEqualTo("FFREF");
-    }
 
     @Test
     public void invokeUpdateAllocationForConfirmedBooking() {
         //given
         BookingAllocation bookingAllocation = new BookingAllocation(1, BookingAllocationStateType.Confirmed);
-        BookingNoticeIdentifiers bkIdentifier = new BookingNoticeIdentifiers("12345", "99999");
 
         //when
-        bookingNoticeMatcherHelperTest.updateAllocationsAndContracts(null, bkIdentifier, bookingAllocation, null);
+        bookingNoticeMatcherHelperTest.updateAllocations(null, "12345", "99999", bookingAllocation, null);
 
         //then
         verify(allocationMatchingService).persist(any(), any(), any(String.class), any(String.class), anyDouble());
@@ -102,10 +87,9 @@ public class BookingNoticeMatcherHelperTest {
     public void invokeUpdateAllocationForTerminatingBKStates() {
         //given
         BookingAllocation bookingAllocation = new BookingAllocation(1, BookingAllocationStateType.Terminated);
-        BookingNoticeIdentifiers bkIdentifier = new BookingNoticeIdentifiers("12345", "99999");
 
         //when
-        bookingNoticeMatcherHelperTest.updateAllocationsAndContracts(null, bkIdentifier, bookingAllocation, null);
+        bookingNoticeMatcherHelperTest.updateAllocations(null, "12345", "99999", bookingAllocation, null);
 
         //then
         verify(allocationMatchingService).persist(any(), any(), any(String.class), any(String.class), anyDouble());

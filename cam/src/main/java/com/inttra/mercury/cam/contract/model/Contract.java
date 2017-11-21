@@ -77,6 +77,10 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBAttribute(attributeName = "commitments")
     private List<Commitment> commitments;
 
+    @Valid
+    @DynamoDBAttribute(attributeName = "bookings")
+    private List<Booking> bookings;
+
     @DynamoDBVersionAttribute
     private Integer version;
 
@@ -92,12 +96,12 @@ public class Contract implements Versioned, Auditable {
     }
 
     @DynamoDBIgnore
-    public boolean isActive(){
+    public boolean isActive() {
         final LocalDate now = LocalDate.now();
-        return (effectiveFrom == null && effectiveUntil == null) 
+        return (effectiveFrom == null && effectiveUntil == null)
                 || !(now.isBefore(effectiveFrom) || now.isAfter(effectiveUntil));
     }
-    
+
     @ValidationMethod(message = "Incorrect effectiveFrom date. Should be in (-2 years, +3 years) range.")
     @JsonIgnore
     @DynamoDBIgnore

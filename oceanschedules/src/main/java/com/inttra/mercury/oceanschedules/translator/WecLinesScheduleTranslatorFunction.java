@@ -155,7 +155,7 @@ public class WecLinesScheduleTranslatorFunction extends ScheduleTranslatorFuncti
         if (getTransportLegs(scheduleDataHit).size() > 0) {
             return ScheduleType.TRANSSHIPMENT.getType();
         }
-        return ScheduleType.UNSPECIFIED.getType();
+        return ScheduleType.DIRECT.getType();
     }
 
     @Override

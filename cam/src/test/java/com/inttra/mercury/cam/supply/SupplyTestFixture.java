@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.excel.supply.ExcelRowToSupplyMapper;
 import com.inttra.mercury.cam.supply.resources.SupplyResource;
 import com.inttra.mercury.cam.supply.service.SupplyExternalDataCollector;
 import com.inttra.mercury.cam.supply.service.SupplyExternalDataValidator;
@@ -29,6 +30,9 @@ public abstract class SupplyTestFixture extends TestDataContext {
             networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator,
             supplyFactory, auditService);
 
+    private final ExcelRowToSupplyMapper rowToSupplyMapper = new ExcelRowToSupplyMapper(networkParticipantClientMock, carrierServiceClientMock, geographyClientMock);
+    private final SupplyImportService supplyImportService = new SupplyImportService(rowToSupplyMapper, supplyService);
+
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
             .setTestContainerFactory(new GrizzlyWebTestContainerFactory())
@@ -37,6 +41,6 @@ public abstract class SupplyTestFixture extends TestDataContext {
                     .setAuthenticator(credentials -> Optional.of(user))
                     .setPrefix("Bearer")
                     .buildAuthFilter())
-            .addResource(new SupplyResource(supplyService, new SupplyImportService()))
+            .addResource(new SupplyResource(supplyService, supplyImportService))
             .build();
 }

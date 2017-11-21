@@ -10,7 +10,7 @@ import static java.lang.Math.round;
 
 @Getter
 public class ContainerType {
-    public static final double TEU= 20;
+    public static final double TEU = 20;
 
     public static final List<ContainerType> ALL = Arrays.asList(
             new ContainerType("22G0", 20, 8.5, "20 Standard Dry", 0, "22G0"),
@@ -51,6 +51,13 @@ public class ContainerType {
             new ContainerType("M2G0", 48, 8.5, "48 General Purpose", 0, "M2G0"),
             new ContainerType("P5G0", 53, 9.6, "53 General Purpose", 0, "42G0"),
             new ContainerType("PPG0", 53, 9.6, "53 Open Top", 0, "42G0"));
+    private final String code;
+    private final int length;
+    private final double height;
+    private final String description;
+    private final int reefer;
+    private final String equivalentToCode;
+    private final double teu;
 
     private ContainerType(String code, int length, double height, String description, int reefer, String equivalentToCode, double teu) {
         this.code = code;
@@ -63,22 +70,14 @@ public class ContainerType {
     }
 
     private ContainerType(String code, int length, double height, String description, int reefer, String equivalentToCode) {
-        this(code,length,height,description,reefer,equivalentToCode,round(length/TEU * 100.0)/100.0);
+        this(code, length, height, description, reefer, equivalentToCode, round(length / TEU * 100.0) / 100.0);
     }
 
-    private final String code;
-    private final int length;
-    private final double height;
-    private final String description;
-    private final int reefer;
-    private final String equivalentToCode;
-    private final double teu;
-
-    public static double getTEU(String code){
+    public static double getTEU(String code) {
         Optional<ContainerType> optionalContainerType = ALL.stream()
                 .filter(containerType -> containerType.getCode().equals(code))
                 .findFirst();
-        if(optionalContainerType.isPresent()) {
+        if (optionalContainerType.isPresent()) {
             return optionalContainerType.get().getTeu();
         }
         throw new RuntimeException("Container Type with the code not found :" + code);

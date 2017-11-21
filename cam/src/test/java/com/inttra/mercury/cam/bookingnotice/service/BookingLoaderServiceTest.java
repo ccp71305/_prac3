@@ -12,6 +12,7 @@ import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -92,6 +93,18 @@ public class BookingLoaderServiceTest {
         //then
         verify(bookingRepositoryMock).select(eq(processIdList), eq(knownBookerIds), eq(knownBookingStatuses),
                 eq(knownReferenceTypes), eq(knownPartyTypes));
+    }
+
+    @Test
+    public void shouldReturnNoNoticesIfEmptyProcessIdListPassed() {
+        //given
+        List<Integer> processIdList = new ArrayList<>();
+
+        //when
+        List<BookingNotice> notices = bookingLoaderService.loadBookings(processIdList);
+
+        //then
+        assertThat(notices).isEmpty();
     }
 
     private void initParticipantClientMock() {

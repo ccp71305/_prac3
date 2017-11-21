@@ -47,6 +47,7 @@ import static org.mockito.Mockito.verify;
 public class BookingNoticeLoadFunctionalTest extends TestDataContext {
 
     private static final int KNOWN_PARENT_INTTRA_ID = 896990;
+    private static final String SQL_FOLDER = "redshift/sql/";
     private final ContainerAllocationConfig containerAllocationConfig = initContainerAllocationConfig();
     private InttraPrincipal inttraPrincipal = createInttraPrincipal();
     private BookingNoticeService bookingNoticeServiceMock = mock(BookingNoticeService.class);
@@ -76,7 +77,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
     @Test
     public void shouldRetrieveAndSubmitBookingSuccessfully() throws Exception {
         //given
-        prepareData("sql/data/normal_booking.sql");
+        prepareData(SQL_FOLDER + "data/normal_booking.sql");
 
         //when
         executeRequest(() -> resources.target("/booking-notices/load")
@@ -100,7 +101,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
     @Test
     public void shouldMapBookingFieldsProperly() throws Exception {
         //given
-        prepareData("sql/data/normal_booking.sql");
+        prepareData(SQL_FOLDER + "data/normal_booking.sql");
 
         //when
         executeRequest(() -> resources.target("/booking-notices/load")
@@ -143,7 +144,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
     @Test
     public void shouldNotProcessBookingOfUnknownCompany() throws Exception {
         //given
-        prepareData("sql/data/booking_of_unknown_company.sql");
+        prepareData(SQL_FOLDER + "data/booking_of_unknown_company.sql");
 
         //when
         executeRequest(() -> resources.target("/booking-notices/load")
@@ -164,7 +165,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
     @Test
     public void shouldRetrieveBookingWithoutSubrecords() throws Exception {
         //given
-        prepareData("sql/data/booking_without_relations.sql");
+        prepareData(SQL_FOLDER + "data/booking_without_relations.sql");
 
         //when
         executeRequest(() -> resources.target("/booking-notices/load")
@@ -198,7 +199,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
     @SneakyThrows
     private DataSource createH2DataSource() {
         String schemaName = "udl";
-        String schemaScriptPath = new File(getClass().getResource("sql/init_schema.sql").toURI()).getAbsolutePath();
+        String schemaScriptPath = new File(getClass().getResource(SQL_FOLDER + "init_schema.sql").toURI()).getAbsolutePath();
         String connectionUrlTemplate = "jdbc:h2:mem:test_db;MODE=PostgreSQL";
 
         JdbcDataSource dataSource = new JdbcDataSource();
