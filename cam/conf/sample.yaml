@@ -47,7 +47,7 @@ serviceDefinitions:
   - name: carrier-service
     uri: http://mercury-api.local.inttra.com
 
-dynamoDBPrefix: [your_network_id_here]_inttra_int_cfast_
+dynamoDBPrefix: [your_network_id_here]_inttra_dev_cfast_
 
 redshiftDataSource:
   driverClass: com.amazon.redshift.jdbc42.Driver
