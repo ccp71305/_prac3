@@ -21,7 +21,10 @@ import javax.inject.Inject;
 import javax.validation.Valid;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
+import javax.ws.rs.NotAuthorizedException;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
@@ -99,6 +102,22 @@ public class ForecastResource {
         }
     }
 
+    @DELETE
+    @Path("/{uniqueId}")
+    @Timed
+    @RolesAllowed({"FORECAST_EDIT"})
+    public void deleteForecasts(@Context SecurityContext securityContext,
+                                    @PathParam("uniqueId") String uniqueId) {
+        final User user = (User) securityContext.getUserPrincipal();
+        try {
+            forecastService.delete(user, uniqueId);
+        } catch (NotAuthorizedException e) {
+            throw new WebApplicationException(e, Response.Status.UNAUTHORIZED);
+        } catch (NotFoundException e) {
+            throw new WebApplicationException(e, Response.Status.NOT_FOUND);
+        }
+    }
+
     @POST
     @Path("/import")
     @RolesAllowed({"FORECAST_EDIT"})
@@ -116,4 +135,6 @@ public class ForecastResource {
             throw new BadRequestException(e.getMessage(), e);
         }
     }
+
+
 }
