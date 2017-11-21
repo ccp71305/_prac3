@@ -61,6 +61,30 @@ redshiftDataSource:
   minSize: 1
   maxSize: 5
 
+dynamoDBPrefix: inttra_int_cfast_
+
+auditDataSource:
+  driverClass: org.postgresql.Driver
+  # plain text user. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
+  user:  inttraro
+  # # plain text password. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
+  password: inttraro
+  # the JDBC URL; the database is called Network
+  #  url: jdbc:mysql://network.cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/Network
+  url: jdbc:postgresql://prpgudl.cnxcksehojac.us-east-1.rds.amazonaws.com:5432/inttrapg
+  # Connection pool Settings
+  initialSize: 1
+  minSize: 1
+  maxSize: 5
+
+bookingNoticePollerConfig:
+  # Interval between poller executions in seconds
+  bookingNoticePollIntervalInSec: 300
+  # Maximum audit processes to work on in single poll
+  auditProcessQueryLimit: 10
+  # Initial audit process id to start from (later value will be carried by distributed lock)
+  defaultLastAuditProcessId: 2124902
+
 # Companies filter for booking import
 parentCompanyInttraIds: [834286]
 

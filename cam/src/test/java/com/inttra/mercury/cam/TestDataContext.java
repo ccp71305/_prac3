@@ -72,9 +72,11 @@ public abstract class TestDataContext {
     public final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
     private final DynamoDBMapper dbMapper = createDynamoDBMapper();
     protected User user = createUser();
+
     protected NetworkParticipantServiceClient networkParticipantClientMock = mock(NetworkParticipantServiceClient.class);
     protected CarrierServiceServiceClient carrierServiceClientMock = mock(CarrierServiceServiceClient.class);
     protected GeographyClient geographyClientMock = mock(GeographyClient.class);
+
     private DynamoDBTableMapper<Supply, String, ?> supplyTableMapper = createSupplyMapper();
     protected SupplyDao supplyDao = new SupplyDao(supplyTableMapper);
     private DynamoDBTableMapper<Contract, String, ?> contractTableMapper = createContractMapper();

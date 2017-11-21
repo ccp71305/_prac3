@@ -14,6 +14,7 @@ import com.inttra.mercury.cam.redshift.model.BookingState;
 import com.inttra.mercury.cam.redshift.model.PartyType;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -74,6 +75,10 @@ public class BookingLoaderService {
     }
 
     public List<BookingNotice> loadBookings(List<Integer> processIdList) {
+        if (processIdList.isEmpty()) {
+            return Collections.emptyList();
+        }
+
         List<Integer> knownBookerIds = knownCompanyIdsSupplier.get();
 
         Preconditions.checkArgument(!knownBookerIds.isEmpty(), "No companies are eligible for bookings submission");

@@ -1,6 +1,8 @@
 package com.inttra.mercury.cam.bookingnotice.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.coreoz.wisp.Job;
+import com.google.inject.name.Named;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.service.BookingLoaderService;
@@ -26,11 +28,19 @@ public class BookingNoticeLoadResource {
 
     private final BookingLoaderService bookingLoadService;
     private final BookingNoticeService bookingNoticeService;
+    private final Job bookingLoadTriggerJob;
 
     @Inject
-    public BookingNoticeLoadResource(BookingNoticeService bookingNoticeService, BookingLoaderService bookingLoadService) {
+    public BookingNoticeLoadResource(BookingNoticeService bookingNoticeService, BookingLoaderService bookingLoadService,
+                                     @Named("bookingLoadTrigger") Job bookingLoadTriggerJob) {
         this.bookingNoticeService = bookingNoticeService;
         this.bookingLoadService = bookingLoadService;
+
+        // Workaround to start job eagerly.
+        // CAM doesn't have control of DI resolution,
+        // so attaching job to jersey resource is the only way to initialize it on startup.
+        // Ideally job should start independently.
+        this.bookingLoadTriggerJob = bookingLoadTriggerJob;
     }
 
     @GET
