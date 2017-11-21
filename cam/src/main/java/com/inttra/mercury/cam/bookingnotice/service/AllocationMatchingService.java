@@ -12,8 +12,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
 
 @Slf4j
 public class AllocationMatchingService {
@@ -27,8 +28,8 @@ public class AllocationMatchingService {
         this.allocationMatchingHelper = allocationCriteriaBuilder;
     }
 
-    public Allocation matchAllocation(final InttraPrincipal inttraPrincipal, BookingNoticeIdentifiers bkIdentifiers) throws UnableToMatchAllocationException {
-        return allocationService.findAllocations(inttraPrincipal, bkIdentifiers.getFfReferenceNumber(), bkIdentifiers.getInttraReferenceNumber())
+    public Allocation matchAllocation(final InttraPrincipal inttraPrincipal, String bkIdentifiers) throws UnableToMatchAllocationException {
+        return allocationService.findAllocations(inttraPrincipal, bkIdentifiers)
                 .orElseThrow(() -> new UnableToMatchAllocationException("Unable to find allocation for given booking notice"));
     }
 
@@ -58,30 +59,40 @@ public class AllocationMatchingService {
             log.error(e.getMessage());
             return Optional.empty();
         }
-        return allocationService.findAllocations(searchCriteria);
+        return reduceAllocationChoicesByTeu(allocationService.findAllocations(searchCriteria), searchCriteria.getTeuQuantity());
     }
 
-    public Map<BookingNoticeIdentifiers, Allocation> matchAllocations(InttraPrincipal inttraPrincipal,
-                                                                      List<BookingNotice> bookingNotices) {
+    private Optional<Allocation> reduceAllocationChoicesByTeu(List<Allocation> allocations, Integer teuQuantity) {
+        List<Allocation> reducedAllocations = allocations.stream()
+                .filter(a -> teuQuantity.equals(a.getQuantity()))
+                .collect(toList());
+
+        if (reducedAllocations.size() > 0) {
+            return Optional.of(reducedAllocations.get(0));
+        }
+
+        return allocations.stream().filter(allocation -> allocation.getQuantity() > teuQuantity)
+                .max((x, y) -> x.getQuantity() - y.getQuantity());
+    }
+
+    public Map<String, Allocation> matchAllocations(InttraPrincipal inttraPrincipal,
+                                                    List<BookingNotice> bookingNotices) {
         return bookingNotices
                 .stream()
                 .map(this::matchAllocationAndUpdateIdentifers)
                 .filter(Objects::nonNull)
                 .map(allocation -> persist(inttraPrincipal, allocation))
-                .collect(Collectors.toMap((Allocation allocation) -> new BookingNoticeIdentifiers(allocation.getFFReferenceNumber(),
-                                allocation.getInttraReferenceNumber()),
-                        allocation -> allocation));
+                .collect(Collectors.toMap(Allocation::getFFReferenceNumber, allocation -> allocation));
     }
 
-    public Map<BookingNoticeIdentifiers, Allocation> matchAllocations(
-            InttraPrincipal inttraPrincipal, Set<BookingNoticeIdentifiers> bkIdentifiers) {
+    public Map<String, Allocation> matchAllocationsByIdentifier(
+            InttraPrincipal inttraPrincipal, List<String> bkIdentifiers) {
 
         return bkIdentifiers
                 .stream()
                 .map(bkIdentifier -> matchAllocationAndUpdateIdentifers(inttraPrincipal, bkIdentifier))
                 .filter(Objects::nonNull)
-                .collect(Collectors.toMap((Allocation allocation) -> new BookingNoticeIdentifiers(allocation.getFFReferenceNumber(),
-                                allocation.getInttraReferenceNumber()),
+                .collect(Collectors.toMap(Allocation::getFFReferenceNumber,
                         allocation -> allocation));
     }
 
@@ -97,14 +108,10 @@ public class AllocationMatchingService {
         return allocation;
     }
 
-    private Allocation matchAllocationAndUpdateIdentifers(InttraPrincipal inttraPrincipal, BookingNoticeIdentifiers bkIdentifiers) {
+    private Allocation matchAllocationAndUpdateIdentifers(InttraPrincipal inttraPrincipal, String bkIdentifiers) {
         Allocation allocation = null;
         try {
             allocation = matchAllocation(inttraPrincipal, bkIdentifiers);
-            if (allocation.getFFReferenceNumber() == null)
-                allocation.setFFReferenceNumber(bkIdentifiers.getFfReferenceNumber());
-            if (allocation.getInttraReferenceNumber() == null)
-                allocation.setInttraReferenceNumber((bkIdentifiers.getInttraReferenceNumber()));
         } catch (UnableToMatchAllocationException e) {
             log.warn("Could not match booking request with allocation");
         }

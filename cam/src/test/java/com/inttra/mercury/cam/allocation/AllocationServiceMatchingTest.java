@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.allocation;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.cam.TestUtil;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.service.AllocationSearchCriteria;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
@@ -19,12 +20,10 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.net.URI;
-import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -59,8 +58,15 @@ public class AllocationServiceMatchingTest {
 
     @Before
     public void setUp() {
-        forecast = fromJsonString(getFileContents("com/inttra/mercury/cam/allocation/forecast.json"), Forecast.class);
-        supply = fromJsonString(getFileContents("com/inttra/mercury/cam/allocation/supply.json"), Supply.class);
+        try {
+            String forecastJson = TestUtil.readFile("forecast.json", getClass());
+            forecast = TestUtil.fromJson(forecastJson, Forecast.class);
+            String supplyJson = TestUtil.readFile("supply.json", getClass());
+            supply = TestUtil.fromJson(supplyJson, Supply.class);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         given(forecastService.find(any(Integer.class), any(YearAndWeek.class), any(YearAndWeek.class))).willReturn(Arrays.asList(forecast));
         given(supplyService.findOne(any(Integer.class), any(String.class))).willReturn(Optional.of(supply));
     }
@@ -82,37 +88,6 @@ public class AllocationServiceMatchingTest {
     }
 
     @Test
-    public void shouldFindAllocationExactTeuMatch() throws Exception {
-        //when
-        AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
-        Optional<Allocation> allocations = allocationService.findAllocations(searchCriteria);
-
-        //then
-        assertThat(allocations.isPresent()).isTrue();
-    }
-
-    @Test
-    public void shouldFindAllocationWithHigherTEU() throws Exception {
-        //when
-        AllocationSearchCriteria searchCriteria = createSearchCriteria(3);
-        Optional<Allocation> allocations = allocationService.findAllocations(searchCriteria);
-
-        //then
-        assertThat(allocations.isPresent()).isTrue();
-    }
-
-    @Test
-    public void shouldNotFindAllocationsTEUMismatch() throws Exception {
-        //when
-        AllocationSearchCriteria searchCriteria = createSearchCriteria(120);
-
-        Optional<Allocation> allocations = allocationService.findAllocations(searchCriteria);
-
-        //then
-        assertThat(allocations.isPresent()).isFalse();
-    }
-
-    @Test
     public void shouldFindAllocationSupplyPortMatch() throws Exception {
         //given
         supply.getDetails().setSupplyBy(SupplyBy.PORT);
@@ -121,10 +96,10 @@ public class AllocationServiceMatchingTest {
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
         //when
-        Optional<Allocation> allocations = allocationService.findAllocations(searchCriteria);
+        List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
 
         //then
-        assertThat(allocations.isPresent()).isTrue();
+        assertThat(allocations.size()).isEqualTo(2);
     }
 
     @Test
@@ -136,10 +111,10 @@ public class AllocationServiceMatchingTest {
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
         //when
-        Optional<Allocation> allocations = allocationService.findAllocations(searchCriteria);
+        List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
 
         //then
-        assertThat(allocations.isPresent()).isFalse();
+        assertThat(allocations.size()).isEqualTo(0);
     }
 
     @Test
@@ -151,10 +126,10 @@ public class AllocationServiceMatchingTest {
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
         //when
-        Optional<Allocation> allocations = allocationService.findAllocations(searchCriteria);
+        List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
 
         //then
-        assertThat(allocations.isPresent()).isTrue();
+        assertThat(allocations.size()).isEqualTo(2);
     }
 
     @Test
@@ -166,10 +141,10 @@ public class AllocationServiceMatchingTest {
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
         //when
-        Optional<Allocation> allocations = allocationService.findAllocations(searchCriteria);
+        List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
 
         //then
-        assertThat(allocations.isPresent()).isFalse();
+        assertThat(allocations.size()).isEqualTo(0);
     }
 
     @Test
@@ -180,10 +155,10 @@ public class AllocationServiceMatchingTest {
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
         //when
-        Optional<Allocation> allocations = allocationService.findAllocations(searchCriteria);
+        List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
 
         //then
-        assertThat(allocations.isPresent()).isTrue();
+        assertThat(allocations.size()).isEqualTo(2);
     }
 
     @Test
@@ -194,10 +169,10 @@ public class AllocationServiceMatchingTest {
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
         //when
-        Optional<Allocation> allocations = allocationService.findAllocations(searchCriteria);
+        List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
 
         //then
-        assertThat(allocations.isPresent()).isTrue();
+        assertThat(allocations.size()).isEqualTo(2);
     }
 
     @Test
@@ -208,20 +183,9 @@ public class AllocationServiceMatchingTest {
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
         //when
-        Optional<Allocation> allocations = allocationService.findAllocations(searchCriteria);
+        List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
 
         //then
-        assertThat(allocations.isPresent()).isFalse();
-    }
-
-    private String getFileContents(String fileName) {
-        try {
-            URI fileLocation = this.getClass().getClassLoader().getResource(fileName).toURI();
-            return java.nio.file.Files.lines(Paths.get(fileLocation)).collect(
-                    Collectors.joining());
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return "";
+        assertThat(allocations.size()).isEqualTo(0);
     }
 }

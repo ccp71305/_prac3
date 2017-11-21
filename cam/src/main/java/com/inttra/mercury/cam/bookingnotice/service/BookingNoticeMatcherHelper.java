@@ -32,41 +32,31 @@ public class BookingNoticeMatcherHelper {
         this.contractService = contractService;
     }
 
-    void enrichIdentifiersWithCarrierBookingNumberMapping(BookingNoticeIdentifiers bnIdentifier, List<BookingNotice> bkNotices) {
-        if (isIdentifiersComplete(bnIdentifier)) {
-            return;
-        }
-        Optional<String> carrierBookingNumber = getCarrierBookingNumber(bkNotices);
 
+    String findInttraRefFromCarrierBookingNumber(List<BookingNotice> bkNotices) {
+        Optional<String> carrierBookingNumber = getCarrierBookingNumber(bkNotices);
         if (carrierBookingNumber.isPresent()) {
             List<BookingNotice> bns = bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(carrierBookingNumber.get());
-            if (bnIdentifier.getFfReferenceNumber() != null) {
-                bns.stream().filter(bn -> Objects.nonNull(bn.getInttraReference()))
-                        .map(BookingNotice::getInttraReference)
-                        .findFirst()
-                        .ifPresent(bnIdentifier::setInttraReferenceNumber);
-            } else if (bnIdentifier.getInttraReferenceNumber() != null) {
-                bns.stream().filter(bn -> Objects.nonNull(bn.getFreightForwarderReference()))
-                        .map(BookingNotice::getFreightForwarderReference)
-                        .findFirst()
-                        .ifPresent(bnIdentifier::setFfReferenceNumber);
-            }
+            return bns.stream().filter(bn -> Objects.nonNull(bn.getInttraReference()))
+                    .map(BookingNotice::getInttraReference)
+                    .findFirst().orElse(null);
         }
+        return null;
     }
 
-    void updateAllocations(InttraPrincipal inttraPrincipal, BookingNoticeIdentifiers bnIdentifier,
+    void updateAllocations(InttraPrincipal inttraPrincipal, String ffReference, String inttraReference,
                            BookingAllocation bookingAllocation,
                            Allocation allocation) {
         if (bookingAllocation != null) {
             log.info("Allocation Action -" + bookingAllocation.getState() + "; teu -" + bookingAllocation.getTeu());
             if (BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {
                 allocationMatchingService.persist(inttraPrincipal, allocation,
-                        bnIdentifier.getInttraReferenceNumber(),
-                        bnIdentifier.getFfReferenceNumber(), bookingAllocation.getTeu());
+                        inttraReference,
+                        ffReference, bookingAllocation.getTeu());
             } else if (BookingAllocationStateType.Confirmed.equals(bookingAllocation.getState())) {
                 allocationMatchingService.persist(inttraPrincipal, allocation,
-                        bnIdentifier.getInttraReferenceNumber(),
-                        bnIdentifier.getFfReferenceNumber(), bookingAllocation.getTeu());
+                        inttraReference,
+                        ffReference, bookingAllocation.getTeu());
             }
         }
     }
@@ -95,7 +85,4 @@ public class BookingNoticeMatcherHelper {
                 .findFirst();
     }
 
-    private boolean isIdentifiersComplete(BookingNoticeIdentifiers bnIdentifier) {
-        return bnIdentifier.getFfReferenceNumber() != null && bnIdentifier.getInttraReferenceNumber() != null;
-    }
 }
