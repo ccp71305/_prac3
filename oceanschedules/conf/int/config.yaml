@@ -42,9 +42,7 @@ logging:
       level: INFO
   appenders:
     - type: console
-      threshold: DEBUG
-      timeZone: "UTC"
-      logFormat: "[%d{yyyy-MM-dd HH:mm:ss.SSS}] [%-5level] [%class{0}:%method:%line] [%thread] [-[%msg]-] %n"
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
 
 jerseyClient:
   minThreads: 32

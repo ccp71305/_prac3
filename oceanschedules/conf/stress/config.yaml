@@ -40,6 +40,9 @@ logging:
       level: INFO
     "org.coursera.metrics.datadog.transport":
       level: INFO
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
