@@ -65,7 +65,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
                     .setPrefix("Bearer")
                     .buildAuthFilter())
             .addProvider(MultiPartFeature.class)
-            .addResource(new BookingNoticeLoadResource(bookingNoticeServiceMock, bookingLoaderService, null))
+            .addResource(new BookingNoticeLoadResource(bookingNoticeServiceMock, bookingLoaderService))
             .build();
 
     private User createInttraPrincipal() {

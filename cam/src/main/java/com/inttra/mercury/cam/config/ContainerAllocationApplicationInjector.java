@@ -11,14 +11,9 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.coreoz.wisp.Job;
-import com.coreoz.wisp.Scheduler;
 import com.google.inject.AbstractModule;
-import com.google.inject.Provides;
-import com.google.inject.Singleton;
-import com.google.inject.name.Named;
 import com.inttra.mercury.cam.audit.MyBatisAuditModule;
 import com.inttra.mercury.cam.audit.mapper.AuditRepository;
-import com.inttra.mercury.cam.bookingnotice.BookingNoticePoller;
 import com.inttra.mercury.cam.bookingnotice.LockClient;
 import com.inttra.mercury.cam.redshift.MyBatisRedshiftModule;
 import com.inttra.mercury.cam.redshift.mapper.BookingRepository;
@@ -26,11 +21,7 @@ import io.dropwizard.setup.Environment;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
 
 import javax.sql.DataSource;
-import java.time.Duration;
 import java.util.concurrent.TimeUnit;
-
-import static com.coreoz.wisp.schedule.Schedules.fixedDelaySchedule;
-import static org.mockito.Mockito.mock;
 
 public class ContainerAllocationApplicationInjector extends AbstractModule {
 
@@ -62,8 +53,8 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
         final AmazonDynamoDBLockClient dynamoDBLockClient = new AmazonDynamoDBLockClient(
                 AmazonDynamoDBLockClientOptions.builder(dynamoDbClient, config.getDynamoDBPrefix() + LockClient.LOCK_TABLE)
                         .withTimeUnit(TimeUnit.SECONDS)
-                        .withLeaseDuration(10L)
-                        .withHeartbeatPeriod(1L)
+                        .withLeaseDuration(30L)
+                        .withHeartbeatPeriod(3L)
                         .withCreateHeartbeatBackgroundThread(true)
                         .build());
 
@@ -82,34 +73,19 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
         bind(DynamoDBMapper.class).toInstance(mapper);
         bind(AmazonDynamoDBLockClient.class).toInstance(dynamoDBLockClient);
 
-        if (config.getBookingNoticePollerConfig() != null) {
-            bind(BookingNoticePollerConfig.class).toInstance(config.getBookingNoticePollerConfig());
+        BookingNoticePollerConfig bookingNoticePollerConfig = config.getBookingNoticePollerConfig();
+        if (bookingNoticePollerConfig != null) {
+            bind(BookingNoticePollerConfig.class).toInstance(bookingNoticePollerConfig);
+
+            if (bookingNoticePollerConfig.getBookingNoticePollIntervalInSec() != null) {
+                bind(Job.class).toProvider(PollerJobProvider.class).asEagerSingleton();
+            }
         }
 
         bindRedshiftDatasource();
         bindAuditDatasource();
 
         environment.jersey().register(MultiPartFeature.class);
-    }
-
-    @Provides
-    @Singleton
-    @Named("bookingLoadTrigger")
-    private Job bookingLoadTrigger(BookingNoticePoller bookingNoticePoller, BookingNoticePollerConfig config) {
-        if (config.getBookingNoticePollIntervalInSec() == null) {
-            throw new MisconfigurationException("Booking notice polling interval is not configured");
-        }
-
-        if (config.getBookingNoticePollIntervalInSec() == -1) {
-            return mock(Job.class);
-        }
-
-        Integer pollIntervalInSec = config.getBookingNoticePollIntervalInSec();
-
-        Scheduler scheduler = new Scheduler();
-
-        return scheduler.schedule(bookingNoticePoller::loadNewBookingNotices,
-                fixedDelaySchedule(Duration.ofSeconds(pollIntervalInSec)));
     }
 
     private void bindRedshiftDatasource() {

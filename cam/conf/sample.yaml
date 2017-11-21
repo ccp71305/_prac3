@@ -78,8 +78,8 @@ auditDataSource:
   maxSize: 5
 
 bookingNoticePollerConfig:
-  # Interval between poller executions in seconds
-  bookingNoticePollIntervalInSec: 300
+  # Interval between poller executions in seconds (3600 sec = 60 min = 1 hour)
+  bookingNoticePollIntervalInSec: 3600
   # Maximum audit processes to work on in single poll
   auditProcessQueryLimit: 10
   # Initial audit process id to start from (later value will be carried by distributed lock)
