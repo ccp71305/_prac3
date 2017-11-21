@@ -47,8 +47,6 @@ serviceDefinitions:
   - name: carrier-service
     uri: http://mercury-api.local.inttra.com
 
-dynamoDBPrefix: kkn001_inttra_int_cfast_
-
 redshiftDataSource:
   driverClass: com.amazon.redshift.jdbc42.Driver
   # plain text user. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
@@ -60,8 +58,6 @@ redshiftDataSource:
   initialSize: 1
   minSize: 1
   maxSize: 5
-
-dynamoDBPrefix: inttra_int_cfast_
 
 auditDataSource:
   driverClass: org.postgresql.Driver
