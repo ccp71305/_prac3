@@ -1,0 +1,8 @@
+{
+  "uniqueId" : "d3e46139-c696-4dee-6e23-6675cbe98d42",
+  "validationErrors" : {
+    "3" : [ "Carrier MAEUxMAERSK is invalid.", "Invalid contract number format.", "Container quantity must be a positive non-zero number." ],
+    "5" : [ "Container quantity must be a positive non-zero number.", "Container quantity must be a positive non-zero number.", "Rate type is invalid", "Internal error. Contact Service." ],
+    "7" : [ "Trade lane is invalid.", "Internal error. Contact Service." ]
+  }
+}

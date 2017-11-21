@@ -34,4 +34,8 @@ public final class ForecastExcelRegexp {
      */
     public static final Pattern CODE_WITH_DESCRIPTION_REGEX = Pattern.compile("^\\s*(\\w+)\\s-\\s(.*)");
 
+    /**
+     * Any pair of continents with dash between, e.g. AS-AF
+     */
+    public static final Pattern TRADE_LANE_PATTERN = Pattern.compile("(AF|AS|EU|OC|NA|SA)-(AF|AS|EU|OC|NA|SA)");
 }

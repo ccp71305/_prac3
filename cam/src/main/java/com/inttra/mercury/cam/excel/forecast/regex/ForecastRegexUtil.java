@@ -1,6 +1,6 @@
 package com.inttra.mercury.cam.excel.forecast.regex;
 
-import com.inttra.mercury.cam.excel.forecast.ExcelConversionException;
+import com.inttra.mercury.cam.excel.ExcelConversionException;
 
 import java.util.regex.Matcher;
 
