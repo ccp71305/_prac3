@@ -118,8 +118,5 @@ public class AllocationCriteriaBuilder {
             log.error("Can't find Customer for given alias: " + alias);
             return new Integer(0);
         }
-
     }
-
-
 }
