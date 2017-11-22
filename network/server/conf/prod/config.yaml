@@ -59,8 +59,8 @@ securityResources:
   userPrincipalUri: https://mercury-api.ship.inttra.com/network/auth/principal
 
 oktaConfig:
-  oktaUrl: https://dev-369520.oktapreview.com
-  oktaAccessToken: 00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV
+  oktaUrl: https://inttra.okta.com
+  oktaAccessToken: 00koNcicbNy7_M3gW-F0EEybPdrK4id5IjPdw2i_IM
 
 mailConfig:
   senderEmailAddress: no-reply@developer.inttra.com
