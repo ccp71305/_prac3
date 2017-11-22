@@ -17,6 +17,8 @@ import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import javax.ws.rs.NotAuthorizedException;
+import javax.ws.rs.NotFoundException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -92,6 +94,21 @@ public class ForecastService {
         forecastEnricher.enrichWithExternalData(forecast, externalData);
         forecast.setAudit(auditService.generateAudit(forecast, inttraPrincipal));
         return forecastDao.save(forecast);
+    }
+
+    public void delete(final InttraPrincipal inttraPrincipal, final String uniqueId) {
+        int inttraCompanyId = inttraPrincipal.getCompanyId();
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
+
+        Optional<Forecast> forecastOpt = forecastDao.findOne(uniqueId);
+
+        Forecast forecast = forecastOpt.orElseThrow(NotFoundException::new);
+
+        if (forecast.getGlobalParticipantId() != globalParticipantId) {
+            throw new NotAuthorizedException("User is not authorized to delete these forecast.");
+        }
+
+        forecastDao.delete(forecast.getUniqueId());
     }
 
     private ForecastExternalData getForecastExternalDataAndValidateIt(final List<Forecast> forecasts,
