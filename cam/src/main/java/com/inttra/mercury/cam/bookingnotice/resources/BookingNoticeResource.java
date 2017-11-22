@@ -3,7 +3,7 @@ package com.inttra.mercury.cam.bookingnotice.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeService;
+import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.bookingnotice.service.ValidationException;
 import lombok.extern.slf4j.Slf4j;
 
@@ -24,11 +24,11 @@ import java.util.List;
 @Slf4j
 public class BookingNoticeResource {
     private final static int REQUEST_SIZE_LIMIT = 20;
-    private final BookingNoticeService bookingNoticeService;
+    private final BookingNoticeSubmitterService bookingNoticeService;
     private final ResponseHandler responseHandler;
 
     @Inject
-    public BookingNoticeResource(BookingNoticeService bookingNoticeService, ResponseHandler responseHandler) {
+    public BookingNoticeResource(BookingNoticeSubmitterService bookingNoticeService, ResponseHandler responseHandler) {
         this.bookingNoticeService = bookingNoticeService;
         this.responseHandler = responseHandler;
     }
@@ -41,7 +41,7 @@ public class BookingNoticeResource {
         Response response;
         try {
             checkIfRequestLarge(bookingNotices);
-            String trackingId = bookingNoticeService.submitBookingNotices(principal, bookingNotices);
+            String trackingId = bookingNoticeService.submitBookingNoticesAsync(principal, bookingNotices);
             response = Response.status(Response.Status.OK)
                     .entity(responseHandler.createSuccessResponse(trackingId))
                     .build();

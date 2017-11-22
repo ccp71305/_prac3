@@ -21,6 +21,8 @@ import io.dropwizard.setup.Environment;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
 
 import javax.sql.DataSource;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 public class ContainerAllocationApplicationInjector extends AbstractModule {
@@ -72,6 +74,7 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
         bind(AmazonS3.class).toInstance(s3Client);
         bind(DynamoDBMapper.class).toInstance(mapper);
         bind(AmazonDynamoDBLockClient.class).toInstance(dynamoDBLockClient);
+        bind(Executor.class).toInstance(Executors.newCachedThreadPool());
 
         BookingNoticePollerConfig bookingNoticePollerConfig = config.getBookingNoticePollerConfig();
         if (bookingNoticePollerConfig != null) {

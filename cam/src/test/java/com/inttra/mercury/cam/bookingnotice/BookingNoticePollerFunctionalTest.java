@@ -13,7 +13,7 @@ import com.inttra.mercury.cam.audit.MyBatisAuditModule;
 import com.inttra.mercury.cam.audit.mapper.AuditRepository;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.service.BookingLoaderService;
-import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeService;
+import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.config.BookingNoticePollerConfig;
 import lombok.SneakyThrows;
 import org.apache.ibatis.jdbc.ScriptRunner;
@@ -50,7 +50,7 @@ public class BookingNoticePollerFunctionalTest extends TestDataContext {
 
     private BookingLoaderService bookingLoaderService = mock(BookingLoaderService.class);
 
-    private BookingNoticeService bookingSubmitService = mock(BookingNoticeService.class);
+    private BookingNoticeSubmitterService bookingSubmitService = mock(BookingNoticeSubmitterService.class);
 
     private ArgumentCaptor<List<BookingNotice>> bookingNoticeListCaptor = ArgumentCaptor.forClass(List.class);
     private ArgumentCaptor<List<Integer>> auditProcessIdList = ArgumentCaptor.forClass(List.class);
@@ -81,7 +81,7 @@ public class BookingNoticePollerFunctionalTest extends TestDataContext {
         bookingNoticePoller.loadNewBookingNotices();
 
         //then
-        verify(bookingSubmitService).submitBookingNotices(any(), bookingNoticeListCaptor.capture());
+        verify(bookingSubmitService).submitBookingNoticesSync(any(), bookingNoticeListCaptor.capture());
         assertThat(bookingNoticeListCaptor.getValue()).containsExactly(bookingNotice);
 
     }

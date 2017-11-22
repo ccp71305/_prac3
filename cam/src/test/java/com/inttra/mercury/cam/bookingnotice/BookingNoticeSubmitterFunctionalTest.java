@@ -13,7 +13,7 @@ import static com.inttra.mercury.cam.TestUtil.readFile;
 import static com.inttra.mercury.cam.TestUtil.toJson;
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class BookingNoticeFunctionalTest extends BookingNoticeTestFixture {
+public class BookingNoticeSubmitterFunctionalTest extends BookingNoticeTestFixture {
 
     @Test
     public void shouldRespondWithSuccessForSingleRequest() throws Exception {
