@@ -4,6 +4,7 @@ package com.inttra.mercury.cam.forecast.service;
 import com.google.common.base.Preconditions;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.core.enricher.SeaportContinentEnricher;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -29,6 +30,7 @@ public class ForecastService {
     private final ForecastExternalDataReceiver forecastExternalDataReceiver;
     private final ForecastExternalDataValidator forecastExternalDataValidator;
     private final ForecastEnricher forecastEnricher;
+    private final SeaportContinentEnricher seaportContinentEnricher;
 
     @Inject
     public ForecastService(final ForecastDao forecastDao,
@@ -36,25 +38,38 @@ public class ForecastService {
                            final NetworkParticipantServiceClient networkParticipantServiceClient,
                            final ForecastExternalDataReceiver forecastExternalDataReceiver,
                            final ForecastExternalDataValidator forecastExternalDataValidator,
-                           final ForecastEnricher forecastEnricher) {
+                           final ForecastEnricher forecastEnricher, SeaportContinentEnricher seaportContinentEnricher) {
         this.forecastDao = forecastDao;
         this.auditService = auditService;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.forecastExternalDataReceiver = forecastExternalDataReceiver;
         this.forecastExternalDataValidator = forecastExternalDataValidator;
         this.forecastEnricher = forecastEnricher;
+        this.seaportContinentEnricher = seaportContinentEnricher;
     }
 
     public List<Forecast> find(final int inttraCompanyId,
                                final YearAndWeek from,
                                final YearAndWeek to) throws NetworkParticipantNotFoundException {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-        return forecastDao.findForecasts(globalParticipantId, from, to);
+        List<Forecast> forecasts = forecastDao.findForecasts(globalParticipantId, from, to);
+        forecasts.forEach(forecast -> {
+            ForecastDetails details = forecast.getDetails();
+            seaportContinentEnricher.enrich(details.getPortOfLoad());
+            seaportContinentEnricher.enrich(details.getPortOfDischarge());
+        });
+        return forecasts;
     }
 
     public Optional<Forecast> findOne(final int inttraCompanyId, final String forecastId) {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-        return forecastDao.findOne(forecastId).filter(s -> s.getGlobalParticipantId() == globalParticipantId);
+        Optional<Forecast> forecast = forecastDao.findOne(forecastId)
+                .filter(s -> s.getGlobalParticipantId() == globalParticipantId);
+        forecast.map(f -> f.getDetails().getPortOfLoad())
+                .ifPresent(seaportContinentEnricher::enrich);
+        forecast.map(f -> f.getDetails().getPortOfDischarge())
+                .ifPresent(seaportContinentEnricher::enrich);
+        return forecast;
     }
 
     public List<Forecast> findall(final int inttraCompanyId) throws NetworkParticipantNotFoundException {

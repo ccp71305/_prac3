@@ -29,6 +29,8 @@ public class Seaport {
 
     private int countryId;
 
+    private String continent;
+
     public Seaport(int locationId) {
         this.locationId = locationId;
     }

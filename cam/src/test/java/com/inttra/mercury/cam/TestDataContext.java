@@ -126,8 +126,8 @@ public abstract class TestDataContext {
         Forecast forecast = new Forecast();
         forecast.setYearAndWeek(YEARANDWEEK);
         forecast.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID);
-        Seaport seaport1 = new Seaport(1, "unlocode1", "portname1", 100);
-        Seaport seaport2 = new Seaport(2, "unlocode2", "portname2", 200);
+        Seaport seaport1 = new Seaport(1, "unlocode1", "portname1", 100, "AF");
+        Seaport seaport2 = new Seaport(2, "unlocode2", "portname2", 200, "AF");
         forecast.setDetails(new ForecastDetails(1, "cuname", seaport1, seaport2, "R2D2", "Hemisphere Cylinder", "comments...", emptyList()));
         return forecast;
     }
