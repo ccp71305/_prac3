@@ -3,7 +3,9 @@ package com.inttra.mercury.cam.supply;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.service.ContractService;
+import com.inttra.mercury.cam.core.enricher.SupplyPortOfLoadEnricher;
 import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.external.CachingCarrierServicePortsService;
 import com.inttra.mercury.cam.excel.supply.ExcelRowToSupplyMapper;
 import com.inttra.mercury.cam.supply.resources.SupplyResource;
 import com.inttra.mercury.cam.supply.service.SupplyExternalDataCollector;
@@ -26,9 +28,11 @@ public abstract class SupplyTestFixture extends TestDataContext {
     private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock);
     private SupplyExternalDataValidator supplyExternalDataValidator = new SupplyExternalDataValidator(networkParticipantClientMock);
     private SupplyFactory supplyFactory = new SupplyFactory(auditService);
+    private CachingCarrierServicePortsService cachingCarrierServicePortsService = new CachingCarrierServicePortsService(carrierServiceClientMock);
+    private final SupplyPortOfLoadEnricher supplyEnricher = new SupplyPortOfLoadEnricher(cachingCarrierServicePortsService);
     protected SupplyService supplyService = new SupplyService(supplyDao,
             networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator,
-            supplyFactory, auditService);
+            supplyFactory, auditService, supplyEnricher);
 
     private final ExcelRowToSupplyMapper rowToSupplyMapper = new ExcelRowToSupplyMapper(networkParticipantClientMock, carrierServiceClientMock, geographyClientMock);
     private final SupplyImportService supplyImportService = new SupplyImportService(rowToSupplyMapper, supplyService);

@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.supply.service;
 
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.core.enricher.SupplyPortOfLoadEnricher;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -25,6 +26,7 @@ public class SupplyService {
     private final SupplyExternalDataValidator supplyExternalDataValidator;
     private final SupplyFactory supplyFactory;
     private final AuditService auditService;
+    private final SupplyPortOfLoadEnricher supplyEnricher;
 
     @Inject
     public SupplyService(SupplyDao supplyDao,
@@ -32,7 +34,8 @@ public class SupplyService {
                          SupplyExternalDataCollector supplyExternalDataCollector,
                          SupplyExternalDataValidator supplyExternalDataValidator,
                          SupplyFactory supplyFactory,
-                         AuditService auditService) {
+                         AuditService auditService,
+                         SupplyPortOfLoadEnricher supplyEnricher) {
 
         this.supplyDao = supplyDao;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
@@ -40,16 +43,22 @@ public class SupplyService {
         this.supplyExternalDataValidator = supplyExternalDataValidator;
         this.supplyFactory = supplyFactory;
         this.auditService = auditService;
+        this.supplyEnricher = supplyEnricher;
     }
 
     public Optional<Supply> findOne(Integer inttraCompanyId, String supplyId) {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-        return supplyDao.findOne(supplyId).filter(s -> s.getGlobalParticipantId() == globalParticipantId);
+        Optional<Supply> supplyOptional = supplyDao.findOne(supplyId)
+                .filter(s -> s.getGlobalParticipantId() == globalParticipantId);
+        supplyOptional.ifPresent(supplyEnricher::enrich);
+        return supplyOptional;
     }
 
     public List<Supply> find(Integer inttraCompanyId, YearAndWeek from, YearAndWeek to) throws NetworkParticipantNotFoundException {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-        return supplyDao.findSupplies(globalParticipantId, from, to);
+        List<Supply> supplies = supplyDao.findSupplies(globalParticipantId, from, to);
+        supplyEnricher.enrich(supplies);
+        return supplies;
     }
 
     public List<Supply> save(User user, MultiSupply multiSupply) throws ValidationException, NetworkParticipantNotFoundException {

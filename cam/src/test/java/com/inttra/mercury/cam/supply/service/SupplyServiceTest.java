@@ -1,6 +1,8 @@
 package com.inttra.mercury.cam.supply.service;
 
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.core.enricher.SupplyPortOfLoadEnricher;
+import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.supply.model.Supply;
@@ -15,6 +17,8 @@ import javax.ws.rs.NotFoundException;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -35,6 +39,9 @@ public class SupplyServiceTest {
     @Mock
     private User user;
 
+    @Mock
+    private SupplyPortOfLoadEnricher supplyEnricher;
+
     private final AuditService auditService = new AuditService();
 
     private SupplyService supplyService;
@@ -47,7 +54,8 @@ public class SupplyServiceTest {
                 collector,
                 validator,
                 new SupplyFactory(auditService),
-                auditService);
+                auditService,
+                supplyEnricher);
     }
 
     @Test
@@ -84,4 +92,28 @@ public class SupplyServiceTest {
         assertThatThrownBy(() -> supplyService.delete(supplyId, user))
                 .isInstanceOf(SupplyService.CannotDeleteSupplyException.class);
     }
+
+    @Test
+    public void shouldEnrichSearchWithPortsIfSupplyIsByService() {
+        //when
+        supplyService.find(100,
+                YearAndWeek.valueOf(201740), YearAndWeek.valueOf(201742));
+
+        //then
+        verify(supplyEnricher).enrich(anyList());
+    }
+
+    @Test
+    public void shouldEnrichSupplyPortsIfSupplyIsByService() {
+        //given
+        when(supplyDao.findOne("hash")).thenReturn(Optional.of(Supply.builder()
+                .uniqueId("hash").build()));
+
+        //when
+        supplyService.findOne(100, "hash");
+
+        //then
+        verify(supplyEnricher).enrich(any(Supply.class));
+    }
+
 }
