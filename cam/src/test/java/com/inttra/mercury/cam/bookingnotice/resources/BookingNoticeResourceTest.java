@@ -1,7 +1,7 @@
 package com.inttra.mercury.cam.bookingnotice.resources;
 
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeService;
+import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.bookingnotice.service.ValidationException;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -24,7 +24,7 @@ import static org.mockito.Mockito.verify;
 public class BookingNoticeResourceTest {
 
     @Mock
-    private BookingNoticeService bookingNoticeService;
+    private BookingNoticeSubmitterService bookingNoticeService;
 
     @Mock
     private SecurityContext securityContext;
@@ -44,7 +44,7 @@ public class BookingNoticeResourceTest {
         bookingNoticeResource.submitBookingNotices(securityContext, bookingNotices);
 
         //then
-        verify(bookingNoticeService).submitBookingNotices(any(), any());
+        verify(bookingNoticeService).submitBookingNoticesAsync(any(), any());
 
     }
 
@@ -69,7 +69,7 @@ public class BookingNoticeResourceTest {
     public void shouldCreateResponseWithBadRequestCode() throws Exception {
         //given
         List<BookingNotice> bookingNotices = Stream.of(BookingNotice.builder().build()).collect(Collectors.toList());
-        willThrow(ValidationException.class).given(bookingNoticeService).submitBookingNotices(any(), any());
+        willThrow(ValidationException.class).given(bookingNoticeService).submitBookingNoticesAsync(any(), any());
 
         //when
         Response resp = bookingNoticeResource.submitBookingNotices(securityContext, bookingNotices);

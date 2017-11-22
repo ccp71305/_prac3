@@ -1,13 +1,14 @@
 package com.inttra.mercury.log;
 
+import lombok.extern.slf4j.Slf4j;
+
+import javax.ws.rs.client.ClientRequestContext;
+import javax.ws.rs.client.ClientResponseContext;
+import javax.ws.rs.core.MultivaluedMap;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URI;
-import javax.ws.rs.client.ClientRequestContext;
-import javax.ws.rs.client.ClientResponseContext;
-import javax.ws.rs.core.MultivaluedMap;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * This class is responsible for organizing what should be logged for a jersey client request and
@@ -54,7 +55,7 @@ public class JerseyClientRequestLogger extends MercuryRequestConsoleLogAppender 
     }
 
     private void appendToLog(StringBuilder buffer) {
-        log.debug(getFormattedMessage(buffer.toString()));
+        log.info(getFormattedMessage(buffer.toString()));
     }
 
     private String getFormattedMessage(String logMessage) {

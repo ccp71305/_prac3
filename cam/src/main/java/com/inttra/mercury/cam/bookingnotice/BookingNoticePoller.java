@@ -2,10 +2,12 @@ package com.inttra.mercury.cam.bookingnotice;
 
 import com.amazonaws.services.dynamodbv2.LockItem;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.audit.mapper.AuditRepository;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.service.BookingLoaderService;
-import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeService;
+import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.config.BookingNoticePollerConfig;
 import lombok.extern.slf4j.Slf4j;
 
@@ -29,14 +31,15 @@ public class BookingNoticePoller {
     private final LockClient lockClient;
     private final AuditRepository auditProcessRepository;
     private final BookingLoaderService bookingLoaderService;
-    private final BookingNoticeService bookingSubmitService;
+    private final BookingNoticeSubmitterService bookingSubmitService;
     private final BookingNoticePollerConfig config;
+    private final InttraPrincipal user = User.builder().loginName("bookingPoller").build();
 
     @Inject
     public BookingNoticePoller(final LockClient lockClient,
                                final AuditRepository auditProcessRepository,
                                final BookingLoaderService bookingLoaderService,
-                               final BookingNoticeService bookingSubmitService,
+                               final BookingNoticeSubmitterService bookingSubmitService,
                                final BookingNoticePollerConfig config) {
         this.lockClient = lockClient;
         this.auditProcessRepository = auditProcessRepository;
@@ -75,7 +78,7 @@ public class BookingNoticePoller {
 
         List<BookingNotice> notices = bookingLoaderService.loadBookings(processIdList);
 
-        bookingSubmitService.submitBookingNotices(null, notices);
+        bookingSubmitService.submitBookingNoticesSync(user, notices);
 
         return getLastProcessId(processIdList);
     }

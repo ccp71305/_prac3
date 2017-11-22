@@ -13,7 +13,9 @@ import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.auth.resources.ClientResource;
 import com.inttra.mercury.auth.resources.UserResource;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
+import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
+import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
@@ -86,7 +88,8 @@ public class NetworkServices {
                 LocationAliasMapper.class,
                 ParticipantAliasMapper.class,
                 ConnectionsMapper.class,
-                CarrierServiceMapper.class));
+                CarrierServiceMapper.class,
+                CountryToContinentMapper.class));
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
@@ -108,7 +111,8 @@ public class NetworkServices {
                 ConnectionsResource.class,
                 CarrierServiceResource.class,
                 ContainerTypeResource.class,
-                TradeLaneResource.class));
+                TradeLaneResource.class,
+                CountryContinentResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),

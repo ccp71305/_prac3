@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
+import com.inttra.mercury.cam.core.enricher.SupplyPortOfLoadEnricher;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.CarrierServicePort;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
@@ -59,8 +60,8 @@ public class SupplyBestMatchServiceTest {
     private static final String CARRIER_NAME = "Slomo";
     private static final String CONTRACT_ID = "BINDED";
     private static final Integer SERVICE_ID = 999;
-    private static final Seaport NEW_YORK = new Seaport(10, "USNYC", "New York", 1);
-    private static final Seaport SHANGHAI = new Seaport(100, "CNSHA", "Shanghai", 1);
+    private static final Seaport NEW_YORK = new Seaport(10, "USNYC", "New York", 1, "AS");
+    private static final Seaport SHANGHAI = new Seaport(100, "CNSHA", "Shanghai", 1, "AS");
 
     @Mock
     CarrierServiceServiceClient serviceServiceClient;
@@ -91,6 +92,9 @@ public class SupplyBestMatchServiceTest {
     @Mock
     private SupplyExternalDataValidator validator;
 
+    @Mock
+    private SupplyPortOfLoadEnricher supplyEnricher;
+
     private SupplyBestMatchService supplyBestMatchService;
 
     @Before
@@ -101,7 +105,8 @@ public class SupplyBestMatchServiceTest {
                 collector,
                 validator,
                 new SupplyFactory(auditService),
-                auditService);
+                auditService,
+                supplyEnricher);
         supplyBestMatchService = new SupplyBestMatchService(supplyService, new CachingCarrierServicePortsService(serviceServiceClient));
     }
 

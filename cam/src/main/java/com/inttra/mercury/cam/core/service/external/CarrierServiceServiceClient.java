@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.CarrierServicePort;
+import com.inttra.mercury.cam.core.model.CountryToContinent;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +25,7 @@ public class CarrierServiceServiceClient {
     private static final String GET_SERVICE_BY_ID = "/network/carrier/service/{serviceId}";
     private static final String GET_PORTS_BY_SERVICE_ID = "/network/carrier/service/{serviceId}/ports";
     private static final String GET_SERVICES_BY_PATH = "/network/carrier/service/";
+    private static final String GET_COUNTRY_TO_CONTINENT = "/network/continents/countries";
     private final Client jerseyClient;
     private final String serviceUrl;
     private final AuthClient authClient;
@@ -80,6 +82,16 @@ public class CarrierServiceServiceClient {
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 
         return request.get(new GenericType<List<CarrierServicePort>>() {
+        });
+    }
+
+    public List<CountryToContinent> getCountryToContinentMapping() {
+        final Token token = authClient.getToken();
+        final Invocation.Builder request = jerseyClient.target(serviceUrl + GET_COUNTRY_TO_CONTINENT)
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
+
+        return request.get(new GenericType<List<CountryToContinent>>() {
         });
     }
 }
