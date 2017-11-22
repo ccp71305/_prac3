@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.excel.supply;
 
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.ProcessedRecord;
 import com.inttra.mercury.cam.excel.forecast.regex.ForecastExcelRegexp;
@@ -27,6 +28,7 @@ public class SupplyRecordParser {
     private static final DateTimeFormatter DATE_FORMATTER = new DateTimeFormatterBuilder().parseCaseInsensitive()
             .appendPattern("dd-MMM-yyyy")
             .toFormatter();
+    public static final int MAX_QTY = 9999;
 
     public static final String CARRIER_SCAC_INVALID = "Carrier %s is invalid.";
     public static final String INVALID_CONTRACT_FORMAT = "Invalid contract number format.";
@@ -35,7 +37,6 @@ public class SupplyRecordParser {
     public static final String INTERNAL_ERROR = "Internal error. Contact Service.";
     public static final String INVALID_TRADE_LANE = "Trade lane is invalid.";
     public static final String INVALID_CARRIER_SERVICE = "Invalid service for carrier '%s'.";
-    public static final String ATLEASTONE_QTY_REQUIRED = "At least one container quantity is required.";
 
     public ProcessedRecord<SupplyExcelRow> parse(ExcelRow weekHeader, ExcelRow fieldHeader, ExcelRow valueRow) {
         final SupplyExcelRow row = new SupplyExcelRow();
@@ -60,7 +61,7 @@ public class SupplyRecordParser {
                     .ifPresent(weeklyQuantities::add);
         }
         if (weeklyQuantities.isEmpty()) {
-            errors.add(ATLEASTONE_QTY_REQUIRED);
+            errors.add(ErrorMessages.NO_CONTAINERS_SCHEDULED);
         }
         row.setWeeklyQuantities(weeklyQuantities);
         return new ProcessedRecord<>(valueRow.getRowIndex(), row, errors);
@@ -131,7 +132,7 @@ public class SupplyRecordParser {
         if (isNotBlank(qty)) {
             try {
                 Integer quantity = Integer.valueOf(qty);
-                if (quantity <= 0) {
+                if (quantity <= 0 || quantity > MAX_QTY) {
                     errors.add(INVALID_CONTAINER_QUANTITY);
                 }
                 return quantity;

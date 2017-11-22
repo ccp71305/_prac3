@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.supply.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,19 +20,19 @@ public class SupplyDetails {
     private static final String TRADE_LANE_PATTERN = "(AF|AS|EU|OC|NA|SA)-(AF|AS|EU|OC|NA|SA)";
     public static final String TRADE_LANE_INVALID_MSG = "is invalid, should consist of 2 continent codes separated by dash: AF-EU";
 
-    @NotNull
+    @NotNull(message = ErrorMessages.CARRIER_INVALID)
     private Integer carrierParticipantId;
     private String carrierName;
 
-    @NotNull
+    @NotNull(message = ErrorMessages.CONTRACT_INVALID)
     private String contractId;
     private String contractNumber;
 
-    @NotNull
+    @NotNull(message = ErrorMessages.TRADE_LANE_INVALID)
     @Pattern(regexp = TRADE_LANE_PATTERN, message = TRADE_LANE_INVALID_MSG)
     private String tradeLane;
 
-    @NotNull
+    @NotNull(message = ErrorMessages.CARRIER_SERVICE_INVALID)
     private Integer serviceId;
     private String serviceName;
 

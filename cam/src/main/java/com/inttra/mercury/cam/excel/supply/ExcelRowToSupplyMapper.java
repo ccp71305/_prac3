@@ -1,13 +1,11 @@
 package com.inttra.mercury.cam.excel.supply;
 
-import com.google.common.collect.ImmutableList;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.Geography;
-import com.inttra.mercury.cam.core.model.LocationFunction;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
@@ -23,7 +21,6 @@ import javax.validation.Validation;
 import javax.validation.Validator;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -33,7 +30,6 @@ import static com.inttra.mercury.cam.excel.supply.SupplyRecordParser.INVALID_CAR
 public class ExcelRowToSupplyMapper {
     private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
-    public static final String CARRIER_CONNECTION_TYPE = "carrier";
     public static final String INVALID_PORT_OF_LOAD = "Invalid port of load.";
     private final NetworkParticipantServiceClient networkParticipantClient;
     private final CarrierServiceServiceClient carrierServiceServiceClient;
@@ -71,7 +67,7 @@ public class ExcelRowToSupplyMapper {
 
             Set<ConstraintViolation<MultiSupply>> constraintViolations = validator.validate(multiSupply);
             constraintViolations.forEach(constraintViolation ->
-                    errors.add(constraintViolation.getPropertyPath() + " " + constraintViolation.getMessage()));
+                    errors.add(constraintViolation.getMessage()));
         }
 
         return new ProcessedRecord<>(supplyRow.getRowIndex(), multiSupply, errors);
@@ -81,7 +77,7 @@ public class ExcelRowToSupplyMapper {
         List<RatedWeeklyQuantity> ratedWeeklyQuantities = new ArrayList<>();
         if (portOfLoadCode != null) {
             Optional<Geography> byUnlocCode = geographyClient.getByUnlocCode(portOfLoadCode);
-            if (byUnlocCode.isPresent() && isSeaport(byUnlocCode.get())) {
+            if (byUnlocCode.isPresent()) {
                 int locationId = byUnlocCode.get().getLocationId();
 
                 for (SupplyExcelRow.RateTypeWeekQty rateTypeWeekQty : supplyExcelRow.getWeeklyQuantities()) {
@@ -109,13 +105,6 @@ public class ExcelRowToSupplyMapper {
         return ratedWeeklyQuantity;
     }
 
-    private boolean isSeaport(Geography geography) {
-        return geography.getFunctions() != null &&
-                geography.getFunctions().stream()
-                        .anyMatch(locationFunction -> locationFunction.getFunctionCode()
-                                .equals(LocationFunction.Code.SEAPORT));
-    }
-
     private void setContract(Integer globalParticipantId, SupplyDetails details, SupplyExcelRow supplyExcelRow, List<String> errors) {
         String contractId = Contract.constructPrimaryKey(globalParticipantId, supplyExcelRow.getContractNumber(),
                 supplyExcelRow.getContractFrom(), supplyExcelRow.getContractTo());
@@ -136,15 +125,7 @@ public class ExcelRowToSupplyMapper {
     private void setCarrier(Integer globalParticipantId, SupplyExcelRow supplyExcelRow, SupplyDetails details, List<String> errors) {
         Optional<NetworkParticipant> carrierOptional = networkParticipantClient.findNetworkParticipantByScac(supplyExcelRow.getCarrierScac());
         if (carrierOptional.isPresent()) {
-            NetworkParticipant carrier = carrierOptional.get();
-            Map<Integer, Boolean> connections = networkParticipantClient
-                    .verifyConnectionBetweenParticipants(globalParticipantId, CARRIER_CONNECTION_TYPE, ImmutableList.of(carrier.getId()));
-            if (connections.getOrDefault(carrier.getId(), false)) {
-                details.setCarrierParticipantId(carrier.getId());
-                details.setCarrierName(carrier.getName());
-            } else {
-                errors.add(String.format(SupplyRecordParser.CARRIER_SCAC_INVALID, supplyExcelRow.getCarrierScac()));
-            }
+            details.setCarrierParticipantId(carrierOptional.get().getId());
         } else {
             errors.add(String.format(SupplyRecordParser.CARRIER_SCAC_INVALID, supplyExcelRow.getCarrierScac()));
         }

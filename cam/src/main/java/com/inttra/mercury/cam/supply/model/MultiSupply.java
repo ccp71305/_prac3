@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.supply.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import io.dropwizard.validation.ValidationMethod;
 import lombok.Data;
 import org.hibernate.validator.constraints.NotEmpty;
@@ -15,7 +16,7 @@ public class MultiSupply {
     @Valid
     private SupplyDetails details;
 
-    @NotEmpty
+    @NotEmpty(message = ErrorMessages.NO_CONTAINERS_SCHEDULED)
     @Valid
     private List<RatedWeeklyQuantity> supplies;
 
