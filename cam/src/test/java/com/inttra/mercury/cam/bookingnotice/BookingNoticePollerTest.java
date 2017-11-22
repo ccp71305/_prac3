@@ -3,7 +3,7 @@ package com.inttra.mercury.cam.bookingnotice;
 import com.amazonaws.services.dynamodbv2.LockItem;
 import com.inttra.mercury.cam.audit.mapper.AuditRepository;
 import com.inttra.mercury.cam.bookingnotice.service.BookingLoaderService;
-import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeService;
+import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.config.BookingNoticePollerConfig;
 import org.junit.Before;
 import org.junit.Test;
@@ -39,7 +39,7 @@ public class BookingNoticePollerTest {
     @Mock
     private BookingLoaderService bookingLoaderServiceMock;
     @Mock
-    private BookingNoticeService bookingSubmitServiceMock;
+    private BookingNoticeSubmitterService bookingSubmitServiceMock;
     @Mock
     private LockItem lockItemMock;
     @Mock
@@ -57,7 +57,7 @@ public class BookingNoticePollerTest {
     @Test
     public void shouldReleaseLockOnException() {
         //given
-        given(bookingSubmitServiceMock.submitBookingNotices(any(), any())).willThrow(new RuntimeException());
+        given(bookingSubmitServiceMock.submitBookingNoticesSync(any(), any())).willThrow(new RuntimeException());
 
         //when
         catchThrowable(() -> poller.loadNewBookingNotices());

@@ -11,7 +11,7 @@ import com.inttra.mercury.cam.bookingnotice.model.Reference;
 import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeLoadResource;
 import com.inttra.mercury.cam.bookingnotice.service.BookingLoaderService;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeMapper;
-import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeService;
+import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
 import com.inttra.mercury.cam.redshift.MyBatisRedshiftModule;
 import com.inttra.mercury.cam.redshift.mapper.BookingRepository;
@@ -50,7 +50,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
     private static final String SQL_FOLDER = "redshift/sql/";
     private final ContainerAllocationConfig containerAllocationConfig = initContainerAllocationConfig();
     private InttraPrincipal inttraPrincipal = createInttraPrincipal();
-    private BookingNoticeService bookingNoticeServiceMock = mock(BookingNoticeService.class);
+    private BookingNoticeSubmitterService bookingNoticeServiceMock = mock(BookingNoticeSubmitterService.class);
     private ArgumentCaptor<List<BookingNotice>> bookingNoticeCaptor = ArgumentCaptor.forClass(List.class);
     private JdbcDataSource h2DataSource;
     private MyBatisRedshiftModule myBatisRedshiftModule = new MyBatisRedshiftModule(createH2DataSource());
@@ -88,7 +88,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
                 .get());
 
         //then
-        verify(bookingNoticeServiceMock).submitBookingNotices(eq(inttraPrincipal), bookingNoticeCaptor.capture());
+        verify(bookingNoticeServiceMock).submitBookingNoticesAsync(eq(inttraPrincipal), bookingNoticeCaptor.capture());
 
         List<BookingNotice> actualBookingNoticeList = bookingNoticeCaptor.getValue();
 
@@ -110,7 +110,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
                 .get());
 
         //then
-        verify(bookingNoticeServiceMock).submitBookingNotices(eq(inttraPrincipal), bookingNoticeCaptor.capture());
+        verify(bookingNoticeServiceMock).submitBookingNoticesAsync(eq(inttraPrincipal), bookingNoticeCaptor.capture());
 
         List<BookingNotice> actualBookingNoticeList = bookingNoticeCaptor.getValue();
 
@@ -155,7 +155,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
                 .get());
 
         //then
-        verify(bookingNoticeServiceMock).submitBookingNotices(eq(inttraPrincipal), bookingNoticeCaptor.capture());
+        verify(bookingNoticeServiceMock).submitBookingNoticesAsync(eq(inttraPrincipal), bookingNoticeCaptor.capture());
 
         List<BookingNotice> actualBookingNoticeList = bookingNoticeCaptor.getValue();
 
@@ -176,7 +176,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
                 .get());
 
         //then
-        verify(bookingNoticeServiceMock).submitBookingNotices(eq(inttraPrincipal), bookingNoticeCaptor.capture());
+        verify(bookingNoticeServiceMock).submitBookingNoticesAsync(eq(inttraPrincipal), bookingNoticeCaptor.capture());
 
         List<BookingNotice> actualBookingNoticeList = bookingNoticeCaptor.getValue();
 

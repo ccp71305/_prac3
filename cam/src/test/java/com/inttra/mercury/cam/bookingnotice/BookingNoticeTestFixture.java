@@ -5,7 +5,7 @@ import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeResource;
 import com.inttra.mercury.cam.bookingnotice.resources.ResponseHandler;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeMatcher;
-import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeService;
+import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeValidator;
 import com.inttra.mercury.cam.core.service.AuditService;
 import io.dropwizard.auth.AuthValueFactoryProvider;
@@ -22,8 +22,8 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
 
     private AuditService auditService = new AuditService(CLOCK);
     private BookingNoticeValidator bookingNoticeValidator = new BookingNoticeValidator(geographyClientMock, networkParticipantClientMock);
-    private BookingNoticeService bookingNoticeService = new BookingNoticeService(bookingNoticeValidator, auditService,
-            mock(BookingNoticeMatcher.class), bookingNoticeDao);
+    private BookingNoticeSubmitterService bookingNoticeService = new BookingNoticeSubmitterService(bookingNoticeValidator, auditService,
+            mock(BookingNoticeMatcher.class), bookingNoticeDao, Runnable::run);
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()

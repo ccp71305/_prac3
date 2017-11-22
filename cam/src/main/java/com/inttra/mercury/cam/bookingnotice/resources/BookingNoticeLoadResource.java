@@ -4,7 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.service.BookingLoaderService;
-import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeService;
+import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 
 import javax.inject.Inject;
 import javax.ws.rs.BadRequestException;
@@ -25,10 +25,10 @@ import java.util.Objects;
 public class BookingNoticeLoadResource {
 
     private final BookingLoaderService bookingLoadService;
-    private final BookingNoticeService bookingNoticeService;
+    private final BookingNoticeSubmitterService bookingNoticeService;
 
     @Inject
-    public BookingNoticeLoadResource(BookingNoticeService bookingNoticeService, BookingLoaderService bookingLoadService) {
+    public BookingNoticeLoadResource(BookingNoticeSubmitterService bookingNoticeService, BookingLoaderService bookingLoadService) {
         this.bookingNoticeService = bookingNoticeService;
         this.bookingLoadService = bookingLoadService;
     }
@@ -43,7 +43,7 @@ public class BookingNoticeLoadResource {
         verifyQuery(processIds);
 
         List<BookingNotice> notices = bookingLoadService.loadBookings(processIds);
-        return bookingNoticeService.submitBookingNotices(principal, notices);
+        return bookingNoticeService.submitBookingNoticesSync(principal, notices);
     }
 
     private void verifyQuery(List<Integer> processIds) {
