@@ -33,12 +33,11 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
         String mdc_value = UUID.randomUUID().toString();
         if (!Strings.isNullOrEmpty(containerRequestContext.getHeaderString(xRequestIdHeaderAttribute))) {
             mdc_value = containerRequestContext.getHeaderString(xRequestIdHeaderAttribute);
-        } else if (containerRequestContext.getSecurityContext() != null) {
-            if (containerRequestContext.getSecurityContext().getUserPrincipal() != null) {
-                mdc_value = containerRequestContext.getSecurityContext().getUserPrincipal().toString();
-            }
+        } else if (containerRequestContext.getSecurityContext() != null &&
+                containerRequestContext.getSecurityContext().getUserPrincipal() != null) {
+            mdc_value = containerRequestContext.getSecurityContext().getUserPrincipal().toString();
         }
-        MDC.put(MDC_IDENTIFIER,mdc_value);
+        MDC.put(MDC_IDENTIFIER, mdc_value);
 
         String xRequestIdHeader = containerRequestContext.getHeaderString(xRequestIdHeaderAttribute);
         if (xRequestIdHeader == null) {
@@ -54,7 +53,7 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
         String xRequestIdHeader = containerRequestContext.getHeaderString(xRequestIdHeaderAttribute);
         String xRequestIdHeaderResponse = containerResponseContext.getHeaderString(xRequestIdHeaderAttribute);
         if (Strings.isNullOrEmpty(xRequestIdHeaderResponse )) {
-            containerResponseContext.getHeaders().addFirst(xRequestIdHeaderAttribute,xRequestIdHeader);
+            containerResponseContext.getHeaders().addFirst(xRequestIdHeaderAttribute, xRequestIdHeader);
         }
         REQUEST_LOGGER.logResponse(containerResponseContext);
         MDC.remove(MDC_IDENTIFIER);
