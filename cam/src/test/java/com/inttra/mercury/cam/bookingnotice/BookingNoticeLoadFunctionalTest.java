@@ -88,7 +88,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
                 .get());
 
         //then
-        verify(bookingNoticeServiceMock).submitBookingNoticesAsync(eq(inttraPrincipal), bookingNoticeCaptor.capture());
+        verify(bookingNoticeServiceMock).submitBookingNoticesSync(eq(inttraPrincipal), bookingNoticeCaptor.capture());
 
         List<BookingNotice> actualBookingNoticeList = bookingNoticeCaptor.getValue();
 
@@ -110,7 +110,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
                 .get());
 
         //then
-        verify(bookingNoticeServiceMock).submitBookingNoticesAsync(eq(inttraPrincipal), bookingNoticeCaptor.capture());
+        verify(bookingNoticeServiceMock).submitBookingNoticesSync(eq(inttraPrincipal), bookingNoticeCaptor.capture());
 
         List<BookingNotice> actualBookingNoticeList = bookingNoticeCaptor.getValue();
 
@@ -155,7 +155,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
                 .get());
 
         //then
-        verify(bookingNoticeServiceMock).submitBookingNoticesAsync(eq(inttraPrincipal), bookingNoticeCaptor.capture());
+        verify(bookingNoticeServiceMock).submitBookingNoticesSync(eq(inttraPrincipal), bookingNoticeCaptor.capture());
 
         List<BookingNotice> actualBookingNoticeList = bookingNoticeCaptor.getValue();
 
@@ -176,7 +176,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
                 .get());
 
         //then
-        verify(bookingNoticeServiceMock).submitBookingNoticesAsync(eq(inttraPrincipal), bookingNoticeCaptor.capture());
+        verify(bookingNoticeServiceMock).submitBookingNoticesSync(eq(inttraPrincipal), bookingNoticeCaptor.capture());
 
         List<BookingNotice> actualBookingNoticeList = bookingNoticeCaptor.getValue();
 
