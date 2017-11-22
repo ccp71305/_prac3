@@ -39,10 +39,10 @@ public class AllocationMatchingService {
     }
 
     public void persist(InttraPrincipal inttraPrincipal, Allocation allocation, String inttraReference,
-                        String freightForwarderRef, double bookingTEU) {
+                        String freightForwarderRef, double bookingTeu) {
         allocation.setFFReferenceNumber(freightForwarderRef);
         allocation.setInttraReferenceNumber(inttraReference);
-        allocation.setBookedTEU(bookingTEU);
+        allocation.setBookedTeu(bookingTeu);
         allocationService.updateAllocationsWithBookingInfo(allocation, inttraPrincipal);
     }
 
@@ -55,11 +55,16 @@ public class AllocationMatchingService {
         AllocationSearchCriteria searchCriteria;
         try {
             searchCriteria = allocationMatchingHelper.prepareAllocationSearchCriteria(requestNotice);
+            log.info("Allocation Search by Request Parameters - FFRef : {} ; SearchCriteria : {}",
+                    requestNotice.getFreightForwarderReference(),
+                    searchCriteria);
         } catch (UnableToCreateSearchCriteriaException e) {
             log.error(e.getMessage());
             return Optional.empty();
         }
-        return reduceAllocationChoicesByTeu(allocationService.findAllocations(searchCriteria), searchCriteria.getTeuQuantity());
+        List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
+        log.info("Allocation Search Results Count :" + (allocations!=null?allocations.size():0));
+        return reduceAllocationChoicesByTeu(allocations, searchCriteria.getTeuQuantity());
     }
 
     private Optional<Allocation> reduceAllocationChoicesByTeu(List<Allocation> allocations, Integer teuQuantity) {

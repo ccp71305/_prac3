@@ -21,7 +21,7 @@ public class Allocation {
 
     private int quantity;
 
-    private double bookedTEU;
+    private double bookedTeu;
 
     private String fFReferenceNumber;
 

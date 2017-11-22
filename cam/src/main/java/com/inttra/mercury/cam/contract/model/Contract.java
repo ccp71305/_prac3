@@ -8,8 +8,10 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.cam.core.converter.LocalDateTypeConverter;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
@@ -80,6 +82,14 @@ public class Contract implements Versioned, Auditable {
     @Valid
     @DynamoDBAttribute(attributeName = "bookings")
     private List<Booking> bookings;
+
+    @DynamoDBIgnore
+    @JsonGetter("totalBookedTeu")
+    protected Double totalBookedTeu(){
+        if(this.bookings == null)
+            return 0d;
+        return bookings.stream().mapToDouble(Booking::getBookedTeu).sum();
+    }
 
     @DynamoDBVersionAttribute
     private Integer version;

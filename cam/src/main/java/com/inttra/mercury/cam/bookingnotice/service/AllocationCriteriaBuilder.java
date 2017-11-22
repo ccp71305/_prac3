@@ -5,20 +5,24 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeUtil;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.core.TeuUtil;
+import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import static com.inttra.mercury.cam.redshift.model.PartyType.Consignee;
 import static com.inttra.mercury.cam.redshift.model.PartyType.Shipper;
 
+@Slf4j
 public class AllocationCriteriaBuilder {
 
     private NetworkParticipantServiceClient networkParticipantClient;
@@ -102,14 +106,20 @@ public class AllocationCriteriaBuilder {
 
     private Integer getCustomerParticipantId(Integer customerInttraId) {
         return networkParticipantClient.getNetworkParticipantByInttraCompanyId(customerInttraId)
-                .orElseThrow(() -> new InvalidBookingNoticeException("Can't find carrier for given InttraID: " + customerInttraId))
+                .orElseThrow(() -> new InvalidBookingNoticeException("Can't find customer for given InttraId: " + customerInttraId))
                 .getId();
     }
 
     private Integer getCustomerParticipantId(String alias, Integer globalParticipantId) {
-        return networkParticipantClient.findAlias(alias, globalParticipantId)
-                .orElseThrow(() -> new InvalidBookingNoticeException("Can't find carrier for given alias: " + alias))
-                .getRefId();
+        Optional<Alias> val =  networkParticipantClient.findAlias(alias, globalParticipantId);
+        if(val.isPresent()){
+            return val.get().getRefId();
+        } else {
+            log.error("Can't find Customer for given alias: " + alias);
+            return new Integer(0);
+        }
+
     }
+
 
 }

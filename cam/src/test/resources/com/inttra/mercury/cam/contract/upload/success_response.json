@@ -30,6 +30,7 @@
     ],
     "bookings": null,
     "version": 1,
-    "active": false
+    "active": false,
+    "totalBookedTeu" : 0.0
   }
 ]

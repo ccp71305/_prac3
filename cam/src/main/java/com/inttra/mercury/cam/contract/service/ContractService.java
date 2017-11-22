@@ -174,7 +174,7 @@ public class ContractService {
         List<Contract> contracts = getContractsByIds(Arrays.asList(contractId));
         Contract contract = contracts.get(0);
 
-        if (booking.getBookedTEU() >= 0) {
+        if (booking.getBookedTeu() >= 0) {
             contract.setBookings(this.updateBookings(contract.getBookings(), booking));
         } else {
             contract.setBookings(this.deleteBookings(contract.getBookings(), booking));
@@ -189,7 +189,7 @@ public class ContractService {
                 .filter(a -> a.equals(booking))
                 .findFirst();
         optionalBooking.ifPresent(b -> {
-            b.setBookedTEU(booking.getBookedTEU());
+            b.setBookedTeu(booking.getBookedTeu());
             b.setFFReferenceNumber(booking.getFFReferenceNumber());
             b.setInttraReferenceNumber(booking.getInttraReferenceNumber());
             b.setAllocationId(booking.getAllocationId());
