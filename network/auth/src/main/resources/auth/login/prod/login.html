@@ -22,7 +22,7 @@
 
 <!-- Script to init the widget -->
 <script>
-    var orgUrl = 'https://dev-369520.oktapreview.com';
+    var orgUrl = 'https://inttra.okta.com';
 
     function getQueryParamByName(name) {
         var url = window.location.href;
@@ -63,7 +63,12 @@
         {el: '#okta-login-container'},
         function (res) {
             if (res.status === 'SUCCESS') {
-                var tokenUrl = window.location.protocol + "//" + window.location.hostname + "/network/auth/token" + "?sessionToken=" + res.session.token;
+                var tokenFullUrl = "{0}//mercury-api.{1}/network/auth/token" + "?sessionToken=" + res.session.token;
+                var hostArr = window.location.hostname.split('.');
+                hostArr.shift();
+                var domainUrl = hostArr.join('.');
+                var tokenUrl = tokenFullUrl.replace('{0}', window.location.protocol).replace('{1}', domainUrl);
+
                 var xhr = new XMLHttpRequest();
                 xhr.open('GET', tokenUrl, true);
 
