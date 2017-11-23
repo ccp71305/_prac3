@@ -4,6 +4,8 @@ import com.inttra.mercury.cam.excel.ExcelConversionException;
 
 import java.util.regex.Matcher;
 
+import static com.inttra.mercury.cam.excel.ExcelErrorMessages.CONTRACT_NUMBER_INVALID;
+import static com.inttra.mercury.cam.excel.ExcelErrorMessages.WEEK_YEAR_HEADER_INVALID;
 import static com.inttra.mercury.cam.excel.forecast.regex.ForecastExcelRegexp.CODE_WITH_DESCRIPTION_REGEX;
 import static com.inttra.mercury.cam.excel.forecast.regex.ForecastExcelRegexp.CONTRACT_NUMBER_REGEX;
 import static com.inttra.mercury.cam.excel.forecast.regex.ForecastExcelRegexp.WEEK_YEAR_REGEX;
@@ -27,7 +29,6 @@ public class ForecastRegexUtil {
         return containerRawStr;
     }
 
-    //'Wk 34, 2017' -> '201734', 'Wk 1, 2017' -> '201701'
     public static String toYearWeekString(String weekYearHeader) {
         if (isBlank(weekYearHeader)) {
             return weekYearHeader;
@@ -35,7 +36,7 @@ public class ForecastRegexUtil {
 
         Matcher matcher = WEEK_YEAR_REGEX.matcher(weekYearHeader);
         if (!matcher.find()) {
-            throw new ExcelConversionException("Unable to proceed due to wrong weak year header format: " + weekYearHeader);
+            throw new ExcelConversionException(String.format(WEEK_YEAR_HEADER_INVALID, weekYearHeader));
         }
 
         final String year = matcher.group(2);
@@ -50,7 +51,7 @@ public class ForecastRegexUtil {
 
         Matcher matcher = CONTRACT_NUMBER_REGEX.matcher(contract);
         if (!matcher.find()) {
-            throw new ExcelConversionException("Unable to proceed due to wrong contract format: " + contract);
+            throw new ExcelConversionException(String.format(CONTRACT_NUMBER_INVALID, contract));
         }
 
         return matcher.group(1);
@@ -63,7 +64,7 @@ public class ForecastRegexUtil {
 
         Matcher matcher = CONTRACT_NUMBER_REGEX.matcher(contract);
         if (!matcher.find()) {
-            throw new ExcelConversionException("Unable to proceed due to wrong contract format: " + contract);
+            throw new ExcelConversionException(String.format(CONTRACT_NUMBER_INVALID, contract));
         }
 
         return matcher.group(3);
@@ -76,7 +77,7 @@ public class ForecastRegexUtil {
 
         Matcher matcher = CONTRACT_NUMBER_REGEX.matcher(contract);
         if (!matcher.find()) {
-            throw new ExcelConversionException("Unable to proceed due to wrong contract format: " + contract);
+            throw new ExcelConversionException(String.format(CONTRACT_NUMBER_INVALID, contract));
         }
 
         return matcher.group(4);

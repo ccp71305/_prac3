@@ -2,7 +2,7 @@
   "uniqueId": "0138784a-b20d-3fde-3977-72c5478b59b1",
   "validationErrors": {
     "2": [
-      "Unable to proceed due to wrong contract format: 123456789111111 (05/wrongvalue/17-06/10/18)"
+      "Invalid contract number format: 123456789111111 (05/wrongvalue/17-06/10/18)"
     ]
   }
 }
