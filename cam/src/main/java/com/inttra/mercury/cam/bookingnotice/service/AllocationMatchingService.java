@@ -63,7 +63,7 @@ public class AllocationMatchingService {
             return Optional.empty();
         }
         List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
-        log.info("Allocation Search Results Count :" + (allocations!=null?allocations.size():0));
+        log.info("Allocation Search Results Count :" + (allocations != null ? allocations.size() : 0));
         return reduceAllocationChoicesByTeu(allocations, searchCriteria.getTeuQuantity());
     }
 
