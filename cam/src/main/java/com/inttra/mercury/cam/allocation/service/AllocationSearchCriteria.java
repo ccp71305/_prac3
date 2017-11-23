@@ -6,7 +6,7 @@ import lombok.ToString;
 
 @RequiredArgsConstructor
 @Getter
-@ToString(includeFieldNames=true)
+@ToString
 public class AllocationSearchCriteria {
     private final Integer carrierParticipantId;
     private final String contractNumber;

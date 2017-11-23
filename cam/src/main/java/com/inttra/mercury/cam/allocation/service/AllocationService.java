@@ -146,8 +146,10 @@ public class AllocationService {
     private List<Forecast> filterByForecast(AllocationSearchCriteria searchCriteria, List<Forecast> forecasts) {
         return forecasts.stream()
                 .filter(forecast -> forecast.getAllocations()!=null && !forecast.getAllocations().isEmpty())
-                .filter(forecast -> searchCriteria.getConsignee().equals(forecast.getDetails().getCustomerParticipantId()) ||
-                        searchCriteria.getConsignor().equals(forecast.getDetails().getCustomerParticipantId()))
+                .filter(forecast -> (searchCriteria.getConsignee() != null &&
+                                    searchCriteria.getConsignee().equals(forecast.getDetails().getCustomerParticipantId())) ||
+                                    (searchCriteria.getConsignor() != null &&
+                                    searchCriteria.getConsignor().equals(forecast.getDetails().getCustomerParticipantId())))
                 .filter(forecast -> searchCriteria.getPortOfDischargeLocationId().equals(forecast.getDetails().getPortOfDischarge().getLocationId()))
                 .filter(forecast -> searchCriteria.getYearWeek().equals(forecast.getYearAndWeek()))
                 .collect(toList());

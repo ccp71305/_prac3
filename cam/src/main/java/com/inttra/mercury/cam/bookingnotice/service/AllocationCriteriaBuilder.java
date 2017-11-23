@@ -5,7 +5,6 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeUtil;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.core.TeuUtil;
-import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
@@ -17,7 +16,6 @@ import lombok.extern.slf4j.Slf4j;
 import javax.inject.Inject;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 import static com.inttra.mercury.cam.redshift.model.PartyType.Consignee;
 import static com.inttra.mercury.cam.redshift.model.PartyType.Shipper;
@@ -49,8 +47,23 @@ public class AllocationCriteriaBuilder {
             Integer teuQuantity = getTeuQuantity(bookingNotice).intValue();
             String contractNumber = BookingNoticeUtil.getReference(bookingNotice, ReferenceType.CarrierContractNumber).orElse(null);
             Integer globalCustomerId = getCustomerParticipantId(Integer.valueOf(bookingNotice.getBookerParticipantId()));
-            Integer consignorCustomerId = BookingNoticeUtil.getParty(bookingNotice, Shipper).map(party -> getCustomerParticipantId(party.getPartnerAlias(), globalCustomerId)).orElse(null);
-            Integer consigneeCustomerId = BookingNoticeUtil.getParty(bookingNotice, Consignee).map(party -> getCustomerParticipantId(party.getPartnerAlias(), globalCustomerId)).orElse(null);
+            Integer consignorCustomerId = null;
+            Integer consigneeCustomerId = null;
+            try {
+                consignorCustomerId = BookingNoticeUtil.getParty(bookingNotice, Shipper).map(party -> getCustomerParticipantId(party.getPartnerAlias(), globalCustomerId))
+                        .orElse(null);
+            } catch (InvalidCustomerException ex) {
+                log.warn("Customer unknown :", ex);
+            }
+            try {
+                consigneeCustomerId = BookingNoticeUtil.getParty(bookingNotice, Consignee).map(party -> getCustomerParticipantId(party.getPartnerAlias(), globalCustomerId)).orElse(null);
+            } catch (InvalidCustomerException ex) {
+                log.warn("Customer unknown :", ex);
+            }
+
+            if (consignorCustomerId == null && consigneeCustomerId == null)
+                new InvalidBookingNoticeException("Can't resolve any customers in the Booking");
+
             String containerType = bookingNotice.getContainers().get(0).getContainerISOCode();
 
             return new AllocationSearchCriteria(
@@ -111,12 +124,8 @@ public class AllocationCriteriaBuilder {
     }
 
     private Integer getCustomerParticipantId(String alias, Integer globalParticipantId) {
-        Optional<Alias> val =  networkParticipantClient.findAlias(alias, globalParticipantId);
-        if(val.isPresent()){
-            return val.get().getRefId();
-        } else {
-            log.error("Can't find Customer for given alias: " + alias);
-            return new Integer(0);
-        }
+        return networkParticipantClient.findAlias(alias, globalParticipantId)
+                .orElseThrow(() -> new InvalidCustomerException("Can't find customer for given alias: " + alias))
+                .getRefId();
     }
 }
