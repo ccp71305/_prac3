@@ -2,9 +2,11 @@ package com.inttra.mercury.cam.allocation.service;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.ToString;
 
 @RequiredArgsConstructor
 @Getter
+@ToString
 public class AllocationSearchCriteria {
     private final Integer carrierParticipantId;
     private final String contractNumber;

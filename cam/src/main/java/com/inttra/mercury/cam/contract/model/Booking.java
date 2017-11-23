@@ -23,5 +23,5 @@ public class Booking {
 
     private String inttraReferenceNumber;
 
-    private double bookedTEU;
+    private double bookedTeu;
 }

@@ -71,7 +71,7 @@ public class BookingNoticeMatcherHelper {
                 contractService.updateContracts(inttraPrincipal, contractId, booking);
             } else if (BookingAllocationStateType.Confirmed.equals(bookingAllocation.getState())) {
                 Booking booking = new Booking(allocation.getAllocationId(), allocation.getFFReferenceNumber(),
-                        allocation.getInttraReferenceNumber(), allocation.getBookedTEU());
+                        allocation.getInttraReferenceNumber(), allocation.getBookedTeu());
                 contractService.updateContracts(inttraPrincipal, contractId, booking);
             }
         }

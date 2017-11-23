@@ -19,6 +19,7 @@ import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -144,9 +145,11 @@ public class AllocationService {
 
     private List<Forecast> filterByForecast(AllocationSearchCriteria searchCriteria, List<Forecast> forecasts) {
         return forecasts.stream()
-                .filter(forecast -> !forecast.getAllocations().isEmpty())
-                .filter(forecast -> searchCriteria.getConsignee().equals(forecast.getDetails().getCustomerParticipantId()) ||
-                        searchCriteria.getConsignor().equals(forecast.getDetails().getCustomerParticipantId()))
+                .filter(forecast -> forecast.getAllocations()!=null && !forecast.getAllocations().isEmpty())
+                .filter(forecast -> (searchCriteria.getConsignee() != null &&
+                                    searchCriteria.getConsignee().equals(forecast.getDetails().getCustomerParticipantId())) ||
+                                    (searchCriteria.getConsignor() != null &&
+                                    searchCriteria.getConsignor().equals(forecast.getDetails().getCustomerParticipantId())))
                 .filter(forecast -> searchCriteria.getPortOfDischargeLocationId().equals(forecast.getDetails().getPortOfDischarge().getLocationId()))
                 .filter(forecast -> searchCriteria.getYearWeek().equals(forecast.getYearAndWeek()))
                 .collect(toList());
@@ -175,7 +178,7 @@ public class AllocationService {
                 a -> {
                     a.setFFReferenceNumber(allocation.getFFReferenceNumber());
                     a.setInttraReferenceNumber(allocation.getInttraReferenceNumber());
-                    a.setBookedTEU(allocation.getBookedTEU());
+                    a.setBookedTeu(allocation.getBookedTeu());
                 }
         );
         if (!optionalAllocation.isPresent()) {
@@ -197,12 +200,12 @@ public class AllocationService {
         }
         final Forecast forecast = optionalForecast.get();
 
-        if (allocation.getBookedTEU() >= 0) {
+        if (allocation.getBookedTeu() >= 0) {
             forecast.setAllocations(this.updateAllocationWithBookingInfo(forecast.getAllocations(), allocation));
-        } else if (allocation.getBookedTEU() == -1) {
+        } else if (allocation.getBookedTeu() == -1) {
             allocation.setFFReferenceNumber(null);
             allocation.setInttraReferenceNumber(null);
-            allocation.setBookedTEU(0);
+            allocation.setBookedTeu(0);
             forecast.setAllocations(this.updateAllocationWithBookingInfo(forecast.getAllocations(), allocation));
         }
 
@@ -217,6 +220,7 @@ public class AllocationService {
     public Optional<Allocation> findAllocations(final InttraPrincipal inttraPrincipal, String identifier) {
         List<Forecast> forecasts = forecastService.findall(inttraPrincipal.getCompanyId());
         return forecasts.stream()
+                .filter(x -> !Objects.isNull(x.getAllocations()))
                 .flatMap(forecast ->
                         forecast.getAllocations().stream())
                 .filter(x ->

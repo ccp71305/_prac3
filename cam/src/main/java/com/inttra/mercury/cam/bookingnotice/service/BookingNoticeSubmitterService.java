@@ -84,7 +84,8 @@ public class BookingNoticeSubmitterService {
             bookingNotice.setTrackingId(trackingId);
             if (bookingNotice.getSource() == null) {
                 bookingNotice.setSource(BookingNoticeSourceType.External.toString());
-            } else if (bookingNotice.getBookerParticipantId() == null) {
+            }
+            if (bookingNotice.getBookerParticipantId() == null) {
                 bookingNotice.setBookerParticipantId(principal != null ? principal.getCompanyId().toString() : "");
             }
 

@@ -45,7 +45,7 @@ public class BookingNoticeSubmitterServiceTest {
     private BookingNoticeDao bookingNoticeDao;
     @Mock
     private AuditService auditServiceMock;
-    
+
     private BookingNoticeSubmitterService bookingNoticeService;
 
     @Before
@@ -121,7 +121,7 @@ public class BookingNoticeSubmitterServiceTest {
     public void shouldAttachAuditToBookingNoticeRecord() {
         //given
         BookingNotice bookingNotice = new BookingNotice();
-        InttraPrincipal user = User.builder().build();
+        InttraPrincipal user = User.builder().companyId(1).build();
         Audit audit = new Audit();
 
         given(auditServiceMock.generateAudit(bookingNotice, user)).willReturn(audit);
