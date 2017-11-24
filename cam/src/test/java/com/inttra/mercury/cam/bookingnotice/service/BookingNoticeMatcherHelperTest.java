@@ -12,6 +12,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -32,7 +33,8 @@ public class BookingNoticeMatcherHelperTest {
     private BookingNoticeMatcherHelper bookingNoticeMatcherHelperTest;
 
     private BookingNotice externalConfirmBNWithCarrierBNFFRef;
-    private BookingNotice inttraConfirmBNWithCarrierBNInttraRef;
+    private BookingNotice inttraConfirmWithCarrierBN;
+    private BookingNotice externalConfirmWithCarrierBN;
 
 
     @Before
@@ -46,11 +48,20 @@ public class BookingNoticeMatcherHelperTest {
                 .state("Confirm")
                 .build();
 
-        inttraConfirmBNWithCarrierBNInttraRef = BookingNotice.builder()
+        inttraConfirmWithCarrierBN = BookingNotice.builder()
                 .createdDateTimeUTC(LocalDateTime.now())
-                .source("External")
+                .source("Inttra")
                 .inttraReference("INTTRAREF")
                 .references(Arrays.asList(new Reference("CarrierBookingNumber", "99999")))
+                .state("Confirm")
+                .build();
+
+        externalConfirmWithCarrierBN = BookingNotice.builder()
+                .createdDateTimeUTC(LocalDateTime.now())
+                .source("External")
+                .freightForwarderReference("FFREF")
+                .references(Arrays.asList(new Reference("CarrierBookingNumber", "99999"),
+                        new Reference("FFReferenceNumber", "FFREF")))
                 .state("Confirm")
                 .build();
 
@@ -60,7 +71,7 @@ public class BookingNoticeMatcherHelperTest {
     @Test
     public void shouldMatchCarrierBookingNumberAndFindINTTRARef() throws UnableToMatchAllocationException {
         //given
-        given(bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(any())).willReturn(Arrays.asList(inttraConfirmBNWithCarrierBNInttraRef));
+        given(bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(any())).willReturn(Arrays.asList(inttraConfirmWithCarrierBN));
 
         //when
         String inttraRef = bookingNoticeMatcherHelperTest
@@ -95,4 +106,54 @@ public class BookingNoticeMatcherHelperTest {
         verify(allocationMatchingService).persist(any(), any(), any(String.class), any(String.class), anyDouble());
     }
 
+    @Test
+    public void shouldGetInttraRefUsingCarrierBookingNumberMapping() throws UnableToMatchAllocationException {
+        //given
+        given(bookingNoticeDao.getBookingNoticesByFreightForwarderRef(any())).willReturn(Arrays.asList(externalConfirmWithCarrierBN));
+        given(bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(any())).willReturn(Arrays.asList(inttraConfirmWithCarrierBN));
+
+        //when
+        Optional<String> inttraRef = bookingNoticeMatcherHelperTest.getInttraRefFromFFRefUsingCarrierBN("FFREF");
+
+        //then
+        assertThat(inttraRef.get()).isEqualTo("INTTRAREF");
+    }
+
+    @Test
+    public void shouldNotGetInttraRefUsingCarrierBookingNumberMapping() throws UnableToMatchAllocationException {
+        //given
+        given(bookingNoticeDao.getBookingNoticesByFreightForwarderRef(any())).willReturn(Arrays.asList(externalConfirmWithCarrierBN));
+        //given(bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(any())).willReturn(Arrays.asList(inttraConfirmWithCarrierBN));
+
+        //when
+        Optional<String> inttraRef = bookingNoticeMatcherHelperTest.getInttraRefFromFFRefUsingCarrierBN("FFREF");
+
+        //then
+        assertThat(inttraRef.isPresent()).isFalse();
+    }
+
+    @Test
+    public void shouldGetFFRefUsingCarrierBookingNumberMapping() throws UnableToMatchAllocationException {
+        //given
+        given(bookingNoticeDao.getBookingNoticesByINTTRARef(any())).willReturn(Arrays.asList(inttraConfirmWithCarrierBN));
+        given(bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(any())).willReturn(Arrays.asList(externalConfirmWithCarrierBN));
+
+        //when
+        Optional<String> ffRef = bookingNoticeMatcherHelperTest.getFFRefFromInttraRefUsingCarrierBN("INTTRAREF");
+
+        //then
+        assertThat(ffRef.get()).isEqualTo("FFREF");
+    }
+
+    @Test
+    public void shouldNotGetFFRefUsingCarrierBookingNumberMapping() throws UnableToMatchAllocationException {
+        //given
+        given(bookingNoticeDao.getBookingNoticesByINTTRARef(any())).willReturn(Arrays.asList(inttraConfirmWithCarrierBN));
+
+        //when
+        Optional<String> ffRef = bookingNoticeMatcherHelperTest.getFFRefFromInttraRefUsingCarrierBN("INTTRAREF");
+
+        //then
+        assertThat(ffRef.isPresent()).isFalse();
+    }
 }

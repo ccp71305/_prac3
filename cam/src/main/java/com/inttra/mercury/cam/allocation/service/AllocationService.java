@@ -30,8 +30,8 @@ import static java.util.stream.Collectors.toList;
 @Slf4j
 public class AllocationService {
 
+    public static final int TERMINATING_INDICATOR = -1;
     private SupplyService supplyService;
-
     private ForecastService forecastService;
 
     @Inject
@@ -90,7 +90,7 @@ public class AllocationService {
     }
 
     private List<Allocation> updateAllocation(final List<Allocation> allocations,
-                                             final Allocation allocation) {
+                                              final Allocation allocation) {
         final List<Allocation> results = allocations == null ? new ArrayList<>() : allocations;
         final Optional<Allocation> optionalAllocation = results.stream()
                 .filter(a -> a.equals(allocation))
@@ -103,7 +103,7 @@ public class AllocationService {
     }
 
     private List<Allocation> deleteAllocation(final List<Allocation> allocations,
-                                             final Allocation allocation) {
+                                              final Allocation allocation) {
         final List<Allocation> results = allocations == null ? new ArrayList<>() : allocations;
         return results.stream()
                 .filter(a -> !a.equals(allocation))
@@ -145,14 +145,20 @@ public class AllocationService {
 
     private List<Forecast> filterByForecast(AllocationSearchCriteria searchCriteria, List<Forecast> forecasts) {
         return forecasts.stream()
-                .filter(forecast -> forecast.getAllocations()!=null && !forecast.getAllocations().isEmpty())
-                .filter(forecast -> (searchCriteria.getConsignee() != null &&
-                                    searchCriteria.getConsignee().equals(forecast.getDetails().getCustomerParticipantId())) ||
-                                    (searchCriteria.getConsignor() != null &&
-                                    searchCriteria.getConsignor().equals(forecast.getDetails().getCustomerParticipantId())))
+                .filter(forecast -> forecast.getAllocations() != null && !forecast.getAllocations().isEmpty())
+                .filter(forecast -> filterByParties(searchCriteria, forecast))
                 .filter(forecast -> searchCriteria.getPortOfDischargeLocationId().equals(forecast.getDetails().getPortOfDischarge().getLocationId()))
                 .filter(forecast -> searchCriteria.getYearWeek().equals(forecast.getYearAndWeek()))
                 .collect(toList());
+    }
+
+    private boolean filterByParties(AllocationSearchCriteria searchCriteria, Forecast forecast) {
+        Integer consigneeParticipantId = searchCriteria.getConsignee();
+        Integer consignorParticipantId = searchCriteria.getConsignor();
+        Integer forecastCustParticipantId = forecast.getDetails().getCustomerParticipantId();
+
+        return (consigneeParticipantId != null && consigneeParticipantId.equals(forecastCustParticipantId) ||
+                (consignorParticipantId != null && consignorParticipantId.equals(forecastCustParticipantId)));
     }
 
     private List<RichAllocation> getRichAllocations(Integer companyId, List<Forecast> forecastsFiltered) {
@@ -202,7 +208,7 @@ public class AllocationService {
 
         if (allocation.getBookedTeu() >= 0) {
             forecast.setAllocations(this.updateAllocationWithBookingInfo(forecast.getAllocations(), allocation));
-        } else if (allocation.getBookedTeu() == -1) {
+        } else if (allocation.getBookedTeu() == TERMINATING_INDICATOR) {
             allocation.setFFReferenceNumber(null);
             allocation.setInttraReferenceNumber(null);
             allocation.setBookedTeu(0);
@@ -220,7 +226,7 @@ public class AllocationService {
     public Optional<Allocation> findAllocations(final InttraPrincipal inttraPrincipal, String identifier) {
         List<Forecast> forecasts = forecastService.findall(inttraPrincipal.getCompanyId());
         return forecasts.stream()
-                .filter(x -> !Objects.isNull(x.getAllocations()))
+                .filter(x -> Objects.nonNull(x.getAllocations()))
                 .flatMap(forecast ->
                         forecast.getAllocations().stream())
                 .filter(x ->
