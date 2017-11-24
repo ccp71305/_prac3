@@ -2,10 +2,10 @@ package com.inttra.mercury.cam.forecast.resources;
 
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.core.ValidationTestBase;
+import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
-import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
 import org.junit.Before;
 import org.junit.Test;
@@ -15,7 +15,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-import static com.inttra.mercury.cam.core.model.RateType.*;
+import static com.inttra.mercury.cam.core.model.RateType.FAK;
+import static com.inttra.mercury.cam.core.model.RateType.NAC;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTAINER_QUANTITY_INVALID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
@@ -71,7 +73,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         assertThat(validationErrors).contains(new ValidationError(
                 "forecasts[0].yearAndWeek",
                 YEAR_AND_WEEK_IS_INVALID));
-        assertThat(validationErrors).contains(new ValidationError("forecasts[0].quantity", MIN_1_VIOLATION));
+        assertThat(validationErrors).contains(new ValidationError("forecasts[0].quantity", CONTAINER_QUANTITY_INVALID));
     }
 
     @Test

@@ -27,8 +27,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTAINER_QUANTITY_INVALID;
 import static java.util.stream.Collectors.toList;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
+import static org.apache.commons.lang3.math.NumberUtils.isDigits;
 
 @Singleton
 public class ExcelRowToForecastMapper {
@@ -81,8 +83,15 @@ public class ExcelRowToForecastMapper {
     private List<WeeklyQuantity> collectWeeklyQuantities(ForecastExcelRow record) {
         return record.getWeekYearQuantity().entrySet().stream()
                 .map(e -> {
+                    String quantityStr = e.getValue();
+
+                    if (!isDigits(quantityStr)) {
+                        throw new ExcelConversionException(CONTAINER_QUANTITY_INVALID);
+                    }
+
                     Integer yearAndWeek = Integer.valueOf(e.getKey());
                     Integer quantity = Integer.valueOf(e.getValue());
+
                     return new WeeklyQuantity(yearAndWeek, quantity);
                 })
                 .collect(toList());

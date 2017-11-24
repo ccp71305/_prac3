@@ -32,7 +32,6 @@ public class SupplyRecordParser {
 
     public static final String CARRIER_SCAC_INVALID = "Carrier %s is invalid.";
     public static final String INVALID_CONTRACT_FORMAT = "Invalid contract number format.";
-    public static final String INVALID_CONTAINER_QUANTITY = "Container quantity must be a positive non-zero number.";
     public static final String INVALID_RATE_TYPE = "Rate type is invalid";
     public static final String INTERNAL_ERROR = "Internal error. Contact Service.";
     public static final String INVALID_TRADE_LANE = "Trade lane is invalid.";
@@ -133,11 +132,11 @@ public class SupplyRecordParser {
             try {
                 Integer quantity = Integer.valueOf(qty);
                 if (quantity <= 0 || quantity > MAX_QTY) {
-                    errors.add(INVALID_CONTAINER_QUANTITY);
+                    errors.add(ErrorMessages.CONTAINER_QUANTITY_INVALID);
                 }
                 return quantity;
             } catch (NumberFormatException e) {
-                errors.add(INVALID_CONTAINER_QUANTITY);
+                errors.add(ErrorMessages.CONTAINER_QUANTITY_INVALID);
             }
         }
         return 0;
