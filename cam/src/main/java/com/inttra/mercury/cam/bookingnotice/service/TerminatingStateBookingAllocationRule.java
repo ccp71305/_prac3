@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
+import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.redshift.model.BookingState;
 
@@ -12,7 +13,8 @@ public class TerminatingStateBookingAllocationRule implements BookingAllocationR
         return bookingNotices.stream()
                 .filter(this::isTerminatingState)
                 .findFirst()
-                .map(bNotice -> new BookingAllocation(-1, BookingAllocationStateType.Terminated));
+                .map(bNotice -> new BookingAllocation(AllocationService.TERMINATING_INDICATOR,
+                        BookingAllocationStateType.Terminated));
     }
 
     protected boolean isTerminatingState(BookingNotice bookingNotice) {
