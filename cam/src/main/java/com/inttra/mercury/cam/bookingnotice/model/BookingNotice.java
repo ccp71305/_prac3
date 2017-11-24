@@ -56,6 +56,7 @@ public class BookingNotice implements Versioned, Auditable {
     private String carrierBookingNumber;
     private boolean matched;
     private String source;
+    private String allocationId;
 
     @DynamoDBIndexHashKey(attributeName = "freightForwarderReference", globalSecondaryIndexName = "globalFreightForwarderReference-index")
     public String getFreightForwarderReference() {

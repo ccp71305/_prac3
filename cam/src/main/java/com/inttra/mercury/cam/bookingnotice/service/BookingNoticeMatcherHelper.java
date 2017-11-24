@@ -12,6 +12,7 @@ import com.inttra.mercury.cam.supply.service.SupplyService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -61,6 +62,16 @@ public class BookingNoticeMatcherHelper {
         }
     }
 
+    void updateBookingNotice(BookingNotice bookingNotice, Allocation allocation) {
+        bookingNotice.setMatched(true);
+        bookingNotice.setAllocationId(constructAllocationId(allocation.getForecastId(), allocation.getAllocationId()));
+        bookingNoticeDao.save(bookingNotice);
+    }
+
+    private String constructAllocationId(String forecastId, String allocationId) {
+        return forecastId + "|" + allocationId;
+    }
+
     void updateContracts(InttraPrincipal inttraPrincipal, BookingAllocation bookingAllocation, Allocation allocation) {
         if (bookingAllocation != null) {
             Optional<Supply> supply = supplyService.findOne(inttraPrincipal.getCompanyId(), allocation.getSupplyId());
@@ -84,5 +95,46 @@ public class BookingNoticeMatcherHelper {
                 .map(BookingNotice::getCarrierBookingNumber)
                 .findFirst();
     }
+
+    Optional<String> getInttraRefFromFFRefUsingCarrierBN(String freightForwarderRef) {
+        Optional<String> carrierBN = getBookingNoticesByFFRef(freightForwarderRef).stream().filter(x -> x.getCarrierBookingNumber() != null)
+                .map(BookingNotice::getCarrierBookingNumber)
+                .findFirst();
+        if (carrierBN.isPresent()) {
+            return getBookingNoticesByCarrierBookingNumber(carrierBN.get()).stream().filter(x -> x.getInttraReference() != null)
+                    .map(BookingNotice::getInttraReference)
+                    .findFirst();
+        }
+        return Optional.empty();
+    }
+
+    Optional<String> getFFRefFromInttraRefUsingCarrierBN(String inttraRef) {
+        Optional<String> carrierBN = getBookingNoticesByINTTRARef(inttraRef).stream()
+                .filter(x -> x.getCarrierBookingNumber() != null)
+                .map(BookingNotice::getCarrierBookingNumber)
+                .findFirst();
+        if (carrierBN.isPresent()) {
+            return getBookingNoticesByCarrierBookingNumber(carrierBN.get()).stream().filter(x -> x.getFreightForwarderReference() != null)
+                    .map(BookingNotice::getFreightForwarderReference)
+                    .findFirst();
+        }
+        return Optional.empty();
+    }
+
+    List<BookingNotice> getBookingNoticesByFFRef(String freightForwardReference) {
+        List<BookingNotice> bookingNotices = bookingNoticeDao.getBookingNoticesByFreightForwarderRef(freightForwardReference);
+        return Optional.ofNullable(bookingNotices).orElse(new ArrayList<>());
+    }
+
+    List<BookingNotice> getBookingNoticesByINTTRARef(String inttraReference) {
+        List<BookingNotice> bookingNotices = bookingNoticeDao.getBookingNoticesByINTTRARef(inttraReference);
+        return Optional.ofNullable(bookingNotices).orElse(new ArrayList<>());
+    }
+
+    List<BookingNotice> getBookingNoticesByCarrierBookingNumber(String carrierBookingNumber) {
+        List<BookingNotice> bookingNotices = bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(carrierBookingNumber);
+        return Optional.ofNullable(bookingNotices).orElse(new ArrayList<>());
+    }
+
 
 }

@@ -6,6 +6,8 @@ import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.service.AllocationSearchCriteria;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.forecast.model.Forecast;
+import com.inttra.mercury.cam.forecast.service.ForecastService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -20,12 +22,15 @@ import static java.util.stream.Collectors.toList;
 public class AllocationMatchingService {
     private final AllocationService allocationService;
     private final AllocationCriteriaBuilder allocationMatchingHelper;
+    private final ForecastService forecastService;
 
     @Inject
     public AllocationMatchingService(AllocationService allocationService,
-                                     AllocationCriteriaBuilder allocationCriteriaBuilder) {
+                                     AllocationCriteriaBuilder allocationCriteriaBuilder,
+                                     ForecastService forecastService) {
         this.allocationService = allocationService;
         this.allocationMatchingHelper = allocationCriteriaBuilder;
+        this.forecastService = forecastService;
     }
 
     public Allocation matchAllocation(final InttraPrincipal inttraPrincipal, String bkIdentifiers) throws UnableToMatchAllocationException {
@@ -121,6 +126,15 @@ public class AllocationMatchingService {
             log.warn("Could not match booking request with allocation");
         }
         return allocation;
+    }
+
+    public Optional<Allocation> getAllocation(InttraPrincipal inttraPrincipal, String forecastId, String allocationId) {
+        Optional<Forecast> optionalForecast = forecastService.findOne(inttraPrincipal.getCompanyId(), forecastId);
+        if (optionalForecast.isPresent() && optionalForecast.get().getAllocations() != null) {
+            return optionalForecast.get().getAllocations().stream()
+                    .filter(x -> x.getAllocationId().equals(allocationId)).findFirst();
+        }
+        return Optional.empty();
     }
 
 
