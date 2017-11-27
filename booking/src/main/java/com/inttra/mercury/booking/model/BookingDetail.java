@@ -13,90 +13,35 @@ import com.inttra.mercury.booking.dynamodb.Auditable;
 import com.inttra.mercury.booking.dynamodb.Expires;
 import com.inttra.mercury.booking.dynamodb.Versioned;
 
-import lombok.EqualsAndHashCode;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @DynamoDBTable(tableName = "BookingDetail")
-@EqualsAndHashCode
+@Data
+@NoArgsConstructor
 public class BookingDetail implements Versioned, Auditable, Expires {
 	
+	@DynamoDBHashKey
 	private String bookingId;
 
+	@DynamoDBVersionAttribute
 	private Integer version;
 	
+	@DynamoDBAttribute
 	private Audit audit;
 	
+	@DynamoDBRangeKey
 	private Integer sequenceNumber;
 	
+	@DynamoDBAttribute
 	private Input payload;
-	
-	private Date expiresOn;
-	
-	public BookingDetail() {
-		super();
-	}
-	
-	public BookingDetail(Integer version, Date expiresOn) {
-		this.version = version;
-		this.expiresOn = expiresOn;
-	}
-
-	@DynamoDBHashKey
-	public String getBookingId() {
-		return bookingId;
-	}
-
-	public void setBookingId(String bookingId) {
-		this.bookingId = bookingId;
-	}
-
-	@DynamoDBRangeKey
-	public Integer getSequenceNumber() {
-		return sequenceNumber;
-	}
-
-	public void setSequenceNumber(Integer sequenceNumber) {
-		this.sequenceNumber = sequenceNumber;
-	}
-	
-	@Override
-	@DynamoDBVersionAttribute
-	public Integer getVersion() {
-		return version;
-	}
-
-	@Override
-	public void setVersion(Integer version) {
-		this.version = version;
-	}
-
-	@Override
-	@DynamoDBAttribute
-	public Audit getAudit() {
-		return audit;
-	}
-
-	@Override
-	public void setAudit(Audit audit) {
-		this.audit = audit;
-	}
-	
-	@DynamoDBAttribute
-	public Input getPayload() {
-		return payload;
-	}
-
-	public void setPayload(Input payload) {
-		this.payload = payload;
-	}
-	
 	
 	@DynamoDBAttribute
 	@DynamoDBTypeConvertedEpochDate
-	public Date getExpiresOn() {
-		return expiresOn;
-	}
-
-	public void setExpiresOn(Date expiresOn) {
+	private Date expiresOn;
+	
+	public BookingDetail(Integer version, Date expiresOn) {
+		this.version = version;
 		this.expiresOn = expiresOn;
 	}
 

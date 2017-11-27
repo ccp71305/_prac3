@@ -3,9 +3,14 @@ package com.inttra.mercury.booking.model;
 import java.util.ArrayList;
 import java.util.List;
 
-import lombok.EqualsAndHashCode;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 
-@EqualsAndHashCode
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@DynamoDBDocument
 public class HaulageParty {
 
 	private HaulagePartyType role;
@@ -22,64 +27,7 @@ public class HaulageParty {
 	
 	private List<EquipmentContact> contacts = new ArrayList<EquipmentContact>();
 	
-	public HaulageParty() {
-		super();
+	public void addContact(EquipmentContact contact) {
+		contacts.add(contact);
 	}
-
-	public HaulagePartyType getRole() {
-		return role;
-	}
-
-	public void setRole(HaulagePartyType role) {
-		this.role = role;
-	}
-
-	public Party getIdentifier() {
-		return identifier;
-	}
-
-	public void setIdentifier(Party identifier) {
-		this.identifier = identifier;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
-
-	public String getDunsNumber() {
-		return dunsNumber;
-	}
-
-	public void setDunsNumber(String dunsNumber) {
-		this.dunsNumber = dunsNumber;
-	}
-
-	public String getPassthroughCode() {
-		return passthroughCode;
-	}
-
-	public void setPassthroughCode(String passthroughCode) {
-		this.passthroughCode = passthroughCode;
-	}
-
-	public Address getAddress() {
-		return address;
-	}
-
-	public void setAddress(Address address) {
-		this.address = address;
-	}
-
-	public List<EquipmentContact> getContacts() {
-		return contacts;
-	}
-
-	public void setContacts(List<EquipmentContact> contacts) {
-		this.contacts = contacts;
-	}
-	
 }

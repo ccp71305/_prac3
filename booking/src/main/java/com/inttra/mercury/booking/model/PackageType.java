@@ -1,32 +1,17 @@
 package com.inttra.mercury.booking.model;
 
-import lombok.EqualsAndHashCode;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 
-@EqualsAndHashCode
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@DynamoDBDocument
 public class PackageType {
 	
 	private String code;
 	
 	private String value;
-
-	public PackageType() {
-		super();
-	}
-
-	public String getCode() {
-		return code;
-	}
-
-	public void setCode(String code) {
-		this.code = code;
-	}
-
-	public String getValue() {
-		return value;
-	}
-
-	public void setValue(String value) {
-		this.value = value;
-	}
 
 }

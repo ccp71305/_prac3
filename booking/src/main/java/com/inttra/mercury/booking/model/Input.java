@@ -14,12 +14,12 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.dynamodb.OffsetDateTimeTypeConverter;
 
-import lombok.EqualsAndHashCode;
-import lombok.ToString;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @DynamoDBDocument
-@EqualsAndHashCode
-@ToString
+@Data
+@NoArgsConstructor
 public class Input {
 	
 	// Header
@@ -28,6 +28,7 @@ public class Input {
 	
 	private String payloadId;
 	
+	@DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
 	private OffsetDateTime timestamp;
 	
 	private String exportXlogId;
@@ -36,16 +37,21 @@ public class Input {
 	
 	// Properties
 	
+	@DynamoDBTypeConvertedEnum
+	@NotNull
 	private BookingAction action;
 	
 	private Integer sequenceNumber;
 	
+	@DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
 	private OffsetDateTime messageDate;
 	
+	@DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
 	private OffsetDateTime creationDate;
 	
 	private List<Contact> contacts = new ArrayList<Contact>();
 	
+	@DynamoDBTypeConvertedEnum
 	private MoveType moveType;
 
 	private String bookingId;
@@ -62,10 +68,6 @@ public class Input {
 	
 	private Request request;
 	
-	public Input() {
-		super();
-	}
-	
 	public Input(BookingAction action) {
 		this(null, action);
 	}
@@ -75,40 +77,6 @@ public class Input {
 		this.action = action;
 	}
 
-	public String getBookingId() {
-		return bookingId;
-	}
-	
-	public void setBookingId(String bookingId) {
-		this.bookingId = bookingId;
-	}
-	
-	@DynamoDBTypeConvertedEnum
-	@NotNull
-	public BookingAction getAction() {
-		return action;
-	}
-	
-	public void setAction(BookingAction action) {
-		this.action = action;
-	}
-	
-	public String getShipmentId() {
-		return shipmentId;
-	}
-
-	public void setShipmentId(String shipmentId) {
-		this.shipmentId = shipmentId;
-	}
-	
-	public List<Party> getParties() {
-		return parties;
-	}
-
-	public void setParties(List<Party> parties) {
-		this.parties = parties;
-	}
-	
 	@DynamoDBIgnore
 	public Optional<Party> getSinglePartyOfType(PartyRole pr) {
 		return parties.stream().filter(x -> x.getRole() == pr).findFirst();
@@ -118,14 +86,6 @@ public class Input {
 	@JsonIgnore
 	public String getCarrierId() {
 		return getSinglePartyOfType(PartyRole.CARRIER).map(x -> x.getPartyId()).orElse(null);
-	}
-
-	public String getCarrierReferenceNumber() {
-		return carrierReferenceNumber;
-	}
-
-	public void setCarrierReferenceNumber(String carrierReferenceNumber) {
-		this.carrierReferenceNumber = carrierReferenceNumber;
 	}
 
 	@DynamoDBIgnore
@@ -147,112 +107,12 @@ public class Input {
 		parties.add(party);
 	}
 
-	public String getSenderId() {
-		return senderId;
+	public void addTracingToken(String tracingToken) {
+		tracingTokens.add(tracingToken);
 	}
-
-	public void setSenderId(String senderId) {
-		this.senderId = senderId;
-	}
-
-	public String getPayloadId() {
-		return payloadId;
-	}
-
-	public void setPayloadId(String payloadId) {
-		this.payloadId = payloadId;
-	}
-
-	@DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
-	public OffsetDateTime getTimestamp() {
-		return timestamp;
-	}
-
-	public void setTimestamp(OffsetDateTime timestamp) {
-		this.timestamp = timestamp;
-	}
-
-	public String getExportXlogId() {
-		return exportXlogId;
-	}
-
-	public void setExportXlogId(String exportXlogId) {
-		this.exportXlogId = exportXlogId;
-	}
-
-	public List<String> getTracingTokens() {
-		return tracingTokens;
-	}
-
-	public void setTracingTokens(List<String> trackingTokens) {
-		this.tracingTokens = trackingTokens;
-	}
-
-	public Integer getSequenceNumber() {
-		return sequenceNumber;
-	}
-
-	public void setSequenceNumber(Integer sequenceNumber) {
-		this.sequenceNumber = sequenceNumber;
-	}
-
-	@DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
-	public OffsetDateTime getMessageDate() {
-		return messageDate;
-	}
-
-	public void setMessageDate(OffsetDateTime messageDate) {
-		this.messageDate = messageDate;
-	}
-
-	@DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
-	public OffsetDateTime getCreationDate() {
-		return creationDate;
-	}
-
-	public void setCreationDate(OffsetDateTime creationDate) {
-		this.creationDate = creationDate;
-	}
-
-	public List<Contact> getContacts() {
-		return contacts;
-	}
-
-	public void setContacts(List<Contact> contacts) {
-		this.contacts = contacts;
-	}
-
-	@DynamoDBTypeConvertedEnum
-	public MoveType getMoveType() {
-		return moveType;
-	}
-
-	public void setMoveType(MoveType moveType) {
-		this.moveType = moveType;
-	}
-
-	public Integer getBookingVersion() {
-		return bookingVersion;
-	}
-
-	public void setBookingVersion(Integer bookingVersion) {
-		this.bookingVersion = bookingVersion;
-	}
-
-	public List<Location> getLocations() {
-		return locations;
-	}
-
-	public void setLocations(List<Location> locations) {
-		this.locations = locations;
-	}
-
-	public Request getRequest() {
-		return request;
-	}
-
-	public void setRequest(Request request) {
-		this.request = request;
+	
+	public void addLocation(Location location) {
+		locations.add(location);
 	}
 
 }
