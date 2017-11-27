@@ -10,6 +10,7 @@ import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -51,11 +52,6 @@ public class AllocationMatchingService {
         allocationService.updateAllocationsWithBookingInfo(allocation, inttraPrincipal);
     }
 
-    public Allocation persist(InttraPrincipal inttraPrincipal, Allocation allocation) {
-        allocationService.updateAllocationsWithBookingInfo(allocation, inttraPrincipal);
-        return allocation;
-    }
-
     private Optional<Allocation> findMatch(BookingNotice requestNotice) {
         AllocationSearchCriteria searchCriteria;
         try {
@@ -82,7 +78,7 @@ public class AllocationMatchingService {
         }
 
         return allocations.stream().filter(allocation -> allocation.getQuantity() > teuQuantity)
-                .max((x, y) -> x.getQuantity() - y.getQuantity());
+                .max(Comparator.comparingInt(Allocation::getQuantity));
     }
 
     public Map<String, Allocation> matchAllocations(InttraPrincipal inttraPrincipal,
@@ -91,7 +87,6 @@ public class AllocationMatchingService {
                 .stream()
                 .map(this::matchAllocationAndUpdateIdentifers)
                 .filter(Objects::nonNull)
-                .map(allocation -> persist(inttraPrincipal, allocation))
                 .collect(Collectors.toMap(Allocation::getFFReferenceNumber, allocation -> allocation));
     }
 

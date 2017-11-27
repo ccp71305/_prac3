@@ -38,7 +38,7 @@ public class BookingNoticeMatcher {
         this.bookingNoticeMatcherHelper = bookingNoticeMatcherHelper;
     }
 
-    void matchAllocations(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNotices) {
+    public void matchAllocations(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNotices) {
         Map<String, Allocation> ffRefToAllocationMap = allocationMatchingService.matchAllocations(inttraPrincipal, getRequestNotices(bookingNotices));
         Map<String, AllocationBookingIdentifiers> ffRefToAllocationBookingIdentifiersMap = transform(ffRefToAllocationMap);
         Map<String, List<BookingNotice>> ffRefToBookingNoticesMap = groupBookingNoticesByFreightForwarderRef(bookingNotices);
@@ -79,8 +79,8 @@ public class BookingNoticeMatcher {
 
     private Map<String, AllocationBookingIdentifiers> matchAllocationsWithIdentifiers
             (InttraPrincipal inttraPrincipal,
-             Map<String, List<BookingNotice>> inttraRefToBookingNoticesMap,
              Map<String, List<BookingNotice>> ffRefToBookingNoticesMap,
+             Map<String, List<BookingNotice>> inttraRefToBookingNoticesMap,
              Map<String, AllocationBookingIdentifiers> identifierToAllocationMap
             ) {
         identifierToAllocationMap = matchAllocationsWithIdentifierFFRef(inttraPrincipal, ffRefToBookingNoticesMap,
@@ -113,9 +113,18 @@ public class BookingNoticeMatcher {
                 .filter(z -> getFreightForwarderRef(z, inttraRefToBookingNoticesMap) == null)
                 .collect(Collectors.toMap(x -> x, y -> y));
 
-        ffRefToInttraRefMapReduced.forEach((inttraRef, bns) -> {
-            String freightForwarderRef = getFreightForwarderReferenceNumber(inttraRef);
-            identifierToAllocationMap.putAll(matchAllocationsWithFFRef(inttraPrincipal, Sets.newSet(freightForwarderRef)));
+        ffRefToInttraRefMapReduced.forEach((String inttraRef, String bns) -> {
+            String freightForwarderRef = getFreightForwarderReferenceNumber(inttraRef, inttraRefToBookingNoticesMap);
+            Map<String, AllocationBookingIdentifiers> allocationBkMap = matchAllocationsWithFFRef(inttraPrincipal, Sets.newSet(freightForwarderRef));
+            Map<String, AllocationBookingIdentifiers> updAllocationBkMap =allocationBkMap.entrySet()
+                    .stream()
+                    .collect (Collectors.toMap(Map.Entry::getKey,
+                            (Map.Entry<String, AllocationBookingIdentifiers> e) -> {
+                                e.getValue().setInttraReferenceNumber(inttraRef);
+                                return e.getValue();
+                            })
+                    );
+            identifierToAllocationMap.putAll(updAllocationBkMap);
         });
         return identifierToAllocationMap;
     }
@@ -129,7 +138,7 @@ public class BookingNoticeMatcher {
 
         if (inttraRef != null && inttraRefToBookingNoticesMap.get(inttraRef) != null)
             bkNotices.addAll(inttraRefToBookingNoticesMap.get(inttraRef));
-        return bkNotices.stream().distinct().collect(toList());
+        return new ArrayList<>(bkNotices);
     }
 
     private String getInttraRef(String ffRef, Map<String, List<BookingNotice>> ffRefToBookingNoticesMap) {
@@ -163,7 +172,7 @@ public class BookingNoticeMatcher {
         if (inttraReference != null)
             allBookings.addAll(bookingNoticeMatcherHelper.getBookingNoticesByINTTRARef(inttraReference));
 
-        return allBookings.stream().distinct().collect(toList());
+        return new ArrayList<>(allBookings);
     }
 
     private BookingAllocation getBookingAllocation(List<BookingNotice> bookingNotices) {
@@ -200,12 +209,13 @@ public class BookingNoticeMatcher {
         return inttraRef;
     }
 
-    private String getFreightForwarderReferenceNumber(String inttraRef) {
+    private String getFreightForwarderReferenceNumber(String inttraRef, Map<String, List<BookingNotice>> inttraRefToBookingNoticesMap) {
         String freightForwarderRef = bookingNoticeDao.getBookingNoticesByINTTRARef(inttraRef).stream()
                 .filter(x -> Objects.nonNull(x.getFreightForwarderReference()))
                 .map(BookingNotice::getFreightForwarderReference).findFirst().orElse(null);
         if (freightForwarderRef == null) {
-            freightForwarderRef = bookingNoticeMatcherHelper.getFFRefFromInttraRefUsingCarrierBN(inttraRef).orElse(null);
+            freightForwarderRef = bookingNoticeMatcherHelper.getFFRefFromInttraRefUsingCarrierBN(inttraRef,
+                    inttraRefToBookingNoticesMap).orElse(null);
         }
         return freightForwarderRef;
     }

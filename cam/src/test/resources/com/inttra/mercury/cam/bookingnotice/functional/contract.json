@@ -1,0 +1,23 @@
+{
+  "audit": {
+    "createdBy": "mark@jas.com",
+    "createdDateUtc": "2017-11-22",
+    "lastModifiedBy": "JAS",
+    "lastModifiedDateUtc": "2017-11-24"
+  },
+  "bookings": [],
+  "carrierName": "HAPAG-LLOYD",
+  "carrierParticipantId": 123,
+  "commitments": [
+    {
+      "mqcsInTEUs": 500,
+      "rateType": "FAK"
+    }
+  ],
+  "contractNumber": "JOE11111",
+  "effectiveFrom": "2017-11-15",
+  "effectiveUntil": "2017-12-15",
+  "globalParticipantId": 190,
+  "uniqueId": "190|JOE11111|17485|17515",
+  "version": 1
+}

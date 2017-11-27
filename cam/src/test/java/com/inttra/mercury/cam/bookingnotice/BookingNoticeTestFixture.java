@@ -2,12 +2,38 @@ package com.inttra.mercury.cam.bookingnotice;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
+import com.inttra.mercury.cam.allocation.service.AllocationService;
+import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeResource;
 import com.inttra.mercury.cam.bookingnotice.resources.ResponseHandler;
+import com.inttra.mercury.cam.bookingnotice.service.AllocationCriteriaBuilder;
+import com.inttra.mercury.cam.bookingnotice.service.AllocationMatchingService;
+import com.inttra.mercury.cam.bookingnotice.service.BookingAllocationService;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeMatcher;
+import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeMatcherHelper;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeValidator;
+import com.inttra.mercury.cam.bookingnotice.service.ExternalConfirmBookingAllocationRule;
+import com.inttra.mercury.cam.bookingnotice.service.INTTRAConfirmBookingAllocationRule;
+import com.inttra.mercury.cam.bookingnotice.service.TerminatingStateBookingAllocationRule;
+import com.inttra.mercury.cam.contract.persistence.ContractDao;
+import com.inttra.mercury.cam.contract.service.ContractService;
+import com.inttra.mercury.cam.core.enricher.SeaportContinentEnricher;
+import com.inttra.mercury.cam.core.enricher.SupplyPortOfLoadEnricher;
 import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.ContainerTypeService;
+import com.inttra.mercury.cam.core.service.external.CachingCarrierServicePortsService;
+import com.inttra.mercury.cam.core.service.external.CachingCountryToContinentService;
+import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
+import com.inttra.mercury.cam.forecast.service.ForecastEnricher;
+import com.inttra.mercury.cam.forecast.service.ForecastExternalDataReceiver;
+import com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator;
+import com.inttra.mercury.cam.forecast.service.ForecastService;
+import com.inttra.mercury.cam.supply.persistence.SupplyDao;
+import com.inttra.mercury.cam.supply.service.SupplyExternalDataCollector;
+import com.inttra.mercury.cam.supply.service.SupplyExternalDataValidator;
+import com.inttra.mercury.cam.supply.service.SupplyFactory;
+import com.inttra.mercury.cam.supply.service.SupplyService;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
 import io.dropwizard.testing.junit.ResourceTestRule;
@@ -18,12 +44,46 @@ import java.util.Optional;
 
 import static org.mockito.Mockito.mock;
 
-public abstract class BookingNoticeTestFixture extends TestDataContext {
 
+public abstract class BookingNoticeTestFixture extends TestDataContext {
+    protected SupplyDao supplyDaoUpd = mock(SupplyDao.class);
+    protected BookingNoticeDao bookingNoticeDao = mock(BookingNoticeDao.class);
+    protected ContractDao contractDao = mock(ContractDao.class);
+    protected ForecastDao forecastDaoUpd = mock(ForecastDao.class);
     private AuditService auditService = new AuditService(CLOCK);
     private BookingNoticeValidator bookingNoticeValidator = new BookingNoticeValidator(geographyClientMock, networkParticipantClientMock);
-    private BookingNoticeSubmitterService bookingNoticeService = new BookingNoticeSubmitterService(bookingNoticeValidator, auditService,
-            mock(BookingNoticeMatcher.class), bookingNoticeDao, Runnable::run);
+    private BookingNoticeSubmitterService bookingNoticeService = new
+            BookingNoticeSubmitterService(bookingNoticeValidator, auditService, mock(BookingNoticeMatcher.class), bookingNoticeDao, Runnable::run);
+    private ContainerTypeService containerTypeService = new ContainerTypeService(networkParticipantClientMock);
+    private TerminatingStateBookingAllocationRule terminatingStateBookingAllocationRule = new TerminatingStateBookingAllocationRule();
+    private INTTRAConfirmBookingAllocationRule inttraConfirmBookingAllocationRule =
+            new INTTRAConfirmBookingAllocationRule(containerTypeService);
+    private ExternalConfirmBookingAllocationRule externalConfirmBookingAllocationRule = new ExternalConfirmBookingAllocationRule(containerTypeService);
+    private BookingAllocationService bookingAllocationService = new BookingAllocationService(
+            terminatingStateBookingAllocationRule,
+            inttraConfirmBookingAllocationRule,
+            externalConfirmBookingAllocationRule);
+    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock);
+    private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock);
+    private SupplyExternalDataValidator supplyExternalDataValidator = new SupplyExternalDataValidator(networkParticipantClientMock);
+    private SupplyFactory supplyFactory = new SupplyFactory(auditService);
+    private SupplyPortOfLoadEnricher supplyPortOfLoadEnricher = mock(SupplyPortOfLoadEnricher.class);
+    protected SupplyService supplyService = new SupplyService(supplyDaoUpd,
+            networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator,
+            supplyFactory, auditService, supplyPortOfLoadEnricher);
+    private ForecastExternalDataReceiver externalDataReceiver = mock(ForecastExternalDataReceiver.class);
+    private ForecastExternalDataValidator forecastExternalDataValidator = mock(ForecastExternalDataValidator.class);
+    private ForecastEnricher forecastEnricher = mock(ForecastEnricher.class);
+    private SeaportContinentEnricher seaportContinentEnricher = new SeaportContinentEnricher(new CachingCountryToContinentService(carrierServiceClientMock));
+    protected ForecastService forecastService = new ForecastService(forecastDaoUpd, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, seaportContinentEnricher);
+    private AllocationCriteriaBuilder allocationCriteriaBuilder = new AllocationCriteriaBuilder(networkParticipantClientMock, geographyClientMock,
+            containerTypeService);
+    protected AllocationService allocationSerivce = new AllocationService(supplyService, forecastService);
+    private AllocationMatchingService allocationMatchingService = new AllocationMatchingService(allocationSerivce, allocationCriteriaBuilder, forecastService);
+    private BookingNoticeMatcherHelper bookingNoticeMatcherHelper = new BookingNoticeMatcherHelper(allocationMatchingService, bookingNoticeDao,
+            supplyService, contractService);
+    protected BookingNoticeMatcher bookingNoticeMatcher = new BookingNoticeMatcher(allocationMatchingService, bookingNoticeDao,
+            bookingAllocationService, bookingNoticeMatcherHelper);
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()

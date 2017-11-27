@@ -1,0 +1,47 @@
+[
+  {
+    "state": "Request",
+    "source": "External",
+    "createdDateTimeUTC": "2017-10-01T02:00:00.000",
+    "carrier": {
+      "scac": "MAEU"
+    },
+    "bookerParticipantId": "834286",
+    "parties": [
+      {
+        "partyType": "Consignor",
+        "partnerAlias": "RWMC"
+      },
+      {
+        "partyType": "Consignee",
+        "partnerAlias": "RWMC111"
+      }
+    ],
+    "firstMainCarriage": {
+      "portOfLoadUNLoc": "USNYC",
+      "estimatedDepartureDateTimeUTC": "2017-11-29T02:00:00",
+      "vesselName": "SPIRIT OF AUCKLAND",
+      "lloydsCode": 9360752,
+      "voyageNumber": "741S"
+    },
+    "lastMainCarriage": {
+      "portOfDischargeUNLoc": "CNNGB"
+    },
+    "containers": [
+      {
+        "containerISOCode": "22U0",
+        "count": 50
+      }
+    ],
+    "references": [
+      {
+        "type": "FFReferenceNumber",
+        "value": "FFREF2"
+      },
+      {
+        "type": "CarrierBookingNumber",
+        "value": "CarrierBookingNumber2"
+      }
+    ]
+  }
+]
