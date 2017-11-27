@@ -111,14 +111,14 @@ public class BookingNoticeMatcher {
             ) {
         Map<String, String> ffRefToInttraRefMapReduced = inttraRefToBookingNoticesMap.keySet().stream()
                 .filter(z -> getFreightForwarderRef(z, inttraRefToBookingNoticesMap) == null)
-                .collect(Collectors.toMap(x -> x, y -> y));
+                .collect(Collectors.toMap(inttraRef -> inttraRef, bookingNotices -> bookingNotices));
 
-        ffRefToInttraRefMapReduced.forEach((String inttraRef, String bns) -> {
+        ffRefToInttraRefMapReduced.forEach((inttraRef, bookingNotices) -> {
             String freightForwarderRef = getFreightForwarderReferenceNumber(inttraRef, inttraRefToBookingNoticesMap);
             Map<String, AllocationBookingIdentifiers> allocationBkMap = matchAllocationsWithFFRef(inttraPrincipal, Sets.newSet(freightForwarderRef));
-            Map<String, AllocationBookingIdentifiers> updAllocationBkMap =allocationBkMap.entrySet()
+            Map<String, AllocationBookingIdentifiers> updAllocationBkMap = allocationBkMap.entrySet()
                     .stream()
-                    .collect (Collectors.toMap(Map.Entry::getKey,
+                    .collect(Collectors.toMap(Map.Entry::getKey,
                             (Map.Entry<String, AllocationBookingIdentifiers> e) -> {
                                 e.getValue().setInttraReferenceNumber(inttraRef);
                                 return e.getValue();
