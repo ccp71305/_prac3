@@ -17,6 +17,7 @@ import com.inttra.mercury.cam.audit.mapper.AuditRepository;
 import com.inttra.mercury.cam.bookingnotice.LockClient;
 import com.inttra.mercury.cam.redshift.MyBatisRedshiftModule;
 import com.inttra.mercury.cam.redshift.mapper.BookingRepository;
+import com.inttra.mercury.cam.supply.SupplyModule;
 import io.dropwizard.setup.Environment;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
 
@@ -89,6 +90,8 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
         bindAuditDatasource();
 
         environment.jersey().register(MultiPartFeature.class);
+
+        install(new SupplyModule());
     }
 
     private void bindRedshiftDatasource() {

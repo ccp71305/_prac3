@@ -11,7 +11,6 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.cam.core.converter.LocalDateTypeConverter;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
@@ -22,6 +21,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.Valid;
@@ -29,6 +29,7 @@ import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 
 import static com.amazonaws.util.StringUtils.trim;
 import static com.amazonaws.util.StringUtils.upperCase;
@@ -94,6 +95,10 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBVersionAttribute
     private Integer version;
 
+    public String constructPrimaryKey() {
+        return Contract.constructPrimaryKey(globalParticipantId, contractNumber, effectiveFrom, effectiveUntil);
+    }
+
     public static String constructPrimaryKey(Integer globalParticipantId, String contractNumber, LocalDate effectiveFrom, LocalDate effectiveUntil) {
         return globalParticipantId + "|"
                 + trim(upperCase(contractNumber)) + "|"
@@ -101,8 +106,35 @@ public class Contract implements Versioned, Auditable {
                 + (effectiveUntil == null ? "" : effectiveUntil.toEpochDay());
     }
 
-    public String constructPrimaryKey() {
-        return Contract.constructPrimaryKey(globalParticipantId, contractNumber, effectiveFrom, effectiveUntil);
+
+    public static Optional<LocalDate> getEffectiveFrom(String uniqueId) {
+        if (uniqueId == null) {
+            return Optional.empty();
+        }
+        String[] parts = uniqueId.split("\\|");
+        if (parts.length > 2) {
+            String epochDaysFrom = parts[2];
+            if (StringUtils.isNotBlank(epochDaysFrom)) {
+                LocalDate localDate = LocalDate.ofEpochDay(Integer.valueOf(epochDaysFrom));
+                return Optional.of(localDate);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public static Optional<LocalDate> getEffectiveUntil(String uniqueId) {
+        if (uniqueId == null) {
+            return Optional.empty();
+        }
+        String[] parts = uniqueId.split("\\|");
+        if (parts.length > 3) {
+            String epochDaysTo = parts[3];
+            if (StringUtils.isNotBlank(epochDaysTo)) {
+                LocalDate localDate = LocalDate.ofEpochDay(Integer.valueOf(epochDaysTo));
+                return Optional.of(localDate);
+            }
+        }
+        return Optional.empty();
     }
 
     @DynamoDBIgnore

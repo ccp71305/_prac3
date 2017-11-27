@@ -1,7 +1,9 @@
 package com.inttra.mercury.cam.supply.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -10,6 +12,7 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
+import java.time.LocalDate;
 
 @Data
 @Builder
@@ -27,6 +30,13 @@ public class SupplyDetails {
     @NotNull(message = ErrorMessages.CONTRACT_INVALID)
     private String contractId;
     private String contractNumber;
+    @DynamoDBIgnore
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate contractFrom;
+    @DynamoDBIgnore
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate contractUntil;
+
 
     @NotNull(message = ErrorMessages.TRADE_LANE_INVALID)
     @Pattern(regexp = TRADE_LANE_PATTERN, message = TRADE_LANE_INVALID_MSG)

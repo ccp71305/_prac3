@@ -1,7 +1,7 @@
 package com.inttra.mercury.cam.supply.service;
 
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.core.enricher.SupplyPortOfLoadEnricher;
+import com.inttra.mercury.cam.core.enricher.Enricher;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -13,6 +13,7 @@ import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 
 import javax.inject.Inject;
+import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.NotFoundException;
 import java.util.List;
@@ -26,7 +27,7 @@ public class SupplyService {
     private final SupplyExternalDataValidator supplyExternalDataValidator;
     private final SupplyFactory supplyFactory;
     private final AuditService auditService;
-    private final SupplyPortOfLoadEnricher supplyEnricher;
+    private final Enricher<Supply> supplyEnricher;
 
     @Inject
     public SupplyService(SupplyDao supplyDao,
@@ -35,7 +36,7 @@ public class SupplyService {
                          SupplyExternalDataValidator supplyExternalDataValidator,
                          SupplyFactory supplyFactory,
                          AuditService auditService,
-                         SupplyPortOfLoadEnricher supplyEnricher) {
+                         @Named("supplyEnricher") Enricher<Supply> supplyEnricher) {
 
         this.supplyDao = supplyDao;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
