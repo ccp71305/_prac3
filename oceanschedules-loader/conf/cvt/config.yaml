@@ -7,9 +7,10 @@ elasticSearchConfig:
   requires_authorization: true
 
 s3Config:
-  s3BucketPath: inttra-config
-  s3OSCarrierDataObjectName: cvt/oceanschedules-loader/carrierschedule.tar.gz
+  s3BucketPath: inttra2-cv-osifc
+  s3OSCarrierDataObjectName: carrierschedule.tar.gz
   fileStashLocation: /app/oceanschedules-loader/carrierschedules
-  s3ServiceTranshipmentObjectName: service_transhipment.txt
-  s3CarrierExcludeObjectName: carrier_exclude.txt
-  s3TranshipmentObjectName: carrier_ts.txt
+  s3ConfigBucketPath: inttra-config
+  s3ServiceTranshipmentObjectName: cvt/oceanschedules-loader/service_transhipment.txt
+  s3CarrierExcludeObjectName: cvt/oceanschedules-loader/carrier_exclude.txt
+  s3TranshipmentObjectName: cvt/oceanschedules-loader/carrier_ts.txt
