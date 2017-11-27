@@ -28,9 +28,8 @@ public class ContractTrackerService {
     }
 
     public boolean isContractUsed(String contractId) {
-        // TODO : calling this will be really heavy! Need to be optimized using cache
-        final List<ContractTracker> trackers = this.contractTrackerDao.findByContractId(contractId);
-        return !trackers.isEmpty();
+        // TODO : Call multiple times and may need further optimization
+        return this.contractTrackerDao.contractIdExists(contractId);
     }
 
     public void updateForecastTrackers(final Forecast forecast) {

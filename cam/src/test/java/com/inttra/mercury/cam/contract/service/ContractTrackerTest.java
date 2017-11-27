@@ -48,7 +48,7 @@ public class ContractTrackerTest {
     @Test
     public void isNotUsed_ifReturnsEmptyList() {
         // given
-        given(contractTrackerDao.findByContractId(CONTRACT_NUMBER)).willReturn(new ArrayList<>());
+        given(contractTrackerDao.contractIdExists(CONTRACT_NUMBER)).willReturn(false);
 
         // when / then
         boolean isUsed = contractTrackerService.isContractUsed(CONTRACT_NUMBER);
@@ -59,10 +59,7 @@ public class ContractTrackerTest {
     @Test
     public void isUsed_ifReturnsNotEmptyList() {
         // given
-        ContractTracker contractTracker = ContractTracker.builder()
-                .contractId(CONTRACT_NUMBER)
-                .build();
-        given(contractTrackerDao.findByContractId(CONTRACT_NUMBER)).willReturn(Collections.singletonList(contractTracker));
+        given(contractTrackerDao.contractIdExists(CONTRACT_NUMBER)).willReturn(true);
 
         // when / then
         boolean isUsed = contractTrackerService.isContractUsed(CONTRACT_NUMBER);

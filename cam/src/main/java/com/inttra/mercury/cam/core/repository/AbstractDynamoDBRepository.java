@@ -7,6 +7,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedList;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedScanList;
+import com.amazonaws.services.dynamodbv2.datamodeling.QueryResultPage;
 import com.inttra.mercury.cam.core.exceptions.BatchSaveFailedException;
 import com.inttra.mercury.cam.core.model.Versioned;
 import lombok.extern.slf4j.Slf4j;
@@ -64,6 +65,14 @@ public abstract class AbstractDynamoDBRepository<T extends Versioned, K> impleme
     public List<T> findAll() {
         final PaginatedScanList<T> scanResult = tableMapper.scan(new DynamoDBScanExpression());
         return fetchAllResults(scanResult);
+    }
+
+    @Override
+    public boolean exists(final DynamoDBQueryExpression<T> queryExpression) {
+        // QueryPage() will load only first page and limit result size to 1 to help improve performance
+        queryExpression.withLimit(1);
+        final QueryResultPage<T> queryResult = tableMapper.queryPage(queryExpression);
+        return queryResult.getCount() != 0;
     }
 
     @Override
