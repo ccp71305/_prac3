@@ -1,0 +1,37 @@
+{
+  "allocations": [
+    {
+      "allocationId": "96decaee-316f-4ea8-bf70-ca99290b0d72",
+      "forecastId": "660eac2a-7bc2-4a36-805b-c6cd30bb1d04",
+      "quantity": 50,
+      "supplyId": "3f88ee51-ce7a-495d-9eea-182c015b3fcd"
+    }
+  ],
+  "audit": {
+    "createdBy": "devtest@inttra.com",
+    "lastModifiedBy": "devtest@inttra.com"
+  },
+  "details": {
+    "carrierName": "MAERSK LINE",
+    "carrierParticipantId": 120,
+    "contractId": "4444",
+    "contractNumber": "JOE11111",
+    "serviceId": 222,
+    "serviceName": "AC1 Westbound",
+    "supplyBy": "SERVICE",
+    "tradeLane": "NA-AS"
+  },
+  "globalParticipantId": 190,
+  "port": {
+    "locationId": 1,
+    "portName": "New York",
+    "unlocCode": "USNYC"
+  },
+  "rateType": "FAK",
+  "teuAllocated": 0,
+  "teuQuantity": 88,
+  "teuRemaining": 0,
+  "uniqueId": "9723c569-f84e-421f-952a-b51a1ba72c9b",
+  "version": 536,
+  "yearAndWeek": 201747
+}

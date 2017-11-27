@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -97,22 +98,36 @@ public class BookingNoticeMatcherHelper {
     }
 
     Optional<String> getInttraRefFromFFRefUsingCarrierBN(String freightForwarderRef) {
-        Optional<String> carrierBN = getBookingNoticesByFFRef(freightForwarderRef).stream().filter(x -> x.getCarrierBookingNumber() != null)
+        Optional<String> carrierBN = getBookingNoticesByFFRef(freightForwarderRef).stream()
+                .filter(x -> Objects.nonNull(x.getCarrierBookingNumber()))
                 .map(BookingNotice::getCarrierBookingNumber)
                 .findFirst();
         if (carrierBN.isPresent()) {
-            return getBookingNoticesByCarrierBookingNumber(carrierBN.get()).stream().filter(x -> x.getInttraReference() != null)
+            return getBookingNoticesByCarrierBookingNumber(carrierBN.get()).stream()
+                    .filter(x -> Objects.nonNull(x.getInttraReference()))
                     .map(BookingNotice::getInttraReference)
                     .findFirst();
         }
         return Optional.empty();
     }
 
-    Optional<String> getFFRefFromInttraRefUsingCarrierBN(String inttraRef) {
-        Optional<String> carrierBN = getBookingNoticesByINTTRARef(inttraRef).stream()
-                .filter(x -> x.getCarrierBookingNumber() != null)
+    private Optional<String> getCarrierBookingNumber(String inttraRef, Map<String, List<BookingNotice>> inttraRefToBookingNoticesMap) {
+        Optional<String> carrierBN = inttraRefToBookingNoticesMap.entrySet().stream()
+                .flatMap(x -> x.getValue().stream())
+                .filter(x -> Objects.nonNull(x.getCarrierBookingNumber()))
                 .map(BookingNotice::getCarrierBookingNumber)
                 .findFirst();
+        if (!carrierBN.isPresent()) {
+            carrierBN = getBookingNoticesByINTTRARef(inttraRef).stream()
+                    .filter(x -> Objects.nonNull(x.getCarrierBookingNumber()))
+                    .map(BookingNotice::getCarrierBookingNumber)
+                    .findFirst();
+        }
+        return carrierBN;
+    }
+
+    Optional<String> getFFRefFromInttraRefUsingCarrierBN(String inttraRef, Map<String, List<BookingNotice>> inttraRefToBookingNoticesMap) {
+        Optional<String> carrierBN = getCarrierBookingNumber(inttraRef, inttraRefToBookingNoticesMap);
         if (carrierBN.isPresent()) {
             return getBookingNoticesByCarrierBookingNumber(carrierBN.get()).stream().filter(x -> x.getFreightForwarderReference() != null)
                     .map(BookingNotice::getFreightForwarderReference)

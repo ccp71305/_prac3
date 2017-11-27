@@ -12,6 +12,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -30,7 +31,7 @@ public class BookingNoticeMatcherHelperTest {
     private BookingNoticeDao bookingNoticeDao;
 
     @InjectMocks
-    private BookingNoticeMatcherHelper bookingNoticeMatcherHelperTest;
+    private BookingNoticeMatcherHelper bookingNoticeMatcherHelper;
 
     private BookingNotice externalConfirmBNWithCarrierBNFFRef;
     private BookingNotice inttraConfirmWithCarrierBN;
@@ -74,7 +75,7 @@ public class BookingNoticeMatcherHelperTest {
         given(bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(any())).willReturn(Arrays.asList(inttraConfirmWithCarrierBN));
 
         //when
-        String inttraRef = bookingNoticeMatcherHelperTest
+        String inttraRef = bookingNoticeMatcherHelper
                 .findInttraRefFromCarrierBookingNumber(Arrays.asList(externalConfirmBNWithCarrierBNFFRef));
 
         //then
@@ -88,7 +89,7 @@ public class BookingNoticeMatcherHelperTest {
         BookingAllocation bookingAllocation = new BookingAllocation(1, BookingAllocationStateType.Confirmed);
 
         //when
-        bookingNoticeMatcherHelperTest.updateAllocations(null, "12345", "99999", bookingAllocation, null);
+        bookingNoticeMatcherHelper.updateAllocations(null, "12345", "99999", bookingAllocation, null);
 
         //then
         verify(allocationMatchingService).persist(any(), any(), any(String.class), any(String.class), anyDouble());
@@ -100,7 +101,7 @@ public class BookingNoticeMatcherHelperTest {
         BookingAllocation bookingAllocation = new BookingAllocation(1, BookingAllocationStateType.Terminated);
 
         //when
-        bookingNoticeMatcherHelperTest.updateAllocations(null, "12345", "99999", bookingAllocation, null);
+        bookingNoticeMatcherHelper.updateAllocations(null, "12345", "99999", bookingAllocation, null);
 
         //then
         verify(allocationMatchingService).persist(any(), any(), any(String.class), any(String.class), anyDouble());
@@ -113,7 +114,7 @@ public class BookingNoticeMatcherHelperTest {
         given(bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(any())).willReturn(Arrays.asList(inttraConfirmWithCarrierBN));
 
         //when
-        Optional<String> inttraRef = bookingNoticeMatcherHelperTest.getInttraRefFromFFRefUsingCarrierBN("FFREF");
+        Optional<String> inttraRef = bookingNoticeMatcherHelper.getInttraRefFromFFRefUsingCarrierBN("FFREF");
 
         //then
         assertThat(inttraRef.get()).isEqualTo("INTTRAREF");
@@ -126,7 +127,7 @@ public class BookingNoticeMatcherHelperTest {
         //given(bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(any())).willReturn(Arrays.asList(inttraConfirmWithCarrierBN));
 
         //when
-        Optional<String> inttraRef = bookingNoticeMatcherHelperTest.getInttraRefFromFFRefUsingCarrierBN("FFREF");
+        Optional<String> inttraRef = bookingNoticeMatcherHelper.getInttraRefFromFFRefUsingCarrierBN("FFREF");
 
         //then
         assertThat(inttraRef.isPresent()).isFalse();
@@ -139,7 +140,7 @@ public class BookingNoticeMatcherHelperTest {
         given(bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(any())).willReturn(Arrays.asList(externalConfirmWithCarrierBN));
 
         //when
-        Optional<String> ffRef = bookingNoticeMatcherHelperTest.getFFRefFromInttraRefUsingCarrierBN("INTTRAREF");
+        Optional<String> ffRef = bookingNoticeMatcherHelper.getFFRefFromInttraRefUsingCarrierBN("INTTRAREF", new HashMap<>());
 
         //then
         assertThat(ffRef.get()).isEqualTo("FFREF");
@@ -151,7 +152,7 @@ public class BookingNoticeMatcherHelperTest {
         given(bookingNoticeDao.getBookingNoticesByINTTRARef(any())).willReturn(Arrays.asList(inttraConfirmWithCarrierBN));
 
         //when
-        Optional<String> ffRef = bookingNoticeMatcherHelperTest.getFFRefFromInttraRefUsingCarrierBN("INTTRAREF");
+        Optional<String> ffRef = bookingNoticeMatcherHelper.getFFRefFromInttraRefUsingCarrierBN("INTTRAREF", new HashMap<>());
 
         //then
         assertThat(ffRef.isPresent()).isFalse();
