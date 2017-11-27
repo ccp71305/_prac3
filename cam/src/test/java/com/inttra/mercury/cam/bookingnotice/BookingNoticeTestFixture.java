@@ -18,11 +18,11 @@ import com.inttra.mercury.cam.bookingnotice.service.INTTRAConfirmBookingAllocati
 import com.inttra.mercury.cam.bookingnotice.service.TerminatingStateBookingAllocationRule;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.contract.service.ContractService;
+import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.enricher.SeaportContinentEnricher;
 import com.inttra.mercury.cam.core.enricher.SupplyPortOfLoadEnricher;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
-import com.inttra.mercury.cam.core.service.external.CachingCarrierServicePortsService;
 import com.inttra.mercury.cam.core.service.external.CachingCountryToContinentService;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 import com.inttra.mercury.cam.forecast.service.ForecastEnricher;
@@ -54,37 +54,6 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
     private BookingNoticeValidator bookingNoticeValidator = new BookingNoticeValidator(geographyClientMock, networkParticipantClientMock);
     private BookingNoticeSubmitterService bookingNoticeService = new
             BookingNoticeSubmitterService(bookingNoticeValidator, auditService, mock(BookingNoticeMatcher.class), bookingNoticeDao, Runnable::run);
-    private ContainerTypeService containerTypeService = new ContainerTypeService(networkParticipantClientMock);
-    private TerminatingStateBookingAllocationRule terminatingStateBookingAllocationRule = new TerminatingStateBookingAllocationRule();
-    private INTTRAConfirmBookingAllocationRule inttraConfirmBookingAllocationRule =
-            new INTTRAConfirmBookingAllocationRule(containerTypeService);
-    private ExternalConfirmBookingAllocationRule externalConfirmBookingAllocationRule = new ExternalConfirmBookingAllocationRule(containerTypeService);
-    private BookingAllocationService bookingAllocationService = new BookingAllocationService(
-            terminatingStateBookingAllocationRule,
-            inttraConfirmBookingAllocationRule,
-            externalConfirmBookingAllocationRule);
-    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock);
-    private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock);
-    private SupplyExternalDataValidator supplyExternalDataValidator = new SupplyExternalDataValidator(networkParticipantClientMock);
-    private SupplyFactory supplyFactory = new SupplyFactory(auditService);
-    private SupplyPortOfLoadEnricher supplyPortOfLoadEnricher = mock(SupplyPortOfLoadEnricher.class);
-    protected SupplyService supplyService = new SupplyService(supplyDaoUpd,
-            networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator,
-            supplyFactory, auditService, supplyPortOfLoadEnricher);
-    private ForecastExternalDataReceiver externalDataReceiver = mock(ForecastExternalDataReceiver.class);
-    private ForecastExternalDataValidator forecastExternalDataValidator = mock(ForecastExternalDataValidator.class);
-    private ForecastEnricher forecastEnricher = mock(ForecastEnricher.class);
-    private SeaportContinentEnricher seaportContinentEnricher = new SeaportContinentEnricher(new CachingCountryToContinentService(carrierServiceClientMock));
-    protected ForecastService forecastService = new ForecastService(forecastDaoUpd, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, seaportContinentEnricher);
-    private AllocationCriteriaBuilder allocationCriteriaBuilder = new AllocationCriteriaBuilder(networkParticipantClientMock, geographyClientMock,
-            containerTypeService);
-    protected AllocationService allocationSerivce = new AllocationService(supplyService, forecastService);
-    private AllocationMatchingService allocationMatchingService = new AllocationMatchingService(allocationSerivce, allocationCriteriaBuilder, forecastService);
-    private BookingNoticeMatcherHelper bookingNoticeMatcherHelper = new BookingNoticeMatcherHelper(allocationMatchingService, bookingNoticeDao,
-            supplyService, contractService);
-    protected BookingNoticeMatcher bookingNoticeMatcher = new BookingNoticeMatcher(allocationMatchingService, bookingNoticeDao,
-            bookingAllocationService, bookingNoticeMatcherHelper);
-
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
             .setTestContainerFactory(new GrizzlyWebTestContainerFactory())
@@ -95,4 +64,35 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
                     .buildAuthFilter())
             .addResource(new BookingNoticeResource(bookingNoticeService, new ResponseHandler()))
             .build();
+    private ContainerTypeService containerTypeService = new ContainerTypeService(networkParticipantClientMock);
+    private TerminatingStateBookingAllocationRule terminatingStateBookingAllocationRule = new TerminatingStateBookingAllocationRule();
+    private INTTRAConfirmBookingAllocationRule inttraConfirmBookingAllocationRule =
+            new INTTRAConfirmBookingAllocationRule(containerTypeService);
+    private ExternalConfirmBookingAllocationRule externalConfirmBookingAllocationRule = new ExternalConfirmBookingAllocationRule(containerTypeService);
+    private BookingAllocationService bookingAllocationService = new BookingAllocationService(
+            terminatingStateBookingAllocationRule,
+            inttraConfirmBookingAllocationRule,
+            externalConfirmBookingAllocationRule);
+    private ContractTrackerService contractTrackerService = mock(ContractTrackerService.class);
+    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);
+    private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock);
+    private SupplyExternalDataValidator supplyExternalDataValidator = new SupplyExternalDataValidator(networkParticipantClientMock);
+    private SupplyFactory supplyFactory = new SupplyFactory(auditService);
+    private SupplyPortOfLoadEnricher supplyPortOfLoadEnricher = mock(SupplyPortOfLoadEnricher.class);
+    protected SupplyService supplyService = new SupplyService(supplyDaoUpd,
+            networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator,
+            supplyFactory, auditService, supplyPortOfLoadEnricher, contractTrackerService);
+    private ForecastExternalDataReceiver externalDataReceiver = mock(ForecastExternalDataReceiver.class);
+    private ForecastExternalDataValidator forecastExternalDataValidator = mock(ForecastExternalDataValidator.class);
+    private ForecastEnricher forecastEnricher = mock(ForecastEnricher.class);
+    private SeaportContinentEnricher seaportContinentEnricher = new SeaportContinentEnricher(new CachingCountryToContinentService(carrierServiceClientMock));
+    protected ForecastService forecastService = new ForecastService(forecastDaoUpd, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, seaportContinentEnricher, contractTrackerService);
+    private AllocationCriteriaBuilder allocationCriteriaBuilder = new AllocationCriteriaBuilder(networkParticipantClientMock, geographyClientMock,
+            containerTypeService);
+    protected AllocationService allocationSerivce = new AllocationService(supplyService, forecastService);
+    private AllocationMatchingService allocationMatchingService = new AllocationMatchingService(allocationSerivce, allocationCriteriaBuilder, forecastService);
+    private BookingNoticeMatcherHelper bookingNoticeMatcherHelper = new BookingNoticeMatcherHelper(allocationMatchingService, bookingNoticeDao,
+            supplyService, contractService);
+    protected BookingNoticeMatcher bookingNoticeMatcher = new BookingNoticeMatcher(allocationMatchingService, bookingNoticeDao,
+            bookingAllocationService, bookingNoticeMatcherHelper);
 }
