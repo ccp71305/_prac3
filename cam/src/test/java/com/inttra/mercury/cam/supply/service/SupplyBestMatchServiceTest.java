@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.enricher.SupplyPortOfLoadEnricher;
+import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.CarrierServicePort;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
@@ -78,6 +79,9 @@ public class SupplyBestMatchServiceTest {
     private ForecastService forecastService;
 
     @Mock
+    private ContractTrackerService contractTrackerService;
+
+    @Mock
     private NetworkParticipantServiceClient networkParticipantServiceClient;
 
     @Mock
@@ -106,7 +110,8 @@ public class SupplyBestMatchServiceTest {
                 validator,
                 new SupplyFactory(auditService),
                 auditService,
-                supplyEnricher);
+                supplyEnricher,
+                contractTrackerService);
         supplyBestMatchService = new SupplyBestMatchService(supplyService, new CachingCarrierServicePortsService(serviceServiceClient));
     }
 

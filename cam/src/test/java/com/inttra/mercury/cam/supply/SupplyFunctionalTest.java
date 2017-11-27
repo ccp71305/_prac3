@@ -45,7 +45,7 @@ public class SupplyFunctionalTest extends SupplyTestFixture {
     @Test
     public void shouldImportSupplies() throws Exception {
         // given
-        contractDao.save(new Contract("190|123||", GLOBAL_PARTICIPANT_ID, MAERSK_PARTICIPANT_ID, "123", null, null, "", "", null, emptyList(), null, null));
+        contractDao.save(new Contract("190|123||", GLOBAL_PARTICIPANT_ID, MAERSK_PARTICIPANT_ID, "123", null, null, "", "", null, emptyList(), null, null, false));
 
         String request = readFile("import/post_import_supplies_request.json", getClass());
         String expectedResponse = readFile("import/post_import_supplies_response.json", getClass());

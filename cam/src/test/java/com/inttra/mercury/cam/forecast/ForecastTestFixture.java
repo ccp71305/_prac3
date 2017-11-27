@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.enricher.SeaportContinentEnricher;
+import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 import com.inttra.mercury.cam.core.service.external.CachingCountryToContinentService;
@@ -26,13 +27,14 @@ public abstract class ForecastTestFixture extends TestDataContext {
 
     private AuditService auditService = new AuditService(CLOCK);
     private ContainerTypeService containerTypeService = new ContainerTypeService(networkParticipantClientMock);
-    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock);
+    private ContractTrackerService contractTrackerService = new ContractTrackerService(contractTrackerDao);
+    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);
     private ForecastExternalDataReceiver externalDataReceiver = new ForecastExternalDataReceiver(geographyClientMock, networkParticipantClientMock, contractService, containerTypeService);
     private ForecastExternalDataValidator forecastExternalDataValidator = new ForecastExternalDataValidator(carrierServiceClientMock);
     private ForecastEnricher forecastEnricher = new ForecastEnricher();
     private SeaportContinentEnricher seaportContinentEnricher = new SeaportContinentEnricher(new CachingCountryToContinentService(carrierServiceClientMock));
     private ExcelRowToForecastMapper recordToForecastConverter = new ExcelRowToForecastMapper(geographyClientMock, networkParticipantClientMock, carrierServiceClientMock);
-    private ForecastService forecastService = new ForecastService(forecastDao, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, seaportContinentEnricher);
+    private ForecastService forecastService = new ForecastService(forecastDao, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, seaportContinentEnricher, contractTrackerService);
     private ForecastImportService forecastImportService = new ForecastImportService(forecastDao, auditService, recordToForecastConverter, forecastEnricher, forecastExternalDataValidator, externalDataReceiver);
 
     @Rule

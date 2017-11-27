@@ -9,6 +9,7 @@ import com.inttra.mercury.cam.contract.exceptions.AccountIsNotConnectedException
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.CarrierIsNotConnectedException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
+import com.inttra.mercury.cam.contract.exceptions.ContractAssociationExistsException;
 import com.inttra.mercury.cam.contract.model.Booking;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
@@ -19,14 +20,14 @@ import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceCli
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
+import java.util.Objects;
+import java.util.Map;
+import java.util.Arrays;
 import java.util.stream.Collectors;
+import java.util.ArrayList;
 
 import static java.util.stream.Collectors.toList;
 
@@ -37,14 +38,17 @@ public class ContractService {
     private final ContractDao contractDao;
     private final AuditService auditService;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
+    private final ContractTrackerService contractTrackerService;
 
     @Inject
     public ContractService(final ContractDao contractDao,
                            final AuditService auditService,
-                           final NetworkParticipantServiceClient networkParticipantServiceClient) {
+                           final NetworkParticipantServiceClient networkParticipantServiceClient,
+                           final ContractTrackerService contractTrackerService) {
         this.contractDao = contractDao;
         this.auditService = auditService;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
+        this.contractTrackerService = contractTrackerService;
     }
 
     public Contract saveContract(final Contract contract,
@@ -89,9 +93,12 @@ public class ContractService {
     public void deleteContract(final String contractNumber,
                                final LocalDate effectiveFrom,
                                final LocalDate effectiveUntil,
-                               final Integer inttraCompanyId) throws NetworkParticipantNotFoundException {
+                               final Integer inttraCompanyId) throws NetworkParticipantNotFoundException, ContractAssociationExistsException {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         final String contractId = createContractId(contractNumber, effectiveFrom, effectiveUntil, globalParticipantId);
+        if (contractTrackerService.isContractUsed(contractId)) {
+            throw new ContractAssociationExistsException(contractId);
+        }
         contractDao.delete(contractId);
     }
 
@@ -102,7 +109,10 @@ public class ContractService {
         } catch (NetworkParticipantNotFoundException networkParticipantNotFound) {
             return Collections.emptyList();
         }
-        return contractDao.findByGlobalParticipantId(globalParticipantId);
+        List<Contract> contracts = contractDao.findByGlobalParticipantId(globalParticipantId);
+        contracts.forEach(contract -> contract.setAssociationExists(contractTrackerService.isContractUsed(contract.getUniqueId())));
+
+        return contracts;
     }
 
     public Optional<Contract> getContractById(final String contractNumber,

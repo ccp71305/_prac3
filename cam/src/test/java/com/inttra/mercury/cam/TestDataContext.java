@@ -8,7 +8,9 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.model.ContractTracker;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
+import com.inttra.mercury.cam.contract.persistence.ContractTrackerDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.model.CarrierService;
@@ -85,6 +87,8 @@ public abstract class TestDataContext {
     protected ForecastDao forecastDao = new ForecastDao(forecastTableMapper);
     private DynamoDBTableMapper<BookingNotice, String, ?> bookingNoticeTableMapper = createBookingNoticeMapper();
     protected BookingNoticeDao bookingNoticeDao = new BookingNoticeDao(bookingNoticeTableMapper);
+    private DynamoDBTableMapper<ContractTracker, String, ?> contractTrackerTableMapper = createContractTrackerMapper();
+    protected ContractTrackerDao contractTrackerDao = new ContractTrackerDao(contractTrackerTableMapper);
 
     @Before
     public void setUp() throws Exception {
@@ -133,7 +137,7 @@ public abstract class TestDataContext {
     }
 
     protected Contract createContract() {
-        return new Contract("123", GLOBAL_PARTICIPANT_ID, MAERSK_PARTICIPANT_ID, "", null, null, "", "", null, emptyList(), null, null);
+        return new Contract("123", GLOBAL_PARTICIPANT_ID, MAERSK_PARTICIPANT_ID, "", null, null, "", "", null, emptyList(), null, null, false);
     }
 
     private void initGeographyData() {
@@ -266,6 +270,12 @@ public abstract class TestDataContext {
 
     private DynamoDBTableMapper<BookingNotice, String, Object> createBookingNoticeMapper() {
         DynamoDBTableMapper<BookingNotice, String, Object> mapper = dbMapper.newTableMapper(BookingNotice.class);
+        mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
+        return mapper;
+    }
+
+    private DynamoDBTableMapper<ContractTracker, String, Object> createContractTrackerMapper() {
+        DynamoDBTableMapper<ContractTracker, String, Object> mapper = dbMapper.newTableMapper(ContractTracker.class);
         mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
         return mapper;
     }

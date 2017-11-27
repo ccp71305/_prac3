@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.supply.service;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.enricher.SupplyPortOfLoadEnricher;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.supply.model.Supply;
@@ -42,6 +43,9 @@ public class SupplyServiceTest {
     @Mock
     private SupplyPortOfLoadEnricher supplyEnricher;
 
+    @Mock
+    private ContractTrackerService contractTrackerService;
+
     private final AuditService auditService = new AuditService();
 
     private SupplyService supplyService;
@@ -55,7 +59,8 @@ public class SupplyServiceTest {
                 validator,
                 new SupplyFactory(auditService),
                 auditService,
-                supplyEnricher);
+                supplyEnricher,
+                contractTrackerService);
     }
 
     @Test

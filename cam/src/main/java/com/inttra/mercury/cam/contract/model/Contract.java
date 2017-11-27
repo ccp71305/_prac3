@@ -95,6 +95,9 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBVersionAttribute
     private Integer version;
 
+    @DynamoDBIgnore
+    private boolean associationExists;
+
     public String constructPrimaryKey() {
         return Contract.constructPrimaryKey(globalParticipantId, contractNumber, effectiveFrom, effectiveUntil);
     }

@@ -7,6 +7,7 @@ import com.inttra.mercury.cam.contract.exceptions.AccountIsNotConnectedException
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.CarrierIsNotConnectedException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
+import com.inttra.mercury.cam.contract.exceptions.ContractAssociationExistsException;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.HttpStatus;
@@ -109,7 +110,7 @@ public class ContractResource {
 
         try {
             contractService.deleteContract(contractNumber, effectiveFromDt, effectiveUntilDt, user.getCompanyId());
-        } catch (NetworkParticipantNotFoundException ex) {
+        } catch (NetworkParticipantNotFoundException | ContractAssociationExistsException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         }
     }

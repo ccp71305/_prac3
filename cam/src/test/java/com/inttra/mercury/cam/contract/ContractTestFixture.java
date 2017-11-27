@@ -10,6 +10,7 @@ import com.inttra.mercury.cam.contract.service.ContractImportValidationService;
 import com.inttra.mercury.cam.contract.csv.CommitmentsGrouper;
 import com.inttra.mercury.cam.contract.csv.ContractCsvReader;
 import com.inttra.mercury.cam.contract.csv.ContractsCsvReadService;
+import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.service.AuditService;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
@@ -22,7 +23,8 @@ import java.util.Optional;
 
 public class ContractTestFixture extends TestDataContext {
     private final AuditService auditService = new AuditService(CLOCK);
-    private final ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock);
+    private final ContractTrackerService contractTrackerService = new ContractTrackerService(contractTrackerDao);
+    private final ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);
     private final ContractsCsvReadService csvReadService = new ContractsCsvReadService(networkParticipantClientMock, new ContractCsvReader(), new CommitmentsGrouper());
     private final ContractImportService contractImportService = new ContractImportService(csvReadService, networkParticipantClientMock, new ContractImportValidationService(contractService), contractService);
 

@@ -5,6 +5,7 @@ import com.google.common.base.Preconditions;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.enricher.SeaportContinentEnricher;
+import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -33,6 +34,7 @@ public class ForecastService {
     private final ForecastExternalDataValidator forecastExternalDataValidator;
     private final ForecastEnricher forecastEnricher;
     private final SeaportContinentEnricher seaportContinentEnricher;
+    private final ContractTrackerService contractTrackerService;
 
     @Inject
     public ForecastService(final ForecastDao forecastDao,
@@ -40,7 +42,9 @@ public class ForecastService {
                            final NetworkParticipantServiceClient networkParticipantServiceClient,
                            final ForecastExternalDataReceiver forecastExternalDataReceiver,
                            final ForecastExternalDataValidator forecastExternalDataValidator,
-                           final ForecastEnricher forecastEnricher, SeaportContinentEnricher seaportContinentEnricher) {
+                           final ForecastEnricher forecastEnricher,
+                           final SeaportContinentEnricher seaportContinentEnricher,
+                           final ContractTrackerService contractTrackerService) {
         this.forecastDao = forecastDao;
         this.auditService = auditService;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
@@ -48,6 +52,7 @@ public class ForecastService {
         this.forecastExternalDataValidator = forecastExternalDataValidator;
         this.forecastEnricher = forecastEnricher;
         this.seaportContinentEnricher = seaportContinentEnricher;
+        this.contractTrackerService = contractTrackerService;
     }
 
     public List<Forecast> find(final int inttraCompanyId,
@@ -86,14 +91,21 @@ public class ForecastService {
             forecastEnricher.enrichWithExternalData(f, externalData);
             f.setAudit(auditService.generateAudit(f, user));
         });
-        return forecastDao.saveAll(forecasts);
+        final List<Forecast> savedForecasts = forecastDao.saveAll(forecasts);
+
+        // Execute after save to wait for forecastId generated
+        savedForecasts.forEach(contractTrackerService::updateForecastTrackers);
+        return savedForecasts;
     }
 
     public Forecast save(final InttraPrincipal inttraPrincipal, final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
         final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(Collections.singletonList(forecast), inttraPrincipal.getCompanyId());
         forecastEnricher.enrichWithExternalData(forecast, externalData);
         forecast.setAudit(auditService.generateAudit(forecast, inttraPrincipal));
-        return forecastDao.save(forecast);
+
+        Forecast forecastSaved =  forecastDao.save(forecast);
+        contractTrackerService.updateForecastTrackers(forecast);
+        return forecastSaved;
     }
 
     public void delete(final InttraPrincipal inttraPrincipal, final String uniqueId) {
@@ -109,6 +121,7 @@ public class ForecastService {
         }
 
         forecastDao.delete(forecast.getUniqueId());
+        contractTrackerService.deleteByForecastId(forecast.getUniqueId());
     }
 
     private ForecastExternalData getForecastExternalDataAndValidateIt(final List<Forecast> forecasts,

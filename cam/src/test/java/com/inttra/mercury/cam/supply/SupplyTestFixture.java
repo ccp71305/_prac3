@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.enricher.SupplyPortOfLoadEnricher;
+import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.CachingCarrierServicePortsService;
 import com.inttra.mercury.cam.excel.supply.ExcelRowToSupplyMapper;
@@ -24,7 +25,8 @@ import java.util.Optional;
 public abstract class SupplyTestFixture extends TestDataContext {
 
     private AuditService auditService = new AuditService(CLOCK);
-    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock);
+    private ContractTrackerService contractTrackerService = new ContractTrackerService(contractTrackerDao);
+    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);
     private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock);
     private SupplyExternalDataValidator supplyExternalDataValidator = new SupplyExternalDataValidator(networkParticipantClientMock);
     private SupplyFactory supplyFactory = new SupplyFactory(auditService);
@@ -32,7 +34,7 @@ public abstract class SupplyTestFixture extends TestDataContext {
     private final SupplyPortOfLoadEnricher supplyEnricher = new SupplyPortOfLoadEnricher(cachingCarrierServicePortsService);
     protected SupplyService supplyService = new SupplyService(supplyDao,
             networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator,
-            supplyFactory, auditService, supplyEnricher);
+            supplyFactory, auditService, supplyEnricher, contractTrackerService);
 
     private final ExcelRowToSupplyMapper rowToSupplyMapper = new ExcelRowToSupplyMapper(networkParticipantClientMock, carrierServiceClientMock, geographyClientMock);
     private final SupplyImportService supplyImportService = new SupplyImportService(rowToSupplyMapper, supplyService);

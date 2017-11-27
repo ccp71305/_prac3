@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.supply.service;
 
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.enricher.Enricher;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
@@ -27,6 +28,7 @@ public class SupplyService {
     private final SupplyExternalDataValidator supplyExternalDataValidator;
     private final SupplyFactory supplyFactory;
     private final AuditService auditService;
+    private final ContractTrackerService contractTrackerService;
     private final Enricher<Supply> supplyEnricher;
 
     @Inject
@@ -36,7 +38,8 @@ public class SupplyService {
                          SupplyExternalDataValidator supplyExternalDataValidator,
                          SupplyFactory supplyFactory,
                          AuditService auditService,
-                         @Named("supplyEnricher") Enricher<Supply> supplyEnricher) {
+                         @Named("supplyEnricher") Enricher<Supply> supplyEnricher,
+                         ContractTrackerService contractTrackerService) {
 
         this.supplyDao = supplyDao;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
@@ -45,6 +48,7 @@ public class SupplyService {
         this.supplyFactory = supplyFactory;
         this.auditService = auditService;
         this.supplyEnricher = supplyEnricher;
+        this.contractTrackerService = contractTrackerService;
     }
 
     public Optional<Supply> findOne(Integer inttraCompanyId, String supplyId) {
@@ -67,7 +71,11 @@ public class SupplyService {
         supplyExternalDataValidator.validate(multiSupply, collectedData);
 
         final List<Supply> supplies = supplyFactory.createSupplies(user, multiSupply, collectedData);
-        return supplyDao.saveAll(supplies);
+        final List<Supply> savedSupplies = supplyDao.saveAll(supplies);
+
+        // Execute after save to wait for supplyId generated
+        savedSupplies.forEach(contractTrackerService::updateSupplyTrackers);
+        return savedSupplies;
     }
 
     // TODO: make more specific for allocations use only
@@ -81,7 +89,6 @@ public class SupplyService {
             Supply supply = supplyOptional.get();
             supply.setTeuQuantity(changedSupply.getTeuQuantity());
             supply.setAudit(auditService.generateAudit(supply, user));
-
             return supplyDao.save(supply);
         }
         throw new CannotEditSupplyException("Supply not found");
@@ -95,6 +102,7 @@ public class SupplyService {
             throw new CannotDeleteSupplyException("Cannot delete supply that has been allocated");
         }
         supplyDao.delete(supplyId);
+        contractTrackerService.deleteBySupplyId(supply.getUniqueId());
     }
 
     public static class CannotEditSupplyException extends RuntimeException {

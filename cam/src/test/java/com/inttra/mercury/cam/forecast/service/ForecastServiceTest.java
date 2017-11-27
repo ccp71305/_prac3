@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.forecast.service;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -53,6 +54,8 @@ public class ForecastServiceTest {
     private ForecastExternalDataValidator forecastExternalDataValidator;
     @Mock
     private ForecastEnricher forecastEnricher;
+    @Mock
+    private ContractTrackerService contractTrackerService;
 
     @InjectMocks
     private ForecastService forecastService;

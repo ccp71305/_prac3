@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.contract.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -20,6 +21,10 @@ public class ContractTrackerDao extends AbstractDynamoDBRepository<ContractTrack
     @Inject
     public ContractTrackerDao(final DynamoDBMapper dynamoDBMapper) {
         super(dynamoDBMapper.newTableMapper(ContractTracker.class));
+    }
+
+    public ContractTrackerDao(DynamoDBTableMapper<ContractTracker, String, ?> mapper) {
+        super(mapper);
     }
 
     public List<ContractTracker> findByForecastId(final String forecastId) {
