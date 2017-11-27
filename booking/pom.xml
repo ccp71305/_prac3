@@ -20,6 +20,7 @@
 	<testng.version>6.8</testng.version>
 	<mockito.version>2.7.13</mockito.version>
 	<dropwizard.version>1.1.0</dropwizard.version>
+	<unitofmeasure.version>1.0.8</unitofmeasure.version>
     </properties>
     <dependencies>
         <dependency>
@@ -112,6 +113,11 @@
 	    <artifactId>javax.el</artifactId>
 	    <scope>provided</scope>
 	    <version>2.2.4</version>
+	</dependency>
+	<dependency>
+	    <groupId>tec.uom</groupId>
+	    <artifactId>uom-se</artifactId>
+	    <version>${unitofmeasure.version}</version>
 	</dependency>
     </dependencies>
     

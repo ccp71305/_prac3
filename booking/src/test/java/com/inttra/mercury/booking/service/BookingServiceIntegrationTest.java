@@ -16,6 +16,7 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Input;
+import com.inttra.mercury.booking.model.Request;
 
 public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 

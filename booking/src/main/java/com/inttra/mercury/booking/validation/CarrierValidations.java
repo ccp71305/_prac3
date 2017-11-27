@@ -26,10 +26,11 @@ public class CarrierValidations {
 		List<ValidationError> errors = new ArrayList<ValidationError>();
 		if (validationContext.getBooking() == null) {
 			if (input.getCarrierReferenceNumber() != null) {
-				errors.add(new ValidationError("", messages.resolveMessage("", ValidationSupport.newELContext(input, validationContext))));
+				errors.add(new ValidationError("", messages.resolveMessage("", MessageSupport.newELContext("", "input", input, "context", validationContext))));
 			}
 			else if (input.getBookingId() != null) {
-				errors.add(new ValidationError("", messages.resolveMessage("", ValidationSupport.newELContext(input, validationContext))));
+				errors.add(new ValidationError("", messages.resolveMessage("", MessageSupport.newELContext("", "input", input, "context", validationContext))));
+
 			}
 		}
 		return errors;

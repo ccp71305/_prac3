@@ -1,4 +1,75 @@
-{ "parties": [ {
-    "role" : "CARRIER",
-    "partyId" : "800000" } ],
-  "submitterId" : "834286", "action" : "REQUEST" }
+{
+    "senderId" : "INTTRA",
+    "payloadId" : "48c460d6d9288f57c25b8f7d157138b2",
+    "timestamp" : "2013-04-10T09:45:47Z",
+    "exportXlogId" : "716074827",
+    "tracingTokens" : [],
+    "action" : "REQUEST",
+    "sequenceNumber" : "1",
+    "messageDate" : "2013-04-10T09:45:47Z",
+    "creationDate" : "2013-04-10T09:45:47Z",
+    "contacts" : [
+    ],
+    "moveType" : "DOOR_TO_DOOR",
+    "locations" : [
+    ],
+    "parties": [ { "role" : "CARRIER", "partyId" : "800000" },
+		 { "role" : "SUBMITTER", "partyId" : "834286" } ],
+    "request" : {
+	"references" : [ { "id" : "PO1", "type" : "PURCHASE_ORDER_NUMBER" },
+			 { "id" : "HBL123", "type" : "SHIPPER_REFERENCE_NUMBER" },
+			 { "id" : "OV10551", "type" : "CONTRACT_PARTY_REFERENCE_NUMBER" } ],
+	"transport" : {
+	    "legs" : [ { "stage" : "MAIN_CARRIAGE",
+			 "vessel" : {
+			     "name" : "VesselName1"
+			 },
+			 "conveyanceNumber" : "VOY001",
+			 "startLocation" : {
+			     "location" : {
+				 "identifier" : {
+				     "type" : "UNLOC",
+				     "value" : "HKHKG"
+				 },
+				 "city": "Hong Kong",
+				 "country" : {
+				     "codeType" : "ISO",
+				     "code" : "HK",
+				     "name" : "NEW ZEALAND"
+				 },
+				 "locationSystemLiteral" : "HONG KONG,,HONG KONG"
+			     }
+			 },
+			 "endLocation" :  {
+			     "location" : { 
+				 "identifier" : {
+				     "type" : "UNLOC",
+				     "value" : "GBSOU"
+				 },
+				 "city" : "Southampton",
+				 "country" : {
+				     "codeType" : "ISO",
+				     "code" : "GB",
+				     "name" : "UNITED KINGDOM"
+				 },
+				 "locationSystemLiteral" : "SOUTHAMPTON,HAMPSHIRE,UNITED KINGDOM"
+			     }
+			 }
+		       }
+		     ]
+	},
+	"cargo" : {
+	    "lines" : [ {
+		"packageDetails" : {
+		    "count" : 141,
+		    "goodsDescription" : "Frozen Lamb",
+		    "goodsGrossWeight" : "51879.76 kg"
+		},
+		"reeferDetails" : {
+		    "temperature"  : "-20.0 C"
+		}
+	    }
+		      ]
+	}
+    }
+}

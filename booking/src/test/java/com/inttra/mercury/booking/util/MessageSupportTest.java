@@ -1,8 +1,6 @@
 package com.inttra.mercury.booking.util;
 
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 import java.util.MissingResourceException;
 
 import javax.el.ELContext;
@@ -80,16 +78,12 @@ public class MessageSupportTest {
 		
 		MessageSupport messages = new MessageSupport("MessageSupportTest");
 		
-		Map<String, Object> root = new HashMap<String, Object>();
-		
 		Input input = new Input();
 		input.addParty(new Party(PartyRole.CARRIER, "800000"));
 		input.setBookingId("12345");
 		input.setAction(BookingAction.REQUEST);
 		
-		root.put("input", input);
-		
-		ELContext context = MessageSupport.newELContext(root);
+		ELContext context = MessageSupport.newELContext("input", input);
 		
 		String messageTemplate = messages.getString("testResolveMessage");
 		Assert.assertNotNull(messageTemplate);

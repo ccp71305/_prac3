@@ -49,7 +49,7 @@ public class CarrierLocatorTest {
 		
 		Input input = new Input();
 		input.addParty(new Party(PartyRole.CARRIER, alias));
-		input.setSubmitterId(aliasOwner);
+		input.addParty(new Party(PartyRole.SUBMITTER, aliasOwner));
 
 		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 		
@@ -96,7 +96,7 @@ public class CarrierLocatorTest {
 		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(alias))).thenReturn(carrierId);
 
 		Input input = new Input();
-		input.setSubmitterId(aliasOwner);
+		input.addParty(new Party(PartyRole.SUBMITTER, aliasOwner));
 		input.addParty(new Party(PartyRole.CARRIER, alias));
 		
 		CarrierLocator carrierLocator = new CarrierLocator(platformService);

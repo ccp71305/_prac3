@@ -1,12 +1,9 @@
 package com.inttra.mercury.booking.service;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import javax.el.ELContext;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -46,7 +43,7 @@ public class BookingLocator {
 			}
 			else {
 				// UR-1: For Bookings, Shipment ID must be Unique among all Active bookings for the booking Submitter company.
-				throw new IllegalStateException(messages.resolveMessage("UR-1", newELContext(null, submitterId, input)));
+				throw new IllegalStateException(messages.resolveMessage("UR-1", MessageSupport.newELContext("submitterId", submitterId, "input", input)));
 			}
 		}
 	}
@@ -61,7 +58,7 @@ public class BookingLocator {
 		}
 		else {
 			// UR-3: The combination of Carrier ID and Booking Number must resolve to no more than one booking record.
-			throw new IllegalStateException(messages.resolveMessage("UR-2", newELContext(carrierId, null, input)));
+			throw new IllegalStateException(messages.resolveMessage("UR-2", MessageSupport.newELContext("carrierId", carrierId, "input", input)));
 		}
 	}
 	
@@ -79,7 +76,7 @@ public class BookingLocator {
 			}
 			else {
 				// UR-3: INTTRA Ref provided must reference a single booking assigned to the carrier.
-				throw new IllegalArgumentException(messages.resolveMessage("UR-3", newELContext(carrierId, submitterId, input)));
+				throw new IllegalArgumentException(messages.resolveMessage("UR-3", MessageSupport.newELContext("carrierId", carrierId, "submitterId", submitterId, "input", input)));
 			}
 		}
 		else if (BookingAction.CARRIER_ACTIONS.contains(input.getAction())) {
@@ -100,14 +97,6 @@ public class BookingLocator {
 				return null;
 			}
 		}
-	}
-	
-	ELContext newELContext(String carrierId, String submitterId, Input input) {
-		Map<String, Object> root = new HashMap<String, Object>();
-		root.put("carrierId", carrierId);
-		root.put("submitterId", submitterId);
-		root.put("input", input);
-		return MessageSupport.newELContext(root);
 	}
 	
 }

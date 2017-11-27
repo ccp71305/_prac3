@@ -2,9 +2,11 @@ package com.inttra.mercury.booking.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-import lombok.EqualsAndHashCode;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@EqualsAndHashCode
+@Data
+@NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Alias {
 
@@ -19,53 +21,5 @@ public class Alias {
     private boolean prime;
     
     private boolean active;
-
-	public Alias() {
-		super();
-	}
-
-	public Integer getOwnerId() {
-		return ownerId;
-	}
-
-	public void setOwnerId(Integer ownerId) {
-		this.ownerId = ownerId;
-	}
-
-	public Integer getRefId() {
-		return refId;
-	}
-
-	public void setRefId(Integer refId) {
-		this.refId = refId;
-	}
-
-	public String getAlias() {
-		return alias;
-	}
-
-	public void setAlias(String alias) {
-		this.alias = alias;
-	}
-
-	public boolean isPrime() {
-		return prime;
-	}
-
-	public void setPrime(boolean prime) {
-		this.prime = prime;
-	}
-
-	public boolean isActive() {
-		return active;
-	}
-
-	public void setActive(boolean active) {
-		this.active = active;
-	}
-
-	public String getOwnerType() {
-		return ownerType;
-	}
 
 }

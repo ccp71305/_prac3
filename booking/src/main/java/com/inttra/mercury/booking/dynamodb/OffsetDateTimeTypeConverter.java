@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.dao;
+package com.inttra.mercury.booking.dynamodb;
 
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;

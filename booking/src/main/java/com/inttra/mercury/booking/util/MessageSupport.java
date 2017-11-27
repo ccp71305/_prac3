@@ -23,6 +23,7 @@ import javax.el.MapELResolver;
 import javax.el.ValueExpression;
 import javax.el.VariableMapper;
 
+import com.inttra.mercury.util.CollectionSupport;
 import com.sun.el.ExpressionFactoryImpl;
 
 /**
@@ -73,13 +74,16 @@ public class MessageSupport {
 		return (String)expressionFactory.createValueExpression(context, getString(key, locale), String.class).getValue(context);
 	}
 	
-	public static final ELContext newELContext(Map<String, Object> root) {
+	/**
+	 * Create a new ELContext with the supplied variables as key/value pairs.
+	 */
+	public static final ELContext newELContext(Object... kvs) {
 		
 		return new ELContext() {
 			
 			private CompositeELResolver resolver = new CompositeELResolver();
 			{
-				resolver.add(new ELResolverImpl(root));
+				resolver.add(new ELResolverImpl(CollectionSupport.map(kvs)));
 				resolver.add(new ArrayELResolver(true));
 				resolver.add(new MapELResolver(true));
 				resolver.add(new BeanELResolver(true));

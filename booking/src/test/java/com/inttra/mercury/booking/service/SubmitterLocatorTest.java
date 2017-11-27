@@ -7,6 +7,7 @@ import org.testng.annotations.Test;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Input;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.PartyRole;
 
 public class SubmitterLocatorTest {
 
@@ -19,7 +20,7 @@ public class SubmitterLocatorTest {
 		Mockito.when(platformService.isValidInttraId(Mockito.eq(submitterId))).thenReturn(true);
 		
 		Input input = new Input();
-		input.setSubmitterId(submitterId);
+		input.addParty(new Party(PartyRole.SUBMITTER, submitterId));
 		
 		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
 
@@ -44,7 +45,7 @@ public class SubmitterLocatorTest {
 		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterId))).thenReturn(null);
 
 		Input input = new Input();
-		input.setSubmitterId(submitterId);
+		input.addParty(new Party(PartyRole.SUBMITTER, submitterId));
 		
 		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
 		
@@ -61,7 +62,7 @@ public class SubmitterLocatorTest {
 		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterAlias))).thenReturn(submitterId);
 
 		Input input = new Input();
-		input.setSubmitterId(submitterAlias);
+		input.addParty(new Party(PartyRole.SUBMITTER, submitterAlias));
 		
 		SubmitterLocator submitterLocator = new SubmitterLocator(platformService);
 

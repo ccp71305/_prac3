@@ -20,13 +20,18 @@ import org.hibernate.validator.constraints.NotEmpty;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.booking.model.BookingAction;
 import com.inttra.mercury.booking.model.Input;
+import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.util.CollectionSupport;
 
 @Path("/")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 public class BookingResource {
 
+	private static final MessageSupport messages = new MessageSupport("BookingResource");
+	
 	private BookingService bookingService;
 	
 	@Inject
@@ -37,21 +42,22 @@ public class BookingResource {
 	@Timed
 	@GET
 	@Path("/{bookingId}")
-	public Response getBooking(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId) throws Exception {
+	public BookingResponse<BookingView> getBooking(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId) throws Exception {
 		BookingView bv = bookingService.getBooking(sc.getUserPrincipal(), bookingId);
 		if (bv != null) {
-			return Response.ok(bv).build();
+			return new BookingResponse<BookingView>(bv);
 		}
 		else {
-			throw new NotFoundException();
+			throw new NotFoundException(messages.resolveMessage("bookingNotFound", MessageSupport.newELContext(CollectionSupport.map("bookingId", bookingId))));
 		}
 	}
 	
 	@Timed
 	@POST
 	@Path("/")
-	public Response handle(@Context SecurityContext sc, @Valid Input i) throws Exception {
-		return Response.ok(bookingService.handle(sc.getUserPrincipal(), i)).build();
+	public BookingResponse<BookingResult> handle(@Context SecurityContext sc, @Valid Input i) throws Exception {
+		BookingResult br = bookingService.handle(sc.getUserPrincipal(), i);
+		return new BookingResponse<BookingResult>(br);
 	}	
 	
 	@Timed
