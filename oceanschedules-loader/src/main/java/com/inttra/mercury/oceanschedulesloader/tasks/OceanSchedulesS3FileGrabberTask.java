@@ -3,18 +3,12 @@ package com.inttra.mercury.oceanschedulesloader.tasks;
 import com.amazonaws.AmazonClientException;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
-import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedulesloader.config.S3Config;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.configuration.ConfigurationException;
 import org.apache.commons.io.FileExistsException;
-import com.inttra.mercury.oceanschedulesloader.config.S3Config;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
 import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -48,12 +42,20 @@ public class OceanSchedulesS3FileGrabberTask {
         }
     }
 
+    private void createDirectory(File file) throws IOException {
+        File parentFile = file.getParentFile();
+        log.info("Create folder {} if it doesn't exist", parentFile.getAbsolutePath());
+        if (!parentFile.exists()) {
+            Files.createDirectories(parentFile.toPath());
+        }
+    }
+
     private File getAndDeleteFile(String path, String filename) throws IOException {
         File file = new File(path + "/" + filename);
         log.info("Deleting existing file (if it exists) {}", file.getAbsolutePath());
         Files.deleteIfExists(file.toPath());
+        createDirectory(file);
         return file;
-
     }
 
     private void copyS3ObjectToFile(String s3BucketPath, String s3ObjectName, File destinationFile) throws IOException {
@@ -136,7 +138,7 @@ public class OceanSchedulesS3FileGrabberTask {
      */
     public Set<String> getExcludedCarriers(S3Config s3Config) throws AmazonClientException, IOException {
         Set<String> excludedCarrier = new HashSet<>();
-        File carrierExclude = downloadAndBackupS3ObjectToDisk(s3Config.getS3BucketPath(), s3Config.getFileStashLocation(), s3Config.getS3CarrierExcludeObjectName(), false);
+        File carrierExclude = downloadAndBackupS3ObjectToDisk(s3Config.getS3ConfigBucketPath(), s3Config.getFileStashLocation(), s3Config.getS3CarrierExcludeObjectName(), false);
         if (carrierExclude == null) {
             log.warn("Could not find carrier excluded file {} in bucket {}", s3Config.getS3CarrierExcludeObjectName(), s3Config.getS3BucketPath());
         } else {
@@ -161,7 +163,7 @@ public class OceanSchedulesS3FileGrabberTask {
     public String getorCreateServicesTransshipmentFilterFile(S3Config s3Config) throws AmazonClientException, IOException {
         final String filePath = s3Config.getFileStashLocation();
         final String fileName = s3Config.getS3ServiceTranshipmentObjectName();
-        File serviceFilter = downloadAndBackupS3ObjectToDisk(s3Config.getS3BucketPath(), filePath, fileName, false);
+        File serviceFilter = downloadAndBackupS3ObjectToDisk(s3Config.getS3ConfigBucketPath(), filePath, fileName, false);
         if (serviceFilter == null) {
             log.warn("Could not find services transshipment filter file {} in bucket {}", s3Config.getS3ServiceTranshipmentObjectName(), s3Config.getS3BucketPath());
             serviceFilter = new File(filePath + "/" + fileName);
