@@ -18,4 +18,6 @@ public interface DynamoDBRepository<T, K> {
     List<T> query(DynamoDBQueryExpression<T> queryExpression);
 
     void delete(K key);
+
+    boolean exists(DynamoDBQueryExpression<T> queryExpression);
 }
