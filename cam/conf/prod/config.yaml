@@ -49,9 +49,7 @@ serviceDefinitions:
 
 redshiftDataSource:
   driverClass: com.amazon.redshift.jdbc42.Driver
-  # plain text user. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
   user: ${awsps:/inttra2/pr/cam/mercuryservices/redshift/login}
-  # # plain text password. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
   password: ${awsps:/inttra2/pr/cam/mercuryservices/redshift/password}
   url: jdbc:redshift://prarsdw.ckwtq04hxc8m.us-east-1.redshift.amazonaws.com:5439/inttrars
   # Connection pool Settings
