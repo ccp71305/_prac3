@@ -53,7 +53,7 @@ public class BookingNoticeMatcher {
             bookingNoticeMatcherHelper.updateAllocations(inttraPrincipal, ffRef, inttraRef, bookingAllocation, allocation.getAllocation());
             bookingNoticeMatcherHelper.updateContracts(inttraPrincipal, bookingAllocation, allocation.getAllocation());
             if (ffRefToBookingNoticesMap.containsKey(ffRef)) {
-                updateBookingNotice(ffRefToBookingNoticesMap.get(ffRef), allocation);
+                updateBookingNotice(allbookingNotices, ffRefToBookingNoticesMap.get(ffRef), bookingAllocation, allocation);
             }
         });
     }
@@ -220,9 +220,14 @@ public class BookingNoticeMatcher {
         return freightForwarderRef;
     }
 
-    private void updateBookingNotice(List<BookingNotice> bookingNotices, AllocationBookingIdentifiers allocation) {
+    private void updateBookingNotice(List<BookingNotice> allbookingNotices, List<BookingNotice> bookingNotices,
+                                     BookingAllocation bookingAllocation, AllocationBookingIdentifiers allocation) {
         bookingNotices.stream().filter(x -> BookingState.REQUEST.getCode().equals(x.getState())).findFirst()
-                .ifPresent(x -> bookingNoticeMatcherHelper.updateBookingNotice(x, allocation.getAllocation()));
+                .ifPresent(x -> bookingNoticeMatcherHelper.updateBookingNoticeForAllocate(x, allocation.getAllocation()));
+        if (bookingAllocation != null && BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {
+            allbookingNotices.stream().filter(x -> BookingState.REQUEST.getCode().equals(x.getState())).findFirst()
+                    .ifPresent(x -> bookingNoticeMatcherHelper.updateBookingNoticeForRelease(x, allocation.getAllocation()));
+        }
     }
 
 }

@@ -63,7 +63,9 @@ public class AllocationMatchingService {
             log.error(e.getMessage());
             return Optional.empty();
         }
-        List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
+        List<Allocation> allocations = allocationService.findAllocations(searchCriteria).stream()
+                .filter(allocation -> Objects.isNull(allocation.getFFReferenceNumber()))
+                .collect(toList());
         log.info("Allocation Search Results Count :" + (allocations != null ? allocations.size() : 0));
         return reduceAllocationChoicesByTeu(allocations, searchCriteria.getTeuQuantity());
     }
@@ -87,7 +89,13 @@ public class AllocationMatchingService {
                 .stream()
                 .map(this::matchAllocationAndUpdateIdentifers)
                 .filter(Objects::nonNull)
+                .map(allocation -> persist(inttraPrincipal, allocation))
                 .collect(Collectors.toMap(Allocation::getFFReferenceNumber, allocation -> allocation));
+    }
+
+    public Allocation persist(InttraPrincipal inttraPrincipal, Allocation allocation) {
+        allocationService.updateAllocationsWithBookingInfo(allocation, inttraPrincipal);
+        return allocation;
     }
 
     public Map<String, Allocation> matchAllocationsByIdentifier(
