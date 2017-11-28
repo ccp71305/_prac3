@@ -17,7 +17,6 @@ import java.util.Set;
 
 import static com.inttra.mercury.cam.core.model.RateType.FAK;
 import static com.inttra.mercury.cam.core.model.RateType.NAC;
-import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTAINER_QUANTITY_INVALID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
@@ -73,7 +72,24 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         assertThat(validationErrors).contains(new ValidationError(
                 "forecasts[0].yearAndWeek",
                 YEAR_AND_WEEK_IS_INVALID));
-        assertThat(validationErrors).contains(new ValidationError("forecasts[0].quantity", CONTAINER_QUANTITY_INVALID));
+        assertThat(validationErrors).contains(new ValidationError("forecasts[0].quantity", "Container quantity must be a positive non-zero number, and no larger than 4 digits."));
+    }
+
+    @Test
+    public void multiForecast_shouldNotAllowMoreThan4DigitsTeuQuantity() {
+        //given
+        WeeklyQuantity quantity = new WeeklyQuantity(201701, 10000);
+        multiForecast.setForecasts(Collections.singletonList(quantity));
+
+        //when
+        final Set<ConstraintViolation<MultiForecast>> validationResults = validator.validate(multiForecast);
+
+        //then
+        assertThat(validationResults).hasSize(1);
+
+        final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
+        assertThat(validationErrors)
+                .contains(new ValidationError("forecasts[0].quantity", "Container quantity must be a positive non-zero number, and no larger than 4 digits."));
     }
 
     @Test

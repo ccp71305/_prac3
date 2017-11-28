@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 
 @Data
@@ -18,5 +19,6 @@ public class WeeklyQuantity {
     private Integer yearAndWeek;
 
     @Min(value = 1, message = ErrorMessages.CONTAINER_QUANTITY_INVALID)
+    @Max(value = 9999, message = ErrorMessages.CONTAINER_QUANTITY_INVALID)
     private int quantity;
 }
