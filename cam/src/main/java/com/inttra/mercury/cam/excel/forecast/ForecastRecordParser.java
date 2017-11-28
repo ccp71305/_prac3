@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.excel.forecast;
 
+import com.google.inject.Singleton;
 import com.inttra.mercury.cam.excel.ExcelRow;
 
 import java.util.HashMap;
@@ -12,6 +13,7 @@ import static com.inttra.mercury.cam.excel.forecast.regex.ForecastRegexUtil.pars
 import static com.inttra.mercury.cam.excel.forecast.regex.ForecastRegexUtil.parseContractNumber;
 import static com.inttra.mercury.cam.excel.forecast.regex.ForecastRegexUtil.toYearWeekString;
 
+@Singleton
 public class ForecastRecordParser {
 
     private static final String DEFAULT_STRING = "";

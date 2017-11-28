@@ -7,9 +7,9 @@ import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundExceptio
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ImportResult;
-import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
 import com.inttra.mercury.cam.forecast.service.ForecastImportService;
@@ -131,7 +131,7 @@ public class ForecastResource {
             }
             return Response.status(HttpStatus.UNPROCESSABLE_ENTITY).entity(importResult).build();
 
-        } catch (NetworkParticipantNotFoundException | ExcelRowsThresholdExceeded e) {
+        } catch (ExcelRowsThresholdExceeded e) {
             throw new BadRequestException(e.getMessage(), e);
         }
     }

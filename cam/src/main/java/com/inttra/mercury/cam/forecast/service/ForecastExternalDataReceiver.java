@@ -43,7 +43,7 @@ public class ForecastExternalDataReceiver {
     }
 
     public ForecastExternalData getForecastExternalData(final ForecastDetails forecastDetails,
-                                                        final int inttraCompanyId) throws NetworkParticipantNotFoundException {
+                                                        final Integer inttraCompanyId) throws NetworkParticipantNotFoundException {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         Optional<Geography> portOfLoadGeography = getPortGeography(forecastDetails.getPortOfLoad());
         Optional<Geography> portOfDischargeGeography = getPortGeography(forecastDetails.getPortOfDischarge());

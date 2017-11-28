@@ -3,12 +3,13 @@ package com.inttra.mercury.cam.forecast;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.service.ContractService;
-import com.inttra.mercury.cam.core.enricher.SeaportContinentEnricher;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
+import com.inttra.mercury.cam.core.enricher.SeaportContinentEnricher;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 import com.inttra.mercury.cam.core.service.external.CachingCountryToContinentService;
 import com.inttra.mercury.cam.excel.forecast.ExcelRowToForecastMapper;
+import com.inttra.mercury.cam.excel.forecast.ForecastRecordParser;
 import com.inttra.mercury.cam.forecast.resources.ForecastResource;
 import com.inttra.mercury.cam.forecast.service.ForecastEnricher;
 import com.inttra.mercury.cam.forecast.service.ForecastExternalDataReceiver;
@@ -35,7 +36,7 @@ public abstract class ForecastTestFixture extends TestDataContext {
     private SeaportContinentEnricher seaportContinentEnricher = new SeaportContinentEnricher(new CachingCountryToContinentService(carrierServiceClientMock));
     private ExcelRowToForecastMapper recordToForecastConverter = new ExcelRowToForecastMapper(geographyClientMock, networkParticipantClientMock, carrierServiceClientMock);
     private ForecastService forecastService = new ForecastService(forecastDao, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, seaportContinentEnricher, contractTrackerService);
-    private ForecastImportService forecastImportService = new ForecastImportService(forecastDao, auditService, recordToForecastConverter, forecastEnricher, forecastExternalDataValidator, externalDataReceiver);
+    private ForecastImportService forecastImportService = new ForecastImportService(forecastDao, auditService, recordToForecastConverter, forecastEnricher, forecastExternalDataValidator, externalDataReceiver, new ForecastRecordParser());
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
