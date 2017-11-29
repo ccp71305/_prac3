@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 
-import static com.inttra.mercury.cam.excel.forecast.regex.ForecastExcelRegexp.TRADE_LANE_PATTERN;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.INTERNAL_ERROR;
 import static com.inttra.mercury.cam.excel.forecast.regex.ForecastRegexUtil.toYearWeekString;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
@@ -33,9 +33,8 @@ public class SupplyRecordParser {
     public static final String CARRIER_SCAC_INVALID = "Carrier %s is invalid.";
     public static final String INVALID_CONTRACT_FORMAT = "Invalid contract number format.";
     public static final String INVALID_RATE_TYPE = "Rate type is invalid";
-    public static final String INTERNAL_ERROR = "Internal error. Contact Service.";
-    public static final String INVALID_TRADE_LANE = "Trade lane is invalid.";
     public static final String INVALID_CARRIER_SERVICE = "Invalid service for carrier '%s'.";
+    public static final String CANNOT_GET_TRADE_LANE = "Port '%s' is not in service '%s'.";
 
     public ProcessedRecord<SupplyExcelRow> parse(ExcelRow weekHeader, ExcelRow fieldHeader, ExcelRow valueRow) {
         final SupplyExcelRow row = new SupplyExcelRow();
@@ -46,10 +45,6 @@ public class SupplyRecordParser {
 
         String contractNumberAndDates = valueRow.getColumnValue(SupplyExcelRow.Column.CONTRACT_ID);
         setContract(row, contractNumberAndDates, errors);
-
-
-        String tradeLaneValue = trim(valueRow.getColumnValue(SupplyExcelRow.Column.TRADE_LANE));
-        setTradeLane(row, tradeLaneValue, errors);
 
         setCarrierService(valueRow, row, errors);
         row.setPortOfLoadCode(trimToNull(valueRow.getColumnValue(SupplyExcelRow.Column.PORT_OF_LOAD_UNLOC)));
@@ -72,14 +67,6 @@ public class SupplyRecordParser {
             errors.add(String.format(INVALID_CARRIER_SERVICE, row.getCarrierScac()));
         } else {
             row.setCarrierServiceName(carrierService);
-        }
-    }
-
-    private void setTradeLane(SupplyExcelRow row, String tradeLaneValue, List<String> errors) {
-        if (TRADE_LANE_PATTERN.matcher(tradeLaneValue).matches()) {
-            row.setTradeLane(tradeLaneValue);
-        } else {
-            errors.add(INVALID_TRADE_LANE);
         }
     }
 

@@ -18,7 +18,6 @@ import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
-import org.omg.CosNaming.NamingContextPackage.NotFound;
 
 import javax.ws.rs.NotAuthorizedException;
 import javax.ws.rs.NotFoundException;
@@ -28,6 +27,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willThrow;
@@ -56,6 +56,9 @@ public class ForecastServiceTest {
     private ForecastEnricher forecastEnricher;
     @Mock
     private ContractTrackerService contractTrackerService;
+    @Mock
+    private ForecastOutboundEnricher forecastOutboundEnricher;
+
 
     @InjectMocks
     private ForecastService forecastService;
@@ -77,6 +80,7 @@ public class ForecastServiceTest {
 
         // then
         verify(forecastDao, only()).findForecasts(eq(globalParticipantId), eq(from), eq(to));
+        verify(forecastOutboundEnricher).enrich(anyList());
     }
 
     @Test
@@ -116,6 +120,7 @@ public class ForecastServiceTest {
         verify(forecastEnricher, times(2)).enrichWithExternalData(any(), eq(externalData));
         verify(auditService, times(2)).generateAudit(any(), eq(user));
         verify(forecastDao).saveAll(any());
+        verifyZeroInteractions(forecastOutboundEnricher);
     }
 
     @Test
@@ -208,6 +213,7 @@ public class ForecastServiceTest {
         forecastService.delete(principal, hash);
 
         verify(forecastDao).delete(hash);
+        verifyZeroInteractions(forecastOutboundEnricher);
     }
 
     private Forecast createForecast() {

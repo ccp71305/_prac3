@@ -19,11 +19,14 @@ import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.LocationFunction;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
+import com.inttra.mercury.cam.core.model.TradeLane;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
@@ -35,6 +38,7 @@ import org.junit.Before;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +49,7 @@ import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 import static java.util.stream.Collectors.toMap;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -133,7 +138,12 @@ public abstract class TestDataContext {
         forecast.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID);
         Seaport seaport1 = new Seaport(1, "unlocode1", "portname1", 100, "AF");
         Seaport seaport2 = new Seaport(2, "unlocode2", "portname2", 200, "AF");
-        forecast.setDetails(new ForecastDetails(1, "cuname", seaport1, seaport2, "R2D2", "Hemisphere Cylinder", "comments...", emptyList()));
+        List<AllocationPreference> allocationPreferences = Collections.singletonList(
+                AllocationPreference.builder()
+                        .rateType(RateType.NAC)
+                        .contractId("119|1CONTRACT112|17178|17543")
+                        .build());
+        forecast.setDetails(new ForecastDetails(1, "cuname", seaport1, seaport2, "R2D2", "Hemisphere Cylinder", "comments...", allocationPreferences));
         return forecast;
     }
 
@@ -249,6 +259,8 @@ public abstract class TestDataContext {
 
         given(carrierServiceClientMock.findServicesBy(eq(MAERSK_PARTICIPANT_ID), isNull(), isNull(), isNull(), eq(MAERSK_SERVICE_NAME))).willReturn(singletonList(maerskService));
         given(carrierServiceClientMock.findServicesBy(eq(CMA_PARTICIPANT_ID), isNull(), isNull(), isNull(), eq(cmaServiceName))).willReturn(singletonList(cmaService));
+        given(carrierServiceClientMock.getTradeLane(eq(MAERSK_SERVICE_ID), anyInt()))
+                .willReturn(Optional.of(new TradeLane("AS-OC", "Asia - Oceania")));
     }
 
     private DynamoDBTableMapper<Supply, String, Object> createSupplyMapper() {

@@ -100,8 +100,8 @@ public class CarrierServiceResource {
             if (StringUtils.isNotBlank(portsOfLoadByTradeLane)) {
                 final Continent origin = TradeLane.getOrigin(portsOfLoadByTradeLane);
                 final Continent destination = TradeLane.getDestination(portsOfLoadByTradeLane);
-                final PortsFilter portsFilter = new PortsFilter(origin, destination);
-                return portsFilter.getPortsOfOrigin(service.getPorts());
+                final PortsFilter portsFilter = new PortsFilter(service.getPorts());
+                return portsFilter.getPortsOfOrigin(origin, destination);
             }
             return service.getPorts();
         }

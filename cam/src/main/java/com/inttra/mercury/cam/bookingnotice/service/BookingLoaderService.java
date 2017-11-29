@@ -14,11 +14,14 @@ import com.inttra.mercury.cam.redshift.model.BookingState;
 import com.inttra.mercury.cam.redshift.model.PartyType;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
+import static com.google.common.base.Functions.identity;
 import static com.inttra.mercury.cam.redshift.model.BookingState.AMEND;
 import static com.inttra.mercury.cam.redshift.model.BookingState.CANCEL;
 import static com.inttra.mercury.cam.redshift.model.BookingState.CONFIRM;
@@ -32,6 +35,7 @@ import static com.inttra.mercury.cam.redshift.model.ReferenceType.ConsigneeRefer
 import static com.inttra.mercury.cam.redshift.model.ReferenceType.FFReferenceNumber;
 import static com.inttra.mercury.cam.redshift.model.ReferenceType.ShipperReferenceNumber;
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
 
 @Singleton
 public class BookingLoaderService {
@@ -45,7 +49,7 @@ public class BookingLoaderService {
     private final NetworkParticipantServiceClient networkParticipantsClient;
     private final BookingNoticeMapper bookingNoticeMapper;
 
-    private Supplier<List<Integer>> knownCompanyIdsSupplier = this::loadKnownCompanyIds;
+    private Supplier<List<NetworkParticipant>> knownCompaniesSupplier = this::loadKnownCompanies;
 
     @Inject
     public BookingLoaderService(BookingRepository bookingRepository,
@@ -79,35 +83,37 @@ public class BookingLoaderService {
             return Collections.emptyList();
         }
 
-        List<Integer> knownBookerIds = knownCompanyIdsSupplier.get();
+        List<NetworkParticipant> knownBookers = knownCompaniesSupplier.get();
 
-        Preconditions.checkArgument(!knownBookerIds.isEmpty(), "No companies are eligible for bookings submission");
+        Preconditions.checkArgument(!knownBookers.isEmpty(), "No companies are eligible for bookings submission");
+
+        Map<Integer, NetworkParticipant> inttraIdKnownBookersMap = knownBookers.stream()
+                .collect(toMap(NetworkParticipant::getInttraCompanyId, identity()));
 
         List<BookingRecord> bookingRecords = bookingRepository
-                .select(processIdList, knownBookerIds, loadableBookingStates, loadableReferenceTypes, loadablePartyTypes);
+                .select(processIdList, inttraIdKnownBookersMap.keySet(), loadableBookingStates, loadableReferenceTypes, loadablePartyTypes);
 
         return bookingRecords.parallelStream()
-                .map(bookingNoticeMapper::map)
+                .map(bookingRecord -> bookingNoticeMapper.map(bookingRecord, inttraIdKnownBookersMap))
                 .collect(toList());
     }
 
-    private List<Integer> loadKnownCompanyIds() {
-        List<Integer> parentIds = knownGlobalCompanyIds.parallelStream()
+    private List<NetworkParticipant> loadKnownCompanies() {
+        List<NetworkParticipant> parentCompanies = knownGlobalCompanyIds.parallelStream()
                 .map(networkParticipantsClient::getNetworkParticipantByInttraCompanyId)
-                .flatMap(optionalParticipant -> optionalParticipant
-                        .map(optional -> Stream.of(optional.getId())).orElseGet(Stream::empty))
+                .flatMap(optionalParticipant -> optionalParticipant.map(Stream::of).orElseGet(Stream::empty))
                 .collect(toList());
 
-        List<Integer> childCompanies = parentIds.parallelStream()
-                .flatMap(id -> networkParticipantsClient.findNetworkParticipantsByGlobalParentId(id).stream())
-                .map(NetworkParticipant::getInttraCompanyId)
+        List<NetworkParticipant> childCompanies = parentCompanies.parallelStream()
+                .flatMap(participant -> networkParticipantsClient.findNetworkParticipantsByGlobalParentId(participant.getId()).stream())
                 .collect(toList());
 
-        List<Integer> result = ImmutableList.<Integer>builder()
-                .addAll(knownGlobalCompanyIds)
-                .addAll(childCompanies).build();
+        List<NetworkParticipant> allCompanies = new ArrayList<>();
+        allCompanies.addAll(parentCompanies);
+        allCompanies.addAll(childCompanies);
 
-        knownCompanyIdsSupplier = () -> result;
+        List<NetworkParticipant> result = ImmutableList.copyOf(allCompanies.stream().distinct().collect(toList()));
+        knownCompaniesSupplier = () -> result;
         return result;
     }
 

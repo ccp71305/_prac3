@@ -1,8 +1,6 @@
 package com.inttra.mercury.oceanschedulesloader.config;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
@@ -15,6 +13,7 @@ public class S3Config implements Serializable {
     private String s3BucketPath;
     private String s3OSCarrierDataObjectName;
     private String fileStashLocation;
+    private String s3ConfigBucketPath;
     private String s3ServiceTranshipmentObjectName;
     private String s3CarrierExcludeObjectName;
     private String s3TranshipmentObjectName;
@@ -31,6 +30,8 @@ public class S3Config implements Serializable {
                 s3OSCarrierDataObjectName.trim().isEmpty() ||
                 fileStashLocation == null ||
                 fileStashLocation.trim().isEmpty() ||
+                s3ConfigBucketPath == null ||
+                s3ConfigBucketPath.trim().isEmpty() ||
                 s3ServiceTranshipmentObjectName == null ||
                 s3ServiceTranshipmentObjectName.trim().isEmpty() ||
                 s3CarrierExcludeObjectName == null ||

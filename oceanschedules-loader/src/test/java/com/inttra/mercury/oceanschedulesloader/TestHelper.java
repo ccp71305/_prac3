@@ -10,6 +10,7 @@ public class TestHelper {
         s3Config.setS3BucketPath(".");
         s3Config.setS3OSCarrierDataObjectName(".");
         s3Config.setFileStashLocation(".");
+        s3Config.setS3ConfigBucketPath(".");
         s3Config.setS3ServiceTranshipmentObjectName(".");
         s3Config.setS3CarrierExcludeObjectName(".");
         s3Config.setS3TranshipmentObjectName(".");

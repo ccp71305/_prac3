@@ -28,6 +28,7 @@ public class AbstractDynamoDBRepositoryTest {
     private static final String TE1_ID = "#1";
     private static final String TE2_ID = "#2";
     private static final String TE3_ID = "#3";
+    private static final String TE10_ID = "#10";
 
     private final DynamoDBMapper mapper = new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
     private final DynamoDBTableMapper<TestEntity, String, ?> tableMapper = mapper.newTableMapper(TestEntity.class);
@@ -153,5 +154,47 @@ public class AbstractDynamoDBRepositoryTest {
         // then
         final TestEntity testEntityFromDB = tableMapper.load(testEntity.getId());
         assertThat(testEntityFromDB.getVersion()).isEqualTo(1);
+    }
+
+    @Test
+    public void shouldReturnExist() {
+        //given
+        final DynamoDBQueryExpression<TestEntity> query = new DynamoDBQueryExpression<TestEntity>()
+                .addExpressionAttributeValuesEntry(":val",new AttributeValue().withS(TE2_ID))
+                .withKeyConditionExpression("id = :val");
+
+        // when
+        final boolean exists = dao.exists(query);
+
+        // then
+        assertThat(exists).isTrue();
+    }
+
+    @Test
+    public void shouldReturnNotExists() {
+        //given
+        final DynamoDBQueryExpression<TestEntity> query = new DynamoDBQueryExpression<TestEntity>()
+                .addExpressionAttributeValuesEntry(":val",new AttributeValue().withS(TE10_ID))
+                .withKeyConditionExpression("id = :val");
+
+        // when
+        final boolean exists = dao.exists(query);
+
+        // then
+        assertThat(exists).isFalse();
+    }
+
+    @Test
+    public void shouldSetLimitToOne() {
+        //given
+        final DynamoDBQueryExpression<TestEntity> query = new DynamoDBQueryExpression<TestEntity>()
+                .addExpressionAttributeValuesEntry(":val",new AttributeValue().withS(TE2_ID))
+                .withKeyConditionExpression("id = :val");
+
+        // when
+        dao.exists(query);
+
+        // then
+        assertThat(query.getLimit()).isEqualTo(1);
     }
 }

@@ -23,7 +23,12 @@
       "containerType": "R2D2",
       "containerTypeDescription": "Hemisphere Cylinder",
       "comments": "comments...",
-      "allocationPreferences": []
+      "allocationPreferences" : [ {
+        "rateType" : "NAC",
+        "contractId" : "119|1CONTRACT112|17178|17543",
+        "contractFrom" : "2017-01-12",
+        "contractUntil" : "2018-01-12"
+      } ]
     },
     "version": 1
   }

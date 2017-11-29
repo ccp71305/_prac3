@@ -15,7 +15,6 @@
           null,
           null,
           null,
-          null,
           {
             "t": "s",
             "v": "WK 49, 2017",
@@ -447,13 +446,6 @@
             "r": "<t>Contract #</t>",
             "h": "Contract #",
             "w": "Contract #"
-          },
-          {
-            "t": "s",
-            "v": "Trade Lane",
-            "r": "<t>Trade Lane</t>",
-            "h": "Trade Lane",
-            "w": "Trade Lane"
           },
           {
             "t": "s",
@@ -1215,13 +1207,6 @@
           },
           {
             "t": "s",
-            "v": "AS-AF",
-            "r": "<t>AS-AF</t>",
-            "h": "AS-AF",
-            "w": "AS-AF"
-          },
-          {
-            "t": "s",
             "v": "Amazonia Caribbean Express - Southbound",
             "r": "<t>Amazonia Caribbean Express - Southbound</t>",
             "h": "Amazonia Caribbean Express - Southbound",
@@ -1459,7 +1444,6 @@
           null,
           null,
           null,
-          null,
           null
         ],
         [
@@ -1476,13 +1460,6 @@
             "r": "<t>123</t>",
             "h": "123",
             "w": "123"
-          },
-          {
-            "t": "s",
-            "v": "NA-SA",
-            "r": "<t>NA-SA</t>",
-            "h": "NA-SA",
-            "w": "NA-SA"
           },
           {
             "t": "s",
@@ -1751,7 +1728,6 @@
           null,
           null,
           null,
-          null,
           null
         ],
         [
@@ -1768,13 +1744,6 @@
             "r": "<t>123</t>",
             "h": "123",
             "w": "123"
-          },
-          {
-            "t": "s",
-            "v": "SA-NA",
-            "r": "<t>SA-NA</t>",
-            "h": "SA-NA",
-            "w": "SA-NA"
           },
           {
             "t": "s",

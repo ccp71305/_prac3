@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
  */
 public class ContractImportItemConverter implements Function<ContractCsvRecord, ContractImportItem> {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("d/M/yyyy");
-    public static final Pattern CONTRACT_NUMBER_REGEX = Pattern.compile("[a-zA-Z0-9_.-]{1,35}");
+    public static final Pattern CONTRACT_NUMBER_REGEX = Pattern.compile("[a-zA-Z0-9_. -]{1,35}");
 
     static final String CANNOT_PARSE_START_DATE = "Cannot parse start date, dd/MM/YYYY format is required";
     static final String CANNOT_PARSE_EXPIRATION_DATE = "Cannot parse expiration date, dd/MM/YYYY format is required";

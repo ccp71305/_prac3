@@ -16,6 +16,7 @@ import com.inttra.mercury.cam.redshift.model.PartyType;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static java.util.stream.Collectors.toList;
@@ -29,18 +30,19 @@ public class BookingNoticeMapper {
         this.networkParticipantsClient = networkParticipantsClient;
     }
 
-    public BookingNotice map(BookingRecord booking) {
+    public BookingNotice map(BookingRecord booking, Map<Integer, NetworkParticipant> inttraIdParticipantMap) {
 
         Carrier carrier = getCarrier(booking);
         FirstMainCarriage firstMainCarriage = getFirstMainCarriage(booking);
         LastMainCarriage lastMainCarriage = geLastMainCarriage(booking);
         List<Container> containers = getContainers(booking);
+        Integer parentParticipantId = inttraIdParticipantMap.get(booking.getBookerCompanyId()).getGlobalParentId();
 
         BookingNotice bookingNotice = new BookingNotice();
         bookingNotice.setState(BookingState.getById(booking.getStatusId()).getCode());
         bookingNotice.setSource(BookingNoticeSourceType.INTTRA.name());
         bookingNotice.setCreatedDateTimeUTC(booking.getDateOfIssue());
-        bookingNotice.setBookerParticipantId(getBookerParitipantId(booking.getBookerCompanyId()));
+        bookingNotice.setBookerParticipantId(parentParticipantId.toString());
         bookingNotice.setCarrier(carrier);
         bookingNotice.setInttraReference(booking.getInttraReference());
         bookingNotice.setFirstMainCarriage(firstMainCarriage);
@@ -79,7 +81,7 @@ public class BookingNoticeMapper {
         firstMainCarriage.setVesselName(booking.getMainTransportName());
         firstMainCarriage.setVoyageNumber(booking.getMainConveyanceNumber());
         Optional.ofNullable(booking.getMainEstimatedDepartureDateTime())
-                .ifPresent(dateTime -> firstMainCarriage.setEstimatedDepartureDateTimeUTC(dateTime));
+                .ifPresent(firstMainCarriage::setEstimatedDepartureDateTimeUTC);
         firstMainCarriage.setPortOfLoadUNLoc(booking.getMainPortOfLoadUnlocode());
         return firstMainCarriage;
     }
@@ -95,16 +97,5 @@ public class BookingNoticeMapper {
         networkParticipantsClient.getNetworkParticipantByInttraCompanyId(booking.getCarrierCompanyId())
                 .map(NetworkParticipant::getScacCode).ifPresent(carrier::setScac);
         return carrier;
-    }
-
-    private String getBookerParitipantId(Integer inttraCompanyId) {
-        Optional<NetworkParticipant> networkParticipant = networkParticipantsClient.getNetworkParticipantByInttraCompanyId(inttraCompanyId);
-        if (networkParticipant.isPresent()) {
-            return networkParticipant.get().getGlobalParentId() != null ?
-                    networkParticipant.get().getGlobalParentId().toString() :
-                    null;
-        } else {
-            throw new RuntimeException("No Booker Participant Found");
-        }
     }
 }

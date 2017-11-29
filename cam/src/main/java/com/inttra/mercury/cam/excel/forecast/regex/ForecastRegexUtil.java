@@ -10,6 +10,7 @@ import static com.inttra.mercury.cam.excel.forecast.regex.ForecastExcelRegexp.CO
 import static com.inttra.mercury.cam.excel.forecast.regex.ForecastExcelRegexp.CONTRACT_NUMBER_REGEX;
 import static com.inttra.mercury.cam.excel.forecast.regex.ForecastExcelRegexp.WEEK_YEAR_REGEX;
 import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.apache.commons.lang3.StringUtils.trim;
 
 public class ForecastRegexUtil {
 
@@ -54,7 +55,7 @@ public class ForecastRegexUtil {
             throw new ExcelConversionException(String.format(CONTRACT_NUMBER_INVALID, contract));
         }
 
-        return matcher.group(1);
+        return trim(matcher.group(1));
     }
 
     public static String parseContractEffectiveFrom(String contract) {

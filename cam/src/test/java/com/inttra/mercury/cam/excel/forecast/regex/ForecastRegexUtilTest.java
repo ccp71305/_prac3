@@ -31,12 +31,14 @@ public class ForecastRegexUtilTest {
 
     @Test
     public void shouldParseContractNumber() {
-        assertThat(ForecastRegexUtil.parseContractNumber("123456789111111 (05-Oct-2017-06-Oct-2018)")).isEqualTo("123456789111111");
+        assertThat(ForecastRegexUtil.parseContractNumber("123456789 111111 (05-Oct-2017-06-Oct-2018)"))
+                .isEqualTo("123456789 111111");
     }
 
     @Test
     public void shouldParseContractNumberWithNoDates() {
-        assertThat(ForecastRegexUtil.parseContractNumber("123456789111111")).isEqualTo("123456789111111");
+        assertThat(ForecastRegexUtil.parseContractNumber("123456789.11111_1"))
+                .isEqualTo("123456789.11111_1");
     }
 
 

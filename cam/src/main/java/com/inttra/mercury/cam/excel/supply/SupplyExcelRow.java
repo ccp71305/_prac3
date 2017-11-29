@@ -11,17 +11,15 @@ public class SupplyExcelRow {
     static class Column {
         final static int CARRIER_SCAC = 0;
         final static int CONTRACT_ID = 1;
-        final static int TRADE_LANE = 2;
-        final static int CARRIER_SERVICE_NAME = 3;
-        final static int PORT_OF_LOAD_UNLOC = 4;
-        final static int WEEK_YEAR_QUANTITY = 5;
+        final static int CARRIER_SERVICE_NAME = 2;
+        final static int PORT_OF_LOAD_UNLOC = 3;
+        final static int WEEK_YEAR_QUANTITY = 4;
     }
 
     private String carrierScac;
     private String contractNumber;
     private LocalDate contractFrom;
     private LocalDate contractTo;
-    private String tradeLane;
     private String carrierServiceName;
     private String portOfLoadCode;
     private List<RateTypeWeekQty> weeklyQuantities;

@@ -53,7 +53,7 @@ public class ContractTrackerDao extends AbstractDynamoDBRepository<ContractTrack
         return query(queryExpression);
     }
 
-    public List<ContractTracker> findByContractId(final String contractId) {
+    public boolean contractIdExists(final String contractId) {
         final Map<String, AttributeValue> eav = new HashMap<>();
         eav.put(":val1", new AttributeValue().withS(contractId));
 
@@ -61,9 +61,10 @@ public class ContractTrackerDao extends AbstractDynamoDBRepository<ContractTrack
                 .withIndexName("contractId-index")
                 .withConsistentRead(false)
                 .withKeyConditionExpression("contractId = :val1")
-                .withExpressionAttributeValues(eav);
+                .withExpressionAttributeValues(eav)
+                .withProjectionExpression("uniqueId, contractId");
 
-        return query(queryExpression);
+        return exists(queryExpression);
     }
 
 }

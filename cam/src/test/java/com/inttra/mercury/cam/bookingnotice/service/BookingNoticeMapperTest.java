@@ -21,8 +21,8 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static java.util.Arrays.asList;
-import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
+import static java.util.Collections.singletonMap;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
@@ -32,6 +32,8 @@ public class BookingNoticeMapperTest {
 
     private static final Integer CARRIER_COMPANY_ID = 800000;
     private static final String MAERSK_SCAC = "MAEU";
+    private static final Integer PARENT_INTTRA_COMPANY_ID = 896990;
+    private static final Integer PARENT_PARTICIPANT_ID = 190;
 
     @Mock
     private NetworkParticipantServiceClient networkParticipantClientMock;
@@ -45,24 +47,12 @@ public class BookingNoticeMapperTest {
 
     @Test
     public void shouldMapBookingRecordToBookingNotice() {
-        BookingRecord booking = new BookingRecord();
-        booking.setBookingId(1047998929L);
-        booking.setStatusId(3);
-        booking.setStatusDescription("Confirmed");
-        booking.setBookerCompanyId(896990);
-        booking.setCarrierCompanyId(CARRIER_COMPANY_ID);
-        booking.setMainPortOfLoadUnlocode("SIKOP");
-        booking.setMainEstimatedDepartureDateTime(LocalDateTime.of(2017, 1, 31, 7, 0, 0));
-        booking.setMainTransportName("GERDA MAERSK");
-        booking.setMainConveyanceNumber("714E");
-        booking.setMainPortOfDischargeUnlocode("EGPSE");
-        booking.setReferences(asList(
-                new ReferenceRecord("868501702", 3, "Carrier Booking Reference"),
-                new ReferenceRecord("7911980", 6, "Contract Number")));
-        booking.setParties(singletonList(new PartyRecord(3, 917958, "DHL LOGISTIKA DOO")));
-        booking.setContainers(singletonList(new ContainerRecord("42G1", 1)));
+        //given
+        NetworkParticipant participant = createParticipant(PARENT_PARTICIPANT_ID, PARENT_PARTICIPANT_ID, PARENT_INTTRA_COMPANY_ID);
+        BookingRecord booking = createBookingRecord(PARENT_INTTRA_COMPANY_ID);
+
         //when
-        BookingNotice notice = mapper.map(booking);
+        BookingNotice notice = mapper.map(booking, singletonMap(PARENT_INTTRA_COMPANY_ID, participant));
 
         //then
         assertThat(notice.getState()).isEqualTo("Confirm");
@@ -91,36 +81,61 @@ public class BookingNoticeMapperTest {
     }
 
     @Test
+    public void shouldSetParentParticipantAsBookerId() {
+        //given
+        Integer bookerInttraId = 54325;
+
+        NetworkParticipant participant = createParticipant(256, PARENT_PARTICIPANT_ID, bookerInttraId);
+        BookingRecord booking = createBookingRecord(bookerInttraId);
+
+        //when
+        BookingNotice notice = mapper.map(booking, singletonMap(bookerInttraId, participant));
+
+        //then
+        assertThat(notice.getBookerParticipantId()).isEqualTo(PARENT_PARTICIPANT_ID.toString());
+}
+
+    @Test
     public void shouldNotSetScacIfNotPresent() {
         //given
-        BookingRecord booking = createBookingRecord();
+        BookingRecord booking = createBookingRecord(PARENT_INTTRA_COMPANY_ID);
         booking.setCarrierCompanyId(CARRIER_COMPANY_ID);
         given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(CARRIER_COMPANY_ID)).willReturn(Optional.empty());
 
         //when
-        BookingNotice notice = mapper.map(booking);
+        BookingNotice notice = mapper.map(booking, singletonMap(PARENT_INTTRA_COMPANY_ID, createParticipant(PARENT_PARTICIPANT_ID, PARENT_PARTICIPANT_ID, PARENT_INTTRA_COMPANY_ID)));
 
         //then
         assertThat(notice.getCarrier()).isNotNull();
         assertThat(notice.getCarrier().getScac()).isNullOrEmpty();
     }
 
-    private BookingRecord createBookingRecord() {
-        BookingRecord booking = new BookingRecord();
-        booking.setStatusId(3);
-        booking.setContainers(emptyList());
-        booking.setBookerCompanyId(896990);
-        booking.setParties(emptyList());
-        booking.setReferences(emptyList());
-        return booking;
-    }
-
     private void initNetworkParticipantClientMock() {
         NetworkParticipant maerskParticipant = new NetworkParticipant(1, "Maersk", CARRIER_COMPANY_ID, MAERSK_SCAC, 1);
         given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(eq(CARRIER_COMPANY_ID))).willReturn(Optional.of(maerskParticipant));
+    }
 
-        NetworkParticipant jasParticipant = new NetworkParticipant(2, "JAS", CARRIER_COMPANY_ID, MAERSK_SCAC, 1);
-        given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(eq(896990))).willReturn(Optional.of(jasParticipant));
+    private BookingRecord createBookingRecord(int bookerCompanyId) {
+        BookingRecord booking = new BookingRecord();
+        booking.setBookingId(1047998929L);
+        booking.setStatusId(3);
+        booking.setStatusDescription("Confirmed");
+        booking.setBookerCompanyId(bookerCompanyId);
+        booking.setCarrierCompanyId(CARRIER_COMPANY_ID);
+        booking.setMainPortOfLoadUnlocode("SIKOP");
+        booking.setMainEstimatedDepartureDateTime(LocalDateTime.of(2017, 1, 31, 7, 0, 0));
+        booking.setMainTransportName("GERDA MAERSK");
+        booking.setMainConveyanceNumber("714E");
+        booking.setMainPortOfDischargeUnlocode("EGPSE");
+        booking.setReferences(asList(
+                new ReferenceRecord("868501702", 3, "Carrier Booking Reference"),
+                new ReferenceRecord("7911980", 6, "Contract Number")));
+        booking.setParties(singletonList(new PartyRecord(3, 917958, "DHL LOGISTIKA DOO")));
+        booking.setContainers(singletonList(new ContainerRecord("42G1", 1)));
+        return booking;
+    }
 
+    private NetworkParticipant createParticipant(int id, int parentId, int inttraId) {
+        return new NetworkParticipant(id, "", inttraId, "", parentId);
     }
 }
