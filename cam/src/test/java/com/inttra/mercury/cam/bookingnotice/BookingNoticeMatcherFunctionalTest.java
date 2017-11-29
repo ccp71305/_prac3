@@ -51,14 +51,17 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
     private InttraPrincipal buildInttraPrincipal() {
         InttraPrincipal inttraPrincipal = new InttraPrincipal();
         inttraPrincipal.setCompanyId(834286);
+        inttraPrincipal.setNetworkParticipantId(190);
         return inttraPrincipal;
     }
 
     private void setupNetworkParticipants() {
         NetworkParticipant np = new NetworkParticipant();
         np.setId(190);
+        np.setInttraCompanyId(834286);
         Alias alias = new Alias();
         alias.setRefId(216);
+        given(networkParticipantClientMock.getNetworkParticipantById(190)).willReturn(Optional.of(np));
         given(networkParticipantClientMock.getGlobalParticipantId(834286)).willReturn(190);
         given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(834286)).willReturn(Optional.of(np));
         given(networkParticipantClientMock.findAlias(eq("RWMC"), eq(190))).willReturn(Optional.of(alias));
