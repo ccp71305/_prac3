@@ -14,6 +14,11 @@ import com.google.common.net.UrlEscapers;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.codec.binary.Hex;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import java.io.UnsupportedEncodingException;
 import java.net.URISyntaxException;
 import java.security.InvalidKeyException;
@@ -26,10 +31,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.codec.binary.Hex;
 
 /**
  * handles signing of requests to elastic-search TODO - MOVE TO OWN LIBRARY SO IT CAN BE SHARED WITH
@@ -151,7 +152,7 @@ public class ElasticSearchRequestSigner {
                  now + RETURN +
                  getCredentialScope(now) + RETURN +
                  convertHexEncodedHash(canonicalRequest);
-        log.info("stringToSign = " + stringToSign);
+        log.debug("stringToSign = " + stringToSign);
         return stringToSign;
     }
 
@@ -166,7 +167,7 @@ public class ElasticSearchRequestSigner {
                  ", " +
                  SIGNED_HEADERS + signedHeaderKeys +
                  SIGNATURE + signature;
-        log.info("canonicalRequest = " + canonicalRequest);
+        log.debug("canonicalRequest = " + canonicalRequest);
         requiredHeadersMap.put(HttpHeaderEnum.AUTHORIZATION.getAttribute(), autorizationHeader);
     }
 
