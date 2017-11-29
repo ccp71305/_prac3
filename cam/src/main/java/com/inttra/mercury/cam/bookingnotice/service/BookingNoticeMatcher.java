@@ -54,7 +54,9 @@ public class BookingNoticeMatcher {
             bookingNoticeMatcherHelper.updateContracts(inttraPrincipal, bookingAllocation, allocationBookingIdentifiers.getAllocation());
             if (ffRefToBookingNoticesMap.containsKey(ffRef)) {
                 updateBookingNoticeForRequest(bookingNotices, allocationBookingIdentifiers);
-                updateBookingNoticeForTermination(allbookingNotices, bookingAllocation, allocationBookingIdentifiers);
+                if (bookingAllocation != null) {
+                    updateBookingNoticeForTermination(allbookingNotices, bookingAllocation, allocationBookingIdentifiers);
+                }
             }
         });
     }
@@ -230,8 +232,8 @@ public class BookingNoticeMatcher {
     }
 
     private void updateBookingNoticeForTermination(List<BookingNotice> allbookingNotices,
-                                     BookingAllocation bookingAllocation, AllocationBookingIdentifiers allocationBookingIndentifiers) {
-        if (bookingAllocation != null && BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {
+                                                   BookingAllocation bookingAllocation, AllocationBookingIdentifiers allocationBookingIndentifiers) {
+        if (BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {
             allbookingNotices.stream()
                     .filter(bookingNotice -> BookingState.REQUEST.getCode().equals(bookingNotice.getState()))
                     .findFirst()
