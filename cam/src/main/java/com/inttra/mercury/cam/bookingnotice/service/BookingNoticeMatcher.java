@@ -45,15 +45,16 @@ public class BookingNoticeMatcher {
         Map<String, List<BookingNotice>> inttraRefToBookingNoticesMap = groupBookingNoticesByInttraRef(bookingNotices);
         ffRefToAllocationBookingIdentifiersMap = matchAllocationsWithIdentifiers(inttraPrincipal, ffRefToBookingNoticesMap, inttraRefToBookingNoticesMap, ffRefToAllocationBookingIdentifiersMap);
 
-        ffRefToAllocationBookingIdentifiersMap.forEach((ffRef, allocation) -> {
-            String inttraRef = allocation.getInttraReferenceNumber();
+        ffRefToAllocationBookingIdentifiersMap.forEach((ffRef, allocationBookingIdentifiers) -> {
+            String inttraRef = allocationBookingIdentifiers.getInttraReferenceNumber();
             List<BookingNotice> bkNotices = getBookingNotices(ffRefToBookingNoticesMap, inttraRefToBookingNoticesMap, ffRef, inttraRef);
             List<BookingNotice> allbookingNotices = addBookingNoticesFromAllSources(ffRef, inttraRef, bkNotices);
             BookingAllocation bookingAllocation = getBookingAllocation(allbookingNotices);
-            bookingNoticeMatcherHelper.updateAllocations(inttraPrincipal, ffRef, inttraRef, bookingAllocation, allocation.getAllocation());
-            bookingNoticeMatcherHelper.updateContracts(inttraPrincipal, bookingAllocation, allocation.getAllocation());
+            bookingNoticeMatcherHelper.updateAllocations(inttraPrincipal, ffRef, inttraRef, bookingAllocation, allocationBookingIdentifiers.getAllocation());
+            bookingNoticeMatcherHelper.updateContracts(inttraPrincipal, bookingAllocation, allocationBookingIdentifiers.getAllocation());
             if (ffRefToBookingNoticesMap.containsKey(ffRef)) {
-                updateBookingNotice(allbookingNotices, ffRefToBookingNoticesMap.get(ffRef), bookingAllocation, allocation);
+                updateBookingNoticeForRequest(bookingNotices, allocationBookingIdentifiers);
+                updateBookingNoticeForTermination(allbookingNotices, bookingAllocation, allocationBookingIdentifiers);
             }
         });
     }
@@ -220,14 +221,21 @@ public class BookingNoticeMatcher {
         return freightForwarderRef;
     }
 
-    private void updateBookingNotice(List<BookingNotice> allbookingNotices, List<BookingNotice> bookingNotices,
-                                     BookingAllocation bookingAllocation, AllocationBookingIdentifiers allocation) {
-        bookingNotices.stream().filter(x -> BookingState.REQUEST.getCode().equals(x.getState())).findFirst()
-                .ifPresent(x -> bookingNoticeMatcherHelper.updateBookingNoticeForAllocate(x, allocation.getAllocation()));
-        if (bookingAllocation != null && BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {
-            allbookingNotices.stream().filter(x -> BookingState.REQUEST.getCode().equals(x.getState())).findFirst()
-                    .ifPresent(x -> bookingNoticeMatcherHelper.updateBookingNoticeForRelease(x, allocation.getAllocation()));
-        }
+    private void updateBookingNoticeForRequest(List<BookingNotice> bookingNotices,
+                                               AllocationBookingIdentifiers allocationBookingIdentifiers) {
+        bookingNotices.stream()
+                .filter(bookingNotice -> BookingState.REQUEST.getCode().equals(bookingNotice.getState()))
+                .findFirst()
+                .ifPresent(bookingNotice -> bookingNoticeMatcherHelper.updateBookingNoticeForAllocate(bookingNotice, allocationBookingIdentifiers.getAllocation()));
     }
 
+    private void updateBookingNoticeForTermination(List<BookingNotice> allbookingNotices,
+                                     BookingAllocation bookingAllocation, AllocationBookingIdentifiers allocationBookingIndentifiers) {
+        if (bookingAllocation != null && BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {
+            allbookingNotices.stream()
+                    .filter(bookingNotice -> BookingState.REQUEST.getCode().equals(bookingNotice.getState()))
+                    .findFirst()
+                    .ifPresent(bookingNotice -> bookingNoticeMatcherHelper.updateBookingNoticeForRelease(bookingNotice, allocationBookingIndentifiers.getAllocation()));
+        }
+    }
 }

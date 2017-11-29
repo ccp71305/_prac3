@@ -49,11 +49,12 @@ public class AllocationCriteriaBuilder {
             Integer teuQuantity = getTeuQuantity(bookingNotice).intValue();
             String contractNumber = BookingNoticeUtil.getReference(bookingNotice, ReferenceType.CarrierContractNumber).orElse(null);
             Integer globalCustomerId = getCustomerParticipantId(Integer.valueOf(bookingNotice.getBookerParticipantId()));
-            Integer consignorCustomerId = BookingNoticeUtil.getParty(bookingNotice, Shipper).map(party -> getCustomerParticipantId(party.getPartnerAlias(), globalCustomerId))
-                    .get()
-                    .orElse(null);
-            Integer consigneeCustomerId = BookingNoticeUtil.getParty(bookingNotice, Consignee).map(party -> getCustomerParticipantId(party.getPartnerAlias(), globalCustomerId))
-                    .get().orElse(null);
+            Integer consignorCustomerId = BookingNoticeUtil.getParty(bookingNotice, Shipper)
+                                            .flatMap(party -> getCustomerParticipantId(party.getPartnerAlias(), globalCustomerId))
+                                            .orElse(null);
+            Integer consigneeCustomerId = BookingNoticeUtil.getParty(bookingNotice, Consignee)
+                                            .flatMap(party -> getCustomerParticipantId(party.getPartnerAlias(), globalCustomerId))
+                                            .orElse(null);
 
             if (consignorCustomerId == null && consigneeCustomerId == null) {
                 throw new InvalidBookingNoticeException("Can't resolve any customers in the Booking");
