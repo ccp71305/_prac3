@@ -102,7 +102,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
 
         //then
         verifyUpdateToBookingNotice();
-        verify(forecastDaoUpd, never()).save(forecastCaptor.capture());
+        verify(forecastDaoUpd, times(1)).save(forecastCaptor.capture());
         verify(contractDao, never()).saveAll(contractCaptor.capture());
     }
 
@@ -120,7 +120,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
 
         //then
         verify(bookingNoticeDao, never()).save(bookingNoticeCaptor.capture());
-        verifyUpdateToAllocation("C701031169", null, 50);
+        verifyUpdateToAllocation("C701031169", null, 50, 1);
         verifyUpdateToContract("C701031169", null, 50);
     }
 
@@ -137,8 +137,8 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         bookingNoticeMatcher.matchAllocations(inttraPrincipal, declines);
 
         //then
-        verifyUpdateToAllocation(null, null, 0);
-        verify(bookingNoticeDao, never()).save(bookingNoticeCaptor.capture());
+        verifyUpdateToAllocation(null, null, 0, 1);
+        verify(bookingNoticeDao, times(1)).save(bookingNoticeCaptor.capture());
         verify(contractDao, times(1)).saveAll(contractCaptor.capture());
         assertThat(contractCaptor.getValue().get(0).getBookings()).isEmpty();
     }
@@ -155,7 +155,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         bookingNoticeMatcher.matchAllocations(inttraPrincipal, bks);
 
         //then
-        verifyUpdateToAllocation("C701031169", null, 50);
+        verifyUpdateToAllocation("C701031169", null, 50, 2);
         verifyUpdateToBookingNotice();
         verifyUpdateToContract("C701031169", null, 50);
     }
@@ -174,8 +174,10 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         bookingNoticeMatcher.matchAllocations(inttraPrincipal, bks);
 
         //then
-        verifyUpdateToAllocation(null, null, 0);
-        verifyUpdateToBookingNotice();
+        verifyUpdateToAllocation(null, null, 0, 2);
+        verify(bookingNoticeDao, times(2)).save(bookingNoticeCaptor.capture());
+        assertThat(bookingNoticeCaptor.getValue().isMatched()).isTrue();
+        assertThat(bookingNoticeCaptor.getValue().getAllocationId()).isNull();
         verify(contractDao, times(1)).saveAll(contractCaptor.capture());
         assertThat(contractCaptor.getValue().get(0).getBookings()).isEmpty();
     }
@@ -195,7 +197,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         bookingNoticeMatcher.matchAllocations(inttraPrincipal, confirms);
 
         //then
-        verifyUpdateToAllocation("C701031169", "INTTRA_REF", 65);
+        verifyUpdateToAllocation("C701031169", "INTTRA_REF", 65, 1);
         verify(bookingNoticeDao, never()).save(bookingNoticeCaptor.capture());
         verifyUpdateToContract("C701031169", "INTTRA_REF", 65);
     }
@@ -215,7 +217,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         bookingNoticeMatcher.matchAllocations(inttraPrincipal, confirms);
 
         //then
-        verifyUpdateToAllocation("C701031169", "INTTRA_REF", 65);
+        verifyUpdateToAllocation("C701031169", "INTTRA_REF", 65, 1);
         verify(bookingNoticeDao, never()).save(bookingNoticeCaptor.capture());
         verifyUpdateToContract("C701031169", "INTTRA_REF", 65);
     }
@@ -232,7 +234,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         bookingNoticeMatcher.matchAllocations(inttraPrincipal, bks);
 
         //then
-        verifyUpdateToAllocation("C701031169", "INTTRA_REF", 65);
+        verifyUpdateToAllocation("C701031169", "INTTRA_REF", 65, 2);
         verify(bookingNoticeDao).save(bookingNoticeCaptor.capture());
         verifyUpdateToContract("C701031169", "INTTRA_REF", 65);
     }
@@ -253,7 +255,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
 
         //then
         verifyUpdateToBookingNotice();
-        verifyUpdateToAllocation("C701031169", "INTTRA_REF", 65);
+        verifyUpdateToAllocation("C701031169", "INTTRA_REF", 65, 2);
         verifyUpdateToContract("C701031169", "INTTRA_REF", 65);
     }
 
@@ -327,13 +329,13 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         bookingNoticeMatcher.matchAllocations(inttraPrincipal, confirms);
 
         //then
-        verify(forecastDaoUpd, times(3)).save(forecastCaptor.capture());
+        verify(forecastDaoUpd, times(4)).save(forecastCaptor.capture());
         verify(contractDao, times(3)).saveAll(contractCaptor.capture());
-        verify(bookingNoticeDao, times(1)).save(bookingNoticeCaptor.capture());
+        verify(bookingNoticeDao, times(5)).save(bookingNoticeCaptor.capture());
     }
 
-    private void verifyUpdateToAllocation(String ffRef, String inttraRef, double bookedTeu) {
-        verify(forecastDaoUpd, times(1)).save(forecastCaptor.capture());
+    private void verifyUpdateToAllocation(String ffRef, String inttraRef, double bookedTeu, int times) {
+        verify(forecastDaoUpd, times(times)).save(forecastCaptor.capture());
         Allocation a = forecastCaptor.getValue().getAllocations().get(0);
         assertThat(a.getFFReferenceNumber()).isEqualTo(ffRef);
         assertThat(a.getInttraReferenceNumber()).isEqualTo(inttraRef);

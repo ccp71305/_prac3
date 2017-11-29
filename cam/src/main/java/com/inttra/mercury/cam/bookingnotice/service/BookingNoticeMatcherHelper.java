@@ -63,9 +63,14 @@ public class BookingNoticeMatcherHelper {
         }
     }
 
-    void updateBookingNotice(BookingNotice bookingNotice, Allocation allocation) {
+    void updateBookingNoticeForAllocate(BookingNotice bookingNotice, Allocation allocation) {
         bookingNotice.setMatched(true);
         bookingNotice.setAllocationId(constructAllocationId(allocation.getForecastId(), allocation.getAllocationId()));
+        bookingNoticeDao.save(bookingNotice);
+    }
+
+    void updateBookingNoticeForRelease(BookingNotice bookingNotice, Allocation allocation) {
+        bookingNotice.setAllocationId(null);
         bookingNoticeDao.save(bookingNotice);
     }
 
