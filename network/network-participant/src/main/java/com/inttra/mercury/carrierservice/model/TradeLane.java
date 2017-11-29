@@ -1,5 +1,6 @@
 package com.inttra.mercury.carrierservice.model;
 
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
 import java.util.regex.Pattern;
@@ -10,6 +11,7 @@ import java.util.regex.Pattern;
  * Continent names compose title of trade lane, like "Africa - Europe".
  */
 @Getter
+@EqualsAndHashCode(of = "key")
 public class TradeLane {
     public static final String KEY_SEPARATOR = "-";
     public static final String TITLE_SEPARATOR = " - ";

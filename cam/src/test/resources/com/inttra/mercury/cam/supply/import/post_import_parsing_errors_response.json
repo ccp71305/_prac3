@@ -3,6 +3,6 @@
   "validationErrors" : {
     "3" : [ "Carrier MAEUxMAERSK is invalid.", "Invalid contract number format.", "Container quantity must be a positive non-zero number, and no larger than 4 digits." ],
     "5" : [ "Container quantity must be a positive non-zero number, and no larger than 4 digits.", "Container quantity must be a positive non-zero number, and no larger than 4 digits.", "Rate type is invalid", "Internal error. Contact Service." ],
-    "7" : [ "Trade lane is invalid.", "Internal error. Contact Service." ]
+    "7" : [ "Internal error. Contact Service." ]
   }
 }

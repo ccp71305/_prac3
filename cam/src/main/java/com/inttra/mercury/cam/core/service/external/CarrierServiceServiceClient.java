@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.CarrierServicePort;
 import com.inttra.mercury.cam.core.model.CountryToContinent;
+import com.inttra.mercury.cam.core.model.TradeLane;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +27,7 @@ public class CarrierServiceServiceClient {
     private static final String GET_PORTS_BY_SERVICE_ID = "/network/carrier/service/{serviceId}/ports";
     private static final String GET_SERVICES_BY_PATH = "/network/carrier/service/";
     private static final String GET_COUNTRY_TO_CONTINENT = "/network/continents/countries";
+    private static final String GET_TRADE_LANE = "/network/tradelanes/matching/{serviceId}";
     private final Client jerseyClient;
     private final String serviceUrl;
     private final AuthClient authClient;
@@ -93,5 +95,20 @@ public class CarrierServiceServiceClient {
 
         return request.get(new GenericType<List<CountryToContinent>>() {
         });
+    }
+
+    public Optional<TradeLane> getTradeLane(final Integer serviceId, Integer portLocationId) {
+        final Token token = authClient.getToken();
+        final Invocation.Builder request = jerseyClient.target(serviceUrl + GET_TRADE_LANE)
+                .resolveTemplate("serviceId", serviceId)
+                .queryParam("pol", portLocationId)
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
+        try {
+            return Optional.of(request.get(TradeLane.class));
+        }catch (Exception e) {
+            log.error(String.format("Cannot get tradelane by service=%s with port=%s", serviceId, portLocationId), e);
+            return Optional.empty();
+        }
     }
 }

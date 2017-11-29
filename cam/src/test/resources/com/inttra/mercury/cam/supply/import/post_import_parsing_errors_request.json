@@ -15,7 +15,6 @@
           null,
           null,
           null,
-          null,
           {
             "t": "s",
             "v": "WK 49, 2017",
@@ -447,13 +446,6 @@
             "r": "<t>Contract #</t>",
             "h": "Contract #",
             "w": "Contract #"
-          },
-          {
-            "t": "s",
-            "v": "Trade Lane",
-            "r": "<t>Trade Lane</t>",
-            "h": "Trade Lane",
-            "w": "Trade Lane"
           },
           {
             "t": "s",
@@ -1215,13 +1207,6 @@
           },
           {
             "t": "s",
-            "v": "AS-AF",
-            "r": "<t>AS-AF</t>",
-            "h": "AS-AF",
-            "w": "AS-AF"
-          },
-          {
-            "t": "s",
             "v": "No Service Eastbound",
             "r": "<t>Mashariki Express - Eastbound</t>",
             "h": "Mashariki Express - Eastbound",
@@ -1459,7 +1444,6 @@
           null,
           null,
           null,
-          null,
           null
         ],
         [
@@ -1476,13 +1460,6 @@
             "r": "<t>Contract-3</t>",
             "h": "Contract-3",
             "w": "Contract-3"
-          },
-          {
-            "t": "s",
-            "v": "NA-SA",
-            "r": "<t>NA-SA</t>",
-            "h": "NA-SA",
-            "w": "NA-SA"
           },
           {
             "t": "s",
@@ -1753,7 +1730,6 @@
           null,
           null,
           null,
-          null,
           null
         ],
         [
@@ -1770,13 +1746,6 @@
             "r": "<t>Contract-2</t>",
             "h": "Contract-2",
             "w": "Contract-2"
-          },
-          {
-            "t": "s",
-            "v": "SA-NAs",
-            "r": "<t>SA-NAs</t>",
-            "h": "SA-NAs",
-            "w": "SA-NAs"
           },
           {
             "t": "s",

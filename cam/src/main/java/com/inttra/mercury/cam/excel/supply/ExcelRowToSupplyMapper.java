@@ -7,6 +7,7 @@ import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.TradeLane;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
@@ -24,7 +25,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import static com.inttra.mercury.cam.excel.supply.SupplyRecordParser.CANNOT_GET_TRADE_LANE;
 import static com.inttra.mercury.cam.excel.supply.SupplyRecordParser.INVALID_CARRIER_SERVICE;
+import static java.util.stream.Collectors.toList;
 
 @Singleton
 public class ExcelRowToSupplyMapper {
@@ -50,15 +53,16 @@ public class ExcelRowToSupplyMapper {
         final Integer globalParticipantId = networkParticipantClient.getGlobalParticipantId(inttraPrincipal.getCompanyId());
 
         SupplyExcelRow supplyExcelRow = supplyRow.getBean();
-        setCarrier(globalParticipantId, supplyExcelRow, details, errors);
+        setCarrier(supplyExcelRow, details, errors);
 
         if (details.getCarrierParticipantId() != null) {
             String portOfLoadCode = supplyExcelRow.getPortOfLoadCode();
             details.setSupplyBy(portOfLoadCode == null ? SupplyBy.SERVICE : SupplyBy.PORT);
-            details.setTradeLane(supplyExcelRow.getTradeLane());
-            setCarrierService(details, supplyExcelRow, errors);
+            Optional<Integer> portLocationId = getPortOfLoadId(portOfLoadCode, errors);
 
-            List<RatedWeeklyQuantity> ratedWeeklyQuantities = getWeeklyQuantities(errors, supplyExcelRow, portOfLoadCode);
+            setCarrierService(details, portLocationId.orElse(null), supplyExcelRow, errors);
+
+            List<RatedWeeklyQuantity> ratedWeeklyQuantities = getWeeklyQuantities(supplyExcelRow, portLocationId.orElse(null));
 
             setContract(globalParticipantId, details, supplyExcelRow, errors);
 
@@ -73,27 +77,23 @@ public class ExcelRowToSupplyMapper {
         return new ProcessedRecord<>(supplyRow.getRowIndex(), multiSupply, errors);
     }
 
-    private List<RatedWeeklyQuantity> getWeeklyQuantities(List<String> errors, SupplyExcelRow supplyExcelRow, String portOfLoadCode) {
-        List<RatedWeeklyQuantity> ratedWeeklyQuantities = new ArrayList<>();
+    private Optional<Integer> getPortOfLoadId(String portOfLoadCode, List<String> errors) {
         if (portOfLoadCode != null) {
             Optional<Geography> byUnlocCode = geographyClient.getByUnlocCode(portOfLoadCode);
             if (byUnlocCode.isPresent()) {
                 int locationId = byUnlocCode.get().getLocationId();
-
-                for (SupplyExcelRow.RateTypeWeekQty rateTypeWeekQty : supplyExcelRow.getWeeklyQuantities()) {
-                    RatedWeeklyQuantity ratedWeeklyQuantity = getRatedWeeklyQuantity(locationId, rateTypeWeekQty);
-                    ratedWeeklyQuantities.add(ratedWeeklyQuantity);
-                }
+                return Optional.of(locationId);
             } else {
                 errors.add(INVALID_PORT_OF_LOAD);
             }
-        } else {
-            for (SupplyExcelRow.RateTypeWeekQty rateTypeWeekQty : supplyExcelRow.getWeeklyQuantities()) {
-                RatedWeeklyQuantity ratedWeeklyQuantity = getRatedWeeklyQuantity(null, rateTypeWeekQty);
-                ratedWeeklyQuantities.add(ratedWeeklyQuantity);
-            }
         }
-        return ratedWeeklyQuantities;
+        return Optional.empty();
+    }
+
+    private List<RatedWeeklyQuantity> getWeeklyQuantities(SupplyExcelRow supplyExcelRow, Integer portOfLoadId) {
+        return supplyExcelRow.getWeeklyQuantities().stream()
+                .map(rateTypeWeekQty -> getRatedWeeklyQuantity(portOfLoadId, rateTypeWeekQty))
+                .collect(toList());
     }
 
     private RatedWeeklyQuantity getRatedWeeklyQuantity(Integer locationId, SupplyExcelRow.RateTypeWeekQty rateTypeWeekQty) {
@@ -111,18 +111,25 @@ public class ExcelRowToSupplyMapper {
         details.setContractId(contractId);
     }
 
-    private void setCarrierService(SupplyDetails details, SupplyExcelRow supplyExcelRow, List<String> errors) {
+    private void setCarrierService(SupplyDetails details, Integer portLocationId, SupplyExcelRow supplyExcelRow, List<String> errors) {
         List<CarrierService> carrierServices = carrierServiceServiceClient.findServicesBy(details.getCarrierParticipantId(), null, null, null, supplyExcelRow.getCarrierServiceName());
         if (!carrierServices.isEmpty()) {
             CarrierService service = carrierServices.get(0);
             details.setServiceId(service.getId());
             details.setServiceName(service.getName());
+
+            Optional<TradeLane> tradeLaneOptional = carrierServiceServiceClient.getTradeLane(service.getId(), portLocationId);
+            if (tradeLaneOptional.isPresent()) {
+                details.setTradeLane(tradeLaneOptional.get().getKey());
+            } else {
+                errors.add(String.format(CANNOT_GET_TRADE_LANE, supplyExcelRow.getPortOfLoadCode(), supplyExcelRow.getCarrierServiceName()));
+            }
         } else {
             errors.add(String.format(INVALID_CARRIER_SERVICE, supplyExcelRow.getCarrierScac()));
         }
     }
 
-    private void setCarrier(Integer globalParticipantId, SupplyExcelRow supplyExcelRow, SupplyDetails details, List<String> errors) {
+    private void setCarrier(SupplyExcelRow supplyExcelRow, SupplyDetails details, List<String> errors) {
         Optional<NetworkParticipant> carrierOptional = networkParticipantClient.findNetworkParticipantByScac(supplyExcelRow.getCarrierScac());
         if (carrierOptional.isPresent()) {
             details.setCarrierParticipantId(carrierOptional.get().getId());

@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.supply;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.supply.model.Supply;
 import org.junit.Test;
@@ -60,6 +61,10 @@ public class SupplyFunctionalTest extends SupplyTestFixture {
 
         ImportResult actual = fromJson(response.getBody(), ImportResult.class);
         assertThat(toJson(actual)).isEqualTo(expectedResponse);
+
+        List<Supply> savedSupplies = supplyDao.findSupplies(GLOBAL_PARTICIPANT_ID,
+                YearAndWeek.valueOf(201701), YearAndWeek.valueOf(201852));
+        assertThat(savedSupplies).isNotEmpty();
     }
 
     @Test

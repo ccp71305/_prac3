@@ -4,9 +4,11 @@ import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.carrierservice.model.Continent;
 import com.inttra.mercury.carrierservice.model.Direction;
 import com.inttra.mercury.carrierservice.model.ServicePort;
+import com.inttra.mercury.carrierservice.model.TradeLane;
 import org.junit.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -26,8 +28,8 @@ public class PortsFilterTest {
     public void shouldReturnPortsOfOrigin() {
         //given
         //when
-        PortsFilter filter = new PortsFilter(Continent.AF, Continent.AS);
-        List<ServicePort> portsOfOrigin = filter.getPortsOfOrigin(ports_AF_AS_AF_OC);
+        PortsFilter filter = new PortsFilter(ports_AF_AS_AF_OC);
+        List<ServicePort> portsOfOrigin = filter.getPortsOfOrigin(Continent.AF, Continent.AS);
 
         //then
         assertThat(portsOfOrigin).containsExactly(ports_AF_AS_AF_OC.get(0), ports_AF_AS_AF_OC.get(1));
@@ -37,8 +39,8 @@ public class PortsFilterTest {
     public void shouldReturnSplitPortsOfOrigin() {
         //given
         //when
-        PortsFilter filter = new PortsFilter(Continent.AF, Continent.OC);
-        List<ServicePort> portsOfOrigin = filter.getPortsOfOrigin(ports_AF_AS_AF_OC);
+        PortsFilter filter = new PortsFilter(ports_AF_AS_AF_OC);
+        List<ServicePort> portsOfOrigin = filter.getPortsOfOrigin(Continent.AF, Continent.OC);
 
         //then
         assertThat(portsOfOrigin).containsExactly(ports_AF_AS_AF_OC.get(0), ports_AF_AS_AF_OC.get(1),
@@ -49,8 +51,8 @@ public class PortsFilterTest {
     public void shouldReturnMiddlePortsOfOrigin() {
         //given
         //when
-        PortsFilter filter = new PortsFilter(Continent.AS, Continent.AF);
-        List<ServicePort> portsOfOrigin = filter.getPortsOfOrigin(ports_AF_AS_AF_OC);
+        PortsFilter filter = new PortsFilter(ports_AF_AS_AF_OC);
+        List<ServicePort> portsOfOrigin = filter.getPortsOfOrigin(Continent.AS, Continent.AF);
 
         //then
         assertThat(portsOfOrigin).containsExactly(ports_AF_AS_AF_OC.get(2), ports_AF_AS_AF_OC.get(3));
@@ -60,8 +62,8 @@ public class PortsFilterTest {
     public void shouldReturnEmptyListIfNoMatch() {
         //given
         //when
-        PortsFilter filter = new PortsFilter(Continent.OC, Continent.AF);
-        List<ServicePort> portsOfOrigin = filter.getPortsOfOrigin(ports_AF_AS_AF_OC);
+        PortsFilter filter = new PortsFilter(ports_AF_AS_AF_OC);
+        List<ServicePort> portsOfOrigin = filter.getPortsOfOrigin(Continent.OC, Continent.AF);
 
         //then
         assertThat(portsOfOrigin).isEmpty();
@@ -71,8 +73,8 @@ public class PortsFilterTest {
     public void shouldReturnEmptyListIfNullPorts() {
         //given
         //when
-        PortsFilter filter = new PortsFilter(Continent.OC, Continent.AF);
-        List<ServicePort> portsOfOrigin = filter.getPortsOfOrigin(null);
+        PortsFilter filter = new PortsFilter(null);
+        List<ServicePort> portsOfOrigin = filter.getPortsOfOrigin(Continent.OC, Continent.AF);
 
         //then
         assertThat(portsOfOrigin).isEmpty();
@@ -85,8 +87,8 @@ public class PortsFilterTest {
         ServicePort port2 = createPort(1, Continent.AF, 2);
         ServicePort port3 = createPort(2, Continent.AS, 3);
         //when
-        PortsFilter filter = new PortsFilter(Continent.AF, Continent.AS);
-        List<ServicePort> portsOfOrigin = filter.getPortsOfOrigin(ImmutableList.of(port1, port2, port3));
+        PortsFilter filter = new PortsFilter(ImmutableList.of(port1, port2, port3));
+        List<ServicePort> portsOfOrigin = filter.getPortsOfOrigin(Continent.AF, Continent.AS);
 
         //then
         assertThat(portsOfOrigin).containsOnly(port2);
