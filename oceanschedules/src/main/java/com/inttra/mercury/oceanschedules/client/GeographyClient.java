@@ -9,7 +9,13 @@ import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import lombok.extern.slf4j.Slf4j;
 
 import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 /**
  * handles retrieving of geo-location data from network services

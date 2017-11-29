@@ -10,12 +10,21 @@ import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeSe
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
-import com.inttra.mercury.oceanschedules.util.*;
+import com.inttra.mercury.oceanschedules.util.ResourceOwner;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchEnrichmentFields;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import com.inttra.mercury.oceanschedules.util.thread.MdcThreadFactory;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.MultivaluedMap;
-import java.util.*;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
