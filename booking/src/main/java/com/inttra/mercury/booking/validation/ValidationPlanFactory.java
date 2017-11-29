@@ -14,14 +14,19 @@ public class ValidationPlanFactory {
 	
 	private CarrierValidations carrierValidations;
 	
+	private SubmitterValidations submitterValidations;
+	
 	@Inject
-	public ValidationPlanFactory(CarrierValidations carrierValidations) {
+	public ValidationPlanFactory(CarrierValidations carrierValidations, SubmitterValidations submitterValidations) {
 		this.carrierValidations = carrierValidations;
+		this.submitterValidations = submitterValidations;
 	}
 
 	public ValidationPlan newValidationPlan(Input input, ValidationContext context) {
 
 		List<ValidationRule> rules = new ArrayList<ValidationRule>();
+		
+		rules.add(ValidationSupport::mustBeJsr303Valid);
 		
 		if (input.getAction() == BookingAction.AMEND ||	input.getAction() == BookingAction.CANCEL) {
 			rules.add(carrierValidations::bookingMustExist);

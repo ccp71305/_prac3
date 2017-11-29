@@ -42,4 +42,8 @@ public class ValidationPlan {
 		
 	}
 
+	List<ValidationRule> getRules() { 
+		return rules;
+	}
+	
 }
