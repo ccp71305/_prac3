@@ -10,25 +10,18 @@ import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeSe
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
-import com.inttra.mercury.oceanschedules.util.ResourceOwner;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchEnrichmentFields;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import com.inttra.mercury.oceanschedules.util.*;
+import com.inttra.mercury.oceanschedules.util.thread.MdcThreadFactory;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.ws.rs.core.MultivaluedMap;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import javax.ws.rs.core.MultivaluedMap;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * This class handles the logic behind a call to the schedule resource. This includes reaching out
@@ -151,7 +144,6 @@ public class ScheduleService {
      * schedule object responses
      *
      * @param serviceDiscoveryApis
-     * @param queryParams
      * @return
      */
     private List<Schedule> aggregateCarrierSchedules(
@@ -175,13 +167,12 @@ public class ScheduleService {
      * schedule response, and handles enrichment of that response
      *
      * @param serviceDiscoveryApis are each submitted to individual threads for handling
-     * @param queryParams are the original resolved query parameters submitted by the schedule api
      * consumer
      * @return
      */
     private Function<Integer, CompletableFuture<List<Schedule>>> executeScheduleListFuture(
             List<ServiceDiscoveryConfig> serviceDiscoveryApis) {
-        ExecutorService executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
+        ExecutorService executorService = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors(), new MdcThreadFactory());
         return (Integer index) -> CompletableFuture.supplyAsync(() -> {
             try {
                 return restExchangeService.exchange(serviceDiscoveryApis.get(index), Map.class);
@@ -192,7 +183,7 @@ public class ScheduleService {
                 return handleCarrierResourceCompletionException(ex, index,
                         serviceDiscoveryApis, executorService);
             }
-        }).thenApply((List<Map> restResponses) -> {
+        },executorService).thenApply((List<Map> restResponses) -> {
             try {
                 return translatorService.translateCarrierSchedules(serviceDiscoveryApis.get(
                         index), restResponses);
