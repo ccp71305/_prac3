@@ -14,8 +14,10 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static java.util.Arrays.asList;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -59,7 +61,7 @@ public class BookingLoaderServiceTest {
         List<Integer> processIdList = asList(1, 2, 3, 4, 5);
         List<BookingRecord> records = asList(new BookingRecord(), new BookingRecord());
         given(bookingRepositoryMock.select(eq(processIdList), any(), any(), any(), any())).willReturn(records);
-        given(bookingNoticeMapperMock.map(any())).willReturn(new BookingNotice());
+        given(bookingNoticeMapperMock.map(any(), any())).willReturn(new BookingNotice());
 
         //when
         List<BookingNotice> notices = bookingLoaderService.loadBookings(processIdList);
@@ -82,7 +84,7 @@ public class BookingLoaderServiceTest {
     public void shouldUseCorrectParamsForBookingsRetrieval() {
         //given
         List<Integer> processIdList = asList(1, 2, 3);
-        List<Integer> knownBookerIds = asList(PARENT_PARTICIPANT_INTTRA_ID, KNOWN_INTTRA_COMPANY_ID_1, KNOWN_INTTRA_COMPANY_ID_2);
+        Set<Integer> knownBookerIds = new HashSet<>(asList(PARENT_PARTICIPANT_INTTRA_ID, KNOWN_INTTRA_COMPANY_ID_1, KNOWN_INTTRA_COMPANY_ID_2));
         List<Integer> knownReferenceTypes = asList(11, 6, 3, 12, 10);
         List<Integer> knownPartyTypes = asList(5, 3);
         List<Integer> knownBookingStatuses = asList(1, 3, 4, 5, 6);

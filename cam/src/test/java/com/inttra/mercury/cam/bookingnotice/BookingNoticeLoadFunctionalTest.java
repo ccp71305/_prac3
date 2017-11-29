@@ -96,6 +96,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
         assertThat(actualBookingNoticeList.get(0).getReferences()).hasSize(2);
         assertThat(actualBookingNoticeList.get(0).getParties()).hasSize(1);
         assertThat(actualBookingNoticeList.get(0).getContainers()).hasSize(1);
+        assertThat(actualBookingNoticeList.get(0).getBookerParticipantId()).isEqualTo("190");
     }
 
     @Test
