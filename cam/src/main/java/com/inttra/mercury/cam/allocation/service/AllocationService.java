@@ -125,7 +125,7 @@ public class AllocationService {
 
         List<RichAllocation> filteredAllocations = richAllocation.stream()
                 .filter(allocation -> searchCriteria.getCarrierParticipantId().equals(allocation.getSupply().getDetails().getCarrierParticipantId()))
-                .filter(allocation -> searchCriteria.getContractNumber().equals(allocation.getSupply().getDetails().getContractNumber())).collect(toList());
+                .filter(allocation -> searchCriteria.getContractNumber().equalsIgnoreCase(allocation.getSupply().getDetails().getContractNumber())).collect(toList());
 
         return new ArrayList<>(filteredAllocations);
     }
