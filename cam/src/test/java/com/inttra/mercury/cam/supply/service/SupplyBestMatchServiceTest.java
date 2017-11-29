@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
-import com.inttra.mercury.cam.core.enricher.SupplyPortOfLoadEnricher;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.CarrierServicePort;
@@ -97,7 +96,7 @@ public class SupplyBestMatchServiceTest {
     private SupplyExternalDataValidator validator;
 
     @Mock
-    private SupplyPortOfLoadEnricher supplyEnricher;
+    private SupplyOutboundEnricher supplyEnricher;
 
     private SupplyBestMatchService supplyBestMatchService;
 

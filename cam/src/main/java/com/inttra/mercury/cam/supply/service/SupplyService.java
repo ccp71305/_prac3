@@ -14,7 +14,6 @@ import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 
 import javax.inject.Inject;
-import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.NotFoundException;
 import java.util.List;
@@ -29,7 +28,7 @@ public class SupplyService {
     private final SupplyFactory supplyFactory;
     private final AuditService auditService;
     private final ContractTrackerService contractTrackerService;
-    private final Enricher<Supply> supplyEnricher;
+    private final Enricher<Supply> supplyOutboundEnricher;
 
     @Inject
     public SupplyService(SupplyDao supplyDao,
@@ -38,7 +37,7 @@ public class SupplyService {
                          SupplyExternalDataValidator supplyExternalDataValidator,
                          SupplyFactory supplyFactory,
                          AuditService auditService,
-                         @Named("supplyEnricher") Enricher<Supply> supplyEnricher,
+                         SupplyOutboundEnricher supplyOutboundEnricher,
                          ContractTrackerService contractTrackerService) {
 
         this.supplyDao = supplyDao;
@@ -47,7 +46,7 @@ public class SupplyService {
         this.supplyExternalDataValidator = supplyExternalDataValidator;
         this.supplyFactory = supplyFactory;
         this.auditService = auditService;
-        this.supplyEnricher = supplyEnricher;
+        this.supplyOutboundEnricher = supplyOutboundEnricher;
         this.contractTrackerService = contractTrackerService;
     }
 
@@ -55,14 +54,14 @@ public class SupplyService {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         Optional<Supply> supplyOptional = supplyDao.findOne(supplyId)
                 .filter(s -> s.getGlobalParticipantId() == globalParticipantId);
-        supplyOptional.ifPresent(supplyEnricher::enrich);
+        supplyOptional.ifPresent(supplyOutboundEnricher::enrich);
         return supplyOptional;
     }
 
     public List<Supply> find(Integer inttraCompanyId, YearAndWeek from, YearAndWeek to) throws NetworkParticipantNotFoundException {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         List<Supply> supplies = supplyDao.findSupplies(globalParticipantId, from, to);
-        supplyEnricher.enrich(supplies);
+        supplyOutboundEnricher.enrich(supplies);
         return supplies;
     }
 
