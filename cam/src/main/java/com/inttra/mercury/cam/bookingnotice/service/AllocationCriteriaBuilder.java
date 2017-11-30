@@ -70,7 +70,7 @@ public class AllocationCriteriaBuilder {
                     portOfDischargeLocationId,
                     teuQuantity,
                     parentBookerNetworkParticipantId,
-                    getBookerInttraCompanyId(Integer.parseInt(bookingNotice.getBookerParticipantId())),
+                    getBookerInttraCompanyId(bookingNotice.getBookerParticipantId()),
                     consignorCustomerId,
                     consigneeCustomerId,
                     containerType);
