@@ -86,7 +86,7 @@ public class BookingNoticeSubmitterService {
                 bookingNotice.setSource(BookingNoticeSourceType.External.toString());
             }
             if (bookingNotice.getBookerParticipantId() == null) {
-                bookingNotice.setBookerParticipantId(principal != null ? principal.getCompanyId().toString() : "");
+                bookingNotice.setBookerParticipantId(principal != null ? principal.getNetworkParticipantId().toString() : "");
             }
 
             bookingNotice.setAudit(auditService.generateAudit(bookingNotice, principal));

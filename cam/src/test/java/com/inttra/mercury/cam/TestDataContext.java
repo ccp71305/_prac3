@@ -128,6 +128,7 @@ public abstract class TestDataContext {
     private User createUser() {
         User user = new User();
         user.setCompanyId(COMPANY_ID);
+        user.setNetworkParticipantId(123);
         return user;
     }
 

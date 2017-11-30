@@ -21,13 +21,11 @@ import static java.util.Comparator.comparing;
 @Slf4j
 public class BookingNoticePoller {
 
+    public static final String LOCK_NAME = "bookingNoticePollerLock";
     private static final String AUDIT_PROCESS_LOAD_TYPE = "S3_TO_REDSHIFT";
     private static final String AUDIT_PROCESS_TARGET_NAME = "UDL_BOOKING";
     private static final String AUDIT_BATCH_LOAD_STATUS = "S3_TO_REDSHIFT_COMPLETE";
     private static final String AUDIT_BATCH_NAME = "BK2";
-
-    public static final String LOCK_NAME = "bookingNoticePollerLock";
-
     private final LockClient lockClient;
     private final AuditRepository auditProcessRepository;
     private final BookingLoaderService bookingLoaderService;

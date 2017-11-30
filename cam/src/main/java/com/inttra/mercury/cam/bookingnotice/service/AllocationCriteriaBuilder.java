@@ -48,13 +48,13 @@ public class AllocationCriteriaBuilder {
             Integer portOfDischargeLocationId = getLocationId(bookingNotice.getLastMainCarriage().getPortOfDischargeUNLoc());
             Integer teuQuantity = getTeuQuantity(bookingNotice).intValue();
             String contractNumber = BookingNoticeUtil.getReference(bookingNotice, ReferenceType.CarrierContractNumber).orElse(null);
-            Integer globalCustomerId = getCustomerParticipantId(Integer.valueOf(bookingNotice.getBookerParticipantId()));
+            Integer parentBookerNetworkParticipantId = Integer.valueOf(bookingNotice.getBookerParticipantId());
             Integer consignorCustomerId = BookingNoticeUtil.getParty(bookingNotice, Shipper)
-                                            .flatMap(party -> getCustomerParticipantId(party.getPartnerAlias(), globalCustomerId))
-                                            .orElse(null);
+                    .flatMap(party -> getCustomerParticipantId(party.getPartnerAlias(), parentBookerNetworkParticipantId))
+                    .orElse(null);
             Integer consigneeCustomerId = BookingNoticeUtil.getParty(bookingNotice, Consignee)
-                                            .flatMap(party -> getCustomerParticipantId(party.getPartnerAlias(), globalCustomerId))
-                                            .orElse(null);
+                    .flatMap(party -> getCustomerParticipantId(party.getPartnerAlias(), parentBookerNetworkParticipantId))
+                    .orElse(null);
 
             if (consignorCustomerId == null && consigneeCustomerId == null) {
                 throw new InvalidBookingNoticeException("Can't resolve any customers in the Booking");
@@ -69,8 +69,8 @@ public class AllocationCriteriaBuilder {
                     portOfLoadLocationId,
                     portOfDischargeLocationId,
                     teuQuantity,
-                    globalCustomerId,
-                    Integer.parseInt(bookingNotice.getBookerParticipantId()), //TODO:
+                    parentBookerNetworkParticipantId,
+                    getBookerInttraCompanyId(Integer.parseInt(bookingNotice.getBookerParticipantId())),
                     consignorCustomerId,
                     consigneeCustomerId,
                     containerType);
@@ -113,10 +113,10 @@ public class AllocationCriteriaBuilder {
                 .getId();
     }
 
-    private Integer getCustomerParticipantId(Integer customerInttraId) {
-        return networkParticipantClient.getNetworkParticipantByInttraCompanyId(customerInttraId)
-                .orElseThrow(() -> new InvalidBookingNoticeException("Can't find customer for given InttraId: " + customerInttraId))
-                .getId();
+    private Integer getBookerInttraCompanyId(Integer networkParticipantId) {
+        return networkParticipantClient.getNetworkParticipantById(networkParticipantId)
+                .orElseThrow(() -> new InvalidBookingNoticeException("Can't find inttra id for given network participant id: " + networkParticipantId))
+                .getInttraCompanyId();
     }
 
     private Optional<Integer> getCustomerParticipantId(String alias, Integer globalParticipantId) {

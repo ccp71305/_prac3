@@ -121,7 +121,7 @@ public class BookingNoticeSubmitterServiceTest {
     public void shouldAttachAuditToBookingNoticeRecord() {
         //given
         BookingNotice bookingNotice = new BookingNotice();
-        InttraPrincipal user = User.builder().companyId(1).build();
+        InttraPrincipal user = User.builder().companyId(1).networkParticipantId(1).build();
         Audit audit = new Audit();
 
         given(auditServiceMock.generateAudit(bookingNotice, user)).willReturn(audit);
