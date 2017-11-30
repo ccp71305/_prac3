@@ -66,11 +66,6 @@ auditDataSource:
   minSize: 1
   maxSize: 5
 
-bookingNoticePollerConfig:
-  bookingNoticePollIntervalInSec: 3600
-  auditProcessQueryLimit: 50
-  defaultLastAuditProcessId: 2124902
-
 parentCompanyInttraIds: [834286]
 
 dynamoDBPrefix: inttra2_pr_cfast_
