@@ -56,18 +56,19 @@ public class AllocationMatchingService {
         AllocationSearchCriteria searchCriteria;
         try {
             searchCriteria = allocationMatchingHelper.prepareAllocationSearchCriteria(requestNotice);
-            log.info("Allocation Search by Request Parameters - FFRef : {} ; SearchCriteria : {}",
+            log.info("Allocation Matching by Request Params -> FFRef : {} -> {}",
                     requestNotice.getFreightForwarderReference(),
                     searchCriteria);
         } catch (UnableToCreateSearchCriteriaException e) {
             log.error(e.getMessage());
             return Optional.empty();
         }
-        List<Allocation> allocations = allocationService.findAllocations(searchCriteria).stream()
+        List<Allocation> allocations = allocationService.findAllocations(requestNotice.getFreightForwarderReference(), searchCriteria).stream()
                 .filter(allocation -> Objects.isNull(allocation.getFFReferenceNumber()))
                 .collect(toList());
-        log.info("Allocation Search Results Count :" + (allocations != null ? allocations.size() : 0));
-        return reduceAllocationChoicesByTeu(allocations, searchCriteria.getTeuQuantity());
+        Optional<Allocation> allocationsReducedByTeu = reduceAllocationChoicesByTeu(allocations, searchCriteria.getTeuQuantity());
+        log.info("Forecasts filtered based on teu rules true/false  -> FFRef : {} -> {}", requestNotice.getFreightForwarderReference(), allocationsReducedByTeu.isPresent());
+        return allocationsReducedByTeu;
     }
 
     private Optional<Allocation> reduceAllocationChoicesByTeu(List<Allocation> allocations, Integer teuQuantity) {
@@ -113,10 +114,12 @@ public class AllocationMatchingService {
         Allocation allocation = null;
         try {
             allocation = matchAllocation(requestNotice);
+            log.info("Booking Notice Request Matched Allocation -> FFRef : {} , ForecastId :{} , AllocationId :{}",
+                    requestNotice.getFreightForwarderReference(), allocation.getForecastId(), allocation.getAllocationId());
             allocation.setFFReferenceNumber(requestNotice.getFreightForwarderReference());
             allocation.setInttraReferenceNumber(requestNotice.getInttraReference());
         } catch (UnableToMatchAllocationException e) {
-            log.warn("Could not match booking request with allocation");
+            log.warn("Booking Notice Request could not Match Allocation -> FFRef : {}", requestNotice.getFreightForwarderReference());
         }
         return allocation;
     }

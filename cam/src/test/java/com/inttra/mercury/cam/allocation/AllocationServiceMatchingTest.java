@@ -96,7 +96,7 @@ public class AllocationServiceMatchingTest {
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
         //when
-        List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
+        List<Allocation> allocations = allocationService.findAllocations("", searchCriteria);
 
         //then
         assertThat(allocations.size()).isEqualTo(2);
@@ -111,7 +111,7 @@ public class AllocationServiceMatchingTest {
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
         //when
-        List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
+        List<Allocation> allocations = allocationService.findAllocations("", searchCriteria);
 
         //then
         assertThat(allocations.size()).isEqualTo(0);
@@ -126,7 +126,7 @@ public class AllocationServiceMatchingTest {
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
         //when
-        List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
+        List<Allocation> allocations = allocationService.findAllocations("", searchCriteria);
 
         //then
         assertThat(allocations.size()).isEqualTo(2);
@@ -141,7 +141,7 @@ public class AllocationServiceMatchingTest {
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
         //when
-        List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
+        List<Allocation> allocations = allocationService.findAllocations("", searchCriteria);
 
         //then
         assertThat(allocations.size()).isEqualTo(0);
@@ -155,7 +155,7 @@ public class AllocationServiceMatchingTest {
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
         //when
-        List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
+        List<Allocation> allocations = allocationService.findAllocations("", searchCriteria);
 
         //then
         assertThat(allocations.size()).isEqualTo(2);
@@ -169,7 +169,7 @@ public class AllocationServiceMatchingTest {
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
         //when
-        List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
+        List<Allocation> allocations = allocationService.findAllocations("", searchCriteria);
 
         //then
         assertThat(allocations.size()).isEqualTo(2);
@@ -183,7 +183,7 @@ public class AllocationServiceMatchingTest {
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
         //when
-        List<Allocation> allocations = allocationService.findAllocations(searchCriteria);
+        List<Allocation> allocations = allocationService.findAllocations("", searchCriteria);
 
         //then
         assertThat(allocations.size()).isEqualTo(0);

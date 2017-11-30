@@ -110,13 +110,19 @@ public class AllocationService {
                 .collect(toList());
     }
 
-    public List<Allocation> findAllocations(AllocationSearchCriteria searchCriteria) {
+    public List<Allocation> findAllocations(String ffRef, AllocationSearchCriteria searchCriteria) {
         List<Forecast> forecasts = forecastService.find(searchCriteria.getInttraCompanyId(), YearAndWeek.valueOf(searchCriteria.getYearWeek()),
                 YearAndWeek.valueOf(searchCriteria.getYearWeek().intValue()));
 
         List<Forecast> forecastsFiltered = filterByForecast(searchCriteria, forecasts);
+        log.info("Forecasts filtered based on forecast params -> FFRef : {} -> {}", forecastsFiltered.size(), ffRef);
+
         List<RichAllocation> richAllocations = filterBySupply(searchCriteria, forecastsFiltered);
+        log.info("Forecasts filtered based on supply params -> FFRef : {} -> {}", richAllocations.size(), ffRef);
+
         List<Allocation> allocations = filterAllocationByPOL(searchCriteria, richAllocations);
+        log.info("Forecasts filtered based on forecast pol -> FFRef : {} -> {}", forecastsFiltered.size(), ffRef);
+
         return allocations;
     }
 

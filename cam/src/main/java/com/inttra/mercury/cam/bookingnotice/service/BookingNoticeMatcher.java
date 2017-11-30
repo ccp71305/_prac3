@@ -15,6 +15,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.stream.Collectors;
@@ -39,27 +40,50 @@ public class BookingNoticeMatcher {
     }
 
     public void matchAllocations(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNotices) {
-        Map<String, Allocation> ffRefToAllocationMap = allocationMatchingService.matchAllocations(inttraPrincipal, getRequestNotices(bookingNotices));
+        Map<String, Allocation> ffRefToAllocationMap = newAllocationMatching(inttraPrincipal, bookingNotices);
         Map<String, AllocationBookingIdentifiers> ffRefToAllocationBookingIdentifiersMap = transform(ffRefToAllocationMap);
         Map<String, List<BookingNotice>> ffRefToBookingNoticesMap = groupBookingNoticesByFreightForwarderRef(bookingNotices);
         Map<String, List<BookingNotice>> inttraRefToBookingNoticesMap = groupBookingNoticesByInttraRef(bookingNotices);
         ffRefToAllocationBookingIdentifiersMap = matchAllocationsWithIdentifiers(inttraPrincipal, ffRefToBookingNoticesMap, inttraRefToBookingNoticesMap, ffRefToAllocationBookingIdentifiersMap);
 
         ffRefToAllocationBookingIdentifiersMap.forEach((ffRef, allocationBookingIdentifiers) -> {
+            log.info("Processing FFRef : {}, Allocation Id :{}, Forecast Id : {}",
+                    ffRef, allocationBookingIdentifiers.getAllocation().getAllocationId(),
+                    allocationBookingIdentifiers.getAllocation().getForecastId());
             String inttraRef = allocationBookingIdentifiers.getInttraReferenceNumber();
             List<BookingNotice> bkNotices = getBookingNotices(ffRefToBookingNoticesMap, inttraRefToBookingNoticesMap, ffRef, inttraRef);
             List<BookingNotice> allbookingNotices = addBookingNoticesFromAllSources(ffRef, inttraRef, bkNotices);
             BookingAllocation bookingAllocation = getBookingAllocation(allbookingNotices);
-            bookingNoticeMatcherHelper.updateAllocations(inttraPrincipal, ffRef, inttraRef, bookingAllocation, allocationBookingIdentifiers.getAllocation());
-            bookingNoticeMatcherHelper.updateContracts(inttraPrincipal, bookingAllocation, allocationBookingIdentifiers.getAllocation());
-            if (ffRefToBookingNoticesMap.containsKey(ffRef)) {
-                updateBookingNoticeForRequest(bookingNotices, allocationBookingIdentifiers);
-                if (bookingAllocation != null) {
-                    updateBookingNoticeForTermination(allbookingNotices, bookingAllocation, allocationBookingIdentifiers);
+            if (bookingAllocation != null) {
+                log.info("FFRef : {} -> Booking State - {}, teu : {}", ffRef, bookingAllocation.getState(), bookingAllocation.getTeu());
+                bookingNoticeMatcherHelper.updateAllocations(inttraPrincipal, ffRef, inttraRef, bookingAllocation, allocationBookingIdentifiers.getAllocation());
+                bookingNoticeMatcherHelper.updateContracts(inttraPrincipal, bookingAllocation, allocationBookingIdentifiers.getAllocation());
+                if (ffRefToBookingNoticesMap.containsKey(ffRef) && BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {
+                    updateBookingNoticeForTermination(allbookingNotices, allocationBookingIdentifiers);
                 }
             }
         });
     }
+
+    private Map<String, Allocation> newAllocationMatching(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNotices) {
+        Map<String, Allocation> ffRefToAllocationMap = allocationMatchingService.matchAllocations(inttraPrincipal, getRequestNotices(bookingNotices));
+        ffRefToAllocationMap.forEach((ffRef, allocation) -> {
+                    Optional<BookingNotice> bookingNotice = getRequestNoticesByFFRef(bookingNotices, ffRef);
+                    if (bookingNotice.isPresent()) {
+                        bookingNoticeMatcherHelper.updateBookingNoticeForAllocate(bookingNotice.get(), allocation);
+                    }
+                }
+        );
+        return ffRefToAllocationMap;
+    }
+
+    private Optional<BookingNotice> getRequestNoticesByFFRef(List<BookingNotice> bookingNotices, String ffRef) {
+        return bookingNotices.stream()
+                .filter(notice -> BookingState.REQUEST.getCode().equals(notice.getState()))
+                .filter(notice -> notice.getFreightForwarderReference().equals(ffRef))
+                .findFirst();
+    }
+
 
     private Map<String, AllocationBookingIdentifiers> transform(Map<String, Allocation> ffRefToAllocationMap) {
         return ffRefToAllocationMap.entrySet().stream().
@@ -223,21 +247,12 @@ public class BookingNoticeMatcher {
         return freightForwarderRef;
     }
 
-    private void updateBookingNoticeForRequest(List<BookingNotice> bookingNotices,
-                                               AllocationBookingIdentifiers allocationBookingIdentifiers) {
-        bookingNotices.stream()
-                .filter(bookingNotice -> BookingState.REQUEST.getCode().equals(bookingNotice.getState()))
-                .findFirst()
-                .ifPresent(bookingNotice -> bookingNoticeMatcherHelper.updateBookingNoticeForAllocate(bookingNotice, allocationBookingIdentifiers.getAllocation()));
-    }
-
     private void updateBookingNoticeForTermination(List<BookingNotice> allbookingNotices,
-                                                   BookingAllocation bookingAllocation, AllocationBookingIdentifiers allocationBookingIndentifiers) {
-        if (BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {
-            allbookingNotices.stream()
-                    .filter(bookingNotice -> BookingState.REQUEST.getCode().equals(bookingNotice.getState()))
-                    .findFirst()
-                    .ifPresent(bookingNotice -> bookingNoticeMatcherHelper.updateBookingNoticeForRelease(bookingNotice, allocationBookingIndentifiers.getAllocation()));
-        }
+                                                   AllocationBookingIdentifiers allocationBookingIndentifiers) {
+        allbookingNotices.stream()
+                .filter(bookingNotice -> BookingState.REQUEST.getCode().equals(bookingNotice.getState()))
+                .filter(bookingNotice -> Objects.nonNull(bookingNotice.getAllocationId()))
+                .findFirst()
+                .ifPresent(bookingNotice -> bookingNoticeMatcherHelper.updateBookingNoticeForRelease(bookingNotice));
     }
 }

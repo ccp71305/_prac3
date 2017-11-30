@@ -92,8 +92,8 @@ public class BookingNoticeMapperTest {
         BookingNotice notice = mapper.map(booking, singletonMap(bookerInttraId, participant));
 
         //then
-        assertThat(notice.getBookerParticipantId()).isEqualTo(PARENT_PARTICIPANT_ID.toString());
-}
+        assertThat(notice.getBookerParticipantId()).isEqualTo(PARENT_PARTICIPANT_ID);
+    }
 
     @Test
     public void shouldNotSetScacIfNotPresent() {

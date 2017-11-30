@@ -59,7 +59,7 @@ public class AllocationMatchingServiceTest {
     public void shouldMatchRequestParamsWithAllocations() throws UnableToMatchAllocationException {
         //given
         given(allocationMatchingHelper.prepareAllocationSearchCriteria(any(BookingNotice.class))).willReturn(allocationSearchCriteria);
-        given(allocationService.findAllocations(any(AllocationSearchCriteria.class))).willReturn(Arrays.asList(allocation));
+        given(allocationService.findAllocations(any(), any(AllocationSearchCriteria.class))).willReturn(Arrays.asList(allocation));
 
         //when
         Map<String, Allocation> map = allocationMatchingService
@@ -75,7 +75,7 @@ public class AllocationMatchingServiceTest {
     public void shouldNotMatchRequestParamsWithAllocations() throws UnableToMatchAllocationException {
         //given
         given(allocationMatchingHelper.prepareAllocationSearchCriteria(any(BookingNotice.class))).willReturn(allocationSearchCriteria);
-        given(allocationService.findAllocations(any(AllocationSearchCriteria.class))).willReturn(new ArrayList<>());
+        given(allocationService.findAllocations(any(), any(AllocationSearchCriteria.class))).willReturn(new ArrayList<>());
 
         //when
         Map<String, Allocation> map = allocationMatchingService
@@ -88,7 +88,7 @@ public class AllocationMatchingServiceTest {
     @Test
     public void shouldMatchFreightForwarderRefWithAllocations() throws UnableToMatchAllocationException {
         //given
-        given(allocationService.findAllocations(any(), any())).willReturn(Optional.of(allocation));
+        given(allocationService.findAllocations(any(InttraPrincipal.class), any())).willReturn(Optional.of(allocation));
 
         //when
         Allocation allocation = allocationMatchingService.matchAllocation(inttraPrincipal, "FFREF");

@@ -49,17 +49,14 @@ public class BookingNoticeMatcherHelper {
     void updateAllocations(InttraPrincipal inttraPrincipal, String ffReference, String inttraReference,
                            BookingAllocation bookingAllocation,
                            Allocation allocation) {
-        if (bookingAllocation != null) {
-            log.info("Allocation Action -" + bookingAllocation.getState() + "; teu -" + bookingAllocation.getTeu());
-            if (BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {
-                allocationMatchingService.persist(inttraPrincipal, allocation,
-                        inttraReference,
-                        ffReference, bookingAllocation.getTeu());
-            } else if (BookingAllocationStateType.Confirmed.equals(bookingAllocation.getState())) {
-                allocationMatchingService.persist(inttraPrincipal, allocation,
-                        inttraReference,
-                        ffReference, bookingAllocation.getTeu());
-            }
+        if (BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {
+            allocationMatchingService.persist(inttraPrincipal, allocation,
+                    inttraReference,
+                    ffReference, bookingAllocation.getTeu());
+        } else if (BookingAllocationStateType.Confirmed.equals(bookingAllocation.getState())) {
+            allocationMatchingService.persist(inttraPrincipal, allocation,
+                    inttraReference,
+                    ffReference, bookingAllocation.getTeu());
         }
     }
 
@@ -69,7 +66,7 @@ public class BookingNoticeMatcherHelper {
         bookingNoticeDao.save(bookingNotice);
     }
 
-    void updateBookingNoticeForRelease(BookingNotice bookingNotice, Allocation allocation) {
+    void updateBookingNoticeForRelease(BookingNotice bookingNotice) {
         bookingNotice.setAllocationId(null);
         bookingNoticeDao.save(bookingNotice);
     }
@@ -79,18 +76,16 @@ public class BookingNoticeMatcherHelper {
     }
 
     void updateContracts(InttraPrincipal inttraPrincipal, BookingAllocation bookingAllocation, Allocation allocation) {
-        if (bookingAllocation != null) {
-            Optional<Supply> supply = supplyService.findOne(inttraPrincipal.getCompanyId(), allocation.getSupplyId());
-            String contractId = supply.get().getDetails().getContractId();
-            if (BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {
-                Booking booking = new Booking(allocation.getAllocationId(), allocation.getFFReferenceNumber(),
-                        allocation.getInttraReferenceNumber(), -1);
-                contractService.updateContracts(inttraPrincipal, contractId, booking);
-            } else if (BookingAllocationStateType.Confirmed.equals(bookingAllocation.getState())) {
-                Booking booking = new Booking(allocation.getAllocationId(), allocation.getFFReferenceNumber(),
-                        allocation.getInttraReferenceNumber(), allocation.getBookedTeu());
-                contractService.updateContracts(inttraPrincipal, contractId, booking);
-            }
+        Optional<Supply> supply = supplyService.findOne(inttraPrincipal.getCompanyId(), allocation.getSupplyId());
+        String contractId = supply.get().getDetails().getContractId();
+        if (BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {
+            Booking booking = new Booking(allocation.getAllocationId(), allocation.getFFReferenceNumber(),
+                    allocation.getInttraReferenceNumber(), -1);
+            contractService.updateContracts(inttraPrincipal, contractId, booking);
+        } else if (BookingAllocationStateType.Confirmed.equals(bookingAllocation.getState())) {
+            Booking booking = new Booking(allocation.getAllocationId(), allocation.getFFReferenceNumber(),
+                    allocation.getInttraReferenceNumber(), allocation.getBookedTeu());
+            contractService.updateContracts(inttraPrincipal, contractId, booking);
         }
     }
 
