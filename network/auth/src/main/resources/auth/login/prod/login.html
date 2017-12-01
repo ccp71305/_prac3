@@ -64,7 +64,7 @@
         {el: '#okta-login-container'},
         function (res) {
             if (res.status === 'SUCCESS') {
-                var tokenFullUrl = "{0}//mercury-api.{1}/network/auth/token" + "?sessionToken=" + res.session.token;
+                var tokenFullUrl = "{0}//mercury-api.ship.{1}/network/auth/token" + "?sessionToken=" + res.session.token;
                 var hostArr = window.location.hostname.split('.');
                 hostArr.shift();
                 var domainUrl = hostArr.join('.');
