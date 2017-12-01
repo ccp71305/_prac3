@@ -2,10 +2,11 @@ package com.inttra.mercury.oceanschedules.request;
 
 import com.google.common.collect.Multimap;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import static com.inttra.mercury.oceanschedules.request.RequestConfiguratorHelper.buildHandledRequestParameters;
+import static com.inttra.mercury.oceanschedules.request.RequestConfiguratorHelper.extractUnlocCodes;
+import static com.inttra.mercury.oceanschedules.request.RequestConfiguratorHelper.setScacCode;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
-import static com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria.DESTINATION_PORT;
-import static com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria.ORIGIN_PORT;
 import static com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria.SEARCH_DATE;
 import static com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE;
 import static com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria.WEEKS_OUT;
@@ -55,8 +56,10 @@ public class WeccLinesScheduleRequestConfigurator implements ApiRequestConfigura
     public Set<ServiceDiscoveryConfig> apply(ServiceDiscoveryConfig serviceDiscoveryConfig,
             Map<String, Object> requestQueryParameters) {
         Set<ServiceDiscoveryConfig> serviceDiscoveryConfigs = new HashSet<>();
-        Set<String> originUnlocCodes = extractOriginUnlocCodes(requestQueryParameters);
-        Set<String> destinationUnlocCodes = extractDestinationUnlocCodes(requestQueryParameters);
+        Set<String> originUnlocCodes = extractUnlocCodes(requestQueryParameters,
+                ScheduleSearchRequiredCriteria.ORIGIN_PORT);
+        Set<String> destinationUnlocCodes = extractUnlocCodes(requestQueryParameters,
+                ScheduleSearchRequiredCriteria.DESTINATION_PORT);
         if (!originUnlocCodes.isEmpty() && !destinationUnlocCodes.isEmpty()) {
             Multimap<String, String> originDestinationPermutations = FunctionUtils.
                     calculatePermutations().apply(originUnlocCodes, destinationUnlocCodes);
@@ -64,31 +67,6 @@ public class WeccLinesScheduleRequestConfigurator implements ApiRequestConfigura
                     serviceDiscoveryConfig, requestQueryParameters);
         }
         return serviceDiscoveryConfigs;
-    }
-
-    private Set<String> extractOriginUnlocCodes(Map<String, Object> requestQueryParameters) {
-        return extractUnlocCodes(requestQueryParameters, ScheduleSearchRequiredCriteria.ORIGIN_PORT);
-    }
-
-    private Set<String> extractDestinationUnlocCodes(Map<String, Object> requestQueryParameters) {
-        return extractUnlocCodes(requestQueryParameters,
-                DESTINATION_PORT);
-    }
-
-    private Set<String> extractUnlocCodes(Map<String, Object> requestQueryParameters,
-            ScheduleSearchRequiredCriteria scheduleSearchRequiredCriteria) {
-        Set<String> unlocCodes = new HashSet<>();
-        if (ORIGIN_PORT.equals(scheduleSearchRequiredCriteria) ||
-                DESTINATION_PORT.equals(scheduleSearchRequiredCriteria)) {
-            if (mapContainsKey(requestQueryParameters, scheduleSearchRequiredCriteria.
-                    getAttribute())) {
-                String originUnlocCodeString = requestQueryParameters.get(
-                        scheduleSearchRequiredCriteria.getAttribute()).toString();
-                unlocCodes.addAll(Arrays.asList(originUnlocCodeString.split(
-                        COMMA_REGEX_PATTERN_QUOTE)));
-            }
-        }
-        return unlocCodes;
     }
 
     private Set<ServiceDiscoveryConfig> mapAllQueryParameters(
@@ -113,7 +91,8 @@ public class WeccLinesScheduleRequestConfigurator implements ApiRequestConfigura
                         serviceDiscoveryConfig.getId())) {
                     CarrierData carrierData = carrierDataMapping.get(serviceDiscoveryConfig.getId());
                     if (carrierData != null) {
-                        setScacCode(carrierData.getScacCode(), weccLinesQueryParameters);
+                        setScacCode(WeccLinesQueryParameters.SCAC.getParam(),
+                                carrierData.getScacCode(), weccLinesQueryParameters);
                     }
                 }
             }
@@ -161,10 +140,6 @@ public class WeccLinesScheduleRequestConfigurator implements ApiRequestConfigura
         }
     }
 
-    private void setScacCode(String scacCode, Map<String, Object> weccLinesQueryParameters) {
-        weccLinesQueryParameters.put(WeccLinesQueryParameters.SCAC.getParam(), scacCode);
-    }
-
     /**
      * builds multiple ServiceDiscoveryConfig objects based on permutations, if
      * any, to support nearby origin and destination ports
@@ -199,17 +174,6 @@ public class WeccLinesScheduleRequestConfigurator implements ApiRequestConfigura
             });
         }
         return serviceDiscoveryConfigs;
-    }
-
-    private Map<String, Object> buildHandledRequestParameters(
-            Map<String, Object> requestQueryParameters,
-            String origin,
-            String destination) {
-        Map<String, Object> clonedRequestQueryParameters = SerializationUtils.clone(
-                (HashMap) requestQueryParameters);
-        clonedRequestQueryParameters.put(ORIGIN_PORT.getAttribute(), origin);
-        clonedRequestQueryParameters.put(DESTINATION_PORT.getAttribute(), destination);
-        return clonedRequestQueryParameters;
     }
 
     private void setOriginPortParameter(String originUnlocCode,

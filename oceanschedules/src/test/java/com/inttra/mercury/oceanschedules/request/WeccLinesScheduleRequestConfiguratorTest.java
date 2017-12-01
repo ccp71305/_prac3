@@ -4,12 +4,10 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import mockit.Deencapsulation;
 import mockit.integration.junit4.JMockit;
-import static org.hamcrest.CoreMatchers.is;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -65,173 +63,6 @@ public class WeccLinesScheduleRequestConfiguratorTest {
                 ServiceDiscoveryConfig, requestedQueryParams);
         Assert.assertEquals("Expected successful result from mock ", "USEWR", result.iterator().
                 next().getQueryParams().get("originPort").toString());
-    }
-
-    /**
-     * Test of extractOriginUnlocCodes, of class WeccLinesScheduleRequestConfigurator.
-     * null all
-     */
-    @Test
-    public void testExtractOriginUnlocCodesNullAll() {
-        System.out.println("testExtractOriginUnlocCodesNullAll");
-        weccLinesScheduleRequestConfiguratorMockUp.initializeExtractUnlocCodesSuccessMockUp();
-
-        Set<String> result = Deencapsulation.invoke(weccLinesScheduleRequestConfigurator,
-                "extractOriginUnlocCodes",
-                new Class<?>[]{Map.class}, (Object) null);
-        Assert.assertEquals("Expected USEWR returned as resolved unloc code", "USEWR", result.
-                iterator().next());
-    }
-
-    /**
-     * Test of extractOriginUnlocCodes, of class WeccLinesScheduleRequestConfigurator.
-     * success
-     */
-    @Test
-    public void testExtractOriginUnlocCodesSuccess() {
-        System.out.println("testExtractOriginUnlocCodesSuccess");
-        weccLinesScheduleRequestConfiguratorMockUp.initializeExtractUnlocCodesSuccessMockUp();
-        Map<String, Object> requestedQueryParams = weccLinesScheduleRequestConfiguratorMockUp.
-                getAllRequiredRequestParameters();
-
-        Set<String> result = Deencapsulation.invoke(weccLinesScheduleRequestConfigurator,
-                "extractOriginUnlocCodes",
-                new Class<?>[]{Map.class}, requestedQueryParams);
-        Assert.assertEquals("Expected USEWR returned as resolved unloc code", "USEWR", result.
-                iterator().next());
-    }
-
-    /**
-     * Test of extractDestinationUnlocCodes, of class WeccLinesScheduleRequestConfigurator.
-     * null all
-     */
-    @Test
-    public void testExtractDestinationUnlocCodesNullAll() {
-        System.out.println("testExtractDestinationUnlocCodesNullAll");
-        weccLinesScheduleRequestConfiguratorMockUp.initializeExtractUnlocCodesSuccessMockUp();
-
-        Set<String> result = Deencapsulation.invoke(weccLinesScheduleRequestConfigurator,
-                "extractDestinationUnlocCodes",
-                new Class<?>[]{Map.class}, (Object) null);
-        Assert.assertEquals("Expected destination unloc to be USEWR ", "USEWR", result.iterator().
-                next().toString());
-    }
-
-    /**
-     * Test of extractDestinationUnlocCodes, of class WeccLinesScheduleRequestConfigurator.
-     * success
-     */
-    @Test
-    public void testExtractDestinationUnlocCodesSuccess() {
-        System.out.println("testExtractDestinationUnlocCodesSuccess");
-        weccLinesScheduleRequestConfiguratorMockUp.initializeExtractUnlocCodesSuccessMockUp();
-        Map<String, Object> requestedQueryParams = weccLinesScheduleRequestConfiguratorMockUp.
-                getAllRequiredRequestParameters();
-
-        Set<String> result = Deencapsulation.invoke(weccLinesScheduleRequestConfigurator,
-                "extractDestinationUnlocCodes",
-                new Class<?>[]{Map.class}, requestedQueryParams);
-        Assert.assertEquals("Expected INNSA returned as resolved unloc code", "USEWR", result.
-                iterator().next());
-    }
-
-    /**
-     * Test of extractUnlocCodes, of class WeccLinesScheduleRequestConfigurator.
-     * null all
-     */
-    @Test
-    public void testExtractUnlocCodesNullAll() {
-        System.out.println("testExtractUnlocCodesNullAll");
-        Set<String> result = Deencapsulation.invoke(weccLinesScheduleRequestConfigurator,
-                "extractUnlocCodes",
-                new Class<?>[]{Map.class, ScheduleSearchRequiredCriteria.class}, (Object) null,
-                (Object) null);
-        Assert.assertEquals("Expected empty list returned ", 0, result.size());
-    }
-
-    /**
-     * Test of extractUnlocCodes, of class WeccLinesScheduleRequestConfigurator.
-     * success origin port
-     */
-    @Test
-    public void testExtractUnlocCodesSuccessOriginPort() {
-        System.out.println("testExtractUnlocCodesSuccess");
-        Map<String, Object> requestedQueryParams = weccLinesScheduleRequestConfiguratorMockUp.
-                getAllRequiredRequestParameters();
-        requestedQueryParams.put(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), "USEWR");
-
-        Set<String> result = Deencapsulation.invoke(weccLinesScheduleRequestConfigurator,
-                "extractUnlocCodes",
-                new Class<?>[]{Map.class, ScheduleSearchRequiredCriteria.class},
-                requestedQueryParams, ScheduleSearchRequiredCriteria.ORIGIN_PORT);
-        Assert.assertEquals("Expected single scac USEWR returned ", "USEWR", result.iterator().
-                next());
-    }
-
-    /**
-     * Test of extractUnlocCodes, of class WeccLinesScheduleRequestConfigurator.
-     * success multiple origin ports
-     */
-    @Test
-    public void testExtractUnlocCodesSuccessMultipleOriginPorts() {
-        System.out.println("testExtractUnlocCodesSuccessMultipleOriginPorts");
-        Map<String, Object> requestedQueryParams = weccLinesScheduleRequestConfiguratorMockUp.
-                getAllRequiredRequestParameters();
-        requestedQueryParams.put(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(),
-                "USEWR,USUYU");
-
-        Set<String> expected = new HashSet<>();
-        expected.add("USEWR");
-        expected.add("USUYU");
-
-        Set<String> result = Deencapsulation.invoke(weccLinesScheduleRequestConfigurator,
-                "extractUnlocCodes",
-                new Class<?>[]{Map.class, ScheduleSearchRequiredCriteria.class},
-                requestedQueryParams, ScheduleSearchRequiredCriteria.ORIGIN_PORT);
-        Assert.assertThat("Expected multiple scacs USEWR and USUYU returned ", expected, is(result));
-    }
-
-    /**
-     * Test of extractUnlocCodes, of class WeccLinesScheduleRequestConfigurator.
-     * success destination port
-     */
-    @Test
-    public void testExtractUnlocCodesSuccessDestinationPort() {
-        System.out.println("testExtractUnlocCodesSuccessDestinationPort");
-        Map<String, Object> requestedQueryParams = weccLinesScheduleRequestConfiguratorMockUp.
-                getAllRequiredRequestParameters();
-        requestedQueryParams.put(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(),
-                "INNSA");
-
-        Set<String> result = Deencapsulation.invoke(weccLinesScheduleRequestConfigurator,
-                "extractUnlocCodes",
-                new Class<?>[]{Map.class, ScheduleSearchRequiredCriteria.class},
-                requestedQueryParams, ScheduleSearchRequiredCriteria.DESTINATION_PORT);
-        Assert.assertEquals("Expected single scac INNSA returned ", "INNSA", result.iterator().
-                next());
-    }
-
-    /**
-     * Test of extractUnlocCodes, of class WeccLinesScheduleRequestConfigurator.
-     * success multiple destination ports
-     */
-    @Test
-    public void testExtractUnlocCodesSuccessMultipleDestinationPorts() {
-        System.out.println("testExtractUnlocCodesSuccessMultipleDestinationPorts");
-        Map<String, Object> requestedQueryParams = weccLinesScheduleRequestConfiguratorMockUp.
-                getAllRequiredRequestParameters();
-        requestedQueryParams.put(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(),
-                "INNSA,INNMB");
-
-        Set<String> expected = new HashSet<>();
-        expected.add("INNSA");
-        expected.add("INNMB");
-
-        Set<String> result = Deencapsulation.invoke(weccLinesScheduleRequestConfigurator,
-                "extractUnlocCodes",
-                new Class<?>[]{Map.class, ScheduleSearchRequiredCriteria.class},
-                requestedQueryParams, ScheduleSearchRequiredCriteria.DESTINATION_PORT);
-        Assert.assertThat("Expected multiple scacs INNSA and INNMB returned ", expected, is(result));
     }
 
     /**
@@ -363,45 +194,6 @@ public class WeccLinesScheduleRequestConfiguratorTest {
                 weccLinesRequestParameters);
         Object searchDateType = weccLinesRequestParameters.get("searchDateType");
         Assert.assertEquals("Expected searchDateType not mapped ", null, searchDateType);
-    }
-
-    /**
-     * Test of setScacCode, of class WeccLinesScheduleRequestConfigurator.
-     * success
-     */
-    @Test
-    public void testSetScacCodeSuccess() {
-        System.out.println("testSetScacCodeSuccess");
-        Map<String, Object> weccLinesRequestParameters = new HashMap<>();
-
-        Deencapsulation.invoke(weccLinesScheduleRequestConfigurator, "setScacCode",
-                new Class<?>[]{String.class, Map.class}, "sudu", weccLinesRequestParameters);
-        Assert.assertEquals("Expected scac code equal to sudu ", "sudu", weccLinesRequestParameters.
-                get("scac"));
-    }
-
-    /**
-     * Test of setScacCode, of class WeccLinesScheduleRequestConfigurator.
-     * null all
-     */
-    @Test(expected = NullPointerException.class)
-    public void testSetScacCodeNullAll() throws NullPointerException {
-        System.out.println("testSetScacCodeNullAll");
-        Deencapsulation.invoke(weccLinesScheduleRequestConfigurator, "setScacCode",
-                new Class<?>[]{String.class, Map.class}, (Object) null, (Object) null);
-        Assert.fail("Expected NullPointerException");
-    }
-
-    /**
-     * Test of setScacCode, of class WeccLinesScheduleRequestConfigurator.
-     * null hamburg sud query params
-     */
-    @Test(expected = NullPointerException.class)
-    public void testSetScacCodeNullWeccLinesQueryParams() throws NullPointerException {
-        System.out.println("testSetScacCodeNullWeccLinesQueryParams");
-        Deencapsulation.invoke(weccLinesScheduleRequestConfigurator, "setScacCode",
-                new Class<?>[]{String.class, Map.class}, "sudu", (Object) null);
-        Assert.fail("Expected NullPointerException");
     }
 
     /**

@@ -25,21 +25,18 @@ public class WeccLinesScheduleRequestConfiguratorMockUp extends MockUpBase {
     public void initializeApplySuccessMockUp() {
         new MockUp<WeccLinesScheduleRequestConfigurator>() {
             @Mock
-            Set<String> extractOriginUnlocCodes(Map<String, Object> requestQueryParameters) {
-                return getTestOriginSingleUnlocCodeList();
-            }
-
-            @Mock
-            Set<String> extractDestinationUnlocCodes(Map<String, Object> requestQueryParameters) {
-                return getTestDestinationSingleUnlocCodeList();
-            }
-
-            @Mock
             Set<ServiceDiscoveryConfig> mapAllQueryParameters(
                     Multimap<String, String> originDestinationPermutations,
                     ServiceDiscoveryConfig serviceDiscoveryConfig,
                     Map<String, Object> requestQueryParameters) {
                 return getMappedQueryParams();
+            }
+        };
+        new MockUp<RequestConfiguratorHelper>() {
+            @Mock
+            Set<String> extractUnlocCodes(Map<String, Object> requestQueryParameters,
+                    ScheduleSearchRequiredCriteria scheduleSearchRequiredCriteria) {
+                return getTestSingleUnlocCodeList();
             }
         };
         new MockUp<FunctionUtils>() {
@@ -56,21 +53,15 @@ public class WeccLinesScheduleRequestConfiguratorMockUp extends MockUpBase {
             @Mock
             Set<String> extractUnlocCodes(Map<String, Object> requestQueryParameters,
                     ScheduleSearchRequiredCriteria scheduleSearchRequiredCriteria) {
-                return getTestOriginSingleUnlocCodeList();
+                return getTestSingleUnlocCodeList();
             }
         };
     }
 
-    private Set<String> getTestOriginSingleUnlocCodeList() {
+    private Set<String> getTestSingleUnlocCodeList() {
         Set<String> singleOriginList = new HashSet<>();
         singleOriginList.add("USEWR");
         return singleOriginList;
-    }
-
-    private Set<String> getTestDestinationSingleUnlocCodeList() {
-        Set<String> singleDestinationList = new HashSet<>();
-        singleDestinationList.add("INNSA");
-        return singleDestinationList;
     }
 
     private Multimap<String, String> getPermutationList() {
