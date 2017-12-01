@@ -11,15 +11,51 @@ import java.util.concurrent.atomic.AtomicLong;
 public class ContainerLogger extends FilterLogger {
     private final static AtomicLong cl_id = new AtomicLong(0);
 
-    public ContainerLogger() {
-        cl_id.incrementAndGet();
-    }
     /**
      * Method for creating a simplied request log message
      * @param containerRequestContext
      * @return - String containing specific request details
      */
-    public String createSimpleRequestLogMessage(ContainerRequestContext containerRequestContext) {
+    public static String getSimpleRequestLogMessage(ContainerRequestContext containerRequestContext) {
+        ContainerLogger containerLogger = new ContainerLogger();
+        return containerLogger.createSimpleRequestLogMessage(containerRequestContext);
+    }
+
+    /**
+     * Method for creating a detailed request log message
+     * @param containerRequestContext - Container context
+     * @return - String containing specific request details
+     */
+    public static String getDetailedRequestLogMessage(ContainerRequestContext containerRequestContext) {
+        ContainerLogger containerLogger = new ContainerLogger();
+        return containerLogger.createDetailedRequestLogMessage(containerRequestContext);
+    }
+
+    /**
+     * Create a simplied log message for container responses
+     * @param containerRequestContext - Original request
+     * @param containerResponseContext - Response to that request
+     * @return - String containing specific request/response information
+     */
+    public static String getSimpleResponseLogMessage(ContainerRequestContext containerRequestContext,
+                                                 ContainerResponseContext containerResponseContext) {
+        ContainerLogger containerLogger = new ContainerLogger();
+        return containerLogger.createSimpleResponseLogMessage(containerRequestContext,containerResponseContext);
+    }
+
+    /**
+     * Build log message from client response and request payload
+     * @param containerRequestContext - Containers request context
+     * @param containerResponseContext - Containers response context
+     * @return - String containing specific request/response information
+     */
+    public static String getDetailedResponseLogMessage(ContainerRequestContext containerRequestContext,
+                                                   ContainerResponseContext containerResponseContext) {
+        ContainerLogger containerLogger = new ContainerLogger();
+        return containerLogger.createDetailedResponseLogMessage(containerRequestContext,containerResponseContext);
+    }
+
+    private String createSimpleRequestLogMessage(ContainerRequestContext containerRequestContext) {
         initBuffer();
         if (containerRequestContext != null) {
             startGroup("request:");
@@ -29,12 +65,7 @@ public class ContainerLogger extends FilterLogger {
         return buffer.toString();
     }
 
-    /**
-     * Method for creating a detailed request log message
-     * @param containerRequestContext - Container context
-     * @return - String containing specific request details
-     */
-    public String createDetailedRequestLogMessage(ContainerRequestContext containerRequestContext) {
+    private String createDetailedRequestLogMessage(ContainerRequestContext containerRequestContext) {
         initBuffer();
         if (containerRequestContext != null) {
             startGroup("request:");
@@ -49,17 +80,9 @@ public class ContainerLogger extends FilterLogger {
 
     private void initBuffer() {
         buffer.setLength(0);
-        buffer.append("\ncl_id:").append(cl_id.get()).append("\t");
+        buffer.append("cl_id:").append(cl_id.incrementAndGet()).append("\t");
     }
 
-    private void startGroup(String title) {
-        buffer.append(title).append(START_GROUP_CHAR);
-    }
-
-    private void endGroup() {
-        buffer.setLength(buffer.length()-1);
-        buffer.append(END_GROUP_CHAR);
-    }
 
     private void extractRequestAttributes(ContainerRequestContext request) {
         appendStringToBuffer("Method", request.getMethod());
@@ -98,13 +121,7 @@ public class ContainerLogger extends FilterLogger {
         }
     }
 
-    /**
-     * Create a simplied log message for container responses
-     * @param containerRequestContext - Original request
-     * @param containerResponseContext - Response to that request
-     * @return - String containing specific request/response information
-     */
-    public String createSimpleResponseLogMessage(ContainerRequestContext containerRequestContext,
+    private String createSimpleResponseLogMessage(ContainerRequestContext containerRequestContext,
                                                  ContainerResponseContext containerResponseContext) {
         initBuffer();
         if (containerResponseContext != null) {
@@ -115,13 +132,7 @@ public class ContainerLogger extends FilterLogger {
         return buffer.toString();
     }
 
-    /**
-     * Build log message from client response and request payload
-     * @param containerRequestContext - Containers request context
-     * @param containerResponseContext - Containers response context
-     * @return - String containing specific request/response information
-     */
-    public String createDetailedResponseLogMessage(ContainerRequestContext containerRequestContext,
+    private String createDetailedResponseLogMessage(ContainerRequestContext containerRequestContext,
                                                    ContainerResponseContext containerResponseContext) {
         initBuffer();
         if (containerResponseContext != null) {

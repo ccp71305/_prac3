@@ -22,7 +22,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @PreMatching
 @Priority(1)
 @Slf4j
-public class MercuryRequestLoggingFilter extends ContainerLogger implements ContainerRequestFilter, ContainerResponseFilter {
+public class MercuryRequestLoggingFilter implements ContainerRequestFilter, ContainerResponseFilter {
     private final String MDC_IDENTIFIER = MDC_TAG.ID.getValue();
     private final String xRequestIdHeaderAttribute = HttpHeaderEnum.X_REQUEST_ID.getAttribute();
     private final static AtomicLong filterId = new AtomicLong(0);
@@ -46,9 +46,8 @@ public class MercuryRequestLoggingFilter extends ContainerLogger implements Cont
             containerRequestContext.getHeaders().add(xRequestIdHeaderAttribute, mdc_value);
         }
 
-        log.info("Request Filter ID = {}", filterId);
-        log.info(createSimpleRequestLogMessage(containerRequestContext));
-        log.debug(createDetailedRequestLogMessage(containerRequestContext));
+        log.info(ContainerLogger.getSimpleRequestLogMessage(containerRequestContext));
+        log.debug(ContainerLogger.getDetailedRequestLogMessage(containerRequestContext));
     }
 
     @Override
@@ -59,9 +58,8 @@ public class MercuryRequestLoggingFilter extends ContainerLogger implements Cont
         if (Strings.isNullOrEmpty(xRequestIdHeaderResponse )) {
             containerResponseContext.getHeaders().addFirst(xRequestIdHeaderAttribute, xRequestIdHeader);
         }
-        log.info("Response Filter ID = {}", filterId);
-        log.info(createSimpleResponseLogMessage(containerRequestContext,containerResponseContext));
-        log.debug(createDetailedResponseLogMessage(containerRequestContext,containerResponseContext));
+        log.info(ContainerLogger.getSimpleResponseLogMessage(containerRequestContext,containerResponseContext));
+        log.debug(ContainerLogger.getDetailedResponseLogMessage(containerRequestContext,containerResponseContext));
         MDC.remove(MDC_IDENTIFIER);
     }
 }

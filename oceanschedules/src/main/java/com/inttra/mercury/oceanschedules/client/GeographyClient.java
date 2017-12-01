@@ -48,7 +48,7 @@ public class GeographyClient {
         try {
             response = restExchangeService.exchange(serviceDiscoveryConfig, Geography.class);
         } catch (Exception e) {
-            log.error("Exception when fetch geo data", e);
+            log.error("Exception when fetching geo data for {}", geoLocationPort, e);
         }
         if (null != response && !response.isEmpty()) {
             return Optional.of(response.get(0));

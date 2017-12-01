@@ -19,31 +19,41 @@ public class FilterLogger {
     protected final static char END_GROUP_CHAR = ']';
     protected final StringBuilder buffer = new StringBuilder(256);
 
+    private void appendKeyValue(String key, Object value) {
+        buffer.append(key).
+                append("=").
+                append(value).
+                append(", ");
+    }
+
+    protected void startGroup(String title) {
+        buffer.append(title).append(START_GROUP_CHAR);
+    }
+
+    protected void endGroup() {
+        buffer.setLength(buffer.length()-2);
+        buffer.append(END_GROUP_CHAR);
+    }
+
     protected void appendMapOfObjects(String elementName, MultivaluedMap<String, Object> headers) {
         if (headers != null) {
-            buffer.append(elementName).append(":").append(START_GROUP_CHAR);
+            startGroup(elementName + ":");
             headers.entrySet().stream().forEach((Map.Entry<String, List<Object>> headerEntry) -> {
-                buffer.append( headerEntry.getKey())
-                        .append("=")
-                        .append(headerEntry.getValue())
-                        .append(", ");
+                appendKeyValue(headerEntry.getKey(), headerEntry.getValue());
             });
-            buffer.setLength(buffer.length()-1);
-            buffer.append(END_GROUP_CHAR).append(", ");
+            endGroup();
+            buffer.append(", ");
         }
     }
 
     protected void appendMapOfStrings(String elementName,MultivaluedMap<String, String> headers) {
         if (headers != null) {
-            buffer.append(elementName).append(":").append(START_GROUP_CHAR);
+            startGroup(elementName + ":");
             headers.entrySet().stream().forEach((Map.Entry<String, List<String>> headerEntry) -> {
-                buffer.append( headerEntry.getKey())
-                        .append("=")
-                        .append(headerEntry.getValue())
-                        .append(", ");
+                appendKeyValue(headerEntry.getKey(), headerEntry.getValue());
             });
-            buffer.setLength(buffer.length()-1);
-            buffer.append(END_GROUP_CHAR).append(", ");
+            endGroup();
+            buffer.append(", ");
         }
     }
 
