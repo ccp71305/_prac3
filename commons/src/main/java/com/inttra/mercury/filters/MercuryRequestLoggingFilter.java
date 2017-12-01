@@ -16,7 +16,6 @@ import javax.ws.rs.container.PreMatching;
 import javax.ws.rs.ext.Provider;
 import java.io.IOException;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Logging filter for mercury service request and response data
@@ -29,11 +28,6 @@ import java.util.concurrent.atomic.AtomicLong;
 public class MercuryRequestLoggingFilter implements ContainerRequestFilter, ContainerResponseFilter {
     private final String MDC_IDENTIFIER = MDC_TAG.ID.getValue();
     private final String xRequestIdHeaderAttribute = HttpHeaderEnum.X_REQUEST_ID.getAttribute();
-    private final static AtomicLong filterId = new AtomicLong(0);
-
-    public MercuryRequestLoggingFilter() {
-        filterId.incrementAndGet();
-    }
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext) throws IOException {
