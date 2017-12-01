@@ -45,11 +45,13 @@ public class JerseyClientRequestLogger extends MercuryRequestConsoleLogAppender 
             StringBuilder buffer = initializeBuffer("Jersey Client Response");
             extractResponseAttributesToBuffer(buffer, clientResponseContext);
             extractResponseHeadersToBuffer(buffer, clientResponseContext.getHeaders());
+            /*
             try {
                 extractResponsePayloadToBuffer(buffer, clientResponseContext);
             } catch (IOException ex) {
                 appendToBuffer(buffer, "Exception", ex.getMessage());
             }
+            */
             appendToLog(buffer);
         }
     }

@@ -1,16 +1,14 @@
 package com.inttra.mercury.filters;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.log.MercuryServiceRequestLogger;
+import com.inttra.mercury.log.ContainerLogger;
+import com.inttra.mercury.log.MDC_TAG;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 
 import javax.annotation.Priority;
-import javax.ws.rs.container.ContainerRequestContext;
-import javax.ws.rs.container.ContainerRequestFilter;
-import javax.ws.rs.container.ContainerResponseContext;
-import javax.ws.rs.container.ContainerResponseFilter;
-import javax.ws.rs.container.PreMatching;
+import javax.ws.rs.container.*;
 import javax.ws.rs.ext.Provider;
 import java.io.IOException;
 import java.util.UUID;
@@ -22,11 +20,10 @@ import java.util.UUID;
 @Provider
 @PreMatching
 @Priority(1)
-public class MercuryRequestLoggingFilter implements ContainerRequestFilter, ContainerResponseFilter {
-    private final String MDC_IDENTIFIER = "ID";
+@Slf4j
+public class MercuryRequestLoggingFilter extends ContainerLogger implements ContainerRequestFilter, ContainerResponseFilter {
+    private final String MDC_IDENTIFIER = MDC_TAG.ID.getValue();
     private final String xRequestIdHeaderAttribute = HttpHeaderEnum.X_REQUEST_ID.getAttribute();
-    private static final MercuryServiceRequestLogger REQUEST_LOGGER =
-            new MercuryServiceRequestLogger();
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext) throws IOException {
@@ -39,23 +36,24 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
         }
         MDC.put(MDC_IDENTIFIER, mdc_value);
 
-        String xRequestIdHeader = containerRequestContext.getHeaderString(xRequestIdHeaderAttribute);
-        if (xRequestIdHeader == null) {
-            xRequestIdHeader = UUID.randomUUID().toString();
-            containerRequestContext.getHeaders().add(xRequestIdHeaderAttribute, xRequestIdHeader);
+        if (Strings.isNullOrEmpty(containerRequestContext.getHeaderString(xRequestIdHeaderAttribute))) {
+            containerRequestContext.getHeaders().add(xRequestIdHeaderAttribute, mdc_value);
         }
-        REQUEST_LOGGER.logRequest(containerRequestContext);
+
+        log.info(createSimpleRequestLogMessage(containerRequestContext));
+        log.debug(createDetailedRequestLogMessage(containerRequestContext));
     }
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext,
-            ContainerResponseContext containerResponseContext) throws IOException {
+                       ContainerResponseContext containerResponseContext) throws IOException {
         String xRequestIdHeader = containerRequestContext.getHeaderString(xRequestIdHeaderAttribute);
         String xRequestIdHeaderResponse = containerResponseContext.getHeaderString(xRequestIdHeaderAttribute);
         if (Strings.isNullOrEmpty(xRequestIdHeaderResponse )) {
             containerResponseContext.getHeaders().addFirst(xRequestIdHeaderAttribute, xRequestIdHeader);
         }
-        REQUEST_LOGGER.logResponse(containerResponseContext);
+        log.info(createSimpleResponseLogMessage(containerRequestContext,containerResponseContext));
+        log.debug(createDetailedResponseLogMessage(containerRequestContext,containerResponseContext));
         MDC.remove(MDC_IDENTIFIER);
     }
 }
