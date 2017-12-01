@@ -1,5 +1,8 @@
 package com.inttra.mercury.booking.validation;
 
+import lombok.ToString;
+
+@ToString
 public class ValidationError {
 
 	private String key;

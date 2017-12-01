@@ -3,7 +3,6 @@ package com.inttra.mercury.booking.service;
 import java.security.Principal;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;

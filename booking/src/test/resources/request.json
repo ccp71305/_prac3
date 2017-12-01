@@ -15,6 +15,8 @@
     ],
     "parties": [ { "role" : "CARRIER", "partyId" : "800000" },
 		 { "role" : "SUBMITTER", "partyId" : "834286" } ],
+
+    
     "request" : {
 	"references" : [ { "id" : "PO1", "type" : "PURCHASE_ORDER_NUMBER" },
 			 { "id" : "HBL123", "type" : "SHIPPER_REFERENCE_NUMBER" },

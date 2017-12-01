@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.validation;
 
-import java.io.ByteArrayOutputStream;
-import java.io.ObjectOutputStream;
 import java.util.List;
 
 import org.mockito.Mockito;
@@ -33,7 +31,7 @@ public class ValidationPlanFactoryTest {
 		List<ValidationError> errors = vp.apply(input, context);
 		
 		Assert.assertNotNull(errors);
-		Assert.assertEquals(errors.size(), 1);
+		Assert.assertTrue(errors.size() > 0);
 	}
 	
 }

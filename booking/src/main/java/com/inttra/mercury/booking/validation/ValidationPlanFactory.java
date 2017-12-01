@@ -28,8 +28,13 @@ public class ValidationPlanFactory {
 		
 		rules.add(ValidationSupport::mustBeJsr303Valid);
 		
-		if (input.getAction() == BookingAction.AMEND ||	input.getAction() == BookingAction.CANCEL) {
+		if (input.getAction() == BookingAction.REQUEST) {
+			rules.add(carrierValidations::bookingMustNotExist);
+			rules.add(submitterValidations::carrierReferenceNumberMustBeUnique);
+		}
+		else if (input.getAction() == BookingAction.AMEND ||	input.getAction() == BookingAction.CANCEL) {
 			rules.add(carrierValidations::bookingMustExist);
+			rules.add(submitterValidations::carrierReferenceNumberMustMatch);
 		}
 		
 		return new ValidationPlan(rules);

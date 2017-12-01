@@ -16,7 +16,6 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Input;
-import com.inttra.mercury.booking.model.Request;
 
 public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
@@ -215,7 +214,68 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 		
 	}
 	
+	@Test(groups = { "integration" })
+	public void testRequestAcknowledgeCancel() throws Exception {
+		
+		Principal submitter = Mockito.mock(Principal.class);
+		
+		Input request = TestSupport.getJsonResource("request.json", Input.class);
+
+		BookingService bookingService = newBookingService();
+		
+		BookingResult res0 = bookingService.handle(submitter, request);
+		
+		Principal carrier = Mockito.mock(Principal.class);
+
+		Input acknowledge = TestSupport.getJsonResource("acknowledge.json", Input.class);
+		acknowledge.setBookingId(res0.getBooking().getBookingId());
+		
+		BookingResult res1 = bookingService.handle(carrier, acknowledge);
+		
+		verifyAcknowleged(bookingService, request, acknowledge, res1);
+
+		Input cancel = TestSupport.getJsonResource("cancel.json", Input.class);
+		cancel.setBookingId(res0.getBooking().getBookingId());
+		
+		BookingResult res2 = bookingService.handle(submitter, cancel);
+		
+		verifyCancelled(bookingService, request, cancel, res2);
+		
+	}
 	
+	private void verifyCancelled(BookingService bookingService, Input request, Input cancel, BookingResult res) throws Exception {
+		
+		Assert.assertEquals(res.getDisposition(), BookingDisposition.APPLIED);
+
+		BookingDao bookingDao = bookingService.getBookingDao();
+		Optional<Booking> ob = bookingDao.findOne(res.getBooking().getBookingId());
+		
+		Assert.assertNotNull(ob);
+		Assert.assertTrue(ob.isPresent());
+
+		Booking booking = ob.get();
+		Assert.assertNotNull(booking.getBookingId());
+		Assert.assertNotNull(booking.getSubmitterId());
+		Assert.assertEquals(booking.getSubmitterId(), request.getSubmitterId());
+		Assert.assertNotNull(booking.getCarrierId());
+		Assert.assertEquals(booking.getCarrierId(), request.getCarrierId());
+		Assert.assertNotNull(booking.getState());
+		Assert.assertEquals(booking.getState(), BookingState.CANCELLED);
+		
+		BookingDetailDao bookingDetailDao = bookingService.getBookingDetailDao();
+		List<BookingDetail> details = bookingDetailDao.findByBookingId(ob.get().getBookingId());
+		
+		Assert.assertNotNull(details);
+		Assert.assertTrue(details.size() == 3);
+		
+		int last = details.size() - 1;
+		BookingDetail detail = details.get(last);
+		Assert.assertNotNull(detail.getBookingId());
+		Assert.assertEquals(detail.getBookingId(), booking.getBookingId());
+		Assert.assertEquals(detail.getPayload(), cancel);
+
+	}
+
 	
 
 

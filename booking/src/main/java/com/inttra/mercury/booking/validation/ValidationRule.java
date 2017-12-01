@@ -8,6 +8,6 @@ import com.inttra.mercury.booking.model.Input;
 @FunctionalInterface
 public interface ValidationRule extends Serializable {
 	
-	List<ValidationError> apply(Input input, ValidationContext validationContext);
+	List<ValidationError> apply(Input input, ValidationContext validationContext) throws Exception;
 	
 }

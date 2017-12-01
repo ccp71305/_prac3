@@ -5,7 +5,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
@@ -24,13 +27,19 @@ public class Input {
 	
 	// Header
 	
+	@NotNull
 	private String senderId;
 	
+	@NotNull
+	@Size(min = 1, max = 36)
 	private String payloadId;
 	
+	@NotNull
 	@DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
 	private OffsetDateTime timestamp;
-	
+
+	@NotNull
+	@Size(min = 1, max = 35)
 	private String exportXlogId;
 	
 	private List<String> tracingTokens = new ArrayList<String>();
@@ -41,11 +50,16 @@ public class Input {
 	@NotNull
 	private BookingAction action;
 	
+	@NotNull
+	@Min(0)
+	@Max(999999)
 	private Integer sequenceNumber;
 	
+	@NotNull
 	@DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
 	private OffsetDateTime messageDate;
 	
+	@NotNull
 	@DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
 	private OffsetDateTime creationDate;
 	
@@ -65,6 +79,8 @@ public class Input {
 	private List<Party> parties = new ArrayList<Party>();
 	
 	private List<Location> locations = new ArrayList<Location>();
+	
+	// message specific types
 	
 	private Request request;
 	

@@ -9,6 +9,9 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.util.CollectionSupport;
 
+import lombok.ToString;
+
+@ToString
 public class BookingResult {
 
 	private Booking booking;
