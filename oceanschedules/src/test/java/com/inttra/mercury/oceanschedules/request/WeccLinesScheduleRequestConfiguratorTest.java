@@ -294,8 +294,8 @@ public class WeccLinesScheduleRequestConfiguratorTest {
      * success byArrival
      */
     @Test
-    public void testMapDateQualifierParameterSuccessByArrival() {
-        System.out.println("testMapDateQualifierParameterSuccessByArrival");
+    public void testMapSearchDateTypeParameterSuccessByArrival() {
+        System.out.println("testMapSearchDateTypeParameterSuccessByArrival");
         Map<String, Object> requestedQueryParams = weccLinesScheduleRequestConfiguratorMockUp.
                 getAllRequiredRequestParameters();
         requestedQueryParams.put(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute(),
@@ -314,7 +314,7 @@ public class WeccLinesScheduleRequestConfiguratorTest {
      * success byDeparture
      */
     @Test
-    public void testMapDateQualifierParameterSuccessByDeparture() {
+    public void testMapSearchDateTypeParameterSuccessByDeparture() {
         System.out.println("testMapDateQualifierParameterSuccessByDeparture");
         Map<String, Object> requestedQueryParams = weccLinesScheduleRequestConfiguratorMockUp.
                 getAllRequiredRequestParameters();
@@ -334,7 +334,7 @@ public class WeccLinesScheduleRequestConfiguratorTest {
      * null request params
      */
     @Test
-    public void testMapDateQualifierParameterNullRequestParam() {
+    public void testMapSearchDateTypeParameterNullRequestParam() {
         System.out.println("testMapDateQualifierParameterNullRequestParam");
         Map<String, Object> requestedQueryParams = null;
         Map<String, Object> weccLinesRequestParameters = new HashMap<>();
@@ -351,8 +351,8 @@ public class WeccLinesScheduleRequestConfiguratorTest {
      * no search date type
      */
     @Test
-    public void testMapDateQualifierParameterNoSearchDateTypeParam() {
-        System.out.println("testMapDateQualifierParameterNoSearchDateTypeParam");
+    public void testMapSearchDateTypeParameterNoSearchDateTypeParam() {
+        System.out.println("testMapSearchDateTypeParameterNoSearchDateTypeParam");
         Map<String, Object> requestedQueryParams = weccLinesScheduleRequestConfiguratorMockUp.
                 getAllRequiredRequestParameters();
         requestedQueryParams.remove(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute());
