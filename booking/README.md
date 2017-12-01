@@ -59,7 +59,12 @@ update Token set grantType = 'client_credentials';
 
 # DynamoDB Setup
 
-1. `docker run --name dynamodb-local -p 8000:8000 -v $PWD/local/dynamodb:/var/lib/dynamodb -d d20tech/dynamodb-local`
+0. Get the Dynamo container. 
+
+- `aws ecr get-login`
+- `docker pull 944131843519.dkr.ecr.us-west-2.amazonaws.com/d20tech/dynamodb-local`
+
+1. `docker run --name dynamodb-local -p 8000:8000 -v $PWD/local/dynamodb:/var/lib/dynamodb -d  944131843519.dkr.ecr.us-west-2.amazonaws.com/d20tech/dynamodb-local`
 
 2. `mvn -pl booking -am clean package`
 
