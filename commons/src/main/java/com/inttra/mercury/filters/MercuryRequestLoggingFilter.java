@@ -12,6 +12,7 @@ import javax.ws.rs.container.*;
 import javax.ws.rs.ext.Provider;
 import java.io.IOException;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Logging filter for mercury service request and response data
@@ -24,6 +25,11 @@ import java.util.UUID;
 public class MercuryRequestLoggingFilter extends ContainerLogger implements ContainerRequestFilter, ContainerResponseFilter {
     private final String MDC_IDENTIFIER = MDC_TAG.ID.getValue();
     private final String xRequestIdHeaderAttribute = HttpHeaderEnum.X_REQUEST_ID.getAttribute();
+    private final static AtomicLong filterId = new AtomicLong(0);
+
+    public MercuryRequestLoggingFilter() {
+        filterId.incrementAndGet();
+    }
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext) throws IOException {
@@ -40,6 +46,7 @@ public class MercuryRequestLoggingFilter extends ContainerLogger implements Cont
             containerRequestContext.getHeaders().add(xRequestIdHeaderAttribute, mdc_value);
         }
 
+        log.info("Request Filter ID = {}", filterId);
         log.info(createSimpleRequestLogMessage(containerRequestContext));
         log.debug(createDetailedRequestLogMessage(containerRequestContext));
     }
@@ -52,6 +59,7 @@ public class MercuryRequestLoggingFilter extends ContainerLogger implements Cont
         if (Strings.isNullOrEmpty(xRequestIdHeaderResponse )) {
             containerResponseContext.getHeaders().addFirst(xRequestIdHeaderAttribute, xRequestIdHeader);
         }
+        log.info("Response Filter ID = {}", filterId);
         log.info(createSimpleResponseLogMessage(containerRequestContext,containerResponseContext));
         log.debug(createDetailedResponseLogMessage(containerRequestContext,containerResponseContext));
         MDC.remove(MDC_IDENTIFIER);

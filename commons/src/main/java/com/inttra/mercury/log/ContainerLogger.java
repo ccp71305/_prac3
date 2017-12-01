@@ -6,20 +6,25 @@ import javax.ws.rs.core.UriInfo;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class ContainerLogger extends FilterLogger {
+    private final static AtomicLong cl_id = new AtomicLong(0);
 
+    public ContainerLogger() {
+        cl_id.incrementAndGet();
+    }
     /**
      * Method for creating a simplied request log message
      * @param containerRequestContext
      * @return - String containing specific request details
      */
     public String createSimpleRequestLogMessage(ContainerRequestContext containerRequestContext) {
-        buffer.setLength(0);
+        initBuffer();
         if (containerRequestContext != null) {
-            buffer.append("request:").append(START_GROUP_CHAR);
+            startGroup("request:");
             extractRequestURI(containerRequestContext);
-            buffer.append(END_GROUP_CHAR);
+            endGroup();
         }
         return buffer.toString();
     }
@@ -30,16 +35,30 @@ public class ContainerLogger extends FilterLogger {
      * @return - String containing specific request details
      */
     public String createDetailedRequestLogMessage(ContainerRequestContext containerRequestContext) {
-        buffer.setLength(0);
+        initBuffer();
         if (containerRequestContext != null) {
-            buffer.append("request:").append(START_GROUP_CHAR);
+            startGroup("request:");
             extractRequestURIDetails(containerRequestContext);
             extractRequestAttributes(containerRequestContext);
             extractRequestHeaders(containerRequestContext);
             extractRequestPayload(containerRequestContext);
-            buffer.append(END_GROUP_CHAR);
+            endGroup();
         }
         return buffer.toString();
+    }
+
+    private void initBuffer() {
+        buffer.setLength(0);
+        buffer.append("\ncl_id:").append(cl_id.get()).append("\t");
+    }
+
+    private void startGroup(String title) {
+        buffer.append(title).append(START_GROUP_CHAR);
+    }
+
+    private void endGroup() {
+        buffer.setLength(buffer.length()-1);
+        buffer.append(END_GROUP_CHAR);
     }
 
     private void extractRequestAttributes(ContainerRequestContext request) {
@@ -87,17 +106,14 @@ public class ContainerLogger extends FilterLogger {
      */
     public String createSimpleResponseLogMessage(ContainerRequestContext containerRequestContext,
                                                  ContainerResponseContext containerResponseContext) {
-        buffer.setLength(0);
+        initBuffer();
         if (containerResponseContext != null) {
-            buffer.append("response for(");
-            extractRequestURI(containerRequestContext);
-            buffer.append("):").append(START_GROUP_CHAR);
+            startGroup("response:");
             extractResponseStatus(containerResponseContext);
-            buffer.append(END_GROUP_CHAR);
+            endGroup();
         }
         return buffer.toString();
     }
-
 
     /**
      * Build log message from client response and request payload
@@ -107,16 +123,14 @@ public class ContainerLogger extends FilterLogger {
      */
     public String createDetailedResponseLogMessage(ContainerRequestContext containerRequestContext,
                                                    ContainerResponseContext containerResponseContext) {
-        buffer.setLength(0);
+        initBuffer();
         if (containerResponseContext != null) {
-            buffer.append("response for(");
-            extractRequestURI(containerRequestContext);
-            buffer.append("):").append(START_GROUP_CHAR);
+            startGroup("response:");
             extractResponseStatus(containerResponseContext);
             extractResponseAttributes(containerResponseContext);
             extractResponseHeaders(containerResponseContext);
             extractResponsePayload(containerResponseContext);
-            buffer.append(END_GROUP_CHAR);
+            endGroup();
         }
         return buffer.toString();
     }

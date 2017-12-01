@@ -12,10 +12,8 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ResourceType;
-import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
+
 import javax.ws.rs.HttpMethod;
 import javax.ws.rs.ProcessingException;
 import javax.ws.rs.client.Client;
@@ -24,7 +22,11 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import lombok.extern.slf4j.Slf4j;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 
 /**
  * This class is the entry point for handling restful api calls. It requires ServiceDiscoveryConfig
@@ -194,7 +196,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
                                 MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_UNKNOWN_METHOD_REQUEST);
                 }
             } catch (ProcessingException | IllegalStateException pex) {
-                log.error("Rest client exception -> ", pex);
+                log.error("Rest client exception", pex);
                 throw new MercuryOSServiceException(
                         MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
             }
@@ -293,6 +295,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         try {
             return request.get(Response.class);
         } catch (ProcessingException ex) {
+            log.error("Rest client exception", ex);
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }
@@ -303,6 +306,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             return request.post(Entity.json((String) OBJECT_MAPPER.writeValueAsString(payload)),
                     Response.class);
         } catch (JsonProcessingException | ProcessingException ex) {
+            log.error("Rest client exception", ex);
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }
@@ -313,6 +317,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             return request.put(Entity.entity(OBJECT_MAPPER.writeValueAsString(payload),
                     MediaType.APPLICATION_JSON), Response.class);
         } catch (JsonProcessingException | ProcessingException ex) {
+            log.error("Rest client exception", ex);
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_PUT_FAILURE);
         }
@@ -322,6 +327,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         try {
             return request.delete(Response.class);
         } catch (ProcessingException ex) {
+            log.error("Rest client exception", ex);
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }
