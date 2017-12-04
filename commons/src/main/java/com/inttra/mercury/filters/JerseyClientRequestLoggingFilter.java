@@ -1,13 +1,15 @@
 package com.inttra.mercury.filters;
 
-import com.inttra.mercury.log.JerseyClientRequestLogger;
-import java.io.IOException;
+import com.inttra.mercury.log.ClientLogger;
+import lombok.extern.slf4j.Slf4j;
+
 import javax.annotation.Priority;
 import javax.ws.rs.client.ClientRequestContext;
 import javax.ws.rs.client.ClientRequestFilter;
 import javax.ws.rs.client.ClientResponseContext;
 import javax.ws.rs.client.ClientResponseFilter;
 import javax.ws.rs.ext.Provider;
+import java.io.IOException;
 
 /**
  * Logging filter for jersey rest client request and response data
@@ -15,19 +17,25 @@ import javax.ws.rs.ext.Provider;
  */
 @Provider
 @Priority(10000)
+@Slf4j
 public class JerseyClientRequestLoggingFilter implements ClientRequestFilter, ClientResponseFilter {
-
-    private static final JerseyClientRequestLogger JERSEY_CLIENT_LOGGER =
-            new JerseyClientRequestLogger();
 
     @Override
     public void filter(ClientRequestContext clientRequestContext) throws IOException {
-        JERSEY_CLIENT_LOGGER.logRequest(clientRequestContext);
+        if (log.isInfoEnabled()) {
+            log.info(ClientLogger.getSimpleRequestLogMessage(clientRequestContext));
+        } else  if (log.isDebugEnabled()) {
+            log.debug(ClientLogger.getDetailedRequestLogMessage(clientRequestContext));
+        }
     }
 
     @Override
     public void filter(ClientRequestContext clientRequestContext,
             ClientResponseContext clientResponseContext) throws IOException {
-        JERSEY_CLIENT_LOGGER.logResponse(clientResponseContext);
+        if (log.isInfoEnabled()) {
+            log.info(ClientLogger.getSimpleResponseLogMessage(clientRequestContext, clientResponseContext));
+        } else if (log.isDebugEnabled()) {
+            log.debug(ClientLogger.getDetailedResponseLogMessage(clientRequestContext, clientResponseContext));
+        }
     }
 }
