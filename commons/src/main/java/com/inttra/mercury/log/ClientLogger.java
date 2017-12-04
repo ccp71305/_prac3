@@ -65,7 +65,7 @@ public class ClientLogger extends FilterLogger {
     private void extractRequestURI(ClientRequestContext request) {
         URI uri = request.getUri();
         if (uri != null) {
-            appendObjectToBuffer("URI Path", uri.getPath());
+            appendObjectToBuffer("URI", uri.getHost()+ uri.getPath());
         }
     }
 

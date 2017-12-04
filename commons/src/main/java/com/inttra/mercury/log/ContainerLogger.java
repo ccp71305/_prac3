@@ -6,10 +6,8 @@ import javax.ws.rs.core.UriInfo;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.util.concurrent.atomic.AtomicLong;
 
 public class ContainerLogger extends FilterLogger {
-    private final static AtomicLong cl_id = new AtomicLong(0);
 
     /**
      * Method for creating a simplied request log message
@@ -56,7 +54,6 @@ public class ContainerLogger extends FilterLogger {
     }
 
     private String createSimpleRequestLogMessage(ContainerRequestContext containerRequestContext) {
-        initBuffer();
         if (containerRequestContext != null) {
             startGroup("request:");
             extractRequestURI(containerRequestContext);
@@ -65,8 +62,14 @@ public class ContainerLogger extends FilterLogger {
         return buffer.toString();
     }
 
+    private void extractRequestURI(ContainerRequestContext request) {
+        UriInfo uriInfo = request.getUriInfo();
+        if (uriInfo != null) {
+            appendObjectToBuffer("URI", uriInfo.getBaseUri() + uriInfo.getPath());
+        }
+    }
+
     private String createDetailedRequestLogMessage(ContainerRequestContext containerRequestContext) {
-        initBuffer();
         if (containerRequestContext != null) {
             startGroup("request:");
             extractRequestURIDetails(containerRequestContext);
@@ -78,12 +81,6 @@ public class ContainerLogger extends FilterLogger {
         return buffer.toString();
     }
 
-    private void initBuffer() {
-        buffer.setLength(0);
-        buffer.append("cl_id:").append(cl_id.incrementAndGet()).append("\t");
-    }
-
-
     private void extractRequestAttributes(ContainerRequestContext request) {
         appendStringToBuffer("Method", request.getMethod());
         appendObjectToBuffer("Language", request.getLanguage());
@@ -91,12 +88,6 @@ public class ContainerLogger extends FilterLogger {
         appendObjectToBuffer("Cookies",request.getCookies());
     }
 
-    private void extractRequestURI(ContainerRequestContext request) {
-        UriInfo uriInfo = request.getUriInfo();
-        if (uriInfo != null) {
-            appendObjectToBuffer("URI", uriInfo.getRequestUri());
-        }
-    }
 
     private void extractRequestURIDetails(ContainerRequestContext request) {
         UriInfo uriInfo = request.getUriInfo();
@@ -123,7 +114,6 @@ public class ContainerLogger extends FilterLogger {
 
     private String createSimpleResponseLogMessage(ContainerRequestContext containerRequestContext,
                                                  ContainerResponseContext containerResponseContext) {
-        initBuffer();
         if (containerResponseContext != null) {
             startGroup("response:");
             extractResponseStatus(containerResponseContext);
@@ -134,7 +124,6 @@ public class ContainerLogger extends FilterLogger {
 
     private String createDetailedResponseLogMessage(ContainerRequestContext containerRequestContext,
                                                    ContainerResponseContext containerResponseContext) {
-        initBuffer();
         if (containerResponseContext != null) {
             startGroup("response:");
             extractResponseStatus(containerResponseContext);
