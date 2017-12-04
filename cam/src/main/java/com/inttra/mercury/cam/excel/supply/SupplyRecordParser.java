@@ -100,11 +100,11 @@ public class SupplyRecordParser {
 
     private void setContract(SupplyExcelRow row, String contractNumberAndDates, List<String> errors) {
         try {
-            row.setContractNumber(ForecastRegexUtil.parseContractNumber(contractNumberAndDates));
-            String contractFrom = ForecastRegexUtil.parseContractEffectiveFrom(contractNumberAndDates);
+            row.setContractNumber(ForecastRegexUtil.parseContractNumber(contractNumberAndDates).get());
+            String contractFrom = ForecastRegexUtil.parseContractEffectiveFrom(contractNumberAndDates).get();
             LocalDate effectiveFrom = StringUtils.isNotEmpty(contractFrom) ? LocalDate.parse(contractFrom, DATE_FORMATTER) : null;
 
-            String contractTo = ForecastRegexUtil.parseContractEffectiveTo(contractNumberAndDates);
+            String contractTo = ForecastRegexUtil.parseContractEffectiveTo(contractNumberAndDates).get();
             LocalDate effectiveTo = StringUtils.isNotEmpty(contractTo) ? LocalDate.parse(contractTo, DATE_FORMATTER) : null;
 
             row.setContractFrom(effectiveFrom);
@@ -144,9 +144,9 @@ public class SupplyRecordParser {
         try {
             String yearAndWeek;
             if (RateType.FAK == rateType) {
-                yearAndWeek = toYearWeekString(weekHeader.getColumnValue(i));
+                yearAndWeek = toYearWeekString(weekHeader.getColumnValue(i)).get();
             } else if (RateType.NAC == rateType) {
-                yearAndWeek = toYearWeekString(weekHeader.getColumnValue(i - 1));
+                yearAndWeek = toYearWeekString(weekHeader.getColumnValue(i - 1)).get();
             } else {
                 return Optional.empty();
             }
