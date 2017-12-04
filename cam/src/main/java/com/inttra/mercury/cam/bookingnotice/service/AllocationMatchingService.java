@@ -66,8 +66,9 @@ public class AllocationMatchingService {
         List<Allocation> allocations = allocationService.findAllocations(requestNotice.getFreightForwarderReference(), searchCriteria).stream()
                 .filter(allocation -> Objects.isNull(allocation.getFFReferenceNumber()))
                 .collect(toList());
+        log.info("Allocations which are currently not allocated  -> FFRef : {} -> {}", allocations.size(), requestNotice.getFreightForwarderReference());
         Optional<Allocation> allocationsReducedByTeu = reduceAllocationChoicesByTeu(allocations, searchCriteria.getTeuQuantity());
-        log.info("Forecasts filtered based on teu rules true/false  -> FFRef : {} -> {}", requestNotice.getFreightForwarderReference(), allocationsReducedByTeu.isPresent());
+        log.info("Allocations selected(true/false) after applying Teu rules  -> FFRef : {} -> {}", requestNotice.getFreightForwarderReference(), allocationsReducedByTeu.isPresent());
         return allocationsReducedByTeu;
     }
 
