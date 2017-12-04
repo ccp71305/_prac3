@@ -121,7 +121,7 @@ public class AllocationService {
         log.info("Forecasts filtered based on supply params -> FFRef : {} -> {}", richAllocations.size(), ffRef);
 
         List<Allocation> allocations = filterAllocationByPOL(searchCriteria, richAllocations);
-        log.info("Forecasts filtered based on forecast pol -> FFRef : {} -> {}", forecastsFiltered.size(), ffRef);
+        log.info("Forecasts filtered based on forecast pol -> FFRef : {} -> {}", allocations.size(), ffRef);
 
         return allocations;
     }

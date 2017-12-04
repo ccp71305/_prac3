@@ -39,6 +39,7 @@ public class ContractService {
     private final AuditService auditService;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final ContractTrackerService contractTrackerService;
+    private final ContractsSortComparator sortingComparator = new ContractsSortComparator();
 
     @Inject
     public ContractService(final ContractDao contractDao,
@@ -111,7 +112,7 @@ public class ContractService {
         }
         List<Contract> contracts = contractDao.findByGlobalParticipantId(globalParticipantId);
         contracts.forEach(contract -> contract.setAssociationExists(contractTrackerService.isContractUsed(contract.getUniqueId())));
-
+        contracts.sort(sortingComparator);
         return contracts;
     }
 

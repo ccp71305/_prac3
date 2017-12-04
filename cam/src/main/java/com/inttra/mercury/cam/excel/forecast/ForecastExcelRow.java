@@ -1,8 +1,13 @@
 package com.inttra.mercury.cam.excel.forecast;
 
 import lombok.Data;
+import lombok.Value;
 
+import java.util.List;
 import java.util.Map;
+
+import static java.util.Collections.emptyList;
+import static java.util.Collections.emptyMap;
 
 @Data
 public class ForecastExcelRow {
@@ -13,20 +18,12 @@ public class ForecastExcelRow {
         public final static int PORT_OF_LOAD = 2;
         public final static int PORT_OF_DISCHARGE = 3;
 
-        public final static int AP1_RATE_TYPE = 4;
-        public final static int AP1_CARRIER = 5;
-        public final static int AP1_CONTRACT = 6;
-        public final static int AP1_PREFERRED_SERVICE = 7;
-
-        public final static int AP2_RATE_TYPE = 8;
-        public final static int AP2_CARRIER = 9;
-        public final static int AP2_CONTRACT = 10;
-        public final static int AP2_PREFERRED_SERVICE = 11;
-
-        public final static int AP3_RATE_TYPE = 12;
-        public final static int AP3_CARRIER = 13;
-        public final static int AP3_CONTRACT = 14;
-        public final static int AP3_PREFERRED_SERVICE = 15;
+        public final static int AP_START_COLUMN = 4;
+        public final static int AP_COLUMN_AMOUNT = 4;
+        public final static int AP_RATE_TYPE = 0;
+        public final static int AP_CARRIER = 1;
+        public final static int AP_CONTRACT = 2;
+        public final static int AP_PREFERRED_SERVICE = 3;
 
         public final static int COMMENTS = 16;
         public final static int CONTAINER_TYPE = 17;
@@ -41,45 +38,26 @@ public class ForecastExcelRow {
 
     private String portOfDischarge;
 
-    private String ap1RateType;
-
-    private String ap1CarrierScac;
-
-    private String ap1ContractNumber;
-
-    private String ap1ContractEffectiveFrom;
-
-    private String ap1ContractEffectiveTo;
-
-    private String ap1PreferredService;
-
-    private String ap2RateType;
-
-    private String ap2CarrierScac;
-
-    private String ap2ContractNumber;
-
-    private String ap2ContractEffectiveFrom;
-
-    private String ap2ContractEffectiveTo;
-
-    private String ap2PreferredService;
-
-    private String ap3RateType;
-
-    private String ap3CarrierScac;
-
-    private String ap3ContractNumber;
-
-    private String ap3ContractEffectiveFrom;
-
-    private String ap3ContractEffectiveTo;
-
-    private String ap3PreferredService;
+    private List<AllocationPreference> allocationPreferences = emptyList();
 
     private String comments;
 
     private String containerType;
 
-    private Map<String, String> weekYearQuantity;
+    private Map<String, String> weekYearQuantity = emptyMap();
+
+    @Value
+    public static class AllocationPreference {
+        private String rateType;
+
+        private String carrierScac;
+
+        private String contractNumber;
+
+        private String contractEffectiveFrom;
+
+        private String contractEffectiveTo;
+
+        private String preferredService;
+    }
 }

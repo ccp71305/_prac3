@@ -3,10 +3,8 @@ package com.inttra.mercury.cam.forecast.service;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
-import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.excel.Cell;
-import com.inttra.mercury.cam.excel.ExcelConversionException;
-import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
 import com.inttra.mercury.cam.excel.ImportResult;
@@ -16,50 +14,44 @@ import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
 import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
-import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.cam.core.validation.ErrorMessages.INTERNAL_ERROR;
 import static java.util.Arrays.asList;
 import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Java6Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.willThrow;
 
 
 @RunWith(MockitoJUnitRunner.class)
 public class ForecastImportServiceTest {
 
     @Mock
-    private ForecastDao forecastDaoMock;
-    @Mock
-    private AuditService auditServiceMock;
-    @Mock
     private ForecastImportService forecastImportService;
     @Mock
     private ExcelRowToForecastMapper forecastMapperMock;
-    @Mock
-    private ForecastEnricher forecastEnricherMock;
     @Mock
     private ForecastExternalDataValidator externalDataValidatorMock;
     @Mock
     private ForecastExternalDataReceiver externalDataReceiverMock;
     @Mock
     private ForecastRecordParser recordParserMock;
-
+    @Mock
+    private NetworkParticipantServiceClient networkParticipantClientMock;
+    @Mock
+    private ForecastPersistenceHelper persistenceHelperMock;
     @Before
     public void setUp() {
-        forecastImportService = new ForecastImportService(forecastDaoMock, auditServiceMock, forecastMapperMock, forecastEnricherMock, externalDataValidatorMock, externalDataReceiverMock, recordParserMock);
+        forecastImportService = new ForecastImportService(persistenceHelperMock, forecastMapperMock, externalDataValidatorMock, externalDataReceiverMock, recordParserMock, networkParticipantClientMock);
     }
 
     @Test
@@ -72,104 +64,32 @@ public class ForecastImportServiceTest {
         workbook.setWorksheets(singletonList(worksheet));
 
         //when
-        Throwable throwable = catchThrowable(() -> forecastImportService.importForecasts(workbook, null));
-
-        //then
-        assertThat(throwable)
-                .isInstanceOf(ExcelRowsThresholdExceeded.class)
-                .hasMessageContaining("allowed 1000, but was 1001");
-    }
-
-    @Test
-    public void shouldCatchExceptionsWhileParsingRawData() {
-        //given
-        ExcelWorkbook workbook = createFilledWorkbook();
-        willThrow(new RuntimeException("Some message")).given(recordParserMock).parse(any(), any());
-
-        //when
-        ImportResult importResult = forecastImportService.importForecasts(workbook, User.builder().build());
+        ImportResult importResult = forecastImportService.importForecasts(workbook, null);
 
         //then
         assertThat(importResult.getValidationErrors())
-                .containsKey(2)
-                .containsValue(singletonList(INTERNAL_ERROR));
+                .isNotEmpty()
+                .containsKey(-1);
+
+        assertThat(importResult.getValidationErrors().get(-1))
+                .contains("Maximum number of rows allowed 1000, but was 1001");
     }
 
     @Test
-    public void shouldCatchExceptionsWhileConvertingToMultiforecast() {
+    public void shouldNotProceedIfUserHasNoGlobalParticipantAssigned() {
         //given
-        ExcelWorkbook workbook = createFilledWorkbook();
-        willThrow(new RuntimeException("Some message")).given(forecastMapperMock).convert(any(), any());
+        given(networkParticipantClientMock.getGlobalParticipantId(any())).willThrow(new NotFoundException());
 
         //when
-        ImportResult importResult = forecastImportService.importForecasts(workbook, User.builder().build());
+        ImportResult importResult = forecastImportService.importForecasts(createFilledWorkbook(), new User());
 
         //then
         assertThat(importResult.getValidationErrors())
-                .containsKey(2)
-                .containsValue(singletonList(INTERNAL_ERROR));
-    }
+                .isNotEmpty()
+                .containsKey(-1);
 
-    @Test
-    public void shouldCatchSpecificExceptionsWhileParsingRawData() {
-        //given
-        ExcelWorkbook workbook = createFilledWorkbook();
-        willThrow(new ExcelConversionException("Detailed error message")).given(recordParserMock).parse(any(), any());
-
-        //when
-        ImportResult importResult = forecastImportService.importForecasts(workbook, User.builder().build());
-
-        //then
-        assertThat(importResult.getValidationErrors())
-                .containsKey(2)
-                .containsValue(singletonList("Detailed error message"));
-    }
-
-    @Test
-    public void shouldCatchSpecificExceptionsWhileConvertingToMultiforecast() {
-        //given
-        ExcelWorkbook workbook = createFilledWorkbook();
-        willThrow(new ExcelConversionException("Detailed error message")).given(forecastMapperMock).convert(any(), any());
-
-        //when
-        ImportResult importResult = forecastImportService.importForecasts(workbook, User.builder().build());
-
-        //then
-        assertThat(importResult.getValidationErrors())
-                .containsKey(2)
-                .containsValue(singletonList("Detailed error message"));
-    }
-
-    @Test
-    public void shouldCatchExceptionsWhileLoadingExternalForecastData() {
-        //given
-        ExcelWorkbook workbook = createFilledWorkbook();
-        given(forecastMapperMock.convert(any(), any())).willReturn(createValidMultiforecast());
-        willThrow(new RuntimeException("Some message")).given(externalDataReceiverMock).getForecastExternalData(any(), any());
-
-        //when
-        ImportResult importResult = forecastImportService.importForecasts(workbook, User.builder().build());
-
-        //then
-        assertThat(importResult.getValidationErrors())
-                .containsKey(2)
-                .containsValue(singletonList(INTERNAL_ERROR));
-    }
-
-    @Test
-    public void shouldCatchExceptionsWhileValidatingMultiForecast() {
-        //given
-        ExcelWorkbook workbook = createFilledWorkbook();
-        given(forecastMapperMock.convert(any(), any())).willReturn(createValidMultiforecast());
-        willThrow(new RuntimeException("Some message")).given(externalDataValidatorMock).validate(any(), any());
-
-        //when
-        ImportResult importResult = forecastImportService.importForecasts(workbook, User.builder().build());
-
-        //then
-        assertThat(importResult.getValidationErrors())
-                .containsKey(2)
-                .containsValue(singletonList(INTERNAL_ERROR));
+        assertThat(importResult.getValidationErrors().get(-1))
+                .contains("User lacks sufficient permissions to create forecasts.");
     }
 
     private MultiForecast createValidMultiforecast() {

@@ -1312,7 +1312,7 @@
           },
           {
             "t": "s",
-            "v": "USNYC",
+            "v": "",
             "r": "<t>USNYC</t>",
             "h": "USNYC",
             "w": "USNYC"
@@ -1361,7 +1361,7 @@
           },
           {
             "t": "s",
-            "v": "MAEU",
+            "v": "wrongScac",
             "r": "<t>MAEU</t>",
             "h": "MAEU",
             "w": "MAEU"

@@ -1,0 +1,46 @@
+package com.inttra.mercury.cam.forecast.service;
+
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.forecast.model.Forecast;
+import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
+import com.inttra.mercury.cam.forecast.model.MultiForecast;
+import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
+
+import java.util.List;
+
+public class ForecastPersistenceHelper {
+
+    private final AuditService auditService;
+    private final ForecastEnricher forecastEnricher;
+    private final ForecastExternalDataReceiver forecastExternalDataReceiver;
+    private final ForecastDao forecastDao;
+
+    public ForecastPersistenceHelper(AuditService auditService,
+                                     ForecastEnricher forecastEnricher,
+                                     ForecastExternalDataReceiver forecastExternalDataReceiver,
+                                     ForecastDao forecastDao) {
+        this.auditService = auditService;
+        this.forecastEnricher = forecastEnricher;
+        this.forecastExternalDataReceiver = forecastExternalDataReceiver;
+        this.forecastDao = forecastDao;
+    }
+
+    public void store(MultiForecast multiForecast, User user) {
+        ForecastExternalData externalData = forecastExternalDataReceiver.getForecastExternalData(
+                multiForecast.getDetails(),
+                user.getCompanyId());
+
+        List<Forecast> forecasts = multiForecast.toSingleWeekForecasts();
+        enrichForecasts(forecasts, externalData, user);
+        forecastDao.saveAll(forecasts);
+    }
+
+    private void enrichForecasts(List<Forecast> forecasts, ForecastExternalData externalData, User user) {
+
+        for (Forecast forecast : forecasts) {
+            forecastEnricher.enrichWithExternalData(forecast, externalData);
+            forecast.setAudit(auditService.generateAudit(forecast, user));
+        }
+    }
+}
