@@ -1,5 +1,7 @@
 package com.inttra.mercury.cam.forecast.service;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -9,6 +11,7 @@ import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 
 import java.util.List;
 
+@Singleton
 public class ForecastPersistenceHelper {
 
     private final AuditService auditService;
@@ -16,6 +19,7 @@ public class ForecastPersistenceHelper {
     private final ForecastExternalDataReceiver forecastExternalDataReceiver;
     private final ForecastDao forecastDao;
 
+    @Inject
     public ForecastPersistenceHelper(AuditService auditService,
                                      ForecastEnricher forecastEnricher,
                                      ForecastExternalDataReceiver forecastExternalDataReceiver,
@@ -37,7 +41,6 @@ public class ForecastPersistenceHelper {
     }
 
     private void enrichForecasts(List<Forecast> forecasts, ForecastExternalData externalData, User user) {
-
         for (Forecast forecast : forecasts) {
             forecastEnricher.enrichWithExternalData(forecast, externalData);
             forecast.setAudit(auditService.generateAudit(forecast, user));
