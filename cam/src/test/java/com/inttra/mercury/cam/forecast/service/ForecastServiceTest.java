@@ -1,7 +1,9 @@
 package com.inttra.mercury.cam.forecast.service;
 
 import com.google.common.collect.ImmutableList;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -17,17 +19,22 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import javax.ws.rs.NotAuthorizedException;
+import javax.ws.rs.NotFoundException;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.only;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.verifyZeroInteractions;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -47,6 +54,11 @@ public class ForecastServiceTest {
     private ForecastExternalDataValidator forecastExternalDataValidator;
     @Mock
     private ForecastEnricher forecastEnricher;
+    @Mock
+    private ContractTrackerService contractTrackerService;
+    @Mock
+    private ForecastOutboundEnricher forecastOutboundEnricher;
+
 
     @InjectMocks
     private ForecastService forecastService;
@@ -68,6 +80,7 @@ public class ForecastServiceTest {
 
         // then
         verify(forecastDao, only()).findForecasts(eq(globalParticipantId), eq(from), eq(to));
+        verify(forecastOutboundEnricher).enrich(anyList());
     }
 
     @Test
@@ -107,6 +120,7 @@ public class ForecastServiceTest {
         verify(forecastEnricher, times(2)).enrichWithExternalData(any(), eq(externalData));
         verify(auditService, times(2)).generateAudit(any(), eq(user));
         verify(forecastDao).saveAll(any());
+        verifyZeroInteractions(forecastOutboundEnricher);
     }
 
     @Test
@@ -147,6 +161,59 @@ public class ForecastServiceTest {
         verifyZeroInteractions(forecastEnricher);
         verifyZeroInteractions(auditService);
         verifyZeroInteractions(forecastDao);
+    }
+
+    @Test
+    public void shouldNotDeleteUnauthorizedException() {
+        final String hash = "hash";
+        final Forecast f1 = createForecast();
+        f1.setGlobalParticipantId(5);
+        f1.setUniqueId(hash);
+
+        InttraPrincipal principal = User.builder().companyId(100).loginName("xiv").build();
+
+        given(forecastDao.findOne(hash)).willReturn(Optional.of(f1));
+        given(networkParticipantServiceClient.getGlobalParticipantId(100)).willReturn(10);
+
+        assertThatThrownBy(() -> forecastService.delete(principal, hash))
+                .isExactlyInstanceOf(NotAuthorizedException.class);
+
+        verify(forecastDao).findOne(hash);
+        verifyNoMoreInteractions(forecastDao);
+    }
+
+    @Test
+    public void shouldNotDeleteNotFoundException() {
+        final String hash = "hash";
+
+        InttraPrincipal principal = User.builder().companyId(100).loginName("xiv").build();
+
+        given(forecastDao.findOne(hash)).willReturn(Optional.empty());
+        given(networkParticipantServiceClient.getGlobalParticipantId(100)).willReturn(10);
+
+        assertThatThrownBy(() -> forecastService.delete(principal, hash))
+                .isExactlyInstanceOf(NotFoundException.class);
+
+        verify(forecastDao).findOne(hash);
+        verifyNoMoreInteractions(forecastDao);
+    }
+
+    @Test
+    public void shouldDeleteForecastTest() {
+        final String hash = "hash";
+        final Forecast f1 = createForecast();
+        f1.setGlobalParticipantId(10);
+        f1.setUniqueId(hash);
+
+        InttraPrincipal principal = User.builder().companyId(100).loginName("xiv").build();
+
+        given(forecastDao.findOne(hash)).willReturn(Optional.of(f1));
+        given(networkParticipantServiceClient.getGlobalParticipantId(100)).willReturn(10);
+
+        forecastService.delete(principal, hash);
+
+        verify(forecastDao).delete(hash);
+        verifyZeroInteractions(forecastOutboundEnricher);
     }
 
     private Forecast createForecast() {

@@ -1,0 +1,52 @@
+{
+  "allocations": [
+    {
+      "allocationId": "96decaee-316f-4ea8-bf70-ca99290b0d72",
+      "forecastId": "660eac2a-7bc2-4a36-805b-c6cd30bb1d04",
+      "quantity": 50,
+      "supplyId": "3f88ee51-ce7a-495d-9eea-182c015b3fcd"
+    }
+  ],
+  "audit": {
+    "createdBy": "mark@jas.com",
+    "lastModifiedBy": "JAS"
+  },
+  "details": {
+    "allocationPreferences": [
+      {
+        "carrierName": "MAERSK LINE",
+        "carrierParticipantId": 120,
+        "contractId": "190|JOE11111|17440|17628",
+        "contractNumber": "JOE11111",
+        "rateType": "NAC",
+        "serviceId": 221,
+        "serviceName": "AC1 Eastbound"
+      },
+      {
+        "rateType": "FAK"
+      }
+    ],
+    "containerType": "22U0",
+    "containerTypeDescription": "20 Standard Dry",
+    "customerName": "Test Shipper",
+    "customerParticipantId": 216,
+    "portOfDischarge": {
+      "countryId": 2075,
+      "locationId": 2,
+      "portName": "Antwerp",
+      "unlocCode": "CNNGB"
+    },
+    "portOfLoad": {
+      "countryId": 1956,
+      "locationId": 1,
+      "portName": "Newyork",
+      "unlocCode": "USNYC"
+    }
+  },
+  "globalParticipantId": 190,
+  "quantity": 34,
+  "teuQuantity": 34,
+  "uniqueId": "660eac2a-7bc2-4a36-805b-c6cd30bb1d04",
+  "version": 61,
+  "yearAndWeek": 201748
+}

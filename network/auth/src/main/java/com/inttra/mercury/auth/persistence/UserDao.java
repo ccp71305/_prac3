@@ -25,6 +25,10 @@ public class UserDao {
         return getUserById(user.getUserId());
     }
 
+    public void deleteUser (int userId) {
+        mapper.deleteUser(userId);
+    }
+
     public List<UserRole> getUserRoles(int userId) {
         return mapper.getUserRoles(userId);
     }

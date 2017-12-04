@@ -16,7 +16,7 @@ public class GeographySqlBuilder {
 
     public String buildLocationCodeQuery(final String locationCode, final LocalDate effectiveDate) {
         String sql = new SQL() {{
-            SELECT("l.id, c.standardname as countryName, s.standardName as subdivisionName, li.id as identifierId, " +
+            SELECT("l.id, c.Id as countryId, c.standardname as countryName, s.standardName as subdivisionName, li.id as identifierId, " +
                     "l.standardName as locationName, li.value as unLocode, l.statusCode as status ")
                     .FROM("Location l")
                     .LEFT_OUTER_JOIN("Network.Country c on  c.Id = l.countryReferenceId",

@@ -1,7 +1,7 @@
 [
   {
     "uniqueId": "$IGNORED$",
-    "globalParticipantId": 1,
+    "globalParticipantId": 190,
     "yearAndWeek": 201747,
     "quantity": 0,
     "teuQuantity": 0.0,
@@ -11,17 +11,24 @@
       "portOfLoad": {
         "locationId": 1,
         "unlocCode": "unlocode1",
-        "portName": "portname1"
+        "portName": "portname1",
+        "countryId" : 100
       },
       "portOfDischarge": {
         "locationId": 2,
         "unlocCode": "unlocode2",
-        "portName": "portname2"
+        "portName": "portname2",
+        "countryId" : 200
       },
       "containerType": "R2D2",
       "containerTypeDescription": "Hemisphere Cylinder",
       "comments": "comments...",
-      "allocationPreferences": []
+      "allocationPreferences" : [ {
+        "rateType" : "NAC",
+        "contractId" : "119|1CONTRACT112|17178|17543",
+        "contractFrom" : "2017-01-12",
+        "contractUntil" : "2018-01-12"
+      } ]
     },
     "version": 1
   }

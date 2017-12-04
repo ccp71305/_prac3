@@ -1,17 +1,23 @@
 package com.inttra.mercury.cam.config;
 
-import com.amazonaws.ClientConfiguration;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.regions.Regions;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClient;
+import com.amazonaws.services.dynamodbv2.CreateDynamoDBTableOptions;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
+import com.amazonaws.services.dynamodbv2.model.ResourceInUseException;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
+import com.inttra.mercury.cam.bookingnotice.LockClient;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.clientconfig.ClientConfiguration;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.model.ContractTracker;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.supply.model.Supply;
 import io.dropwizard.cli.ConfiguredCommand;
@@ -46,6 +52,8 @@ public class DynamoTableComand extends ConfiguredCommand<ContainerAllocationConf
         models.add(Contract.class);
         models.add(Supply.class);
         models.add(ClientConfiguration.class);
+        models.add(BookingNotice.class);
+        models.add(ContractTracker.class);
 
         // DynamoDB client
         AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
@@ -66,7 +74,7 @@ public class DynamoTableComand extends ConfiguredCommand<ContainerAllocationConf
 
         ProvisionedThroughput throughput = new ProvisionedThroughput(25L, 5L);
 
-        for (Class model: models) {
+        for (Class model : models) {
             CreateTableRequest createTableRequest = dynamoDBMapper.generateCreateTableRequest(model);
             createTableRequest.setProvisionedThroughput(throughput);
             if (createTableRequest.getGlobalSecondaryIndexes() != null) {
@@ -81,7 +89,23 @@ public class DynamoTableComand extends ConfiguredCommand<ContainerAllocationConf
             log.info(model.getSimpleName() + " - created? " + created);
         }
 
+        String lockTableName = prefix + LockClient.LOCK_TABLE;
+        createLockTableIfNotExists(client, lockTableName);
+
     }
 
+    private void createLockTableIfNotExists(AmazonDynamoDB client, String lockTableName) {
+        CreateDynamoDBTableOptions lockTableOptions = CreateDynamoDBTableOptions
+                .builder(client, new ProvisionedThroughput(8L, 1L), lockTableName)
+                .build();
+
+        try {
+            AmazonDynamoDBLockClient.createLockTableInDynamoDB(lockTableOptions);
+        } catch (final ResourceInUseException e) {
+            if (log.isTraceEnabled()) {
+                log.trace("Table " + lockTableName + " already exists", e);
+            }
+        }
+    }
 
 }

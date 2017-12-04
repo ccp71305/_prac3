@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.translator;
 
 import com.inttra.mercury.oceanschedules.util.*;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -94,11 +95,10 @@ public class ElasticSearchScheduleTranslatorFunction extends ScheduleTranslatorF
 
     @Override
     public String getScheduleType(Map scheduleDataHit) {
-        Map scheduleMap = getSourceAttribute(scheduleDataHit);
-        if (scheduleMap == null) {
+        if (scheduleDataHit == null) {
             return null;
-        };
-        if (getTransportLegs(scheduleMap).size() > 0) {
+        }
+        if (getTransportLegs(scheduleDataHit).size() > 0) {
             return ScheduleType.TRANSSHIPMENT.getType();
         }
         return ScheduleType.UNSPECIFIED.getType();
@@ -117,22 +117,22 @@ public class ElasticSearchScheduleTranslatorFunction extends ScheduleTranslatorF
      */
     @Override
     public List<Map<String, Object>> getTransportLegs(Map<String, Object> scheduleMap) {
+        Map sourceScheduleMap = getSourceAttribute(scheduleMap);
         List<Map<String, Object>> transportLegs = FunctionUtils.extractListOfMapAttributes().apply(
-                scheduleMap, InttraScheduleDataResponse.LEGS.getAttribute());
+                sourceScheduleMap, InttraScheduleDataResponse.LEGS.getAttribute());
         return transportLegs;
     }
 
-
     private String extractAttributeFromSourceAttribute(Map scheduleDataHit, String attribute) {
         HashMap sourceAttribute = getSourceAttribute(scheduleDataHit);
-        if (null != sourceAttribute && FunctionUtils.mapContainsKey(sourceAttribute, attribute)) {
+        if (null != sourceAttribute && mapContainsKey(sourceAttribute, attribute)) {
             return sourceAttribute.get(attribute).toString();
         }
         return null;
     }
 
     private HashMap getSourceAttribute(Map scheduleDataHit) {
-        if (FunctionUtils.mapContainsKey(scheduleDataHit, InttraScheduleDataResponse.SOURCE.
+        if (mapContainsKey(scheduleDataHit, InttraScheduleDataResponse.SOURCE.
                 getAttribute())) {
             return (HashMap) scheduleDataHit.get(InttraScheduleDataResponse.SOURCE.getAttribute());
         }

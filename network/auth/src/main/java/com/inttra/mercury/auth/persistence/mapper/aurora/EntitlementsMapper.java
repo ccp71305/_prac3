@@ -11,7 +11,7 @@ public interface EntitlementsMapper {
 
     @Select("select e.networkParticipantId, e.module, m.rootPath, e.effectiveStartDt, e.effectiveEndDt from Network.Entitlement e " +
             "LEFT JOIN Network.Module m ON m.code = e.module " +
-            "WHERE networkParticipantId = #{id}")
+            "WHERE networkParticipantId in (select IF(n.globalParentId IS NULL, n.Id, n.globalParentId) as id from NetworkParticipant n where Id=#{id})")
     @Results(id="EntitlementResult", value = {
             @Result(column = "networkParticipantId", property = "networkParticipantId"),
             @Result(column = "module", property = "module"),

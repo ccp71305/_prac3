@@ -3,11 +3,18 @@ package com.inttra.mercury.cam.supply;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.service.ContractService;
+import com.inttra.mercury.cam.core.enricher.SupplyContractDatesEnricher;
+import com.inttra.mercury.cam.core.enricher.SupplyPortOfLoadEnricher;
+import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.external.CachingCarrierServicePortsService;
+import com.inttra.mercury.cam.excel.supply.ExcelRowToSupplyMapper;
 import com.inttra.mercury.cam.supply.resources.SupplyResource;
 import com.inttra.mercury.cam.supply.service.SupplyExternalDataCollector;
 import com.inttra.mercury.cam.supply.service.SupplyExternalDataValidator;
 import com.inttra.mercury.cam.supply.service.SupplyFactory;
+import com.inttra.mercury.cam.supply.service.SupplyImportService;
+import com.inttra.mercury.cam.supply.service.SupplyOutboundEnricher;
 import com.inttra.mercury.cam.supply.service.SupplyService;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
@@ -20,11 +27,19 @@ import java.util.Optional;
 public abstract class SupplyTestFixture extends TestDataContext {
 
     private AuditService auditService = new AuditService(CLOCK);
-    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock);
+    private ContractTrackerService contractTrackerService = new ContractTrackerService(contractTrackerDao);
+    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);
     private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock);
     private SupplyExternalDataValidator supplyExternalDataValidator = new SupplyExternalDataValidator(networkParticipantClientMock);
     private SupplyFactory supplyFactory = new SupplyFactory(auditService);
-    private SupplyService supplyService = new SupplyService(supplyDao, networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator, supplyFactory, auditService);
+    private CachingCarrierServicePortsService cachingCarrierServicePortsService = new CachingCarrierServicePortsService(carrierServiceClientMock);
+    private final SupplyOutboundEnricher supplyEnricher = new SupplyOutboundEnricher(new SupplyPortOfLoadEnricher(cachingCarrierServicePortsService), new SupplyContractDatesEnricher());
+    protected SupplyService supplyService = new SupplyService(supplyDao,
+            networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator,
+            supplyFactory, auditService, supplyEnricher, contractTrackerService);
+
+    private final ExcelRowToSupplyMapper rowToSupplyMapper = new ExcelRowToSupplyMapper(networkParticipantClientMock, carrierServiceClientMock, geographyClientMock);
+    private final SupplyImportService supplyImportService = new SupplyImportService(rowToSupplyMapper, supplyService);
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
@@ -34,7 +49,6 @@ public abstract class SupplyTestFixture extends TestDataContext {
                     .setAuthenticator(credentials -> Optional.of(user))
                     .setPrefix("Bearer")
                     .buildAuthFilter())
-            .addResource(new SupplyResource(supplyService))
+            .addResource(new SupplyResource(supplyService, supplyImportService))
             .build();
-
 }

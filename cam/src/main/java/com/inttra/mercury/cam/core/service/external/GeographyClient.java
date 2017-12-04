@@ -3,7 +3,7 @@ package com.inttra.mercury.cam.core.service.external;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.cam.core.model.Location;
+import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
 import lombok.extern.slf4j.Slf4j;
@@ -22,8 +22,8 @@ import java.util.Optional;
 public class GeographyClient {
 
     private static final String SERVICE_NAME = "geography";
-    private static final String GET_LOCATION_BY_ID = "/network/reference/location/{locationId}";
-    private static final String GET_LOCATION_BY_UNLOCCODE = "/network/reference/location";
+    private static final String GET_LOCATION_BY_UNLOCCODE = "/network/reference/geography/{code}";
+    private static final String GET_GEOGRAPHY_BY_ID = "/network/reference/geography/search/{locationId}";
 
     private final Client jerseyClient;
     private final String serviceUrl;
@@ -40,38 +40,38 @@ public class GeographyClient {
         this.authClient = authClient;
     }
 
-    public Optional<Location> getLocationById(final Integer locationId) {
+    public Optional<Geography> getGeographyById(final Integer locationId) {
         final Token token = authClient.getToken();
-        final Invocation.Builder request = jerseyClient.target(serviceUrl + GET_LOCATION_BY_ID)
+        final Invocation.Builder request = jerseyClient.target(serviceUrl + GET_GEOGRAPHY_BY_ID)
                 .resolveTemplate("locationId", locationId)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 
         try {
-            final Location location = request.get(Location.class);
-            return Optional.ofNullable(location);
+            final Geography geography = request.get(Geography.class);
+            return Optional.ofNullable(geography);
         } catch (Exception ex) {
-            log.error("Cannot get location with id: " + locationId, ex);
+            log.error("Cannot get geography with id: " + locationId, ex);
             return Optional.empty();
         }
     }
 
-    public Optional<Location> getByUnlocCode(final String unlocCode) {
+    public Optional<Geography> getByUnlocCode(final String unlocCode) {
         final Token token = authClient.getToken();
         final Invocation.Builder request = jerseyClient.target(serviceUrl)
                 .path(GET_LOCATION_BY_UNLOCCODE)
-                .queryParam("unlocode", unlocCode)
+                .resolveTemplate("code", unlocCode)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 
         try {
-            final List<Location> locations = request.get(new GenericType<List<Location>>(){});
-            if (locations.isEmpty()) {
+            final List<Geography> geographies = request.get(new GenericType<List<Geography>>(){});
+            if (geographies.isEmpty()) {
                 return Optional.empty();
             }
-            return Optional.of(locations.get(0));
+            return Optional.of(geographies.get(0));
         } catch (NotFoundException ex) {
-            log.error("Cannot get location with unlocCode: " + unlocCode, ex);
+            log.error("Cannot get geography with unlocCode: " + unlocCode, ex);
             return Optional.empty();
         }
     }

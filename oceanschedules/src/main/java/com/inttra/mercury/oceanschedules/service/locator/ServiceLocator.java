@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.util.ResourceType;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -79,6 +79,7 @@ public class ServiceLocator {
     }
 
     /**
+     * Returns a map of ServiceDiscoveryConfig objects with the carrierId as the key
      *
      * @return a map of ServiceDiscoveryConfig objects
      */
@@ -86,11 +87,12 @@ public class ServiceLocator {
         Map<String, ServiceDiscoveryConfig> allCarrierResourcesMap = null;
         if (null != allCarrierResources) {
             allCarrierResourcesMap = allCarrierResources.stream()
-                    .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> null !=
-                            serviceDiscoveryConfig.getOwner())
+                    .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) ->
+                            serviceDiscoveryConfig.getOwner() != null && serviceDiscoveryConfig.
+                            getId() != null)
                     .map(this::buildNewServiceDiscoveryConfig)
                     .collect(Collectors.toMap((ServiceDiscoveryConfig serviceDiscoveryConfig) ->
-                            serviceDiscoveryConfig.getOwner(),
+                            serviceDiscoveryConfig.getId(),
                             (ServiceDiscoveryConfig serviceDiscoveryConfig) ->
                             serviceDiscoveryConfig));
         }
@@ -101,6 +103,7 @@ public class ServiceLocator {
             ServiceDiscoveryConfig fromServiceDiscoveryConfig) {
         ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
         serviceDiscoveryConfig.setType(fromServiceDiscoveryConfig.getType());
+        serviceDiscoveryConfig.setId(fromServiceDiscoveryConfig.getId());
         serviceDiscoveryConfig.setOwner(fromServiceDiscoveryConfig.getOwner());
         serviceDiscoveryConfig.setBaseUri(fromServiceDiscoveryConfig.getBaseUri());
         serviceDiscoveryConfig.setDomain(fromServiceDiscoveryConfig.getDomain());
@@ -117,7 +120,7 @@ public class ServiceLocator {
     }
 
     public String getNearbyPorts(String unLocationCodePort) {
-        if (FunctionUtils.mapContainsKey(unlocCodeToPortGroupMapping, unLocationCodePort)) {
+        if (mapContainsKey(unlocCodeToPortGroupMapping, unLocationCodePort)) {
             String portGroup = unlocCodeToPortGroupMapping.get(unLocationCodePort);
             return unlocCodeToPortGroupMapping.keySet().stream()
                     .filter((String key) -> portGroup.equals(unlocCodeToPortGroupMapping.get(key))).
@@ -129,7 +132,7 @@ public class ServiceLocator {
 
     public Set<String> getNearbyPortsAsSet(String unLocationCodePort) {
         Set<String> unlocs = new HashSet();
-        if (FunctionUtils.mapContainsKey(unlocCodeToPortGroupMapping, unLocationCodePort)) {
+        if (mapContainsKey(unlocCodeToPortGroupMapping, unLocationCodePort)) {
             String portGroup = unlocCodeToPortGroupMapping.get(unLocationCodePort);
             for (String unloc : unlocCodeToPortGroupMapping.keySet()) {
                 if (portGroup.equalsIgnoreCase(unlocCodeToPortGroupMapping.get(unloc))) {

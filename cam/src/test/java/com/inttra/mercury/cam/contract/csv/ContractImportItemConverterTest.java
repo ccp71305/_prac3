@@ -20,6 +20,7 @@ import static com.inttra.mercury.cam.contract.csv.ContractImportItemConverter.CA
 import static com.inttra.mercury.cam.contract.csv.ContractImportItemConverter.CANNOT_RESOLVE_ALIAS;
 import static com.inttra.mercury.cam.contract.csv.ContractImportItemConverter.CARRIER_SCAC_BLANK;
 import static com.inttra.mercury.cam.contract.csv.ContractImportItemConverter.CONTRACT_NUMBER_BLANK;
+import static com.inttra.mercury.cam.contract.csv.ContractImportItemConverter.CONTRACT_NUMBER_WRONG_FORMAT;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ContractImportItemConverterTest {
@@ -29,15 +30,18 @@ public class ContractImportItemConverterTest {
     public void setUp() {
         NetworkParticipant carrier = new NetworkParticipant();
         carrier.setId(120);
+
+        NetworkParticipant account = new NetworkParticipant();
+        carrier.setId(25);
         converter = new ContractImportItemConverter(190,
                 ImmutableMap.of("MAEU", carrier),
-                ImmutableMap.of("Nike NJ", 300));
+                ImmutableMap.of("Nike NJ", account));
     }
 
     @Test
     public void shouldHaveNoErrorsForValidRecord() {
         //given
-        String csvRow = "MAEU |Contract #2 |03/10/2017 |09/10/2018 |No comments | NAC|25 | Nike NJ";
+        String csvRow = "MAEU |Contract-2 |03/10/2017 |09/10/2018 |No comments | NAC|25 | Nike NJ";
         ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
 
         //when
@@ -50,7 +54,7 @@ public class ContractImportItemConverterTest {
     @Test
     public void shouldValidateCarrierScacNotBlank() {
         //given
-        String csvRow = "|Contract #2 |03/10/2017 |09/10/2018 |No comments | NAC|25 | Nike NJ";
+        String csvRow = "|Contract-2 |03/10/2017 |09/10/2018 |No comments | NAC|25 | Nike NJ";
         ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
 
         //when
@@ -64,7 +68,7 @@ public class ContractImportItemConverterTest {
     @Test
     public void shouldValidateCarrierScacExists() {
         //given
-        String csvRow = "XXXX |Contract #2 |03/10/2017 |09/10/2018 |No comments | NAC|25 | Nike NJ";
+        String csvRow = "XXXX |Contract-2 |03/10/2017 |09/10/2018 |No comments | NAC|25 | Nike NJ";
         ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
 
         //when
@@ -90,6 +94,21 @@ public class ContractImportItemConverterTest {
     }
 
     @Test
+    public void shouldValidateContractNumberRegexp() {
+        //given
+        String csvRow = "MAEU |Contract #2|03/10/2017 |09/10/2018 | | NAC | 20 |  Nike NJ";
+        ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
+
+        //when
+        ContractImportItem contractImportItem = converter.apply(contractCsvRecord);
+
+        //then
+        assertThat(contractImportItem.getValidationErrors()).containsOnly(
+                new ContractImportValidationError(ContractCsvRecord.CONTRACT_NUMBER, CONTRACT_NUMBER_WRONG_FORMAT)
+        );
+    }
+
+    @Test
     public void shouldValidateDates() {
         //given
         String csvRow = "MAEU | 123 |2017-20-03| December 1, 2018 |No comments | NAC|25 | Nike NJ";
@@ -108,7 +127,7 @@ public class ContractImportItemConverterTest {
     @Test
     public void shouldValidateRateType() {
         //given
-        String csvRow = "MAEU |Contract #2 |03/10/2017 |09/10/2018 | | MIXED | 0 | Nike NJ";
+        String csvRow = "MAEU |Contract-2 |03/10/2017 |09/10/2018 | | MIXED | 0 | Nike NJ";
         ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
 
         //when
@@ -123,7 +142,7 @@ public class ContractImportItemConverterTest {
     @Test
     public void shouldValidateMqc() {
         //given
-        String csvRow = "MAEU |Contract #2 |03/10/2017 |09/10/2018 | | FAK | twenty |";
+        String csvRow = "MAEU |Contract-2 |03/10/2017 |09/10/2018 | | FAK | twenty |";
         ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
 
         //when
@@ -138,7 +157,7 @@ public class ContractImportItemConverterTest {
     @Test
     public void shouldValidateAlias() {
         //given
-        String csvRow = "MAEU |Contract #2 |03/10/2017 |09/10/2018 | | FAK | 20 | Not Existing Alias";
+        String csvRow = "MAEU |Contract-2 |03/10/2017 |09/10/2018 | | NAC | 20 | Not Existing Alias";
         ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
 
         //when

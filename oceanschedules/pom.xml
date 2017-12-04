@@ -277,6 +277,7 @@
                             <reportOutputDirectory>${project.build.outputDirectory}</reportOutputDirectory>
                             <useStandardDocletOptions>false</useStandardDocletOptions>
                             <additionalparam>-apiVersion 1.0.0
+                                -apiBasePath /oceanschedules
                                 -apiAuthorizationsFile ${project.build.outputDirectory}/../../swagger/includes/apiauth.json
                                 -apiInfoFile ${project.build.outputDirectory}/../../swagger/includes/apiinfo.json
                             </additionalparam>

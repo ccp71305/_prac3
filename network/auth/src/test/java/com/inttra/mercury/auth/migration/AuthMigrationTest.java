@@ -11,7 +11,7 @@ public class AuthMigrationTest extends MigrationsTestBase {
 
     public AuthMigrationTest() {
         super(ImmutableSet.of(
-                ServiceName.AUTH
+                ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
         ));
     }
 }

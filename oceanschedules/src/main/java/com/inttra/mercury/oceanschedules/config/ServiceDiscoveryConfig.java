@@ -2,11 +2,10 @@ package com.inttra.mercury.oceanschedules.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
-import lombok.ToString;
-
 import java.io.Serializable;
 import java.util.Map;
 import java.util.Objects;
+import lombok.ToString;
 
 /**
  * rest contract object holding rest api details. These details are used to
@@ -19,6 +18,7 @@ public class ServiceDiscoveryConfig implements Serializable {
 
     private static final long serialVersionUID = 1943L;
     private String type;
+    private String id;
     private String owner;
     private String method;
     private String protocol;
@@ -31,6 +31,7 @@ public class ServiceDiscoveryConfig implements Serializable {
     private boolean authorizationRequired;
     private Object payload;
     private Map<String, CarrierData> carrierDataMapping;
+    private Map<String, Object> handledRequestParameters;
 
     public String getType() {
         return type;
@@ -38,6 +39,14 @@ public class ServiceDiscoveryConfig implements Serializable {
 
     public void setType(String type) {
         this.type = type;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     public String getOwner() {
@@ -138,22 +147,32 @@ public class ServiceDiscoveryConfig implements Serializable {
         this.carrierDataMapping = carrierDataMapping;
     }
 
+    public Map<String, Object> getHandledRequestParameters() {
+        return handledRequestParameters;
+    }
+
+    public void setHandledRequestParameters(Map<String, Object> handledRequestParameters) {
+        this.handledRequestParameters = handledRequestParameters;
+    }
+
     @Override
     public int hashCode() {
-        int hash = 3;
-        hash = 37 * hash + Objects.hashCode(this.type);
-        hash = 37 * hash + Objects.hashCode(this.owner);
-        hash = 37 * hash + Objects.hashCode(this.method);
-        hash = 37 * hash + Objects.hashCode(this.protocol);
-        hash = 37 * hash + Objects.hashCode(this.domain);
-        hash = 37 * hash + Objects.hashCode(this.port);
-        hash = 37 * hash + Objects.hashCode(this.baseUri);
-        hash = 37 * hash + Objects.hashCode(this.path);
-        hash = 37 * hash + Objects.hashCode(this.queryParams);
-        hash = 37 * hash + Objects.hashCode(this.headers);
-        hash = 37 * hash + (this.authorizationRequired ? 1 : 0);
-        hash = 37 * hash + Objects.hashCode(this.payload);
-        hash = 37 * hash + Objects.hashCode(this.carrierDataMapping);
+        int hash = 7;
+        hash = 67 * hash + Objects.hashCode(this.type);
+        hash = 67 * hash + Objects.hashCode(this.id);
+        hash = 67 * hash + Objects.hashCode(this.owner);
+        hash = 67 * hash + Objects.hashCode(this.method);
+        hash = 67 * hash + Objects.hashCode(this.protocol);
+        hash = 67 * hash + Objects.hashCode(this.domain);
+        hash = 67 * hash + Objects.hashCode(this.port);
+        hash = 67 * hash + Objects.hashCode(this.baseUri);
+        hash = 67 * hash + Objects.hashCode(this.path);
+        hash = 67 * hash + Objects.hashCode(this.queryParams);
+        hash = 67 * hash + Objects.hashCode(this.headers);
+        hash = 67 * hash + (this.authorizationRequired ? 1 : 0);
+        hash = 67 * hash + Objects.hashCode(this.payload);
+        hash = 67 * hash + Objects.hashCode(this.carrierDataMapping);
+        hash = 67 * hash + Objects.hashCode(this.handledRequestParameters);
         return hash;
     }
 
@@ -173,6 +192,9 @@ public class ServiceDiscoveryConfig implements Serializable {
             return false;
         }
         if (!Objects.equals(this.type, other.type)) {
+            return false;
+        }
+        if (!Objects.equals(this.id, other.id)) {
             return false;
         }
         if (!Objects.equals(this.owner, other.owner)) {
@@ -208,7 +230,7 @@ public class ServiceDiscoveryConfig implements Serializable {
         if (!Objects.equals(this.carrierDataMapping, other.carrierDataMapping)) {
             return false;
         }
-        return true;
+        return Objects.equals(this.handledRequestParameters, other.handledRequestParameters);
     }
 
 }

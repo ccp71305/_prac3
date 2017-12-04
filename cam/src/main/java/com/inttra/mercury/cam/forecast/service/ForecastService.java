@@ -2,7 +2,10 @@ package com.inttra.mercury.cam.forecast.service;
 
 
 import com.google.common.base.Preconditions;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.service.ContractTrackerService;
+import com.inttra.mercury.cam.core.enricher.Enricher;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -15,8 +18,12 @@ import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import javax.ws.rs.NotAuthorizedException;
+import javax.ws.rs.NotFoundException;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Singleton
 public class ForecastService {
@@ -26,6 +33,8 @@ public class ForecastService {
     private final ForecastExternalDataReceiver forecastExternalDataReceiver;
     private final ForecastExternalDataValidator forecastExternalDataValidator;
     private final ForecastEnricher forecastEnricher;
+    private final Enricher<Forecast> forecastOutboundEnricher;
+    private final ContractTrackerService contractTrackerService;
 
     @Inject
     public ForecastService(final ForecastDao forecastDao,
@@ -33,20 +42,39 @@ public class ForecastService {
                            final NetworkParticipantServiceClient networkParticipantServiceClient,
                            final ForecastExternalDataReceiver forecastExternalDataReceiver,
                            final ForecastExternalDataValidator forecastExternalDataValidator,
-                           final ForecastEnricher forecastEnricher) {
+                           final ForecastEnricher forecastEnricher,
+                           final ForecastOutboundEnricher forecastOutboundEnricher,
+                           final ContractTrackerService contractTrackerService) {
         this.forecastDao = forecastDao;
         this.auditService = auditService;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.forecastExternalDataReceiver = forecastExternalDataReceiver;
         this.forecastExternalDataValidator = forecastExternalDataValidator;
         this.forecastEnricher = forecastEnricher;
+        this.forecastOutboundEnricher = forecastOutboundEnricher;
+        this.contractTrackerService = contractTrackerService;
     }
 
     public List<Forecast> find(final int inttraCompanyId,
                                final YearAndWeek from,
                                final YearAndWeek to) throws NetworkParticipantNotFoundException {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-        return forecastDao.findForecasts(globalParticipantId, from, to);
+        List<Forecast> forecasts = forecastDao.findForecasts(globalParticipantId, from, to);
+        forecastOutboundEnricher.enrich(forecasts);
+        return forecasts;
+    }
+
+    public Optional<Forecast> findOne(final int inttraCompanyId, final String forecastId) {
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
+        Optional<Forecast> forecast = forecastDao.findOne(forecastId)
+                .filter(s -> s.getGlobalParticipantId() == globalParticipantId);
+        forecast.ifPresent(forecastOutboundEnricher::enrich);
+        return forecast;
+    }
+
+    public List<Forecast> findall(final int inttraCompanyId) throws NetworkParticipantNotFoundException {
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
+        return forecastDao.findAll().stream().filter(s -> s.getGlobalParticipantId() == globalParticipantId).collect(Collectors.toList());
     }
 
     public List<Forecast> save(final User user,
@@ -56,14 +84,37 @@ public class ForecastService {
             forecastEnricher.enrichWithExternalData(f, externalData);
             f.setAudit(auditService.generateAudit(f, user));
         });
-        return forecastDao.saveAll(forecasts);
+        final List<Forecast> savedForecasts = forecastDao.saveAll(forecasts);
+
+        // Execute after save to wait for forecastId generated
+        savedForecasts.forEach(contractTrackerService::updateForecastTrackers);
+        return savedForecasts;
     }
 
-    public Forecast save(final User user, final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
-        final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(Collections.singletonList(forecast), user.getCompanyId());
+    public Forecast save(final InttraPrincipal inttraPrincipal, final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
+        final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(Collections.singletonList(forecast), inttraPrincipal.getCompanyId());
         forecastEnricher.enrichWithExternalData(forecast, externalData);
-        forecast.setAudit(auditService.generateAudit(forecast, user));
-        return forecastDao.save(forecast);
+        forecast.setAudit(auditService.generateAudit(forecast, inttraPrincipal));
+
+        Forecast forecastSaved = forecastDao.save(forecast);
+        contractTrackerService.updateForecastTrackers(forecast);
+        return forecastSaved;
+    }
+
+    public void delete(final InttraPrincipal inttraPrincipal, final String uniqueId) {
+        int inttraCompanyId = inttraPrincipal.getCompanyId();
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
+
+        Optional<Forecast> forecastOpt = forecastDao.findOne(uniqueId);
+
+        Forecast forecast = forecastOpt.orElseThrow(NotFoundException::new);
+
+        if (forecast.getGlobalParticipantId() != globalParticipantId) {
+            throw new NotAuthorizedException("User is not authorized to delete these forecast.");
+        }
+
+        forecastDao.delete(forecast.getUniqueId());
+        contractTrackerService.deleteByForecastId(forecast.getUniqueId());
     }
 
     private ForecastExternalData getForecastExternalDataAndValidateIt(final List<Forecast> forecasts,

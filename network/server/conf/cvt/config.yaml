@@ -28,7 +28,7 @@ database:
   maxSize: 35
 
 logging:
-  level: ERROR
+  level: INFO
   loggers:
     "org.eclipse.jetty":
       level: ERROR
@@ -47,7 +47,7 @@ jerseyClient:
   minThreads: 32
   maxThreads: 128
   workQueueSize: 8
-  gzipEnabled: true
+  gzipEnabled: false
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
   timeout: 2s
@@ -56,9 +56,14 @@ securityResources:
   ptuiAuthenticationUri: https://test.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://mercury-api.test.inttra.com/network/auth/validate
   userInfoUri: https://mercury-api.test.inttra.com/network/auth/validate-user
-  oktaConfig:
-    oktaUrl: https://dev-369520.oktapreview.com
-    oktaAccessToken: 00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV
+  userPrincipalUri: https://mercury-api.test.inttra.com/network/auth/principal
+
+oktaConfig:
+  oktaUrl: https://dev-454110.oktapreview.com
+  oktaAccessToken: 00hKvhmmV8o_CFRtiIGGzHZ4QOoPDr3luF7LzOKPI6
+
+mailConfig:
+  senderEmailAddress: no-reply@developer-test.inttra.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-cv-es-tx-tracker-ajsxfyrhwcufgnixvxllrnf3fu.us-east-1.es.amazonaws.com
@@ -73,7 +78,11 @@ metrics:
       tags:
         - network-services-test            # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
-      #excludes:                             # Optional. Defaults to (none).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
       prefix: inttra.test.networkservices   # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".

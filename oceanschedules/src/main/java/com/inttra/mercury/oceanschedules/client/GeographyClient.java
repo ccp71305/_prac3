@@ -6,7 +6,8 @@ import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeSe
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import lombok.extern.slf4j.Slf4j;
+
 import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
@@ -15,8 +16,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * handles retrieving of geo-location data from network services
@@ -49,7 +48,7 @@ public class GeographyClient {
         try {
             response = restExchangeService.exchange(serviceDiscoveryConfig, Geography.class);
         } catch (Exception e) {
-            log.error("Exception when fetch geo data", e);
+            log.error("Exception when fetching geo data for {}", geoLocationPort, e);
         }
         if (null != response && !response.isEmpty()) {
             return Optional.of(response.get(0));
@@ -68,7 +67,7 @@ public class GeographyClient {
     public Map<String, Geography> buildGeographyMap(Set<String> unLocationCodes) {
         if (null != unLocationCodes) {
             Map<String, Geography> unLocationCodeMap = new HashMap<>();
-            unLocationCodes.stream().parallel()
+            unLocationCodes.stream()
                     .forEach((String unLocCode) -> {
                         Optional<Geography> geography = getGeoLocationDataByCode(unLocCode);
                         if (geography.isPresent()) {

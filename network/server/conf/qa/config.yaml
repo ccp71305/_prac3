@@ -28,14 +28,14 @@ database:
   maxSize: 35
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
       level: INFO
     "org.apache.http":
       level: INFO
     "org.coursera.metrics.datadog.transport":
-      level: INFO
+      level: ERROR
     "com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper":
       level: ERROR
 
@@ -57,30 +57,15 @@ securityResources:
   oauthTokenValidationUri: https://mercury-api.beta.inttra.com/network/auth/validate
   userInfoUri: https://mercury-api.beta.inttra.com/network/auth/validate-user
   userPrincipalUri: https://mercury-api.beta.inttra.com/network/auth/principal
-  oktaConfig:
-    oktaUrl: https://dev-369520.oktapreview.com
-    oktaAccessToken: 00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV
+
+oktaConfig:
+  oktaUrl: https://dev-291263.oktapreview.com
+  oktaAccessToken: 00WUNAGn3N0ZoIwBGz3w-vYTTihaZbblv4yLDqnjiX
+
+mailConfig:
+  senderEmailAddress: no-reply@developer-beta.inttra.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-qa-es-tx-tracker-mu26gj3twl5io444fqids6ahee.us-east-1.es.amazonaws.com/
    region: us-east-1
    service: es
-
-metrics:
-  frequency: 5 second                       # Default is 1 second.
-  reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags:
-        - network-services-beta            # Optional. Defaults to (empty)
-      #includes:                             # Optional. Defaults to (all).
-      #excludes:                             # Optional. Defaults to (none).
-      prefix: inttra.beta.networkservices   # Optional. Defaults to (none).
-      #expansions:                           # Optional. Defaults to (all).
-      #metricNameFormatter:                  # Optional. Default is "default".
-      #dynamicTagsCallback:                  # Optional. Defaults to (none).
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
-        #connectTimeout: <duration>          # Optional. Default is 5 seconds
-        #socketTimeout: <duration>           # Optional. Default is 5 seconds

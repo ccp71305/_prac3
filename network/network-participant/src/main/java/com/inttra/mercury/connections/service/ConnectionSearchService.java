@@ -13,6 +13,7 @@ import com.inttra.mercury.connections.persistence.ConnectionsDao;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +34,8 @@ public class ConnectionSearchService {
     private final ConnectionsDao connectionsDao;
     private final NetworkParticipantService networkParticipantService;
     private final ParticipantAliasService aliasService;
+    private final Comparator<Connection> participantNameComparator = Comparator.comparing(connection ->
+            connection.getParticipant().getName(), Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER));
 
     @Inject
     public ConnectionSearchService(final ConnectionsDao connectionsDao,
@@ -67,6 +70,7 @@ public class ConnectionSearchService {
         return connectionDetailsList.stream()
                 .map(connectionDetails -> toConnection(connectionDetails, loadedParticipants))
                 .map(this::enrichAliasInformation)
+                .sorted(participantNameComparator)
                 .collect(toList());
     }
 

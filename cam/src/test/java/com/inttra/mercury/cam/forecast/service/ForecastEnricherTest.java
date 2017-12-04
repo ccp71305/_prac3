@@ -4,8 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.ContainerType;
-import com.inttra.mercury.cam.core.model.Location;
-import com.inttra.mercury.cam.core.model.LocationIdentifier;
+import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
@@ -63,8 +62,8 @@ public class ForecastEnricherTest {
         // given
         final String code1 = "code1";
         final String code2 = "code2";
-        final Location pol = createPortLocation(code1);
-        final Location pod = createPortLocation(code2);
+        final Geography pol = createPortLocation(code1);
+        final Geography pod = createPortLocation(code2);
         final ForecastExternalData externalData = ForecastExternalData.builder()
                 .portOfLoad(pol)
                 .portOfDischarge(pod)
@@ -83,7 +82,7 @@ public class ForecastEnricherTest {
     @Test
     public void enrich_shouldSetCustomerName() {
         // given
-        final NetworkParticipant customerNetworkParticipant = new NetworkParticipant(1, "Nike Global", "", 1);
+        final NetworkParticipant customerNetworkParticipant = new NetworkParticipant(1, "Nike Global", null, null, 1);
         final ForecastExternalData externalData = ForecastExternalData.builder()
                 .customer(customerNetworkParticipant)
                 .build();
@@ -136,7 +135,7 @@ public class ForecastEnricherTest {
     @Test
     public void shouldEnrichContainerType() {
         // given
-        final ContainerType containerType = new ContainerType("L5R1", 45, 9.5f, "45 Reefer High Cube", 1, "L5R1");
+        final ContainerType containerType = new ContainerType("L5R1", 45, 9.5f, "45 Reefer High Cube", 1, "L5R1",2);
         final ForecastExternalData externalData = ForecastExternalData.builder()
                 .containerType(containerType)
                 .build();
@@ -156,13 +155,9 @@ public class ForecastEnricherTest {
                 .build();
     }
 
-    private Location createPortLocation(final String code1) {
-        final LocationIdentifier identifier = LocationIdentifier.builder()
-                .type(Location.UNLOCODE)
-                .value(code1)
-                .build();
-        return Location.builder()
-                .identifiers(ImmutableList.of(identifier))
+    private Geography createPortLocation(final String code1) {
+        return Geography.builder()
+                .unLocode(code1)
                 .build();
     }
 }

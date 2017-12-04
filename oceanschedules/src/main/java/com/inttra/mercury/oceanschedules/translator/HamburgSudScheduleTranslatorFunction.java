@@ -1,14 +1,14 @@
 package com.inttra.mercury.oceanschedules.translator;
 
 import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleResponseAttribute;
-import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import lombok.extern.slf4j.Slf4j;
+
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * handles data extraction from hamburg sud schedule data
@@ -49,23 +49,6 @@ public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunc
         return null;
     }
 
-    @Override
-    public String getScheduleType(Map<String, Object> pointToPoint) {
-        List<Map<String, Object>> linerTypeTransportLegs = getTransportLegs(pointToPoint);
-        boolean hasTransshipment = linerTypeTransportLegs.stream().anyMatch((
-                Map<String, Object> linerTypeTransportLeg) -> {
-            String isTransshipmentString = FunctionUtils.extractSingleMapAttribute().apply(
-                    linerTypeTransportLeg, HamburgSudScheduleResponseAttribute.IS_TRANSSHIPMENT.
-                            getAttribute());
-            boolean isTransshipment = Boolean.parseBoolean(isTransshipmentString);
-            return isTransshipment;
-        });
-        if (hasTransshipment) {
-            return ScheduleType.TRANSSHIPMENT.getType();
-        }
-        return ScheduleType.DIRECT.getType();
-    }
-
     /**
      * This method filters and returns only legs marked with "Transport Mode" = "Liner"
      *
@@ -98,4 +81,5 @@ public class HamburgSudScheduleTranslatorFunction extends ScheduleTranslatorFunc
         }
         return null;
     }
+
 }

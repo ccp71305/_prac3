@@ -4,9 +4,9 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.enrichment.EnrichmentFunction;
-import com.inttra.mercury.oceanschedules.enrichment.EnrichmentParameters;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import com.inttra.mercury.oceanschedules.util.ResourceOwner;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
@@ -19,24 +19,33 @@ import lombok.extern.slf4j.Slf4j;
 public class EnrichmentService {
 
     private final Map<String, EnrichmentFunction> enrichmentFunctionMap;
+    private final EnrichmentFunction inttraScheduleEnrichmentFunction;
 
     @Inject
     public EnrichmentService(ApiAggregationStrategy apiAggregationStrategy) {
         enrichmentFunctionMap = apiAggregationStrategy.getEnrichmentFunctionMap();
+        inttraScheduleEnrichmentFunction = apiAggregationStrategy.
+                getInttraScheduleEnrichmentFunction();
     }
 
-    public List<Schedule> enrichScheduleData(ServiceDiscoveryConfig serviceDiscoveryConfig, List<Schedule> scheduleData, Map<String, Object> requestQueryParams) {
+    public List<Schedule> enrichScheduleData(ServiceDiscoveryConfig serviceDiscoveryConfig,
+            List<Schedule> scheduleData) {
         if (serviceDiscoveryConfig != null && scheduleData != null && !scheduleData.isEmpty()) {
-            String apiOwner = serviceDiscoveryConfig.getOwner();
-            String enrichmentFunctionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(apiOwner);
-            if (FunctionUtils.mapContainsKey(enrichmentFunctionMap, enrichmentFunctionMapKey)) {
-                EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(enrichmentFunctionMapKey);
-                EnrichmentParameters enrichmentParameters = new EnrichmentParameters();
-                enrichmentParameters.setServiceDiscoveryConfig(serviceDiscoveryConfig);
-                enrichmentParameters.setRequestQueryParams(requestQueryParams);
-                enrichmentFunction.accept(scheduleData, enrichmentParameters);
+            if (serviceDiscoveryConfig.getOwner().equals(ResourceOwner.INTTRA.getOwner())) {
+                inttraScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
             } else {
-                log.error("enrichScheduleData() -> no function available to enrich schedule data for " + apiOwner);
+                String owner = serviceDiscoveryConfig.getOwner();
+                String enrichmentFunctionMapKey = ApiAggregationStrategy.
+                        buildScheduleFunctionMapKey(owner);
+                if (mapContainsKey(enrichmentFunctionMap, enrichmentFunctionMapKey)) {
+                    EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(
+                            enrichmentFunctionMapKey);
+                    enrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
+                } else {
+                    log.error(
+                            "enrichScheduleData() -> no function available to enrich schedule data for owner " +
+                            owner);
+                }
             }
         }
         return scheduleData;

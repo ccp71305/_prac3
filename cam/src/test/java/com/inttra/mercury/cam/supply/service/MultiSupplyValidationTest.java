@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.core.ValidationTestBase;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.RatedWeeklyQuantity;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
@@ -51,7 +52,7 @@ public class MultiSupplyValidationTest extends ValidationTestBase<MultiSupply> {
         assertThat(constraintViolations).isNotEmpty().hasSize(2);
         final List<ValidationError> validationErrors = convertToValidationErrors(constraintViolations);
         assertThat(validationErrors).contains(nullError("details"));
-        assertThat(validationErrors).contains(emptyError("supplies"));
+        assertThat(validationErrors).contains(new ValidationError("supplies", ErrorMessages.NO_CONTAINERS_SCHEDULED));
     }
 
     @Test
@@ -65,11 +66,15 @@ public class MultiSupplyValidationTest extends ValidationTestBase<MultiSupply> {
         //then
         assertThat(constraintViolations).isNotEmpty().hasSize(5);
         final List<ValidationError> validationErrors = convertToValidationErrors(constraintViolations);
-        assertThat(validationErrors).contains(nullError("details.contractId"));
+        assertThat(validationErrors).contains(new ValidationError("details.contractId",
+                ErrorMessages.CONTRACT_INVALID));
         assertThat(validationErrors).contains(nullError("details.supplyBy"));
-        assertThat(validationErrors).contains(nullError("details.carrierParticipantId"));
-        assertThat(validationErrors).contains(nullError("details.tradeLane"));
-        assertThat(validationErrors).contains(nullError("details.serviceId"));
+        assertThat(validationErrors).contains(new ValidationError("details.carrierParticipantId",
+                ErrorMessages.CARRIER_INVALID));
+        assertThat(validationErrors).contains(new ValidationError("details.tradeLane",
+                ErrorMessages.TRADE_LANE_INVALID));
+        assertThat(validationErrors).contains(new ValidationError("details.serviceId",
+                ErrorMessages.CARRIER_SERVICE_INVALID));
     }
 
     @Test

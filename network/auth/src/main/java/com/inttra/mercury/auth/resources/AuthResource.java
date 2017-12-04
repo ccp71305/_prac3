@@ -17,6 +17,7 @@ import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.Consumes;
@@ -66,9 +67,6 @@ public class AuthResource {
         this.userService = userService;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @GET
     @Timed
     public Token authenticate(@HeaderParam("client_id") String client_id,
@@ -117,7 +115,7 @@ public class AuthResource {
         User user = oktaAuthenticator.validateSessionToken(sessionToken);
         User inttraUser = userService.getUser(user.getLoginName());
         Token token = tokenService.generateToken(inttraUser, PASSWORD, null);
-        if (user.getRoles() != null) {
+        if (inttraUser.getRoles() != null) {
             token.setScope(Joiner.on(" ").join(inttraUser.getRoles()));
         }
         return token;

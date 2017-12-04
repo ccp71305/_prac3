@@ -106,6 +106,22 @@ public class NetworkParticipantServiceClient {
         }
     }
 
+    public List<NetworkParticipant> findNetworkParticipantsByGlobalParentId(Integer globalParentId) {
+        final Token token = authClient.getToken();
+        final Invocation.Builder request = jerseyClient.target(npServiceUrl + GET_NP_BY_PATH)
+                .queryParam("globalParentId", globalParentId)
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
+
+        try {
+            return request.get(new GenericType<List<NetworkParticipant>>() {
+            });
+        } catch (NotFoundException ex) {
+            log.error("Cannot find networkParticipants with globalParentId: " + globalParentId, ex);
+            return Collections.emptyList();
+        }
+    }
+
     public Map<Integer, Boolean> verifyConnectionBetweenParticipants(final Integer globalParticipantId,
                                                                      final String type,
                                                                      final List<Integer> idsToVerify) {

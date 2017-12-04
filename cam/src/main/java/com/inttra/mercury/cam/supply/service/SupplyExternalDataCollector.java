@@ -3,10 +3,9 @@ package com.inttra.mercury.cam.supply.service;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
-import com.inttra.mercury.cam.core.LocationUtil;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.CarrierService;
-import com.inttra.mercury.cam.core.model.Location;
+import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
@@ -63,13 +62,13 @@ public class SupplyExternalDataCollector {
     }
 
     private void populateSeaport(Integer portLocationId, List<Seaport> seaports) {
-        Optional<Location> locationOptional = geographyClient.getLocationById(portLocationId);
-        locationOptional.ifPresent(location -> {
+        Optional<Geography> geographyOptional = geographyClient.getGeographyById(portLocationId);
+        geographyOptional.ifPresent(geography -> {
             Seaport seaport = new Seaport();
-            seaport.setPortName(location.getStandardName());
-            seaport.setLocationId(location.getId());
-            Optional<String> unlocOptional = LocationUtil.getIdentifier(location, Location.UNLOCODE);
-            unlocOptional.ifPresent(seaport::setUnlocCode);
+            seaport.setPortName(geography.getFormattedName());
+            seaport.setLocationId(geography.getLocationId());
+            seaport.setCountryId(geography.getCountryId());
+            seaport.setUnlocCode(geography.getUnLocode());
             seaports.add(seaport);
         });
     }

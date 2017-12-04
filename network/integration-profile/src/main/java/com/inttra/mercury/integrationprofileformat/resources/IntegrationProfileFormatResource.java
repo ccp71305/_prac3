@@ -9,6 +9,7 @@ import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileForma
 import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
 import lombok.extern.java.Log;
 
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -34,8 +35,8 @@ public class IntegrationProfileFormatResource {
      * {@inheritDoc}
      */
     @GET
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
     public IntegrationProfileFormat getIntegrationProfileFormatById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getIntegrationProfileFormatById(id);
@@ -58,9 +59,6 @@ public class IntegrationProfileFormatResource {
                                                                  @QueryParam("direction") String directionCode,
                                                                  @QueryParam("transformer") String transformer,
                                                                  @QueryParam("active") String active) {
-
-
-
         if (integrationProfileId == 0 && formatId == 0 &&
               Strings.isNullOrEmpty(format) && Strings.isNullOrEmpty(transformer)
               && Strings.isNullOrEmpty(active) && Strings.isNullOrEmpty(envelopeVersion) && Strings.isNullOrEmpty(directionCode)) {
@@ -79,12 +77,14 @@ public class IntegrationProfileFormatResource {
 
     @POST
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public IntegrationProfileFormat addIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
         return persistenceLayer.addIntegrationProfileFormat(integrationProfileFormat);
     }
 
     @PUT
     @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     @Timed
     public IntegrationProfileFormat updateIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat, @PathParam("id") int id) {
         if (id == integrationProfileFormat.getIntegrationProfileFormatId()) {
@@ -95,8 +95,9 @@ public class IntegrationProfileFormatResource {
     }
 
     @DELETE
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteIntegrationProfileFormat(@PathParam("id") int id) {
         persistenceLayer.deleteIntegrationProfileFormat(id);
     }

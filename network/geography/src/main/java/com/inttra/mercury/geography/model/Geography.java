@@ -32,6 +32,8 @@ public class Geography implements Searchable {
 
     private String subdivisionName;
 
+    private int countryId;
+
     private String countryName;
 
     private String unLocode;
@@ -41,6 +43,8 @@ public class Geography implements Searchable {
     private List<LocationIdentifierAssociation> identifierAssociations;
 
     private List<Aka> aka;
+
+    private List<LocationFunction> functions;
 
     @JsonIgnore
     public String getSearchString() {

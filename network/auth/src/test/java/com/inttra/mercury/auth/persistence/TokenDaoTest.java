@@ -37,7 +37,7 @@ public class TokenDaoTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(ClientMapper.class, TokenMapper.class),
             Collections.emptyList(),
-            ServiceName.AUTH
+            ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
     );
 
     @BeforeClass

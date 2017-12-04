@@ -2,10 +2,12 @@ package com.inttra.mercury.cam.forecast.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.core.HttpStatus;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -14,11 +16,15 @@ import com.inttra.mercury.cam.forecast.service.ForecastImportService;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.Valid;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
+import javax.ws.rs.NotAuthorizedException;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
@@ -37,9 +43,6 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 public class ForecastResource {
-
-    private static final int UNPROCESSABLE_ENTITY_STATUS = 422;
-
     private final ForecastService forecastService;
     private final ForecastImportService forecastImportService;
 
@@ -52,6 +55,7 @@ public class ForecastResource {
 
     @GET
     @Timed
+    @RolesAllowed({"FORECAST_VIEW"})
     public List<Forecast> getForecasts(@Context SecurityContext securityContext,
                                        @ValidYearAndWeek @QueryParam("from") Integer from,
                                        @ValidYearAndWeek @QueryParam("to") Integer to) throws NetworkParticipantNotFoundException {
@@ -68,6 +72,7 @@ public class ForecastResource {
 
     @POST
     @Timed
+    @RolesAllowed({"FORECAST_EDIT"})
     public List<Forecast> saveForecasts(@Context SecurityContext securityContext, @Valid MultiForecast multiForecast) throws NetworkParticipantNotFoundException {
         final User user = (User) securityContext.getUserPrincipal();
         try {
@@ -75,13 +80,14 @@ public class ForecastResource {
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
-            throw new WebApplicationException(e.getMessage(),Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
         }
     }
 
     @PUT
     @Path("/{uniqueId}")
     @Timed
+    @RolesAllowed({"FORECAST_EDIT", "FORECAST_SUPER"})
     public Forecast updateForecast(@Context SecurityContext securityContext,
                                    @PathParam("uniqueId") String uniqueId,
                                    @Valid Forecast forecast) throws NetworkParticipantNotFoundException {
@@ -92,12 +98,29 @@ public class ForecastResource {
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
-            throw new WebApplicationException(e.getMessage(),Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @DELETE
+    @Path("/{uniqueId}")
+    @Timed
+    @RolesAllowed({"FORECAST_EDIT"})
+    public void deleteForecasts(@Context SecurityContext securityContext,
+                                    @PathParam("uniqueId") String uniqueId) {
+        final User user = (User) securityContext.getUserPrincipal();
+        try {
+            forecastService.delete(user, uniqueId);
+        } catch (NotAuthorizedException e) {
+            throw new WebApplicationException(e, Response.Status.UNAUTHORIZED);
+        } catch (NotFoundException e) {
+            throw new WebApplicationException(e, Response.Status.NOT_FOUND);
         }
     }
 
     @POST
     @Path("/import")
+    @RolesAllowed({"FORECAST_EDIT"})
     public Response importForecasts(@Context SecurityContext securityContext,
                                     @Valid ExcelWorkbook workbook) {
         final User user = (User) securityContext.getUserPrincipal();
@@ -106,10 +129,12 @@ public class ForecastResource {
             if (importResult.getValidationErrors().isEmpty()) {
                 return Response.status(Response.Status.OK).entity(importResult).build();
             }
-            return Response.status(UNPROCESSABLE_ENTITY_STATUS).entity(importResult).build();
+            return Response.status(HttpStatus.UNPROCESSABLE_ENTITY).entity(importResult).build();
 
-        } catch (NetworkParticipantNotFoundException e) {
-            throw new BadRequestException(e);
+        } catch (ExcelRowsThresholdExceeded e) {
+            throw new BadRequestException(e.getMessage(), e);
         }
     }
+
+
 }

@@ -28,7 +28,7 @@ database:
   maxSize: 35
 
 logging:
-  level: ERROR
+  level: INFO
   loggers:
     "org.eclipse.jetty":
       level: ERROR
@@ -47,7 +47,7 @@ jerseyClient:
   minThreads: 32
   maxThreads: 128
   workQueueSize: 8
-  gzipEnabled: true
+  gzipEnabled: false
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
   timeout: 2s
@@ -56,9 +56,14 @@ securityResources:
   ptuiAuthenticationUri: https://www.ship.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://mercury-api.ship.inttra.com/network/auth/validate
   userInfoUri: https://mercury-api.ship.inttra.com/network/auth/validate-user
-  oktaConfig:
-    oktaUrl: https://dev-369520.oktapreview.com
-    oktaAccessToken: 00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV
+  userPrincipalUri: https://mercury-api.ship.inttra.com/network/auth/principal
+
+oktaConfig:
+  oktaUrl: https://inttra.okta.com
+  oktaAccessToken: 00koNcicbNy7_M3gW-F0EEybPdrK4id5IjPdw2i_IM
+
+mailConfig:
+  senderEmailAddress: no-reply@developer.inttra.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-pr-es-tx-tracker-hljpocd7add6bbosl4rxl7yy54.us-east-1.es.amazonaws.com
@@ -73,7 +78,11 @@ metrics:
       tags:
         - network-services-prod            # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
-      #excludes:                             # Optional. Defaults to (none).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
       prefix: inttra.prod.networkservices   # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".

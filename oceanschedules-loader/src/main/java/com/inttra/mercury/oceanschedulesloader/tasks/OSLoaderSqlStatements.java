@@ -33,13 +33,12 @@ public enum OSLoaderSqlStatements {
                     " dp.DESTINATION_ARRIVAL_DATE as leg2_DESTINATION_ARRIVAL_DATE, " +
                     " dp.SERVICE_NAME as leg2_SERVICE_NAME " +
                     "from lp, dp " +
-                    "where dp.carrier_id = lp.carrier_id " +
-                    "and dp.load_port_id = lp.destination_port_id " +
-                    "and TO_DATE(CAST(UNIX_TIMESTAMP(dp.load_departure_date) AS TIMESTAMP)) >= date_add(TO_DATE(CAST(UNIX_TIMESTAMP(lp.destination_arrival_date) AS TIMESTAMP))   ,1) " +
-                    "and TO_DATE(CAST(UNIX_TIMESTAMP(dp.load_departure_date) AS TIMESTAMP)) < date_add(TO_DATE(CAST(UNIX_TIMESTAMP(lp.destination_arrival_date) AS TIMESTAMP))   ,31) " +
+                    "where dp.load_port_id = lp.destination_port_id " +
+                    "and TO_DATE(dp.load_departure_date) >= date_add(TO_DATE(lp.destination_arrival_date)   ,1) " +
+                    "and TO_DATE(dp.load_departure_date) < date_add(TO_DATE(lp.destination_arrival_date)   ,11) " +
                     "and dp.vessel_name != lp.vessel_name "
     ),
-    // TODO: Add filter for services and transshipment port
+
     GET_TS_LEGS(
             "select all_legs.leg1_SCHEDULE_ID, " +
                     " all_legs.leg1_CARRIER_ID, " +
@@ -75,9 +74,49 @@ public enum OSLoaderSqlStatements {
                     "where not exists ( " +
                     "	select 1 " +
                     "	from srv_lp cs " +
-                    "	where cs.CARRIER_ID = all_legs.leg1_CARRIER_ID " +
-                    "	and cs.SERVICE_NAME = all_legs.leg1_SERVICE_NAME " +
+                    "	where cs.SERVICE_NAME = all_legs.leg1_SERVICE_NAME " +
                     "	and cs.LOAD_PORT_ID = all_legs.leg2_DESTINATION_PORT_ID " +
+                    ")"
+    ),
+    
+    APPLY_SERVICE_FILTER_TS_LEGS(
+            "select ts_legs.leg1_SCHEDULE_ID, " +
+                    " ts_legs.leg1_CARRIER_ID, " +
+                    " ts_legs.leg1_COMPANY_NAME, " +
+                    " ts_legs.leg1_VESSEL_NAME, " +
+                    " ts_legs.leg1_VOYAGE_NUMBER, " +
+                    " ts_legs.leg1_LLOYDS_NUMBER, " +
+                    " ts_legs.leg1_LOAD_PORT_ID, " +
+                    " ts_legs.leg1_LOAD_PORT_DESCRIPTION, " +
+                    " ts_legs.leg1_LOAD_PORT_UN_CODE, " +
+                    " ts_legs.leg1_LOAD_DEPARTURE_DATE, " +
+                    " ts_legs.leg1_DESTINATION_PORT_ID, " +
+                    " ts_legs.leg1_DESTINATION_PORT_DESCRIPTION, " +
+                    " ts_legs.leg1_DESTINATION_PORT_UN_CODE, " +
+                    " ts_legs.leg1_DESTINATION_ARRIVAL_DATE, " +
+                    " ts_legs.leg1_SERVICE_NAME, " +
+                    " ts_legs.leg2_SCHEDULE_ID, " +
+                    " ts_legs.leg2_CARRIER_ID, " +
+                    " ts_legs.leg2_COMPANY_NAME, " +
+                    " ts_legs.leg2_VESSEL_NAME, " +
+                    " ts_legs.leg2_VOYAGE_NUMBER, " +
+                    " ts_legs.leg2_LLOYDS_NUMBER, " +
+                    " ts_legs.leg2_LOAD_PORT_ID, " +
+                    " ts_legs.leg2_LOAD_PORT_DESCRIPTION, " +
+                    " ts_legs.leg2_LOAD_PORT_UN_CODE, " +
+                    " ts_legs.leg2_LOAD_DEPARTURE_DATE, " +
+                    " ts_legs.leg2_DESTINATION_PORT_ID, " +
+                    " ts_legs.leg2_DESTINATION_PORT_DESCRIPTION, " +
+                    " ts_legs.leg2_DESTINATION_PORT_UN_CODE, " +
+                    " ts_legs.leg2_DESTINATION_ARRIVAL_DATE, " +
+                    " ts_legs.leg2_SERVICE_NAME " +
+                    "from ts_legs " +
+                    "where exists ( " +
+                    "  select 1 " +
+                    "  from services_ts_filter f " +
+                    "  where f.leg1ServiceName = ts_legs.leg1_SERVICE_NAME " +
+                    "  and f.leg2ServiceName = ts_legs.leg2_SERVICE_NAME " +
+                    "  and f.transshipmentPortUncode = ts_legs.leg2_LOAD_PORT_UN_CODE " +
                     ")"
     ),
 
@@ -128,9 +167,8 @@ public enum OSLoaderSqlStatements {
                     " ts.leg2_DESTINATION_ARRIVAL_DATE, " +
                     " ts.leg2_SERVICE_NAME " +
                     "from lp os " +
-                    "left outer join ts_legs ts " +
-                    "on ts.leg1_CARRIER_ID = os.CARRIER_ID " +
-                    "and ts.leg1_LOAD_PORT_ID = os.LOAD_PORT_ID " +
+                    "left outer join filtered_ts_legs ts " +
+                    "on ts.leg1_LOAD_PORT_ID = os.LOAD_PORT_ID " +
                     "and ts.leg1_LOAD_DEPARTURE_DATE = os.LOAD_DEPARTURE_DATE  " +
                     "and ts.leg1_VESSEL_NAME = os.VESSEL_NAME " +
                     "and ts.leg1_SERVICE_NAME = os.SERVICE_NAME " +
@@ -144,11 +182,11 @@ public enum OSLoaderSqlStatements {
             "SELECT DISTINCT carrier_id FROM all_srv_lp"
     ),
     GET_DESTINATION_LEGS(
-            "SELECT lp.* " +
-                    "from lp, srv_lp " +
-                    "where lp.CARRIER_ID = srv_lp.CARRIER_ID " +
-                    "and lp.SERVICE_NAME = srv_lp.SERVICE_NAME " +
-                    "and lp.DESTINATION_PORT_ID = srv_lp.LOAD_PORT_ID"
+            "SELECT os.* " +
+                    "from os, all_srv_lp " +
+                    "where os.CARRIER_ID = all_srv_lp.CARRIER_ID " +
+                    "and os.SERVICE_NAME = all_srv_lp.SERVICE_NAME " +
+                    "and os.DESTINATION_PORT_ID = all_srv_lp.LOAD_PORT_ID"
     );
     private final String sql;
 

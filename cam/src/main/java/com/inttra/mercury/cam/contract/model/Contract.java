@@ -8,6 +8,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.cam.core.converter.LocalDateTypeConverter;
@@ -19,8 +20,8 @@ import io.dropwizard.validation.ValidationMethod;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.Valid;
@@ -28,13 +29,16 @@ import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
+
+import static com.amazonaws.util.StringUtils.trim;
+import static com.amazonaws.util.StringUtils.upperCase;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-@EqualsAndHashCode(of = {"globalParticipantId", "contractNumber", "effectiveFrom", "effectiveUntil"})
 @DynamoDBTable(tableName = "CAM_CONTRACT")
 public class Contract implements Versioned, Auditable {
 
@@ -76,31 +80,73 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBAttribute(attributeName = "commitments")
     private List<Commitment> commitments;
 
+    @Valid
+    @DynamoDBAttribute(attributeName = "bookings")
+    private List<Booking> bookings;
+
+    @DynamoDBIgnore
+    @JsonGetter("totalBookedTeu")
+    protected Double totalBookedTeu(){
+        if(this.bookings == null)
+            return 0d;
+        return bookings.stream().mapToDouble(Booking::getBookedTeu).sum();
+    }
+
     @DynamoDBVersionAttribute
     private Integer version;
 
-    public static String constructPrimaryKey(Integer globalParticipantId, String contractNumber, LocalDate effectiveFrom, LocalDate effectiveUntil) {
-        return globalParticipantId + "|"
-                + contractNumber + "|"
-                + (effectiveFrom == null ? "" : effectiveFrom.toEpochDay()) + "|"
-                + (effectiveUntil == null ? "" : effectiveUntil.toEpochDay());
-    }
-
-    public static String constructPrimaryKey(Contract contract) {
-        return constructPrimaryKey(contract.getGlobalParticipantId(), contract.getContractNumber(), contract.getEffectiveFrom(), contract.getEffectiveUntil());
-    }
+    @DynamoDBIgnore
+    private boolean associationExists;
 
     public String constructPrimaryKey() {
         return Contract.constructPrimaryKey(globalParticipantId, contractNumber, effectiveFrom, effectiveUntil);
     }
 
+    public static String constructPrimaryKey(Integer globalParticipantId, String contractNumber, LocalDate effectiveFrom, LocalDate effectiveUntil) {
+        return globalParticipantId + "|"
+                + trim(upperCase(contractNumber)) + "|"
+                + (effectiveFrom == null ? "" : effectiveFrom.toEpochDay()) + "|"
+                + (effectiveUntil == null ? "" : effectiveUntil.toEpochDay());
+    }
+
+
+    public static Optional<LocalDate> getEffectiveFrom(String uniqueId) {
+        if (uniqueId == null) {
+            return Optional.empty();
+        }
+        String[] parts = uniqueId.split("\\|");
+        if (parts.length > 2) {
+            String epochDaysFrom = parts[2];
+            if (StringUtils.isNotBlank(epochDaysFrom)) {
+                LocalDate localDate = LocalDate.ofEpochDay(Integer.valueOf(epochDaysFrom));
+                return Optional.of(localDate);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public static Optional<LocalDate> getEffectiveUntil(String uniqueId) {
+        if (uniqueId == null) {
+            return Optional.empty();
+        }
+        String[] parts = uniqueId.split("\\|");
+        if (parts.length > 3) {
+            String epochDaysTo = parts[3];
+            if (StringUtils.isNotBlank(epochDaysTo)) {
+                LocalDate localDate = LocalDate.ofEpochDay(Integer.valueOf(epochDaysTo));
+                return Optional.of(localDate);
+            }
+        }
+        return Optional.empty();
+    }
+
     @DynamoDBIgnore
-    public boolean isActive(){
+    public boolean isActive() {
         final LocalDate now = LocalDate.now();
-        return (effectiveFrom == null && effectiveUntil == null) 
+        return (effectiveFrom == null && effectiveUntil == null)
                 || !(now.isBefore(effectiveFrom) || now.isAfter(effectiveUntil));
     }
-    
+
     @ValidationMethod(message = "Incorrect effectiveFrom date. Should be in (-2 years, +3 years) range.")
     @JsonIgnore
     @DynamoDBIgnore
@@ -149,5 +195,20 @@ public class Contract implements Versioned, Auditable {
             return fakTypeCount <= 1;
         }
         return true;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Contract)) return false;
+
+        Contract contract = (Contract) o;
+
+        return this.constructPrimaryKey().equals(contract.constructPrimaryKey());
+    }
+
+    @Override
+    public int hashCode() {
+        return this.constructPrimaryKey().hashCode();
     }
 }

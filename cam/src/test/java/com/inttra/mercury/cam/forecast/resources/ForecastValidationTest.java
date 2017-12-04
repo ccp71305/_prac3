@@ -2,10 +2,10 @@ package com.inttra.mercury.cam.forecast.resources;
 
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.core.ValidationTestBase;
+import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
-import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
 import org.junit.Before;
 import org.junit.Test;
@@ -15,7 +15,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-import static com.inttra.mercury.cam.core.model.RateType.*;
+import static com.inttra.mercury.cam.core.model.RateType.FAK;
+import static com.inttra.mercury.cam.core.model.RateType.NAC;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
@@ -71,7 +72,24 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         assertThat(validationErrors).contains(new ValidationError(
                 "forecasts[0].yearAndWeek",
                 YEAR_AND_WEEK_IS_INVALID));
-        assertThat(validationErrors).contains(new ValidationError("forecasts[0].quantity", MIN_1_VIOLATION));
+        assertThat(validationErrors).contains(new ValidationError("forecasts[0].quantity", "Container quantity must be a positive non-zero number, and no larger than 4 digits."));
+    }
+
+    @Test
+    public void multiForecast_shouldNotAllowMoreThan4DigitsTeuQuantity() {
+        //given
+        WeeklyQuantity quantity = new WeeklyQuantity(201701, 10000);
+        multiForecast.setForecasts(Collections.singletonList(quantity));
+
+        //when
+        final Set<ConstraintViolation<MultiForecast>> validationResults = validator.validate(multiForecast);
+
+        //then
+        assertThat(validationResults).hasSize(1);
+
+        final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
+        assertThat(validationErrors)
+                .contains(new ValidationError("forecasts[0].quantity", "Container quantity must be a positive non-zero number, and no larger than 4 digits."));
     }
 
     @Test
@@ -97,7 +115,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
     public void multiForecast_shouldNotAllowSamePorts() {
         //given
         final ForecastDetails details = createValidForecastDetails();
-        final Seaport seaport = new Seaport(1, "AAA", "Shanghai, China");
+        final Seaport seaport = new Seaport(1, "AAA", "Shanghai, China", 1, "AS");
         details.setPortOfLoad(seaport);
         details.setPortOfDischarge(seaport);
         multiForecast.setDetails(details);
@@ -188,8 +206,8 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         final ForecastDetails details = new ForecastDetails();
         details.setCustomerParticipantId(100);
         details.setContainerType("42R1");
-        details.setPortOfLoad(new Seaport(1, null, "Shanghai, China"));
-        details.setPortOfDischarge(new Seaport(2, null, "Shanghai, China"));
+        details.setPortOfLoad(new Seaport(1, null, "Shanghai, China", 1, "AS"));
+        details.setPortOfDischarge(new Seaport(2, null, "Shanghai, China", 1, "AS"));
 
         final AllocationPreference ap = AllocationPreference.builder().rateType(FAK).build();
         details.setAllocationPreferences(ImmutableList.of(ap));

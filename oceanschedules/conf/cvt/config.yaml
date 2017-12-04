@@ -40,7 +40,10 @@ logging:
       level: INFO
     "org.coursera.metrics.datadog.transport":
       level: INFO
-      
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+
 metrics:
   frequency: 5 second                       # Default is 1 second.
   reporters:
@@ -49,7 +52,11 @@ metrics:
       tags:
         - ocean-schedules-test            # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
-      #excludes:                             # Optional. Defaults to (none).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
       prefix: inttra.test.oceanschedules   # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".
@@ -64,23 +71,24 @@ jerseyClient:
   minThreads: 32
   maxThreads: 128
   workQueueSize: 8
-  gzipEnabled: true
-  gzipEnabledForRequests: false
-  chunkedEncodingEnabled: false
-  timeout: 15s
   gzipEnabled: false
   gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 10s
+  connectionTimeout: 5s
   retries: 1
 
 securityResources:
-  securityContextMocked: true
   ptuiAuthenticationUri: https://www.test.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://mercury-api.test.inttra.com/network/auth/validate
   userInfoUri: https://mercury-api.test.inttra.com/network/auth/validate-user
+  userPrincipalUri: https://mercury-api.test.inttra.com/network/auth/principal
+
 
 serviceDiscovery:
   inttraResources:
     - type: inttra-oauth
+      id: 0
       owner: inttra
       method: GET
       protocol: https
@@ -96,6 +104,7 @@ serviceDiscovery:
       payload:
       authorizationRequired: false
     - type: carrier-data
+      id: 0
       owner: inttra
       method: GET
       protocol: https
@@ -109,6 +118,7 @@ serviceDiscovery:
       payload:
       authorizationRequired: true
     - type: schedule
+      id: 0
       owner: inttra
       method: POST
       protocol: http
@@ -123,6 +133,7 @@ serviceDiscovery:
       payload:
       authorizationRequired: true
     - type: geography
+      id: 0
       owner: inttra
       method: GET
       protocol: http
@@ -135,6 +146,7 @@ serviceDiscovery:
       payload:
       authorizationRequired: true
     - type: geography-by-code
+      id: 0
       owner: inttra
       method: GET
       protocol: https
@@ -148,7 +160,8 @@ serviceDiscovery:
       authorizationRequired: true
   carrierResources:
     - type: schedule
-      owner: 3
+      id: 3
+      owner: sudu
       method: GET
       protocol: https
       domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
@@ -161,7 +174,8 @@ serviceDiscovery:
       payload:
       authorizationRequired: false
     - type: schedule
-      owner: 9
+      id: 9
+      owner: anrm
       method: GET
       protocol: https
       domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
@@ -174,7 +188,8 @@ serviceDiscovery:
       payload:
       authorizationRequired: false
     - type: schedule
-      owner: 279
+      id: 279
+      owner: ccnr
       method: GET
       protocol: https
       domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com

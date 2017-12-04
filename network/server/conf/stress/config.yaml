@@ -28,7 +28,7 @@ database:
   maxSize: 35
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
       level: DEBUG
@@ -56,9 +56,14 @@ securityResources:
   ptuiAuthenticationUri: https://www.gamma.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://mercury-api.gamma.inttra.com/network/auth/validate
   userInfoUri: https://mercury-api.gamma.inttra.com/network/auth/validate-user
-  oktaConfig:
-    oktaUrl: https://dev-369520.oktapreview.com
-    oktaAccessToken: 00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV
+  userPrincipalUri: https://mercury-api.gamma.inttra.com/network/auth/principal
+
+oktaConfig:
+  oktaUrl: https://dev-369520.oktapreview.com
+  oktaAccessToken: 00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV
+
+mailConfig:
+  senderEmailAddress: no-reply@developer-gamma.inttra.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-st-es-tx-tracker-t55ii4zhnxsink2chd7gz6bjya.us-east-1.es.amazonaws.com/
@@ -73,7 +78,11 @@ metrics:
       tags:
         - network-services-gamma            # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
-      #excludes:                             # Optional. Defaults to (none).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
       prefix: inttra.gamma.networkservices   # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".

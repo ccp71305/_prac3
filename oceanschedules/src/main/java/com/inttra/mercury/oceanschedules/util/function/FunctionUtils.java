@@ -102,10 +102,7 @@ public class FunctionUtils {
     public static BiFunction<Map<String, Object>, String, String> extractSingleMapAttribute() {
         return (Map<String, Object> attributeMap, String attribute) -> {
             if (mapContainsKey(attributeMap, attribute)) {
-                Object extractedAttribute = attributeMap.get(attribute);
-                if (extractedAttribute != null) {
-                    return extractedAttribute.toString();
-                }
+                return attributeMap.get(attribute).toString();
             }
             return null;
         };

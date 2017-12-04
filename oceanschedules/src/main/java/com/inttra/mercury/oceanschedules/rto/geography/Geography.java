@@ -1,42 +1,39 @@
 package com.inttra.mercury.oceanschedules.rto.geography;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.model.Identifier;
-import lombok.Data;
-
+import java.io.Serializable;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import lombok.Data;
 
 // TODO : remove this class duplicate with geography project
-
 @Data
-public class Geography {
+public class Geography implements Serializable {
 
-    @JsonProperty(value="locationId")
+    @JsonProperty(value = "locationId")
     private int locationId;
 
-    @JsonProperty(value="locationName")
+    @JsonProperty(value = "locationName")
     private String locationName;
 
-    @JsonProperty(value="subdivisionName")
+    @JsonProperty(value = "subdivisionName")
     private String subdivisionName;
 
-    @JsonProperty(value="countryName")
+    @JsonProperty(value = "countryName")
     private String countryName;
 
-    @JsonProperty(value="unLocode")
+    @JsonProperty(value = "unLocode")
     private String unLocode;
 
     // TODO remove attribute in favor of named unLocode
-    @JsonProperty(value="identifiers")
+    @JsonProperty(value = "identifiers")
     private List<GeographyIdentifier<LocationIdentifierType>> identifiers;
 
-    @JsonProperty(value="aka")
+    @JsonProperty(value = "aka")
     private List<Aka> aka;
 
-    @JsonProperty(value="identifierAssociations")
+    @JsonProperty(value = "identifierAssociations")
     private List<LocationIdentifierAssociation> identifierAssociations;
 
     @Deprecated
@@ -49,7 +46,7 @@ public class Geography {
     public Set<String> getIdentifiersAndAKA() {
         Set<String> unlocs = new HashSet<>();
 
-        if (this.getIdentifiers() != null ) {
+        if (this.getIdentifiers() != null) {
             for (GeographyIdentifier<LocationIdentifierType> identifier : this.getIdentifiers()) {
                 unlocs.add(identifier.getValue());
             }
@@ -64,16 +61,17 @@ public class Geography {
     }
 
     /**
-     * This method returns a set of UNLOC codes (identifiers), combining previous UNLOC codes  and Associated UNLOC codes
+     * This method returns a set of UNLOC codes (identifiers), combining previous UNLOC codes and Associated UNLOC codes
      * Previous UNLOC Codes represent historical codes used for a location
      * Associated UNLOC codes are alternate UNLOC codes values representing a location
+     *
      * @return Set<String>: Unique list of UNLOC codes
      */
     public Set<String> getIdentifiersAndAssociations() {
         Set<String> unlocs = new HashSet<>();
 
-        List<GeographyIdentifier<LocationIdentifierType>> idLisr= this.getIdentifiers();
-        if (idLisr != null ) {
+        List<GeographyIdentifier<LocationIdentifierType>> idLisr = this.getIdentifiers();
+        if (idLisr != null) {
             for (GeographyIdentifier<LocationIdentifierType> identifier : idLisr) {
                 unlocs.add(identifier.getValue());
             }
@@ -88,7 +86,6 @@ public class Geography {
         return unlocs;
     }
 }
-
 
 enum CountryIdentifierType {
     ISOAlpha2,

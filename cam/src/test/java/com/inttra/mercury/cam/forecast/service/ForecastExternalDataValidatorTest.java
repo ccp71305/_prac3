@@ -5,9 +5,8 @@ import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.ContainerType;
-import com.inttra.mercury.cam.core.model.Location;
+import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.LocationFunction;
-import com.inttra.mercury.cam.core.model.LocationIdentifier;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
@@ -24,7 +23,6 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import java.time.LocalDate;
 import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
 
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.CARRIER_CANT_BE_NULL_FOR_NAC;
@@ -72,7 +70,7 @@ public class ForecastExternalDataValidatorTest {
         final LocationFunction lf = LocationFunction.builder()
                 .functionCode(LocationFunction.Code.SEAPORT)
                 .build();
-        final Location port = Location.builder().functions(ImmutableList.of(lf)).build();
+        final Geography port = Geography.builder().functions(ImmutableList.of(lf)).build();
         final ContainerType containerType = new ContainerType();
         containerType.setLength(2);
         return ForecastExternalData.builder()
@@ -154,14 +152,10 @@ public class ForecastExternalDataValidatorTest {
     @Test
     public void validate_shouldValidateWaterPorts_ifNotWaterPort() {
         // given
-        final List<LocationIdentifier> identifiers = ImmutableList.of(LocationIdentifier.builder()
-                                                                              .type("aaa")
-                                                                              .value("someValue")
-                                                                              .build());
         forecastExternalData = ForecastExternalData.builder()
                 .customer(new NetworkParticipant())
-                .portOfLoad(new Location())
-                .portOfDischarge(Location.builder().identifiers(identifiers).build())
+                .portOfLoad(new Geography())
+                .portOfDischarge(new Geography())
                 .build();
 
         // when / then

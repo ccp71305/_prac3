@@ -6,7 +6,7 @@ import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
-import com.inttra.mercury.cam.contract.model.Commitment;
+import com.inttra.mercury.cam.contract.exceptions.ContractAssociationExistsException;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
@@ -58,6 +58,9 @@ public class ContractServiceTest {
 
     @Mock
     private NetworkParticipantServiceClient npClient;
+
+    @Mock
+    private ContractTrackerService contractTrackerService;
 
     @InjectMocks
     private ContractService contractService;
@@ -200,7 +203,7 @@ public class ContractServiceTest {
     }
 
     @Test
-    public void deleteContract_shouldDeleteContractWithProperId() throws NetworkParticipantNotFoundException {
+    public void deleteContract_shouldDeleteContractWithProperId() throws NetworkParticipantNotFoundException, ContractAssociationExistsException {
         // given
         final String expectedId = getExpectedUniqueId();
 

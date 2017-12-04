@@ -33,12 +33,12 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 
@@ -331,6 +331,20 @@ public class GeographyDaoTest {
         //then
         assertThat(seaport).isNotEmpty().hasSize(1);
         assertThat(seaport.get(0).getLocationName()).isEqualTo("Dorne");
+    }
+
+    @Test
+    public void shouldGetGeographyByLocationId() {
+        //given set up in @Before
+        locations.keySet().forEach(locationId -> {
+            //when
+            Optional<Geography> geography = persistenceLayer.getById(locationId);
+
+            //then
+            assertThat(geography).isPresent();
+            assertThat(geography.get().getCountryId()).isEqualTo(testCountry.getId());
+            assertThat(geography.get().getLocationId()).isEqualTo(locationId);
+        });
     }
 
     private String getValidCode(int index) {

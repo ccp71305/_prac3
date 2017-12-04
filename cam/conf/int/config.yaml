@@ -49,21 +49,39 @@ serviceDefinitions:
 
 dynamoDBPrefix: inttra_int_cfast_
 
-metrics:
-  frequency: 5 second                       # Default is 1 second.
-  reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags:
-        - cam-alpha                          # Optional. Defaults to (empty)
-      #includes:                             # Optional. Defaults to (all).
-      #excludes:                             # Optional. Defaults to (none).
-      prefix: inttra.alpha.cam               # Optional. Defaults to (none).
-      #expansions:                           # Optional. Defaults to (all).
-      #metricNameFormatter:                  # Optional. Default is "default".
-      #dynamicTagsCallback:                  # Optional. Defaults to (none).
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
-        #connectTimeout: <duration>          # Optional. Default is 5 seconds
-        #socketTimeout: <duration>           # Optional. Default is 5 seconds
+redshiftDataSource:
+  driverClass: com.amazon.redshift.jdbc42.Driver
+  # plain text user. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
+  user: ${awsps:/inttra/int/cam/mercuryservices/redshift/login}
+  # # plain text password. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
+  password: ${awsps:/inttra/int/cam/mercuryservices/redshift/password}
+  url: jdbc:redshift://redshift-dvarsdw-1a8r0qkmbuptu.clg1zd6gqwew.us-east-1.redshift.amazonaws.com:5439/inttrars
+  # Connection pool Settings
+  initialSize: 1
+  minSize: 1
+  maxSize: 5
+
+auditDataSource:
+  driverClass: org.postgresql.Driver
+  # plain text user. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
+  user:  ${awsps:/inttra/int/cam/mercuryservices/auditdb/login}
+  # # plain text password. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)
+  password: ${awsps:/inttra/int/cam/mercuryservices/auditdb/password}
+  # the JDBC URL; the database is called Network
+  #  url: jdbc:mysql://network.cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/Network
+  url: jdbc:postgresql://rd1p30kof2ylrrz.cwn04vp6nhxu.us-east-1.rds.amazonaws.com:5432/inttrapg
+  # Connection pool Settings
+  initialSize: 1
+  minSize: 1
+  maxSize: 5
+
+bookingNoticePollerConfig:
+  # Interval between poller executions in seconds
+  bookingNoticePollIntervalInSec: 3600
+  # Maximum audit processes to work on in single poll
+  auditProcessQueryLimit: 10
+  # Initial audit process id to start from (later value will be carried by distributed lock)
+  defaultLastAuditProcessId: 2124902
+
+# Companies filter for booking import
+parentCompanyInttraIds: [834286]

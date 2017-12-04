@@ -50,8 +50,8 @@ public class ForecastDaoTest {
 
     private void prepareData() {
         ForecastDetails details = new ForecastDetails();
-        details.setPortOfLoad(new Seaport(123213, "USGNS", "Gulfport, Mississippi, UNITED STATES"));
-        details.setPortOfDischarge(new Seaport(435323, "CNNNG", "Newport News, Virginia, UNITED STATES"));
+        details.setPortOfLoad(new Seaport(123213, "USGNS", "Gulfport, Mississippi, UNITED STATES", 1, "AS"));
+        details.setPortOfDischarge(new Seaport(435323, "CNNNG", "Newport News, Virginia, UNITED STATES", 1, "AS"));
 
         MultiForecast multiForecast = new MultiForecast();
         multiForecast.setDetails(details);
@@ -151,8 +151,8 @@ public class ForecastDaoTest {
                 .build();
         forecast.setDetails(ForecastDetails.builder()
                                     .customerParticipantId(18)
-                                    .portOfLoad(new Seaport(1234324, "USNGG", "Gulfport, Mississippi, UNITED STATES"))
-                                    .portOfDischarge(new Seaport(12335465, "CNNNG", "Newport News, Virginia, UNITED STATES"))
+                                    .portOfLoad(new Seaport(1234324, "USNGG", "Gulfport, Mississippi, UNITED STATES", 1, "AS"))
+                                    .portOfDischarge(new Seaport(12335465, "CNNNG", "Newport News, Virginia, UNITED STATES", 1, "AS"))
                                     .comments("No comments.")
                                     .containerType("P5G0")
                                     .allocationPreferences(ImmutableList.of(allocationPreference))

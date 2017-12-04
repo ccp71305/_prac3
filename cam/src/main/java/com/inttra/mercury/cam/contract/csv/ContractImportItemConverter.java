@@ -1,10 +1,10 @@
 package com.inttra.mercury.cam.contract.csv;
 
 import com.inttra.mercury.cam.contract.csv.model.ContractCsvRecord;
-import com.inttra.mercury.cam.contract.model.Commitment;
-import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.csv.model.ContractImportItem;
 import com.inttra.mercury.cam.contract.csv.model.ContractImportValidationError;
+import com.inttra.mercury.cam.contract.model.Commitment;
+import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import org.apache.commons.lang3.StringUtils;
@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 
 /**
  * Class is responsible for initial conversion and basic validation of csv record.
@@ -23,6 +24,7 @@ import java.util.function.Function;
  */
 public class ContractImportItemConverter implements Function<ContractCsvRecord, ContractImportItem> {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("d/M/yyyy");
+    public static final Pattern CONTRACT_NUMBER_REGEX = Pattern.compile("[a-zA-Z0-9_. -]{1,35}");
 
     static final String CANNOT_PARSE_START_DATE = "Cannot parse start date, dd/MM/YYYY format is required";
     static final String CANNOT_PARSE_EXPIRATION_DATE = "Cannot parse expiration date, dd/MM/YYYY format is required";
@@ -32,12 +34,13 @@ public class ContractImportItemConverter implements Function<ContractCsvRecord, 
     static final String CONTRACT_NUMBER_BLANK = "Contract number cannot be blank";
     static final String CANNOT_FIND_CARRIER = "Cannot find carrier by SCAC connected to company";
     static final String CARRIER_SCAC_BLANK = "Carrier SCAC cannot be blank";
+    public static final String CONTRACT_NUMBER_WRONG_FORMAT = "Contract number is of wrong format";
 
     private final Integer globalParticipantId;
     private final Map<String, NetworkParticipant> scacToParticipantId;
-    private final Map<String, Integer> aliasToParticipantId;
+    private final Map<String, NetworkParticipant> aliasToParticipantId;
 
-    public ContractImportItemConverter(Integer globalParticipantId, Map<String, NetworkParticipant> scacToParticipantId, Map<String, Integer> aliasToParticipantId) {
+    public ContractImportItemConverter(Integer globalParticipantId, Map<String, NetworkParticipant> scacToParticipantId, Map<String, NetworkParticipant> aliasToParticipantId) {
         this.globalParticipantId = globalParticipantId;
         this.scacToParticipantId = scacToParticipantId;
         this.aliasToParticipantId = aliasToParticipantId;
@@ -70,7 +73,9 @@ public class ContractImportItemConverter implements Function<ContractCsvRecord, 
         Commitment commitment = new Commitment();
         setRateType(contractCsvRecord.getRateType(), commitment, validationErrors);
         setMqc(contractCsvRecord.getMqc(), commitment, validationErrors);
-        setAccountByAlias(commitment, contractCsvRecord.getAccountAlias(), validationErrors);
+        if (commitment.getRateType() == RateType.NAC) {
+            setAccountByAlias(commitment, contractCsvRecord.getAccountAlias(), validationErrors);
+        }
 
         final List<Commitment> commitments = new ArrayList<>();
         commitments.add(commitment);
@@ -107,18 +112,23 @@ public class ContractImportItemConverter implements Function<ContractCsvRecord, 
 
     private void setAccountByAlias(Commitment commitment, String accountAlias, List<ContractImportValidationError> validationErrors) {
         if (StringUtils.isNotBlank(accountAlias)) {
-            final Integer accountId = aliasToParticipantId.get(accountAlias);
-            if (accountId == null) {
+            final NetworkParticipant account = aliasToParticipantId.get(accountAlias);
+            if (account == null) {
                 validationErrors.add(new ContractImportValidationError(ContractCsvRecord.ACCOUNT_ALIAS, CANNOT_RESOLVE_ALIAS));
+            } else {
+                commitment.setAccountId(account.getId());
+                commitment.setAccountName(account.getName());
             }
-            commitment.setAccountId(accountId);
-            commitment.setAccountName(accountAlias);
         }
     }
 
     private void setContractNumber(String contractNumber, Contract contract, List<ContractImportValidationError> validationErrors) {
         if (StringUtils.isNotBlank(contractNumber)) {
-            contract.setContractNumber(contractNumber);
+            if (!CONTRACT_NUMBER_REGEX.matcher(contractNumber).matches()) {
+                validationErrors.add(new ContractImportValidationError(ContractCsvRecord.CONTRACT_NUMBER, CONTRACT_NUMBER_WRONG_FORMAT));
+            } else {
+                contract.setContractNumber(contractNumber);
+            }
         } else {
             validationErrors.add(new ContractImportValidationError(ContractCsvRecord.CONTRACT_NUMBER, CONTRACT_NUMBER_BLANK));
         }

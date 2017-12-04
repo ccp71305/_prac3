@@ -26,6 +26,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 
 /**
@@ -50,8 +51,8 @@ public class GeographyResource {
     }
 
     @GET
-    @Path("/all")
     @Timed
+    @Path("/all")
     public List<Geography> getAll() {
         try {
             return persistenceLayer.getAll();
@@ -62,9 +63,8 @@ public class GeographyResource {
     }
 
     @GET
-    @Path("/{code}")
     @Timed
-    @RolesAllowed("NETWORK_USER")
+    @Path("/{code}")
     public List<Geography> getByLocationCode(@PathParam("code") String code,
                                        @QueryParam("effectiveDate") String dateString) {
         try {
@@ -89,8 +89,8 @@ public class GeographyResource {
     }
 
     @GET
-    @Path("/codes")
     @Timed
+    @Path("/codes")
     public List<Geography> getByLocationCodes(@QueryParam("code") final List<String> codes) {
         try {
             if (codes.isEmpty()) {
@@ -106,8 +106,8 @@ public class GeographyResource {
     }
 
     @GET
-    @Path("/search")
     @Timed
+    @Path("/search")
     public List<Geography> search(@QueryParam("input") String input, @QueryParam("seaports") boolean seaportsOnly) {
         if (!Strings.isNullOrEmpty(input)) {
             return geographySearchService.search(input, seaportsOnly);
@@ -116,4 +116,10 @@ public class GeographyResource {
         }
     }
 
+    @GET
+    @Timed
+    @Path("/search/{id}")
+    public Optional<Geography> getByGeographyCode(@PathParam("id") Integer id) {
+            return persistenceLayer.getById(id);
+    }
 }

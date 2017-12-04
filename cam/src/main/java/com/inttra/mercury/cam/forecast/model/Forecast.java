@@ -8,13 +8,20 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
 import com.inttra.mercury.cam.core.model.Versioned;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
+@Builder
+@AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBTable(tableName = "CAM_FORECAST")
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -53,4 +60,7 @@ public class Forecast implements Versioned, Auditable {
 
     @DynamoDBVersionAttribute
     private Integer version;
+
+    @DynamoDBAttribute(attributeName = "allocations")
+    private List<Allocation> allocations;
 }

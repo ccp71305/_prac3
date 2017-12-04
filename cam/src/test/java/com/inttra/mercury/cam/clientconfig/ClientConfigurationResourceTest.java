@@ -49,7 +49,6 @@ public class ClientConfigurationResourceTest {
     public void getClientConfiguration() {
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getCompanyId()).thenReturn(123);
-        when(principal.getName()).thenReturn("test");
         when(networkParticipantServiceClient.getGlobalParticipantId(123)).thenReturn(456);
         ClientConfiguration config = ClientConfiguration.builder()
                 .globalParticipantId(1).forecastDefaultStartWeek(8).build();
@@ -64,7 +63,6 @@ public class ClientConfigurationResourceTest {
     public void getNoClientConfiguration_404() {
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getCompanyId()).thenReturn(123);
-        when(principal.getName()).thenReturn("test");
         when(networkParticipantServiceClient.getGlobalParticipantId(123)).thenReturn(456);
         ClientConfiguration config = ClientConfiguration.builder()
                 .globalParticipantId(1).forecastDefaultStartWeek(8).build();

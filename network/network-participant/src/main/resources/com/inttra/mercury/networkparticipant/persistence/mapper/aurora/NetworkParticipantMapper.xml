@@ -32,7 +32,8 @@
         <result property="postalCode" column="a_post_code"/>
         <result property="city" column="a_city"/>
         <result property="subdivision" column="a_subdivision"/>
-        <result property="country" column="a_latitude"/>
+        <result property="country" column="a_country"/>
+        <result property="latitude" column="a_latitude"/>
         <result property="longitude" column="a_longitude"/>
         <result property="geoLocationId" column="a_geo_location_id"/>
         <result property="url" column="a_url"/>

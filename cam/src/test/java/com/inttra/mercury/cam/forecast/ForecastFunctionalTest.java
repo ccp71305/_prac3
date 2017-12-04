@@ -122,12 +122,15 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
 
         assertThat(customer2Forecasts.get(0).getYearAndWeek()).isEqualTo(201743);
         assertThat(customer2Forecasts.get(0).getQuantity()).isEqualTo(5);
-        assertThat(customer2Forecasts.get(0).getGlobalParticipantId()).isEqualTo(1);
+        assertThat(customer2Forecasts.get(0).getGlobalParticipantId()).isEqualTo(GLOBAL_PARTICIPANT_ID);
 
         assertThat(customer2Forecasts.get(0).getDetails().getCustomerParticipantId()).isEqualTo(CUSTOMER_PARTICIPANT_2_ID);
         assertThat(customer2Forecasts.get(0).getDetails().getCustomerName()).isEqualTo(CUSTOMER_PARTICIPANT_2_NAME);
         assertThat(customer2Forecasts.get(0).getDetails().getAllocationPreferences()).hasSize(3);
         assertThat(customer2Forecasts.get(0).getDetails().getAllocationPreferences().get(0).getRateType()).isEqualTo(RateType.NAC);
+        assertThat(customer2Forecasts.get(0).getDetails().getAllocationPreferences().get(1).getRateType()).isEqualTo(RateType.FAK);
+        assertThat(customer2Forecasts.get(0).getDetails().getAllocationPreferences().get(1).getServiceId()).isEqualTo(MAERSK_SERVICE_ID);
+        assertThat(customer2Forecasts.get(0).getDetails().getAllocationPreferences().get(1).getServiceName()).isEqualTo(MAERSK_SERVICE_NAME);
 
         String expectedContractId = Contract
                 .constructPrimaryKey(GLOBAL_PARTICIPANT_ID, "123456789111111",
@@ -158,7 +161,7 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
     }
 
     @Test
-    public void shouldNotImportForecastsIfParsingFalied() throws Exception {
+    public void shouldNotImportForecastsIfParsingFailed() throws Exception {
         String request = readFile("import/import_forecasts_bad_format_excel_data.json", getClass());
         String expectedResponse = readFile("import/import_forecasts_parsing_failed_response.json", getClass());
 
@@ -175,6 +178,27 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
         assertThat(toJson(actual)).isEqualTo(expectedResponse);
         assertThat(forecastDao.findAll()).isEmpty();
     }
+
+
+    @Test
+    public void shouldSkipEmptyLinesAndFailPortsAreSame() throws Exception {
+        String request = readFile("import/import_forecast_empty_line_data.json", getClass());
+        String expectedResponse = readFile("import/import_forecast_empty_line_response.json", getClass());
+
+        //when
+        HttpResponse response = executeRequest(() -> resources.target("/forecasts/import").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(request)));
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(422);
+
+        ImportResult actual = fromJson(response.getBody(), ImportResult.class);
+
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
+        assertThat(forecastDao.findAll()).isEmpty();
+    }
+
 
     private Contract createCmaContract() {
         Contract contract = new Contract();

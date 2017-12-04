@@ -12,6 +12,7 @@ import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import io.dropwizard.validation.Validated;
 
+import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
@@ -43,6 +44,7 @@ public class CountryResource {
      */
     @POST
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Country addNewCountry(@Validated Country country) {
         try {
             return persistenceLayer.addNewCountry(country);
@@ -54,8 +56,9 @@ public class CountryResource {
     }
 
     @PUT
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Country updateCountry(@Validated Country country, @PathParam("id") int id) {
         try {
             if (id == country.getId()) {
@@ -71,8 +74,9 @@ public class CountryResource {
     }
 
     @DELETE
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void delete(@PathParam("id") int id) {
         persistenceLayer.deleteCountry(id);
     }
@@ -82,8 +86,8 @@ public class CountryResource {
      * {@inheritDoc}
      */
     @GET
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
     public Country getCountryById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getCountryById(id);

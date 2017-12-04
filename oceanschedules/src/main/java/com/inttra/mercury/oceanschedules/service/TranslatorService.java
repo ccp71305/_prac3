@@ -10,7 +10,7 @@ import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.translator.*;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,10 +25,13 @@ import lombok.extern.slf4j.Slf4j;
 public class TranslatorService {
 
     private final Map<String, ScheduleTranslatorFunction> translatorFunctionMap;
+    private final ScheduleTranslatorFunction elasticSearchScheduleTranslator;
 
     @Inject
     public TranslatorService(ApiAggregationStrategy apiAggregationStrategy) {
         translatorFunctionMap = apiAggregationStrategy.getTranslatorFunctionMap();
+        elasticSearchScheduleTranslator = apiAggregationStrategy.
+                getInttraScheduleTranslatorFunction();
     }
 
     /**
@@ -42,28 +45,26 @@ public class TranslatorService {
      */
     public List<Schedule> translateCarrierSchedules(ServiceDiscoveryConfig serviceDiscoveryConfig,
             List<Map> scheduleData) {
-        if (serviceDiscoveryConfig != null && FunctionUtils.mapContainsKey(translatorFunctionMap,
-                ApiAggregationStrategy.
-                        buildScheduleFunctionMapKey(serviceDiscoveryConfig.getOwner()))) {
-            String apiOwner = serviceDiscoveryConfig.getOwner();
-            ScheduleTranslatorFunction translatorFunction = translatorFunctionMap.get(
-                    ApiAggregationStrategy.buildScheduleFunctionMapKey(apiOwner));
-            List<Schedule> translatedSchedules;
-            if (ResourceOwner.INTTRA.getOwner().equals(apiOwner)) {
-                translatedSchedules = translatorFunction.translate(
-                        extractDefaultCarrierScheduleResultHits(scheduleData));
-                replaceCarrierIdWithScacCodes(translatedSchedules, serviceDiscoveryConfig.
-                        getCarrierDataMapping());
-            } else {
-                translatedSchedules = translatorFunction.translate(scheduleData);
-            }
-            return translatedSchedules;
+        List<Schedule> translatedSchedules;
+        if (ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryConfig.getOwner())) {
+            translatedSchedules = elasticSearchScheduleTranslator.translate(
+                    extractDefaultCarrierScheduleResultHits(scheduleData));
+            replaceCarrierIdWithScacCodes(translatedSchedules, serviceDiscoveryConfig.
+                    getCarrierDataMapping());
         } else {
-            log.error(
-                    "translateCarrierSchedules() -> no translator available to interpret schedule data");
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.SCHEDULE_TRANSLATOR_NOT_AVAILABLE);
+            String ownerKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
+                    serviceDiscoveryConfig.getOwner());
+            if (mapContainsKey(translatorFunctionMap, ownerKey)) {
+                ScheduleTranslatorFunction translatorFunction = translatorFunctionMap.get(ownerKey);
+                translatedSchedules = translatorFunction.translate(scheduleData);
+            } else {
+                log.error(
+                        "translateCarrierSchedules() -> no translator available to interpret schedule data");
+                throw new MercuryOSServiceException(
+                        MercuryOSServiceException.MER_OSSVC_EX.SCHEDULE_TRANSLATOR_NOT_AVAILABLE);
+            }
         }
+        return translatedSchedules;
     }
 
     /**
@@ -78,7 +79,7 @@ public class TranslatorService {
         if (null != scheduleData && null != carrierToCarrierDataMapping) {
             scheduleData.stream().forEach((Schedule schedule) -> {
                 String carrierId = schedule.getScac();
-                if (FunctionUtils.mapContainsKey(carrierToCarrierDataMapping, carrierId)) {
+                if (mapContainsKey(carrierToCarrierDataMapping, carrierId)) {
                     schedule.setScac(carrierToCarrierDataMapping.get(carrierId).getScacCode());
                 }
             });
@@ -89,11 +90,11 @@ public class TranslatorService {
             List<Map> scheduleDataMap) {
         if (null != scheduleDataMap && !scheduleDataMap.isEmpty()) {
             Map scheduleData = scheduleDataMap.get(0);
-            if (FunctionUtils.mapContainsKey(scheduleData, InttraScheduleDataResponse.HITS.
+            if (mapContainsKey(scheduleData, InttraScheduleDataResponse.HITS.
                     getAttribute())) {
                 HashMap outerHitsAttribute = (HashMap) scheduleData.get(
                         InttraScheduleDataResponse.HITS.getAttribute());
-                if (FunctionUtils.mapContainsKey(outerHitsAttribute,
+                if (mapContainsKey(outerHitsAttribute,
                         InttraScheduleDataResponse.HITS.getAttribute())) {
                     return (ArrayList) outerHitsAttribute.get(InttraScheduleDataResponse.HITS.
                             getAttribute());

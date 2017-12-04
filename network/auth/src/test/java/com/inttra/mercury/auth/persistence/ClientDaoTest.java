@@ -39,7 +39,7 @@ public class ClientDaoTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Collections.singleton(ClientMapper.class),
             Collections.emptyList(),
-            ServiceName.AUTH
+            ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
     );
 
     @BeforeClass

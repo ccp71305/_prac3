@@ -21,7 +21,7 @@ CREATE TABLE `Role` (
   PRIMARY KEY (`role`)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS `Network`.`UserRole` (
+CREATE TABLE IF NOT EXISTS `UserRole` (
   `userId` INT NOT NULL,
   `role` VARCHAR(70) NOT NULL,
   `effectiveStartDt` datetime DEFAULT CURRENT_TIMESTAMP,
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS `Network`.`UserRole` (
   FOREIGN KEY (`role`) REFERENCES `Role` (`role`)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS `Network`.`ClientRole` (
+CREATE TABLE IF NOT EXISTS `ClientRole` (
   `clientId` varchar(128) NOT NULL,
   `role` VARCHAR(70) NOT NULL,
   `effectiveStartDt` datetime DEFAULT CURRENT_TIMESTAMP,

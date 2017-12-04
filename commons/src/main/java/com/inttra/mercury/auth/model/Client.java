@@ -28,7 +28,7 @@ public class Client extends InttraPrincipal {
     @JsonProperty("client_id")
     private String clientId;
 
-    @JsonProperty("client_secret")
+    @JsonProperty(value = "client_secret", access = JsonProperty.Access.WRITE_ONLY)
     private String clientSecret;
 
     @JsonProperty("client_type")
@@ -42,6 +42,12 @@ public class Client extends InttraPrincipal {
 
     @JsonProperty("networkParticipantId")
     private Integer networkParticipantId;
+
+    @JsonProperty("companyId")
+    private Integer companyId;
+
+    @JsonProperty("emailAddress")
+    private String emailAddress;
 
     private String status;
 
@@ -58,7 +64,7 @@ public class Client extends InttraPrincipal {
     private Set<String> roles;
 
     public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType,
-                  int tokenTtl, Integer networkParticipantId, String status, String createdBy, Date createdDateUtc,
+                  int tokenTtl, Integer networkParticipantId, Integer companyId, String emailAddress, String status, String createdBy, Date createdDateUtc,
                   String lastModifiedBy, Date lastModifiedByDateUtc, Set<String> roles) {
         this.clientName = clientName;
         this.clientId = clientId;
@@ -67,6 +73,8 @@ public class Client extends InttraPrincipal {
         this.tokenExpiryType = tokenExpiryType;
         this.tokenTtl = tokenTtl;
         this.networkParticipantId = networkParticipantId;
+        this.companyId = companyId;
+        this.emailAddress = emailAddress;
         this.status = status;
         this.createdBy = createdBy;
         this.createdDateUtc = createdDateUtc;

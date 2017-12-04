@@ -26,18 +26,19 @@ import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.BiFunction;
-import javax.ws.rs.client.Client;
-import javax.ws.rs.ext.ExceptionMapper;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.jetty.servlets.DoSFilter;
 import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
+
+import javax.ws.rs.client.Client;
+import javax.ws.rs.ext.ExceptionMapper;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiFunction;
 
 /**
  * Inttra Server
@@ -193,9 +194,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
     private void registerFilters() {
         environment.jersey().register(CORSCustomFilter.class);
-        if (log.isDebugEnabled()) {
-            environment.jersey().register(MercuryRequestLoggingFilter.class);
-        }
+        environment.jersey().register(MercuryRequestLoggingFilter.class);
     }
 
     private void registerExceptions() {
