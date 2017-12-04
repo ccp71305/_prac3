@@ -22,6 +22,7 @@ public class JerseyClientRequestLoggingFilter implements ClientRequestFilter, Cl
 
     @Override
     public void filter(ClientRequestContext clientRequestContext) throws IOException {
+        log.info(ClientLogger.getHost(clientRequestContext));
         if (log.isInfoEnabled()) {
             log.info(ClientLogger.getSimpleRequestLogMessage(clientRequestContext));
         } else  if (log.isDebugEnabled()) {

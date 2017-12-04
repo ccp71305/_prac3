@@ -53,6 +53,20 @@ public class ContainerLogger extends FilterLogger {
         return containerLogger.createDetailedResponseLogMessage(containerRequestContext,containerResponseContext);
     }
 
+    /**
+     * Return host of request.
+     * @param request - Container request
+     * @return Host of container request
+     */
+    public static String getHost(ContainerRequestContext request) {
+        UriInfo uriInfo = request.getUriInfo();
+        if (uriInfo != null) {
+            return uriInfo.getBaseUri().getHost();
+        } else {
+            return null;
+        }
+    }
+
     private String createSimpleRequestLogMessage(ContainerRequestContext containerRequestContext) {
         if (containerRequestContext != null) {
             startGroup("request:");

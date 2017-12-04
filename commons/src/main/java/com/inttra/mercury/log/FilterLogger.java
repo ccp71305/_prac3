@@ -14,6 +14,7 @@ import java.util.Map;
 public class FilterLogger {
     protected final String MDC_ID = MDC_TAG.ID.getValue();
     protected final String xRequestId = HttpHeaderEnum.X_REQUEST_ID.getAttribute();
+    protected final String INTTRA_HOST = "inttra.com";
 
     protected final static char START_GROUP_CHAR = '[';
     protected final static char END_GROUP_CHAR = ']';
