@@ -70,7 +70,7 @@ public class SupplyResource {
     @RolesAllowed({"SUPPLY_VIEW"})
     public List<Supply> getSupplies(@Context SecurityContext securityContext,
                                     @ValidYearAndWeek @QueryParam("from") Integer from,
-                                    @ValidYearAndWeek @QueryParam("to") Integer to) throws NetworkParticipantNotFoundException {
+                                    @ValidYearAndWeek @QueryParam("to") Integer to) {
         if (from > to) {
             throw new WebApplicationException("Range bounds are invalid, from is greater then to.", Response.Status.BAD_REQUEST);
         }

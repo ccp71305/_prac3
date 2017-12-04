@@ -5,14 +5,13 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.exceptions.ForecastSupplyNotFoundException;
 import com.inttra.mercury.cam.allocation.model.Allocation;
+import com.inttra.mercury.cam.allocation.model.RichAllocation;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.service.SupplyService;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -242,11 +241,17 @@ public class AllocationService {
                 .findFirst();
     }
 
-    @RequiredArgsConstructor
-    @Getter
-    private class RichAllocation {
-        private final Allocation allocation;
-        private final Forecast forecast;
-        private final Supply supply;
+    public List<RichAllocation> getRichAllocations(InttraPrincipal principal, int yearAndWeekFrom, int yearAndWeekTo) {
+        List<Forecast> forecasts = forecastService.find(principal.getCompanyId(),
+                YearAndWeek.valueOf(yearAndWeekFrom),
+                YearAndWeek.valueOf(yearAndWeekTo));
+
+        return forecasts.stream()
+                .filter(forecast -> forecast.getAllocations() != null && !forecast.getAllocations().isEmpty())
+                .flatMap(forecast ->
+                        forecast.getAllocations().stream()
+                                .map(allocation -> new RichAllocation(allocation, forecast,
+                                        findSupply(principal.getCompanyId(), allocation.getSupplyId()))))
+                .collect(toList());
     }
 }
