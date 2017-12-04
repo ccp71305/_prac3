@@ -2,13 +2,15 @@ package com.inttra.mercury.cam.allocation.model;
 
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.supply.model.Supply;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@RequiredArgsConstructor
-@Getter
+@AllArgsConstructor
+@NoArgsConstructor
+@Data
 public class RichAllocation {
-    private final Allocation allocation;
-    private final Forecast forecast;
-    private final Supply supply;
+    private Allocation allocation;
+    private Forecast forecast;
+    private Supply supply;
 }

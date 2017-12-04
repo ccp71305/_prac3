@@ -57,15 +57,19 @@ public class AllocationResource {
     @GET
     //TODO: review roles -  @RolesAllowed({"ALLOCATION_SUPER"})
     public List<RichAllocation> getAllocationDetails(@Context SecurityContext securityContext,
-                                                     @ValidYearAndWeek @QueryParam("from") Integer from,
-                                                     @ValidYearAndWeek @QueryParam("to") Integer to) throws NetworkParticipantNotFoundException {
-        if (from > to) {
+                                                     @ValidYearAndWeek @QueryParam("from") Integer yearAndWeekFrom,
+                                                     @ValidYearAndWeek @QueryParam("to") Integer yearAndWeekTo,
+                                                     @QueryParam("pol") Integer portOfLoadLocationId,
+                                                     @QueryParam("customerId") Integer customerParticipantId,
+                                                     @QueryParam("carrierId") Integer carrierParticipantId) {
+        if (yearAndWeekFrom > yearAndWeekTo) {
             throw new WebApplicationException("Range bounds are invalid, from is greater then to.", Response.Status.BAD_REQUEST);
         }
 
         final User user = (User) securityContext.getUserPrincipal();
         try {
-            return allocationService.getRichAllocations(user, from, to);
+            return allocationService.getRichAllocations(user, yearAndWeekFrom, yearAndWeekTo,
+                    portOfLoadLocationId, customerParticipantId, carrierParticipantId);
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }

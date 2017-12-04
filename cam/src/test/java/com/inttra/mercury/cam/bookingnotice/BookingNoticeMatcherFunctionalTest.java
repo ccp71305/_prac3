@@ -79,7 +79,8 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
     private void buildSupply() throws Exception {
         String supplyJson = TestUtil.readFile("functional/supply.json", getClass());
         Supply supply = TestUtil.fromJson(supplyJson, Supply.class);
-        given(supplyDaoUpd.findOne("3f88ee51-ce7a-495d-9eea-182c015b3fcd")).willReturn(Optional.of(supply));
+        given(supplyDaoUpd.findOne("3f88ee51-ce7a-495d-9eea-182c015b3fcd"))
+                .willReturn(Optional.of(supply));
     }
 
     private void buildContract() throws Exception {
