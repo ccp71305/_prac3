@@ -1,10 +1,12 @@
 package com.inttra.mercury.controller;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import com.inttra.mercury.resources.util.LanguageMapper;
+
+import javax.servlet.http.HttpServletRequest;
 import java.util.Locale;
 import java.util.UUID;
-import javax.servlet.http.HttpServletRequest;
 
 /**
  * Helper methods for common ExceptionMapper logic
@@ -32,5 +34,13 @@ public class ExceptionMapperHelper {
             xRequestIdHeaderAttribute = UUID.randomUUID();
         }
         return xRequestIdHeaderAttribute.toString();
+    }
+
+    public static final String extractUri(HttpServletRequest httpServletRequest) {
+        String uri = httpServletRequest.getRequestURI();
+        if (Strings.isNullOrEmpty(uri)) {
+            uri = "NO URI FOUND";
+        }
+        return uri;
     }
 }

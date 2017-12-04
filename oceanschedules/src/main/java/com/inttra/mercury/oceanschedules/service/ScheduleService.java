@@ -138,7 +138,7 @@ public class ScheduleService {
         Boolean includeNearby = Boolean.parseBoolean(ScheduleSearchHelper.getQueryParameterValue(
                 queryParams, includeNearbyType, String.class));
         if (includeNearby) {
-            log.info("request includes nearby ports. for {}", searchPortType);
+            log.debug("request includes nearby ports. for {}", searchPortType);
             Set<String> nearbyPorts = serviceLocator.getNearbyPortsAsSet(geography.getUnLocode());
             unlocs.addAll(nearbyPorts);
         }
