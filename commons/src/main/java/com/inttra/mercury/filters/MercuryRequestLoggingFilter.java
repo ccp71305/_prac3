@@ -43,8 +43,6 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
         if (Strings.isNullOrEmpty(containerRequestContext.getHeaderString(xRequestIdHeaderAttribute))) {
             containerRequestContext.getHeaders().add(xRequestIdHeaderAttribute, mdc_value);
         }
-        log.info(ContainerLogger.getHost(containerRequestContext));
-
         if (log.isInfoEnabled()) {
             log.info(ContainerLogger.getSimpleRequestLogMessage(containerRequestContext));
         } else  if (log.isDebugEnabled()) {

@@ -1,5 +1,7 @@
 package com.inttra.mercury.log;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
+
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerResponseContext;
 import javax.ws.rs.core.UriInfo;
@@ -7,6 +9,10 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
+/**
+ * Sever (Container) level logger.
+ * Builds logging messages for requests and responses
+ */
 public class ContainerLogger extends FilterLogger {
 
     /**
@@ -122,7 +128,7 @@ public class ContainerLogger extends FilterLogger {
                     "Payload", containerRequestContext.getEntityStream(), byteArrayOutputStream);
             containerRequestContext.setEntityStream(new ByteArrayInputStream(requestEntity));
         } catch (IOException ex) {
-            appendStringToBuffer("Exception", ex.getMessage());
+            appendStringToBuffer("Extract Request Payload Exception", ex.getMessage() + "\n" + ExceptionUtils.getStackTrace(ex));
         }
     }
 

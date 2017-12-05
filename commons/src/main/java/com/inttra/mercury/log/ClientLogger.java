@@ -1,5 +1,7 @@
 package com.inttra.mercury.log;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
+
 import javax.ws.rs.client.ClientRequestContext;
 import javax.ws.rs.client.ClientResponseContext;
 import java.io.ByteArrayInputStream;
@@ -7,6 +9,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URI;
 
+/**
+ * Client level logger
+ * Builds logging messages for requests and responses
+ */
 public class ClientLogger extends FilterLogger {
 
     /**
@@ -50,7 +56,7 @@ public class ClientLogger extends FilterLogger {
     public static String getDetailedResponseLogMessage(ClientRequestContext clientRequestContext,
                                                        ClientResponseContext clientResponseContext) {
         ClientLogger containerLogger = new ClientLogger();
-        return containerLogger.createDetailedResponseLogMessage(clientRequestContext,clientResponseContext);
+        return containerLogger.createDetailedResponseLogMessage(clientRequestContext, clientResponseContext);
     }
 
     /**
@@ -108,7 +114,7 @@ public class ClientLogger extends FilterLogger {
     private void extractRequestAttributes(ClientRequestContext request) {
         appendStringToBuffer("Method", request.getMethod());
         appendObjectToBuffer("Language", request.getLanguage());
-        appendObjectToBuffer( "Media type", request.getMediaType());
+        appendObjectToBuffer("Media type", request.getMediaType());
         appendObjectToBuffer("Cookies",request.getCookies());
     }
 
@@ -165,7 +171,7 @@ public class ClientLogger extends FilterLogger {
                     "Payload", response.getEntityStream(), byteArrayOutputStream);
             response.setEntityStream(new ByteArrayInputStream(responseEntity));
         } catch (IOException ex) {
-            appendStringToBuffer("Exception", ex.getMessage());
+            appendStringToBuffer("Extract Request Payload Exception", ex.getMessage() + "\n" + ExceptionUtils.getStackTrace(ex));
         }
     }
 
