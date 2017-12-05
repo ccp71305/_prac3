@@ -4,7 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.model.Allocation;
-import com.inttra.mercury.cam.allocation.model.RichAllocation;
+import com.inttra.mercury.cam.allocation.model.AllocationDetails;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
@@ -56,12 +56,12 @@ public class AllocationResource {
 
     @GET
     //TODO: review roles -  @RolesAllowed({"ALLOCATION_SUPER"})
-    public List<RichAllocation> getAllocationDetails(@Context SecurityContext securityContext,
-                                                     @ValidYearAndWeek @QueryParam("from") Integer yearAndWeekFrom,
-                                                     @ValidYearAndWeek @QueryParam("to") Integer yearAndWeekTo,
-                                                     @QueryParam("pol") Integer portOfLoadLocationId,
-                                                     @QueryParam("customerId") Integer customerParticipantId,
-                                                     @QueryParam("carrierId") Integer carrierParticipantId) {
+    public List<AllocationDetails> getAllocationDetails(@Context SecurityContext securityContext,
+                                                        @ValidYearAndWeek @QueryParam("from") Integer yearAndWeekFrom,
+                                                        @ValidYearAndWeek @QueryParam("to") Integer yearAndWeekTo,
+                                                        @QueryParam("pol") Integer portOfLoadLocationId,
+                                                        @QueryParam("customerId") Integer customerParticipantId,
+                                                        @QueryParam("carrierId") Integer carrierParticipantId) {
         if (yearAndWeekFrom > yearAndWeekTo) {
             throw new WebApplicationException("Range bounds are invalid, from is greater then to.", Response.Status.BAD_REQUEST);
         }

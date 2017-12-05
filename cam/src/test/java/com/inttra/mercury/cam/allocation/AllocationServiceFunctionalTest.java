@@ -2,7 +2,7 @@ package com.inttra.mercury.cam.allocation;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.cam.HttpResponse;
-import com.inttra.mercury.cam.allocation.model.RichAllocation;
+import com.inttra.mercury.cam.allocation.model.AllocationDetails;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
@@ -75,20 +75,20 @@ public class AllocationServiceFunctionalTest extends AllocationServiceTestFixtur
         //then
         assertThat(response.getStatus()).isEqualTo(200);
 
-        List<RichAllocation> richAllocations = fromJson(response.getBody(), new TypeReference<List<RichAllocation>>() {
+        List<AllocationDetails> allocationDetailsList = fromJson(response.getBody(), new TypeReference<List<AllocationDetails>>() {
         });
 
 
         //then
-        assertThat(richAllocations).isNotEmpty();
-        RichAllocation richAllocation = richAllocations.get(0);
-        assertThat(richAllocation.getAllocation().getQuantity()).isEqualTo(quantity);
-        assertThat(richAllocation.getAllocation().getAudit()).isNotNull();
+        assertThat(allocationDetailsList).isNotEmpty();
+        AllocationDetails allocationDetails = allocationDetailsList.get(0);
+        assertThat(allocationDetails.getTeuQuantity()).isEqualTo(quantity);
+        assertThat(allocationDetails.getAudit()).isNotNull();
 
-        assertThat(richAllocation.getForecast().getUniqueId()).isEqualTo(forecast.getUniqueId());
-        assertThat(richAllocation.getForecast().getYearAndWeek()).isEqualTo(YEARANDWEEK);
+        assertThat(allocationDetails.getForecastId()).isEqualTo(forecast.getUniqueId());
+        assertThat(allocationDetails.getYearAndWeek()).isEqualTo(YEARANDWEEK);
 
-        assertThat(richAllocation.getSupply().getUniqueId()).isEqualTo(supply.getUniqueId());
-        assertThat(richAllocation.getSupply().getYearAndWeek()).isEqualTo(YEARANDWEEK);
+        assertThat(allocationDetails.getSupplyId()).isEqualTo(supply.getUniqueId());
+        assertThat(allocationDetails.getYearAndWeek()).isEqualTo(YEARANDWEEK);
     }
 }

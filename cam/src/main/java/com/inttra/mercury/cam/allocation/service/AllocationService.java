@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.exceptions.ForecastSupplyNotFoundException;
 import com.inttra.mercury.cam.allocation.model.Allocation;
+import com.inttra.mercury.cam.allocation.model.AllocationDetails;
 import com.inttra.mercury.cam.allocation.model.RichAllocation;
 import com.inttra.mercury.cam.allocation.search.CarrierParticipantPredicate;
 import com.inttra.mercury.cam.allocation.search.CustomerParticipantPredicate;
@@ -39,6 +40,7 @@ public class AllocationService {
     private final ForecastService forecastService;
     private final ForecastToRichAllocationsMapper forecastToRichAllocationsMapper;
     private final AuditService auditService;
+    private final RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper = new RichAllocationToAllocationDetailsMapper();
 
     @Inject
     public AllocationService(SupplyService supplyService,
@@ -227,10 +229,10 @@ public class AllocationService {
                 .findFirst();
     }
 
-    public List<RichAllocation> getRichAllocations(InttraPrincipal principal, int yearAndWeekFrom, int yearAndWeekTo,
-                                                   Integer portOfLoadLocationId,
-                                                   Integer customerParticipantId,
-                                                   Integer carrierParticipantId) {
+    public List<AllocationDetails> getRichAllocations(InttraPrincipal principal, int yearAndWeekFrom, int yearAndWeekTo,
+                                                      Integer portOfLoadLocationId,
+                                                      Integer customerParticipantId,
+                                                      Integer carrierParticipantId) {
         List<Forecast> forecasts = forecastService.find(principal.getCompanyId(),
                 YearAndWeek.valueOf(yearAndWeekFrom),
                 YearAndWeek.valueOf(yearAndWeekTo));
@@ -241,6 +243,7 @@ public class AllocationService {
                 .flatMap(forecastToRichAllocationsMapper)
                 .filter(new PortOfLoadPredicate(portOfLoadLocationId, true))
                 .filter(new CarrierParticipantPredicate(carrierParticipantId, true))
+                .map(richAllocationToAllocationDetailsMapper)
                 .collect(toList());
     }
 }
