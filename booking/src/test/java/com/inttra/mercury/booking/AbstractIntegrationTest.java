@@ -4,6 +4,8 @@ import java.io.File;
 
 import javax.validation.Validator;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.testng.annotations.AfterGroups;
 import org.testng.annotations.BeforeGroups;
 
@@ -24,6 +26,8 @@ import io.dropwizard.setup.Environment;
  */
 public class AbstractIntegrationTest {
 	
+	private static final Logger logger = LoggerFactory.getLogger(AbstractIntegrationTest.class);
+	
 	private static Injector injector;
 
 	protected static <T> T getInstance(Class<T> clazz) {
@@ -33,36 +37,36 @@ public class AbstractIntegrationTest {
 	@BeforeGroups(groups = { "integration" })
 	public static void initClient() throws Exception {
 
-		String filename = System.getProperty("config");
+		String filename = System.getProperty("bookingConfig");
 
-		if (filename != null) {
-
-			InttraServer<BookingConfig> server = BookingApplication.newServer();
-			
-			Bootstrap<BookingConfig> bootstrap = new Bootstrap<>(server);
-			server.initialize(bootstrap);
-			bootstrap.registerMetrics();
-			
-			Validator validator = bootstrap.getValidatorFactory().getValidator();
-			ObjectMapper objectMapper = bootstrap.getObjectMapper();
-
-			Environment environment = new Environment(AbstractIntegrationTest.class.getSimpleName(), objectMapper, validator, bootstrap.getMetricRegistry(), bootstrap.getClassLoader());
-			environment.admin().addTask(new LogConfigurationTask());
-			
-			ConfigurationFactory<BookingConfig> configurationFactory = bootstrap.getConfigurationFactoryFactory().create(BookingConfig.class, validator, objectMapper, "");
-			BookingConfig bookingConfig = configurationFactory.build(new File(filename));
-			
-            bookingConfig.getLoggingFactory().configure(bootstrap.getMetricRegistry(),
-                    bootstrap.getApplication().getName());
-
-			server.run(bookingConfig, environment);
-			
-			injector = server.getInjector();
-			
+		if (filename == null || "".equals(filename)) {
+			filename = String.format("%s/%s", System.getProperty("user.dir"), "conf/local.yaml");
 		}
-		else {
-			throw new IllegalArgumentException("No config specified!");
-		}
+		
+		logger.info(String.format("Reading properties from %s", filename));
+		
+		InttraServer<BookingConfig> server = BookingApplication.newServer();
+
+		Bootstrap<BookingConfig> bootstrap = new Bootstrap<>(server);
+		server.initialize(bootstrap);
+		bootstrap.registerMetrics();
+
+		Validator validator = bootstrap.getValidatorFactory().getValidator();
+		ObjectMapper objectMapper = bootstrap.getObjectMapper();
+
+		Environment environment = new Environment(AbstractIntegrationTest.class.getSimpleName(), objectMapper, validator, bootstrap.getMetricRegistry(), bootstrap.getClassLoader());
+		environment.admin().addTask(new LogConfigurationTask());
+
+		ConfigurationFactory<BookingConfig> configurationFactory = bootstrap.getConfigurationFactoryFactory().create(BookingConfig.class, validator, objectMapper, "");
+		BookingConfig bookingConfig = configurationFactory.build(new File(filename));
+
+		bookingConfig.getLoggingFactory().configure(bootstrap.getMetricRegistry(),
+				bootstrap.getApplication().getName());
+
+		server.run(bookingConfig, environment);
+
+		injector = server.getInjector();
+			
 	}
 	
 	@AfterGroups(groups = { "integration" })
