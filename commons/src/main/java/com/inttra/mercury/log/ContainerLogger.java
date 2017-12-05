@@ -1,15 +1,19 @@
 package com.inttra.mercury.log;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
+
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerResponseContext;
 import javax.ws.rs.core.UriInfo;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * Sever (Container) level logger.
+ * Builds logging messages for requests and responses
+ */
 public class ContainerLogger extends FilterLogger {
-    private final static AtomicLong cl_id = new AtomicLong(0);
 
     /**
      * Method for creating a simplied request log message
@@ -55,8 +59,21 @@ public class ContainerLogger extends FilterLogger {
         return containerLogger.createDetailedResponseLogMessage(containerRequestContext,containerResponseContext);
     }
 
+    /**
+     * Return host of request.
+     * @param request - Container request
+     * @return Host of container request
+     */
+    public static String getHost(ContainerRequestContext request) {
+        UriInfo uriInfo = request.getUriInfo();
+        if (uriInfo != null) {
+            return uriInfo.getBaseUri().getHost();
+        } else {
+            return null;
+        }
+    }
+
     private String createSimpleRequestLogMessage(ContainerRequestContext containerRequestContext) {
-        initBuffer();
         if (containerRequestContext != null) {
             startGroup("request:");
             extractRequestURI(containerRequestContext);
@@ -65,8 +82,14 @@ public class ContainerLogger extends FilterLogger {
         return buffer.toString();
     }
 
+    private void extractRequestURI(ContainerRequestContext request) {
+        UriInfo uriInfo = request.getUriInfo();
+        if (uriInfo != null) {
+            appendObjectToBuffer("URI", uriInfo.getBaseUri() + uriInfo.getPath());
+        }
+    }
+
     private String createDetailedRequestLogMessage(ContainerRequestContext containerRequestContext) {
-        initBuffer();
         if (containerRequestContext != null) {
             startGroup("request:");
             extractRequestURIDetails(containerRequestContext);
@@ -78,12 +101,6 @@ public class ContainerLogger extends FilterLogger {
         return buffer.toString();
     }
 
-    private void initBuffer() {
-        buffer.setLength(0);
-        buffer.append("cl_id:").append(cl_id.incrementAndGet()).append("\t");
-    }
-
-
     private void extractRequestAttributes(ContainerRequestContext request) {
         appendStringToBuffer("Method", request.getMethod());
         appendObjectToBuffer("Language", request.getLanguage());
@@ -91,12 +108,6 @@ public class ContainerLogger extends FilterLogger {
         appendObjectToBuffer("Cookies",request.getCookies());
     }
 
-    private void extractRequestURI(ContainerRequestContext request) {
-        UriInfo uriInfo = request.getUriInfo();
-        if (uriInfo != null) {
-            appendObjectToBuffer("URI", uriInfo.getRequestUri());
-        }
-    }
 
     private void extractRequestURIDetails(ContainerRequestContext request) {
         UriInfo uriInfo = request.getUriInfo();
@@ -117,13 +128,12 @@ public class ContainerLogger extends FilterLogger {
                     "Payload", containerRequestContext.getEntityStream(), byteArrayOutputStream);
             containerRequestContext.setEntityStream(new ByteArrayInputStream(requestEntity));
         } catch (IOException ex) {
-            appendStringToBuffer("Exception", ex.getMessage());
+            appendStringToBuffer("Extract Request Payload Exception", ex.getMessage() + "\n" + ExceptionUtils.getStackTrace(ex));
         }
     }
 
     private String createSimpleResponseLogMessage(ContainerRequestContext containerRequestContext,
                                                  ContainerResponseContext containerResponseContext) {
-        initBuffer();
         if (containerResponseContext != null) {
             startGroup("response:");
             extractResponseStatus(containerResponseContext);
@@ -134,7 +144,6 @@ public class ContainerLogger extends FilterLogger {
 
     private String createDetailedResponseLogMessage(ContainerRequestContext containerRequestContext,
                                                    ContainerResponseContext containerResponseContext) {
-        initBuffer();
         if (containerResponseContext != null) {
             startGroup("response:");
             extractResponseStatus(containerResponseContext);

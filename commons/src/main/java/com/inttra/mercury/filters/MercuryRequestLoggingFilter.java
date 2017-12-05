@@ -43,7 +43,6 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
         if (Strings.isNullOrEmpty(containerRequestContext.getHeaderString(xRequestIdHeaderAttribute))) {
             containerRequestContext.getHeaders().add(xRequestIdHeaderAttribute, mdc_value);
         }
-
         if (log.isInfoEnabled()) {
             log.info(ContainerLogger.getSimpleRequestLogMessage(containerRequestContext));
         } else  if (log.isDebugEnabled()) {
@@ -60,9 +59,9 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
             containerResponseContext.getHeaders().addFirst(xRequestIdHeaderAttribute, xRequestIdHeader);
         }
         if (log.isInfoEnabled()) {
-            log.info(ContainerLogger.getSimpleResponseLogMessage(containerRequestContext,containerResponseContext));
+            log.info(ContainerLogger.getSimpleResponseLogMessage(containerRequestContext, containerResponseContext));
         } else if (log.isDebugEnabled()) {
-            log.debug(ContainerLogger.getDetailedResponseLogMessage(containerRequestContext,containerResponseContext));
+            log.debug(ContainerLogger.getDetailedResponseLogMessage(containerRequestContext, containerResponseContext));
         }
         MDC.remove(MDC_IDENTIFIER);
     }
