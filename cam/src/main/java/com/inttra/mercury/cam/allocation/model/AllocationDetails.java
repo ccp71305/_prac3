@@ -1,8 +1,14 @@
 package com.inttra.mercury.cam.allocation.model;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.inttra.mercury.cam.core.model.Audit;
+import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 
 @Data
 @Builder
@@ -10,7 +16,6 @@ import lombok.*;
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @EqualsAndHashCode(of = {"supplyId", "forecastId"})
-
 public class AllocationDetails {
 
     private String allocationId;
@@ -25,19 +30,19 @@ public class AllocationDetails {
 
     private int teuQuantity;
 
+    private double bookedTeu;
+
+    private RateType rateType;
+
     private String containerType;
 
     private String containerTypeDescription;
 
     private String customerName;
 
-    private String customerAlias;
+    private Seaport portOfLoad;
 
-    private String portOfLoad;
-
-    private String portOfDischarge;
-
-    private String carrierSCACCode;
+    private Seaport portOfDischarge;
 
     private String carrierName;
 
@@ -45,8 +50,7 @@ public class AllocationDetails {
 
     private String tradeLane;
 
-    private String carrierServiceCode;
-
     private String carrierServiceName;
 
+    private Audit audit;
 }

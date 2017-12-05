@@ -5,16 +5,18 @@ import com.inttra.mercury.cam.TestUtil;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.service.AllocationSearchCriteria;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
+import com.inttra.mercury.cam.allocation.service.ForecastToRichAllocationsMapper;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
+import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 import com.inttra.mercury.cam.supply.service.SupplyService;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
@@ -34,12 +36,17 @@ public class AllocationServiceMatchingTest {
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     @Mock
-    private SupplyService supplyService;
+    AuditService auditService;
+
+    @Mock
+    private SupplyDao supplyDao;
 
     @Mock
     private ForecastService forecastService;
 
-    @InjectMocks
+    @Mock
+    private SupplyService supplyService;
+
     private AllocationService allocationService;
 
     private Forecast forecast;
@@ -67,8 +74,12 @@ public class AllocationServiceMatchingTest {
         } catch (IOException e) {
             e.printStackTrace();
         }
-        given(forecastService.find(any(Integer.class), any(YearAndWeek.class), any(YearAndWeek.class))).willReturn(Arrays.asList(forecast));
-        given(supplyService.findOne(any(Integer.class), any(String.class))).willReturn(Optional.of(supply));
+        given(forecastService.find(any(Integer.class), any(YearAndWeek.class), any(YearAndWeek.class)))
+                .willReturn(Arrays.asList(forecast));
+
+        given(supplyDao.findOne(any(String.class))).willReturn(Optional.of(supply));
+
+        allocationService = new AllocationService(supplyService, forecastService, new ForecastToRichAllocationsMapper(supplyDao), auditService);
     }
 
     private AllocationSearchCriteria createSearchCriteria(int teu) {

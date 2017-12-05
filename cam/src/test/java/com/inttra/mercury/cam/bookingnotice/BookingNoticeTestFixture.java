@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.bookingnotice;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
+import com.inttra.mercury.cam.allocation.service.ForecastToRichAllocationsMapper;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeResource;
 import com.inttra.mercury.cam.bookingnotice.resources.ResponseHandler;
@@ -92,8 +93,8 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
     protected ForecastService forecastService = new ForecastService(forecastDaoUpd, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, outboundForecastEnricher, contractTrackerService);
     private AllocationCriteriaBuilder allocationCriteriaBuilder = new AllocationCriteriaBuilder(networkParticipantClientMock, geographyClientMock,
             containerTypeService);
-    protected AllocationService allocationSerivce = new AllocationService(supplyService, forecastService);
-    private AllocationMatchingService allocationMatchingService = new AllocationMatchingService(allocationSerivce, allocationCriteriaBuilder, forecastService);
+    protected AllocationService allocationService = new AllocationService(supplyService, forecastService, new ForecastToRichAllocationsMapper(supplyDaoUpd), auditService);
+    private AllocationMatchingService allocationMatchingService = new AllocationMatchingService(allocationService, allocationCriteriaBuilder, forecastService);
     private BookingNoticeMatcherHelper bookingNoticeMatcherHelper = new BookingNoticeMatcherHelper(allocationMatchingService, bookingNoticeDao,
             supplyService, contractService);
     protected BookingNoticeMatcher bookingNoticeMatcher = new BookingNoticeMatcher(allocationMatchingService, bookingNoticeDao,
