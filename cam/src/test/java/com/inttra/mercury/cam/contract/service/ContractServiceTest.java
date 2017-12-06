@@ -8,6 +8,7 @@ import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAssociationExistsException;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.model.FetchType;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.Audit;
@@ -217,7 +218,7 @@ public class ContractServiceTest {
     @Test
     public void getAllContracts_shouldReturnEmptyList_whenNPClientNotFound() {
         // when
-        final List<Contract> result = contractService.getAllContracts(NON_EXISTING_INTTRA_COMPANY_ID);
+        final List<Contract> result = contractService.getAllContracts(NON_EXISTING_INTTRA_COMPANY_ID, FetchType.WithAssociationExistsEnrichment);
 
         // then
         verifyZeroInteractions(contractDao);
@@ -227,7 +228,7 @@ public class ContractServiceTest {
     @Test
     public void getAllContracts_shouldFetchRepositoryByGlobalParticipantId() {
         // when
-        contractService.getAllContracts(EXISTING_INTTRA_COMPANY_ID);
+        contractService.getAllContracts(EXISTING_INTTRA_COMPANY_ID, FetchType.WithAssociationExistsEnrichment);
 
         // then
         verify(contractDao).findByGlobalParticipantId(eq(GLOBAL_PARTICIPANT_ID));
