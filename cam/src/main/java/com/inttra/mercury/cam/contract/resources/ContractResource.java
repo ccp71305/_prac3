@@ -52,7 +52,7 @@ public class ContractResource {
     public List<Contract> getAll(@Context SecurityContext securityContext,
                                  @QueryParam("fetchAssociation") Optional<Boolean> optionalFetchAssociation) {
         final User user = (User) securityContext.getUserPrincipal();
-        final Boolean fetchAssociation = optionalFetchAssociation.orElse(true);
+        final boolean fetchAssociation = optionalFetchAssociation.orElse(false);
         return contractService.getAllContracts(user.getCompanyId(), fetchAssociation);
     }
 
