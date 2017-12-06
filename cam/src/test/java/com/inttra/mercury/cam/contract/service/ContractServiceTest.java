@@ -217,7 +217,7 @@ public class ContractServiceTest {
     @Test
     public void getAllContracts_shouldReturnEmptyList_whenNPClientNotFound() {
         // when
-        final List<Contract> result = contractService.getAllContracts(NON_EXISTING_INTTRA_COMPANY_ID);
+        final List<Contract> result = contractService.getAllContracts(NON_EXISTING_INTTRA_COMPANY_ID, true);
 
         // then
         verifyZeroInteractions(contractDao);
@@ -227,7 +227,7 @@ public class ContractServiceTest {
     @Test
     public void getAllContracts_shouldFetchRepositoryByGlobalParticipantId() {
         // when
-        contractService.getAllContracts(EXISTING_INTTRA_COMPANY_ID);
+        contractService.getAllContracts(EXISTING_INTTRA_COMPANY_ID, true);
 
         // then
         verify(contractDao).findByGlobalParticipantId(eq(GLOBAL_PARTICIPANT_ID));

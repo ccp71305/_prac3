@@ -13,9 +13,11 @@ import org.mockito.junit.MockitoJUnitRunner;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
@@ -37,13 +39,13 @@ public class ContractResourceTest {
         // given
         final Contract contract = Contract.builder().contractNumber("aaa").build();
         final List<Contract> contracts = ImmutableList.of(contract);
-        given(contractService.getAllContracts(any())).willReturn(contracts);
+        given(contractService.getAllContracts(any(), anyBoolean())).willReturn(contracts);
 
         // when
-        final List<Contract> all = resource.getAll(securityContext);
+        final List<Contract> all = resource.getAll(securityContext, Optional.of(true));
 
         // then
-        verify(contractService).getAllContracts(eq(COMPANY_ID));
+        verify(contractService).getAllContracts(eq(COMPANY_ID), eq(true));
         assertThat(all).isNotEmpty().isEqualTo(contracts);
     }
 
