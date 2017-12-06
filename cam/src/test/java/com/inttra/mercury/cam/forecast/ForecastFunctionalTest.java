@@ -51,7 +51,8 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
         String expectedResponse = readFile("put_forecast_response.json", getClass());
 
         //when
-        HttpResponse response = executeRequest(() -> resources.target("/forecasts").path(forecast.getUniqueId()).request()
+        HttpResponse response = executeRequest(() -> resources.target("/forecasts")
+                .path(forecast.getUniqueId()).request()
                 .header("Authorization", "Bearer TOKEN")
                 .put(Entity.json(request)));
 

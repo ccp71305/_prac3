@@ -1,8 +1,7 @@
-package com.inttra.mercury.cam.allocation.service;
+package com.inttra.mercury.cam.readytobook.model;
 
 import com.inttra.mercury.cam.allocation.model.Allocation;
-import com.inttra.mercury.cam.allocation.model.AllocationDetails;
-import com.inttra.mercury.cam.allocation.model.RichAllocation;
+import com.inttra.mercury.cam.core.model.RichAllocation;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
@@ -30,9 +29,11 @@ public class RichAllocationToAllocationDetailsMapper implements Function<RichAll
                 .rateType(supply.getRateType())
                 .containerType(forecast.getDetails().getContainerType())
                 .containerTypeDescription(forecast.getDetails().getContainerTypeDescription())
+                .customerId(forecast.getDetails().getCustomerParticipantId())
                 .customerName(forecast.getDetails().getCustomerName())
                 .portOfLoad(supplyBy == SupplyBy.PORT ? supply.getPort() : forecast.getDetails().getPortOfLoad())
                 .portOfDischarge(forecast.getDetails().getPortOfDischarge())
+                .carrierId(supply.getDetails().getCarrierParticipantId())
                 .carrierName(supply.getDetails().getCarrierName())
                 .contractNumber(supply.getDetails().getContractNumber())
                 .tradeLane(supply.getDetails().getTradeLane())

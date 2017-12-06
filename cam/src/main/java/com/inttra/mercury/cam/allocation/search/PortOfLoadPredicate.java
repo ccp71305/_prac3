@@ -1,6 +1,6 @@
 package com.inttra.mercury.cam.allocation.search;
 
-import com.inttra.mercury.cam.allocation.model.RichAllocation;
+import com.inttra.mercury.cam.core.model.RichAllocation;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
