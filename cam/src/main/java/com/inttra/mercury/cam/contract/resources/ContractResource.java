@@ -9,7 +9,6 @@ import com.inttra.mercury.cam.contract.exceptions.CarrierIsNotConnectedException
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAssociationExistsException;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.model.FetchType;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.HttpStatus;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
@@ -51,10 +50,10 @@ public class ContractResource {
     @GET
     @Timed
     public List<Contract> getAll(@Context SecurityContext securityContext,
-                                 @QueryParam("fetchType") Optional<FetchType> optionalFetchType) {
+                                 @QueryParam("fetchAssociation") Optional<Boolean> optionalFetchAssociation) {
         final User user = (User) securityContext.getUserPrincipal();
-        final FetchType fetchType = optionalFetchType.orElse(FetchType.WithAssociationExistsEnrichment);
-        return contractService.getAllContracts(user.getCompanyId(), fetchType);
+        final Boolean fetchAssociation = optionalFetchAssociation.orElse(true);
+        return contractService.getAllContracts(user.getCompanyId(), fetchAssociation);
     }
 
     @GET

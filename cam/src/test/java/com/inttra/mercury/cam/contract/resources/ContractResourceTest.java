@@ -3,7 +3,6 @@ package com.inttra.mercury.cam.contract.resources;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.model.FetchType;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -18,6 +17,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
@@ -39,13 +39,13 @@ public class ContractResourceTest {
         // given
         final Contract contract = Contract.builder().contractNumber("aaa").build();
         final List<Contract> contracts = ImmutableList.of(contract);
-        given(contractService.getAllContracts(any(), any())).willReturn(contracts);
+        given(contractService.getAllContracts(any(), anyBoolean())).willReturn(contracts);
 
         // when
-        final List<Contract> all = resource.getAll(securityContext, Optional.of(FetchType.WithAssociationExistsEnrichment));
+        final List<Contract> all = resource.getAll(securityContext, Optional.of(true));
 
         // then
-        verify(contractService).getAllContracts(eq(COMPANY_ID), eq(FetchType.WithAssociationExistsEnrichment));
+        verify(contractService).getAllContracts(eq(COMPANY_ID), eq(true));
         assertThat(all).isNotEmpty().isEqualTo(contracts);
     }
 

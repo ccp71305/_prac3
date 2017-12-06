@@ -13,7 +13,6 @@ import com.inttra.mercury.cam.contract.exceptions.ContractAssociationExistsExcep
 import com.inttra.mercury.cam.contract.model.Booking;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.model.FetchType;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -104,7 +103,7 @@ public class ContractService {
         contractDao.delete(contractId);
     }
 
-    public List<Contract> getAllContracts(final Integer inttraCompanyId, final FetchType fetchType) {
+    public List<Contract> getAllContracts(final Integer inttraCompanyId, final boolean fetchAssociation) {
         final Integer globalParticipantId;
         try {
             globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
@@ -112,7 +111,7 @@ public class ContractService {
             return Collections.emptyList();
         }
         List<Contract> contracts = contractDao.findByGlobalParticipantId(globalParticipantId);
-        if (fetchType != FetchType.WithoutAssociationExistsEnrichment) {
+        if (fetchAssociation) {
             contracts.forEach(contract -> contract.setAssociationExists(contractTrackerService.isContractUsed(contract.getUniqueId())));
         }
         contracts.sort(sortingComparator);
