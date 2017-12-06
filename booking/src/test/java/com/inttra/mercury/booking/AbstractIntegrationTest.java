@@ -6,6 +6,7 @@ import javax.validation.Validator;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.testng.SkipException;
 import org.testng.annotations.AfterGroups;
 import org.testng.annotations.BeforeGroups;
 
@@ -40,7 +41,8 @@ public class AbstractIntegrationTest {
 		String filename = System.getProperty("bookingConfig");
 
 		if (filename == null || "".equals(filename)) {
-			filename = String.format("%s/%s", System.getProperty("user.dir"), "conf/local.yaml");
+			logger.info("Skipping integration tests");
+			throw new SkipException("Skipping integration tests");
 		}
 		
 		logger.info(String.format("Reading properties from %s", filename));
