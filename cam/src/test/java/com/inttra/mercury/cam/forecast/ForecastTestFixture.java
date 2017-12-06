@@ -37,7 +37,7 @@ public abstract class ForecastTestFixture extends TestDataContext {
     private ForecastExternalDataValidator forecastExternalDataValidator = new ForecastExternalDataValidator(carrierServiceClientMock);
     private ForecastEnricher forecastEnricher = new ForecastEnricher();
     private ExcelRowToForecastMapper forecastMapper = new ExcelRowToForecastMapper(geographyClientMock, networkParticipantClientMock, carrierServiceClientMock);
-    private ForecastPersistenceHelper forecastPersistenceHelper = new ForecastPersistenceHelper(auditService, forecastEnricher, externalDataReceiver, forecastDao);
+    private ForecastPersistenceHelper forecastPersistenceHelper = new ForecastPersistenceHelper(auditService, forecastEnricher, externalDataReceiver, forecastDao, contractTrackerService);
     private final SeaportContinentEnricher seaportContinentEnricher = new SeaportContinentEnricher(new CachingCountryToContinentService(carrierServiceClientMock));
     private ForecastOutboundEnricher outboundForecastEnricher = new ForecastOutboundEnricher(seaportContinentEnricher, new AllocationPreferenceContractDatesEnricher());
     private ForecastService forecastService = new ForecastService(forecastDao, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, outboundForecastEnricher, contractTrackerService);

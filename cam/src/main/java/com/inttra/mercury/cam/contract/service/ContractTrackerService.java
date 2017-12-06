@@ -32,25 +32,28 @@ public class ContractTrackerService {
         return this.contractTrackerDao.contractIdExists(contractId);
     }
 
-    public void updateForecastTrackers(final Forecast forecast) {
-        final List<AllocationPreference> preferences = forecast.getDetails().getAllocationPreferences();
-        final List<ContractTracker> latestTrackers = preferences.stream()
-                .map(preference -> ContractTracker.builder()
-                        .forecastId(forecast.getUniqueId())
-                        .contractId(preference.getContractId())
-                        .build())
-                .filter(contractTracker -> contractTracker.getContractId() != null)
+    public void saveAllForecastTrackers(final List<Forecast> forecasts) {
+        final List<ContractTracker> contractTrackers = forecasts.stream()
+                .flatMap(forecast -> mapForecastToContractTrackers(forecast).stream())
                 .collect(Collectors.toList());
+        this.contractTrackerDao.saveAll(contractTrackers);
+    }
+
+    public void saveAllSupplyTrackers(final List<Supply> supplies) {
+        final List<ContractTracker> contractTrackers = supplies.stream()
+                .map(this::mapSupplyToContractTracker)
+                .collect(Collectors.toList());
+        this.contractTrackerDao.saveAll(contractTrackers);
+    }
+
+    public void updateForecastTrackers(final Forecast forecast) {
+        final List<ContractTracker> latestTrackers = mapForecastToContractTrackers(forecast);
         final List<ContractTracker> existingContractTrackers = contractTrackerDao.findByForecastId(forecast.getUniqueId());
         this.updateTrackers(latestTrackers, existingContractTrackers);
     }
 
     public void updateSupplyTrackers(final Supply supply) {
-        final ContractTracker contractTracker = ContractTracker.builder()
-                .supplyId(supply.getUniqueId())
-                .contractId(supply.getDetails().getContractId())
-                .build();
-        final List<ContractTracker> latestTrackers = Collections.singletonList(contractTracker);
+        final List<ContractTracker> latestTrackers = Collections.singletonList(mapSupplyToContractTracker(supply));
         final List<ContractTracker> existingContractTrackers = contractTrackerDao.findBySupplyId(supply.getUniqueId());
         this.updateTrackers(latestTrackers, existingContractTrackers);
     }
@@ -76,5 +79,23 @@ public class ContractTrackerService {
         final List<ContractTracker> trackersToBeDeleted = new ArrayList<>(existingContractTrackers);
         trackersToBeDeleted.removeAll(latestTrackers);
         trackersToBeDeleted.forEach(contractTracker -> contractTrackerDao.delete(contractTracker.getUniqueId()));
+    }
+
+    private List<ContractTracker> mapForecastToContractTrackers(final Forecast forecast) {
+        final List<AllocationPreference> preferences = forecast.getDetails().getAllocationPreferences();
+        return preferences.stream()
+            .filter(preference -> preference.getContractId() != null)
+            .map(preference -> ContractTracker.builder()
+                    .forecastId(forecast.getUniqueId())
+                    .contractId(preference.getContractId())
+                    .build())
+            .collect(Collectors.toList());
+    }
+
+    private ContractTracker mapSupplyToContractTracker(final Supply supply) {
+        return ContractTracker.builder()
+            .supplyId(supply.getUniqueId())
+            .contractId(supply.getDetails().getContractId())
+            .build();
     }
 }
