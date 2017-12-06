@@ -39,6 +39,10 @@ public class ForecastAllocatedIndexCreationMigration implements Migration {
         DynamoDBMapperTableModel<Forecast> forecastModel = dynamoDBMapper.getTableModel(Forecast.class);
         final String forecastTableName = config.getTableNameResolver().getTableName(Forecast.class, config);
 
+        if (getAllocatedForecastIdx(client, forecastTableName).isPresent()) {
+            log.info(Forecast.IS_ALLOCATED_INDEX + " already exists.");
+            return;
+        }
         GlobalSecondaryIndex allocatedForecastIndex = forecastModel.globalSecondaryIndex(Forecast.IS_ALLOCATED_INDEX);
         CreateGlobalSecondaryIndexAction createRequest = createIndexRequestFromModel(allocatedForecastIndex);
         boolean indexActive = updateTable(client, forecastTableName, forecastModel, createRequest);
@@ -87,8 +91,8 @@ public class ForecastAllocatedIndexCreationMigration implements Migration {
 
     private boolean awaitIndexActive(AmazonDynamoDB client, String tableName) {
         for (int i = 0; i < 40; i++) { //try for 40*30sec = 20min max
-            DescribeTableResult describeTableResult = client.describeTable(tableName);
-            Optional<GlobalSecondaryIndexDescription> allocatedForecastsIdx = getAllocatedForecastIdx(describeTableResult.getTable());
+
+            Optional<GlobalSecondaryIndexDescription> allocatedForecastsIdx = getAllocatedForecastIdx(client, tableName);
             if (allocatedForecastsIdx.isPresent()) {
                 GlobalSecondaryIndexDescription idx = allocatedForecastsIdx.get();
                 if (idx.isBackfilling() != null && idx.isBackfilling() || !"ACTIVE".equals(idx.getIndexStatus())) {
@@ -106,8 +110,9 @@ public class ForecastAllocatedIndexCreationMigration implements Migration {
         return false;
     }
 
-    private Optional<GlobalSecondaryIndexDescription> getAllocatedForecastIdx(TableDescription tableDescription) {
-        return tableDescription.getGlobalSecondaryIndexes().stream()
+    private Optional<GlobalSecondaryIndexDescription> getAllocatedForecastIdx(AmazonDynamoDB client, String tableName) {
+        DescribeTableResult describeTableResult = client.describeTable(tableName);
+        return describeTableResult.getTable().getGlobalSecondaryIndexes().stream()
                 .filter(idx -> Forecast.IS_ALLOCATED_INDEX.equals(idx.getIndexName()))
                 .findFirst();
     }
