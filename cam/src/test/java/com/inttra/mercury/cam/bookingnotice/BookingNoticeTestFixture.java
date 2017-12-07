@@ -48,6 +48,7 @@ import static org.mockito.Mockito.mock;
 
 
 public abstract class BookingNoticeTestFixture extends TestDataContext {
+    private final SeaportContinentEnricher seaportContinentEnricher = new SeaportContinentEnricher(new CachingCountryToContinentService(carrierServiceClientMock));
     protected SupplyDao supplyDaoUpd = mock(SupplyDao.class);
     protected BookingNoticeDao bookingNoticeDao = mock(BookingNoticeDao.class);
     protected ContractDao contractDao = mock(ContractDao.class);
@@ -87,15 +88,14 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
     private ForecastExternalDataReceiver externalDataReceiver = mock(ForecastExternalDataReceiver.class);
     private ForecastExternalDataValidator forecastExternalDataValidator = mock(ForecastExternalDataValidator.class);
     private ForecastEnricher forecastEnricher = mock(ForecastEnricher.class);
-    private final SeaportContinentEnricher seaportContinentEnricher = new SeaportContinentEnricher(new CachingCountryToContinentService(carrierServiceClientMock));
     private ForecastOutboundEnricher outboundForecastEnricher = new ForecastOutboundEnricher(seaportContinentEnricher, new AllocationPreferenceContractDatesEnricher());
     protected ForecastService forecastService = new ForecastService(forecastDaoUpd, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, outboundForecastEnricher, contractTrackerService);
+    protected AllocationService allocationSerivce = new AllocationService(supplyService, forecastService);
     private AllocationCriteriaBuilder allocationCriteriaBuilder = new AllocationCriteriaBuilder(networkParticipantClientMock, geographyClientMock,
             containerTypeService);
-    protected AllocationService allocationSerivce = new AllocationService(supplyService, forecastService);
     private AllocationMatchingService allocationMatchingService = new AllocationMatchingService(allocationSerivce, allocationCriteriaBuilder, forecastService);
     private BookingNoticeMatcherHelper bookingNoticeMatcherHelper = new BookingNoticeMatcherHelper(allocationMatchingService, bookingNoticeDao,
-            supplyService, contractService);
+            supplyService, contractService, networkParticipantClientMock);
     protected BookingNoticeMatcher bookingNoticeMatcher = new BookingNoticeMatcher(allocationMatchingService, bookingNoticeDao,
             bookingAllocationService, bookingNoticeMatcherHelper);
 }

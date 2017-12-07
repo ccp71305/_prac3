@@ -214,6 +214,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         List<BookingNotice> bks1 = buildBookingNotices("functional/external_confirm.json");
         bksInStore.add(bks1.get(0));
         given(bookingNoticeDao.getBookingNoticesByFreightForwarderRef(any())).willReturn(bksInStore);
+        given(bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(any())).willReturn(bksInStore);
         buildContract();
 
         //when
