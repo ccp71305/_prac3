@@ -39,6 +39,7 @@ public class ContractService {
     private final AuditService auditService;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final ContractTrackerService contractTrackerService;
+    private final ContractsSortComparator sortingComparator = new ContractsSortComparator();
 
     @Inject
     public ContractService(final ContractDao contractDao,
@@ -102,7 +103,7 @@ public class ContractService {
         contractDao.delete(contractId);
     }
 
-    public List<Contract> getAllContracts(final Integer inttraCompanyId) {
+    public List<Contract> getAllContracts(final Integer inttraCompanyId, final boolean fetchAssociation) {
         final Integer globalParticipantId;
         try {
             globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
@@ -110,8 +111,10 @@ public class ContractService {
             return Collections.emptyList();
         }
         List<Contract> contracts = contractDao.findByGlobalParticipantId(globalParticipantId);
-        contracts.forEach(contract -> contract.setAssociationExists(contractTrackerService.isContractUsed(contract.getUniqueId())));
-
+        if (fetchAssociation) {
+            contracts.forEach(contract -> contract.setAssociationExists(contractTrackerService.isContractUsed(contract.getUniqueId())));
+        }
+        contracts.sort(sortingComparator);
         return contracts;
     }
 

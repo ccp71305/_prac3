@@ -73,7 +73,7 @@ public class SupplyService {
         final List<Supply> savedSupplies = supplyDao.saveAll(supplies);
 
         // Execute after save to wait for supplyId generated
-        savedSupplies.forEach(contractTrackerService::updateSupplyTrackers);
+        contractTrackerService.saveAllSupplyTrackers(savedSupplies);
         return savedSupplies;
     }
 

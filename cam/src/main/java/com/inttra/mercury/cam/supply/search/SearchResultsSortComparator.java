@@ -11,8 +11,8 @@ public class SearchResultsSortComparator implements Comparator<Supply> {
         Comparator<Supply> byServiceComparator = Comparator.comparingInt(supply -> supply.getDetails()
                 .getSupplyBy().getOrder());
         Comparator<Supply> teuComparator = Comparator.comparingInt(Supply::getTeuQuantity).reversed();
-        Comparator<Supply> carrierNameComparator = Comparator.comparing(Supply ->
-                        Supply.getDetails().getCarrierName(),
+        Comparator<Supply> carrierNameComparator = Comparator.comparing(supply ->
+                        supply.getDetails().getCarrierName(),
                 Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER));
 
         compositeComparator = byServiceComparator

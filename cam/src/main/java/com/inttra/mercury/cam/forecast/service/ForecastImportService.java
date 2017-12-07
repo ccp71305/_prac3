@@ -2,22 +2,19 @@ package com.inttra.mercury.cam.forecast.service;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.validation.ValidationException;
-import com.inttra.mercury.cam.excel.ExcelConversionException;
 import com.inttra.mercury.cam.excel.ExcelRow;
-import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.excel.ProcessedRecord;
+import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.excel.forecast.ExcelRowToForecastMapper;
 import com.inttra.mercury.cam.excel.forecast.ForecastExcelRow;
 import com.inttra.mercury.cam.excel.forecast.ForecastRecordParser;
-import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
-import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.ConstraintViolation;
@@ -25,14 +22,16 @@ import javax.validation.Validation;
 import javax.validation.Validator;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
+import static com.google.common.collect.ImmutableList.copyOf;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.INTERNAL_ERROR;
 import static com.inttra.mercury.cam.excel.ExcelRow.fromWorksheet;
 import static java.util.Collections.singletonList;
+import static java.util.Collections.singletonMap;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
 
@@ -40,32 +39,30 @@ import static java.util.stream.Collectors.toMap;
 public class ForecastImportService {
 
     private static final int RECORDS_THRESHOLD = 1000;
+    private static final int GLOBAL_ERROR = -1;
 
-    private final ForecastDao forecastDao;
-    private final AuditService auditService;
     private final ExcelRowToForecastMapper forecastMapper;
-    private final ForecastEnricher forecastEnricher;
     private final ForecastExternalDataValidator forecastExternalDataValidator;
     private final ForecastExternalDataReceiver forecastExternalDataReceiver;
     private final ForecastRecordParser forecastRecordParser;
+    private final NetworkParticipantServiceClient networkParticipantClient;
+    private final ForecastPersistenceHelper persistenceHelper;
 
     private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
     @Inject
-    public ForecastImportService(ForecastDao forecastDao,
-                                 AuditService auditService,
+    public ForecastImportService(ForecastPersistenceHelper persistenceHelper,
                                  ExcelRowToForecastMapper forecastMapper,
-                                 ForecastEnricher forecastEnricher,
                                  ForecastExternalDataValidator forecastExternalDataValidator,
                                  ForecastExternalDataReceiver forecastExternalDataReceiver,
-                                 ForecastRecordParser forecastRecordParser) {
-        this.forecastDao = forecastDao;
-        this.auditService = auditService;
+                                 ForecastRecordParser forecastRecordParser,
+                                 NetworkParticipantServiceClient networkParticipantClient) {
         this.forecastMapper = forecastMapper;
-        this.forecastEnricher = forecastEnricher;
         this.forecastExternalDataValidator = forecastExternalDataValidator;
         this.forecastExternalDataReceiver = forecastExternalDataReceiver;
         this.forecastRecordParser = forecastRecordParser;
+        this.networkParticipantClient = networkParticipantClient;
+        this.persistenceHelper = persistenceHelper;
     }
 
     public ImportResult importForecasts(ExcelWorkbook workbook, User user) {
@@ -73,50 +70,58 @@ public class ForecastImportService {
         List<ExcelRow> excelRows = fromWorksheet(excelWorksheet);
 
         if (excelRows.size() > RECORDS_THRESHOLD) {
-            throw new ExcelRowsThresholdExceeded(String.format("Maximum number of rows allowed %s, but was %s", RECORDS_THRESHOLD, excelRows.size()));
+            return new ImportResult(workbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList(String.format("Maximum number of rows allowed %s, but was %s", RECORDS_THRESHOLD, excelRows.size()))));
+        }
+
+        Optional<Integer> globalParticipantId = getGlobalParticipantId(user.getCompanyId());
+
+        if (!globalParticipantId.isPresent()) {
+            return new ImportResult(workbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList("User lacks sufficient permissions to create forecasts.")));
         }
 
         ExcelRow headersRow = excelRows.get(0);
         List<ExcelRow> multiforecastRows = excelRows.subList(1, excelRows.size());
 
-        List<ProcessedRecord<MultiForecast>> processedRecords = processRecords(headersRow, multiforecastRows, user);
+        List<ProcessedRecord<MultiForecast>> processedRecords = sheetToMultiForecasts(headersRow, multiforecastRows, user);
 
         Map<Integer, List<String>> rowErrors = collectProcessingErrors(processedRecords);
 
         if (rowErrors.isEmpty()) {
-            store(processedRecords, user);
+            processedRecords.forEach(record -> persistenceHelper.store(record.getBean(), user));
         }
         return new ImportResult(workbook.getUniqueId(), rowErrors);
     }
 
-    private List<ProcessedRecord<MultiForecast>> processRecords(ExcelRow headersRow, List<ExcelRow> multiForecastRows, User user) {
-        List<ProcessedRecord<MultiForecast>> processedRecords = new LinkedList<>();
+    private List<ProcessedRecord<MultiForecast>> sheetToMultiForecasts(ExcelRow headersRow, List<ExcelRow> multiForecastRows, User user) {
 
-        for (ExcelRow multiForecastRow : multiForecastRows) {
-            try {
-                MultiForecast multiForecast = parseMultiforecast(user, headersRow, multiForecastRow);
-                ProcessedRecord<MultiForecast> processedRecord = processMultiforecast(multiForecastRow.getRowIndex(), multiForecast, user);
-                processedRecords.add(processedRecord);
-            } catch (ExcelConversionException e) {
-                ProcessedRecord<MultiForecast> processedRecord = new ProcessedRecord<>(multiForecastRow.getRowIndex(), null, singletonList(e.getMessage()));
-                processedRecords.add(processedRecord);
-            } catch (Exception e) {
-                ProcessedRecord<MultiForecast> processedRecord = new ProcessedRecord<>(multiForecastRow.getRowIndex(), null, singletonList(INTERNAL_ERROR));
-                processedRecords.add(processedRecord);
-            }
+        Map<Integer, Result<MultiForecast>> rows = multiForecastRows.stream()
+                .collect(toMap(ExcelRow::getRowIndex, row -> rowToMultiforecast(headersRow, row, user)));
+
+        if (rows.values().stream().anyMatch(Result::isNotValid)) {
+            return rows.entrySet().stream()
+                    .map(row -> new ProcessedRecord<MultiForecast>(row.getKey(), null, row.getValue().getErrors())).collect(toList());
         }
-        return processedRecords;
+
+        return rows.entrySet().stream()
+                .map(row -> new ProcessedRecord<>(row.getKey(), row.getValue().get(), row.getValue().getErrors())).collect(toList());
     }
 
-    private void store(List<ProcessedRecord<MultiForecast>> processedMultiforecasts, User user) {
-        List<MultiForecast> multiForecasts = processedMultiforecasts.stream()
-                .map(ProcessedRecord::getBean).collect(toList());
+    private Result<MultiForecast> rowToMultiforecast(ExcelRow headersRow, ExcelRow row, User user) {
+        Integer globalParticipantId = getGlobalParticipantId(user.getCompanyId()).get();
 
-        for (MultiForecast multiForecast : multiForecasts) {
-            List<Forecast> forecasts = multiForecast.toSingleWeekForecasts();
-            ForecastExternalData forecastExternalData = forecastExternalDataReceiver.getForecastExternalData(multiForecast.getDetails(), user.getCompanyId());
-            enrichForecasts(forecasts, forecastExternalData, user);
-            forecastDao.saveAll(forecasts);
+        Result<MultiForecast> multiForecastResult = parseMultiforecast(globalParticipantId, headersRow, row);
+
+        if (multiForecastResult.isNotValid()) {
+            return multiForecastResult;
+        }
+
+        MultiForecast multiForecast = multiForecastResult.get();
+        List<String> errors = validateMultiforecast(multiForecast, user);
+
+        if (errors.isEmpty()) {
+            return Result.of(multiForecast);
+        } else {
+            return Result.errors(errors);
         }
     }
 
@@ -126,23 +131,33 @@ public class ForecastImportService {
                 .collect(toMap(ProcessedRecord::getRowIndex, ProcessedRecord::getErrors));
     }
 
-    private ProcessedRecord<MultiForecast> processMultiforecast(int rowIndex, MultiForecast multiForecast, User user) {
+    private List<String> validateMultiforecast(MultiForecast multiForecast, User user) {
         try {
             ForecastExternalData externalData = forecastExternalDataReceiver.getForecastExternalData(
                     multiForecast.getDetails(),
                     user.getCompanyId());
 
-            List<String> validationErrors = validate(multiForecast, externalData);
-            return new ProcessedRecord<>(rowIndex, multiForecast, validationErrors);
+            return validate(multiForecast, externalData);
         } catch (Exception e) {
-            log.error("Unexpected error during validation of forecast happened", e);
-            return new ProcessedRecord<>(rowIndex, multiForecast, singletonList(INTERNAL_ERROR));
+            log.error("Unexpected error during validation or enrichment of forecast happened", e);
+            return singletonList(INTERNAL_ERROR);
         }
     }
 
-    private MultiForecast parseMultiforecast(User user, ExcelRow headersRow, ExcelRow valuesRow) {
-        ForecastExcelRow row = forecastRecordParser.parse(headersRow, valuesRow);
-        return forecastMapper.convert(row, user);
+    private Result<MultiForecast> parseMultiforecast(Integer globalParticipantId, ExcelRow headersRow, ExcelRow valuesRow) {
+        Result<ForecastExcelRow> parseResult = forecastRecordParser.parse(headersRow, valuesRow);
+        if (parseResult.isPresent()) {
+            return forecastMapper.convert(parseResult.get(), globalParticipantId);
+        }
+        return Result.errors(copyOf(parseResult.getErrors()));
+    }
+
+    private Optional<Integer> getGlobalParticipantId(Integer companyId) {
+        try {
+            return Optional.of(networkParticipantClient.getGlobalParticipantId(companyId));
+        } catch (Exception e) {
+            return Optional.empty();
+        }
     }
 
     private List<String> validate(MultiForecast multiForecast, ForecastExternalData externalData) {
@@ -173,13 +188,5 @@ public class ForecastImportService {
     private List<String> performBeanValidations(MultiForecast multiForecast) {
         Set<ConstraintViolation<MultiForecast>> violations = validator.validate(multiForecast);
         return violations.stream().map(v -> v.getPropertyPath() + " " + v.getMessage()).collect(toList());
-    }
-
-    private void enrichForecasts(List<Forecast> forecasts, ForecastExternalData externalData, User user) {
-
-        for (Forecast forecast : forecasts) {
-            forecastEnricher.enrichWithExternalData(forecast, externalData);
-            forecast.setAudit(auditService.generateAudit(forecast, user));
-        }
     }
 }

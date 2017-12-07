@@ -1,6 +1,6 @@
 package com.inttra.mercury.cam.excel.forecast.regex;
 
-import com.inttra.mercury.cam.excel.ExcelConversionException;
+import com.inttra.mercury.cam.excel.Result;
 
 import java.util.regex.Matcher;
 
@@ -30,57 +30,57 @@ public class ForecastRegexUtil {
         return containerRawStr;
     }
 
-    public static String toYearWeekString(String weekYearHeader) {
+    public static Result<String> toYearWeekString(String weekYearHeader) {
         if (isBlank(weekYearHeader)) {
-            return weekYearHeader;
+            return Result.of(weekYearHeader);
         }
 
         Matcher matcher = WEEK_YEAR_REGEX.matcher(weekYearHeader);
         if (!matcher.find()) {
-            throw new ExcelConversionException(String.format(WEEK_YEAR_HEADER_INVALID, weekYearHeader));
+            return Result.errors(String.format(WEEK_YEAR_HEADER_INVALID, weekYearHeader));
         }
 
         final String year = matcher.group(2);
         final String week = matcher.group(1);
-        return year + (week.length() == 1 ? "0" + week : week);
+        return Result.of(year + (week.length() == 1 ? "0" + week : week));
     }
 
-    public static String parseContractNumber(String contract) {
+    public static Result<String> parseContractNumber(String contract) {
         if (isBlank(contract)) {
-            return contract;
+            return Result.of(contract);
         }
 
         Matcher matcher = CONTRACT_NUMBER_REGEX.matcher(contract);
         if (!matcher.find()) {
-            throw new ExcelConversionException(String.format(CONTRACT_NUMBER_INVALID, contract));
+            return Result.errors(String.format(CONTRACT_NUMBER_INVALID, contract));
         }
 
-        return trim(matcher.group(1));
+        return Result.of(trim(matcher.group(1)));
     }
 
-    public static String parseContractEffectiveFrom(String contract) {
+    public static Result<String> parseContractEffectiveFrom(String contract) {
         if (isBlank(contract)) {
-            return contract;
+            return Result.of(contract);
         }
 
         Matcher matcher = CONTRACT_NUMBER_REGEX.matcher(contract);
         if (!matcher.find()) {
-            throw new ExcelConversionException(String.format(CONTRACT_NUMBER_INVALID, contract));
+            return Result.errors(String.format(CONTRACT_NUMBER_INVALID, contract));
         }
 
-        return matcher.group(3);
+        return Result.of(matcher.group(3));
     }
 
-    public static String parseContractEffectiveTo(String contract) {
+    public static Result<String> parseContractEffectiveTo(String contract) {
         if (isBlank(contract)) {
-            return contract;
+            return Result.of(contract);
         }
 
         Matcher matcher = CONTRACT_NUMBER_REGEX.matcher(contract);
         if (!matcher.find()) {
-            throw new ExcelConversionException(String.format(CONTRACT_NUMBER_INVALID, contract));
+            return Result.errors(String.format(CONTRACT_NUMBER_INVALID, contract));
         }
 
-        return matcher.group(4);
+        return Result.of(matcher.group(4));
     }
 }

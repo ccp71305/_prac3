@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.bookingnotice;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
+import com.inttra.mercury.cam.allocation.service.ForecastToRichAllocationsMapper;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeResource;
 import com.inttra.mercury.cam.bookingnotice.resources.ResponseHandler;
@@ -90,10 +91,10 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
     private ForecastEnricher forecastEnricher = mock(ForecastEnricher.class);
     private ForecastOutboundEnricher outboundForecastEnricher = new ForecastOutboundEnricher(seaportContinentEnricher, new AllocationPreferenceContractDatesEnricher());
     protected ForecastService forecastService = new ForecastService(forecastDaoUpd, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, outboundForecastEnricher, contractTrackerService);
-    protected AllocationService allocationSerivce = new AllocationService(supplyService, forecastService);
     private AllocationCriteriaBuilder allocationCriteriaBuilder = new AllocationCriteriaBuilder(networkParticipantClientMock, geographyClientMock,
             containerTypeService);
-    private AllocationMatchingService allocationMatchingService = new AllocationMatchingService(allocationSerivce, allocationCriteriaBuilder, forecastService);
+    protected AllocationService allocationService = new AllocationService(supplyService, forecastService, new ForecastToRichAllocationsMapper(supplyDaoUpd), auditService);
+    private AllocationMatchingService allocationMatchingService = new AllocationMatchingService(allocationService, allocationCriteriaBuilder, forecastService);
     private BookingNoticeMatcherHelper bookingNoticeMatcherHelper = new BookingNoticeMatcherHelper(allocationMatchingService, bookingNoticeDao,
             supplyService, contractService, networkParticipantClientMock);
     protected BookingNoticeMatcher bookingNoticeMatcher = new BookingNoticeMatcher(allocationMatchingService, bookingNoticeDao,

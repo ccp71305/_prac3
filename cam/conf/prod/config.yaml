@@ -47,7 +47,25 @@ serviceDefinitions:
   - name: carrier-service
     uri: https://mercury-api.ship.inttra.com
 
-# Companies filter for booking import
+redshiftDataSource:
+  driverClass: com.amazon.redshift.jdbc42.Driver
+  user: ${awsps:/inttra2/prod/cam/mercuryservices/redshift/login}
+  password: ${awsps:/inttra2/prod/cam/mercuryservices/redshift/password}
+  url: jdbc:redshift://prarsdw.ckwtq04hxc8m.us-east-1.redshift.amazonaws.com:5439/inttrars
+  # Connection pool Settings
+  initialSize: 1
+  minSize: 1
+  maxSize: 5
+
+auditDataSource:
+  driverClass: org.postgresql.Driver
+  user:  ${awsps:/inttra2/prod/cam/mercuryservices/auditdb/login}
+  password: ${awsps:/inttra2/prod/cam/mercuryservices/auditdb/password}
+  url: jdbc:postgresql://prpgudl.cnxcksehojac.us-east-1.rds.amazonaws.com:5432/inttrapg
+  initialSize: 1
+  minSize: 1
+  maxSize: 5
+
 parentCompanyInttraIds: [834286]
 
 dynamoDBPrefix: inttra2_pr_cfast_

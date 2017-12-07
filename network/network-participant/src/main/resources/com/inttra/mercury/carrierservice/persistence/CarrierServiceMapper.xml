@@ -28,7 +28,9 @@
 
 
     <select id="getCarrierServices" parameterType="int" resultMap="carrierServiceMapLight" resultType="list">
-        SELECT id, name, carrierParticipantId  FROM CarrierService WHERE carrierParticipantId = #{carrierParticipantId}
+        SELECT id, name, carrierParticipantId  FROM CarrierService
+        WHERE carrierParticipantId = #{carrierParticipantId}
+        ORDER BY name ASC
     </select>
 
     <select id="getCarrierServiceByName" resultMap="carrierServiceMapLight" resultType="list">
@@ -50,5 +52,6 @@
         FROM CarrierService cs
             WHERE cs.carrierParticipantId = #{carrierParticipantId}
             GROUP BY cs.id HAVING minPort &lt; maxPort
+        ORDER BY cs.name ASC
     </select>
 </mapper>
