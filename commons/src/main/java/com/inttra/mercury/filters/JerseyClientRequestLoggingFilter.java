@@ -26,6 +26,7 @@ public class JerseyClientRequestLoggingFilter implements ClientRequestFilter, Cl
 
     @Override
     public void filter(ClientRequestContext clientRequestContext) throws IOException {
+        // Add retry tag to trace individual retry calls
         String mdc_value = "__" + UUID.randomUUID().toString();
         Object mdc = MDC.get(MDC_IDENTIFIER);
         if (mdc != null) {
@@ -47,6 +48,7 @@ public class JerseyClientRequestLoggingFilter implements ClientRequestFilter, Cl
         } else if (log.isDebugEnabled()) {
             log.debug(ClientLogger.getDetailedResponseLogMessage(clientRequestContext, clientResponseContext));
         }
+        // Remove retry tag
         Object mdc = MDC.get(MDC_IDENTIFIER);
         if (mdc != null) {
             String mdc_value = mdc.toString();

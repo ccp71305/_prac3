@@ -34,9 +34,6 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
         String mdc_value = UUID.randomUUID().toString();
         if (!Strings.isNullOrEmpty(containerRequestContext.getHeaderString(xRequestIdHeaderAttribute))) {
             mdc_value = containerRequestContext.getHeaderString(xRequestIdHeaderAttribute);
-        } else if (containerRequestContext.getSecurityContext() != null &&
-                containerRequestContext.getSecurityContext().getUserPrincipal() != null) {
-            mdc_value = containerRequestContext.getSecurityContext().getUserPrincipal().toString();
         }
         MDC.put(MDC_IDENTIFIER, mdc_value);
 
