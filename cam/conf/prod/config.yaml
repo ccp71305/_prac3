@@ -49,8 +49,8 @@ serviceDefinitions:
 
 redshiftDataSource:
   driverClass: com.amazon.redshift.jdbc42.Driver
-  user: ${awsps:/inttra2/pr/cam/mercuryservices/redshift/login}
-  password: ${awsps:/inttra2/pr/cam/mercuryservices/redshift/password}
+  user: ${awsps:/inttra2/prod/cam/mercuryservices/redshift/login}
+  password: ${awsps:/inttra2/prod/cam/mercuryservices/redshift/password}
   url: jdbc:redshift://prarsdw.ckwtq04hxc8m.us-east-1.redshift.amazonaws.com:5439/inttrars
   # Connection pool Settings
   initialSize: 1
@@ -59,8 +59,8 @@ redshiftDataSource:
 
 auditDataSource:
   driverClass: org.postgresql.Driver
-  user:  ${awsps:/inttra2/pr/cam/mercuryservices/auditdb/login}
-  password: ${awsps:/inttra2/pr/cam/mercuryservices/auditdb/password}
+  user:  ${awsps:/inttra2/prod/cam/mercuryservices/auditdb/login}
+  password: ${awsps:/inttra2/prod/cam/mercuryservices/auditdb/password}
   url: jdbc:postgresql://prpgudl.cnxcksehojac.us-east-1.rds.amazonaws.com:5432/inttrapg
   initialSize: 1
   minSize: 1

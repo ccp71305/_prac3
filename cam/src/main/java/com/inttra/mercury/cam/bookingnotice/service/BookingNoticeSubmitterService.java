@@ -5,6 +5,7 @@ import com.github.rholder.retry.Retryer;
 import com.github.rholder.retry.RetryerBuilder;
 import com.github.rholder.retry.StopStrategies;
 import com.github.rholder.retry.WaitStrategies;
+import com.google.common.collect.Lists;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
@@ -24,6 +25,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class BookingNoticeSubmitterService {
 
+    private final int WRITE_ITEM_COUNT = 20;
     private final BookingNoticeValidator bookingNoticeValidator;
     private final BookingNoticeMatcher bookingNoticeMatcher;
     private final BookingNoticeDao bookingNoticeDao;
@@ -54,7 +56,7 @@ public class BookingNoticeSubmitterService {
     }
 
     public String submitBookingNoticesSync(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNotices) {
-        String trackingId = storeNotices(inttraPrincipal, bookingNotices);
+        String trackingId = persist(bookingNotices, inttraPrincipal);
         bookingNoticeMatcher.matchAllocations(inttraPrincipal, bookingNotices);
         return trackingId;
     }
@@ -88,10 +90,12 @@ public class BookingNoticeSubmitterService {
             if (bookingNotice.getBookerParticipantId() == null) {
                 bookingNotice.setBookerParticipantId(principal.getNetworkParticipantId());
             }
-
             bookingNotice.setAudit(auditService.generateAudit(bookingNotice, principal));
         });
-        bookingNoticeDao.saveAll(bookingNotices);
+        List<List<BookingNotice>> bookingNoticesList = Lists.partition(bookingNotices, WRITE_ITEM_COUNT);
+        for (List<BookingNotice> bnList : bookingNoticesList) {
+            bookingNoticeDao.saveAll(bnList);
+        }
         return trackingId;
     }
 
