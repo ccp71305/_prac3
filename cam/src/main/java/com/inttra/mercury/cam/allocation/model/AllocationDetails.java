@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.readytobook.model;
+package com.inttra.mercury.cam.allocation.model;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.cam.core.model.Audit;

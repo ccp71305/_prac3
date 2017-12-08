@@ -5,9 +5,11 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.exceptions.ForecastSupplyNotFoundException;
 import com.inttra.mercury.cam.allocation.model.Allocation;
+import com.inttra.mercury.cam.allocation.model.AllocationDetails;
+import com.inttra.mercury.cam.allocation.model.RichAllocationToAllocationDetailsMapper;
 import com.inttra.mercury.cam.allocation.search.PortOfLoadPredicate;
 import com.inttra.mercury.cam.core.model.Audit;
-import com.inttra.mercury.cam.core.model.RichAllocation;
+import com.inttra.mercury.cam.allocation.model.RichAllocation;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -34,6 +36,7 @@ public class AllocationService {
     private final SupplyService supplyService;
     private final ForecastService forecastService;
     private final ForecastToRichAllocationsMapper forecastToRichAllocationsMapper;
+    private final RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper = new RichAllocationToAllocationDetailsMapper();
     private final AuditService auditService;
 
     @Inject
@@ -222,5 +225,14 @@ public class AllocationService {
                                 (identifier != null && identifier.equals(allocation.getInttraReferenceNumber()))
                 )
                 .findFirst();
+    }
+
+    public List<AllocationDetails> getAllocationDetails(InttraPrincipal user, YearAndWeek yearAndWeekFrom, YearAndWeek yearAndWeekTo) {
+        List<Forecast> forecasts = forecastService.findAllocated(user.getCompanyId(), yearAndWeekFrom, yearAndWeekTo);
+
+        return forecasts.stream()
+                .flatMap(forecastToRichAllocationsMapper)
+                .map(richAllocationToAllocationDetailsMapper)
+                .collect(toList());
     }
 }

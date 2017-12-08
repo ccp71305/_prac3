@@ -4,13 +4,17 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.model.Allocation;
+import com.inttra.mercury.cam.allocation.model.AllocationDetails;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
 import javax.validation.constraints.Min;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -46,6 +50,25 @@ public class AllocationResource {
         final User user = (User) securityContext.getUserPrincipal();
         try {
             return allocationService.updateAllocationsQuantity(forecastId, supplyId, quantity, user);
+        } catch (NetworkParticipantNotFoundException e) {
+            throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
+        }
+    }
+
+
+    @GET
+    @RolesAllowed({"ALLOCATION_VIEW"})
+    public List<AllocationDetails> getAllocationDetails(@Context SecurityContext securityContext,
+                                                        @ValidYearAndWeek @QueryParam("from") Integer yearAndWeekFrom,
+                                                        @ValidYearAndWeek @QueryParam("to") Integer yearAndWeekTo) {
+        if (yearAndWeekFrom > yearAndWeekTo) {
+            throw new WebApplicationException("Range bounds are invalid, from is greater then to.", Response.Status.BAD_REQUEST);
+        }
+
+        final User user = (User) securityContext.getUserPrincipal();
+        try {
+            return allocationService.getAllocationDetails(user,
+                    YearAndWeek.valueOf(yearAndWeekFrom), YearAndWeek.valueOf(yearAndWeekTo));
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }

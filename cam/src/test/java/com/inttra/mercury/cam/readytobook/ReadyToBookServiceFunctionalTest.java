@@ -2,7 +2,7 @@ package com.inttra.mercury.cam.readytobook;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.cam.HttpResponse;
-import com.inttra.mercury.cam.readytobook.model.AllocationDetails;
+import com.inttra.mercury.cam.allocation.model.AllocationDetails;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
@@ -51,7 +51,7 @@ public class ReadyToBookServiceFunctionalTest extends ReadyToBookServiceTestFixt
                 .header("Authorization", "Bearer TOKEN")
                 .put(Entity.json("")));
 
-        HttpResponse readyToBookResponse = executeRequest(() -> resources.target("/readytobook")
+        HttpResponse readyToBookResponse = executeRequest(() -> resources.target("/allocations")
                 .queryParam("from", YEARANDWEEK)
                 .queryParam("to", YEARANDWEEK + 1)
                 .request()

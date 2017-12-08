@@ -11,7 +11,6 @@ import com.inttra.mercury.cam.config.DynamoTableCommand;
 import com.inttra.mercury.cam.contract.resources.ContractImportResource;
 import com.inttra.mercury.cam.contract.resources.ContractResource;
 import com.inttra.mercury.cam.forecast.resources.ForecastResource;
-import com.inttra.mercury.cam.readytobook.ReadyToBookResource;
 import com.inttra.mercury.cam.supply.resources.SupplyBestMatchResource;
 import com.inttra.mercury.cam.supply.resources.SupplyManualSearchResource;
 import com.inttra.mercury.cam.supply.resources.SupplyResource;
@@ -41,7 +40,6 @@ public class ContainerAllocationApplication {
         resourceList.add(BookingNoticeLoadResource.class);
         resourceList.add(ClientConfigurationResource.class);
         resourceList.add(AllocationResource.class);
-        resourceList.add(ReadyToBookResource.class);
 
         InttraServer<ContainerAllocationConfig> server = InttraServer.<ContainerAllocationConfig>builder()
                 .moduleGenerator(ContainerAllocationApplicationInjector::new)

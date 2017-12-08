@@ -61,7 +61,6 @@ public class ReadyToBookServiceTestFixture extends TestDataContext {
     private final ForecastToRichAllocationsMapper forecastToRichAllocationsMapper = new ForecastToRichAllocationsMapper(supplyDao);
     private final AllocationService allocationService = new AllocationService(supplyService, forecastService,
             forecastToRichAllocationsMapper, auditService);
-    private ReadyToBookService readyToBookService = new ReadyToBookService(forecastService, forecastToRichAllocationsMapper);
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
@@ -72,6 +71,5 @@ public class ReadyToBookServiceTestFixture extends TestDataContext {
                     .setPrefix("Bearer")
                     .buildAuthFilter())
             .addResource(new AllocationResource(allocationService))
-            .addResource(new ReadyToBookResource(readyToBookService))
             .build();
 }
