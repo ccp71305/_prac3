@@ -14,6 +14,7 @@ import java.net.URI;
  * Builds logging messages for requests and responses
  */
 public class ClientLogger extends FilterLogger {
+    private final static int HTPP_STATUS_200 = 200;
 
     /**
      * Method for creating a simplified request log message
@@ -85,7 +86,7 @@ public class ClientLogger extends FilterLogger {
     private void extractRequestURI(ClientRequestContext request) {
         URI uri = request.getUri();
         if (uri != null) {
-            appendObjectToBuffer("URI", uri.getHost()+ uri.getPath());
+            appendObjectToBuffer("URI", uri.toASCIIString());
         }
     }
 
@@ -137,7 +138,11 @@ public class ClientLogger extends FilterLogger {
     }
 
     private void extractResponseStatus(ClientResponseContext response) {
-        appendObjectToBuffer("Status", response.getStatus());
+        int status = response.getStatus();
+        appendObjectToBuffer("Status", status);
+        if (status != HTPP_STATUS_200) {
+            extractResponsePayload(response);
+        }
     }
 
     private String createDetailedResponseLogMessage(ClientRequestContext clientRequestContext,

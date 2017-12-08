@@ -85,7 +85,7 @@ public class ContainerLogger extends FilterLogger {
     private void extractRequestURI(ContainerRequestContext request) {
         UriInfo uriInfo = request.getUriInfo();
         if (uriInfo != null) {
-            appendObjectToBuffer("URI", uriInfo.getBaseUri() + uriInfo.getPath());
+            appendObjectToBuffer("URI", uriInfo.getRequestUri());
         }
     }
 

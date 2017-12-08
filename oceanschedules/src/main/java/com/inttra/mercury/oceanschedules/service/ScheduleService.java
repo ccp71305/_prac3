@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.exception.MercurySecurityException;
 import com.inttra.mercury.exception.MercuryUuidException;
@@ -203,8 +204,9 @@ public class ScheduleService {
                 throw ex;
             }
         }).thenApply((List<Schedule> translatedScheduleData) -> {
+            List<Schedule> enrichedSchedules;
             try {
-                return enrichmentService.enrichScheduleData(serviceDiscoveryApis.get(index),
+                enrichedSchedules = enrichmentService.enrichScheduleData(serviceDiscoveryApis.get(index),
                         translatedScheduleData);
             } catch (Exception ex) {
                 if (ex.getCause() instanceof MercurySecurityException) {
@@ -215,9 +217,41 @@ public class ScheduleService {
                 logScheduleListFutureException(
                         "executeScheduleListFuture() -> enrichment exception -> ",
                         ex, serviceDiscoveryApis.get(index));
-                return Collections.emptyList();
+                enrichedSchedules =  Collections.emptyList();
             }
+            return enrichedSchedules;
         });
+    }
+
+    private String buildRequestFromServiceConfig(ServiceDiscoveryConfig config) {
+        StringBuilder sb = new StringBuilder(256);
+        if (config == null) {
+            sb.append("MISSING API CONFIGURATION");
+        }
+        sb.append(config.getProtocol())
+                .append("://")
+                .append(config.getDomain());
+        if (!Strings.isNullOrEmpty(config.getPort())) {
+            sb.append(":").append(config.getPort());
+        }
+        sb.append(config.getBaseUri());
+        if (!Strings.isNullOrEmpty(config.getPath())) {
+            sb.append(config.getPath());
+        }
+        Map<String, Object> queryParameters = config.getQueryParams();
+        if (null != queryParameters) {
+            sb.append("?");
+            for (Map.Entry queryParam : queryParameters.entrySet()) {
+                sb.append(queryParam.getKey().toString())
+                        .append("=")
+                        .append(queryParam.getValue())
+                        .append("&");
+            }
+            if (sb.length() > 1) {
+                sb.setLength(sb.length() - 1);
+            }
+        }
+        return sb.toString();
     }
 
     private void logScheduleListFutureException(String message, Throwable throwable,
