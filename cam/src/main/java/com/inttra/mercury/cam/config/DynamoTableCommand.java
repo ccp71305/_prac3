@@ -13,9 +13,12 @@ import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.model.ResourceInUseException;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
+import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.bookingnotice.LockClient;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.clientconfig.ClientConfiguration;
+import com.inttra.mercury.cam.config.ddbmigrations.ForecastAllocatedIndexCreationMigration;
+import com.inttra.mercury.cam.config.ddbmigrations.Migration;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.model.ContractTracker;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -33,9 +36,9 @@ import java.util.List;
  * Dropwizard command that will be executed to generate required DynamoDB Tables.
  */
 @Slf4j
-public class DynamoTableComand extends ConfiguredCommand<ContainerAllocationConfig> {
+public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationConfig> {
 
-    public DynamoTableComand() {
+    public DynamoTableCommand() {
         super("dynamo-create", "Create's Dynamo Tables based on dynamoDBPrefix and models.");
     }
 
@@ -84,7 +87,7 @@ public class DynamoTableComand extends ConfiguredCommand<ContainerAllocationConf
                 }
             }
 
-            boolean created = TableUtils.createTableIfNotExists(AmazonDynamoDBClientBuilder.defaultClient(), createTableRequest);
+            boolean created = TableUtils.createTableIfNotExists(client, createTableRequest);
 
             log.info(model.getSimpleName() + " - created? " + created);
         }
@@ -92,6 +95,13 @@ public class DynamoTableComand extends ConfiguredCommand<ContainerAllocationConf
         String lockTableName = prefix + LockClient.LOCK_TABLE;
         createLockTableIfNotExists(client, lockTableName);
 
+        //keep migrations until all envs are up to date
+        List<Migration> migrations = ImmutableList.of(
+                new ForecastAllocatedIndexCreationMigration()
+        );
+        for (Migration migration : migrations) {
+            migration.migrate(client, dynamoDBMapper, dynamoDBMapperConfig);
+        }
     }
 
     private void createLockTableIfNotExists(AmazonDynamoDB client, String lockTableName) {

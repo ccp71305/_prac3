@@ -74,7 +74,7 @@ public class AllocationServiceMatchingTest {
         } catch (IOException e) {
             e.printStackTrace();
         }
-        given(forecastService.find(any(Integer.class), any(YearAndWeek.class), any(YearAndWeek.class)))
+        given(forecastService.findAllocated(any(Integer.class), any(YearAndWeek.class), any(YearAndWeek.class)))
                 .willReturn(Arrays.asList(forecast));
 
         given(supplyDao.findOne(any(String.class))).willReturn(Optional.of(supply));

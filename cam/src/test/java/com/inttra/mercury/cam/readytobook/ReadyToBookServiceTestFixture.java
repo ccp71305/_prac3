@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.allocation;
+package com.inttra.mercury.cam.readytobook;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
@@ -33,7 +33,7 @@ import org.junit.Rule;
 
 import java.util.Optional;
 
-public class AllocationServiceTestFixture extends TestDataContext {
+public class ReadyToBookServiceTestFixture extends TestDataContext {
 
     private AuditService auditService = new AuditService(CLOCK);
 
@@ -58,8 +58,10 @@ public class AllocationServiceTestFixture extends TestDataContext {
             supplyFactory, auditService, supplyEnricher, contractTrackerService);
 
 
-    protected final AllocationService allocationService = new AllocationService(supplyService, forecastService,
-            new ForecastToRichAllocationsMapper(supplyDao), auditService);
+    private final ForecastToRichAllocationsMapper forecastToRichAllocationsMapper = new ForecastToRichAllocationsMapper(supplyDao);
+    private final AllocationService allocationService = new AllocationService(supplyService, forecastService,
+            forecastToRichAllocationsMapper, auditService);
+
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
             .setTestContainerFactory(new GrizzlyWebTestContainerFactory())
