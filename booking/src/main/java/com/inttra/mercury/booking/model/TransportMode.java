@@ -1,0 +1,11 @@
+package com.inttra.mercury.booking.model;
+
+public enum TransportMode {
+	MARITIME_TRANSPORT,
+	RAIL_TRANSPORT,
+	ROAD_TRANSPORT,
+	INLAND_WATER_TRANSPORT,
+	RAIL_WATER_TRANSPORT,
+	RAIL_ROAD_TRANSPORT,
+	ROAD_WATER_TRANSPORT
+}

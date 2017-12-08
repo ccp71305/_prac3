@@ -2,6 +2,8 @@ package com.inttra.mercury.geography.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
@@ -33,8 +35,9 @@ public class SubdivisionDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-          Collections.singleton(SubdivisionMapper.class),
-          Collections.emptyList()
+            Collections.singleton(SubdivisionMapper.class),
+            Collections.emptyList(),
+            ServiceName.GEOGRAPHY
     );
 
     @BeforeClass
@@ -70,11 +73,11 @@ public class SubdivisionDaoTest {
     }
 
     private Subdivision addSubdivision() throws IOException, ParseException {
-        Identifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new Identifier<SubdivisionIdentifierType>();
+        GeographyIdentifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new GeographyIdentifier<SubdivisionIdentifierType>();
         subdivisionIdentifierTypeIdentifier.setValue("NJ");
         subdivisionIdentifierTypeIdentifier.setType(SubdivisionIdentifierType.ISO3166_2);
 
-        List<Identifier<SubdivisionIdentifierType>> identifierList = new ArrayList<Identifier<SubdivisionIdentifierType>>();
+        List<GeographyIdentifier<SubdivisionIdentifierType>> identifierList = new ArrayList<GeographyIdentifier<SubdivisionIdentifierType>>();
         identifierList.add(subdivisionIdentifierTypeIdentifier);
 
         Aka aka = new Aka();

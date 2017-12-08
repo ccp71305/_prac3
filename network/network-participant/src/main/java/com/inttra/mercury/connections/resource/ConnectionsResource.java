@@ -1,0 +1,118 @@
+package com.inttra.mercury.connections.resource;
+
+import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
+import com.inttra.mercury.connections.exceptions.InputValidationException;
+import com.inttra.mercury.connections.model.Connection;
+import com.inttra.mercury.connections.model.ConnectionType;
+import com.inttra.mercury.connections.model.ParticipantInvitation;
+import com.inttra.mercury.connections.service.ConnectionInvitationService;
+import com.inttra.mercury.connections.service.ConnectionSearchService;
+import com.inttra.mercury.connections.service.InvitationValidationService;
+import lombok.extern.slf4j.Slf4j;
+import org.hibernate.validator.constraints.NotEmpty;
+
+import javax.annotation.security.RolesAllowed;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.SecurityContext;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+@Singleton
+@Path("/connections")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+@Slf4j
+public class ConnectionsResource {
+
+    private final ConnectionSearchService connectionSearchService;
+    private final ConnectionInvitationService connectionInvitationService;
+    private final InvitationValidationService invitationValidationService;
+
+    @Inject
+    public ConnectionsResource(final ConnectionSearchService connectionSearchService, ConnectionInvitationService connectionInvitationService, InvitationValidationService invitationValidationService) {
+        this.connectionSearchService = connectionSearchService;
+        this.connectionInvitationService = connectionInvitationService;
+        this.invitationValidationService = invitationValidationService;
+    }
+
+
+    /**
+     * Search for user connections based on multiple criteria.
+     *
+     * @param type                - find only connections of specified type
+     * @param name                - name pattern to filter network participants names (optional)
+     * @param onlyGlobalCustomers - search among global customers only (target participant is global)
+     * @return list of connections which meet specified search criteria
+     * @throws 404 if no result found, 400 if params are invalid
+     */
+    @GET
+    @Timed
+    public List<Connection> searchConnections(@Context SecurityContext securityContext,
+                                              @NotNull @QueryParam("type") final ConnectionType type,
+                                              @QueryParam("name") final String name,
+                                              @QueryParam("onlyGlobal") boolean onlyGlobalCustomers) {
+
+        final User user = (User) securityContext.getUserPrincipal();
+        try {
+            final Integer inttraCompanyId = Optional.ofNullable(user)
+                    .map(User::getCompanyId)
+                    .orElseThrow(ClientNotFoundException::new);
+            return connectionSearchService.search(type, name, inttraCompanyId, onlyGlobalCustomers);
+        } catch (ClientNotFoundException e) {
+            throw new NotFoundException(e.getMessage());
+        }
+    }
+
+    @GET
+    @Timed
+    @Path("verify")
+    public Map<Integer, Boolean> verifyConnection(
+            @NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
+            @NotNull @QueryParam("type") ConnectionType type,
+            @NotEmpty @QueryParam("targetId") Set<Integer> idsToVerify) {
+        return connectionSearchService.
+                verifyConnectionBetweenParticipants(globalParticipantId, type, idsToVerify);
+    }
+
+    @POST
+    @Timed
+    @Path("/invite")
+    @RolesAllowed({"CONNECTION_EDIT"})
+    public Optional<Connection> inviteCustomer(@Context SecurityContext securityContext,
+                                               @NotNull @Valid ParticipantInvitation invitation) {
+        try {
+            final User user = (User) securityContext.getUserPrincipal();
+            final Integer inttraCompanyId = Optional.ofNullable(user)
+                    .map(User::getCompanyId)
+                    .orElseThrow(ClientNotFoundException::new);
+            validateInvitation(invitation, inttraCompanyId);
+            return connectionInvitationService.invite(inttraCompanyId, invitation);
+        } catch (ClientNotFoundException e) {
+            throw new NotFoundException(e.getMessage());
+        }
+    }
+
+    private void validateInvitation(ParticipantInvitation invitation, Integer inttraCompanyId) {
+        Set<String> validate = invitationValidationService.validate(inttraCompanyId, invitation);
+        if (!validate.isEmpty()) {
+            throw new InputValidationException(validate);
+        }
+    }
+}
+

@@ -8,11 +8,12 @@ import lombok.Data;
 public class WorkflowSummary {
     private String workflowId;
     private String parentWorkflowId;
+    private String rootWorkflowId;
     private String direction;
     private String startTimestamp;
     private String format;
     private String context;
-    private String outboundFileName;
-    private String pickupFileName;
+    private String deliveryFileName;
+    private String inboundFileName;
 
 }

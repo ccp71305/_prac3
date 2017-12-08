@@ -18,6 +18,7 @@ public enum InttraScheduleDataResponse {
     DESTINATION_UNLOC_CODE("DESTINATION_PORT_UN_CODE"),
     ORIGIN_DEPARTURE_DATE("LOAD_DEPARTURE_DATE"),
     DESTINATION_ARRIVAL_DATE("DESTINATION_ARRIVAL_DATE"),
+    LEGS("LEGS"),
     ;
     
     private final String attribute;

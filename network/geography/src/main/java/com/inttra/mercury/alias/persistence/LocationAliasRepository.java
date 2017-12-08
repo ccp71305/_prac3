@@ -1,0 +1,46 @@
+package com.inttra.mercury.alias.persistence;
+
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.alias.model.Alias;
+import com.inttra.mercury.alias.model.OwnerEntityType;
+
+import java.util.Optional;
+
+@Singleton
+public class LocationAliasRepository {
+    private final LocationAliasMapper mapper;
+
+    @Inject
+    public LocationAliasRepository(LocationAliasMapper mapper) {
+        this.mapper = mapper;
+    }
+
+    public Optional<Alias> find(int id) {
+        return Optional.ofNullable(mapper.getAliasById(id));
+    }
+
+    public Optional<Alias> find(OwnerEntityType ownerType, int ownerId, String alias) {
+        Alias result = mapper.findByAliasName(ownerType, ownerId, alias);
+        return Optional.ofNullable(result);
+    }
+
+    public Optional<Alias> find(OwnerEntityType ownerType, int ownerId, int refId) {
+        Alias result = mapper.findByReferencedId(ownerType, ownerId, refId);
+        return Optional.ofNullable(result);
+    }
+
+    public Optional<Alias> create(Alias alias) {
+        mapper.create(alias);
+        return Optional.ofNullable(mapper.getAliasById(alias.getId()));
+    }
+
+    public Optional<Alias> update(Alias alias) {
+        mapper.update(alias);
+        return Optional.ofNullable(mapper.getAliasById(alias.getId()));
+    }
+
+    public void delete(int id) {
+        mapper.delete(id);
+    }
+}

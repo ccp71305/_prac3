@@ -1,0 +1,66 @@
+package com.inttra.mercury.cam.bookingnotice.resources;
+
+import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
+import com.inttra.mercury.cam.bookingnotice.service.ValidationException;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.annotation.security.RolesAllowed;
+import javax.inject.Inject;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
+import java.util.List;
+
+@Path("/booking-notices")
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+@Slf4j
+public class BookingNoticeResource {
+    private final static int REQUEST_SIZE_LIMIT = 20;
+    private final BookingNoticeSubmitterService bookingNoticeService;
+    private final ResponseHandler responseHandler;
+
+    @Inject
+    public BookingNoticeResource(BookingNoticeSubmitterService bookingNoticeService, ResponseHandler responseHandler) {
+        this.bookingNoticeService = bookingNoticeService;
+        this.responseHandler = responseHandler;
+    }
+
+    @POST
+    @RolesAllowed({"BOOKING_NOTICE_ADD"})
+    @Timed
+    public Response submitBookingNotices(@Context SecurityContext securityContext,
+                                         List<BookingNotice> bookingNotices) {
+        final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
+        Response response;
+        try {
+            checkIfRequestLarge(bookingNotices);
+            String trackingId = bookingNoticeService.submitBookingNoticesAsync(principal, bookingNotices);
+            response = Response.status(Response.Status.OK)
+                    .entity(responseHandler.createSuccessResponse(trackingId))
+                    .build();
+        } catch (ValidationException e) {
+            response = Response.status(Response.Status.BAD_REQUEST)
+                    .entity(responseHandler.createValidationErrorResponse(e))
+                    .build();
+        } catch (RequestLargeException e) {
+            response = Response.status(Response.Status.REQUEST_ENTITY_TOO_LARGE)
+                    .entity(responseHandler.createRequestEntityLargeErrorResponse())
+                    .build();
+        }
+        return response;
+    }
+
+    private void checkIfRequestLarge(final List<BookingNotice> bookingNotices) throws RequestLargeException {
+        if (bookingNotices.size() > REQUEST_SIZE_LIMIT)
+            throw new RequestLargeException("Request payload large");
+    }
+}

@@ -2,8 +2,10 @@ package com.inttra.mercury.geography.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
@@ -33,8 +35,9 @@ public class CountryDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-          Collections.singleton(CountryMapper.class),
-          Collections.emptyList()
+            Collections.singleton(CountryMapper.class),
+            Collections.emptyList(),
+            ServiceName.GEOGRAPHY
     );
 
     @BeforeClass
@@ -58,11 +61,11 @@ public class CountryDaoTest {
      */
     @Test
     public void addNewCountry() throws IOException, ParseException {
-        Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
+        GeographyIdentifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new GeographyIdentifier<CountryIdentifierType>();
         countryIdentifierTypeIdentifier.setValue("US");
         countryIdentifierTypeIdentifier.setType(CountryIdentifierType.ISOAlpha2);
 
-        List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
+        List<GeographyIdentifier<CountryIdentifierType>> identifierList = new ArrayList<>();
         identifierList.add(countryIdentifierTypeIdentifier);
 
         Aka aka = new Aka();
@@ -97,11 +100,11 @@ public class CountryDaoTest {
      */
     @Test
     public void getCountryById() throws IOException, ParseException {
-        Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
+        GeographyIdentifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new GeographyIdentifier<CountryIdentifierType>();
         countryIdentifierTypeIdentifier.setValue("US");
         countryIdentifierTypeIdentifier.setType(CountryIdentifierType.ISOAlpha2);
 
-        List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
+        List<GeographyIdentifier<CountryIdentifierType>> identifierList = new ArrayList<>();
         identifierList.add(countryIdentifierTypeIdentifier);
 
         Aka aka = new Aka();
@@ -147,11 +150,11 @@ public class CountryDaoTest {
     @Test
     public void getAllCountries() throws Exception {
         List<Country> preTestCountries = persistenceLayer.getAllCountry();
-        Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
+        GeographyIdentifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new GeographyIdentifier<CountryIdentifierType>();
         countryIdentifierTypeIdentifier.setValue("US");
         countryIdentifierTypeIdentifier.setType(CountryIdentifierType.ISOAlpha2);
 
-        List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
+        List<GeographyIdentifier<CountryIdentifierType>> identifierList = new ArrayList<>();
         identifierList.add(countryIdentifierTypeIdentifier);
 
         Aka aka = new Aka();
@@ -187,11 +190,11 @@ public class CountryDaoTest {
 
     @Test
     public void upsertCountry() throws Exception {
-        Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
+        GeographyIdentifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new GeographyIdentifier<CountryIdentifierType>();
         countryIdentifierTypeIdentifier.setValue("US");
         countryIdentifierTypeIdentifier.setType(CountryIdentifierType.ISOAlpha2);
 
-        List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
+        List<GeographyIdentifier<CountryIdentifierType>> identifierList = new ArrayList<>();
         identifierList.add(countryIdentifierTypeIdentifier);
 
         Aka aka = new Aka();
@@ -217,11 +220,11 @@ public class CountryDaoTest {
 
     @Test
     public void deleteCountry() throws Exception {
-        Identifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new Identifier<CountryIdentifierType>();
+        GeographyIdentifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new GeographyIdentifier<CountryIdentifierType>();
         countryIdentifierTypeIdentifier.setValue("US");
         countryIdentifierTypeIdentifier.setType(CountryIdentifierType.ISOAlpha2);
 
-        List<Identifier<CountryIdentifierType>> identifierList = new ArrayList<Identifier<CountryIdentifierType>>();
+        List<GeographyIdentifier<CountryIdentifierType>> identifierList = new ArrayList<>();
         identifierList.add(countryIdentifierTypeIdentifier);
 
         Aka aka = new Aka();

@@ -1,9 +1,7 @@
 package com.inttra.mercury;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.config.DatabaseAppConfig;
-import com.inttra.mercury.config.ElasticSearchServiceConfig;
+import com.inttra.mercury.config.*;
 import com.inttra.mercury.txtracking.config.TxTrackingESConfiguration;
 import io.dropwizard.db.DataSourceFactory;
 
@@ -15,7 +13,7 @@ public class NetworkServicesConfig extends ApplicationConfiguration
 
     @Valid
     @NotNull
-    private DataSourceFactory database = new DataSourceFactory();
+    private DataSourceFactory database;
 
     @JsonProperty("database")
     public void setDataSourceFactory(DataSourceFactory factory) {
@@ -26,6 +24,7 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     public DataSourceFactory getDataSourceFactory() {
         return database;
     }
+
     @Valid
     //@NotNull <-- Commented until all environments are setup.
     @JsonProperty("txTrackingElasticSearch")

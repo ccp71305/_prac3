@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.rto;
 
+import java.io.Serializable;
 import lombok.Data;
 
 /**
@@ -7,8 +8,9 @@ import lombok.Data;
  *
  */
 @Data
-public class CutoffOffset {
+public class CutoffOffset implements Serializable {
+
     private String scac;		    // Carrier's scac code
-    private String unLocode;		// UNECE Location code
+    private String unloc;		// UNECE Location code
     private int terminalCutoff;     // Terminal Cutoff Offset
 }

@@ -34,7 +34,7 @@ public class GeographyWebServiceTest {
     private final Country expectedCountryResult = Country.builder()
             .status("My Status")
             .id(1)
-            .identifiers(ImmutableList.<Identifier<CountryIdentifierType>>of())
+            .identifiers(ImmutableList.<GeographyIdentifier<CountryIdentifierType>>of())
             .aka(ImmutableList.<Aka>of())
             .standardName("I'm Henry the Eighth, I am").build();
     private final Location expectedLocationResult = Location.builder()
@@ -42,7 +42,7 @@ public class GeographyWebServiceTest {
             .id(1)
             .countryReference(1)
             .subdivisionReference(1)
-            .identifiers(ImmutableList.<Identifier<LocationIdentifierType>>of())
+            .identifiers(ImmutableList.<GeographyIdentifier<LocationIdentifierType>>of())
             .functions(ImmutableList.<LocationFunction>of())
             .aka(ImmutableList.<Aka>of())
             .standardName("Henry the Eighth, I am, I am").build();
@@ -50,7 +50,7 @@ public class GeographyWebServiceTest {
             .status("My Status")
             .id(1)
             .countryReference(1)
-            .identifiers(ImmutableList.<Identifier<SubdivisionIdentifierType>>of())
+            .identifiers(ImmutableList.<GeographyIdentifier<SubdivisionIdentifierType>>of())
             .aka(ImmutableList.<Aka>of())
             .standardName("I got married to the widow next door").build();
 

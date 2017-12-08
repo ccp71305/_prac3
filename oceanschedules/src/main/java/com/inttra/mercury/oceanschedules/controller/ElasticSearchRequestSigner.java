@@ -14,11 +14,13 @@ import com.google.common.net.UrlEscapers;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
-import java.io.UnsupportedEncodingException;
-import java.net.URISyntaxException;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Hex;
+
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.io.UnsupportedEncodingException;
+import java.net.URISyntaxException;
 import java.security.InvalidKeyException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -29,11 +31,10 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import lombok.extern.slf4j.Slf4j;
 
 /**
- * handles signing of requests to elastic-search
- * TODO - MOVE TO OWN LIBRARY SO IT CAN BE SHARED WITH OTHER INTTRA SERVICES
+ * handles signing of requests to elastic-search TODO - MOVE TO OWN LIBRARY SO IT CAN BE SHARED WITH
+ * OTHER INTTRA SERVICES
  */
 @Slf4j
 public class ElasticSearchRequestSigner {
@@ -45,7 +46,8 @@ public class ElasticSearchRequestSigner {
     private final String awsElasticSearchService;
     private final String awsRegion;
 
-    private static final DateTimeFormatter ISO_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(TimeAttribute.ISO_DATE_TIME_FORMAT.getAttribute());
+    private static final DateTimeFormatter ISO_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(
+            TimeAttribute.ISO_DATE_TIME_FORMAT.getAttribute());
     private static final String HMAC_SHA256 = "HmacSHA256";
     private static final String FORWARD_SLASH = "/";
     private static final String X_AMZ_DATE = "x-amz-date";
@@ -81,24 +83,31 @@ public class ElasticSearchRequestSigner {
         awsSecretAccessKey = awsCredentials.getAWSSecretKey();
     }
 
-    public Map<String, Object> buildSignedHeaders(String host, String uri, String method, Map<String, String> queryParams, Map<String, Object> headers, byte[] payload) throws UnsupportedEncodingException, URISyntaxException {
+    public Map<String, Object> buildSignedHeaders(String host, String uri, String method,
+            Map<String, String> queryParams, Map<String, Object> headers, byte[] payload) throws
+            UnsupportedEncodingException, URISyntaxException {
         String now = getCurrentTimeStamp();
         Map<String, Object> requiredHeadersMap = buildRequiredHeadersMap(headers, host, now);
         final StringBuilder headersString = new StringBuilder();
-        ImmutableList.Builder<String> signedHeaders = buildSignedHeadersPart(requiredHeadersMap, method, headersString);
+        ImmutableList.Builder<String> signedHeaders = buildSignedHeadersPart(requiredHeadersMap,
+                method, headersString);
         final String signedHeaderKeys = Joiner.on(SEMICOLON).join(signedHeaders.build());
-        String canonicalRequest = buildCanonicalRequest(method, uri, queryParams, headersString.toString(), signedHeaderKeys, payload);
+        String canonicalRequest = buildCanonicalRequest(method, uri, queryParams, headersString.
+                toString(), signedHeaderKeys, payload);
         final String stringToSign = createStringToSign(canonicalRequest, now);
         final String signature = signStringToSign(stringToSign, now);
-        addRequiredAuthorizationHeader(now, signedHeaderKeys, signature, canonicalRequest, requiredHeadersMap);
+        addRequiredAuthorizationHeader(now, signedHeaderKeys, signature, canonicalRequest,
+                requiredHeadersMap);
         return ImmutableMap.copyOf(requiredHeadersMap);
     }
 
     private String getCurrentTimeStamp() {
-        return ZonedDateTime.now(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())).format(ISO_DATE_TIME_FORMATTER);
+        return ZonedDateTime.now(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())).format(
+                ISO_DATE_TIME_FORMATTER);
     }
 
-    private SortedMap<String, Object> buildRequiredHeadersMap(Map<String, Object> headers, String host, String now) {
+    private SortedMap<String, Object> buildRequiredHeadersMap(Map<String, Object> headers,
+            String host, String now) {
         final SortedMap<String, Object> sortedHeaders = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         sortedHeaders.putAll(headers);
         sortedHeaders.put(HttpHeaderEnum.HOST.getAttribute(), host);
@@ -106,12 +115,14 @@ public class ElasticSearchRequestSigner {
             sortedHeaders.put(X_AMZ_DATE, now);
         }
         if (AWSSessionCredentials.class.isAssignableFrom(awsCredentials.getClass())) {
-            sortedHeaders.put(X_AMZ_SECURITY_TOKEN, ((AWSSessionCredentials) awsCredentials).getSessionToken());
+            sortedHeaders.put(X_AMZ_SECURITY_TOKEN, ((AWSSessionCredentials) awsCredentials).
+                    getSessionToken());
         }
         return sortedHeaders;
     }
 
-    private ImmutableList.Builder<String> buildSignedHeadersPart(Map<String, Object> requiredHeadersMap, String method, final StringBuilder headersString) {
+    private ImmutableList.Builder<String> buildSignedHeadersPart(
+            Map<String, Object> requiredHeadersMap, String method, final StringBuilder headersString) {
         final ImmutableList.Builder<String> signedHeaders = ImmutableList.builder();
         requiredHeadersMap.entrySet().forEach((Entry<String, Object> entry) -> {
             final Optional<String> headerAsString = filterValidHeader(entry, method);
@@ -123,12 +134,13 @@ public class ElasticSearchRequestSigner {
         return signedHeaders;
     }
 
-    private String buildCanonicalRequest(String method, String uri, Map<String, String> queryParams, String headersString, String signedHeaderKeys, byte[] payload) {
-        String canonicalRequest = method + RETURN
-                + uri + RETURN
-                + buildQueryParamsString(queryParams) + RETURN
-                + headersString + RETURN
-                + signedHeaderKeys + RETURN;
+    private String buildCanonicalRequest(String method, String uri, Map<String, String> queryParams,
+            String headersString, String signedHeaderKeys, byte[] payload) {
+        String canonicalRequest = method + RETURN +
+                 uri + RETURN +
+                 buildQueryParamsString(queryParams) + RETURN +
+                 headersString + RETURN +
+                 signedHeaderKeys + RETURN;
         if (null != payload) {
             canonicalRequest = canonicalRequest + convertHexEncodedHash(new String(payload));
         }
@@ -136,11 +148,11 @@ public class ElasticSearchRequestSigner {
     }
 
     private String createStringToSign(String canonicalRequest, String now) {
-        String stringToSign = AWS4_HMAC_SHA256
-                + now + RETURN
-                + getCredentialScope(now) + RETURN
-                + convertHexEncodedHash(canonicalRequest);
-        log.info("stringToSign = " + stringToSign);
+        String stringToSign = AWS4_HMAC_SHA256 +
+                 now + RETURN +
+                 getCredentialScope(now) + RETURN +
+                 convertHexEncodedHash(canonicalRequest);
+        log.debug("stringToSign = " + stringToSign);
         return stringToSign;
     }
 
@@ -148,12 +160,14 @@ public class ElasticSearchRequestSigner {
         return Hex.encodeHexString(hmacSHA256(stringToSign, buildAWSSignatureKey(now)));
     }
 
-    private void addRequiredAuthorizationHeader(String now, final String signedHeaderKeys, final String signature, String canonicalRequest, Map<String, Object> requiredHeadersMap) {
-        final String autorizationHeader = AUTHORIZATION_HEADER_LEAD + awsAccessKeyId + FORWARD_SLASH + getCredentialScope(now)
-                + ", "
-                + SIGNED_HEADERS + signedHeaderKeys
-                + SIGNATURE + signature;
-        log.info("canonicalRequest = " + canonicalRequest);
+    private void addRequiredAuthorizationHeader(String now, final String signedHeaderKeys,
+            final String signature, String canonicalRequest, Map<String, Object> requiredHeadersMap) {
+        final String autorizationHeader =
+                AUTHORIZATION_HEADER_LEAD + awsAccessKeyId + FORWARD_SLASH + getCredentialScope(now) +
+                 ", " +
+                 SIGNED_HEADERS + signedHeaderKeys +
+                 SIGNATURE + signature;
+        log.debug("canonicalRequest = " + canonicalRequest);
         requiredHeadersMap.put(HttpHeaderEnum.AUTHORIZATION.getAttribute(), autorizationHeader);
     }
 
@@ -163,9 +177,9 @@ public class ElasticSearchRequestSigner {
         treeMap.putAll(queryParams);
         Escaper urlFormParameterEscaper = UrlEscapers.urlFormParameterEscaper();
         treeMap.entrySet().forEach((Entry<String, String> param) -> {
-            result.add(urlFormParameterEscaper.escape(param.getKey())
-                    + EQUALS
-                    + urlFormParameterEscaper.escape(param.getValue()));
+            result.add(urlFormParameterEscaper.escape(param.getKey()) +
+                     EQUALS +
+                     urlFormParameterEscaper.escape(param.getValue()));
         });
 
         return Joiner.on(AMPERSAND).join(result.build());
@@ -180,9 +194,9 @@ public class ElasticSearchRequestSigner {
         if (header == null || header.getKey().equalsIgnoreCase(CONNECTION)) {
             return Optional.absent();
         }
-        if (header.getKey().equalsIgnoreCase(HttpHeaderEnum.CONTENT_LENGTH.getAttribute())
-                && header.getValue().equals(ZERO)
-                && !POST.equalsIgnoreCase(method)) {
+        if (header.getKey().equalsIgnoreCase(HttpHeaderEnum.CONTENT_LENGTH.getAttribute()) &&
+                 header.getValue().equals(ZERO) &&
+                 !POST.equalsIgnoreCase(method)) {
             return Optional.of(header.getKey().toLowerCase() + ":");
         }
         return Optional.of(header.getKey().toLowerCase() + ":" + header.getValue());
@@ -190,15 +204,16 @@ public class ElasticSearchRequestSigner {
 
     private String getCredentialScope(String now) {
         if (null == now) {
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_ELASTIC_SCOPE_TIME);
+            throw new MercuryOSServiceException(
+                    MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_ELASTIC_SCOPE_TIME);
         }
-        return now.split(ISO_TIME_IDENTIFIER)[0]
-                + FORWARD_SLASH
-                + awsRegion
-                + FORWARD_SLASH
-                + awsElasticSearchService
-                + FORWARD_SLASH
-                + AWS4_REQUEST;
+        return now.split(ISO_TIME_IDENTIFIER)[0] +
+                 FORWARD_SLASH +
+                 awsRegion +
+                 FORWARD_SLASH +
+                 awsElasticSearchService +
+                 FORWARD_SLASH +
+                 AWS4_REQUEST;
     }
 
     private String convertHexEncodedHash(String canonicalRequest) {
@@ -212,7 +227,8 @@ public class ElasticSearchRequestSigner {
             return md.digest();
         } catch (NoSuchAlgorithmException e) {
             log.error("NoSuchAlgorithmException -> ", e);
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_ALROGITHM);
+            throw new MercuryOSServiceException(
+                    MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_ALROGITHM);
         }
     }
 
@@ -231,10 +247,12 @@ public class ElasticSearchRequestSigner {
             return mac.doFinal(data.getBytes(Charsets.UTF_8));
         } catch (NoSuchAlgorithmException e) {
             log.error("NoSuchAlgorithmException -> ", e);
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_ALROGITHM);
+            throw new MercuryOSServiceException(
+                    MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_ALROGITHM);
         } catch (InvalidKeyException ex) {
             log.error("InvalidKeyException -> ", ex);
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_KEY_IN_KEYSPEC);
+            throw new MercuryOSServiceException(
+                    MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_AUTHORIZATIONS_INVALID_KEY_IN_KEYSPEC);
         }
     }
 }

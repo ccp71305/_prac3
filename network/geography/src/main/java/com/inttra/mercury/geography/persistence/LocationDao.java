@@ -2,12 +2,12 @@ package com.inttra.mercury.geography.persistence;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationFunction;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
 import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.io.IOException;
@@ -31,7 +31,7 @@ public class LocationDao {
         mapper.insert(location);
 
         if (location.getIdentifiers() != null) {
-            for (Identifier<LocationIdentifierType> identifier : location.getIdentifiers()) {
+            for (GeographyIdentifier<LocationIdentifierType> identifier : location.getIdentifiers()) {
                 identifier.setParentId(location.getId());
                 mapper.insertIdentifiers(identifier);
             }
@@ -60,7 +60,7 @@ public class LocationDao {
         mapper.update(location);
 
         if (location.getIdentifiers() != null) {
-            for (Identifier<LocationIdentifierType> identifier : location.getIdentifiers()) {
+            for (GeographyIdentifier<LocationIdentifierType> identifier : location.getIdentifiers()) {
                 identifier.setParentId(location.getId());
                 if (identifier.getId() == 0) {
                     mapper.insertIdentifiers(identifier);

@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
@@ -11,6 +12,7 @@ import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import io.dropwizard.validation.Validated;
 
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -41,6 +43,7 @@ public class SubdivisionResource {
      */
     @POST
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Subdivision addNewSubdivision(@Validated Subdivision subdivision) {
         try {
             return persistenceLayer.addNewSubdivision(subdivision);
@@ -52,8 +55,9 @@ public class SubdivisionResource {
     }
 
     @PUT
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Subdivision updateSubdivision(@Validated Subdivision subdivision, @PathParam("id") int id) {
         try {
             if (id == subdivision.getId()) {
@@ -69,8 +73,9 @@ public class SubdivisionResource {
     }
 
     @DELETE
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void delete(@PathParam("id") int id) {
         persistenceLayer.deleteSubdivision(id);
     }
@@ -80,8 +85,8 @@ public class SubdivisionResource {
      * {@inheritDoc}
      */
     @GET
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
     public Subdivision getSubdivisionById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getSubdivisionById(id);
@@ -121,10 +126,10 @@ public class SubdivisionResource {
 
     private Subdivision buildSubdivision(int countryReference, String standardName, String latitude, String longitude, String status, String ISO3166, String alternativeName) {
 
-        List<Identifier<SubdivisionIdentifierType>> identifiers = new ArrayList<>();
+        List<GeographyIdentifier<SubdivisionIdentifierType>> identifiers = new ArrayList<>();
 
         if (!Strings.isNullOrEmpty(ISO3166)) {
-            Identifier<SubdivisionIdentifierType> ISOAlpha2Identifier  = new Identifier();
+            GeographyIdentifier<SubdivisionIdentifierType> ISOAlpha2Identifier  = new GeographyIdentifier<>();
             ISOAlpha2Identifier.setType(SubdivisionIdentifierType.ISO3166_2);
             ISOAlpha2Identifier.setValue(ISO3166);
             identifiers.add(ISOAlpha2Identifier);

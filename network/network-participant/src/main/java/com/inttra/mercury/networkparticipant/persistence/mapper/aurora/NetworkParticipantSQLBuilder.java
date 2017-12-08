@@ -3,55 +3,65 @@ package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
 import com.google.common.base.Strings;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import lombok.extern.java.Log;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
-/**
- *
- */
+import java.util.List;
+
 @Log
 public class NetworkParticipantSQLBuilder {
 
-    public String buildNetworkParticipantSearchQuery(NetworkParticipant networkParticipant) {
+    public static final String WILDCARD = "%";
 
-        return new SQL(){{
-            SELECT ("Id, type, globalId, name, name1, name2, status, statusDate, statusBy, " +
-                  "createdDate, createdBy, lastModifiedDate, lastModifiedBy ").FROM ("Network.NetworkParticipant n");
+    public String buildNetworkParticipantQuery(@Param("globalId") final String globalId,
+                                               @Param("name") final String name,
+                                               @Param("status") final String status,
+                                               @Param("identifiers") final List<Identifier> identifiers,
+                                               @Param("networkFunctions") final List<NetworkFunction> networkFunctions,
+                                               @Param("globalParentId") final Integer globalParentId,
+                                               final boolean includeUnregistered) {
 
-            if (!Strings.isNullOrEmpty(networkParticipant.getType())) {
-                WHERE("n.type = #{type}");
-            }
-            if (!Strings.isNullOrEmpty(networkParticipant.getGlobalId())) {
-                WHERE("n.globalId = #{globalId}");
-            }
-            if (!Strings.isNullOrEmpty(networkParticipant.getName())) {
-                WHERE("n.name = #{name}");
-            }
-            if (!Strings.isNullOrEmpty(networkParticipant.getName1())) {
-                WHERE("n.name1 = #{name1}");
-            }
-            if (!Strings.isNullOrEmpty(networkParticipant.getName2())) {
-                WHERE("n.name2 = #{name2}");
-            }
-            if (!Strings.isNullOrEmpty(networkParticipant.getStatus())) {
-                WHERE("n.status = #{status}");
-            }
-            if (networkParticipant.getIdentifier() != null && networkParticipant.getIdentifier().size() > 0) {
-                for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
-                    WHERE("exists (select 1 from Identifier i where type='"
-                          + identifier.getType() + "' and value='" + identifier.getValue()
-                          + "' and i.networkParticipantId = n.Id)");
+        return new SQL() {
+            {
+                SELECT("Id, globalId, name, name1, name2, registered,  headquarter, globalParentId, status, " +
+                        "createdDate, createdBy, lastModifiedDate, lastModifiedBy ").FROM("Network.NetworkParticipant n");
+
+                if (!Strings.isNullOrEmpty(globalId)) {
+                    WHERE("n.globalId = #{globalId}");
                 }
-            }
-            if (networkParticipant.getNetworkFunction() != null && networkParticipant.getNetworkFunction().size() > 0) {
-                for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
-                    WHERE("exists (select 1 from NetworkFunction i where functionCode='"
-                          + networkFunction.getFunctionCode() + "' and i.networkParticipantId = n.Id)");
+
+                if (!Strings.isNullOrEmpty(name)) {
+                    WHERE("n.name like #{name}");
                 }
+
+                if (!Strings.isNullOrEmpty(status)) {
+                    WHERE("n.status = #{status}");
+                }
+                if (globalParentId != null) {
+                    WHERE("n.globalParentId = #{globalParentId}");
+                }
+                if (identifiers != null) {
+                    for (Identifier<NetworkParticipantIdentifierType> identifier : identifiers) {
+                        WHERE("exists (select 1 from Identifier i where type='"
+                                + identifier.getType() + "' and value='" + identifier.getValue()
+                                + "' and i.networkParticipantId = n.Id)");
+                    }
+                }
+                if (networkFunctions != null) {
+                    for (NetworkFunction networkFunction : networkFunctions) {
+                        WHERE("exists (select 1 from NetworkFunction i where functionCode='"
+                                + networkFunction.getFunctionCode() + "' and i.networkParticipantId = n.Id)");
+                    }
+                }
+
+                if (!includeUnregistered) {
+                    WHERE("registered = 1");
+                }
+
             }
-        }}.toString();
+        }.toString();
     }
 
 }

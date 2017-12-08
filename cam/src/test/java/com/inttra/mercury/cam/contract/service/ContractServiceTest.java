@@ -1,0 +1,283 @@
+package com.inttra.mercury.cam.contract.service;
+
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
+import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
+import com.inttra.mercury.cam.contract.exceptions.ContractAssociationExistsException;
+import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.persistence.ContractDao;
+import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.model.Audit;
+import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.stubbing.Answer;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.only;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.verifyZeroInteractions;
+
+@RunWith(MockitoJUnitRunner.class)
+public class ContractServiceTest {
+
+    private static final String CONTRACT_NUMBER = "constract-number-#2";
+    private static final LocalDate EFFECTIVE_FROM = LocalDate.of(2000, 1, 1);
+    private static final LocalDate EFFECTIVE_UNTIL = LocalDate.of(2001, 2, 2);
+    private static final int GLOBAL_PARTICIPANT_ID = 124;
+    private static final int EXISTING_INTTRA_COMPANY_ID = 56789;
+    private static final int NON_EXISTING_INTTRA_COMPANY_ID = 10000;
+    private static final Integer CARRIER_ID = 444;
+
+    @Mock
+    private ContractDao contractDao;
+
+    @Mock
+    private User user;
+
+    @Mock
+    private AuditService auditService;
+
+    @Mock
+    private NetworkParticipantServiceClient npClient;
+
+    @Mock
+    private ContractTrackerService contractTrackerService;
+
+    @InjectMocks
+    private ContractService contractService;
+
+    @Before
+    public void setUp() throws Exception {
+        given(npClient.getGlobalParticipantId(eq(NON_EXISTING_INTTRA_COMPANY_ID)))
+                .willThrow(new NetworkParticipantNotFoundException(NON_EXISTING_INTTRA_COMPANY_ID));
+        given(npClient.getGlobalParticipantId(eq(EXISTING_INTTRA_COMPANY_ID)))
+                .willReturn(GLOBAL_PARTICIPANT_ID);
+        given(npClient.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("carrier"), anyList()))
+                .willReturn(ImmutableMap.of(CARRIER_ID, true));
+        given(auditService.generateAudit(any(), any())).willReturn(new Audit());
+    }
+
+    @Test
+    public void saveContract_shouldThrowException_whenNPClientNotFound() {
+        // given
+        given(user.getCompanyId()).willReturn(NON_EXISTING_INTTRA_COMPANY_ID);
+
+        // when / then
+        assertThatThrownBy(() -> contractService.saveContract(null, user))
+                .isExactlyInstanceOf(NetworkParticipantNotFoundException.class)
+                .hasMessage(NetworkParticipantNotFoundException.MESSAGE + NON_EXISTING_INTTRA_COMPANY_ID);
+        verifyZeroInteractions(contractDao);
+    }
+
+    @Test
+    public void saveContract_shouldThrowException_whenContractAlreadyExists() {
+        // given
+        final Contract contractToSave = Contract.builder()
+                .contractNumber(CONTRACT_NUMBER)
+                .carrierParticipantId(CARRIER_ID)
+                .commitments(ImmutableList.of())
+                .build();
+        final String expectedUniqueId = Contract.builder()
+                .contractNumber(CONTRACT_NUMBER)
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                .build()
+                .constructPrimaryKey();
+        given(contractDao.findOne(expectedUniqueId)).willReturn(Optional.of(new Contract()));
+        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
+
+        // when / the
+        assertThatThrownBy(() -> contractService.saveContract(contractToSave, user))
+                .isExactlyInstanceOf(ContractAlreadyExistsException.class)
+                .hasMessageStartingWith(ContractAlreadyExistsException.MESSAGE);
+        verify(contractDao, only()).findOne(expectedUniqueId);
+    }
+
+    @Test
+    public void saveContract_shouldEnrichContractWithSomeData() throws Exception {
+        // given
+        final Contract contractToSave = Contract.builder()
+                .contractNumber(CONTRACT_NUMBER)
+                .carrierParticipantId(CARRIER_ID)
+                .commitments(ImmutableList.of())
+                .build();
+        final Contract expectedContract = Contract.builder()
+                .carrierParticipantId(CARRIER_ID)
+                .contractNumber(CONTRACT_NUMBER)
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                .build();
+        final String expectedUniqueId = expectedContract.constructPrimaryKey();
+        expectedContract.setUniqueId(expectedUniqueId);
+        given(contractDao.findOne(expectedUniqueId)).willReturn(Optional.empty());
+        given(contractDao.save(any())).will(returnFirstArgument());
+        verifyNoMoreInteractions(contractDao);
+        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
+
+        // when
+        final Contract contract = contractService.saveContract(contractToSave, user);
+
+        // then
+        assertThat(contract).isEqualTo(expectedContract);
+        assertThat(contract.getAudit()).isNotNull();
+        verify(contractDao).findOne(expectedUniqueId);
+        verify(contractDao).save(expectedContract);
+    }
+
+    @Test
+    public void updateContract_shouldThrowException_whenContractNotFound() {
+        // given
+        final Contract contract = createTestContract();
+        given(contractDao.findOne(contract.getUniqueId())).willReturn(Optional.empty());
+        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
+
+        // when / then
+        assertThatThrownBy(() -> contractService.updateContract(contract, user))
+                .isExactlyInstanceOf(CannotEditContractException.class)
+                .hasMessage("Cannot find contract with id:" + contract.getUniqueId());
+        verify(contractDao, only()).findOne(eq(contract.getUniqueId()));
+    }
+
+    @Test
+    public void updateContract_shouldThrowException_whenContractModifiedSimultaneously() throws Exception {
+        // given
+        final Contract contractFromDB = createTestContract();
+        final Contract contractToUpdate = createTestContract();
+        given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(Optional.of(contractFromDB));
+        final String exceptionMessage = "Opt lock";
+        given(contractDao.save(any())).willThrow(new ConditionalCheckFailedException(exceptionMessage));
+        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
+
+        // when / then
+        assertThatThrownBy(() -> contractService.updateContract(contractToUpdate, user))
+                .isExactlyInstanceOf(CannotEditContractException.class)
+                .hasMessageStartingWith("Required contract with version:");
+        verify(contractDao).findOne(eq(contractToUpdate.getUniqueId()));
+        verify(contractDao).save(eq(contractToUpdate));
+    }
+
+    @Test
+    public void updateContract_shouldUpdateContract() throws Exception {
+        // given
+        final Contract contractFromDB = createTestContract();
+        final Contract contractToUpdate = createTestContract();
+        given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(Optional.of(contractFromDB));
+        given(contractDao.save(any())).will(returnFirstArgument());
+        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
+
+        // when
+        final Contract updatedContract = contractService.updateContract(contractToUpdate, user);
+
+        // then
+        assertThat(updatedContract).isNotNull();
+        assertThat(updatedContract.getAudit()).isNotNull();
+        verify(contractDao).findOne(contractToUpdate.getUniqueId());
+        verify(contractDao).save(eq(contractFromDB));
+        verifyNoMoreInteractions(contractDao);
+    }
+
+    @Test
+    public void deleteContract_shouldThrowException_whenNPClientNotFound() throws NetworkParticipantNotFoundException {
+        // when / then
+        assertThatThrownBy(() -> contractService.deleteContract(null, null, null, NON_EXISTING_INTTRA_COMPANY_ID))
+                .isExactlyInstanceOf(NetworkParticipantNotFoundException.class)
+                .hasMessage(NetworkParticipantNotFoundException.MESSAGE + NON_EXISTING_INTTRA_COMPANY_ID);
+        verifyZeroInteractions(contractDao);
+    }
+
+    @Test
+    public void deleteContract_shouldDeleteContractWithProperId() throws NetworkParticipantNotFoundException, ContractAssociationExistsException {
+        // given
+        final String expectedId = getExpectedUniqueId();
+
+        // when
+        contractService.deleteContract(CONTRACT_NUMBER, EFFECTIVE_FROM, EFFECTIVE_UNTIL, EXISTING_INTTRA_COMPANY_ID);
+
+        // then
+        verify(contractDao, only()).delete(expectedId);
+    }
+
+    @Test
+    public void getAllContracts_shouldReturnEmptyList_whenNPClientNotFound() {
+        // when
+        final List<Contract> result = contractService.getAllContracts(NON_EXISTING_INTTRA_COMPANY_ID, true);
+
+        // then
+        verifyZeroInteractions(contractDao);
+        assertThat(result).isNotNull().isEmpty();
+    }
+
+    @Test
+    public void getAllContracts_shouldFetchRepositoryByGlobalParticipantId() {
+        // when
+        contractService.getAllContracts(EXISTING_INTTRA_COMPANY_ID, true);
+
+        // then
+        verify(contractDao).findByGlobalParticipantId(eq(GLOBAL_PARTICIPANT_ID));
+    }
+
+    @Test
+    public void getContractById_shouldReturnNull_whenNPClientNotFound() {
+        // when
+        final Optional<Contract> result = contractService.getContractById(
+                CONTRACT_NUMBER,
+                EFFECTIVE_FROM,
+                EFFECTIVE_UNTIL,
+                NON_EXISTING_INTTRA_COMPANY_ID);
+
+        // then
+        assertThat(result).isNotPresent();
+        verifyZeroInteractions(contractDao);
+    }
+
+    @Test
+    public void getContractById_shouldQueryDaoWithProperId() {
+        // given
+        final String expectedId = getExpectedUniqueId();
+
+        // when
+        contractService.getContractById(CONTRACT_NUMBER, EFFECTIVE_FROM, EFFECTIVE_UNTIL, EXISTING_INTTRA_COMPANY_ID);
+
+        // then
+        verify(contractDao, only()).findOne(expectedId);
+    }
+
+    private Contract createTestContract() {
+        final Contract contract = Contract.builder()
+                .contractNumber(CONTRACT_NUMBER)
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                .effectiveFrom(EFFECTIVE_FROM)
+                .effectiveUntil(EFFECTIVE_UNTIL)
+                .carrierParticipantId(CARRIER_ID)
+                .commitments(ImmutableList.of())
+                .audit(Audit.builder().createdBy("test").createdDateUtc(LocalDate.now()).build())
+                .build();
+        contract.setUniqueId(contract.constructPrimaryKey());
+        return contract;
+    }
+
+    private String getExpectedUniqueId() {
+        return createTestContract().getUniqueId();
+    }
+
+    private Answer<Object> returnFirstArgument() {
+        return i -> i.getArgument(0);
+    }
+}

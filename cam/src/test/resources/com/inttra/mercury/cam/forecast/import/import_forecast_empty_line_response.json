@@ -1,0 +1,6 @@
+{
+  "uniqueId" : "553c9123-c8e1-d30f-548b-5fa2b026f0a0",
+  "validationErrors" : {
+    "3" : [ "details.portOfLoadAndPortOfDischargeDifferent Port of Load and Port of Discharge cannot be same" ]
+  }
+}

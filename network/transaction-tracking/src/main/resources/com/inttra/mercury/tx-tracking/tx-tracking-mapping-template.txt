@@ -1,60 +1,62 @@
 PUT _template/event_store_template
 {
-  "template": "txtracking*",
-  "mappings":{
-      "integrationprofile":{
+   "template":"txtracking*",
+   "mappings":{
+      "aggregate":{
          "properties":{
-            "rootWorkflowId":{
+            "workflow":{
                "type":"keyword"
             },
-            "workflowId":{
+            "rootWorkflow":{
                "type":"keyword"
             },
-            "integrationProfile.name":{
+			"startTimestamp":{
+               "type":"date",
+			   "format":"yyyy-MM-dd HH:mm:ss.SS"
+            },
+			"endTimestamp":{
+               "type":"date",
+			   "format":"yyyy-MM-dd HH:mm:ss.SS"
+            },
+            "inboundFileName":{
                "type":"keyword"
             },
-            "integrationProfile.integrationProfileId":{
-               "type":"integer"
+            "interchangeControlReferenceNumber":{
+               "type":"keyword"
+            },
+            "integrationProfileName":{
+               "type":"keyword"
+            },
+			"ediId":{
+               "type":"keyword"
+            },
+			"format":{
+               "type":"keyword"
+            },
+			"context":{
+               "type":"keyword"
+            },
+			"direction":{
+               "type":"keyword"
+            },
+			"blNumber":{
+               "type":"keyword"
+            },
+			"carrierScac":{
+               "type":"keyword"
+            },
+			"bookingNumber":{
+               "type":"keyword"
+            },
+			"deliveryFileName":{
+               "type":"keyword"
             }
          }
       },
-        "format":{
-           "properties":{
-              "rootWorkflowId":{
-                 "type":"keyword"
-              },
-              "workflowId":{
-                 "type":"keyword"
-              }
-           }
-        },
-      "eventstore":{
+      "event":{
          "properties":{
-            "rootWorkflowId":{
-               "type":"keyword"
-            },
             "workflowId":{
                "type":"keyword"
-            },
-            "metaData.Records.s3.object.key":{
-               "type":"keyword"
-            },
-            "metaData.projections.mftId":{
-               "type":"keyword"
-            },
-            "metaData.projections.pickupFileName":{
-               "type":"keyword"
-            },
-            "metaData.projections.integrationProfileId":{
-               "type":"keyword"
-            },
-            "timestamp":{
-               "type":"date",
-               "format":"yyyy-MM-dd HH:mm:ss.SS"
-            },
-            "startTimestamp":{
-               "type":"date",
-               "format":"yyyy-MM-dd HH:mm:ss.SS"
             }
          }
       }

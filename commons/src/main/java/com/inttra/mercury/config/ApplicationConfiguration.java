@@ -24,6 +24,10 @@ public class ApplicationConfiguration extends Configuration {
 
     private PartnerDetails partnerDetails;
 
+    @Valid
+    @JsonProperty
+    private List<ServiceDefinition> serviceDefinitions;
+
     @JsonProperty("jerseyClient")
     public JerseyClientConfiguration getJerseyClientConfiguration() {
         return jerseyClient;
@@ -49,4 +53,36 @@ public class ApplicationConfiguration extends Configuration {
     public void setPartnerDetails(PartnerDetails partnerDetails) {
         this.partnerDetails = partnerDetails;
     }
+
+    public List<ServiceDefinition> getServiceDefinitions() {
+        return serviceDefinitions;
+    }
+
+    public void setServiceDefinitions(final List<ServiceDefinition> serviceDefinitions) {
+        this.serviceDefinitions = serviceDefinitions;
+    }
+
+    //TODO: This needs to go when Auth is separated
+
+    @JsonProperty("oktaConfig")
+    private OktaConfig oktaConfig;
+
+    private MailConfig mailConfig;
+
+    public OktaConfig getOktaConfig() {
+        return oktaConfig;
+    }
+
+    public void setOktaConfig(OktaConfig oktaConfig) {
+        this.oktaConfig = oktaConfig;
+    }
+
+    public MailConfig getMailConfig() {
+        return mailConfig;
+    }
+
+    public void setMailConfig(MailConfig mailConfig) {
+        this.mailConfig = mailConfig;
+    }
+
 }

@@ -6,11 +6,13 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import io.dropwizard.validation.Validated;
 
+import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
@@ -42,6 +44,7 @@ public class CountryResource {
      */
     @POST
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Country addNewCountry(@Validated Country country) {
         try {
             return persistenceLayer.addNewCountry(country);
@@ -53,8 +56,9 @@ public class CountryResource {
     }
 
     @PUT
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Country updateCountry(@Validated Country country, @PathParam("id") int id) {
         try {
             if (id == country.getId()) {
@@ -70,8 +74,9 @@ public class CountryResource {
     }
 
     @DELETE
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void delete(@PathParam("id") int id) {
         persistenceLayer.deleteCountry(id);
     }
@@ -81,8 +86,8 @@ public class CountryResource {
      * {@inheritDoc}
      */
     @GET
-    @Path("/{id}")
     @Timed
+    @Path("/{id}")
     public Country getCountryById(@PathParam("id") int id) {
         try {
             return persistenceLayer.getCountryById(id);
@@ -124,10 +129,10 @@ public class CountryResource {
 
     private Country buildCountry(String standardName, String latitude, String longitude, String status, String ISOAlpha2, String ISOAlpha3, String ISONumericUNM49, String alternativeName) {
 
-        List<Identifier<CountryIdentifierType>> identifiers = new ArrayList<>();
+        List<GeographyIdentifier<CountryIdentifierType>> identifiers = new ArrayList<>();
 
         if (!Strings.isNullOrEmpty(ISOAlpha2)) {
-            Identifier<CountryIdentifierType> ISOAlpha2Identifier  = new Identifier();
+            GeographyIdentifier<CountryIdentifierType> ISOAlpha2Identifier  = new GeographyIdentifier();
             ISOAlpha2Identifier.setType(CountryIdentifierType.ISOAlpha2);
             ISOAlpha2Identifier.setValue(ISOAlpha2);
             identifiers.add(ISOAlpha2Identifier);
@@ -135,14 +140,14 @@ public class CountryResource {
 
 
         if (!Strings.isNullOrEmpty(ISOAlpha3)) {
-            Identifier<CountryIdentifierType> ISOAlpha3Identifier = new Identifier();
+            GeographyIdentifier<CountryIdentifierType> ISOAlpha3Identifier = new GeographyIdentifier();
             ISOAlpha3Identifier.setType(CountryIdentifierType.ISOAlpha3);
             ISOAlpha3Identifier.setValue(ISOAlpha3);
             identifiers.add(ISOAlpha3Identifier);
         }
 
         if (!Strings.isNullOrEmpty(ISONumericUNM49)) {
-            Identifier<CountryIdentifierType> ISONumericIdentifier = new Identifier();
+            GeographyIdentifier<CountryIdentifierType> ISONumericIdentifier = new GeographyIdentifier();
             ISONumericIdentifier.setType(CountryIdentifierType.ISONumericUNM49);
             ISONumericIdentifier.setValue(ISONumericUNM49);
             identifiers.add(ISONumericIdentifier);

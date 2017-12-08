@@ -1,7 +1,12 @@
 package com.inttra.mercury.txtracking.service;
 
 import com.google.gson.Gson;
-import com.inttra.mercury.txtracking.model.*;
+import com.inttra.mercury.txtracking.model.GetChildWorkflowsRequest;
+import com.inttra.mercury.txtracking.model.GetRootWorkflowsRequest;
+import com.inttra.mercury.txtracking.model.GetRootWorkflowsResult;
+import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
+import com.inttra.mercury.txtracking.model.GetWorkflowDetailsResult;
+import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.SearchResult;
 import org.junit.Test;
@@ -35,8 +40,8 @@ public class TxTrackingServiceTest {
         SearchResult result = new SearchResult(new Gson());
         GetChildWorkflowsRequest request = new GetChildWorkflowsRequest("test");
         when(client.execute(any())).thenReturn(result);
-        GetChildWorkflowsResult result1 = service.getChildWorkflows(request);
-        assertThat(result1.getWorkflowIds()).isEmpty();
+        GetWorkflowsResult result1 = service.getChildWorkflows(request);
+        assertThat(result1.getWorkflows()).isEmpty();
     }
 
     @Test

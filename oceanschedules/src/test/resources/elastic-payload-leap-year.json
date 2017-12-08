@@ -15,16 +15,54 @@
       "LOAD_PORT_ID": "230866",
       "SERVICE_NAME": "ANLCL VESSEL SCHEDULES for INDAMANL",
       "DESTINATION_PORT_ID": "149846",
-      "message": "\"34527858948\";\"12\";\"222INEANL\";\"ANL CONTAINER LINE\";\"CMA CGM NERVAL\";\"222INE\";\"9406623\";\"230866\";\"NEW YORK, NEW YORK, UNITED STATES\";\"USNYC\";\"9\";\"\";\"0\";\"2017-07-05 18:00:00\";\"0\";\"149846\";\"NHAVA SHEVA (JAWAHARLAL NEHRU), INDIA\";\"INNSA\";\"11\";\"2017-08-06 04:30:00\";\"0\";\"\";\"0\";\"2017-05-05 12:05:00\";\"1\";\"ANLCL VESSEL SCHEDULES for INDAMANL\"",
+      "message": "\"34527858948\";\"12\";\"222INEANL\";\"ANL CONTAINER LINE\";\"CMA CGM NERVAL\";\"222INE\";\"9406623\";\"230866\";\"NEW YORK, NEW YORK, UNITED STATES\";\"USNYC\";\"9\";\"\";\"0\";\"2017-07-05 18:00:00.0\";\"0\";\"149846\";\"NHAVA SHEVA (JAWAHARLAL NEHRU), INDIA\";\"INNSA\";\"11\";\"2017-08-06 04:30:00.0\";\"0\";\"\";\"0\";\"2017-05-05 12:05:00.0\";\"1\";\"ANLCL VESSEL SCHEDULES for INDAMANL\"",
       "VOYAGE_NUMBER": "222INE",
       "DESTINATION_PORT_DESCRIPTION": "NHAVA SHEVA (JAWAHARLAL NEHRU), INDIA",
       "tags": [],
       "COMPANY_NAME": "ANL CONTAINER LINE",
-      "DESTINATION_ARRIVAL_DATE": "2020-02-29 04:30:00",
+      "DESTINATION_ARRIVAL_DATE": "2020-02-29 04:30:00.0",
       "@timestamp": "2017-05-10T16:03:23.916Z",
       "DESTINATION_PORT_UN_CODE": "INNSA",
       "LOAD_PORT_DESCRIPTION": "NEW YORK, NEW YORK, UNITED STATES",
       "LOAD_PORT_UN_CODE": "USNYC",
-      "LOAD_DEPARTURE_DATE": "2016-02-29 18:00:00"
+      "LOAD_DEPARTURE_DATE": "2016-02-29 18:00:00.0",
+      "LEGS": [
+        {
+          "load_port_description": "HO CHI MINH CITY, VIETNAM",
+          "load_port_un_code": "VNSGN",
+          "load_departure_date": "2017-09-10 11:00:00.0",
+          "destination_port_id": "148866",
+          "destination_port_description": "PUERTO CORTES, HONDURAS",
+          "destination_port_un_code": "HNPCR",
+          "destination_arrival_date": "2017-10-29 10:00:00.0",
+          "schedule_id": "37924083725",
+          "carrier_id": "7",
+          "company_name": "MSC",
+          "vessel_name": "MSC SIERRA II",
+          "voyage_number": "HL736R",
+          "lloyds_number": "9007829",
+          "load_port_id": "100071",
+          "service_name": "SAIGON EXPRESS",
+          "sequence": 1
+        },
+        {
+          "load_port_description": "PUERTO CORTES, HONDURAS",
+          "load_port_un_code": "HNPCR",
+          "load_departure_date": "2017-10-30 02:00:00.0",
+          "destination_port_id": "148386",
+          "destination_port_description": "PUERTO BARRIOS, GUATEMALA",
+          "destination_port_un_code": "GTPBR",
+          "destination_arrival_date": "2017-10-30 08:00:00.0",
+          "schedule_id": "37924747049",
+          "carrier_id": "7",
+          "company_name": "MSC",
+          "vessel_name": "E.R. CALAIS",
+          "voyage_number": "LE743A",
+          "lloyds_number": "9301445",
+          "load_port_id": "148866",
+          "service_name": "CENTRAL AMERICA EXPRESS",
+          "sequence": 2
+        }
+      ]
     }
 }

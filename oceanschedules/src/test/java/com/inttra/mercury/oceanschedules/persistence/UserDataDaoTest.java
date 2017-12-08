@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.oceanschedules.domain.UserDataType;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
@@ -22,7 +23,8 @@ public class UserDataDaoTest {
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Collections.singleton(UserDataMapper.class),
-            Collections.emptyList()
+            Collections.emptyList(),
+            ServiceName.OS
     );
 
     @BeforeClass

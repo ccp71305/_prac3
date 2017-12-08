@@ -10,8 +10,8 @@ import javax.validation.Validator;
 
 public class CustomConfigurationFactoryFactory<T> implements ConfigurationFactoryFactory<T> {
 
-    private final Class realClazz;
-    public CustomConfigurationFactoryFactory(Class realClazz) {
+    private final Class<T> realClazz;
+    public CustomConfigurationFactoryFactory(Class<T> realClazz) {
         this.realClazz = realClazz;
     }
 
@@ -21,7 +21,7 @@ public class CustomConfigurationFactoryFactory<T> implements ConfigurationFactor
             Validator validator,
             ObjectMapper objectMapper,
             String       propertyPrefix) {
-        return new YamlConfigurationFactory<>(
+        return new YamlConfigurationFactory<T>(
                 realClazz,
                 validator,
                 configureObjectMapper(objectMapper.copy()),

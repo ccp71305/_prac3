@@ -2,6 +2,7 @@ package com.inttra.mercury.integrationprofile.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
@@ -30,14 +31,15 @@ public class IntegrationProfileDaoTest {
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Collections.singleton(IntegrationProfileMapper.class),
-            Collections.emptyList()
+            Collections.emptyList(),
+            ServiceName.INTEGRATION_PROFILE
     );
 
     @BeforeClass
     public static void before() {
         persistenceLayer = databaseRule.getInstance(IntegrationProfileDao.class);
 
-        IntegrationProfileAttribute integrationProfileAttribute1 = IntegrationProfileAttribute.builder().code("FTP_ID").value("TestInsert")
+        IntegrationProfileAttribute integrationProfileAttribute1 = IntegrationProfileAttribute.builder().code("ediId").value("TestInsert")
               .createdDateUtc(new Date()).createdBy("100").lastModifiedByDateUtc(new Date()).lastModifiedBy("100").build();
 
         List<IntegrationProfileAttribute> integrationProfileAttributes = new ArrayList<>();
@@ -47,10 +49,10 @@ public class IntegrationProfileDaoTest {
               .name("APISimple Test Update").integrationProtocolCode("APISimple").integrationProfileAttributes(integrationProfileAttributes).status("Active")
               .createdDateUtc(new Date()).createdBy("100").lastModifiedByDateUtc(new Date()).lastModifiedBy("100").build();
 
-        IntegrationProfileAttribute integrationProfileAttribute2 = IntegrationProfileAttribute.builder().code("FTP_ID").value("TestInsert")
+        IntegrationProfileAttribute integrationProfileAttribute2 = IntegrationProfileAttribute.builder().code("ediId").value("TestInsert")
               .createdDateUtc(new Date()).createdBy("100").lastModifiedByDateUtc(new Date()).lastModifiedBy("100").build();
 
-        IntegrationProfileAttribute integrationProfileAttribute3 = IntegrationProfileAttribute.builder().code("FTP_ID").value("TestInsert")
+        IntegrationProfileAttribute integrationProfileAttribute3 = IntegrationProfileAttribute.builder().code("ediId").value("TestInsert")
               .createdDateUtc(new Date()).createdBy("100").lastModifiedByDateUtc(new Date()).lastModifiedBy("100").build();
 
         List<IntegrationProfileAttribute> integrationProfileAttributes1 = new ArrayList<>();
@@ -91,7 +93,7 @@ public class IntegrationProfileDaoTest {
     @Test
     public void getAllIntegrationProfiles() throws Exception {
         List<IntegrationProfile> integrationProfileList = persistenceLayer.getAllIntegrationProfiles();
-        assertEquals(2, integrationProfileList.size());
+        assertEquals(1, integrationProfileList.size());
     }
 
     @Test

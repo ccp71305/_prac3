@@ -1,7 +1,8 @@
 package com.inttra.mercury.oceanschedules.controller;
 
+import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
@@ -18,8 +19,7 @@ import javax.ws.rs.ext.Provider;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * rest client request filter for appending elastic-search authorization
- * requirements
+ * rest client request filter for appending elastic-search authorization requirements
  *
  */
 @Slf4j
@@ -29,24 +29,32 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
 
     private static final int ELASTIC_URL_PARTS_LENGTH = 5;
     private static final String ELASTIC_SEARCH_SERVICE_NAME = "es";
+    private ServiceDiscoveryConfig inttraScheduleResource;
+    private String inttraScheduleResourceDomain;
 
     @Override
     public void filter(ClientRequestContext crc) throws IOException {
-        try {
-            addSignedHeadersToRequest(crc);
-        } catch (UnsupportedEncodingException | URISyntaxException ex) {
-            log.error("Encountered error applying ElasticSearcchRequestSigner -> ", ex);
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_FAILURE_TO_ADD_AUTHORIZATIONS);
+        if (crc.getUri().getHost().equals(inttraScheduleResourceDomain) && inttraScheduleResource.
+                isAuthorizationRequired()) {
+            try {
+                addSignedHeadersToRequest(crc);
+            } catch (UnsupportedEncodingException | URISyntaxException ex) {
+                log.error("Encountered error applying ElasticSearcchRequestSigner -> ", ex);
+                throw new MercuryOSServiceException(
+                        MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_FAILURE_TO_ADD_AUTHORIZATIONS);
+            }
         }
     }
 
-    private void addSignedHeadersToRequest(ClientRequestContext crc) throws UnsupportedEncodingException, URISyntaxException, MercuryOSServiceException {
+    private void addSignedHeadersToRequest(ClientRequestContext crc) throws
+            UnsupportedEncodingException, URISyntaxException, MercuryOSServiceException {
         URI uri = crc.getUri();
         String host = uri.getHost();
         String serviceName = extractServiceName(host);
         String region = extractRegion(host);
         if (serviceName == null || region == null) {
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_INVALID_ELASTIC_SEARCH_URL);
+            throw new MercuryOSServiceException(
+                    MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_INVALID_ELASTIC_SEARCH_URL);
         }
         ElasticSearchRequestSigner signer = new ElasticSearchRequestSigner(serviceName, region);
         Map<String, Object> signedHeaders = signer.buildSignedHeaders(
@@ -57,7 +65,7 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
                 getHeaderMap(crc.getHeaders()),
                 getEntityByteArray(crc.getEntity()));
         signedHeaders.entrySet().forEach((Entry<String, Object> headerEntry) -> {
-            if (FunctionUtils.mapContainsKey(crc.getHeaders(), headerEntry.getKey())) {
+            if (mapContainsKey(crc.getHeaders(), headerEntry.getKey())) {
                 crc.getHeaders().remove(headerEntry.getKey());
             }
             crc.getHeaders().add(headerEntry.getKey(), headerEntry.getValue());
@@ -65,8 +73,8 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
     }
 
     /**
-     * This method extracts the region value from the elastic search host string
-     * which is always the 2nd period separated part
+     * This method extracts the region value from the elastic search host string which is always the
+     * 2nd period separated part
      *
      * @param host is the elastic search host string
      * @return extracted region value from the host string
@@ -83,8 +91,8 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
     }
 
     /**
-     * This method extracts the service name, in this case elastic search = es, value from the elastic search host string
-     * which is always the 3nd period separated part
+     * This method extracts the service name, in this case elastic search = es, value from the
+     * elastic search host string which is always the 3nd period separated part
      *
      * @param host is the elastic search host string
      * @return extracted region value from the host string
@@ -93,8 +101,8 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
         String serviceName = null;
         if (host != null) {
             String[] hostParts = host.split(Pattern.quote("."));
-            if (hostParts.length == ELASTIC_URL_PARTS_LENGTH
-                    && hostParts[2].equals(ELASTIC_SEARCH_SERVICE_NAME)) {
+            if (hostParts.length == ELASTIC_URL_PARTS_LENGTH &&
+                    hostParts[2].equals(ELASTIC_SEARCH_SERVICE_NAME)) {
                 serviceName = hostParts[2];
             }
         }
@@ -129,5 +137,12 @@ public class ElasticSearchAuthorizationFilter implements ClientRequestFilter {
             entity = "";
         }
         return entity.toString().getBytes();
+    }
+
+    public void setInttraScheduleResource(ServiceDiscoveryConfig inttraScheduleResource) {
+        if (inttraScheduleResource != null) {
+            this.inttraScheduleResource = inttraScheduleResource;
+            this.inttraScheduleResourceDomain = inttraScheduleResource.getDomain();
+        }
     }
 }

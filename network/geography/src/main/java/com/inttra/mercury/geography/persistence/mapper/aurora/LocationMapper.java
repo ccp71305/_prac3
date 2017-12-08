@@ -1,6 +1,7 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationFunction;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
@@ -61,7 +62,7 @@ public interface LocationMapper {
           @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
           @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
     })
-    Identifier<LocationIdentifierType> getIdentifier(int id);
+    GeographyIdentifier<LocationIdentifierType> getIdentifier(int id);
 
     @Select("select a.id, a.alternativeName as value, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc, " +
           "a.lastModifiedBy from LocationAKA a where a.locationReferenceId = #{id}")
@@ -83,7 +84,7 @@ public interface LocationMapper {
           "VALUES (null, #{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
           "#{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
-    int insertIdentifiers(Identifier<LocationIdentifierType> identifier);
+    int insertIdentifiers(GeographyIdentifier<LocationIdentifierType> identifier);
 
     @Insert("INSERT INTO `Network`.`LocationAKA` (`Id`, `locationReferenceId`, `alternativeName`, `active`, " +
           "`createdBy`, `lastModifiedBy`) " +
@@ -106,7 +107,7 @@ public interface LocationMapper {
           "`effectiveFrom` = #{effectiveFromUtc}, `effectiveUntil` = #{effectiveUntilUtc}, `value` = #{value}, " +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
-    int updateIdentifiers(Identifier<LocationIdentifierType> identifier);
+    int updateIdentifiers(GeographyIdentifier<LocationIdentifierType> identifier);
 
     @Update("UPDATE `Network`.`LocationAKA` SET `alternativeName` = #{value}, `active` = #{active}," +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +

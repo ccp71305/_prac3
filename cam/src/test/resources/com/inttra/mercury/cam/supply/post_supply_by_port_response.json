@@ -1,0 +1,89 @@
+[
+  {
+    "uniqueId": "$IGNORED$",
+    "globalParticipantId": 190,
+    "yearAndWeek": 201703,
+    "details": {
+      "carrierParticipantId": 120,
+      "carrierName": "Maersk",
+      "contractId": "123",
+      "tradeLane": "AF-EU",
+      "serviceId": 242,
+      "serviceName": "Amazonia Caribbean Express - Southbound",
+      "supplyBy": "PORT"
+    },
+    "rateType": "FAK",
+    "teuQuantity": 10,
+    "teuAllocated": 0,
+    "teuRemaining": 0,
+    "port": {
+      "locationId": 1,
+      "unlocCode": "USNYC",
+      "portName": "New York, NY, United States (USNYC)",
+      "countryId" : 100
+    },
+    "audit": {
+      "createdDateUtc": "2017-10-09",
+      "lastModifiedDateUtc": "2017-10-09"
+    },
+    "version": 1
+  },
+  {
+    "uniqueId": "$IGNORED$",
+    "globalParticipantId": 190,
+    "yearAndWeek": 201720,
+    "details": {
+      "carrierParticipantId": 120,
+      "carrierName": "Maersk",
+      "contractId": "123",
+      "tradeLane": "AF-EU",
+      "serviceId": 242,
+      "serviceName": "Amazonia Caribbean Express - Southbound",
+      "supplyBy": "PORT"
+    },
+    "rateType": "FAK",
+    "teuQuantity": 10,
+    "teuAllocated": 0,
+    "teuRemaining": 0,
+    "port": {
+      "locationId": 1,
+      "unlocCode": "USNYC",
+      "portName": "New York, NY, United States (USNYC)",
+      "countryId" : 100
+    },
+    "audit": {
+      "createdDateUtc": "2017-10-09",
+      "lastModifiedDateUtc": "2017-10-09"
+    },
+    "version": 1
+  },
+  {
+    "uniqueId": "$IGNORED$",
+    "globalParticipantId": 190,
+    "yearAndWeek": 201701,
+    "details": {
+      "carrierParticipantId": 120,
+      "carrierName": "Maersk",
+      "contractId": "123",
+      "tradeLane": "AF-EU",
+      "serviceId": 242,
+      "serviceName": "Amazonia Caribbean Express - Southbound",
+      "supplyBy": "PORT"
+    },
+    "rateType": "FAK",
+    "teuQuantity": 10,
+    "teuAllocated": 0,
+    "teuRemaining": 0,
+    "port": {
+      "locationId": 2,
+      "unlocCode": "CNNGB",
+      "portName": "Ningbo Lishe International Apt (CNNGB)",
+      "countryId" : 200
+    },
+    "audit": {
+      "createdDateUtc": "2017-10-09",
+      "lastModifiedDateUtc": "2017-10-09"
+    },
+    "version": 1
+  }
+]

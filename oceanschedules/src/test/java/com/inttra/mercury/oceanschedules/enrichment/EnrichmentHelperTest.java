@@ -3,10 +3,19 @@ package com.inttra.mercury.oceanschedules.enrichment;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.rto.geography.GeographyIdentifier;
+import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierAssociation;
+import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierType;
+
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+
+
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchEnrichmentFields;
 import org.junit.Before;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -226,7 +235,51 @@ public class EnrichmentHelperTest {
         EnrichmentHelper.applyArrivalEnrichment(transportLeg, geography);
         assertEquals(expectedTransportLeg, transportLeg);
     }
-    
+
+    /**
+     * Test of setAlternateUnloc method, of class EnrichmentHelper.
+     * success
+     */
+    @Test
+    public void testSetAlternateUnlocSuccess() {
+        Map<String, Object> requestQueryParams = new HashMap<>();
+        Geography origin =  getGeographyWithAlternateIds("CNSHA", "ABCDE","12345");
+        requestQueryParams.put( ScheduleSearchEnrichmentFields.ORIGIN_GEOGRAPHY.getAttribute(),origin);
+
+        Geography location1 =  getGeography();
+        Geography location2 =  getGeographyWithAlternateIds("DDDDD", "A", "B");
+        Map<String, Geography> source = new HashMap<>();
+        source.put("ABCDE", location1);
+        source.put("DDDDD", location2);
+        EnrichmentHelper.setAlternateUnloc(source,requestQueryParams);
+
+        assertEquals("ABCDE key should use CHSHA geography", source.get("ABCDE").getLocationName(), origin.getLocationName());
+        assertEquals("DDDDD key should use DDDDD geography", source.get("DDDDD").getLocationName(), location2.getLocationName());
+
+    }
+
+    private Geography getGeographyWithAlternateIds(String unloc, String associationID, String prevId ) {
+        Geography geography = new Geography();
+        geography.setUnLocode(unloc);
+        geography.setCountryName("myCountry");
+        geography.setLocationName(unloc + "-CityName");
+        geography.setSubdivisionName("mySubdivisionName");
+
+        List<LocationIdentifierAssociation> locationIdentifierAssociations = new ArrayList<>();
+        LocationIdentifierAssociation locationIdentifierAssociation = new LocationIdentifierAssociation();
+        locationIdentifierAssociation.setValue(associationID);
+        locationIdentifierAssociations.add(locationIdentifierAssociation);
+        geography.setIdentifierAssociations(locationIdentifierAssociations);
+
+        List<GeographyIdentifier<LocationIdentifierType>> ids = new ArrayList<>();
+        GeographyIdentifier<LocationIdentifierType> id = new GeographyIdentifier<>();
+        id.setValue(prevId);
+        ids.add(id);
+        geography.setIdentifiers(ids);
+
+        return geography;
+    }
+
     private Geography getGeography() {
         Geography geography = new Geography();
         geography.setCountryName("myCountry");

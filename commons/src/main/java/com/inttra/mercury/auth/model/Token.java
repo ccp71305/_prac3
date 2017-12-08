@@ -1,10 +1,19 @@
 package com.inttra.mercury.auth.model;
 
-import com.fasterxml.jackson.annotation.*;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
+import java.util.Optional;
 
 /**
  *
@@ -15,6 +24,9 @@ import java.util.Date;
 @Builder
 public class Token {
 
+    public static final String INACTIVITY_TIMEOUT = "InactivityTimeout";
+    public static final String FIXED_TIMEOUT = "FixedTimeout";
+    
     @JsonProperty("client_id")
     private String clientId;
 
@@ -36,6 +48,9 @@ public class Token {
     @JsonProperty("token_ttl")
     private int tokenTtl;
 
+    @JsonProperty("scope")
+    private String scope;
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date tokenGeneratedUtc;
 
@@ -45,7 +60,8 @@ public class Token {
     @JsonIgnore
     private String userDetails;
 
-    public Token(String clientId, int userId, String accessToken, String tokenType, String grantType, String tokenExpiryType, int tokenTtl, Date tokenGeneratedUtc, Date tokenLastAccessUtc, String userDetails) {
+    public Token(String clientId, int userId, String accessToken, String tokenType, String grantType, String tokenExpiryType,
+                 int tokenTtl, String scope, Date tokenGeneratedUtc, Date tokenLastAccessUtc, String userDetails) {
         this.clientId = clientId;
         this.userId = userId;
         this.accessToken = accessToken;
@@ -53,11 +69,35 @@ public class Token {
         this.grantType = grantType;
         this.tokenExpiryType = tokenExpiryType;
         this.tokenTtl = tokenTtl;
+        this.scope = scope;
         this.tokenGeneratedUtc = tokenGeneratedUtc;
         this.tokenLastAccessUtc = tokenLastAccessUtc;
         this.userDetails = userDetails;
     }
 
     public Token() {
+    }
+
+    @JsonIgnore
+    public boolean isValid() {
+        Date tokenDate = null;
+        if (INACTIVITY_TIMEOUT.equals(tokenExpiryType)) {
+            tokenDate = tokenLastAccessUtc;
+        } else if (FIXED_TIMEOUT.equals(tokenExpiryType)) {
+            tokenDate = tokenGeneratedUtc;
+        }
+        return Optional.ofNullable(tokenDate)
+                .map(this::isValid)
+                .orElse(false);
+    }
+
+    private boolean isValid(final Date tokenDate) {
+        return ZonedDateTime.now(ZoneOffset.UTC)
+                .isBefore(addSeconds(tokenDate, tokenTtl));
+    }
+
+    private static ZonedDateTime addSeconds(Date date, Integer seconds) {
+        return ZonedDateTime.ofInstant(date.toInstant(), ZoneOffset.UTC)
+                .plus(seconds, ChronoUnit.SECONDS);
     }
 }

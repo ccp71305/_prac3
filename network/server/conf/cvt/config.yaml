@@ -1,0 +1,97 @@
+#  softNofileLimit: 1000
+#  hardNofileLimit: 1000
+server:
+  type: default
+  rootPath: /network
+  applicationContextPath: /
+  adminContextPath: /network/admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+# Database settings.
+database:
+  # the name of the JDBC driver, mysql in our case
+  driverClass: com.mysql.jdbc.Driver
+  # the username
+  user: ${awsps:/inttra2/cvt/mercuryservices/db/user}
+  # the password
+  password: ${awsps:/inttra2/cvt/mercuryservices/db/password}
+  # the JDBC URL; the database is called Network
+  url: jdbc:mysql://cv-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/Network
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+    "com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper":
+      level: ERROR
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+
+partnerDetails:
+  partnerName: odex
+  partnerURL: https://testvgm.odex.co/inttra.do
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+securityResources:
+  ptuiAuthenticationUri: https://test.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://mercury-api.test.inttra.com/network/auth/validate
+  userInfoUri: https://mercury-api.test.inttra.com/network/auth/validate-user
+  userPrincipalUri: https://mercury-api.test.inttra.com/network/auth/principal
+
+oktaConfig:
+  oktaUrl: https://dev-454110.oktapreview.com
+  oktaAccessToken: 00hKvhmmV8o_CFRtiIGGzHZ4QOoPDr3luF7LzOKPI6
+
+mailConfig:
+  senderEmailAddress: no-reply@developer-test.inttra.com
+
+txTrackingElasticSearch:
+   endpointUrl: https://search-inttra2-cv-es-tx-tracker-ajsxfyrhwcufgnixvxllrnf3fu.us-east-1.es.amazonaws.com
+   region: us-east-1
+   service: es
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - network-services-test            # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
+      prefix: inttra.test.networkservices   # Optional. Defaults to (none).
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds

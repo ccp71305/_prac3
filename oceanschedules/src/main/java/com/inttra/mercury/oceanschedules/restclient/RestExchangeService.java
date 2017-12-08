@@ -16,11 +16,10 @@ import javax.ws.rs.client.WebTarget;
 public interface RestExchangeService {
 
     /**
-     * This method should make a rest call to the resource described by the
-     * serviceDiscoveryRTO and return an object requested as an instance of
-     * responseClass
+     * This method should make a rest call to the resource described by the serviceDiscoveryRTO and
+     * return an object requested as an instance of responseClass
      *
-     * @param <T> 
+     * @param <T>
      * @param serviceDiscoveryRTO described the rest call to be made
      * @param responseClass is a type of object instance to be returned
      * @return
@@ -29,43 +28,52 @@ public interface RestExchangeService {
 
     default public Invocation.Builder applyDefaultGetHeaders(Invocation.Builder request) {
         if (null != request) {
-            request = request.header(HttpHeaderEnum.ACCEPT.getAttribute(), HttpHeaderEnum.DATA_TYPE_VALUE_JSON.getAttribute());
+            request = request.header(HttpHeaderEnum.ACCEPT.getAttribute(),
+                    HttpHeaderEnum.DATA_TYPE_VALUE_JSON.getAttribute());
         }
         return request;
     }
 
     default public Invocation.Builder applyDefaultPostHeaders(Invocation.Builder request) {
         if (null != request) {
-            request = request.header(HttpHeaderEnum.ACCEPT.getAttribute(), HttpHeaderEnum.DATA_TYPE_VALUE_JSON.getAttribute());
-            request = request.header(HttpHeaderEnum.CONTENT_TYPE.getAttribute(), HttpHeaderEnum.DATA_TYPE_VALUE_JSON.getAttribute());
+            request = request.header(HttpHeaderEnum.ACCEPT.getAttribute(),
+                    HttpHeaderEnum.DATA_TYPE_VALUE_JSON.getAttribute());
+            request = request.header(HttpHeaderEnum.CONTENT_TYPE.getAttribute(),
+                    HttpHeaderEnum.DATA_TYPE_VALUE_JSON.getAttribute());
         }
         return request;
     }
 
     default public Invocation.Builder applyDefaultPutHeaders(Invocation.Builder request) {
         if (null != request) {
-            request = request.header(HttpHeaderEnum.ACCEPT.getAttribute(), HttpHeaderEnum.DATA_TYPE_VALUE_JSON.getAttribute());
-            request = request.header(HttpHeaderEnum.CONTENT_TYPE.getAttribute(), HttpHeaderEnum.DATA_TYPE_VALUE_JSON.getAttribute());
+            request = request.header(HttpHeaderEnum.ACCEPT.getAttribute(),
+                    HttpHeaderEnum.DATA_TYPE_VALUE_JSON.getAttribute());
+            request = request.header(HttpHeaderEnum.CONTENT_TYPE.getAttribute(),
+                    HttpHeaderEnum.DATA_TYPE_VALUE_JSON.getAttribute());
         }
         return request;
     }
 
     default public Invocation.Builder applyDefaultPatchHeaders(Invocation.Builder request) {
         if (null != request) {
-            request = request.header(HttpHeaderEnum.ACCEPT.getAttribute(), HttpHeaderEnum.DATA_TYPE_VALUE_JSON.getAttribute());
-            request = request.header(HttpHeaderEnum.CONTENT_TYPE.getAttribute(), HttpHeaderEnum.DATA_TYPE_VALUE_JSON.getAttribute());
+            request = request.header(HttpHeaderEnum.ACCEPT.getAttribute(),
+                    HttpHeaderEnum.DATA_TYPE_VALUE_JSON.getAttribute());
+            request = request.header(HttpHeaderEnum.CONTENT_TYPE.getAttribute(),
+                    HttpHeaderEnum.DATA_TYPE_VALUE_JSON.getAttribute());
         }
         return request;
     }
 
     default public Invocation.Builder applyDefaultDeleteHeaders(Invocation.Builder request) {
         if (null != request) {
-            request = request.header(HttpHeaderEnum.CONTENT_TYPE.getAttribute(), HttpHeaderEnum.DATA_TYPE_VALUE_JSON.getAttribute());
+            request = request.header(HttpHeaderEnum.CONTENT_TYPE.getAttribute(),
+                    HttpHeaderEnum.DATA_TYPE_VALUE_JSON.getAttribute());
         }
         return request;
     }
 
-    default public Invocation.Builder applyCustomHeaders(Invocation.Builder request, Map<String, String> headers) {
+    default public Invocation.Builder applyCustomHeaders(Invocation.Builder request,
+            Map<String, String> headers) {
         if (null != headers) {
             for (Entry header : headers.entrySet()) {
                 if (null != header.getKey()) {
@@ -76,11 +84,13 @@ public interface RestExchangeService {
         return request;
     }
 
-    default public WebTarget addQueryParameters(Map<String, Object> queryParameters, WebTarget webTarget) {
+    default public WebTarget addQueryParameters(Map<String, Object> queryParameters,
+            WebTarget webTarget) {
         if (null != queryParameters) {
             for (Entry queryParam : queryParameters.entrySet()) {
                 if (null != queryParam.getKey()) {
-                    webTarget = webTarget.queryParam(queryParam.getKey().toString(), queryParam.getValue());
+                    webTarget = webTarget.queryParam(queryParam.getKey().toString(), queryParam.
+                            getValue());
                 }
             }
         }

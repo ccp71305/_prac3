@@ -1,0 +1,3 @@
+ALTER TABLE `Client`
+  ADD COLUMN `emailAddress` VARCHAR(256) NULL DEFAULT NULL AFTER `clientType`;
+

@@ -1,0 +1,72 @@
+package com.inttra.mercury.oceanschedulesloader.model;
+
+/**
+ * Record structure of file to be loaded into Elasticsearch
+ * NOTE: Not all fields will be used.
+ * Below is the list of fields to be included/excluded:
+ *  0 SCHEDULE_ID
+ *  1 CARRIER_ID
+ *  2 CONVEYANCE_REFERENCE_NUMBER  -- IGNORED
+ *  3 COMPANY_NAME
+ *  4 VESSEL_NAME
+ *  5 VOYAGE_NUMBER
+ *  6 LLOYDS_NUMBER
+ *  7 LOAD_PORT_ID
+ *  8 LOAD_PORT_DESCRIPTION
+ *  9 LOAD_PORT_UN_CODE
+ * 10 LOAD_ACTION_ID               -- IGNORED
+ * 11 LOAD_ARRIVAL_DATE            -- IGNORED
+ * 12 LOAD_ARRIVAL_ACTUAL          -- IGNORED
+ * 13 LOAD_DEPARTURE_DATE
+ * 14 LOAD_DEPARTURE_ACTUAL        -- IGNORED
+ * 15 DESTINATION_PORT_ID
+ * 16 DESTINATION_PORT_DESCRIPTION
+ * 17 DESTINATION_PORT_UN_CODE
+ * 18 DESTINATION_ACTION_ID        -- IGNORED
+ * 19 DESTINATION_ARRIVAL_DATE
+ * 20 DESTINATION_ARRIVAL_ACTUAL   -- IGNORED
+ * 21 DESTINATION_DEPARTURE_DATE   -- IGNORED
+ * 22 DESTINATION_DEPARTURE_ACTUAL -- IGNORED
+ * 23 LAST_UPDATED                 -- IGNORED
+ * 24 DQ_INDEX                     -- IGNORED
+ * 25 SERVICE_NAME
+ */
+
+public enum OSRecordFieldIndex {
+    SCHEDULE_ID(0),
+    CARRIER_ID(1),
+    CONVEYANCE_REFERENCE_NUMBER(2),
+    COMPANY_NAME(3),
+    VESSEL_NAME(4),
+    VOYAGE_NUMBER(5),
+    LLOYDS_NUMBER(6),
+    LOAD_PORT_ID(7),
+    LOAD_PORT_DESCRIPTION(8),
+    LOAD_PORT_UN_CODE(9),
+    LOAD_ACTION_ID(10),
+    LOAD_ARRIVAL_DATE(11),
+    LOAD_ARRIVAL_ACTUAL(12),
+    LOAD_DEPARTURE_DATE(13),
+    LOAD_DEPARTURE_ACTUAL(14),
+    DESTINATION_PORT_ID(15),
+    DESTINATION_PORT_DESCRIPTION(16),
+    DESTINATION_PORT_UN_CODE(17),
+    DESTINATION_ACTION_ID(18),
+    DESTINATION_ARRIVAL_DATE(19),
+    DESTINATION_ARRIVAL_ACTUAL(20),
+    DESTINATION_DEPARTURE_DATE(21),
+    DESTINATION_DEPARTURE_ACTUAL(22),
+    LAST_UPDATED(23),
+    DQ_INDEX(24),
+    SERVICE_NAME(25);
+
+    private final int index;
+
+    OSRecordFieldIndex(int index) {
+        this.index = index;
+    }
+
+    public int getIndex() {
+        return index;
+    }
+}

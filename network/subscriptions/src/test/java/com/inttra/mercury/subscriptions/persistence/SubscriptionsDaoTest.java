@@ -2,6 +2,7 @@ package com.inttra.mercury.subscriptions.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.model.SubscriptionQuery;
 import com.inttra.mercury.subscriptions.persistence.mapper.SubscriptionsMapper;
@@ -28,7 +29,8 @@ public class SubscriptionsDaoTest {
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(SubscriptionsMapper.class, TestDataMapper.class),
-            Collections.emptyList()
+            Collections.emptyList(),
+            ServiceName.SUBSCRIPTIONS
     );
     private static SubscriptionsDao persistenceLayer;
     private static TestDataMapper testDataMapper;

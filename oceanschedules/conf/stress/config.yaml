@@ -17,9 +17,9 @@ database:
   # the name of the JDBC driver, mysql in our case
   driverClass: com.mysql.jdbc.Driver
   # the username
-  user: network_svc
+  user: ${awsps:/inttra2/stress/oceanschedules/db/user}
   # the password
-  password: network99
+  password: ${awsps:/inttra2/stress/oceanschedules/db/password}
   # the JDBC URL; the database is called Network
   url: jdbc:mysql://st-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/Network
   # Connection pool Settings
@@ -29,6 +29,7 @@ database:
 
 apiBehavior:
   maxScheduleQueryResultSize: 500
+  restClientRetryCount: 1
 
 logging:
   level: DEBUG
@@ -39,7 +40,10 @@ logging:
       level: INFO
     "org.coursera.metrics.datadog.transport":
       level: INFO
-      
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+
 metrics:
   frequency: 5 second                       # Default is 1 second.
   reporters:
@@ -48,7 +52,11 @@ metrics:
       tags:
         - ocean-schedules-gamma            # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
-      #excludes:                             # Optional. Defaults to (none).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
       prefix: inttra.gamma.oceanschedules   # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".
@@ -63,23 +71,24 @@ jerseyClient:
   minThreads: 32
   maxThreads: 128
   workQueueSize: 8
-  gzipEnabled: true
+  gzipEnabled: false
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
   timeout: 10s
-  gzipEnabled: false
-  gzipEnabledForRequests: false
+  connectionTimeout: 5s
   retries: 1
 
 securityResources:
-  securityContextMocked: true
   ptuiAuthenticationUri: https://www.gamma.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://mercury-api.gamma.inttra.com/network/auth/validate
   userInfoUri: https://mercury-api.gamma.inttra.com/network/auth/validate-user
+  userPrincipalUri: https://mercury-api.gamma.inttra.com/network/auth/principal
+
 
 serviceDiscovery:
   inttraResources:
     - type: inttra-oauth
+      id: 0
       owner: inttra
       method: GET
       protocol: https
@@ -89,12 +98,13 @@ serviceDiscovery:
       path: /auth
       queryParams:
       headers:
-        client_id: AppianWaySvcs
-        client_secret: UltraSecretKey
+        client_id: ${awsps:/inttra2/stress/oceanschedules/mercuryservices/authclientid}
+        client_secret: ${awsps:/inttra2/stress/oceanschedules/mercuryservices/authclientsecret}
         grant_type: client_credentials
       payload:
       authorizationRequired: false
     - type: carrier-data
+      id: 0
       owner: inttra
       method: GET
       protocol: https
@@ -108,6 +118,7 @@ serviceDiscovery:
       payload:
       authorizationRequired: true
     - type: schedule
+      id: 0
       owner: inttra
       method: POST
       protocol: http
@@ -122,6 +133,7 @@ serviceDiscovery:
       payload:
       authorizationRequired: true
     - type: geography
+      id: 0
       owner: inttra
       method: GET
       protocol: http
@@ -134,6 +146,7 @@ serviceDiscovery:
       payload:
       authorizationRequired: true
     - type: geography-by-code
+      id: 0
       owner: inttra
       method: GET
       protocol: https
@@ -147,29 +160,48 @@ serviceDiscovery:
       authorizationRequired: true
   carrierResources:
     - type: schedule
-      owner: 3
+      id: 3
+      owner: sudu
       method: GET
-      protocol: http
-      domain: carrier1.com
-      port: 8901
-      baseUri: /carrier1/api
-      path: /schedule
+      protocol: https
+      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
+      port:
+      baseUri: /api/v1
+      path: /schedules/pointtopoint
       queryParams:
       headers:
+        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
       payload:
       authorizationRequired: false
     - type: schedule
-      owner: 11
+      id: 8
+      owner: anrm
       method: GET
-      protocol: http
-      domain: localhost
-      port: 8080
-      baseUri: /oceanschedules
-      path: /testCarrier
+      protocol: https
+      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
+      port:
+      baseUri: /api/v1
+      path: /schedules/pointtopoint
       queryParams:
       headers:
+        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
       payload:
       authorizationRequired: false
+    - type: schedule
+      id: 81
+      owner: ccnr
+      method: GET
+      protocol: https
+      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
+      port:
+      baseUri: /api/v1
+      path: /schedules/pointtopoint
+      queryParams:
+      headers:
+        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
+      payload:
+      authorizationRequired: false
+
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
   USPEB: 'NEW_YORK_NY_UNITED_STATES'

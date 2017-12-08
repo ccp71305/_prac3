@@ -24,33 +24,34 @@ import java.util.Date;
 @JsonIgnoreProperties({"networkParticipantId"})
 public class Address {
 
+    public enum AddressType {Primary}
+
     private int id;
 
     @JsonIgnore
     private int networkParticipantId;
 
-    @Size(max = 35)
-    private String type;
+    private AddressType type;
 
-    @Size(max = 35)
+    @Size(max = 40)
     private String street1;
 
-    @Size(max = 35)
+    @Size(max = 40)
     private String street2;
 
-    @Size(max = 35)
+    @Size(max = 40)
     private String street3;
 
-    @Size(max = 35)
-    private String street4;
+    @Size(max = 17)
+    private String postalCode;
 
-    @Size(max = 35)
+    @Size(max = 256)
     private String city;
 
-    @Size(max = 35)
+    @Size(max = 70)
     private String subdivision;
 
-    @Size(max = 35)
+    @Size(max = 70)
     private String country;
 
     private String latitude;
@@ -62,12 +63,6 @@ public class Address {
 
     @Size(max = 256)
     private String url;
-
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date createdDateUtc;
-
-    @Size(max = 35)
-    private String createdBy;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedDateUtc;

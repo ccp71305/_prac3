@@ -1,28 +1,46 @@
 package com.inttra.mercury.networkparticipant.resources;
 
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.SecurityContext;
+import java.sql.Date;
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * Test for Network Participant Resource
  * Created by rnd001 on 2/23/2017.
+ * <p>
+ * TODO: get rid of database spin-up, this is resource test!
  */
 @Category(IntegrationTest.class)
 public class NetworkParticipantResourceTest {
@@ -31,16 +49,20 @@ public class NetworkParticipantResourceTest {
 
     private static List<Integer> npIds = null;
 
+    private static SecurityContext securityContext = null;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-          Collections.singleton(NetworkParticipantMapper.class),
-          Collections.emptyList()
+            Arrays.asList(NetworkParticipantMapper.class, NetworkParticipantEntitlementsMapper.class),
+            Collections.emptyList(),
+            ServiceName.NETWORK_PARTICIPANT
     );
 
     @BeforeClass
     public static void before() {
         instance = databaseRule.getInstance(NetworkParticipantResource.class);
         npIds = new ArrayList<>();
+        securityContext = mock(SecurityContext.class);
     }
 
     @AfterClass
@@ -52,59 +74,134 @@ public class NetworkParticipantResourceTest {
 
     @Test
     public void getNetworkParticipant() throws Exception {
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Get Test"));
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Get Test", false));
         npIds.add(networkParticipant.getId());
-        List<NetworkParticipant> participant1 = instance.getNetworkParticipant(null,null, networkParticipant.getName(),null,null,null,null, null,null, null);
-        assertEquals(networkParticipant.getId(), participant1.get(0).getId());
-        assertEquals(networkParticipant.getName(), participant1.get(0).getName());
+        List<NetworkParticipant> participants = instance.getNetworkParticipant(null, networkParticipant.getName(),
+                null, null, null, null, null, null, true);
+        NetworkParticipant actualNetworkParticipant = participants.get(0);
+        assertEquals(networkParticipant.getId(), actualNetworkParticipant.getId());
+        assertEquals(networkParticipant.getName(), actualNetworkParticipant.getName());
+        assertFalse(networkParticipant.isRegistered());
+    }
+
+    @Test
+    public void getNetworkParticipant_Registered() throws Exception {
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
+        NetworkParticipant np1 = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Participant Unregistered", false));
+        NetworkParticipant np2 = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Participant Registered", true));
+
+        npIds.add(np1.getId());
+        npIds.add(np2.getId());
+
+        List<NetworkParticipant> participants = instance.getNetworkParticipant(null, "Participant%",
+                null, null, null, null, null, null, false);
+        NetworkParticipant actualNetworkParticipant = participants.get(0);
+        assertEquals(np2.getId(), actualNetworkParticipant.getId());
+        assertEquals(np2.getName(), actualNetworkParticipant.getName());
+        assertTrue(actualNetworkParticipant.isRegistered());
     }
 
     @Test
     public void getAllNetworkParticipant() throws Exception {
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Jeff Corporation"));
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Jeff Corporation", true));
         npIds.add(networkParticipant.getId());
-        List<NetworkParticipant>  allNetworkParticipants = instance.getNetworkParticipant(null,null,null,null,null,null,null, null,null, null);
+        List<NetworkParticipant> allNetworkParticipants = instance.getNetworkParticipant(null, null, null,
+                null, null, null, null, null, false);
         assertTrue(allNetworkParticipants.size() > 0);
     }
 
     @Test
-    public void addNetworkParticipant() throws Exception {
-        NetworkParticipant participant = buildNetworkParticipant("Jeff Corporation");
+    public void testRoleforRegisteredFlag() throws Exception {
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(false);
+        try {
+            NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Jeff Corporation", true));
+            npIds.add(networkParticipant.getId());
+        } catch (WebApplicationException wae) {
+            assertEquals(403, wae.getResponse().getStatus());
+        }
+    }
 
-        final NetworkParticipant networkParticipant = instance.addNetworkParticipant(participant);
+    @Test
+    public void addNetworkParticipant() throws Exception {
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
+        NetworkParticipant participant = buildNetworkParticipant("Jeff Corporation", false);
+
+        final NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, participant);
         npIds.add(networkParticipant.getId());
         assertEquals(participant.getName(), networkParticipant.getName());
     }
 
     @Test
     public void deleteNetworkParticipant() throws Exception {
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Jeff Corporation"));
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Jeff Corporation", false));
         instance.deleteNetworkParticipant(networkParticipant.getId());
     }
 
     @Test
     public void updateNetworkParticipant() throws Exception {
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(buildNetworkParticipant("Jeff Corporation"));
+        when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Jeff Corporation", false));
         npIds.add(networkParticipant.getId());
         networkParticipant.setName("Sample Update");
-        NetworkParticipant networkParticipant1 = instance.updateNetworkParticipant(networkParticipant, networkParticipant.getId());
-        assertEquals("Sample Update" , networkParticipant1.getName());
+        NetworkParticipant networkParticipant1 = instance.updateNetworkParticipant(securityContext, networkParticipant, networkParticipant.getId());
+        assertEquals("Sample Update", networkParticipant1.getName());
     }
 
-    private NetworkParticipant buildNetworkParticipant(String name) {
+    @Test
+    public void participantsTreeTest() {
+        //given
+        final int inttraCompanyId = 1000;
+        final int globalParentId = 2000;
+        final String name = "ABC";
+        NetworkParticipantService networkParticipantService = mock(NetworkParticipantService.class);
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setGlobalParentId(globalParentId);
+        given(networkParticipantService.findNetworkParticipant(inttraCompanyId))
+                .willReturn(Optional.of(networkParticipant));
+        given(networkParticipantService.searchNetworkParticipant(null, name, null, null,
+                null, null, null, globalParentId, true))
+                .willReturn(new ArrayList<>());
+        SecurityContext securityContext = mock(SecurityContext.class);
+        final User user = new User();
+        user.setCompanyId(inttraCompanyId);
+        given(securityContext.getUserPrincipal()).willReturn(user);
+
+        //when
+        List<NetworkParticipant> participantsTree = new NetworkParticipantResource(networkParticipantService)
+                .getParticipantsTree(securityContext, name);
+
+        // then
+        assertThat(participantsTree).isEmpty();
+        verify(networkParticipantService).findNetworkParticipant(inttraCompanyId);
+        String namePattern = name + "%";
+        verify(networkParticipantService).searchNetworkParticipant(null, namePattern, null,
+                null, null, null, null, globalParentId, false);
+    }
+
+    private NetworkParticipant buildNetworkParticipant(String name, boolean registered) {
         Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States").build();
         List<Address> addresses = new ArrayList<>();
         addresses.add(address);
 
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier = new Identifier<NetworkParticipantIdentifierType>();
         networkParticipantIdentifierTypeIdentifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
-        networkParticipantIdentifierTypeIdentifier.setCreatedBy("Jeffrey Getzin");
+        networkParticipantIdentifierTypeIdentifier.setLastModifiedBy("Jeffrey Getzin");
         networkParticipantIdentifierTypeIdentifier.setValue("Fred");
+        networkParticipantIdentifierTypeIdentifier.setEffectiveFromUtc(Date.from(Instant.now()));
 
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
         identifiers.add(networkParticipantIdentifierTypeIdentifier);
 
-        return NetworkParticipant.builder().name(name).identifier(identifiers).address(addresses).build();
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setName(name);
+        networkParticipant.setAddress(addresses);
+        networkParticipant.setIdentifier(identifiers);
+        networkParticipant.setRegistered(registered);
+
+        return networkParticipant;
     }
 
 }

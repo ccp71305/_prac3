@@ -2,16 +2,15 @@ package com.inttra.mercury.oceanschedules.config;
 
 import org.hibernate.validator.constraints.NotEmpty;
 
-import java.util.List;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+import java.util.List;
 
 /**
  * Object for holding the serviceDiscovery yml config elements Service discovery
  * objects are used to hold restful api information
  */
 public class ServiceDiscovery {
-
     @Valid
     @NotNull
     @NotEmpty

@@ -1,0 +1,7 @@
+[
+  {
+    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:642960533737:targetgroup/INTTRA2-QA-NetworkService-Svc/f8cd52f80834a142", 
+    "containerName": "${SERVICE}-Container",
+    "containerPort": 8080
+  }
+]

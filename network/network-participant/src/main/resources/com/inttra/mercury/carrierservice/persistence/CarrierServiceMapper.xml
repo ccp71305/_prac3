@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper">
+
+    <resultMap type="com.inttra.mercury.carrierservice.model.CarrierService" id="carrierServiceMapLight">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="carrierParticipantId" column="carrierParticipantId"/>
+    </resultMap>
+
+    <resultMap type="com.inttra.mercury.carrierservice.model.CarrierService" id="carrierServiceMapFull">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="carrierParticipantId" column="carrierParticipantId"/>
+
+        <collection property="ports" resultMap="servicePortMap"/>
+    </resultMap>
+
+    <resultMap id="servicePortMap" type="com.inttra.mercury.carrierservice.model.ServicePort">
+        <result property="serviceId" column="serviceId"/>
+        <result property="countryId" column="countryId"/>
+        <result property="locationId" column="locationId"/>
+        <result property="direction" column="direction"/>
+        <result property="portOrder" column="portOrder"/>
+        <result property="transitTime" column="transitTime"/>
+        <result property="continent" column="continentCode"/>
+    </resultMap>
+
+
+    <select id="getCarrierServices" parameterType="int" resultMap="carrierServiceMapLight" resultType="list">
+        SELECT id, name, carrierParticipantId  FROM CarrierService
+        WHERE carrierParticipantId = #{carrierParticipantId}
+        ORDER BY name ASC
+    </select>
+
+    <select id="getCarrierServiceByName" resultMap="carrierServiceMapLight" resultType="list">
+        SELECT id, name, carrierParticipantId FROM CarrierService
+        WHERE carrierParticipantId = #{carrierParticipantId} AND name = #{serviceName}
+    </select>
+
+    <select id="getServiceById" parameterType="int" resultMap="carrierServiceMapFull" resultType="object">
+        SELECT cs.id, cs.name, cs.carrierParticipantId, p.serviceId, p.countryId, p.locationId, p.direction, p.portOrder, p.transitTime, cc.continentCode FROM CarrierService cs
+            LEFT JOIN CarrierServicePort p ON cs.id = p.serviceId
+            LEFT JOIN CountryContinents cc ON cc.countryId = p.countryId
+        WHERE cs.id = #{id}
+    </select>
+
+    <select id="getServicesByTradeLane" resultMap="carrierServiceMapLight" resultType="list">
+        SELECT cs.id, cs.name, cs.carrierParticipantId,
+            (SELECT MIN(portOrder) FROM CarrierServicePort p1 JOIN CountryContinents cc1 ON cc1.countryId = p1.countryId WHERE p1.serviceId = cs.id AND cc1.continentCode = #{from}) as minPort,
+            (SELECT MAX(portOrder) FROM CarrierServicePort p2 JOIN CountryContinents cc2 ON cc2.countryId = p2.countryId WHERE p2.serviceId = cs.id AND cc2.continentCode = #{to}) as maxPort
+        FROM CarrierService cs
+            WHERE cs.carrierParticipantId = #{carrierParticipantId}
+            GROUP BY cs.id HAVING minPort &lt; maxPort
+        ORDER BY cs.name ASC
+    </select>
+</mapper>

@@ -1,26 +1,32 @@
 package com.inttra.mercury.auth.resources;
 
-import com.inttra.mercury.auth.model.Client;
-import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.*;
 import com.inttra.mercury.auth.persistence.ClientDao;
-import com.inttra.mercury.auth.persistence.TokenDao;
+import com.inttra.mercury.auth.persistence.EntitlementsDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.auth.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.auth.providers.inttra.ClientService;
+import com.inttra.mercury.auth.providers.inttra.EntitlementsService;
+import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.auth.providers.inttra.UserService;
+import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.config.PartnerDetails;
-import com.inttra.mercury.config.SecurityResources;
+import com.inttra.mercury.config.*;
+import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.utils.email.EmailClient;
+import com.inttra.mercury.utils.email.EmailValidator;
+import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import org.assertj.core.util.Strings;
-import org.glassfish.jersey.client.ClientResponse;
 import org.junit.*;
 import org.junit.experimental.categories.Category;
 
 import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
+import javax.ws.rs.client.ClientBuilder;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
@@ -29,59 +35,92 @@ import java.util.HashSet;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+
 @Category(IntegrationTest.class)
 public class OAuthResourceTest {
+
+    private static final String ODEX = "odex_1";
 
     private static ClientResource clientResource;
 
     private static Client client;
 
-    private static TokenDao tokenDao;
+    private static TokenService tokenService;
 
-    private static ClientDao clientDao;
+    private static ClientService clientService;
 
     private static PtuiAuthenticator ptuiAuthenticator;
+
+    private static OktaAuthenticator oktaAuthenticator;
 
     private static AuthResource authenticationResource;
 
     private static ApplicationConfiguration applicationConfiguration;
 
+    private static OktaConfig oktaConfig;
+
+    private static javax.ws.rs.client.Client jerseyClient;
+
+    private static EntitlementsService entitlementsService;
+
+    private static UserService userService;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-          Arrays.asList(ClientMapper.class, TokenMapper.class),
-          Collections.emptyList()
+            Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class),
+            Collections.emptyList(),
+            ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
     );
 
     @BeforeClass
     public static void OAuthResourceTest() {
-        clientResource = databaseRule.getInstance(ClientResource.class);
-        tokenDao = databaseRule.getInstance(TokenDao.class);
-        clientDao = databaseRule.getInstance(ClientDao.class);
+        oktaConfig = new OktaConfig("https://dev-145175-admin.oktapreview.com", "00vL49JFpqlj1ey6uyId2QBEKWVciHDif0eivd7bsH");
+
+        ClientDao clientDao = databaseRule.getInstance(ClientDao.class);
+        applicationConfiguration = mock(ApplicationConfiguration.class);
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri"));
+        when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails(ODEX, "/redirect/validate"));
+        when(applicationConfiguration.getOktaConfig()).thenReturn(oktaConfig);
+        when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
+
+        EmailClient emailClient = new EmailClient(applicationConfiguration);
+        clientResource = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine());
+        tokenService = databaseRule.getInstance(TokenService.class);
+        clientService = databaseRule.getInstance(ClientService.class);
+        userService = databaseRule.getInstance(UserService.class);
+
+
+        EntitlementsDao entitlementsDao = mock(EntitlementsDao.class);
+        when(entitlementsDao.getEntitlements(119)).thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(119).module("OceanSchedule").rootPath("oceanschedules").build()));
+
+        entitlementsService = new EntitlementsService(entitlementsDao);
 
         ptuiAuthenticator = mock(PtuiAuthenticator.class);
-        applicationConfiguration = mock(ApplicationConfiguration.class);
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources(false, "uri", "uri", "uri"));
-        when(applicationConfiguration.getPartnerDetails()).thenReturn(new PartnerDetails("odex", "/redirect/validate"));
-        when(ptuiAuthenticator.authenticate("12345")).thenReturn(User.builder().companyId(1).companyName("Test")
-              .emailAddress("a@b.com").firstName("John").surName("Doe").lastAccess("last access").checkLegalAgreement(true).loginName("Tester")
-              .activityId("1").primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
 
-        authenticationResource = new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator);
+        jerseyClient = ClientBuilder.newClient();
 
-        client = Client.builder().clientId("odex").clientName("Test").clientSecret("Secret").clientType("Application")
+        when(ptuiAuthenticator.authenticate("12345")).thenReturn(User.builder().companyId(1000).companyName("Test")
+              .emailAddress("a@b.com").firstName("John").surName("Doe").loginName("Tester")
+              .primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
+
+        oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService);
+
+        client = Client.builder().clientId(ODEX).clientName("Test").clientSecret("Secret").clientType("Application").companyId(1000)
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
+
         clientResource.addClient(client);
     }
 
     @Rule
     public ResourceTestRule resources = ResourceTestRule.builder()
-          .addResource(new AuthResource(applicationConfiguration, clientDao, tokenDao, ptuiAuthenticator))
+          .addResource(new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService))
           .addResource(new TestRedirectResource())
           .build();
 
     @Test
     public void OAuthResource() throws IOException {
-        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "session_key", "12345");
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), null, null, "session_key", "12345");
         assertTrue(token != null);
 
         if (token != null) {
@@ -89,14 +128,13 @@ public class OAuthResourceTest {
             String authorizationToken = token.getTokenType() + " " + token.getAccessToken();
 
             try {
-                Response ssoResponse = resources.client().target("/auth/sso")
-                  .queryParam("partner", "odex")
-                      .request().header("Authorization", authorizationToken).get(Response.class);
-
-                String authKey = resources.client().target(ssoResponse.getHeaderString("location"))
+                String response = resources.client().target("/auth/sso")
+                  .queryParam("partner", ODEX)
                       .request().header("Authorization", authorizationToken).get(String.class);
 
-                assertTrue(authorizationToken.equals(authKey));
+                System.out.println(response);
+                String authKey = response.substring(response.indexOf("authcode=") + 9, response.indexOf("\"}"));
+                authKey = "Bearer " + authKey;
 
                 User validateUserResponse = resources.client().target("/auth/validate-user")
                       .request().header("Authorization", authKey).get(User.class);
@@ -104,6 +142,7 @@ public class OAuthResourceTest {
                 assertTrue("John".equals(validateUserResponse.getFirstName()));
             } catch (WebApplicationException wae) {
                 wae.printStackTrace();
+                assertTrue(false);
             }
         }
     }

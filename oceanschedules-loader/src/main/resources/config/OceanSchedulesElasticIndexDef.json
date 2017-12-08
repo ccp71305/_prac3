@@ -19,7 +19,7 @@
         },
         "DESTINATION_ARRIVAL_DATE": {
           "type": "date",
-          "format": "yyyy-MM-dd HH:mm:ss",
+          "format": "yyyy-MM-dd HH:mm:ss.S",
           "ignore_malformed": true
         },
         "DESTINATION_DEPARTURE_ACTUAL": {
@@ -27,7 +27,7 @@
         },
         "DESTINATION_DEPARTURE_DATE": {
           "type": "date",
-          "format": "yyyy-MM-dd HH:mm:ss",
+          "format": "yyyy-MM-dd HH:mm:ss.S",
           "ignore_malformed": true
         },
         "DESTINATION_PORT_DESCRIPTION": {
@@ -57,7 +57,7 @@
         },
         "LOAD_ARRIVAL_DATE": {
           "type": "date",
-          "format": "yyyy-MM-dd HH:mm:ss",
+          "format": "yyyy-MM-dd HH:mm:ss.S",
           "ignore_malformed": true
         },
         "LOAD_DEPARTURE_ACTUAL": {
@@ -65,7 +65,7 @@
         },
         "LOAD_DEPARTURE_DATE": {
           "type": "date",
-          "format": "yyyy-MM-dd HH:mm:ss",
+          "format": "yyyy-MM-dd HH:mm:ss.S",
           "ignore_malformed": true
         },
         "LOAD_PORT_DESCRIPTION": {
@@ -88,6 +88,63 @@
         },
         "VOYAGE_NUMBER": {
           "type": "keyword"
+        },
+        "LEGS": {
+          "type": "nested",
+          "properties": {
+            "carrier_id": {
+              "type": "keyword"
+            },
+            "company_name": {
+              "type": "keyword"
+            },
+            "destination_arrival_date": {
+              "type": "date",
+              "format": "yyyy-MM-dd HH:mm:ss.S",
+              "ignore_malformed": true
+            },
+            "destination_port_description": {
+              "type": "keyword"
+            },
+            "destination_port_id": {
+              "type": "keyword"
+            },
+            "destination_port_un_code": {
+              "type": "keyword"
+            },
+            "lloyds_number": {
+              "type": "keyword"
+            },
+            "load_departure_date": {
+              "type": "date",
+              "format": "yyyy-MM-dd HH:mm:ss.S",
+              "ignore_malformed": true
+            },
+            "load_port_description": {
+              "type": "keyword"
+            },
+            "load_port_id": {
+              "type": "keyword"
+            },
+            "load_port_un_code": {
+              "type": "keyword"
+            },
+            "schedule_id": {
+              "type": "keyword"
+            },
+            "sequence": {
+              "type": "long"
+            },
+            "service_name": {
+              "type": "keyword"
+            },
+            "vessel_name": {
+              "type": "keyword"
+            },
+            "voyage_number": {
+              "type": "keyword"
+            }
+          }
         }
       }
     }

@@ -6,6 +6,7 @@ import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import lombok.extern.slf4j.Slf4j;
 
@@ -504,10 +505,10 @@ public class TestCarrierService {
             searchDate = searchDate.trim() + " 00:00:00";
         }
         if (searchDateType.toLowerCase().contains("depart")) {
-            startDate = FunctionUtils.convertToCanonicalScheduleDateFormat().apply(searchDate);
+            startDate = FunctionUtils.convertToZonedDateTimeByPattern().apply(searchDate, TimeAttribute.SCHEDULE_DATE_PATTERN);
             endDate = null;
         } else {
-            endDate = FunctionUtils.convertToCanonicalScheduleDateFormat().apply(searchDate);
+            endDate = FunctionUtils.convertToZonedDateTimeByPattern().apply(searchDate, TimeAttribute.SCHEDULE_DATE_PATTERN);
             startDate = null;
         }
         schedules.add(getScheduleOne(origin, destination, startDate, endDate));
@@ -588,7 +589,7 @@ public class TestCarrierService {
         leg1.setArrivalCountry("VIETNAM");
         leg1.setArrivalTerminal("PORT-E0F");
         leg1.setArrivalDate(startDate.plusDays(duration - 1));
-        leg1.setTransshipmentIndicator("Y");
+        leg1.setTransshipmentIndicator(true);
         leg1.setTransitDuration(duration);
         legs.add(leg1);
 
@@ -699,7 +700,7 @@ public class TestCarrierService {
         leg1.setArrivalCountry("JAPAN");
         leg1.setArrivalTerminal("PORT-E16");
         leg1.setArrivalDate(startDate.plusDays(duration - 1));
-        leg1.setTransshipmentIndicator("Y");
+        leg1.setTransshipmentIndicator(true);
         leg1.setTransitDuration(duration);
         legs.add(leg1);
 
@@ -810,7 +811,7 @@ public class TestCarrierService {
         leg1.setArrivalCountry("CHINA");
         leg1.setArrivalTerminal("PORT-C95");
         leg1.setArrivalDate(startDate.plusDays(duration - 1));
-        leg1.setTransshipmentIndicator("Y");
+        leg1.setTransshipmentIndicator(true);
         leg1.setTransitDuration(duration);
         legs.add(leg1);
 
@@ -921,7 +922,7 @@ public class TestCarrierService {
         leg1.setArrivalCountry("CHINA");
         leg1.setArrivalTerminal("PORT-B94");
         leg1.setArrivalDate(startDate.plusDays(duration - 1));
-        leg1.setTransshipmentIndicator("Y");
+        leg1.setTransshipmentIndicator(true);
         leg1.setTransitDuration(duration);
         legs.add(leg1);
 

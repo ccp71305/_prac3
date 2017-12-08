@@ -1,0 +1,302 @@
+#  softNofileLimit: 1000
+#  hardNofileLimit: 1000
+server:
+  type: default
+  rootPath: /oceanschedules
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+# Database settings.
+database:
+  # the name of the JDBC driver, mysql in our case
+  driverClass: com.mysql.jdbc.Driver
+  # the username
+  user: ${awsps:/inttra2/prod/oceanschedules/db/user}
+  # the password
+  password: ${awsps:/inttra2/prod/oceanschedules/db/password}
+  # the JDBC URL; the database is called Network
+  url: jdbc:mysql://pr-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/Network
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 5
+
+apiBehavior:
+  maxScheduleQueryResultSize: 500
+  restClientRetryCount: 1
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - ocean-schedules-prod            # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
+      prefix: inttra.prod.oceanschedules   # Optional. Defaults to (none).
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 10s
+  retries: 1
+
+securityResources:
+  ptuiAuthenticationUri: https://www.ship.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://mercury-api.ship.inttra.com/network/auth/validate
+  userInfoUri: https://mercury-api.ship.inttra.com/network/auth/validate-user
+  userPrincipalUri: https://mercury-api.ship.inttra.com/network/auth/principal
+
+serviceDiscovery:
+  inttraResources:
+    - type: inttra-oauth
+      id: 0
+      owner: inttra
+      method: GET
+      protocol: https
+      domain: mercury-api.ship.inttra.com
+      port:
+      baseUri: /network
+      path: /auth
+      queryParams:
+      headers:
+        client_id: ${awsps:/inttra2/prod/oceanschedules/mercuryservices/authclientid}
+        client_secret: ${awsps:/inttra2/prod/oceanschedules/mercuryservices/authclientsecret}
+        grant_type: client_credentials
+      payload:
+      authorizationRequired: false
+    - type: carrier-data
+      id: 0
+      owner: inttra
+      method: GET
+      protocol: https
+      domain: mercury-api.ship.inttra.com
+      port:
+      baseUri: /network
+      path: /reference/participants
+      queryParams:
+        networkFunctionCode: Carrier_VO
+      headers:
+      payload:
+      authorizationRequired: true
+    - type: schedule
+      id: 0
+      owner: inttra
+      method: POST
+      protocol: http
+      domain: search-inttra2-pr-es-osng-cpldzshu4ze7oqs6riee24dj2u.us-east-1.es.amazonaws.com
+      port:
+      baseUri: /oceanschedulesdata
+      path: /_search
+      queryParams:
+        startDate:
+        endDate:
+      headers:
+      payload:
+      authorizationRequired: true
+    - type: geography
+      id: 0
+      owner: inttra
+      method: GET
+      protocol: http
+      domain: mercury-api.ship.inttra.com
+      port: 8080
+      baseUri: /network/reference/geography
+      path: /all
+      queryParams:
+      headers:
+      payload:
+      authorizationRequired: true
+    - type: geography-by-code
+      id: 0
+      owner: inttra
+      method: GET
+      protocol: https
+      domain: mercury-api.ship.inttra.com
+      port:
+      baseUri: /network/reference/geography
+      path:
+      queryParams:
+      headers:
+      payload:
+      authorizationRequired: true
+  carrierResources:
+    - type: schedule
+      id: 3
+      owner: sudu
+      method: GET
+      protocol: https
+      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
+      port:
+      baseUri: /api/v1
+      path: /schedules/pointtopoint
+      queryParams:
+      headers:
+        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
+      payload:
+      authorizationRequired: false
+    - type: schedule
+      id: 8
+      owner: anrm
+      method: GET
+      protocol: https
+      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
+      port:
+      baseUri: /api/v1
+      path: /schedules/pointtopoint
+      queryParams:
+      headers:
+        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
+      payload:
+      authorizationRequired: false
+    - type: schedule
+      id: 276
+      owner: ccnr
+      method: GET
+      protocol: https
+      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
+      port:
+      baseUri: /api/v1
+      path: /schedules/pointtopoint
+      queryParams:
+      headers:
+        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
+      payload:
+      authorizationRequired: false
+
+
+surroundingPortMapping:
+  USEWR: 'NEW_YORK_NY_UNITED_STATES'
+  USPEB: 'NEW_YORK_NY_UNITED_STATES'
+  USUYU: 'NEW_YORK_NY_UNITED_STATES'
+  USNYC: 'NEW_YORK_NY_UNITED_STATES'
+  USLAX: 'LOS_ANGELES_CA_UNITED_STATES'
+  USLGB: 'LOS_ANGELES_CA_UNITED_STATES'
+  USSPQ: 'LOS_ANGELES_CA_UNITED_STATES'
+  USSFO: 'OAKLAND_CA_UNITED_STATES'
+  USOAK: 'OAKLAND_CA_UNITED_STATES'
+  USTOW: 'SEATTLE_WA_UNITED_STATES'
+  USSEA: 'SEATTLE_WA_UNITED_STATES'
+  USPEF: 'MIAMI_FL_UNITED_STATES'
+  USFLL: 'MIAMI_FL_UNITED_STATES'
+  USMIA: 'MIAMI_FL_UNITED_STATES'
+  USPTM: 'NORFOLK_VA_UNITED_STATES'
+  USNFK: 'NORFOLK_VA_UNITED_STATES'
+  USBAL: 'BALTIMORE_MD_UNITED_STATES'
+  USBWI: 'BALTIMORE_MD_UNITED_STATES'
+  USMTN: 'BALTIMORE_MD_UNITED_STATES'
+  USMSY: 'NEW_ORLEANS_LA_UNITES_STATES'
+  USGPT: 'NEW_ORLEANS_LA_UNITES_STATES'
+  USHOU: 'NEW_ORLEANS_LA_UNITES_STATES'
+  USPPS: 'PHILADELPHIA_PA_UNITED_STATES'
+  USPHL: 'PHILADELPHIA_PA_UNITED_STATES'
+  NOOSL: 'OSLO_NORWAY'
+  NOMSS: 'OSLO_NORWAY'
+  FRMRS: 'MARSEILLE_FRANCE'
+  FRFOS: 'MARSEILLE_FRANCE'
+  FRBOD: 'BORDEAUX_FRANCE'
+  FRLVE: 'BORDEAUX_FRANCE'
+  FRMTX: 'NANTES_FRANCE'
+  FRSNG: 'NANTES_FRANCE'
+  FRNAE: 'NANTES_FRANCE'
+  GBTIL: 'THAMESPORT_UNITED_KINGDOM'
+  GBTHP: 'THAMESPORT_UNITED_KINGDOM'
+  GBHUL: 'SOUTHAMPTON_FELIXTOWE_UNITED_KINGDOM'
+  GBPME: 'SOUTHAMPTON_FELIXTOWE_UNITED_KINGDOM'
+  GBSOU: 'SOUTHAMPTON_FELIXTOWE_UNITED_KINGDOM'
+  GBFXT: 'SOUTHAMPTON_FELIXTOWE_UNITED_KINGDOM'
+  INNSA: 'BOMBAY_INDIA'
+  INBOM: 'BOMBAY_INDIA'
+  INNMB: 'BOMBAY_INDIA'
+  JPYOK: 'TOKYO_JAPAN'
+  JPKWS: 'TOKYO_JAPAN'
+  JPTYO: 'TOKYO_JAPAN'
+  JPUKB: 'OSAKA_JAPAN'
+  JPOSA: 'OSAKA_JAPAN'
+  CNCWN: 'YANTIAN_CHINA'
+  CNSNZ: 'YANTIAN_CHINA'
+  CNYNT: 'YANTIAN_CHINA'
+  CNTXG: 'XINGANG_PEOPLES_REPUBLIC_CHINA'
+  CNTSN: 'XINGANG_PEOPLES_REPUBLIC_CHINA'
+  KRSEL: 'SEOUL_SOUTH_KOREA'
+  KRINC: 'SEOUL_SOUTH_KOREA'
+  NGAPP: 'LAGOS_NIGERIA'
+  NGLOS: 'LAGOS_NIGERIA'
+  BRREC: 'RECIFE_BRAZIL'
+  BRSUA: 'RECIFE_BRAZIL'
+  BRFOR: 'FORTALEZA_BRAZIL'
+  BRPEC: 'FORTALEZA_BRAZIL'
+  BRSFS: 'ITAJAI_BRAZIL'
+  BRITJ: 'ITAJAI_BRAZIL'
+  BRPBX: 'RIO_GRANDE_BRAZIL'
+  BRRIG: 'RIO_GRANDE_BRAZIL'
+  ARLPG: 'BUENOS_AIRES_ARGENTINA'
+  ARZAE: 'BUENOS_AIRES_ARGENTINA'
+  NZAKL: 'AUCKLAND_NEW_ZEALAND'
+  NZTRG: 'AUCKLAND_NEW_ZEALAND'
+  NZPOE: 'DUNEDIN_NEW_ZEALAND'
+  NZDUD: 'DUNEDIN_NEW_ZEALAND'
+  AUSYD: 'SYDNEY_AUSTRALIA'
+  AUPBT: 'SYDNEY_AUSTRALIA'
+  AUPJK: 'SYDNEY_AUSTRALIA'
+  AUPER: 'PERTH_AUSTRALIA'
+  AUFRE: 'PERTH_AUSTRALIA'
+  CAVAN: 'VANCOUVER_CANADA'
+  CANWE: 'VANCOUVER_CANADA'
+  GFDDC: 'DEGRAD_DES_CANNES_FRENCH_GUYANA'
+  GFCAY: 'DEGRAD_DES_CANNES_FRENCH_GUYANA'
+  AESHJ: 'DUBAI_UNITED_ARAB_EMERATES'
+  AEDXB: 'DUBAI_UNITED_ARAB_EMERATES'
+  MTMLA: 'MALTA'
+  MTMAR: 'MALTA'
+  PABLB: 'PANAMA_CITY_PANAMA'
+  PAPTY: 'PANAMA_CITY_PANAMA'
+  ITGIT: 'REGGIO_DI_CALABRIA_ITALY'
+  ITSLC: 'REGGIO_DI_CALABRIA_ITALY'
+  CLVAP: 'SAN_ANTONIO_CHILE'
+  CLSAI: 'SAN_ANTONIO_CHILE'
+  PRSJU: 'SAN_JUAN_PUERTO_RICO'
+  PRPSE: 'SAN_JUAN_PUERTO_RICO'
+  EETLL: 'TALLINN_ESTONIA'
+  EEMUG: 'TALLINN_ESTONIA'
+  DOSDQ: 'DOMINICAN_REPUBLIC'
+  DOHAI: 'DOMINICAN_REPUBLIC'
+  TRIST: 'ISTANBUL_TURKEY'
+  TRHAY: 'ISTANBUL_TURKEY'
+  TRKMX: 'ISTANBUL_TURKEY'

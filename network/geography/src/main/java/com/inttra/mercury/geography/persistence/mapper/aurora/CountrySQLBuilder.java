@@ -3,6 +3,7 @@ package com.inttra.mercury.geography.persistence.mapper.aurora;
 import com.google.common.base.Strings;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import lombok.extern.java.Log;
@@ -36,7 +37,7 @@ public class CountrySQLBuilder {
                 WHERE("c.statusCode = #{status}");
             }
             if (country.getIdentifiers() != null && country.getIdentifiers().size() > 0) {
-                for (Identifier<CountryIdentifierType> identifier : country.getIdentifiers()) {
+                for (GeographyIdentifier<CountryIdentifierType> identifier : country.getIdentifiers()) {
                     WHERE("exists (select 1 from CountryIdentifier ci where type='"
                           + identifier.getType() + "' and value='" + identifier.getValue()
                           + "' and ci.countryReferenceId = c.id)");

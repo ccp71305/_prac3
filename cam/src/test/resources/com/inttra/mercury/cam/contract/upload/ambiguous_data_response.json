@@ -1,0 +1,40 @@
+[
+  {
+    "row": {
+      "rowNumber": 1,
+      "Carrier ID": "MAEU",
+      "Contract Number": "Contract-2",
+      "Start Date": "15/10/2019",
+      "Expiration Date": "9/10/2022",
+      "Comment": "No comments",
+      "Rate Type": "NAC",
+      "MQC": "250",
+      "Account Alias": "Nike Global"
+    },
+    "errors": [
+      {
+        "columnName": "Carrier ID",
+        "errorMessage": "Ambiguous data: different SCAC codes for the same contract"
+      }
+    ]
+  },
+  {
+    "row": {
+      "rowNumber": 2,
+      "Carrier ID": "CMDU",
+      "Contract Number": "Contract-2",
+      "Start Date": "15/10/2019",
+      "Expiration Date": "09/10/2022",
+      "Comment": "No comments",
+      "Rate Type": "FAK",
+      "MQC": "100",
+      "Account Alias": ""
+    },
+    "errors": [
+      {
+        "columnName": "Carrier ID",
+        "errorMessage": "Ambiguous data: different SCAC codes for the same contract"
+      }
+    ]
+  }
+]

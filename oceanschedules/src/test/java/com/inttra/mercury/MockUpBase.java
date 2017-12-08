@@ -24,8 +24,11 @@ import javax.ws.rs.core.MultivaluedMap;
  */
 public class MockUpBase {
 
-    private final ObjectMapper objectMapper = new ObjectMapper().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
+    private final ObjectMapper objectMapper = new ObjectMapper().enable(
+            DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
     private static final String INTTRA_OWNER = "inttra";
+    private static final String INTTRA_ID = "0";
+    private static final String SCHEDULE_TYPE = "schedule";
     private OceanSchedulesConfig config;
     private ServiceDiscoveryConfig inttraFallBackResource;
     private ServiceLocator serviceLocator;
@@ -52,6 +55,7 @@ public class MockUpBase {
     private ApiBehavior initializeApiBehavior() {
         ApiBehavior apiBehavior = new ApiBehavior();
         apiBehavior.setMaxScheduleQueryResultSize(100);
+        apiBehavior.setRestClientRetryCount(1);
         return apiBehavior;
     }
 
@@ -79,7 +83,9 @@ public class MockUpBase {
 
     private void initializeInttraFallbackResource(List<ServiceDiscoveryConfig> inttraResources) {
         ServiceDiscoveryConfig inttraScheduleResource = new ServiceDiscoveryConfig();
-        inttraScheduleResource.setOwner("inttra");
+        inttraScheduleResource.setId(INTTRA_ID);
+        inttraScheduleResource.setOwner(INTTRA_OWNER);
+        inttraScheduleResource.setType(SCHEDULE_TYPE);
         inttraResources.add(inttraScheduleResource);
         inttraFallBackResource = inttraScheduleResource;
     }
@@ -124,8 +130,8 @@ public class MockUpBase {
     }
 
     /**
-     * these headers are used by mocks to return data or as input in unit tests
-     * that require some header data. Values can be arbitrary
+     * these headers are used by mocks to return data or as input in unit tests that require some
+     * header data. Values can be arbitrary
      */
     private void initializeDummyHeaders() {
         dummyHeaders = new HashMap<>();
@@ -159,7 +165,7 @@ public class MockUpBase {
         mvmap.add(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(), "someDestPort");
         return mvmap;
     }
-    
+
     public Map<String, Object> populateDummyQueryParams() {
         Map<String, Object> map = new HashMap<>();
         map.put("aaa", "zzz");

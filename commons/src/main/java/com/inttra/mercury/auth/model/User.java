@@ -1,9 +1,11 @@
 package com.inttra.mercury.auth.model;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.security.Principal;
 import java.util.Set;
@@ -12,35 +14,32 @@ import java.util.Set;
 @JsonInclude(JsonInclude.Include.NON_DEFAULT)
 @Data
 @Builder
-public class User implements Principal {
+public class User extends InttraPrincipal {
 
     private Integer userId;
     private String firstName;
     private String surName;
     private String companyName;
+    private Integer networkParticipantId;
     private Integer companyId;
     private String loginName;
     private String primaryPhone;
     private String emailAddress;
-    private String activityId;
-    private Boolean newUser;
-    private Boolean checkLegalAgreement;
-    private String lastAccess;
+    private String secondaryEmailAddress;
     private Set<String> roles;
 
-    public User(Integer userId, String firstName, String surName, String companyName, Integer companyId, String loginName, String primaryPhone, String emailAddress, String activityId, Boolean newUser, Boolean checkLegalAgreement, String lastAccess, Set<String> roles) {
+    public User(Integer userId, String firstName, String surName, String companyName, Integer networkParticipantId, Integer companyId,
+                String loginName, String primaryPhone, String emailAddress, String secondaryEmailAddress, Set<String> roles) {
         this.userId = userId;
         this.firstName = firstName;
         this.surName = surName;
         this.companyName = companyName;
+        this.networkParticipantId = networkParticipantId;
         this.companyId = companyId;
         this.loginName = loginName;
         this.primaryPhone = primaryPhone;
         this.emailAddress = emailAddress;
-        this.activityId = activityId;
-        this.newUser = newUser;
-        this.checkLegalAgreement = checkLegalAgreement;
-        this.lastAccess = lastAccess;
+        this.secondaryEmailAddress = secondaryEmailAddress;
         this.roles = roles;
     }
 
@@ -53,7 +52,8 @@ public class User implements Principal {
      * @return the name of this principal.
      */
     @Override
+    @JsonIgnore
     public String getName() {
-        return null;
+        return loginName;
     }
 }

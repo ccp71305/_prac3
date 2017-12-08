@@ -1,12 +1,16 @@
 elasticSearchConfig:
-  es_node: search-elasticspike-wk5vxztfobd5pn73wgeku6ptom.us-east-1.es.amazonaws.com
+  es_node: search-inttra2-st-es-osng-xu5rbpwba43kkvqz7s2bqdy5cq.us-east-1.es.amazonaws.com
   es_port: 80
   es_resource: oceanschedules
-  es_index_alias: oceanschedulesintegration
-  es_index_base_name: oceanschedulesintegration
+  es_index_alias: oceanschedulesdata
+  es_index_base_name: oceanschedulesdata
+  requires_authorization: true
 
 s3Config:
-  s3BucketPath: oceanschedules-data/1ksample
-  s3ObjectName: CARRIER_SCHEDULE_Sample.tar.gz
+  s3BucketPath: inttra2-st-osifc
+  s3OSCarrierDataObjectName: carrierschedule.tar.gz
   fileStashLocation: /app/oceanschedules-loader/carrierschedules
-
+  s3ConfigBucketPath: inttra-config
+  s3ServiceTranshipmentObjectName: stress/oceanschedules-loader/service_transhipment.txt
+  s3CarrierExcludeObjectName: stress/oceanschedules-loader/carrier_exclude.txt
+  s3TranshipmentObjectName: stress/oceanschedules-loader/carrier_ts.txt

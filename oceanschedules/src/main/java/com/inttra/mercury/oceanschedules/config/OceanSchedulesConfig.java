@@ -5,16 +5,14 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import io.dropwizard.db.DataSourceFactory;
 
-import java.util.Map;
-
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+import java.util.Map;
 
 public class OceanSchedulesConfig extends ApplicationConfiguration implements DatabaseAppConfig {
-
     @Valid
     @NotNull
-    private DataSourceFactory database = new DataSourceFactory();
+    private DataSourceFactory database;
     
     @Valid
     @NotNull

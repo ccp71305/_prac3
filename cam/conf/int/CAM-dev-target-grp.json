@@ -1,0 +1,7 @@
+[
+  {
+    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:081020446316:targetgroup/INTTRA-TG-INT-CAM/322ea866050bae34",
+    "containerName": "${SERVICE}-Container",
+    "containerPort": 8080
+  }
+]
