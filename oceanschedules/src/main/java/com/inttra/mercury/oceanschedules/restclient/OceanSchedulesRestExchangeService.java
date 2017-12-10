@@ -196,7 +196,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
                                 MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_UNKNOWN_METHOD_REQUEST);
                 }
             } catch (ProcessingException | IllegalStateException pex) {
-                log.error("Rest client exception", pex);
+                log.error("handleRestRequest ", pex);
                 throw new MercuryOSServiceException(
                         MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
             }
@@ -295,7 +295,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         try {
             return request.get(Response.class);
         } catch (ProcessingException ex) {
-            log.error("Rest client exception ", ex);
+            log.error("performGetRequest ", ex);
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }
@@ -306,7 +306,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             return request.post(Entity.json((String) OBJECT_MAPPER.writeValueAsString(payload)),
                     Response.class);
         } catch (JsonProcessingException | ProcessingException ex) {
-            log.error("Rest client exception ", ex);
+            log.error("performPostRequest ", ex);
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }
@@ -317,7 +317,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             return request.put(Entity.entity(OBJECT_MAPPER.writeValueAsString(payload),
                     MediaType.APPLICATION_JSON), Response.class);
         } catch (JsonProcessingException | ProcessingException ex) {
-            log.error("Rest client exception ", ex);
+            log.error("performPutRequest ", ex);
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_PUT_FAILURE);
         }
@@ -327,7 +327,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         try {
             return request.delete(Response.class);
         } catch (ProcessingException ex) {
-            log.error("Rest client exception ", ex);
+            log.error("performDeleteRequest ", ex);
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }

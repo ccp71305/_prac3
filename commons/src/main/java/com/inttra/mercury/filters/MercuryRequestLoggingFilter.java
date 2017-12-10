@@ -15,6 +15,8 @@ import javax.ws.rs.container.ContainerResponseFilter;
 import javax.ws.rs.container.PreMatching;
 import javax.ws.rs.ext.Provider;
 import java.io.IOException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -28,9 +30,11 @@ import java.util.UUID;
 public class MercuryRequestLoggingFilter implements ContainerRequestFilter, ContainerResponseFilter {
     private final String MDC_IDENTIFIER = MDC_TAG.ID.getValue();
     private final String xRequestIdHeaderAttribute = HttpHeaderEnum.X_REQUEST_ID.getAttribute();
+    private final String xRequestTime = HttpHeaderEnum.X_REQUEST_TIME.getAttribute();
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext) throws IOException {
+        containerRequestContext.setProperty(xRequestTime, Instant.now());
         String mdc_value = UUID.randomUUID().toString();
         if (!Strings.isNullOrEmpty(containerRequestContext.getHeaderString(xRequestIdHeaderAttribute))) {
             mdc_value = containerRequestContext.getHeaderString(xRequestIdHeaderAttribute);
@@ -40,6 +44,7 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
         if (Strings.isNullOrEmpty(containerRequestContext.getHeaderString(xRequestIdHeaderAttribute))) {
             containerRequestContext.getHeaders().add(xRequestIdHeaderAttribute, mdc_value);
         }
+
         if (log.isInfoEnabled()) {
             log.info(ContainerLogger.getSimpleRequestLogMessage(containerRequestContext));
         } else  if (log.isDebugEnabled()) {
@@ -50,16 +55,43 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
     @Override
     public void filter(ContainerRequestContext containerRequestContext,
                        ContainerResponseContext containerResponseContext) throws IOException {
+        Instant end = Instant.now();
+        Instant start = getStartTime(containerRequestContext);
+        double duration = getDuration(start,end);
+
         String xRequestIdHeader = containerRequestContext.getHeaderString(xRequestIdHeaderAttribute);
         String xRequestIdHeaderResponse = containerResponseContext.getHeaderString(xRequestIdHeaderAttribute);
         if (Strings.isNullOrEmpty(xRequestIdHeaderResponse )) {
             containerResponseContext.getHeaders().addFirst(xRequestIdHeaderAttribute, xRequestIdHeader);
         }
+
+        String format = "{}\t{}\t{}\t{} ms";
+        if (duration > 1000) {
+            duration = duration / 1000.0;
+            format = "{}\t{}\t{}\t{} s";
+        }
+
         if (log.isInfoEnabled()) {
-            log.info(ContainerLogger.getSimpleResponseLogMessage(containerRequestContext, containerResponseContext));
+            log.info(format, ContainerLogger.getSimpleResponseLogMessage(containerRequestContext, containerResponseContext), start, end, duration);
         } else if (log.isDebugEnabled()) {
-            log.debug(ContainerLogger.getDetailedResponseLogMessage(containerRequestContext, containerResponseContext));
+            log.debug(format, ContainerLogger.getDetailedResponseLogMessage(containerRequestContext, containerResponseContext), start, end, duration);
         }
         MDC.remove(MDC_IDENTIFIER);
+        containerRequestContext.removeProperty(xRequestTime);
+    }
+
+    private Instant getStartTime(ContainerRequestContext containerRequestContext) {
+        Object start = containerRequestContext.getProperty(xRequestTime);
+        if (start != null) {
+            return (Instant)start;
+        }
+        return null;
+    }
+
+    private double getDuration(Instant start, Instant end) {
+        if (start != null) {
+            return Duration.between(start,end).toMillis() / 1.0;
+        }
+        return 0.0;
     }
 }

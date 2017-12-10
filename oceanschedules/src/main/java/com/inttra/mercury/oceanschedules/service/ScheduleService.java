@@ -187,9 +187,11 @@ public class ScheduleService {
             try {
                 return restExchangeService.exchange(serviceDiscoveryApis.get(index), Map.class);
             } catch (Exception ex) {
+                /*
                 logScheduleListFutureException(
                         "executeScheduleListFuture() -> asynchronous rest request exception -> ",
                         ex, serviceDiscoveryApis.get(index));
+                */
                 return handleCarrierResourceCompletionException(ex, index,
                         serviceDiscoveryApis, executorService);
             }
