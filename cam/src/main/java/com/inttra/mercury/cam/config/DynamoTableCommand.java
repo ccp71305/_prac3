@@ -88,6 +88,8 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
             }
 
             boolean created = TableUtils.createTableIfNotExists(client, createTableRequest);
+            TableUtils.waitUntilExists(client, createTableRequest.getTableName());
+            TableUtils.waitUntilActive(client, createTableRequest.getTableName());
 
             log.info(model.getSimpleName() + " - created? " + created);
         }
@@ -104,13 +106,15 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
         }
     }
 
-    private void createLockTableIfNotExists(AmazonDynamoDB client, String lockTableName) {
+    private void createLockTableIfNotExists(AmazonDynamoDB client, String lockTableName) throws InterruptedException {
         CreateDynamoDBTableOptions lockTableOptions = CreateDynamoDBTableOptions
                 .builder(client, new ProvisionedThroughput(8L, 1L), lockTableName)
                 .build();
 
         try {
             AmazonDynamoDBLockClient.createLockTableInDynamoDB(lockTableOptions);
+            TableUtils.waitUntilExists(client, lockTableName);
+            TableUtils.waitUntilActive(client, lockTableName);
         } catch (final ResourceInUseException e) {
             if (log.isTraceEnabled()) {
                 log.trace("Table " + lockTableName + " already exists", e);
