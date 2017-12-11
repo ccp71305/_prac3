@@ -102,6 +102,7 @@ public class ForecastService {
 
         Forecast forecastSaved = forecastDao.save(forecast);
         contractTrackerService.updateForecastTrackers(forecast);
+        forecastOutboundEnricher.enrich(forecastSaved);
         return forecastSaved;
     }
 

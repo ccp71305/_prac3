@@ -91,7 +91,9 @@ public class SupplyService {
                 supply.getDetails().setComments(changedSupply.getDetails().getComments());
             }
             supply.setAudit(auditService.generateAudit(supply, user));
-            return supplyDao.save(supply);
+            Supply supplySaved = supplyDao.save(supply);
+            supplyOutboundEnricher.enrich(supplySaved);
+            return supplySaved;
         }
         throw new CannotEditSupplyException("Supply not found");
     }
