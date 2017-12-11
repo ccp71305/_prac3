@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
+import javax.validation.constraints.Size;
 import java.time.LocalDate;
 
 @Data
@@ -49,4 +50,7 @@ public class SupplyDetails {
     @NotNull
     @DynamoDBTypeConvertedEnum
     private SupplyBy supplyBy;
+
+    @Size(max = 1024, message = "Comments are too long.")
+    private String comments;
 }

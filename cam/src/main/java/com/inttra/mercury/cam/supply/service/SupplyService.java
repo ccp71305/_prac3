@@ -87,6 +87,9 @@ public class SupplyService {
         if (supplyOptional.isPresent()) {
             Supply supply = supplyOptional.get();
             supply.setTeuQuantity(changedSupply.getTeuQuantity());
+            if (changedSupply.getDetails() != null) {
+                supply.getDetails().setComments(changedSupply.getDetails().getComments());
+            }
             supply.setAudit(auditService.generateAudit(supply, user));
             return supplyDao.save(supply);
         }
