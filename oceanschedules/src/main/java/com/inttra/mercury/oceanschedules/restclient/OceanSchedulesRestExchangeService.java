@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.restclient;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.exception.MercurySecurityException.MER_SEC_EX;
@@ -331,5 +332,41 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }
+    }
+
+    /**
+     * Converts a serviceConfig object to a Request URL, as a string
+     * @param serviceConfig - Service API configuration
+     * @return String
+     */
+    public String convertServiceConfigToRequestString(ServiceDiscoveryConfig serviceConfig) {
+        if (serviceConfig == null) {
+            return "MISSING API CONFIGURATION";
+        }
+        StringBuilder sb = new StringBuilder(256);
+        sb.append(serviceConfig.getProtocol())
+                .append("://")
+                .append(serviceConfig.getDomain());
+        if (!Strings.isNullOrEmpty(serviceConfig.getPort())) {
+            sb.append(":").append(serviceConfig.getPort());
+        }
+        sb.append(serviceConfig.getBaseUri());
+        if (!Strings.isNullOrEmpty(serviceConfig.getPath())) {
+            sb.append(serviceConfig.getPath());
+        }
+        Map<String, Object> queryParameters = serviceConfig.getQueryParams();
+        if (null != queryParameters) {
+            sb.append("?");
+            for (Map.Entry queryParam : queryParameters.entrySet()) {
+                sb.append(queryParam.getKey().toString())
+                        .append("=")
+                        .append(queryParam.getValue())
+                        .append("&");
+            }
+            if (sb.length() > 1) {
+                sb.setLength(sb.length() - 1);
+            }
+        }
+        return sb.toString();
     }
 }

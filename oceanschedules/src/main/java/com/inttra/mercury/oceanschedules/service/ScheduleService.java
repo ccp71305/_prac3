@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.service;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.exception.MercurySecurityException;
 import com.inttra.mercury.exception.MercuryUuidException;
@@ -187,11 +186,9 @@ public class ScheduleService {
             try {
                 return restExchangeService.exchange(serviceDiscoveryApis.get(index), Map.class);
             } catch (Exception ex) {
-                /*
                 logScheduleListFutureException(
-                        "executeScheduleListFuture() -> asynchronous rest request exception -> ",
+                        "executeScheduleListFuture() -> asynchronous rest request exception",
                         ex, serviceDiscoveryApis.get(index));
-                */
                 return handleCarrierResourceCompletionException(ex, index,
                         serviceDiscoveryApis, executorService);
             }
@@ -201,7 +198,7 @@ public class ScheduleService {
                         index), restResponses);
             } catch (Exception ex) {
                 logScheduleListFutureException(
-                        "executeScheduleListFuture() -> translator exception -> ", ex,
+                        "executeScheduleListFuture() -> translator exception", ex,
                         serviceDiscoveryApis.get(index));
                 throw ex;
             }
@@ -217,7 +214,7 @@ public class ScheduleService {
                     throw mse;
                 }
                 logScheduleListFutureException(
-                        "executeScheduleListFuture() -> enrichment exception -> ",
+                        "executeScheduleListFuture() -> enrichment exception",
                         ex, serviceDiscoveryApis.get(index));
                 enrichedSchedules =  Collections.emptyList();
             }
@@ -225,41 +222,12 @@ public class ScheduleService {
         });
     }
 
-    private String buildRequestFromServiceConfig(ServiceDiscoveryConfig config) {
-        StringBuilder sb = new StringBuilder(256);
-        if (config == null) {
-            sb.append("MISSING API CONFIGURATION");
-        }
-        sb.append(config.getProtocol())
-                .append("://")
-                .append(config.getDomain());
-        if (!Strings.isNullOrEmpty(config.getPort())) {
-            sb.append(":").append(config.getPort());
-        }
-        sb.append(config.getBaseUri());
-        if (!Strings.isNullOrEmpty(config.getPath())) {
-            sb.append(config.getPath());
-        }
-        Map<String, Object> queryParameters = config.getQueryParams();
-        if (null != queryParameters) {
-            sb.append("?");
-            for (Map.Entry queryParam : queryParameters.entrySet()) {
-                sb.append(queryParam.getKey().toString())
-                        .append("=")
-                        .append(queryParam.getValue())
-                        .append("&");
-            }
-            if (sb.length() > 1) {
-                sb.setLength(sb.length() - 1);
-            }
-        }
-        return sb.toString();
-    }
-
     private void logScheduleListFutureException(String message, Throwable throwable,
             ServiceDiscoveryConfig serviceDiscoveryConfig) {
-        log.error(
-                message + serviceDiscoveryConfig.toString(), throwable);
+        log.error("{}->{}"
+                , message
+                , restExchangeService.convertServiceConfigToRequestString(serviceDiscoveryConfig)
+                , throwable);
     }
 
     private List<Map> handleCarrierResourceCompletionException(Throwable throwable, int index,
@@ -294,7 +262,8 @@ public class ScheduleService {
         return CompletableFuture.supplyAsync(() -> restExchangeService.exchange(
                 fallbackResourceApi, Map.class), executorService)
                 .exceptionally((Throwable tr) -> {
-                    log.error("Asynchronous rest exception attempting search api call -> ", tr);
+                    logScheduleListFutureException("Asynchronous FALLBACK rest request exception"
+                            , tr, fallbackResourceApi);
                     throw new MercuryOSServiceException(
                             MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE);
                 }).join();

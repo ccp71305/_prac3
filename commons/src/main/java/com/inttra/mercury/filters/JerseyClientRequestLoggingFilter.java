@@ -23,14 +23,16 @@ import java.util.UUID;
 @Priority(10000)
 @Slf4j
 public class JerseyClientRequestLoggingFilter implements ClientRequestFilter, ClientResponseFilter {
+    private final static String RESPONSE_LOG_FORMAT = "{}\t{}\t{}\t{}\t{} ms";
+
     private final String xRequestServiceId = HttpHeaderEnum.X_REQUEST_SERVICE_ID.getAttribute();
     private final String xRequestServiceTime = HttpHeaderEnum.X_REQUEST_SERVICE_TIME.getAttribute();
 
     @Override
     public void filter(ClientRequestContext clientRequestContext) throws IOException {
+        clientRequestContext.setProperty(xRequestServiceTime, Instant.now());
         String serviceId = UUID.randomUUID().toString();
         clientRequestContext.setProperty(xRequestServiceId, serviceId);
-        clientRequestContext.setProperty(xRequestServiceTime, Instant.now());
         if (log.isInfoEnabled()) {
             log.info("{}\t{}",serviceId,ClientLogger.getSimpleRequestLogMessage(clientRequestContext));
         } else  if (log.isDebugEnabled()) {
@@ -47,15 +49,10 @@ public class JerseyClientRequestLoggingFilter implements ClientRequestFilter, Cl
 
         String serviceId = getServiceId(clientRequestContext);
 
-        String format = "{}\t{}\t{}\t{}\t{} ms";
-        if (duration > 1000) {
-            duration = duration / 1000.0;
-            format = format.replaceAll(" ms$", " s");
-        }
         if (log.isInfoEnabled()) {
-            log.info(format, serviceId, ClientLogger.getSimpleResponseLogMessage(clientRequestContext, clientResponseContext), start, end, duration);
+            log.info(RESPONSE_LOG_FORMAT, serviceId, ClientLogger.getSimpleResponseLogMessage(clientRequestContext, clientResponseContext), start, end, duration);
         } else if (log.isDebugEnabled()) {
-            log.debug(format, serviceId, ClientLogger.getDetailedResponseLogMessage(clientRequestContext, clientResponseContext), start, end, duration);
+            log.debug(RESPONSE_LOG_FORMAT, serviceId, ClientLogger.getDetailedResponseLogMessage(clientRequestContext, clientResponseContext), start, end, duration);
         }
         clientRequestContext.removeProperty(xRequestServiceId);
         clientRequestContext.removeProperty(xRequestServiceTime);

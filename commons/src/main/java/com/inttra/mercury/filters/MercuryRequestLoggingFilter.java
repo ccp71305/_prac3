@@ -28,6 +28,8 @@ import java.util.UUID;
 @Priority(1)
 @Slf4j
 public class MercuryRequestLoggingFilter implements ContainerRequestFilter, ContainerResponseFilter {
+    private final static String RESPONSE_LOG_FORMAT = "{}\t{}\t{}\t{}\t{} ms";
+
     private final String MDC_IDENTIFIER = MDC_TAG.ID.getValue();
     private final String xRequestIdHeaderAttribute = HttpHeaderEnum.X_REQUEST_ID.getAttribute();
     private final String xRequestTime = HttpHeaderEnum.X_REQUEST_TIME.getAttribute();
@@ -65,16 +67,10 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
             containerResponseContext.getHeaders().addFirst(xRequestIdHeaderAttribute, xRequestIdHeader);
         }
 
-        String format = "{}\t{}\t{}\t{} ms";
-        if (duration > 1000) {
-            duration = duration / 1000.0;
-            format = "{}\t{}\t{}\t{} s";
-        }
-
         if (log.isInfoEnabled()) {
-            log.info(format, ContainerLogger.getSimpleResponseLogMessage(containerRequestContext, containerResponseContext), start, end, duration);
+            log.info(RESPONSE_LOG_FORMAT, ContainerLogger.getSimpleResponseLogMessage(containerRequestContext, containerResponseContext), start, end, duration);
         } else if (log.isDebugEnabled()) {
-            log.debug(format, ContainerLogger.getDetailedResponseLogMessage(containerRequestContext, containerResponseContext), start, end, duration);
+            log.debug(RESPONSE_LOG_FORMAT, ContainerLogger.getDetailedResponseLogMessage(containerRequestContext, containerResponseContext), start, end, duration);
         }
         MDC.remove(MDC_IDENTIFIER);
         containerRequestContext.removeProperty(xRequestTime);
