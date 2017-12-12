@@ -65,7 +65,7 @@ public class BookingNoticeMatcher {
     }
 
     private Map<String, AllocationBookingIdentifiers> newAllocationMatching(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNotices) {
-        Map<String, Allocation> ffRefToAllocationMap = allocationMatchingService.matchAllocations(inttraPrincipal, getRequestNotices(bookingNotices));
+        Map<String, Allocation> ffRefToAllocationMap = bookingNoticeMatcherHelper.matchAllocations(inttraPrincipal, getRequestNotices(bookingNotices));
         ffRefToAllocationMap.forEach((ffRef, allocation) -> {
                     Optional<BookingNotice> bookingNotice = getRequestNoticesByFFRef(bookingNotices, ffRef);
                     if (bookingNotice.isPresent()) {
