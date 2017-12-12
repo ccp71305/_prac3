@@ -98,12 +98,23 @@ public class ForecastService {
     public Forecast save(final InttraPrincipal inttraPrincipal, final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
         final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(Collections.singletonList(forecast), inttraPrincipal.getCompanyId());
         forecastEnricher.enrichWithExternalData(forecast, externalData);
-        forecast.setAudit(auditService.generateAudit(forecast, inttraPrincipal));
+        setForecastAudit(inttraPrincipal, forecast);
 
         Forecast forecastSaved = forecastDao.save(forecast);
         contractTrackerService.updateForecastTrackers(forecast);
         forecastOutboundEnricher.enrich(forecastSaved);
         return forecastSaved;
+    }
+
+    private void setForecastAudit(InttraPrincipal inttraPrincipal, Forecast forecast) {
+        if (forecast.getUniqueId() != null) {
+            Optional<Forecast> existingForecast = forecastDao.findOne(forecast.getUniqueId());
+            if (existingForecast.isPresent()) {
+                forecast.setAudit(auditService.generateAudit(existingForecast.get(), inttraPrincipal));
+            } else {
+                forecast.setAudit(auditService.generateAudit(forecast, inttraPrincipal));
+            }
+        }
     }
 
     public void delete(final InttraPrincipal inttraPrincipal, final String uniqueId) {
