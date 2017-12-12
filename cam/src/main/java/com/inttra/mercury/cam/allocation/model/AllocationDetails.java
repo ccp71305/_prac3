@@ -13,7 +13,6 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class AllocationDetails {
 
     private String allocationId;
@@ -24,9 +23,9 @@ public class AllocationDetails {
 
     private int yearAndWeek;
 
-    private int quantity;
+    private Integer containerQuantity;
 
-    private int teuQuantity;
+    private int allocatedTeu;
 
     private double bookedTeu;
 

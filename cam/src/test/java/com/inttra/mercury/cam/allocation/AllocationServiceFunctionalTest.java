@@ -63,7 +63,7 @@ public class AllocationServiceFunctionalTest extends AllocationServiceTestFixtur
         //then
         assertThat(allocationDetailsList).isNotEmpty().hasSize(1);
         AllocationDetails allocationDetails = allocationDetailsList.get(0);
-        assertThat(allocationDetails.getTeuQuantity()).isEqualTo(quantity);
+        assertThat(allocationDetails.getAllocatedTeu()).isEqualTo(quantity);
 
         assertThat(allocationDetails.getAudit()).isNotNull();
 
@@ -85,7 +85,10 @@ public class AllocationServiceFunctionalTest extends AllocationServiceTestFixtur
 
         //when
         HttpResponse createAllocationResponse = updateAllocations(100, forecast1.getUniqueId(), supply1.getUniqueId());
-        HttpResponse updateAllocationResponse = updateAllocations(500, forecast1.getUniqueId(), supply1.getUniqueId());
+
+        int allocatedTeu = 500;
+        int containerQuantity = allocatedTeu / 2; //1 container is 2 TEU
+        HttpResponse updateAllocationResponse = updateAllocations(allocatedTeu, forecast1.getUniqueId(), supply1.getUniqueId());
 
         HttpResponse readyToBookResponse = getAllocations();
 
@@ -100,7 +103,8 @@ public class AllocationServiceFunctionalTest extends AllocationServiceTestFixtur
         //then
         assertThat(allocationDetailsList).isNotEmpty().hasSize(1);
         AllocationDetails allocationDetails = allocationDetailsList.get(0);
-        assertThat(allocationDetails.getTeuQuantity()).isEqualTo(500);
+        assertThat(allocationDetails.getAllocatedTeu()).isEqualTo(allocatedTeu);
+        assertThat(allocationDetails.getContainerQuantity()).isEqualTo(containerQuantity);
 
         Audit audit = allocationDetails.getAudit();
         assertThat(audit).isNotNull();

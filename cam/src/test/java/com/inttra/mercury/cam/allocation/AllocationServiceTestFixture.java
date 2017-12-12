@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.allocation;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
+import com.inttra.mercury.cam.allocation.model.RichAllocationToAllocationDetailsMapper;
 import com.inttra.mercury.cam.allocation.resources.AllocationResource;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.allocation.service.ForecastToRichAllocationsMapper;
@@ -14,6 +15,7 @@ import com.inttra.mercury.cam.core.enricher.SupplyPortOfLoadEnricher;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 import com.inttra.mercury.cam.core.service.external.CachingCarrierServicePortsService;
+import com.inttra.mercury.cam.core.service.external.CachingContainerTypeService;
 import com.inttra.mercury.cam.core.service.external.CachingCountryToContinentService;
 import com.inttra.mercury.cam.forecast.service.ForecastEnricher;
 import com.inttra.mercury.cam.forecast.service.ForecastExternalDataReceiver;
@@ -60,7 +62,7 @@ public class AllocationServiceTestFixture extends TestDataContext {
 
     private final ForecastToRichAllocationsMapper forecastToRichAllocationsMapper = new ForecastToRichAllocationsMapper(supplyDao);
     private final AllocationService allocationService = new AllocationService(supplyService, forecastService,
-            forecastToRichAllocationsMapper, auditService);
+            forecastToRichAllocationsMapper, new RichAllocationToAllocationDetailsMapper(new CachingContainerTypeService(containerTypeService)), auditService);
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()

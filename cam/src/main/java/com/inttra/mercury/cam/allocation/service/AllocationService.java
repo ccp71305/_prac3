@@ -6,10 +6,10 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.exceptions.ForecastSupplyNotFoundException;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.model.AllocationDetails;
+import com.inttra.mercury.cam.allocation.model.RichAllocation;
 import com.inttra.mercury.cam.allocation.model.RichAllocationToAllocationDetailsMapper;
 import com.inttra.mercury.cam.allocation.search.PortOfLoadPredicate;
 import com.inttra.mercury.cam.core.model.Audit;
-import com.inttra.mercury.cam.allocation.model.RichAllocation;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -36,16 +36,17 @@ public class AllocationService {
     private final SupplyService supplyService;
     private final ForecastService forecastService;
     private final ForecastToRichAllocationsMapper forecastToRichAllocationsMapper;
-    private final RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper = new RichAllocationToAllocationDetailsMapper();
+    private final RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper;
     private final AuditService auditService;
 
     @Inject
     public AllocationService(SupplyService supplyService,
                              ForecastService forecastService,
-                             ForecastToRichAllocationsMapper forecastToRichAllocationsMapper, AuditService auditService) {
+                             ForecastToRichAllocationsMapper forecastToRichAllocationsMapper, RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper, AuditService auditService) {
         this.supplyService = supplyService;
         this.forecastService = forecastService;
         this.forecastToRichAllocationsMapper = forecastToRichAllocationsMapper;
+        this.richAllocationToAllocationDetailsMapper = richAllocationToAllocationDetailsMapper;
         this.auditService = auditService;
     }
 

@@ -93,7 +93,7 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
     protected ForecastService forecastService = new ForecastService(forecastDaoUpd, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, outboundForecastEnricher, contractTrackerService);
     private AllocationCriteriaBuilder allocationCriteriaBuilder = new AllocationCriteriaBuilder(networkParticipantClientMock, geographyClientMock,
             containerTypeService);
-    protected AllocationService allocationService = new AllocationService(supplyService, forecastService, new ForecastToRichAllocationsMapper(supplyDaoUpd), auditService);
+    protected AllocationService allocationService = new AllocationService(supplyService, forecastService, new ForecastToRichAllocationsMapper(supplyDaoUpd), null, auditService);
     private AllocationMatchingService allocationMatchingService = new AllocationMatchingService(allocationService, allocationCriteriaBuilder, forecastService);
     private BookingNoticeMatcherHelper bookingNoticeMatcherHelper = new BookingNoticeMatcherHelper(allocationMatchingService, bookingNoticeDao,
             supplyService, contractService, networkParticipantClientMock);
