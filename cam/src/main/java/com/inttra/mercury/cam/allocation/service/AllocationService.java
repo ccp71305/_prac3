@@ -67,8 +67,8 @@ public class AllocationService {
         final Supply supply = optionalSupply.get();
 
         if (quantity > 0) {
-            supply.setAllocations(this.updateAllocation(supply.getAllocations(), allocation));
-            forecast.setAllocations(this.updateAllocation(forecast.getAllocations(), allocation));
+            supply.setAllocations(this.updateAllocation(supply.getAllocations(), allocation, user));
+            forecast.setAllocations(this.updateAllocation(forecast.getAllocations(), allocation, user));
         } else if (quantity == 0) {
             supply.setAllocations(this.deleteAllocation(supply.getAllocations(), allocation));
             forecast.setAllocations(this.deleteAllocation(forecast.getAllocations(), allocation));
@@ -102,12 +102,15 @@ public class AllocationService {
     }
 
     private List<Allocation> updateAllocation(final List<Allocation> allocations,
-                                              final Allocation allocation) {
+                                              final Allocation allocation, InttraPrincipal user) {
         final List<Allocation> results = allocations == null ? new ArrayList<>() : allocations;
         final Optional<Allocation> optionalAllocation = results.stream()
                 .filter(a -> a.equals(allocation))
                 .findFirst();
-        optionalAllocation.ifPresent(a -> a.setQuantity(allocation.getQuantity()));
+        optionalAllocation.ifPresent(a -> {
+            a.setQuantity(allocation.getQuantity());
+            a.setAudit(auditService.generateAudit(a, user));
+        });
         if (!optionalAllocation.isPresent()) {
             results.add(allocation);
         }

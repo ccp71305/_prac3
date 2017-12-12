@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.readytobook;
+package com.inttra.mercury.cam.allocation;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
@@ -33,7 +33,7 @@ import org.junit.Rule;
 
 import java.util.Optional;
 
-public class ReadyToBookServiceTestFixture extends TestDataContext {
+public class AllocationServiceTestFixture extends TestDataContext {
 
     private AuditService auditService = new AuditService(CLOCK);
 
