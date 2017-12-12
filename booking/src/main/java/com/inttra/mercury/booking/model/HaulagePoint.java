@@ -1,0 +1,22 @@
+package com.inttra.mercury.booking.model;
+
+import java.time.LocalDate;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
+import com.inttra.mercury.booking.dynamodb.LocalDateTypeConverter;
+
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@DynamoDBDocument
+public class HaulagePoint {
+
+	private HaulageParty party;
+	
+	@DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
+	private LocalDate date;
+	
+}

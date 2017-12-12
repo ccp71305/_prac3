@@ -73,7 +73,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         Forecast forecast = TestUtil.fromJson(forecastJson, Forecast.class);
         forecastList.add(forecast);
         given(forecastDaoUpd.findOne("660eac2a-7bc2-4a36-805b-c6cd30bb1d04")).willReturn(Optional.of(forecast));
-        given(forecastDaoUpd.findForecasts(190, new YearAndWeek(2017, 48), new YearAndWeek(2017, 48))).willReturn(forecastList);
+        given(forecastDaoUpd.findAllocatedForecasts(190, new YearAndWeek(2017, 48), new YearAndWeek(2017, 48))).willReturn(forecastList);
     }
 
     private void buildSupply() throws Exception {

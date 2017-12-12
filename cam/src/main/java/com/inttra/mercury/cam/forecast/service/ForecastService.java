@@ -64,17 +64,21 @@ public class ForecastService {
         return forecasts;
     }
 
+    public List<Forecast> findAllocated(final int inttraCompanyId,
+                                        final YearAndWeek from,
+                                        final YearAndWeek to) {
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
+        List<Forecast> forecasts = forecastDao.findAllocatedForecasts(globalParticipantId, from, to);
+        forecastOutboundEnricher.enrich(forecasts);
+        return forecasts;
+    }
+
     public Optional<Forecast> findOne(final int inttraCompanyId, final String forecastId) {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         Optional<Forecast> forecast = forecastDao.findOne(forecastId)
                 .filter(s -> s.getGlobalParticipantId() == globalParticipantId);
         forecast.ifPresent(forecastOutboundEnricher::enrich);
         return forecast;
-    }
-
-    public List<Forecast> findall(final int inttraCompanyId) throws NetworkParticipantNotFoundException {
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-        return forecastDao.findAll().stream().filter(s -> s.getGlobalParticipantId() == globalParticipantId).collect(Collectors.toList());
     }
 
     public List<Forecast> save(final User user,
@@ -98,6 +102,7 @@ public class ForecastService {
 
         Forecast forecastSaved = forecastDao.save(forecast);
         contractTrackerService.updateForecastTrackers(forecast);
+        forecastOutboundEnricher.enrich(forecastSaved);
         return forecastSaved;
     }
 

@@ -6,12 +6,10 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.exceptions.ForecastSupplyNotFoundException;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.model.AllocationDetails;
-import com.inttra.mercury.cam.allocation.model.RichAllocation;
-import com.inttra.mercury.cam.allocation.search.CarrierParticipantPredicate;
-import com.inttra.mercury.cam.allocation.search.CustomerParticipantPredicate;
-import com.inttra.mercury.cam.allocation.search.ForecastWithAllocationsPredicate;
+import com.inttra.mercury.cam.allocation.model.RichAllocationToAllocationDetailsMapper;
 import com.inttra.mercury.cam.allocation.search.PortOfLoadPredicate;
 import com.inttra.mercury.cam.core.model.Audit;
+import com.inttra.mercury.cam.allocation.model.RichAllocation;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -27,7 +25,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Predicate;
 
 import static java.util.stream.Collectors.toList;
 
@@ -39,8 +36,8 @@ public class AllocationService {
     private final SupplyService supplyService;
     private final ForecastService forecastService;
     private final ForecastToRichAllocationsMapper forecastToRichAllocationsMapper;
-    private final AuditService auditService;
     private final RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper = new RichAllocationToAllocationDetailsMapper();
+    private final AuditService auditService;
 
     @Inject
     public AllocationService(SupplyService supplyService,
@@ -70,8 +67,8 @@ public class AllocationService {
         final Supply supply = optionalSupply.get();
 
         if (quantity > 0) {
-            supply.setAllocations(this.updateAllocation(supply.getAllocations(), allocation));
-            forecast.setAllocations(this.updateAllocation(forecast.getAllocations(), allocation));
+            supply.setAllocations(this.updateAllocation(supply.getAllocations(), allocation, user));
+            forecast.setAllocations(this.updateAllocation(forecast.getAllocations(), allocation, user));
         } else if (quantity == 0) {
             supply.setAllocations(this.deleteAllocation(supply.getAllocations(), allocation));
             forecast.setAllocations(this.deleteAllocation(forecast.getAllocations(), allocation));
@@ -105,12 +102,15 @@ public class AllocationService {
     }
 
     private List<Allocation> updateAllocation(final List<Allocation> allocations,
-                                              final Allocation allocation) {
+                                              final Allocation allocation, InttraPrincipal user) {
         final List<Allocation> results = allocations == null ? new ArrayList<>() : allocations;
         final Optional<Allocation> optionalAllocation = results.stream()
                 .filter(a -> a.equals(allocation))
                 .findFirst();
-        optionalAllocation.ifPresent(a -> a.setQuantity(allocation.getQuantity()));
+        optionalAllocation.ifPresent(a -> {
+            a.setQuantity(allocation.getQuantity());
+            a.setAudit(auditService.generateAudit(a, user));
+        });
         if (!optionalAllocation.isPresent()) {
             results.add(allocation);
         }
@@ -126,7 +126,7 @@ public class AllocationService {
     }
 
     public List<Allocation> findAllocations(String ffRef, AllocationSearchCriteria searchCriteria) {
-        List<Forecast> forecasts = forecastService.find(searchCriteria.getInttraCompanyId(), YearAndWeek.valueOf(searchCriteria.getYearWeek()),
+        List<Forecast> forecasts = forecastService.findAllocated(searchCriteria.getInttraCompanyId(), YearAndWeek.valueOf(searchCriteria.getYearWeek()),
                 YearAndWeek.valueOf(searchCriteria.getYearWeek()));
 
         List<Forecast> forecastsFiltered = filterByForecast(searchCriteria, forecasts);
@@ -142,8 +142,9 @@ public class AllocationService {
     }
 
     private List<RichAllocation> filterBySupply(AllocationSearchCriteria searchCriteria, List<Forecast> forecastsFiltered) {
-        return forecastsFiltered.stream().flatMap(forecastToRichAllocationsMapper)
-                .filter(new CarrierParticipantPredicate(searchCriteria.getCarrierParticipantId(), false))
+        return forecastsFiltered.stream()
+                .flatMap(forecastToRichAllocationsMapper)
+                .filter(allocation -> searchCriteria.getCarrierParticipantId().equals(allocation.getSupply().getDetails().getCarrierParticipantId()))
                 .filter(allocation -> searchCriteria.getContractNumber().equalsIgnoreCase(allocation.getSupply().getDetails().getContractNumber()))
                 .collect(toList());
     }
@@ -156,15 +157,18 @@ public class AllocationService {
 
     private List<Forecast> filterByForecast(AllocationSearchCriteria searchCriteria, List<Forecast> forecasts) {
         return forecasts.stream()
-                .filter(new ForecastWithAllocationsPredicate())
-                .filter(filterByParties(searchCriteria.getConsignee(), searchCriteria.getConsignor()))
+                .filter(forecast -> filterByParties(searchCriteria, forecast))
                 .filter(forecast -> searchCriteria.getPortOfDischargeLocationId().equals(forecast.getDetails().getPortOfDischarge().getLocationId()))
                 .collect(toList());
     }
 
-    private Predicate<Forecast> filterByParties(Integer consignee, Integer consignor) {
-        return new CustomerParticipantPredicate(consignee, false)
-                .or(new CustomerParticipantPredicate(consignor, false));
+    private boolean filterByParties(AllocationSearchCriteria searchCriteria, Forecast forecast) {
+        Integer consigneeParticipantId = searchCriteria.getConsignee();
+        Integer consignorParticipantId = searchCriteria.getConsignor();
+        Integer forecastCustParticipantId = forecast.getDetails().getCustomerParticipantId();
+
+        return (consigneeParticipantId != null && consigneeParticipantId.equals(forecastCustParticipantId) ||
+                (consignorParticipantId != null && consignorParticipantId.equals(forecastCustParticipantId)));
     }
 
     private List<Allocation> updateAllocationWithBookingInfo(final List<Allocation> allocations,
@@ -185,7 +189,6 @@ public class AllocationService {
         }
         return results;
     }
-
 
     public List<Allocation> updateAllocationsWithBookingInfo(Allocation allocation,
                                                              final InttraPrincipal inttraPrincipal) {
@@ -217,11 +220,9 @@ public class AllocationService {
     }
 
     public Optional<Allocation> findAllocations(final InttraPrincipal inttraPrincipal, String identifier) {
-        List<Forecast> forecasts = forecastService.findall(inttraPrincipal.getCompanyId());
+        List<Forecast> forecasts = forecastService.findAllocated(inttraPrincipal.getCompanyId(), YearAndWeek.MIN, YearAndWeek.MAX);
         return forecasts.stream()
-                .filter(new ForecastWithAllocationsPredicate())
-                .flatMap(forecast ->
-                        forecast.getAllocations().stream())
+                .flatMap(forecast -> forecast.getAllocations().stream())
                 .filter(allocation ->
                         (identifier != null && identifier.equals(allocation.getFFReferenceNumber())) ||
                                 (identifier != null && identifier.equals(allocation.getInttraReferenceNumber()))
@@ -229,20 +230,11 @@ public class AllocationService {
                 .findFirst();
     }
 
-    public List<AllocationDetails> getRichAllocations(InttraPrincipal principal, int yearAndWeekFrom, int yearAndWeekTo,
-                                                      Integer portOfLoadLocationId,
-                                                      Integer customerParticipantId,
-                                                      Integer carrierParticipantId) {
-        List<Forecast> forecasts = forecastService.find(principal.getCompanyId(),
-                YearAndWeek.valueOf(yearAndWeekFrom),
-                YearAndWeek.valueOf(yearAndWeekTo));
+    public List<AllocationDetails> getAllocationDetails(InttraPrincipal user, YearAndWeek yearAndWeekFrom, YearAndWeek yearAndWeekTo) {
+        List<Forecast> forecasts = forecastService.findAllocated(user.getCompanyId(), yearAndWeekFrom, yearAndWeekTo);
 
         return forecasts.stream()
-                .filter(new ForecastWithAllocationsPredicate())
-                .filter(new CustomerParticipantPredicate(customerParticipantId, true))
                 .flatMap(forecastToRichAllocationsMapper)
-                .filter(new PortOfLoadPredicate(portOfLoadLocationId, true))
-                .filter(new CarrierParticipantPredicate(carrierParticipantId, true))
                 .map(richAllocationToAllocationDetailsMapper)
                 .collect(toList());
     }

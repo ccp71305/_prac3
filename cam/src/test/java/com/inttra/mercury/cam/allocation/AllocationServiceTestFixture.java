@@ -58,8 +58,10 @@ public class AllocationServiceTestFixture extends TestDataContext {
             supplyFactory, auditService, supplyEnricher, contractTrackerService);
 
 
-    protected final AllocationService allocationService = new AllocationService(supplyService, forecastService,
-            new ForecastToRichAllocationsMapper(supplyDao), auditService);
+    private final ForecastToRichAllocationsMapper forecastToRichAllocationsMapper = new ForecastToRichAllocationsMapper(supplyDao);
+    private final AllocationService allocationService = new AllocationService(supplyService, forecastService,
+            forecastToRichAllocationsMapper, auditService);
+
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
             .setTestContainerFactory(new GrizzlyWebTestContainerFactory())

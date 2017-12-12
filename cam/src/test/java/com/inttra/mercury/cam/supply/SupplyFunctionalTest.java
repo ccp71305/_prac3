@@ -10,6 +10,7 @@ import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
@@ -19,6 +20,8 @@ import static java.util.Collections.emptyList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class SupplyFunctionalTest extends SupplyTestFixture {
+
+    public static final String TEST_COMMENTS = "Süd is good comment.";
 
     @Test
     public void shouldStoreSupplies() throws Exception {
@@ -65,6 +68,11 @@ public class SupplyFunctionalTest extends SupplyTestFixture {
         List<Supply> savedSupplies = supplyDao.findSupplies(GLOBAL_PARTICIPANT_ID,
                 YearAndWeek.valueOf(201701), YearAndWeek.valueOf(201852));
         assertThat(savedSupplies).isNotEmpty();
+
+        List<String> commentsList = savedSupplies.stream()
+                .map(supply -> supply.getDetails().getComments())
+                .collect(Collectors.toList());
+        assertThat(commentsList).contains(null, TEST_COMMENTS);
     }
 
     @Test

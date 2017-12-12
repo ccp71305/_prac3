@@ -87,8 +87,13 @@ public class SupplyService {
         if (supplyOptional.isPresent()) {
             Supply supply = supplyOptional.get();
             supply.setTeuQuantity(changedSupply.getTeuQuantity());
+            if (changedSupply.getDetails() != null) {
+                supply.getDetails().setComments(changedSupply.getDetails().getComments());
+            }
             supply.setAudit(auditService.generateAudit(supply, user));
-            return supplyDao.save(supply);
+            Supply supplySaved = supplyDao.save(supply);
+            supplyOutboundEnricher.enrich(supplySaved);
+            return supplySaved;
         }
         throw new CannotEditSupplyException("Supply not found");
     }

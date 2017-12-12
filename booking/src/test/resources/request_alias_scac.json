@@ -1,0 +1,19 @@
+{
+    "senderId" : "INTTRA",
+    "payloadId" : "48c460d6d9288f57c25b8f7d157138b2",
+    "timestamp" : "2013-04-10T09:45:47Z",
+    "exportXlogId" : "716074827",
+    "tracingTokens" : [],
+    "action" : "REQUEST",
+    "sequenceNumber" : "1",
+    "messageDate" : "2013-04-10T09:45:47Z",
+    "creationDate" : "2013-04-10T09:45:47Z",
+    "contacts" : [
+    ],
+    "moveType" : "DOOR_TO_DOOR",
+    "locations" : [
+    ],
+    "parties": [ { "role" : "CARRIER", "partyId" : "MAEU" },
+		 { "role" : "SUBMITTER", "partyId" : "CA20" } ]
+}
+
