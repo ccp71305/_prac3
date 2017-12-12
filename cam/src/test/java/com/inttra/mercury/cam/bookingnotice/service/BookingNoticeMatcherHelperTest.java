@@ -2,11 +2,11 @@ package com.inttra.mercury.cam.bookingnotice.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.allocation.model.Allocation;
-import com.inttra.mercury.cam.allocation.service.AllocationSearchCriteria;
-import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.Reference;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
+import com.inttra.mercury.cam.redshift.model.BookingState;
+import com.inttra.mercury.cam.redshift.model.ReferenceType;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -41,19 +41,9 @@ public class BookingNoticeMatcherHelperTest {
     @Mock
     private InttraPrincipal inttraPrincipal;
 
-    @Mock
-    private AllocationService allocationService;
-
-    @Mock
-    private AllocationSearchCriteria allocationSearchCriteria;
-
     private BookingNotice externalConfirmBNWithCarrierBNFFRef;
     private BookingNotice inttraConfirmWithCarrierBN;
     private BookingNotice externalConfirmWithCarrierBN;
-
-    @Mock
-    private AllocationCriteriaBuilder allocationMatchingHelper;
-
     private Allocation allocation;
     private BookingNotice externalRequestBookingNotice;
 
@@ -61,28 +51,29 @@ public class BookingNoticeMatcherHelperTest {
     public void setUp() throws Exception {
         externalConfirmBNWithCarrierBNFFRef = BookingNotice.builder()
                 .createdDateTimeUTC(LocalDateTime.now())
-                .source("External")
+                .source(BookingNoticeSourceType.External.toString())
                 .freightForwarderReference("FFREF")
-                .references(Arrays.asList(new Reference("CarrierBookingNumber", "99999"),
-                        new Reference("FFReferenceNumber", "FFREF")))
-                .state("Confirm")
+                .references(Arrays.asList(new Reference(ReferenceType.CarrierBookingNumber.getCode(), "99999"),
+                        new Reference(ReferenceType.FFReferenceNumber.getCode(), "FFREF")))
+                .state(BookingState.CONFIRM.getCode())
                 .build();
+
 
         inttraConfirmWithCarrierBN = BookingNotice.builder()
                 .createdDateTimeUTC(LocalDateTime.now())
-                .source("Inttra")
+                .source(BookingNoticeSourceType.INTTRA.toString())
                 .inttraReference("INTTRAREF")
-                .references(Arrays.asList(new Reference("CarrierBookingNumber", "99999")))
-                .state("Confirm")
+                .references(Arrays.asList(new Reference(ReferenceType.CarrierBookingNumber.getCode(), "99999")))
+                .state(BookingState.CONFIRM.getCode())
                 .build();
 
         externalConfirmWithCarrierBN = BookingNotice.builder()
                 .createdDateTimeUTC(LocalDateTime.now())
-                .source("External")
+                .source(BookingNoticeSourceType.External.toString())
                 .freightForwarderReference("FFREF")
-                .references(Arrays.asList(new Reference("CarrierBookingNumber", "99999"),
-                        new Reference("FFReferenceNumber", "FFREF")))
-                .state("Confirm")
+                .references(Arrays.asList(new Reference(ReferenceType.CarrierBookingNumber.getCode(), "99999"),
+                        new Reference(ReferenceType.FFReferenceNumber.getCode(), "FFREF")))
+                .state(BookingState.CONFIRM.getCode())
                 .build();
         allocation = new Allocation();
         allocation.setAllocationId("ALLOCATION_ID");
@@ -90,9 +81,9 @@ public class BookingNoticeMatcherHelperTest {
 
         externalRequestBookingNotice = BookingNotice.builder()
                 .createdDateTimeUTC(LocalDateTime.now())
-                .source("External")
-                .references(Arrays.asList(new Reference("FFReferenceNumber", "FFREF")))
-                .state("Request")
+                .source(BookingNoticeSourceType.External.toString())
+                .references(Arrays.asList(new Reference(ReferenceType.FFReferenceNumber.getCode(), "FFREF")))
+                .state(BookingState.REQUEST.getCode())
                 .build();
 
     }
