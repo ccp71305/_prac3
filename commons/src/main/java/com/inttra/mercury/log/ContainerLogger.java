@@ -22,7 +22,7 @@ public class ContainerLogger extends FilterLogger {
      */
     public static String getSimpleRequestLogMessage(ContainerRequestContext containerRequestContext) {
         ContainerLogger containerLogger = new ContainerLogger();
-        return containerLogger.createSimpleRequestLogMessage(containerRequestContext);
+        return containerLogger.removeNewlineChars(containerLogger.createSimpleRequestLogMessage(containerRequestContext));
     }
 
     /**
@@ -32,7 +32,7 @@ public class ContainerLogger extends FilterLogger {
      */
     public static String getDetailedRequestLogMessage(ContainerRequestContext containerRequestContext) {
         ContainerLogger containerLogger = new ContainerLogger();
-        return containerLogger.createDetailedRequestLogMessage(containerRequestContext);
+        return containerLogger.removeNewlineChars(containerLogger.createDetailedRequestLogMessage(containerRequestContext));
     }
 
     /**
@@ -44,7 +44,7 @@ public class ContainerLogger extends FilterLogger {
     public static String getSimpleResponseLogMessage(ContainerRequestContext containerRequestContext,
                                                  ContainerResponseContext containerResponseContext) {
         ContainerLogger containerLogger = new ContainerLogger();
-        return containerLogger.createSimpleResponseLogMessage(containerRequestContext,containerResponseContext);
+        return containerLogger.removeNewlineChars(containerLogger.createSimpleResponseLogMessage(containerRequestContext,containerResponseContext));
     }
 
     /**
@@ -56,7 +56,7 @@ public class ContainerLogger extends FilterLogger {
     public static String getDetailedResponseLogMessage(ContainerRequestContext containerRequestContext,
                                                    ContainerResponseContext containerResponseContext) {
         ContainerLogger containerLogger = new ContainerLogger();
-        return containerLogger.createDetailedResponseLogMessage(containerRequestContext,containerResponseContext);
+        return containerLogger.removeNewlineChars(containerLogger.createDetailedResponseLogMessage(containerRequestContext,containerResponseContext));
     }
 
     /**

@@ -23,7 +23,8 @@ import java.util.UUID;
 @Priority(10000)
 @Slf4j
 public class JerseyClientRequestLoggingFilter implements ClientRequestFilter, ClientResponseFilter {
-    private final static String RESPONSE_LOG_FORMAT = "{}\t{}\t{}\t{}\t{} ms";
+    private final static String REQUEST_LOG_FORMAT = "ID:{}\t{}";
+    private final static String RESPONSE_LOG_FORMAT = "ID:{}\t{}\t{}\t{}\t{} ms";
 
     private final String xRequestServiceId = HttpHeaderEnum.X_REQUEST_SERVICE_ID.getAttribute();
     private final String xRequestServiceTime = HttpHeaderEnum.X_REQUEST_SERVICE_TIME.getAttribute();
@@ -34,9 +35,9 @@ public class JerseyClientRequestLoggingFilter implements ClientRequestFilter, Cl
         String serviceId = UUID.randomUUID().toString();
         clientRequestContext.setProperty(xRequestServiceId, serviceId);
         if (log.isInfoEnabled()) {
-            log.info("{}\t{}",serviceId,ClientLogger.getSimpleRequestLogMessage(clientRequestContext));
+            log.info(REQUEST_LOG_FORMAT,serviceId,ClientLogger.getSimpleRequestLogMessage(clientRequestContext));
         } else  if (log.isDebugEnabled()) {
-            log.debug("{}\t{}",serviceId,ClientLogger.getDetailedRequestLogMessage(clientRequestContext));
+            log.debug(REQUEST_LOG_FORMAT,serviceId,ClientLogger.getDetailedRequestLogMessage(clientRequestContext));
         }
     }
 

@@ -181,7 +181,8 @@ public class ScheduleService {
      */
     private Function<Integer, CompletableFuture<List<Schedule>>> executeScheduleListFuture(
             List<ServiceDiscoveryConfig> serviceDiscoveryApis) {
-        ExecutorService executorService = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors(), new MdcThreadFactory());
+        //ExecutorService executorService = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors(), new MdcThreadFactory());
+        ExecutorService executorService = Executors.newCachedThreadPool(new MdcThreadFactory());
         return (Integer index) -> CompletableFuture.supplyAsync(() -> {
             try {
                 return restExchangeService.exchange(serviceDiscoveryApis.get(index), Map.class);

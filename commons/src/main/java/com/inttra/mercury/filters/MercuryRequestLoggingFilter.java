@@ -28,7 +28,7 @@ import java.util.UUID;
 @Priority(1)
 @Slf4j
 public class MercuryRequestLoggingFilter implements ContainerRequestFilter, ContainerResponseFilter {
-    private final static String RESPONSE_LOG_FORMAT = "{}\t{}\t{}\t{}\t{} ms";
+    private final static String RESPONSE_LOG_FORMAT = "{}\t{}\t{}\t{} ms";
 
     private final String MDC_IDENTIFIER = MDC_TAG.ID.getValue();
     private final String xRequestIdHeaderAttribute = HttpHeaderEnum.X_REQUEST_ID.getAttribute();

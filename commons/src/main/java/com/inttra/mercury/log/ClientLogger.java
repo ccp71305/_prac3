@@ -22,8 +22,8 @@ public class ClientLogger extends FilterLogger {
      * @return - String containing specific request details
      */
     public static String getSimpleRequestLogMessage(ClientRequestContext clientRequestContext) {
-        ClientLogger containerLogger = new ClientLogger();
-        return containerLogger.createSimpleRequestLogMessage(clientRequestContext);
+        ClientLogger clientLogger = new ClientLogger();
+        return clientLogger.removeNewlineChars(clientLogger.createSimpleRequestLogMessage(clientRequestContext));
     }
 
     /**
@@ -32,8 +32,8 @@ public class ClientLogger extends FilterLogger {
      * @return - String containing specific request details
      */
     public static String getDetailedRequestLogMessage(ClientRequestContext clientRequestContext) {
-        ClientLogger containerLogger = new ClientLogger();
-        return containerLogger.createDetailedRequestLogMessage(clientRequestContext);
+        ClientLogger clientLogger = new ClientLogger();
+        return clientLogger.removeNewlineChars(clientLogger.createDetailedRequestLogMessage(clientRequestContext));
     }
 
     /**
@@ -44,8 +44,8 @@ public class ClientLogger extends FilterLogger {
      */
     public static String getSimpleResponseLogMessage(ClientRequestContext clientRequestContext,
                                                      ClientResponseContext clientResponseContext) {
-        ClientLogger containerLogger = new ClientLogger();
-        return containerLogger.createSimpleResponseLogMessage(clientRequestContext,clientResponseContext);
+        ClientLogger clientLogger = new ClientLogger();
+        return clientLogger.removeNewlineChars(clientLogger.createSimpleResponseLogMessage(clientRequestContext,clientResponseContext));
     }
 
     /**
@@ -56,8 +56,8 @@ public class ClientLogger extends FilterLogger {
      */
     public static String getDetailedResponseLogMessage(ClientRequestContext clientRequestContext,
                                                        ClientResponseContext clientResponseContext) {
-        ClientLogger containerLogger = new ClientLogger();
-        return containerLogger.createDetailedResponseLogMessage(clientRequestContext, clientResponseContext);
+        ClientLogger clientLogger = new ClientLogger();
+        return clientLogger.removeNewlineChars(clientLogger.createDetailedResponseLogMessage(clientRequestContext, clientResponseContext));
     }
 
     /**
