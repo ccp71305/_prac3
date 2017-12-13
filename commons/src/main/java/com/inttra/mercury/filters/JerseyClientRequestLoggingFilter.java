@@ -23,8 +23,11 @@ import java.util.UUID;
 @Priority(10000)
 @Slf4j
 public class JerseyClientRequestLoggingFilter implements ClientRequestFilter, ClientResponseFilter {
+    // Format: ID }TAB} message
     private final static String REQUEST_LOG_FORMAT = "ID:{}\t{}";
-    private final static String RESPONSE_LOG_FORMAT = "ID:{}\t{}\t{}\t{}\t{} ms";
+
+    // Format: ID }TAB} message [TAB} duration in milliseconds
+    private final static String RESPONSE_LOG_FORMAT = "ID:{}\t{}\tduration: {} ms";
 
     private final String xRequestServiceId = HttpHeaderEnum.X_REQUEST_SERVICE_ID.getAttribute();
     private final String xRequestServiceTime = HttpHeaderEnum.X_REQUEST_SERVICE_TIME.getAttribute();
@@ -51,9 +54,9 @@ public class JerseyClientRequestLoggingFilter implements ClientRequestFilter, Cl
         String serviceId = getServiceId(clientRequestContext);
 
         if (log.isDebugEnabled()) {
-            log.debug(RESPONSE_LOG_FORMAT, serviceId, ClientLogger.getDetailedResponseLogMessage(clientRequestContext, clientResponseContext), start, end, duration);
+            log.debug(RESPONSE_LOG_FORMAT, serviceId, ClientLogger.getDetailedResponseLogMessage(clientRequestContext, clientResponseContext), duration);
         } else if (log.isInfoEnabled()) {
-            log.info(RESPONSE_LOG_FORMAT, serviceId, ClientLogger.getSimpleResponseLogMessage(clientRequestContext, clientResponseContext), start, end, duration);
+            log.info(RESPONSE_LOG_FORMAT, serviceId, ClientLogger.getSimpleResponseLogMessage(clientRequestContext, clientResponseContext), duration);
         }
 
         clientRequestContext.removeProperty(xRequestServiceId);
