@@ -20,6 +20,12 @@ logging:
     "org.coursera.metrics.datadog.transport":
       level: INFO
 
+securityResources:
+  ptuiAuthenticationUri: https://www1.beta.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://mercury-api.beta.inttra.com/network/auth/validate
+  userInfoUri: https://mercury-api.beta.inttra.com/network/auth/validate-user
+  userPrincipalUri: https://mercury-api.beta.inttra.com/network/auth/principal
+
 jerseyClient:
   minThreads: 32
   maxThreads: 128
@@ -28,12 +34,6 @@ jerseyClient:
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
   timeout: 2s
-
-securityResources:
-  ptuiAuthenticationUri: https://www1.beta.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://mercury-api.beta.inttra.com/network/auth/validate
-  userInfoUri: https://mercury-api.beta.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://mercury-api.beta.inttra.com/network/auth/principal
 
 serviceDefinitions:
   - name: auth
@@ -66,3 +66,14 @@ metrics:
         apiKey: 6e7a9baece7a210a6b377b816338620a
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
+
+# set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
+environment: inttra_qa_booking
+
+# set these when running the local Dynamo emulator
+#regionEndpoint: http://localhost:8000
+#signingRegion: us-west-2
+
+# specify read/write capacity, will be applied to all
+readCapacityUnits: 25
+writeCapacityUnits: 25
