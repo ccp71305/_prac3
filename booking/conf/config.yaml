@@ -1,0 +1,59 @@
+server:
+  type: default
+  rootPath: /booking
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 23493
+  adminConnectors:
+    - type: http
+      port: 23494
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+    "com.amazonaws.auth.profile.internal.BasicProfileConfigLoader":
+      level: ERROR
+
+securityResources:
+  ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: http://localhost:8095/network/auth/validate
+  userInfoUri: http://localhost:8095/network/auth/validate-user
+  userPrincipalUri: http://localhost:8095/network/auth/principal
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+serviceDefinitions:
+  - name: auth
+    uri: http://localhost:8095
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: booking_app
+    clientSecret: UltraSecretKey
+  - name: network-participant
+    uri: http://localhost:8095
+
+
+# set this specify a prefix for DynamoDB tables of the form <acct>_<env>_booking, e.g:
+#environment: inttra_int_booking
+
+# set these when running the local Dynamo emulator
+#regionEndpoint: http://localhost:8000
+#signingRegion: us-west-2
+
+# specify read/write capacity, will be applied to all
+readCapacityUnits: 25
+writeCapacityUnits: 25
