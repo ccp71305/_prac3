@@ -14,6 +14,7 @@ import java.io.IOException;
  * Builds logging messages for requests and responses
  */
 public class ContainerLogger extends FilterLogger {
+    private final static int HTPP_STATUS_200 = 200;
 
     /**
      * Method for creating a simplied request log message
@@ -156,7 +157,11 @@ public class ContainerLogger extends FilterLogger {
     }
 
     private void extractResponseStatus(ContainerResponseContext response) {
-        appendObjectToBuffer("Status", response.getStatus());
+        int status = response.getStatus();
+        appendObjectToBuffer("Status", status);
+        if (status != HTPP_STATUS_200) {
+            extractResponsePayload(response);
+        }
     }
 
     private void extractResponseAttributes(ContainerResponseContext response) {

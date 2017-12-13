@@ -34,10 +34,10 @@ public class JerseyClientRequestLoggingFilter implements ClientRequestFilter, Cl
         clientRequestContext.setProperty(xRequestServiceTime, Instant.now());
         String serviceId = UUID.randomUUID().toString();
         clientRequestContext.setProperty(xRequestServiceId, serviceId);
-        if (log.isInfoEnabled()) {
-            log.info(REQUEST_LOG_FORMAT,serviceId,ClientLogger.getSimpleRequestLogMessage(clientRequestContext));
-        } else  if (log.isDebugEnabled()) {
+        if (log.isDebugEnabled()) {
             log.debug(REQUEST_LOG_FORMAT,serviceId,ClientLogger.getDetailedRequestLogMessage(clientRequestContext));
+        } else if (log.isInfoEnabled()) {
+            log.info(REQUEST_LOG_FORMAT,serviceId,ClientLogger.getSimpleRequestLogMessage(clientRequestContext));
         }
     }
 
@@ -50,11 +50,12 @@ public class JerseyClientRequestLoggingFilter implements ClientRequestFilter, Cl
 
         String serviceId = getServiceId(clientRequestContext);
 
-        if (log.isInfoEnabled()) {
-            log.info(RESPONSE_LOG_FORMAT, serviceId, ClientLogger.getSimpleResponseLogMessage(clientRequestContext, clientResponseContext), start, end, duration);
-        } else if (log.isDebugEnabled()) {
+        if (log.isDebugEnabled()) {
             log.debug(RESPONSE_LOG_FORMAT, serviceId, ClientLogger.getDetailedResponseLogMessage(clientRequestContext, clientResponseContext), start, end, duration);
+        } else if (log.isInfoEnabled()) {
+            log.info(RESPONSE_LOG_FORMAT, serviceId, ClientLogger.getSimpleResponseLogMessage(clientRequestContext, clientResponseContext), start, end, duration);
         }
+
         clientRequestContext.removeProperty(xRequestServiceId);
         clientRequestContext.removeProperty(xRequestServiceTime);
     }

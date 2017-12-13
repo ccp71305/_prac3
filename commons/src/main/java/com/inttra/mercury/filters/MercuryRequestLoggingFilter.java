@@ -46,12 +46,12 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
         if (Strings.isNullOrEmpty(containerRequestContext.getHeaderString(xRequestIdHeaderAttribute))) {
             containerRequestContext.getHeaders().add(xRequestIdHeaderAttribute, mdc_value);
         }
-
-        if (log.isInfoEnabled()) {
-            log.info(ContainerLogger.getSimpleRequestLogMessage(containerRequestContext));
-        } else  if (log.isDebugEnabled()) {
+        if (log.isDebugEnabled()) {
             log.debug(ContainerLogger.getDetailedRequestLogMessage(containerRequestContext));
+        } else if (log.isInfoEnabled()) {
+            log.info(ContainerLogger.getSimpleRequestLogMessage(containerRequestContext));
         }
+
      }
 
     @Override
@@ -67,10 +67,10 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter, Cont
             containerResponseContext.getHeaders().addFirst(xRequestIdHeaderAttribute, xRequestIdHeader);
         }
 
-        if (log.isInfoEnabled()) {
-            log.info(RESPONSE_LOG_FORMAT, ContainerLogger.getSimpleResponseLogMessage(containerRequestContext, containerResponseContext), start, end, duration);
-        } else if (log.isDebugEnabled()) {
+        if (log.isDebugEnabled()) {
             log.debug(RESPONSE_LOG_FORMAT, ContainerLogger.getDetailedResponseLogMessage(containerRequestContext, containerResponseContext), start, end, duration);
+        } else if (log.isInfoEnabled()) {
+            log.info(RESPONSE_LOG_FORMAT, ContainerLogger.getSimpleResponseLogMessage(containerRequestContext, containerResponseContext), start, end, duration);
         }
         MDC.remove(MDC_IDENTIFIER);
         containerRequestContext.removeProperty(xRequestTime);
