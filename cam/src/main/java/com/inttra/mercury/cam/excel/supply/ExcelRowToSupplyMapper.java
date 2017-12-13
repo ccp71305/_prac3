@@ -65,7 +65,7 @@ public class ExcelRowToSupplyMapper {
             List<RatedWeeklyQuantity> ratedWeeklyQuantities = getWeeklyQuantities(supplyExcelRow, portLocationId.orElse(null));
 
             setContract(globalParticipantId, details, supplyExcelRow, errors);
-
+            details.setComments(supplyExcelRow.getComments());
             multiSupply.setDetails(details);
             multiSupply.setSupplies(ratedWeeklyQuantities);
 

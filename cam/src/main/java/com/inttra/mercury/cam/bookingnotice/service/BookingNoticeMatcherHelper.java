@@ -6,6 +6,7 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.contract.model.Booking;
 import com.inttra.mercury.cam.contract.service.ContractService;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.redshift.model.BookingState;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.service.SupplyService;
@@ -17,6 +18,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class BookingNoticeMatcherHelper {
@@ -24,16 +27,34 @@ public class BookingNoticeMatcherHelper {
     private final BookingNoticeDao bookingNoticeDao;
     private final SupplyService supplyService;
     private final ContractService contractService;
+    private final NetworkParticipantServiceClient networkParticipantClient;
 
     @Inject
     public BookingNoticeMatcherHelper(AllocationMatchingService allocationMatchingService, BookingNoticeDao bookingNoticeDao,
-                                      SupplyService supplyService, ContractService contractService) {
+                                      SupplyService supplyService, ContractService contractService,
+                                      NetworkParticipantServiceClient networkParticipantClient) {
         this.allocationMatchingService = allocationMatchingService;
         this.bookingNoticeDao = bookingNoticeDao;
         this.supplyService = supplyService;
         this.contractService = contractService;
+        this.networkParticipantClient = networkParticipantClient;
     }
 
+    Map<String, Allocation> matchAllocations(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNoticesWithRequestState) {
+        return bookingNoticesWithRequestState
+                .stream()
+                .filter(this::freightForwarderRefNotAllocated)
+                .map(allocationMatchingService::matchAllocationsWithBookingNoticeRequest)
+                .filter(Objects::nonNull)
+                .map(allocation -> allocationMatchingService.persist(inttraPrincipal, allocation))
+                .collect(Collectors.toMap(Allocation::getFFReferenceNumber, Function.identity()));
+    }
+
+    private boolean freightForwarderRefNotAllocated(BookingNotice bookingNotice) {
+        return !getBookingNoticesByFFRef(bookingNotice.getFreightForwarderReference())
+                .stream()
+                .anyMatch(bkNotice -> Objects.nonNull(bkNotice.getAllocationId()));
+    }
 
     String findInttraRefFromCarrierBookingNumber(List<BookingNotice> bkNotices) {
         Optional<String> carrierBookingNumber = getCarrierBookingNumber(bkNotices);
@@ -112,11 +133,15 @@ public class BookingNoticeMatcherHelper {
     }
 
     private Optional<String> getCarrierBookingNumber(String inttraRef, Map<String, List<BookingNotice>> inttraRefToBookingNoticesMap) {
-        Optional<String> carrierBN = inttraRefToBookingNoticesMap.entrySet().stream()
-                .flatMap(x -> x.getValue().stream())
-                .filter(x -> Objects.nonNull(x.getCarrierBookingNumber()))
-                .map(BookingNotice::getCarrierBookingNumber)
-                .findFirst();
+        Optional<String> carrierBN = Optional.empty();
+        if (inttraRefToBookingNoticesMap.get(inttraRef) != null) {
+            carrierBN = inttraRefToBookingNoticesMap.get(inttraRef)
+                    .stream()
+                    .filter(Objects::nonNull)
+                    .filter(x -> Objects.nonNull(x.getCarrierBookingNumber()))
+                    .map(BookingNotice::getCarrierBookingNumber)
+                    .findFirst();
+        }
         if (!carrierBN.isPresent()) {
             carrierBN = getBookingNoticesByINTTRARef(inttraRef).stream()
                     .filter(x -> Objects.nonNull(x.getCarrierBookingNumber()))
@@ -151,5 +176,15 @@ public class BookingNoticeMatcherHelper {
         return Optional.ofNullable(bookingNotices).orElse(new ArrayList<>());
     }
 
+    InttraPrincipal createInttraPrincipal(Integer networkParticipantId) {
+        InttraPrincipal inttraPrincipal = new InttraPrincipal();
+        inttraPrincipal.setCompanyId(getBookerInttraCompanyId(networkParticipantId));
+        return inttraPrincipal;
+    }
 
+    private Integer getBookerInttraCompanyId(Integer networkParticipantId) {
+        return networkParticipantClient.getNetworkParticipantById(networkParticipantId)
+                .orElseThrow(() -> new InvalidBookingNoticeException("Can't find inttra id for given network participant id: " + networkParticipantId))
+                .getInttraCompanyId();
+    }
 }

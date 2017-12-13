@@ -20,6 +20,8 @@ public final class YearAndWeek {
     public static final Pattern PATTERN = Pattern.compile(REGEXP);
     private static final int BASE = 100;
     public static final int SIX_DIGITS_SIZE = 6;
+    public static final YearAndWeek MAX = YearAndWeek.valueOf(999952);
+    public static final YearAndWeek MIN = YearAndWeek.valueOf(100001);
 
     private final int week;
     private final int year;

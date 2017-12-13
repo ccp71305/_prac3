@@ -47,6 +47,34 @@ serviceDefinitions:
   - name: carrier-service
     uri: https://mercury-api.beta.inttra.com
 
+redshiftDataSource:
+  driverClass: com.amazon.redshift.jdbc42.Driver
+  user: ${awsps:/inttra2/qa/cam/mercuryservices/redshift/login}
+  password: ${awsps:/inttra2/qa/cam/mercuryservices/redshift/password}
+  url: jdbc:redshift://starsdw.ckwtq04hxc8m.us-east-1.redshift.amazonaws.com:5439/inttrars
+  # Connection pool Settings
+  initialSize: 1
+  minSize: 1
+  maxSize: 5
+
+auditDataSource:
+  driverClass: org.postgresql.Driver
+  user:  ${awsps:/inttra2/qa/cam/mercuryservices/auditdb/login}
+  password: ${awsps:/inttra2/qa/cam/mercuryservices/auditdb/password}
+  url: jdbc:postgresql://stpgudl.cnxcksehojac.us-east-1.rds.amazonaws.com:5432/inttrapg
+  # Connection pool Settings
+  initialSize: 1
+  minSize: 1
+  maxSize: 5
+
+bookingNoticePollerConfig:
+  # Interval between poller executions in seconds
+  bookingNoticePollIntervalInSec: 300
+  # Maximum audit processes to work on in single poll
+  auditProcessQueryLimit: 10
+  # Initial audit process id to start from (later value will be carried by distributed lock)
+  defaultLastAuditProcessId: 21983
+
 # Companies filter for booking import
 parentCompanyInttraIds: [834286]
 

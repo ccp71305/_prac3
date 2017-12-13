@@ -14,9 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -55,35 +53,6 @@ public class AllocationMatchingServiceTest {
                 .build();
     }
 
-    @Test
-    public void shouldMatchRequestParamsWithAllocations() throws UnableToMatchAllocationException {
-        //given
-        given(allocationMatchingHelper.prepareAllocationSearchCriteria(any(BookingNotice.class))).willReturn(allocationSearchCriteria);
-        given(allocationService.findAllocations(any(), any(AllocationSearchCriteria.class))).willReturn(Arrays.asList(allocation));
-
-        //when
-        Map<String, Allocation> map = allocationMatchingService
-                .matchAllocations(inttraPrincipal, Arrays.asList(externalRequestBookingNotice));
-
-        //then
-        assertThat(map.keySet().stream().findFirst().get()).isEqualTo("FFREF");
-        assertThat(map.entrySet().stream().findFirst().get().getValue().getAllocationId()).isEqualTo("ALLOCATION_ID");
-    }
-
-
-    @Test
-    public void shouldNotMatchRequestParamsWithAllocations() throws UnableToMatchAllocationException {
-        //given
-        given(allocationMatchingHelper.prepareAllocationSearchCriteria(any(BookingNotice.class))).willReturn(allocationSearchCriteria);
-        given(allocationService.findAllocations(any(), any(AllocationSearchCriteria.class))).willReturn(new ArrayList<>());
-
-        //when
-        Map<String, Allocation> map = allocationMatchingService
-                .matchAllocations(inttraPrincipal, Arrays.asList(externalRequestBookingNotice));
-
-        //then
-        assertThat(map.size()).isEqualTo(0);
-    }
 
     @Test
     public void shouldMatchFreightForwarderRefWithAllocations() throws UnableToMatchAllocationException {

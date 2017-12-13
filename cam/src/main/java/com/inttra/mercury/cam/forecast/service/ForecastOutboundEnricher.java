@@ -21,6 +21,9 @@ public class ForecastOutboundEnricher implements Enricher<Forecast> {
 
     @Override
     public void enrich(Forecast forecast) {
+        if (forecast == null || forecast.getDetails() == null) {
+            return;
+        }
         ForecastDetails details = forecast.getDetails();
         seaportContinentEnricher.enrich(details.getPortOfLoad());
         seaportContinentEnricher.enrich(details.getPortOfDischarge());

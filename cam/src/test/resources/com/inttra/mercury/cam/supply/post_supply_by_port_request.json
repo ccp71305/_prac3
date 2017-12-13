@@ -4,7 +4,8 @@
     "contractId": "123",
     "serviceId": 242,
     "tradeLane": "AF-EU",
-    "carrierParticipantId": 120
+    "carrierParticipantId": 120,
+    "comments": "This is a comment"
   },
   "supplies": [
     {

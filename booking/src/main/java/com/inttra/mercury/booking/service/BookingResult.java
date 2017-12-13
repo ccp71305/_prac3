@@ -1,0 +1,63 @@
+package com.inttra.mercury.booking.service;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.validation.ValidationError;
+import com.inttra.mercury.util.CollectionSupport;
+
+import lombok.ToString;
+
+@ToString
+public class BookingResult {
+
+	private Booking booking;
+	
+	private List<BookingDetail> details;
+	
+	private BookingDisposition disposition;
+	
+	private List<ValidationError> errors = new ArrayList<ValidationError>();
+	
+	public BookingResult() {
+		this(null, Collections.emptyList(), BookingDisposition.IGNORED);
+	}
+	
+	public BookingResult(Booking booking, BookingDetail detail) {
+		this(booking, CollectionSupport.list(detail), BookingDisposition.APPLIED);
+	}
+	
+	public BookingResult(Booking booking, List<BookingDetail> details) {
+		this(booking, details, BookingDisposition.APPLIED);
+	}
+	
+	public BookingResult(Booking booking, List<BookingDetail> details, BookingDisposition disposition) {
+		this.booking = booking;
+		this.details = details;
+		this.disposition = disposition;
+	}
+	
+	public BookingResult(List<ValidationError> errors, BookingDisposition disposition) {
+		this.errors = errors;
+		this.disposition = BookingDisposition.REJECTED;
+	}
+	
+	public Booking getBooking() {
+		return booking;
+	}
+	
+	public List<BookingDetail> getBookingDetails() {
+		return details;
+	}
+
+	public BookingDisposition getDisposition() {
+		return disposition;
+	}
+	
+	public List<ValidationError> getErrors() {
+		return errors;
+	}
+}
