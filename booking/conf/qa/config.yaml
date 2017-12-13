@@ -68,7 +68,7 @@ metrics:
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
 
 # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
-environment: inttra_qa_booking
+environment: inttra2_qa_booking
 
 # set these when running the local Dynamo emulator
 #regionEndpoint: http://localhost:8000
