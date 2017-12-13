@@ -9,6 +9,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
@@ -26,6 +27,7 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 @DynamoDBTable(tableName = "Supply")
 public class Supply implements Versioned, Auditable {
     @DynamoDBHashKey(attributeName = "uniqueId")

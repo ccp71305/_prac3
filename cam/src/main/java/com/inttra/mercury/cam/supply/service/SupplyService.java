@@ -1,6 +1,8 @@
 package com.inttra.mercury.cam.supply.service;
 
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.enricher.Enricher;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
@@ -86,9 +88,16 @@ public class SupplyService {
         Optional<Supply> supplyOptional = supplyDao.findOne(supplyId);
         if (supplyOptional.isPresent()) {
             Supply supply = supplyOptional.get();
+            validateQuantity(changedSupply, supply);
             supply.setTeuQuantity(changedSupply.getTeuQuantity());
+            if (changedSupply.getDetails() != null) {
+                supply.getDetails().setComments(changedSupply.getDetails().getComments());
+            }
             supply.setAudit(auditService.generateAudit(supply, user));
-            return supplyDao.save(supply);
+            supply.setVersion(changedSupply.getVersion());
+            Supply supplySaved = supplyDao.save(supply);
+            supplyOutboundEnricher.enrich(supplySaved);
+            return supplySaved;
         }
         throw new CannotEditSupplyException("Supply not found");
     }
@@ -102,6 +111,16 @@ public class SupplyService {
         }
         supplyDao.delete(supplyId);
         contractTrackerService.deleteBySupplyId(supply.getUniqueId());
+    }
+
+    private void validateQuantity(Supply changedSupply, Supply supply) {
+        if (supply.getAllocations() != null) {
+            final int allocatedQuantity = supply.getAllocations().stream()
+                    .mapToInt(Allocation::getQuantity).sum();
+            if (changedSupply.getTeuQuantity() < allocatedQuantity) {
+                throw new CannotEditSupplyException("Cannot reduce containerQuantity below total allocated containerQuantity.");
+            }
+        }
     }
 
     public static class CannotEditSupplyException extends RuntimeException {

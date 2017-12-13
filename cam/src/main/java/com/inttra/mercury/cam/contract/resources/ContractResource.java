@@ -49,9 +49,11 @@ public class ContractResource {
 
     @GET
     @Timed
-    public List<Contract> getAll(@Context SecurityContext securityContext) {
+    public List<Contract> getAll(@Context SecurityContext securityContext,
+                                 @QueryParam("fetchAssociation") Optional<Boolean> optionalFetchAssociation) {
         final User user = (User) securityContext.getUserPrincipal();
-        return contractService.getAllContracts(user.getCompanyId());
+        final boolean fetchAssociation = optionalFetchAssociation.orElse(false);
+        return contractService.getAllContracts(user.getCompanyId(), fetchAssociation);
     }
 
     @GET

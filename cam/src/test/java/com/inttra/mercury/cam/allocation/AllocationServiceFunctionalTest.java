@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.allocation;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.allocation.model.AllocationDetails;
+import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
@@ -13,6 +14,7 @@ import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import org.junit.Test;
 
+import javax.ws.rs.client.Entity;
 import java.util.Collections;
 import java.util.List;
 
@@ -23,72 +25,177 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class AllocationServiceFunctionalTest extends AllocationServiceTestFixture {
 
     @Test
-    public void shouldSaveAndRetrieveAllocations() throws Exception {
+    public void shouldAllocateAndRetrieveAllocations() throws Exception {
         //given
-        Forecast forecast = Forecast.builder()
-                .yearAndWeek(YEARANDWEEK)
-                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
-                .quantity(10)
-                .details(ForecastDetails.builder()
-                        .containerType("42R1")
-                        .portOfLoad(new Seaport(1))
-                        .portOfDischarge(new Seaport(2))
-                        .customerParticipantId(CUSTOMER_PARTICIPANT_1_ID)
-                        .allocationPreferences(Collections.singletonList(
-                                AllocationPreference.builder()
-                                .rateType(RateType.FAK)
-                                .build()))
-                        .build())
-                .build();
-        forecastService.save(user, forecast);
+        Forecast forecast1 = createNewForecast();
+        Forecast forecast2 = createNewForecast();
+        Forecast forecast3 = createNewForecast();
+        forecastService.save(user, forecast1);
+        forecastService.save(user, forecast2);
+        forecastService.save(user, forecast3);
 
-        Supply supply = Supply.builder()
-                .port(new Seaport(1))
-                .rateType(RateType.FAK)
-                .teuQuantity(100)
-                .yearAndWeek(YEARANDWEEK)
-                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
-                .details(SupplyDetails.builder()
-                        .supplyBy(SupplyBy.PORT)
-                        .contractId("190|123||")
-                        .serviceId(MAERSK_SERVICE_ID)
-                        .carrierParticipantId(MAERSK_PARTICIPANT_ID)
-                        .tradeLane("AS-AF")
-                        .build())
-                .build();
-        supplyService.save(user, supply);
+        Supply supply1 = createNewSupply();
+        Supply supply2 = createNewSupply();
+        Supply supply3 = createNewSupply();
+        supplyService.save(user, supply1);
+        supplyService.save(user, supply2);
+        supplyService.save(user, supply3);
 
         final int quantity = 100;
-        allocationService.updateAllocationsQuantity(forecast.getUniqueId(), supply.getUniqueId(), quantity, user);
 
         //when
-        HttpResponse response = executeRequest(() -> resources.target("/allocations")
-                .queryParam("from", YEARANDWEEK)
-                .queryParam("to", YEARANDWEEK + 1)
-                .queryParam("pol", 1)
-                .queryParam("carrierId", MAERSK_PARTICIPANT_ID)
-                .queryParam("customerId", CUSTOMER_PARTICIPANT_1_ID)
-                .request()
-                .header("Authorization", "Bearer TOKEN")
-                .get());
+        String forecast2UniqueId = forecast2.getUniqueId();
+        String supply3UniqueId = supply3.getUniqueId();
+
+        updateAllocations(quantity, forecast2UniqueId, supply3UniqueId);
+        HttpResponse allocationResponse = updateAllocations(quantity, forecast2UniqueId, supply3UniqueId);
+
+        HttpResponse readyToBookResponse = getAllocations();
 
         //then
-        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(allocationResponse.getStatus()).isEqualTo(200);
+        assertThat(readyToBookResponse.getStatus()).isEqualTo(200);
 
-        List<AllocationDetails> allocationDetailsList = fromJson(response.getBody(), new TypeReference<List<AllocationDetails>>() {
+        List<AllocationDetails> allocationDetailsList = fromJson(readyToBookResponse.getBody(), new TypeReference<List<AllocationDetails>>() {
         });
 
 
         //then
-        assertThat(allocationDetailsList).isNotEmpty();
+        assertThat(allocationDetailsList).isNotEmpty().hasSize(1);
         AllocationDetails allocationDetails = allocationDetailsList.get(0);
-        assertThat(allocationDetails.getTeuQuantity()).isEqualTo(quantity);
+        assertThat(allocationDetails.getAllocatedTeu()).isEqualTo(quantity);
+
         assertThat(allocationDetails.getAudit()).isNotNull();
 
-        assertThat(allocationDetails.getForecastId()).isEqualTo(forecast.getUniqueId());
+        assertThat(allocationDetails.getForecastId()).isEqualTo(forecast2.getUniqueId());
         assertThat(allocationDetails.getYearAndWeek()).isEqualTo(YEARANDWEEK);
 
-        assertThat(allocationDetails.getSupplyId()).isEqualTo(supply.getUniqueId());
+        assertThat(allocationDetails.getSupplyId()).isEqualTo(supply3.getUniqueId());
         assertThat(allocationDetails.getYearAndWeek()).isEqualTo(YEARANDWEEK);
+    }
+
+    @Test
+    public void shouldUpdateAllocation() throws Exception {
+        //given
+        Forecast forecast1 = createNewForecast();
+        forecastService.save(user, forecast1);
+
+        Supply supply1 = createNewSupply();
+        supplyService.save(user, supply1);
+
+        //when
+        HttpResponse createAllocationResponse = updateAllocations(100, forecast1.getUniqueId(), supply1.getUniqueId());
+
+        int allocatedTeu = 500;
+        int containerQuantity = allocatedTeu / 2; //1 container is 2 TEU
+        HttpResponse updateAllocationResponse = updateAllocations(allocatedTeu, forecast1.getUniqueId(), supply1.getUniqueId());
+
+        HttpResponse readyToBookResponse = getAllocations();
+
+        //then
+        assertThat(createAllocationResponse.getStatus()).isEqualTo(200);
+        assertThat(updateAllocationResponse.getStatus()).isEqualTo(200);
+        assertThat(readyToBookResponse.getStatus()).isEqualTo(200);
+
+        List<AllocationDetails> allocationDetailsList = fromJson(readyToBookResponse.getBody(), new TypeReference<List<AllocationDetails>>() {
+        });
+
+        //then
+        assertThat(allocationDetailsList).isNotEmpty().hasSize(1);
+        AllocationDetails allocationDetails = allocationDetailsList.get(0);
+        assertThat(allocationDetails.getAllocatedTeu()).isEqualTo(allocatedTeu);
+        assertThat(allocationDetails.getContainerQuantity()).isEqualTo(containerQuantity);
+
+        Audit audit = allocationDetails.getAudit();
+        assertThat(audit).isNotNull();
+        assertThat(audit.getCreatedDateUtc()).isNotNull();
+        assertThat(audit.getLastModifiedDateUtc()).isNotNull();
+
+        assertThat(allocationDetails.getForecastId()).isEqualTo(forecast1.getUniqueId());
+        assertThat(allocationDetails.getYearAndWeek()).isEqualTo(YEARANDWEEK);
+
+        assertThat(allocationDetails.getSupplyId()).isEqualTo(supply1.getUniqueId());
+        assertThat(allocationDetails.getYearAndWeek()).isEqualTo(YEARANDWEEK);
+    }
+
+    @Test
+    public void shouldDeleteAllocation() throws Exception {
+        //given
+        Forecast forecast1 = createNewForecast();
+        forecastService.save(user, forecast1);
+
+        Supply supply1 = createNewSupply();
+        supplyService.save(user, supply1);
+
+        //when
+        HttpResponse createAllocationResponse = updateAllocations(100, forecast1.getUniqueId(), supply1.getUniqueId());
+        HttpResponse deleteAllocationResponse = updateAllocations(0, forecast1.getUniqueId(), supply1.getUniqueId());
+
+        HttpResponse readyToBookResponse = getAllocations();
+
+        //then
+        assertThat(createAllocationResponse.getStatus()).isEqualTo(200);
+        assertThat(deleteAllocationResponse.getStatus()).isEqualTo(200);
+        assertThat(readyToBookResponse.getStatus()).isEqualTo(200);
+
+        List<AllocationDetails> allocationDetailsList = fromJson(readyToBookResponse.getBody(), new TypeReference<List<AllocationDetails>>() {
+        });
+
+        //then
+        assertThat(allocationDetailsList).isEmpty();
+    }
+
+    private HttpResponse getAllocations() throws Exception {
+        return executeRequest(() -> resources.target("/allocations")
+                    .queryParam("from", YEARANDWEEK)
+                    .queryParam("to", YEARANDWEEK + 1)
+                    .request()
+                    .header("Authorization", "Bearer TOKEN")
+                    .get());
+    }
+
+    private HttpResponse updateAllocations(int quantity, String forecastUniqueId, String supplyUniqueId) throws Exception {
+        return executeRequest(() -> resources.target("/allocations/allocate-teu")
+                .queryParam("forecastId", forecastUniqueId)
+                .queryParam("supplyId", supplyUniqueId)
+                .queryParam("quantity", quantity)
+                .request()
+                .header("Authorization", "Bearer TOKEN")
+                .put(Entity.json("")));
+    }
+
+    private Supply createNewSupply() {
+        return Supply.builder()
+                    .port(new Seaport(1))
+                    .rateType(RateType.FAK)
+                    .teuQuantity(100)
+                    .yearAndWeek(YEARANDWEEK)
+                    .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                    .details(SupplyDetails.builder()
+                            .supplyBy(SupplyBy.PORT)
+                            .contractId("190|123||")
+                            .serviceId(MAERSK_SERVICE_ID)
+                            .carrierParticipantId(MAERSK_PARTICIPANT_ID)
+                            .tradeLane("AS-AF")
+                            .build())
+                    .build();
+    }
+
+    private Forecast createNewForecast() {
+        return Forecast.builder()
+                    .yearAndWeek(YEARANDWEEK)
+                    .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                    .quantity(10)
+                    .details(ForecastDetails.builder()
+                            .containerType("42R1")
+                            .portOfLoad(new Seaport(1))
+                            .portOfDischarge(new Seaport(2))
+                            .customerParticipantId(CUSTOMER_PARTICIPANT_1_ID)
+                            .allocationPreferences(Collections.singletonList(
+                                    AllocationPreference.builder()
+                                    .rateType(RateType.FAK)
+                                    .build()))
+                            .build())
+                    .build();
     }
 }

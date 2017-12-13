@@ -7,15 +7,12 @@ import com.inttra.mercury.cam.core.model.Seaport;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonInclude(JsonInclude.Include.NON_NULL)
-@EqualsAndHashCode(of = {"supplyId", "forecastId"})
 public class AllocationDetails {
 
     private String allocationId;
@@ -26,9 +23,9 @@ public class AllocationDetails {
 
     private int yearAndWeek;
 
-    private int quantity;
+    private Integer containerQuantity;
 
-    private int teuQuantity;
+    private int allocatedTeu;
 
     private double bookedTeu;
 
@@ -38,11 +35,15 @@ public class AllocationDetails {
 
     private String containerTypeDescription;
 
+    private Integer customerId;
+
     private String customerName;
 
     private Seaport portOfLoad;
 
     private Seaport portOfDischarge;
+
+    private Integer carrierId;
 
     private String carrierName;
 

@@ -51,7 +51,7 @@ public class ClientResource {
     public static final String ROLES_MISSING_ERROR_MESSAGE = "Roles Missing";
 
     public static final String FIXED_TIMEOUT = "FixedTimeout";
-    public static final int TOKEN_TTL = 600;
+    public static final int TOKEN_TTL = 43200; //Token Validity set for 1 Day (24*60*60)
     public static final String EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE = "Email Communication Failed";
 
     private final ClientDao persistenceLayer;

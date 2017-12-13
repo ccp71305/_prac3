@@ -51,6 +51,7 @@ public class GeographySearchService {
             log.info("Done search index preparation in " + (System.currentTimeMillis() - start) + " ms");
         } catch (Exception e) {
             log.error("Geo Load Failed -> Exception: ", e);
+            throw new RuntimeException("Failed to start the application", e);
         }
     }
 }

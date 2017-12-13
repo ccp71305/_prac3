@@ -85,15 +85,6 @@ public class AllocationMatchingService {
                 .max(Comparator.comparingInt(Allocation::getQuantity));
     }
 
-    public Map<String, Allocation> matchAllocations(InttraPrincipal inttraPrincipal,
-                                                    List<BookingNotice> bookingNotices) {
-        return bookingNotices
-                .stream()
-                .map(this::matchAllocationAndUpdateIdentifers)
-                .filter(Objects::nonNull)
-                .map(allocation -> persist(inttraPrincipal, allocation))
-                .collect(Collectors.toMap(Allocation::getFFReferenceNumber, allocation -> allocation));
-    }
 
     public Allocation persist(InttraPrincipal inttraPrincipal, Allocation allocation) {
         allocationService.updateAllocationsWithBookingInfo(allocation, inttraPrincipal);
@@ -111,7 +102,7 @@ public class AllocationMatchingService {
                         allocation -> allocation));
     }
 
-    private Allocation matchAllocationAndUpdateIdentifers(BookingNotice requestNotice) {
+    Allocation matchAllocationsWithBookingNoticeRequest(BookingNotice requestNotice) {
         Allocation allocation = null;
         try {
             allocation = matchAllocation(requestNotice);

@@ -38,4 +38,19 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
 
         return query(queryExpression);
     }
+
+    public List<Forecast> findAllocatedForecasts(int globalParticipantId, YearAndWeek from, YearAndWeek to) {
+        final Map<String, AttributeValue> eav = new HashMap<>();
+        eav.put(":allocatedKey", new AttributeValue().withS(Forecast.createIsAllocatedIndex(globalParticipantId, true)));
+        eav.put(":from", new AttributeValue().withN(from.toString()));
+        eav.put(":to", new AttributeValue().withN(to.toString()));
+
+        final DynamoDBQueryExpression<Forecast> queryExpression = new DynamoDBQueryExpression<Forecast>()
+                .withIndexName(Forecast.IS_ALLOCATED_INDEX)
+                .withConsistentRead(false)
+                .withKeyConditionExpression("allocatedKey = :allocatedKey and yearAndWeek between :from and :to")
+                .withExpressionAttributeValues(eav);
+
+        return query(queryExpression);
+    }
 }

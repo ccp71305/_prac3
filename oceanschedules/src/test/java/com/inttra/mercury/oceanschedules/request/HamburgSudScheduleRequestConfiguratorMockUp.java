@@ -7,14 +7,12 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
-
 import mockit.Mock;
 import mockit.MockUp;
 
@@ -27,18 +25,18 @@ public class HamburgSudScheduleRequestConfiguratorMockUp extends MockUpBase {
     public void initializeApplySuccessMockUp() {
         new MockUp<HamburgSudScheduleRequestConfigurator>() {
             @Mock
-            Set<String> extractOriginUnlocCodes(Map<String, Object> requestQueryParameters) {
-                return getTestOriginSingleUnlocCodeList();
-            }
-
-            @Mock
-            Set<String> extractDestinationUnlocCodes(Map<String, Object> requestQueryParameters) {
-                return getTestDestinationSingleUnlocCodeList();
-            }
-
-            @Mock
-            Set<ServiceDiscoveryConfig> mapAllQueryParameters(Multimap<String, String> originDestinationPermutations, ServiceDiscoveryConfig serviceDiscoveryConfig, Map<String, Object> requestQueryParameters) {
+            Set<ServiceDiscoveryConfig> mapAllQueryParameters(
+                    Multimap<String, String> originDestinationPermutations,
+                    ServiceDiscoveryConfig serviceDiscoveryConfig,
+                    Map<String, Object> requestQueryParameters) {
                 return getMappedQueryParams();
+            }
+        };
+        new MockUp<RequestConfiguratorHelper>() {
+            @Mock
+            Set<String> extractUnlocCodes(Map<String, Object> requestQueryParameters,
+                    ScheduleSearchRequiredCriteria scheduleSearchRequiredCriteria) {
+                return getTestSingleUnlocCodeList();
             }
         };
         new MockUp<FunctionUtils>() {
@@ -51,24 +49,19 @@ public class HamburgSudScheduleRequestConfiguratorMockUp extends MockUpBase {
     }
 
     public void initializeExtractUnlocCodesSuccessMockUp() {
-        new MockUp<HamburgSudScheduleRequestConfigurator>() {
+        new MockUp<RequestConfiguratorHelper>() {
             @Mock
-            Set<String> extractUnlocCodes(Map<String, Object> requestQueryParameters, ScheduleSearchRequiredCriteria scheduleSearchRequiredCriteria) {
-                return getTestOriginSingleUnlocCodeList();
+            Set<String> extractUnlocCodes(Map<String, Object> requestQueryParameters,
+                    ScheduleSearchRequiredCriteria scheduleSearchRequiredCriteria) {
+                return getTestSingleUnlocCodeList();
             }
         };
     }
 
-    private Set<String> getTestOriginSingleUnlocCodeList() {
+    private Set<String> getTestSingleUnlocCodeList() {
         Set<String> singleOriginList = new HashSet<>();
         singleOriginList.add("USEWR");
         return singleOriginList;
-    }
-
-    private Set<String> getTestDestinationSingleUnlocCodeList() {
-        Set<String> singleDestinationList = new HashSet<>();
-        singleDestinationList.add("INNSA");
-        return singleDestinationList;
     }
 
     private Set<String> getTestOriginMultiUnlocCodeList() {
@@ -113,7 +106,8 @@ public class HamburgSudScheduleRequestConfiguratorMockUp extends MockUpBase {
         queryParams.put(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), "USEWR");
         queryParams.put(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(), "INNSA");
         queryParams.put(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute(), "2017-07-07");
-        queryParams.put(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute(), SearchDateType.ByArrivalDate);
+        queryParams.put(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute(),
+                SearchDateType.ByArrivalDate);
         queryParams.put(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute(), 6);
         return queryParams;
     }

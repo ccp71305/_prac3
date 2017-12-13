@@ -47,6 +47,7 @@ public class SupplyRecordParser {
         setContract(row, contractNumberAndDates, errors);
 
         setCarrierService(valueRow, row, errors);
+        row.setComments(trimToNull(valueRow.getColumnValue(SupplyExcelRow.Column.COMMENTS)));
         row.setPortOfLoadCode(trimToNull(valueRow.getColumnValue(SupplyExcelRow.Column.PORT_OF_LOAD_UNLOC)));
 
         final ArrayList<SupplyExcelRow.RateTypeWeekQty> weeklyQuantities = new ArrayList<>();

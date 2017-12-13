@@ -2,14 +2,21 @@ package com.inttra.mercury.cam.supply;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.cam.HttpResponse;
+import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.model.SupplyBy;
+import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
@@ -19,6 +26,8 @@ import static java.util.Collections.emptyList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class SupplyFunctionalTest extends SupplyTestFixture {
+
+    public static final String TEST_COMMENTS = "Süd is good comment.";
 
     @Test
     public void shouldStoreSupplies() throws Exception {
@@ -44,6 +53,59 @@ public class SupplyFunctionalTest extends SupplyTestFixture {
     }
 
     @Test
+    public void shouldFailUpdateSupply() throws Exception {
+        // given
+        Supply newSupply = createNewSupply();
+        newSupply.setAllocations(Arrays.asList(
+                Allocation.builder()
+                        .quantity(64)
+                        .build(),
+                Allocation.builder()
+                        .quantity(65)
+                        .build()
+        ));
+        supplyService.save(user, newSupply);
+
+        String request = readFile("put_supply_request.json", getClass());
+
+        //when
+        HttpResponse response = executeRequest(() -> resources.target("/supplies/{supplyId}")
+                .resolveTemplate("supplyId", newSupply.getUniqueId())
+                .request()
+                .header("Authorization", "Bearer TOKEN")
+                .put(Entity.json(request)));
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(400);
+    }
+
+    @Test
+    public void shouldUpdateSupply() throws Exception {
+        // given
+        contractDao.save(createContract());
+        Supply newSupply = createNewSupply();
+        supplyService.save(user, newSupply);
+
+        String request = readFile("put_supply_request.json", getClass());
+
+        //when
+        HttpResponse response = executeRequest(() -> resources.target("/supplies/{supplyId}")
+                .resolveTemplate("supplyId", newSupply.getUniqueId())
+                .request()
+                .header("Authorization", "Bearer TOKEN")
+                .put(Entity.json(request)));
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(200);
+
+        Supply actual = fromJson(response.getBody(), Supply.class);
+
+        assertThat(actual.getUniqueId()).isEqualTo(newSupply.getUniqueId());
+        assertThat(actual.getTeuQuantity()).isEqualTo(128);
+        assertThat(actual.getVersion()).isEqualTo(newSupply.getVersion() + 1);
+    }
+
+    @Test
     public void shouldImportSupplies() throws Exception {
         // given
         contractDao.save(new Contract("190|123||", GLOBAL_PARTICIPANT_ID, MAERSK_PARTICIPANT_ID, "123", null, null, "", "", null, emptyList(), null, null, false));
@@ -65,6 +127,11 @@ public class SupplyFunctionalTest extends SupplyTestFixture {
         List<Supply> savedSupplies = supplyDao.findSupplies(GLOBAL_PARTICIPANT_ID,
                 YearAndWeek.valueOf(201701), YearAndWeek.valueOf(201852));
         assertThat(savedSupplies).isNotEmpty();
+
+        List<String> commentsList = savedSupplies.stream()
+                .map(supply -> supply.getDetails().getComments())
+                .collect(Collectors.toList());
+        assertThat(commentsList).contains(null, TEST_COMMENTS);
     }
 
     @Test
@@ -89,5 +156,22 @@ public class SupplyFunctionalTest extends SupplyTestFixture {
     private List<Supply> ignoreUniqueIds(List<Supply> supplies) {
         supplies.forEach(f -> f.setUniqueId("$IGNORED$"));
         return supplies;
+    }
+
+    private Supply createNewSupply() {
+        return Supply.builder()
+                .port(new Seaport(1))
+                .rateType(RateType.FAK)
+                .teuQuantity(100)
+                .yearAndWeek(YEARANDWEEK)
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                .details(SupplyDetails.builder()
+                        .supplyBy(SupplyBy.PORT)
+                        .contractId("190|123||")
+                        .serviceId(MAERSK_SERVICE_ID)
+                        .carrierParticipantId(MAERSK_PARTICIPANT_ID)
+                        .tradeLane("AS-AF")
+                        .build())
+                .build();
     }
 }
