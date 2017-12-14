@@ -106,6 +106,24 @@ public class SupplyFunctionalTest extends SupplyTestFixture {
     }
 
     @Test
+    public void shouldFailUpdateSupplyWithInvalidQty() throws Exception {
+        // given
+        Supply supply = Supply.builder().teuQuantity(10000).build();
+
+        //when
+        HttpResponse response = executeRequest(() -> {
+            return resources.target("/supplies/{supplyId}")
+                    .resolveTemplate("supplyId", "hash")
+                    .request()
+                    .header("Authorization", "Bearer TOKEN")
+                    .put(Entity.json(supply));
+        });
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(422);
+    }
+
+    @Test
     public void shouldImportSupplies() throws Exception {
         // given
         contractDao.save(new Contract("190|123||", GLOBAL_PARTICIPANT_ID, MAERSK_PARTICIPANT_ID, "123", null, null, "", "", null, emptyList(), null, null, false));

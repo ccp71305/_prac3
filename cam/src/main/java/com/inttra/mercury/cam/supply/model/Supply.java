@@ -20,6 +20,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.validator.constraints.Range;
 
 import java.util.List;
 
@@ -52,6 +53,7 @@ public class Supply implements Versioned, Auditable {
     /**
      * Count of TEUs
      */
+    @Range(min = 1, max = 9999)
     @DynamoDBAttribute
     private int teuQuantity;
 
