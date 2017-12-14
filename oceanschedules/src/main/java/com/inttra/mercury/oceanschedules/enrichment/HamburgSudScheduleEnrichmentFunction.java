@@ -13,7 +13,8 @@ import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleResponseData;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
+import lombok.extern.slf4j.Slf4j;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -21,7 +22,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-import lombok.extern.slf4j.Slf4j;
+
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 
 /**
  * This class handles enrichment of hamburg sud schedule data
@@ -113,26 +115,28 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
     private List<TransportLeg> findTransshipments(Schedule schedule) {
         List<TransportLeg> transshipmentOnlyLegs = new ArrayList<>();
         if (schedule != null) {
+            boolean foundLiner = false;
             List<TransportLeg> transportLegs = schedule.getLegs();
             TransportLeg previousLeg = transportLegs.get(0);
             previousLeg.setTransshipmentIndicator(Boolean.FALSE);
 
             for (TransportLeg currentLeg : transportLegs) {
-
+                if (HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute()
+                        .equalsIgnoreCase(previousLeg.getTransportType())) {
+                    foundLiner = true;
+                }
                 // If the vessel doesn't change, then skip this leg
                 // A -> B , B -> C become A -> C
-                if (Strings.nullToEmpty(currentLeg.getTransportName()).equalsIgnoreCase(Strings.
-                        nullToEmpty(previousLeg.getTransportName()))) {
+                if (Strings.nullToEmpty(currentLeg.getTransportName()).equalsIgnoreCase(
+                        Strings.nullToEmpty(previousLeg.getTransportName()))) {
                     previousLeg.setArrivalDate(currentLeg.getArrivalDate());
                     previousLeg.setArrivalTerminal(currentLeg.getArrivalTerminal());
                     previousLeg.setArrivalUnloc(currentLeg.getArrivalUnloc());
                 } else {
                     transshipmentOnlyLegs.add(previousLeg);
-                    if (previousLeg.getTransportType().equalsIgnoreCase(
-                            HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute()) &&
-                            currentLeg.getTransportType().equalsIgnoreCase(
-                                    HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.
-                                            getAttribute())) {
+                    if (foundLiner &&
+                            HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute()
+                                    .equalsIgnoreCase(currentLeg.getTransportType())) {
                         currentLeg.setTransshipmentIndicator(Boolean.TRUE);
                     } else {
                         currentLeg.setTransshipmentIndicator(Boolean.FALSE);
