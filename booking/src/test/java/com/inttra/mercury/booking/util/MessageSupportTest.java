@@ -10,9 +10,8 @@ import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingAction;
-import com.inttra.mercury.booking.model.Input;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Party;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRoleType;
 
 public class MessageSupportTest {
 
@@ -79,7 +78,7 @@ public class MessageSupportTest {
 		MessageSupport messages = new MessageSupport("MessageSupportTest");
 		
 		Input input = new Input();
-		input.addParty(new Party(PartyRole.CARRIER, "800000"));
+		input.addParty(new Party(PartyRoleType.CARRIER, "800000"));
 		input.setBookingId("12345");
 		input.setAction(BookingAction.REQUEST);
 		

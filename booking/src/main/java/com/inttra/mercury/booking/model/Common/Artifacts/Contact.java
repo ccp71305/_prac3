@@ -1,0 +1,38 @@
+package com.inttra.mercury.booking.model.Common.Artifacts;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Data
+@NoArgsConstructor
+@DynamoDBDocument
+public class Contact {
+
+  private String name;
+
+  private ContactType contactType;
+
+  private List<String> phones = new ArrayList<String>();
+
+  private List<String> faxes = new ArrayList<String>();
+
+  private List<String> emails = new ArrayList<String>();
+
+  public void addPhone(String phone) {
+    phones.add(phone);
+  }
+
+  public void addFax(String fax) {
+    faxes.add(fax);
+  }
+
+  public void addEmail(String email) {
+    emails.add(email);
+  }
+}

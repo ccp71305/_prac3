@@ -5,9 +5,8 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.model.Input;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Party;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRoleType;
 
 public class CarrierLocatorTest {
 
@@ -20,7 +19,7 @@ public class CarrierLocatorTest {
 		Mockito.when(platformService.isValidInttraId(Mockito.eq(carrierId))).thenReturn(true);
 
 		Input input = new Input();
-		input.addParty(new Party(PartyRole.CARRIER, carrierId));
+		input.addParty(new Party(PartyRoleType.CARRIER, carrierId));
 		
 		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 
@@ -48,8 +47,8 @@ public class CarrierLocatorTest {
 		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(alias))).thenReturn(null);
 		
 		Input input = new Input();
-		input.addParty(new Party(PartyRole.CARRIER, alias));
-		input.addParty(new Party(PartyRole.SUBMITTER, aliasOwner));
+		input.addParty(new Party(PartyRoleType.CARRIER, alias));
+		input.addParty(new Party(PartyRoleType.SUBMITTER, aliasOwner));
 
 		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 		
@@ -67,7 +66,7 @@ public class CarrierLocatorTest {
 		Mockito.when(platformService.resolveScac(Mockito.eq(scac))).thenReturn(carrierId);
 				
 		Input input = new Input();
-		input.addParty(new Party(PartyRole.CARRIER, scac));
+		input.addParty(new Party(PartyRoleType.CARRIER, scac));
 		
 		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 
@@ -96,8 +95,8 @@ public class CarrierLocatorTest {
 		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(alias))).thenReturn(carrierId);
 
 		Input input = new Input();
-		input.addParty(new Party(PartyRole.SUBMITTER, aliasOwner));
-		input.addParty(new Party(PartyRole.CARRIER, alias));
+		input.addParty(new Party(PartyRoleType.SUBMITTER, aliasOwner));
+		input.addParty(new Party(PartyRoleType.CARRIER, alias));
 		
 		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 

@@ -8,7 +8,6 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.Input;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.util.CollectionSupport;
 

@@ -10,9 +10,8 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Input;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Party;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRoleType;
 import com.inttra.mercury.util.CollectionSupport;
 
 public class SubmitterValidationsTest {
@@ -90,7 +89,7 @@ public class SubmitterValidationsTest {
 		Mockito.when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
 		
 		ValidationContext context = Mockito.mock(ValidationContext.class);
-		Mockito.when(context.getCarrier()).thenReturn(new Party(PartyRole.CARRIER, carrierId));
+		Mockito.when(context.getCarrier()).thenReturn(new Party(PartyRoleType.CARRIER, carrierId));
 		
 		List<ValidationError> errors = validations.carrierReferenceNumberMustBeUnique(input, context);
 		

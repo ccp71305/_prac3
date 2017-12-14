@@ -2,9 +2,8 @@ package com.inttra.mercury.booking.service;
 
 import javax.inject.Inject;
 
-import com.inttra.mercury.booking.model.Input;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Party;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRoleType;
 
 /**
  * Logic for deriving submitter identity from booking inputs.
@@ -25,12 +24,12 @@ public class SubmitterLocator implements PartyLocator {
 		String submitterId = input.getSubmitterId();
 		if (submitterId != null) {
 			if (platformService.isValidInttraId(submitterId)) {
-				return new Party(PartyRole.SUBMITTER, submitterId);
+				return new Party(PartyRoleType.SUBMITTER, submitterId);
 			}
 			else {
 				String submitterIdFromAlias = platformService.resolvePartyAlias(INTTRA_ALIAS_OWNER, submitterId);
 				if (submitterIdFromAlias != null) {
-					return new Party(PartyRole.SUBMITTER, submitterIdFromAlias);
+					return new Party(PartyRoleType.SUBMITTER, submitterIdFromAlias);
 				}
 				else {
 					throw new IllegalArgumentException(String.format("Can't resolve submitter from partyId %s", submitterId));

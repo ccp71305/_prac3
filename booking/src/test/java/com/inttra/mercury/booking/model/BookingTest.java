@@ -1,9 +1,21 @@
 package com.inttra.mercury.booking.model;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
+import com.sun.org.apache.xml.internal.serialize.OutputFormat;
+import com.sun.org.apache.xml.internal.serialize.XMLSerializer;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import org.w3c.dom.Document;
+
+import javax.xml.bind.JAXBContext;
+import javax.xml.bind.JAXBException;
+import javax.xml.bind.SchemaOutputResolver;
+import javax.xml.transform.Result;
+import javax.xml.transform.dom.DOMResult;
 
 public class BookingTest {
 
@@ -43,5 +55,6 @@ public class BookingTest {
 		Assert.assertTrue(counterParties3.isEmpty());
 		
 	}
+
 
 }

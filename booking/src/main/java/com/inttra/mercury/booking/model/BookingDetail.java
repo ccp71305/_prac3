@@ -20,29 +20,22 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class BookingDetail implements Versioned, Auditable, Expires {
-	
-	@DynamoDBHashKey
-	private String bookingId;
 
-	@DynamoDBVersionAttribute
-	private Integer version;
-	
-	@DynamoDBAttribute
-	private Audit audit;
-	
-	@DynamoDBRangeKey
-	private Integer sequenceNumber;
-	
-	@DynamoDBAttribute
-	private Input payload;
-	
-	@DynamoDBAttribute
-	@DynamoDBTypeConvertedEpochDate
-	private Date expiresOn;
-	
-	public BookingDetail(Integer version, Date expiresOn) {
-		this.version = version;
-		this.expiresOn = expiresOn;
-	}
+  @DynamoDBHashKey private String bookingId;
 
+  @DynamoDBVersionAttribute private Integer version;
+
+  @DynamoDBAttribute private Audit audit;
+
+  @DynamoDBRangeKey private Integer sequenceNumber;
+
+  @DynamoDBAttribute
+  private BookingRequestContract payload;
+
+  @DynamoDBAttribute @DynamoDBTypeConvertedEpochDate private Date expiresOn;
+
+  public BookingDetail(Integer version, Date expiresOn) {
+    this.version = version;
+    this.expiresOn = expiresOn;
+  }
 }

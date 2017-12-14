@@ -5,8 +5,8 @@ import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.model.Alias;
-import com.inttra.mercury.booking.model.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 
 public class NetworkParticipantServiceClientTest extends AbstractIntegrationTest {
 

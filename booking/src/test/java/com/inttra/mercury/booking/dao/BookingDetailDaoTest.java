@@ -11,7 +11,6 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.BookingAction;
 import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.Input;
 import com.inttra.mercury.booking.service.BookingService;
 
 public class BookingDetailDaoTest extends AbstractIntegrationTest {

@@ -1,0 +1,39 @@
+package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyIdentifierType;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@DynamoDBDocument
+@Data
+@NoArgsConstructor
+public class Party {
+
+  private PartyIdentifierType partyIdentifierType;
+
+  private String partyIdentifierValue;
+
+  private String partyName;
+
+  private String dunsNumber;
+
+  private String passThroughCode;
+
+  private Address address;
+
+  private List<Contact> contacts = new ArrayList<Contact>();
+
+  public void addContact(Contact contact) {
+    if (this.contacts == null) {
+      this.contacts = new ArrayList<Contact>();
+    }
+    this.contacts.add(contact);
+  }
+}

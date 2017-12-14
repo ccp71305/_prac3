@@ -15,8 +15,8 @@ import org.slf4j.LoggerFactory;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.booking.model.Alias;
-import com.inttra.mercury.booking.model.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
 

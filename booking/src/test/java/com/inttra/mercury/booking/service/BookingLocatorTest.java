@@ -12,7 +12,6 @@ import com.inttra.mercury.booking.dao.BookingDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingAction;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Input;
 import com.inttra.mercury.util.CollectionSupport;
 
 public class BookingLocatorTest {
@@ -44,7 +43,7 @@ public class BookingLocatorTest {
 		
 	}
 	
-	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "The INTTRA Reference .* provided with the incoming transaction is invalid.")
+	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "The INTTRA BRReference .* provided with the incoming transaction is invalid.")
 	public void testGetBookingWithBookingIdNotFound() throws Exception {
 
 		String carrierId = TestSupport.genRandomString("CARRIER_");

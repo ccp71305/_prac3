@@ -6,8 +6,6 @@ import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-import com.inttra.mercury.booking.model.Input;
-
 public class ValidationPlanFactoryTest {
 
 	@Test

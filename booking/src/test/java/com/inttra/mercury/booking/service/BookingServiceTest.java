@@ -17,9 +17,8 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingAction;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Input;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Party;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRoleType;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.util.CollectionSupport;
@@ -57,15 +56,15 @@ public class BookingServiceTest {
 	
 	@Test
 	public void testCreateFromConfirm() throws Exception {
-		testCreate(BookingAction.CONFIRM, PartyRole.CARRIER, BookingState.CONFIRMED);
+		testCreate(BookingAction.CONFIRM, PartyRoleType.CARRIER, BookingState.CONFIRMED);
 	}
 	
 	@Test
 	public void testCreateFromRequest() throws Exception {
-		testCreate(BookingAction.REQUEST, PartyRole.CARRIER_COUNTERPARTY, BookingState.REQUESTED);
+		testCreate(BookingAction.REQUEST, PartyRoleType.CARRIER_COUNTERPARTY, BookingState.REQUESTED);
 	}
 	
-	void testCreate(BookingAction action, PartyRole role, BookingState expectedState) throws Exception {
+	void testCreate(BookingAction action, PartyRoleType role, BookingState expectedState) throws Exception {
 		
 		Principal actor = Mockito.mock(Principal.class);
 
@@ -78,8 +77,8 @@ public class BookingServiceTest {
 		Mockito.when(input.getSubmitterId()).thenReturn(submitterId);
 
 		BookingService bookingService = newBookingServiceWithMocks();
-		Mockito.when(bookingService.getCarrierLocator().getParty(Mockito.eq(input))).thenReturn(new Party(PartyRole.CARRIER, carrierId));
-		Mockito.when(bookingService.getSubmitterLocator().getParty(Mockito.eq(input))).thenReturn(new Party(PartyRole.SUBMITTER, submitterId));
+		Mockito.when(bookingService.getCarrierLocator().getParty(Mockito.eq(input))).thenReturn(new Party(PartyRoleType.CARRIER, carrierId));
+		Mockito.when(bookingService.getSubmitterLocator().getParty(Mockito.eq(input))).thenReturn(new Party(PartyRoleType.SUBMITTER, submitterId));
 		
 		
 		// emulate the behavior of dynamo by generating an ID and a version number
@@ -170,8 +169,8 @@ public class BookingServiceTest {
 		BookingService bookingService = newBookingServiceWithMocks();
 		
 		Mockito.when(bookingService.getBookingLocator().getBooking(Mockito.eq(carrierId), Mockito.eq(submitterId), Mockito.eq(input))).thenReturn(booking);
-		Mockito.when(bookingService.getCarrierLocator().getParty(Mockito.eq(input))).thenReturn(new Party(PartyRole.CARRIER, carrierId));
-		Mockito.when(bookingService.getSubmitterLocator().getParty(Mockito.eq(input))).thenReturn(new Party(PartyRole.CARRIER_COUNTERPARTY, submitterId));
+		Mockito.when(bookingService.getCarrierLocator().getParty(Mockito.eq(input))).thenReturn(new Party(PartyRoleType.CARRIER, carrierId));
+		Mockito.when(bookingService.getSubmitterLocator().getParty(Mockito.eq(input))).thenReturn(new Party(PartyRoleType.CARRIER_COUNTERPARTY, submitterId));
 
 		ValidationContext context = bookingService.buildValidationContext(actor, input);
 		
@@ -372,8 +371,8 @@ public class BookingServiceTest {
 
 		Mockito.when(bookingService.getBookingLocator().getBooking(Mockito.eq(carrierId), Mockito.eq(submitterId), Mockito.eq(input))).thenReturn(booking);
 		Mockito.when(bookingService.getBookingDetailDao().findByBookingId(bookingId)).thenReturn(CollectionSupport.mutableList(new BookingDetail(1, booking.getExpiresOn())));
-		Mockito.when(bookingService.getCarrierLocator().getParty(Mockito.eq(input))).thenReturn(new Party(PartyRole.CARRIER, carrierId));
-		Mockito.when(bookingService.getSubmitterLocator().getParty(Mockito.eq(input))).thenReturn(new Party(PartyRole.CARRIER_COUNTERPARTY, submitterId));
+		Mockito.when(bookingService.getCarrierLocator().getParty(Mockito.eq(input))).thenReturn(new Party(PartyRoleType.CARRIER, carrierId));
+		Mockito.when(bookingService.getSubmitterLocator().getParty(Mockito.eq(input))).thenReturn(new Party(PartyRoleType.CARRIER_COUNTERPARTY, submitterId));
 
 		ValidationContext context = bookingService.buildValidationContext(actor, input);
 		

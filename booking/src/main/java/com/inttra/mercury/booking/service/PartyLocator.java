@@ -1,10 +1,10 @@
 package com.inttra.mercury.booking.service;
 
-import com.inttra.mercury.booking.model.Input;
-import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Party;
 
 public interface PartyLocator {
 
-	Party getParty(Input input);
+	Party getParty(BookingRequestContract input);
 	
 }
