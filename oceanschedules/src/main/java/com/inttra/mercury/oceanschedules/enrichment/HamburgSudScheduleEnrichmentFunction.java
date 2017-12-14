@@ -14,7 +14,6 @@ import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleResponseData;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.exceptions.PersistenceException;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,6 +22,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 
 /**
@@ -115,7 +115,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
     private List<TransportLeg> findTransshipments(Schedule schedule) {
         List<TransportLeg> transshipmentOnlyLegs = new ArrayList<>();
         if (schedule != null) {
-            boolean found_liner = false;
+            boolean foundLiner = false;
             List<TransportLeg> transportLegs = schedule.getLegs();
             TransportLeg previousLeg = transportLegs.get(0);
             previousLeg.setTransshipmentIndicator(Boolean.FALSE);
@@ -123,7 +123,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
             for (TransportLeg currentLeg : transportLegs) {
                 if (HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute()
                         .equalsIgnoreCase(previousLeg.getTransportType())) {
-                    found_liner = true;
+                    foundLiner = true;
                 }
                 // If the vessel doesn't change, then skip this leg
                 // A -> B , B -> C become A -> C
@@ -134,7 +134,7 @@ public class HamburgSudScheduleEnrichmentFunction implements EnrichmentFunction 
                     previousLeg.setArrivalUnloc(currentLeg.getArrivalUnloc());
                 } else {
                     transshipmentOnlyLegs.add(previousLeg);
-                    if (found_liner &&
+                    if (foundLiner &&
                             HamburgSudScheduleResponseData.TRANSPORT_MODE_LINER.getAttribute()
                                     .equalsIgnoreCase(currentLeg.getTransportType())) {
                         currentLeg.setTransshipmentIndicator(Boolean.TRUE);
