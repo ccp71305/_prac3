@@ -112,9 +112,7 @@ public class BookingLoaderService {
         allCompanies.addAll(parentCompanies);
         allCompanies.addAll(childCompanies);
 
-        List<NetworkParticipant> result = ImmutableList.copyOf(allCompanies.stream().distinct().collect(toList()));
-        knownCompaniesSupplier = () -> result;
-        return result;
+        return ImmutableList.copyOf(allCompanies.stream().distinct().collect(toList()));
     }
 
 }
