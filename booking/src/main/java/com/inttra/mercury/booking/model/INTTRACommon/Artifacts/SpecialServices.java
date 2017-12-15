@@ -11,20 +11,19 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class SpecialServices {
 
-	private StowageType stowage;
-	
-	private Boolean foodGradeEquipmentRequested;
-	
-	private Boolean fumigationRequested;
-	
-	private Boolean garmentOnHangersRequested;
-	
-	private Boolean heavyWeightTestedRequested;
+  private StowageType stowage;
 
-	private Boolean sweptEquipmentRequested;
-	
-	private Boolean cleanEquipmentRequested;
-	
-	private Boolean equipmentSubstituted;
-	
+  private Boolean foodGradeEquipmentRequested;
+
+  private Boolean fumigationRequested;
+
+  private Boolean garmentOnHangersRequested;
+
+  private Boolean heavyWeightTestedRequested;
+
+  private Boolean sweptEquipmentRequested;
+
+  private Boolean cleanEquipmentRequested;
+
+  private Boolean equipmentSubstituted;
 }

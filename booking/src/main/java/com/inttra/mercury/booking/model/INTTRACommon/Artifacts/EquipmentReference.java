@@ -12,9 +12,7 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class EquipmentReference {
 
-	@DynamoDBTypeConvertedEnum
-	private EquipmentReferenceType equipmentReferenceType;
-	
-	private String equipmentReferenceValue;
-	
+  @DynamoDBTypeConvertedEnum private EquipmentReferenceType equipmentReferenceType;
+
+  private String equipmentReferenceValue;
 }

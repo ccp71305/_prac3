@@ -1,0 +1,42 @@
+package com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportMeansType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@DynamoDBDocument
+public class BCLeg {
+
+    private String sequenceNumber;
+    @DynamoDBTypeConvertedEnum
+    private TransportStageType stage;
+
+    private String carrierScac;
+
+    @DynamoDBTypeConvertedEnum private TransportModeType mode;
+
+    @DynamoDBTypeConvertedEnum private TransportMeansType means;
+
+    private String vesselName;
+
+    private String lloydsCode;
+
+    private CountryCodeType vesselFlagCountryCodeType;
+
+    private String vessleFlagCountryCodeValue;
+
+    private String conveyanceNumber;
+
+    private TransportLocation startLocation;
+
+    private TransportLocation endLocation;
+}
+

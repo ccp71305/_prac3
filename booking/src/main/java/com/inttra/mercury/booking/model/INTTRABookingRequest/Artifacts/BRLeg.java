@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
+package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
-public class Leg {
+public class BRLeg {
 
   private String sequenceNumber;
   @DynamoDBTypeConvertedEnum private TransportStageType stage;

@@ -5,9 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
-import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts.BCCharge;
-import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts.BCReference;
-import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts.BCTransactionLocation;
+import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts.*;
 import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Types.BCPendingReasonType;
 import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Types.BCSplitReason;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRReference;
@@ -47,11 +45,11 @@ public class BookingConfirmContract {
 
   private BookingResponseType bookingResponseType;
 
-  //private String bookingId; // Check this.
+  // private String bookingId; // Check this.
 
-  //private String carrierReferenceNumber; // Check this.
+  // private String carrierReferenceNumber; // Check this.
 
-  //private String shipmentId; // Check this.
+  // private String shipmentId; // Check this.
 
   private Date messageDate;
 
@@ -83,7 +81,8 @@ public class BookingConfirmContract {
 
   private MoveType moveType;
 
-  private List<BCTransactionLocation> bcTransactionLocations = new ArrayList<BCTransactionLocation>();
+  private List<BCTransactionLocation> bcTransactionLocations =
+      new ArrayList<BCTransactionLocation>();
 
   private List<BCCharge> acknowledgedCharges = new ArrayList<BCCharge>();
 
@@ -105,7 +104,41 @@ public class BookingConfirmContract {
 
   private List<BCReference> references = new ArrayList<BCReference>();
 
+  private List<BCTransactionParty> parties = new ArrayList<BCTransactionParty>();
 
+  private List<BCLeg> transportLegs = new ArrayList<BCLeg>();
+
+  private List<CargoLine> cargoLines = new ArrayList<CargoLine>();
+
+  private List<BCEquipment> equipments = new ArrayList<BCEquipment>();
+
+  private void addEquipment(BCEquipment equipment) {
+    if (this.equipments == null) {
+      this.equipments = new ArrayList<BCEquipment>();
+    }
+    this.equipments.add(equipment);
+  }
+
+  public void addCargoLine(CargoLine cargoLine) {
+    if (this.cargoLines == null) {
+      this.cargoLines = new ArrayList<CargoLine>();
+    }
+    this.cargoLines.add(cargoLine);
+  }
+
+  public void addTransportLeg(BCLeg leg) {
+    if (this.transportLegs == null) {
+      this.transportLegs = new ArrayList<BCLeg>();
+    }
+    this.transportLegs.add(leg);
+  }
+
+  public void addTransactionParties(BCTransactionParty party) {
+    if (this.parties == null) {
+      this.parties = new ArrayList<BCTransactionParty>();
+    }
+    this.parties.add(party);
+  }
 
   public void addReference(BCReference reference) {
     if (this.references == null) {

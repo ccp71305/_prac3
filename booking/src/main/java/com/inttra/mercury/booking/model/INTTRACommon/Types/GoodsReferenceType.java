@@ -1,10 +1,10 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Types;
 
 public enum GoodsReferenceType {
-	STOCK_KEEPING_UNIT,
-	VEHICLE_IDENTIFICATION_NUMBER,
-	PURCHASE_ORDER_NUMBER,
-	EXPORT_LICENSE_NUMBER,
-	CANADIAN_CARGO_CONTROL_NUMBER,
-	UNIQUE_CONSIGNMENT_NUMBER
+  StockKeepingUnit,
+  VehicleIdentificationNumber,
+  PurchaseOrderNumber,
+  ExportLicenseNumber,
+  CanadianCargoControlNumber,
+  UniqueConsignmentNumber
 }

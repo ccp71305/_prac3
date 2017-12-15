@@ -1,6 +1,6 @@
-package com.inttra.mercury.booking.model.INTTRACommon.Types;
+package com.inttra.mercury.booking.model.INTTRABookingRequest.Types;
 
-public enum TransactionPartyRole {
+public enum BRTransactionPartyRole {
     Carrier,
     Consignee,
     ContractParty,

@@ -7,33 +7,32 @@ import com.inttra.mercury.booking.model.BookingDetail;
 
 public class BookingView {
 
-	private Booking booking;
-	
-	private List<BookingDetail> details;
-	
-	public BookingView() {
-		super();
-	}
-	
-	public BookingView(Booking booking, List<BookingDetail> details) {
-		this.booking = booking;
-		this.details = details;
-	}
+  private Booking booking;
 
-	public Booking getBooking() {
-		return booking;
-	}
+  private List<BookingDetail> details;
 
-	public void setBooking(Booking b) {
-		this.booking = b;
-	}
+  public BookingView() {
+    super();
+  }
 
-	public List<BookingDetail> getDetails() {
-		return details;
-	}
+  public BookingView(Booking booking, List<BookingDetail> details) {
+    this.booking = booking;
+    this.details = details;
+  }
 
-	public void setDetails(List<BookingDetail> details) {
-		this.details = details;
-	}
+  public Booking getBooking() {
+    return booking;
+  }
 
+  public void setBooking(Booking b) {
+    this.booking = b;
+  }
+
+  public List<BookingDetail> getDetails() {
+    return details;
+  }
+
+  public void setDetails(List<BookingDetail> details) {
+    this.details = details;
+  }
 }

@@ -60,8 +60,8 @@ public class BookingResource {
   @Timed
   @POST
   @Path("/")
-  public BookingResponse<BookingResult> handle(@Context SecurityContext sc, @Valid BookingRequestContract i)
-      throws Exception {
+  public BookingResponse<BookingResult> handle(
+      @Context SecurityContext sc, @Valid BookingRequestContract i) throws Exception {
     BookingResult br = bookingService.handle(sc.getUserPrincipal(), i);
     return new BookingResponse<BookingResult>(br);
   }

@@ -32,6 +32,8 @@ public class HazardousGoodsDetail {
 
   private BigInteger undgNumber;
 
+  private String properShippingName;
+
   private TemperatureType flashpointTemperatureType;
 
   private BigDecimal flashpointTemperatureValue;

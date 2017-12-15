@@ -26,7 +26,7 @@ public class OutOfGaugeDetails {
 
   private BigDecimal widthValue;
 
-  private DimensionType depthDimensionType;
+  private DimensionType heightDimensionType;
 
-  private BigDecimal depthValue;
+  private BigDecimal heightValue;
 }

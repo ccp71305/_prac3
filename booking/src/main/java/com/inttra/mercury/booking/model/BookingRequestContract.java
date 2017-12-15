@@ -7,9 +7,8 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Common.Types.VolumeType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRCharge;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRReference;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionLocation;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.*;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.*;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.*;
 import lombok.Data;
@@ -94,13 +93,13 @@ public class BookingRequestContract {
 
   private List<BRReference> references = new ArrayList<BRReference>();
 
-  private List<TransactionParty> parties = new ArrayList<TransactionParty>();
+  private List<BRTransactionParty> parties = new ArrayList<BRTransactionParty>();
 
-  private List<Leg> transportLegs = new ArrayList<Leg>();
+  private List<BRLeg> transportLegs = new ArrayList<BRLeg>();
 
   private List<CargoLine> cargoLines = new ArrayList<CargoLine>();
 
-  private List<Equipment> equipments = new ArrayList<Equipment>();
+  private List<BREquipment> equipments = new ArrayList<BREquipment>();
 
   public void addReference(BRReference reference) {
     if (this.references == null) {
@@ -109,16 +108,16 @@ public class BookingRequestContract {
     this.references.add(reference);
   }
 
-  public void addTransactionParty(TransactionParty transactionParty) {
+  public void addTransactionParty(BRTransactionParty transactionParty) {
     if (this.parties == null) {
-      this.parties = new ArrayList<TransactionParty>();
+      this.parties = new ArrayList<BRTransactionParty>();
     }
     this.parties.add(transactionParty);
   }
 
-  public void addTransportLeg(Leg leg) {
+  public void addTransportLeg(BRLeg leg) {
     if (this.transportLegs == null) {
-      this.transportLegs = new ArrayList<Leg>();
+      this.transportLegs = new ArrayList<BRLeg>();
     }
     this.transportLegs.add(leg);
   }
@@ -130,9 +129,9 @@ public class BookingRequestContract {
     this.cargoLines.add(cargoLine);
   }
 
-  public void addEquipment(Equipment equipment) {
+  public void addEquipment(BREquipment equipment) {
     if (this.equipments == null) {
-      this.equipments = new ArrayList<Equipment>();
+      this.equipments = new ArrayList<BREquipment>();
     }
     this.equipments.add(equipment);
   }
@@ -173,11 +172,11 @@ public class BookingRequestContract {
   }
 
   @DynamoDBIgnore
-  public Optional<TransactionParty> getSinglePartyOfType(TransactionPartyRole pr) {
+  public Optional<BRTransactionParty> getSinglePartyOfType(BRTransactionPartyRole pr) {
     return parties.stream().filter(x -> x.getRole() == pr).findFirst();
   }
 
-  public String getPartyID(TransactionPartyRole pr) {
+  public String getPartyID(BRTransactionPartyRole pr) {
     return getSinglePartyOfType(pr)
         .filter(x -> x.getPartyIdentifierType() == PartyIdentifierType.INTTRACompanyID)
         .map(x -> x.getPartyIdentifierValue())
@@ -187,21 +186,21 @@ public class BookingRequestContract {
   @DynamoDBIgnore
   @JsonIgnore
   public String getCarrierId() {
-    return getPartyID(TransactionPartyRole.Carrier);
+    return getPartyID(BRTransactionPartyRole.Carrier);
   }
 
   @DynamoDBIgnore
   public String getShipperId() {
-    return getPartyID(TransactionPartyRole.Shipper);
+    return getPartyID(BRTransactionPartyRole.Shipper);
   }
 
   @DynamoDBIgnore
   public String getForwarderId() {
-    return getPartyID(TransactionPartyRole.Forwarder);
+    return getPartyID(BRTransactionPartyRole.Forwarder);
   }
 
   @DynamoDBIgnore
   public String getSubmitterId() {
-    return getPartyID(TransactionPartyRole.Booker);
+    return getPartyID(BRTransactionPartyRole.Booker);
   }
 }
