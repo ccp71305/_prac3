@@ -18,6 +18,7 @@ import javax.ws.rs.core.SecurityContext;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.BookingAction;
 import com.inttra.mercury.booking.model.Input;
 import com.inttra.mercury.booking.service.BookingResult;
@@ -43,7 +44,7 @@ public class BookingResource {
 	@GET
 	@Path("/{bookingId}")
 	public BookingResponse<BookingView> getBooking(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId) throws Exception {
-		BookingView bv = bookingService.getBooking(sc.getUserPrincipal(), bookingId);
+		BookingView bv = bookingService.getBooking((InttraPrincipal)sc.getUserPrincipal(), bookingId);
 		if (bv != null) {
 			return new BookingResponse<BookingView>(bv);
 		}
@@ -56,7 +57,7 @@ public class BookingResource {
 	@POST
 	@Path("/")
 	public BookingResponse<BookingResult> handle(@Context SecurityContext sc, @Valid Input i) throws Exception {
-		BookingResult br = bookingService.handle(sc.getUserPrincipal(), i);
+		BookingResult br = bookingService.handle((InttraPrincipal)sc.getUserPrincipal(), i);
 		return new BookingResponse<BookingResult>(br);
 	}	
 	
@@ -65,7 +66,7 @@ public class BookingResource {
 	@Path("/request")
 	public Response request(@Context SecurityContext sc, Input i) throws Exception {
 		i.setAction(BookingAction.REQUEST);
-		return Response.ok(bookingService.handle(sc.getUserPrincipal(), i)).build();
+		return Response.ok(bookingService.handle((InttraPrincipal)sc.getUserPrincipal(), i)).build();
 	}
 	
 
@@ -75,7 +76,7 @@ public class BookingResource {
 	public Response confirm(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input input) throws Exception {
 		input.setAction(BookingAction.CONFIRM);
 		input.setBookingId(bookingId);
-		return Response.ok(bookingService.handle(sc.getUserPrincipal(), input)).build();
+		return Response.ok(bookingService.handle((InttraPrincipal)sc.getUserPrincipal(), input)).build();
 	}
 	
 	@Timed
@@ -84,7 +85,7 @@ public class BookingResource {
 	public Response amend(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input input) throws Exception {
 		input.setAction(BookingAction.AMEND);
 		input.setBookingId(bookingId);
-		return Response.ok(bookingService.handle(sc.getUserPrincipal(), input)).build();
+		return Response.ok(bookingService.handle((InttraPrincipal)sc.getUserPrincipal(), input)).build();
 	}
 	
 	@Timed
@@ -93,7 +94,7 @@ public class BookingResource {
 	public Response cancel(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input input) throws Exception {
 		input.setAction(BookingAction.CANCEL);
 		input.setBookingId(bookingId);
-		return Response.ok(bookingService.handle(sc.getUserPrincipal(), input)).build();
+		return Response.ok(bookingService.handle((InttraPrincipal)sc.getUserPrincipal(), input)).build();
 	}
 	
 	@Timed
@@ -102,7 +103,7 @@ public class BookingResource {
 	public Response decline(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input input) throws Exception {
 		input.setAction(BookingAction.DECLINE);
 		input.setBookingId(bookingId);
-		return Response.ok(bookingService.handle(sc.getUserPrincipal(), input)).build();
+		return Response.ok(bookingService.handle((InttraPrincipal)sc.getUserPrincipal(), input)).build();
 	}
 
 	@Timed
@@ -111,7 +112,7 @@ public class BookingResource {
 	public Response replace(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input input) throws Exception {
 		input.setAction(BookingAction.REPLACE);
 		input.setBookingId(bookingId);
-		return Response.ok(bookingService.handle(sc.getUserPrincipal(), input)).build();
+		return Response.ok(bookingService.handle((InttraPrincipal)sc.getUserPrincipal(), input)).build();
 	}
 
 	@Timed
@@ -120,7 +121,7 @@ public class BookingResource {
 	public Response acknowledge(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId, Input input) throws Exception {
 		input.setAction(BookingAction.ACKNOWLEDGE);
 		input.setBookingId(bookingId);
-		return Response.ok(bookingService.handle(sc.getUserPrincipal(), input)).build();
+		return Response.ok(bookingService.handle((InttraPrincipal)sc.getUserPrincipal(), input)).build();
 	}
 
 }

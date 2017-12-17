@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.service;
 
-import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
 
@@ -8,6 +7,7 @@ import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDao;
@@ -61,7 +61,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 	@Test(groups = { "integration" })
 	public void testRequest() throws Exception {
 		
-		Principal actor = Mockito.mock(Principal.class);
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		
 		Input request = TestSupport.getJsonResource("request.json", Input.class);
 
@@ -81,7 +81,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 	@Test(groups = { "integration" })
 	public void testRequestWithCarrierScac() throws Exception {
 		
-		Principal actor = Mockito.mock(Principal.class);
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		
 		Input request = TestSupport.getJsonResource("request_scac.json", Input.class);
 
@@ -101,7 +101,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 	@Test(groups = { "integration" })
 	public void testRequestWithSubmitterAlias() throws Exception {
 
-		Principal actor = Mockito.mock(Principal.class);
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		
 		Input request = TestSupport.getJsonResource("request_alias.json", Input.class);
 
@@ -119,7 +119,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 	@Test(groups = { "integration" })
 	public void testRequestWithSubmitterAliasAndCarrierScac() throws Exception {
 		
-		Principal actor = Mockito.mock(Principal.class);
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		
 		Input request = TestSupport.getJsonResource("request_alias_scac.json", Input.class);
 
@@ -172,7 +172,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 	@Test(groups = { "integration" })
 	public void testRequestAcknowledge() throws Exception {
 		
-		Principal actor = Mockito.mock(Principal.class);
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		
 		Input request = TestSupport.getJsonResource("request.json", Input.class);
 
@@ -192,7 +192,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 	@Test(groups = { "integration" })
 	public void testRequestAcknowledgeWithCarrierReferenceNumber() throws Exception {
 		
-		Principal actor = Mockito.mock(Principal.class);
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		
 		Input request = TestSupport.getJsonResource("request.json", Input.class);
 
@@ -217,7 +217,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 	@Test(groups = { "integration" })
 	public void testRequestAcknowledgeCancel() throws Exception {
 		
-		Principal submitter = Mockito.mock(Principal.class);
+		InttraPrincipal submitter = Mockito.mock(InttraPrincipal.class);
 		
 		Input request = TestSupport.getJsonResource("request.json", Input.class);
 
@@ -225,7 +225,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 		
 		BookingResult res0 = bookingService.handle(submitter, request);
 		
-		Principal carrier = Mockito.mock(Principal.class);
+		InttraPrincipal carrier = Mockito.mock(InttraPrincipal.class);
 
 		Input acknowledge = TestSupport.getJsonResource("acknowledge.json", Input.class);
 		acknowledge.setBookingId(res0.getBooking().getBookingId());

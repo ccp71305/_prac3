@@ -1,5 +1,4 @@
 package com.inttra.mercury.booking.validation;
-import java.security.Principal;
 import java.util.Collections;
 import java.util.List;
 
@@ -7,6 +6,7 @@ import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Input;
 import com.inttra.mercury.booking.service.BookingService;
@@ -27,7 +27,7 @@ public class ValidationPlanTest {
 		
 		BookingService bookingService = Mockito.mock(BookingService.class);
 		
-		Principal actor = Mockito.mock(Principal.class);
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		
 		Input input = Mockito.mock(Input.class);
 		
@@ -61,7 +61,7 @@ public class ValidationPlanTest {
 		
 		BookingService bookingService = Mockito.mock(BookingService.class);
 		
-		Principal actor = Mockito.mock(Principal.class);
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		
 		Input input = Mockito.mock(Input.class);
 		

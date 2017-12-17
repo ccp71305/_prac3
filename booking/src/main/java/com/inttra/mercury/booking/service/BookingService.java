@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.service;
 
-import java.security.Principal;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -13,6 +12,7 @@ import javax.inject.Singleton;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dao.BookingDao;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
@@ -68,7 +68,7 @@ public class BookingService {
 		this.validationPlanFactory = validationPlanFactory;
 	}
 	
-	Audit newAudit(Principal actor, OffsetDateTime now) {
+	Audit newAudit(InttraPrincipal actor, OffsetDateTime now) {
 		Audit a = new Audit();
 		a.setCreatedBy(actor.getName());
 		a.setCreatedDateUtc(now.toLocalDate());
@@ -85,7 +85,7 @@ public class BookingService {
 		return Date.from(expiresOn.toInstant());
 	}
 	
-	public BookingView getBooking(Principal actor, String bookingId) throws Exception {
+	public BookingView getBooking(InttraPrincipal actor, String bookingId) throws Exception {
 		Optional<Booking> b = bookingDao.findOne(bookingId);
 		if (b.isPresent()) {
 			return new BookingView(b.get(), bookingDetailDao.findByBookingId(bookingId));
@@ -130,7 +130,7 @@ public class BookingService {
 		return new BookingResult(booking, detail);
 	}
 	
-	BookingResult update(Principal actor, Input input, Booking booking, BookingState to) throws Exception {
+	BookingResult update(InttraPrincipal actor, Input input, Booking booking, BookingState to) throws Exception {
 		
 		OffsetDateTime now = OffsetDateTime.now();
 		
@@ -251,7 +251,7 @@ public class BookingService {
 		return create(input, context, BookingState.REQUESTED);
 	}
 	
-	ValidationContext buildValidationContext(Principal actor, Input input) throws Exception {
+	ValidationContext buildValidationContext(InttraPrincipal actor, Input input) throws Exception {
 		
 		// Party P would like to take action A on booking B with input I
 
@@ -267,6 +267,8 @@ public class BookingService {
 		
 		Booking booking = bookingLocator.getBooking(carrier != null ? carrier.getPartyId() : null, submitter != null ? submitter.getPartyId() : null, input);
 		
+		// test access
+		
 		ValidationContext context = new ValidationContext(this, actor, booking, CollectionSupport.list(submitter, carrier));
 		
 		return context;
@@ -279,7 +281,7 @@ public class BookingService {
 	/**
 	 * Generic entry point.
 	 */
-	public BookingResult handle(Principal actor, Input input) throws Exception {
+	public BookingResult handle(InttraPrincipal actor, Input input) throws Exception {
 
 		ValidationContext context = buildValidationContext(actor, input);
 		

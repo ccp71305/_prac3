@@ -1,9 +1,12 @@
 package com.inttra.mercury.booking.service;
 
-import java.security.Principal;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import javax.inject.Inject;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.client.NetworkParticipantServiceClient;
 import com.inttra.mercury.booking.model.Alias;
 import com.inttra.mercury.booking.model.NetworkParticipant;
@@ -21,10 +24,37 @@ public class PlatformService {
 	}
 	
 	/**
-	 * Given a Principal, return the INTTRA ID of their organization.
+	 * Given an InttraPrincipal, return their organization, and parent if present.
 	 */
-	public String getOrganization(Principal actor) {
-		return null;
+	public List<NetworkParticipant> getOrganizationPath(InttraPrincipal actor) {
+		List<NetworkParticipant> organizations = new ArrayList<NetworkParticipant>();
+		NetworkParticipant org = networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(String.valueOf(actor.getCompanyId()));
+		while (org != null) {
+			organizations.add(org);
+			if (org.getGlobalParentId() != null) {
+				org = networkParticipantServiceClient.getNetworkParticipant(org.getGlobalParentId());
+			}
+			else {
+				break;
+			}
+		}
+		return organizations;
+	}
+	
+	/**
+	 * Given an InttraPrincipal, return their organization and all children, if any.
+	 */
+	public List<NetworkParticipant> getOrganizations(InttraPrincipal actor) {
+		NetworkParticipant org = networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(String.valueOf(actor.getCompanyId()));
+		if (org != null) {
+			List<NetworkParticipant> orgs = new ArrayList<NetworkParticipant>();
+			orgs.add(org);
+			orgs.addAll(networkParticipantServiceClient.getNetworkParticipantsByParentId(org.getId()));
+			return orgs;
+		}
+		else {
+			return Collections.emptyList();
+		}
 	}
 	
 	/**
@@ -35,7 +65,7 @@ public class PlatformService {
 		if (aliasOwner != null) {
 			Alias a = networkParticipantServiceClient.getAlias(String.valueOf(aliasOwner.getId()), alias);
 			if (a != null) {
-				NetworkParticipant referencedNetworkParticipant = networkParticipantServiceClient.getNetworkParticipant(String.valueOf(a.getRefId()));
+				NetworkParticipant referencedNetworkParticipant = networkParticipantServiceClient.getNetworkParticipant(a.getRefId());
 				if (referencedNetworkParticipant != null) {
 					return referencedNetworkParticipant.getInttraCompanyId();
 				}

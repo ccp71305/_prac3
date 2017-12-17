@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.service;
 
-import java.security.Principal;
 import java.time.OffsetDateTime;
 import java.util.Date;
 
@@ -10,6 +9,7 @@ import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDao;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
@@ -45,7 +45,7 @@ public class BookingServiceTest {
 	@Test(expectedExceptions = IllegalArgumentException.class)
 	public void testHandleNoAction() throws Exception {
 
-		Principal actor = Mockito.mock(Principal.class);
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		
 		Input input = new Input();
 		
@@ -67,7 +67,7 @@ public class BookingServiceTest {
 	
 	void testCreate(BookingAction action, PartyRole role, BookingState expectedState) throws Exception {
 		
-		Principal actor = Mockito.mock(Principal.class);
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 		String submitterId = action.isCarrierAction() ? carrierId : TestSupport.genRandomString("SHIPPER_");
@@ -157,7 +157,7 @@ public class BookingServiceTest {
 	@SuppressWarnings("incomplete-switch")
 	void testIsIgnored(BookingAction action, Booking booking) throws Exception {
 		
-		Principal actor = Mockito.mock(Principal.class);
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 		String submitterId = action.isCarrierAction() ? carrierId : TestSupport.genRandomString("SHIPPER_");
@@ -341,7 +341,7 @@ public class BookingServiceTest {
 		
 		OffsetDateTime now = OffsetDateTime.now();
 		
-		Principal actor = Mockito.mock(Principal.class);
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
 		String bookingId = TestSupport.genRandomString("BOOKING_");
 		String carrierId = TestSupport.genRandomString("CARRIER_");

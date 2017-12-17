@@ -1,8 +1,5 @@
 package com.inttra.mercury.booking.model;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.PrintWriter;
 import java.util.Date;
 import java.util.Set;
 import java.util.UUID;

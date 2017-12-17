@@ -1,10 +1,10 @@
 package com.inttra.mercury.booking.validation;
 
-import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.PartyRole;
@@ -14,13 +14,13 @@ public class ValidationContext {
 	
 	private BookingService bookingService;
 	
-	private Principal actor;
+	private InttraPrincipal actor;
 	
 	private Booking booking;
 	
 	private List<Party> resolvedParties = new ArrayList<Party>();
 		
-	public ValidationContext(BookingService bookingService, Principal actor, Booking booking, List<Party> resolvedParties) {
+	public ValidationContext(BookingService bookingService, InttraPrincipal actor, Booking booking, List<Party> resolvedParties) {
 		this.bookingService = bookingService;
 		this.actor = actor;
 		this.booking = booking;
@@ -31,7 +31,7 @@ public class ValidationContext {
 		return bookingService;
 	}
 	
-	public Principal getActor() {
+	public InttraPrincipal getActor() {
 		return actor;
 	}
 

@@ -1,5 +1,8 @@
 package com.inttra.mercury.booking.client;
 
+import java.util.List;
+import java.util.Map;
+
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -80,9 +83,9 @@ public class NetworkParticipantServiceClientTest extends AbstractIntegrationTest
 		// inttra ID 1000 is always guaranteed to exist
 		NetworkParticipant networkParticipant0 = client.getNetworkParticipantByInttraCompanyId("1000");
 		
-		client.getNetworkParticipant(String.valueOf(networkParticipant0.getId()));
+		client.getNetworkParticipant(networkParticipant0.getId());
 		
-		NetworkParticipant networkParticipant1 = client.getNetworkParticipant(String.valueOf(networkParticipant0.getId()));
+		NetworkParticipant networkParticipant1 = client.getNetworkParticipant(networkParticipant0.getId());
 		
 		Assert.assertNotNull(networkParticipant1);
 		Assert.assertEquals(networkParticipant1, networkParticipant0);
@@ -90,4 +93,28 @@ public class NetworkParticipantServiceClientTest extends AbstractIntegrationTest
 
 	}
 	
+	@Test(groups={"integration"})
+	public void testVerifyConnections() throws Exception {
+		
+		NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
+		
+		Map<Integer, Boolean> results = client.verifyConnection(190, 120);
+		
+		Assert.assertNotNull(results);
+	}
+	
+	@Test(groups={"integration"})
+	public void testGetNetworkParticipantsByParentId() throws Exception {
+		
+		NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
+
+		List<NetworkParticipant> children = client.getNetworkParticipantsByParentId(190);
+		
+		Assert.assertNotNull(children);
+		Assert.assertEquals(children.size(), 3);
+		Assert.assertTrue(children.stream().filter(x -> x.getId() == 191).findFirst().isPresent());
+		Assert.assertTrue(children.stream().filter(x -> x.getId() == 192).findFirst().isPresent());
+		Assert.assertTrue(children.stream().filter(x -> x.getId() == 193).findFirst().isPresent());
+	}
+
 }

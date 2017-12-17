@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.client;
 
 import java.util.List;
+import java.util.Map;
 
 import javax.inject.Singleton;
 import javax.ws.rs.NotFoundException;
@@ -46,14 +47,14 @@ public class NetworkParticipantServiceClient {
     }
 
     public NetworkParticipant getNetworkParticipantByInttraCompanyId(String inttraCompanyId) {
-    	return getNetworkParticipantById("inttraCompanyId", inttraCompanyId);
+    	return getNetworkParticipantById("inttraCompanyId", String.valueOf(inttraCompanyId));
     }
     
     public NetworkParticipant getNetworkParticipantByScac(String scac) {
     	return getNetworkParticipantById("scacCode", scac);
     }
 
-    public NetworkParticipant getNetworkParticipant(String networkParticipantId) {
+    public NetworkParticipant getNetworkParticipant(Integer networkParticipantId) {
         Token token = authClient.getToken();
         Invocation.Builder request = jerseyClient.target(String.format("%s/network/reference/participants/{networkParticipantId}", npServiceUrl))
     			.resolveTemplate("networkParticipantId", networkParticipantId)
@@ -90,6 +91,15 @@ public class NetworkParticipantServiceClient {
         	return null;
         }
     }
+    
+    public List<NetworkParticipant> getNetworkParticipantsByParentId(Integer networkParticipantId) {
+        Token token = authClient.getToken();
+        Invocation.Builder request = jerseyClient.target(String.format("%s/network/reference/participants", npServiceUrl))
+        		.queryParam("globalParentId", networkParticipantId)
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, String.format("%s %s", token.getTokenType(), token.getAccessToken()));
+        return request.get(new GenericType<List<NetworkParticipant>>() {});
+    }
 
     public Alias getAlias(String aliasOwner, String alias) {
     	final Token token = authClient.getToken();
@@ -105,6 +115,17 @@ public class NetworkParticipantServiceClient {
     	catch (NotFoundException e) {
     		return null;
     	}
+    }
+
+    public Map<Integer, Boolean> verifyConnection(Integer globalParticipantId, Integer targetNetworkParticipantId) throws Exception {
+        Token token = authClient.getToken();
+        Invocation.Builder request = jerseyClient.target(String.format("%s/network/connections/verify", npServiceUrl))
+    			.queryParam("globalParticipantId", globalParticipantId)
+    			.queryParam("type", "carrier")
+    			.queryParam("targetId", targetNetworkParticipantId)
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, String.format("%s %s", token.getTokenType(), token.getAccessToken()));
+        return request.get(new GenericType<Map<Integer, Boolean>>() {});
     }
 
 }
