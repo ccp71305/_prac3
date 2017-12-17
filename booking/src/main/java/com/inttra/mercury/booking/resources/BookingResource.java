@@ -21,6 +21,9 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateTy
 import org.hibernate.validator.constraints.NotEmpty;
 
 import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.model.BookingAction;
+import com.inttra.mercury.booking.model.Input;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.util.MessageSupport;

@@ -1,10 +1,10 @@
 package com.inttra.mercury.booking.validation;
 
-import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;

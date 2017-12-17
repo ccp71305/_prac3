@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.service;
 
-import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
 
@@ -10,6 +9,7 @@ import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDao;

@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.service;
 
-import java.security.Principal;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -14,6 +13,7 @@ import com.inttra.mercury.booking.model.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dao.BookingDao;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;

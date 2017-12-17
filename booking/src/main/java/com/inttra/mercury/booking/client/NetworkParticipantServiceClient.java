@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.client;
 
 import java.util.List;
+import java.util.Map;
 
 import javax.inject.Singleton;
 import javax.ws.rs.NotFoundException;
@@ -117,4 +118,16 @@ public class NetworkParticipantServiceClient {
       return null;
     }
   }
+    
+    public Map<Integer, Boolean> verifyConnection(Integer globalParticipantId, Integer targetNetworkParticipantId) throws Exception {
+        Token token = authClient.getToken();
+        Invocation.Builder request = jerseyClient.target(String.format("%s/network/connections/verify", npServiceUrl))
+    			.queryParam("globalParticipantId", globalParticipantId)
+    			.queryParam("type", "carrier")
+    			.queryParam("targetId", targetNetworkParticipantId)
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, String.format("%s %s", token.getTokenType(), token.getAccessToken()));
+        return request.get(new GenericType<Map<Integer, Boolean>>() {});
+    }
+
 }
