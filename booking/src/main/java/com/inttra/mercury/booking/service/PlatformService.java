@@ -3,6 +3,8 @@ package com.inttra.mercury.booking.service;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
@@ -27,8 +29,15 @@ public class PlatformService {
 	 * Given an InttraPrincipal, return their organization, and parent if present.
 	 */
 	public List<NetworkParticipant> getOrganizationPath(InttraPrincipal actor) {
+		return getOrganizationPath(String.valueOf(actor.getCompanyId()));
+	}
+	
+	/**
+	 * Given an INTTRA ID, return their organization and parent if present.
+	 */
+	public List<NetworkParticipant> getOrganizationPath(String inttraId) {
 		List<NetworkParticipant> organizations = new ArrayList<NetworkParticipant>();
-		NetworkParticipant org = networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(String.valueOf(actor.getCompanyId()));
+		NetworkParticipant org = networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(inttraId);
 		while (org != null) {
 			organizations.add(org);
 			if (org.getGlobalParentId() != null) {
@@ -45,7 +54,14 @@ public class PlatformService {
 	 * Given an InttraPrincipal, return their organization and all children, if any.
 	 */
 	public List<NetworkParticipant> getOrganizations(InttraPrincipal actor) {
-		NetworkParticipant org = networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(String.valueOf(actor.getCompanyId()));
+		return getOrganizations(String.valueOf(actor.getCompanyId()));
+	}
+	
+	/**
+	 * Given an INTTRA ID, return the organization and all children, if any.
+	 */
+	public List<NetworkParticipant> getOrganizations(String inttraId) {
+		NetworkParticipant org = networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(inttraId);
 		if (org != null) {
 			List<NetworkParticipant> orgs = new ArrayList<NetworkParticipant>();
 			orgs.add(org);
@@ -58,16 +74,16 @@ public class PlatformService {
 	}
 	
 	/**
-	 * Given an alias, resolve it to an INTTRA ID.
+	 * Given an alias, resolve it to a network participant.
 	 */
-	public String resolvePartyAlias(String aliasOwnerInttraId, String alias) {
+	public NetworkParticipant resolvePartyAlias(String aliasOwnerInttraId, String alias) {
 		NetworkParticipant aliasOwner = networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(aliasOwnerInttraId);
 		if (aliasOwner != null) {
 			Alias a = networkParticipantServiceClient.getAlias(String.valueOf(aliasOwner.getId()), alias);
 			if (a != null) {
 				NetworkParticipant referencedNetworkParticipant = networkParticipantServiceClient.getNetworkParticipant(a.getRefId());
 				if (referencedNetworkParticipant != null) {
-					return referencedNetworkParticipant.getInttraCompanyId();
+					return referencedNetworkParticipant;
 				}
 				else {
 					throw new IllegalStateException();
@@ -83,31 +99,46 @@ public class PlatformService {
 	}
 	
 	/**
-	 * Given a SCAC, resolve it to an INTTRA ID.
+	 * Given a SCAC, resolve it to a network participant.
 	 */
-	public String resolveScac(String scac) {
-		NetworkParticipant networkParticipant = networkParticipantServiceClient.getNetworkParticipantByScac(scac);
-		if (networkParticipant != null) {
-			return networkParticipant.getInttraCompanyId();
-		}
-		else {
-			return null;
-		}
+	public NetworkParticipant resolveScac(String scac) {
+		return networkParticipantServiceClient.getNetworkParticipantByScac(scac);
 	}
 	
 	/**
-	 * Indicate whether the supplied string is a valid INTTRA ID.
+	 * Given an INTTRA ID, resolve it to a network participant.
 	 */
-	public boolean isValidInttraId(String inttraId) {
-		NetworkParticipant networkParticipant = networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(inttraId);
-		return networkParticipant != null;
+	public NetworkParticipant resolveInttraId(String inttraId) {
+		return networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(inttraId);
 	}
 	
 	/**
 	 * Indicate whether a shipper or forwarder can book with the indicated carrier.
 	 */
-	boolean bookingRelationshipExists(String carrierId, String carrierCounterPartyId) {
+	public boolean bookingRelationshipExists(String carrierInttraId, String counterPartyInttraId) {
+		
+		List<NetworkParticipant> carrierPath = getOrganizationPath(carrierInttraId);
+		
+		List<NetworkParticipant> counterPartyPath = getOrganizationPath(counterPartyInttraId);
+		
+		// starting with the counterParty, check that it is connected to either the carrier
+		// directly, or to any of its parents
+
+		for (NetworkParticipant counterParty : counterPartyPath) {
+
+			// XXX need to add module-awareness to this call ...
+			
+			Map<Integer, Boolean> connections = networkParticipantServiceClient.verifyConnection(counterParty.getId(), 
+					carrierPath.stream().map(x -> x.getId()).collect(Collectors.toSet()));
+			
+			if (connections.values().contains(Boolean.TRUE)) {
+				return true;
+			}
+			
+		}
+		
 		return false;
+		
 	}
 	
 }

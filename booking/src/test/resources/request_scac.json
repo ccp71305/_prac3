@@ -13,7 +13,8 @@
     "moveType" : "DOOR_TO_DOOR",
     "locations" : [
     ],
-    "parties": [ { "role" : "CARRIER", "partyId" : "MAEU" },
-		 { "role" : "SUBMITTER", "partyId" : "834286" } ]
+    "parties": [ { "role" : "CARRIER", "partyId" : "0BEL" },
+		 { "role" : "SUBMITTER", "partyId" : "999999" },
+	         { "role" : "SHIPPER", "partyId" : "999999" } ]
 }
 

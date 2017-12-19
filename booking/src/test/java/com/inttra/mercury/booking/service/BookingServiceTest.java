@@ -36,7 +36,8 @@ public class BookingServiceTest {
 		BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
 		BookingEventRelay relay = Mockito.mock(BookingEventRelay.class);
 		ValidationPlanFactory validationPlanFactory = Mockito.mock(ValidationPlanFactory.class);
-		BookingService bookingService = new BookingService(platformService, bookingDao, bookingDetailDao, carrierLocator, submitterLocator, bookingLocator, relay, validationPlanFactory);
+		BookingAuthorizer authorizer = Mockito.mock(BookingAuthorizer.class);
+		BookingService bookingService = new BookingService(platformService, bookingDao, bookingDetailDao, carrierLocator, submitterLocator, bookingLocator, relay, validationPlanFactory, authorizer);
 		
 		return bookingService;
 

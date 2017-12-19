@@ -54,13 +54,25 @@ public class Booking implements Versioned, Auditable, Expires {
 	private String carrierId;
 	
 	@DynamoDBAttribute
+	private String carrierName;
+	
+	@DynamoDBAttribute
 	private String shipperId;
+	
+	@DynamoDBAttribute
+	private String shipperName;
 	
 	@DynamoDBAttribute
 	private String forwarderId;
 	
+	@DynamoDBAttribute
+	private String forwarderName;
+	
 	@DynamoDBIndexHashKey(globalSecondaryIndexName = SUBMITTER_ID_SHIPMENT_ID_INDEX)
 	private String submitterId;
+	
+	@DynamoDBAttribute
+	private String submitterName;
 	
 	@DynamoDBIndexRangeKey(globalSecondaryIndexName = SUBMITTER_ID_SHIPMENT_ID_INDEX)
 	private String shipmentId;
@@ -76,8 +88,24 @@ public class Booking implements Versioned, Auditable, Expires {
 	@DynamoDBTypeConvertedEpochDate
 	private Date expiresOn;
 
-	public Set<String> calcCarrierCounterParties() {
-		return CollectionSupport.list(getShipperId(), getForwarderId()).stream().filter(x -> x != null).collect(Collectors.toSet());
+	public Set<Party> calcAllParties() {
+		return CollectionSupport.list(new Party(PartyRole.SHIPPER, getShipperId(), getShipperName()), 
+				new Party(PartyRole.FORWARDER, getForwarderId(), getForwarderName()), 
+				new Party(PartyRole.SUBMITTER, getSubmitterId(), getSubmitterName()),
+				new Party(PartyRole.CARRIER, getCarrierId(), getCarrierName())).stream().filter(x -> x.getPartyId() != null).collect(Collectors.toSet());
+	}
+	
+	public Set<Party> calcCarrierCounterParties() {
+		return calcAllParties().stream().filter(x -> x.getRole() != PartyRole.CARRIER).collect(Collectors.toSet());
+	}
+	
+	public Party calcCarrier() {
+		if (carrierId != null) {
+			return new Party(PartyRole.CARRIER, getCarrierId(), getCarrierName());
+		}
+		else {
+			return null;
+		}
 	}
 	
 }

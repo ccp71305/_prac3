@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.service;
 import javax.inject.Inject;
 
 import com.inttra.mercury.booking.model.Input;
+import com.inttra.mercury.booking.model.NetworkParticipant;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.PartyRole;
 
@@ -20,30 +21,33 @@ public class CarrierLocator implements PartyLocator {
 	
 	@Override
 	public Party getParty(Input input) {
-		String carrierId = input.getCarrierId();
-		if (carrierId != null) {
+		return getParty(PartyRole.CARRIER, input.getCarrierId(), input.getSubmitterId());
+	}
+	
+	public Party getParty(PartyRole partyRole, String partyId, String aliasOwnerInttraId) {
+		if (partyId != null) {
 			// see if it is a valid inttra ID
-			if (platformService.isValidInttraId(carrierId)) {
-				return new Party(PartyRole.CARRIER, carrierId);
+			NetworkParticipant networkParticipantFromInttraId = platformService.resolveInttraId(partyId);
+			if (networkParticipantFromInttraId != null) {
+				return new Party(partyRole, partyId, networkParticipantFromInttraId.getName());
 			}
 			else {
-				String carrierIdFromScac = platformService.resolveScac(carrierId);
-				if (carrierIdFromScac != null) {
-					return new Party(PartyRole.CARRIER, carrierIdFromScac);
+				NetworkParticipant networkParticipantFromScac = platformService.resolveScac(partyId);
+				if (networkParticipantFromScac != null) {
+					return new Party(partyRole, networkParticipantFromScac.getInttraCompanyId(), networkParticipantFromScac.getName());
 				}
 				else {
-					String submitterId = input.getSubmitterId(); 
-					if (submitterId != null) {
-						String carrierIdFromAlias = platformService.resolvePartyAlias(submitterId, carrierId);
-						if (carrierIdFromAlias != null) {
-							return new Party(PartyRole.CARRIER, carrierIdFromAlias);
+					if (aliasOwnerInttraId != null) {
+						NetworkParticipant networkParticipantFromAlias = platformService.resolvePartyAlias(aliasOwnerInttraId, partyId);
+						if (networkParticipantFromAlias != null) {
+							return new Party(partyRole, networkParticipantFromAlias.getInttraCompanyId(), networkParticipantFromAlias.getName());
 						}
 						else {
-							throw new IllegalArgumentException(String.format("Can't resolve carrier from partyId %s", carrierId));
+							throw new IllegalArgumentException(String.format("Can't resolve partyRole %s from partyId %s", partyRole, partyId));
 						}
 					}
 					else {
-						throw new IllegalArgumentException(String.format("Can't resolve carrier from partyId %s", carrierId));
+						throw new IllegalArgumentException(String.format("Can't resolve partyRole %s from partyId %s", partyRole, partyId));
 					}
 				}
 			}
@@ -51,6 +55,7 @@ public class CarrierLocator implements PartyLocator {
 		else {
 			return null;
 		}
+
 	}
 
 }

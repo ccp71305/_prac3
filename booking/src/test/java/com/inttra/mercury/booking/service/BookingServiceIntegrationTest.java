@@ -36,7 +36,14 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 		Booking booking = ob.get();
 		Assert.assertNotNull(booking.getBookingId());
 		Assert.assertNotNull(booking.getSubmitterId());
+		Assert.assertEquals(booking.getSubmitterId(), "999999");
+		Assert.assertNotNull(booking.getSubmitterName());
 		Assert.assertNotNull(booking.getCarrierId());
+		Assert.assertEquals(booking.getCarrierId(), "888999");
+		Assert.assertNotNull(booking.getCarrierName());
+		Assert.assertNotNull(booking.getShipperId());
+		Assert.assertEquals(booking.getShipperId(), "999999");
+		Assert.assertNotNull(booking.getShipperName());
 		Assert.assertEquals(booking.getState(), BookingState.REQUESTED);
 		Assert.assertNotNull(booking.getExpiresOn());
 		Assert.assertNotNull(booking.getAudit());
@@ -94,7 +101,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(res.getBooking().getSubmitterId());
 		Assert.assertEquals(res.getBooking().getSubmitterId(), request.getSubmitterId());
 		Assert.assertNotNull(res.getBooking().getCarrierId());
-		Assert.assertEquals(res.getBooking().getCarrierId(), "800000"); 
+		Assert.assertEquals(res.getBooking().getCarrierId(), "888999"); 
 
 	}
 	
@@ -111,8 +118,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
 		verifyRequested(bookingService, request, res);
 		
-		Assert.assertEquals(res.getBooking().getSubmitterId(), "802435");
-		Assert.assertEquals(res.getBooking().getCarrierId(), "800000"); 
+		Assert.assertEquals(res.getBooking().getSubmitterId(), "999999");
+		Assert.assertEquals(res.getBooking().getCarrierId(), "888999"); 
 
 	}
 	
@@ -130,9 +137,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 		verifyRequested(bookingService, request, res);
 
 		Assert.assertNotNull(res.getBooking().getSubmitterId());
-		Assert.assertEquals(res.getBooking().getSubmitterId(), "802435");
+		Assert.assertEquals(res.getBooking().getSubmitterId(), "999999");
 		Assert.assertNotNull(res.getBooking().getCarrierId());
-		Assert.assertEquals(res.getBooking().getCarrierId(), "800000"); 
+		Assert.assertEquals(res.getBooking().getCarrierId(), "888999"); 
 		
 	}
 	
@@ -218,6 +225,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 	public void testRequestAcknowledgeCancel() throws Exception {
 		
 		InttraPrincipal submitter = Mockito.mock(InttraPrincipal.class);
+		Mockito.when(submitter.getCompanyId()).thenReturn(999999);
 		
 		Input request = TestSupport.getJsonResource("request.json", Input.class);
 

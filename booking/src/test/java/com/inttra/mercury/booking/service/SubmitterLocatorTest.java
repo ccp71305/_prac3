@@ -6,6 +6,7 @@ import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Input;
+import com.inttra.mercury.booking.model.NetworkParticipant;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.PartyRole;
 
@@ -17,7 +18,7 @@ public class SubmitterLocatorTest {
 		String submitterId = TestSupport.genRandomString("SHIPPER_");
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.isValidInttraId(Mockito.eq(submitterId))).thenReturn(true);
+		Mockito.when(platformService.resolveInttraId(Mockito.eq(submitterId))).thenReturn(new NetworkParticipant(0, submitterId, submitterId, null));
 		
 		Input input = new Input();
 		input.addParty(new Party(PartyRole.SUBMITTER, submitterId));
@@ -30,7 +31,7 @@ public class SubmitterLocatorTest {
 		Assert.assertNotNull(submitter.getPartyId());
 		Assert.assertEquals(submitter.getPartyId(), submitterId);
 		
-		Mockito.verify(platformService).isValidInttraId(Mockito.eq(submitterId));
+		Mockito.verify(platformService).resolveInttraId(Mockito.eq(submitterId));
 		Mockito.verifyNoMoreInteractions(platformService);
 
 	}
@@ -41,7 +42,7 @@ public class SubmitterLocatorTest {
 		String submitterId = TestSupport.genRandomString("SHIPPER_");
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.isValidInttraId(Mockito.eq(submitterId))).thenReturn(false);
+		Mockito.when(platformService.resolveInttraId(Mockito.eq(submitterId))).thenReturn(null);
 		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterId))).thenReturn(null);
 
 		Input input = new Input();
@@ -59,7 +60,7 @@ public class SubmitterLocatorTest {
 		String submitterId = TestSupport.genRandomString("SHIPPER_");
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterAlias))).thenReturn(submitterId);
+		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterAlias))).thenReturn(new NetworkParticipant(0, submitterId, submitterId, null));
 
 		Input input = new Input();
 		input.addParty(new Party(PartyRole.SUBMITTER, submitterAlias));
@@ -71,7 +72,7 @@ public class SubmitterLocatorTest {
 		Assert.assertNotNull(submitter.getPartyId());
 		Assert.assertEquals(submitter.getPartyId(), submitterId);
 		
-		Mockito.verify(platformService).isValidInttraId(Mockito.eq(submitterAlias));
+		Mockito.verify(platformService).resolveInttraId(Mockito.eq(submitterAlias));
 		Mockito.verify(platformService).resolvePartyAlias(Mockito.eq(SubmitterLocator.INTTRA_ALIAS_OWNER), Mockito.eq(submitterAlias));
 		Mockito.verifyNoMoreInteractions(platformService);
 	}

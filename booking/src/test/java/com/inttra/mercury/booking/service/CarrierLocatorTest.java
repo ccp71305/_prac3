@@ -6,6 +6,7 @@ import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Input;
+import com.inttra.mercury.booking.model.NetworkParticipant;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.PartyRole;
 
@@ -17,7 +18,7 @@ public class CarrierLocatorTest {
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.isValidInttraId(Mockito.eq(carrierId))).thenReturn(true);
+		Mockito.when(platformService.resolveInttraId(Mockito.eq(carrierId))).thenReturn(new NetworkParticipant(0, carrierId, carrierId, null));
 
 		Input input = new Input();
 		input.addParty(new Party(PartyRole.CARRIER, carrierId));
@@ -30,7 +31,7 @@ public class CarrierLocatorTest {
 		Assert.assertNotNull(carrier.getPartyId());
 		Assert.assertEquals(carrier.getPartyId(), carrierId);
 		
-		Mockito.verify(platformService).isValidInttraId(Mockito.eq(carrierId));
+		Mockito.verify(platformService).resolveInttraId(Mockito.eq(carrierId));
 		Mockito.verifyNoMoreInteractions(platformService);
 
 	}
@@ -43,7 +44,7 @@ public class CarrierLocatorTest {
 		String aliasOwner = TestSupport.genRandomString("ALIAS_OWNER_");		
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.isValidInttraId(Mockito.eq(carrierId))).thenReturn(false);
+		Mockito.when(platformService.resolveInttraId(Mockito.eq(carrierId))).thenReturn(null);
 		Mockito.when(platformService.resolveScac(Mockito.eq(carrierId))).thenReturn(null);
 		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(alias))).thenReturn(null);
 		
@@ -64,7 +65,7 @@ public class CarrierLocatorTest {
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.resolveScac(Mockito.eq(scac))).thenReturn(carrierId);
+		Mockito.when(platformService.resolveScac(Mockito.eq(scac))).thenReturn(new NetworkParticipant(0, carrierId, carrierId, null));
 				
 		Input input = new Input();
 		input.addParty(new Party(PartyRole.CARRIER, scac));
@@ -77,7 +78,7 @@ public class CarrierLocatorTest {
 		Assert.assertNotNull(carrier.getPartyId());
 		Assert.assertEquals(carrier.getPartyId(), carrierId);
 		
-		Mockito.verify(platformService).isValidInttraId(Mockito.eq(scac));
+		Mockito.verify(platformService).resolveInttraId(Mockito.eq(scac));
 		Mockito.verify(platformService).resolveScac(Mockito.eq(scac));
 		Mockito.verifyNoMoreInteractions(platformService);
 
@@ -91,9 +92,9 @@ public class CarrierLocatorTest {
 		String aliasOwner = TestSupport.genRandomString("ALIAS_OWNER_");
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.isValidInttraId(Mockito.eq(alias))).thenReturn(false);
+		Mockito.when(platformService.resolveInttraId(Mockito.eq(alias))).thenReturn(null);
 		Mockito.when(platformService.resolveScac(Mockito.eq(alias))).thenReturn(null);
-		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(alias))).thenReturn(carrierId);
+		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(alias))).thenReturn(new NetworkParticipant(0, carrierId, carrierId, null));
 
 		Input input = new Input();
 		input.addParty(new Party(PartyRole.SUBMITTER, aliasOwner));
@@ -107,7 +108,7 @@ public class CarrierLocatorTest {
 		Assert.assertNotNull(carrier.getPartyId());
 		Assert.assertEquals(carrier.getPartyId(), carrierId);
 		
-		Mockito.verify(platformService).isValidInttraId(Mockito.eq(alias));
+		Mockito.verify(platformService).resolveInttraId(Mockito.eq(alias));
 		Mockito.verify(platformService).resolveScac(Mockito.eq(alias));
 		Mockito.verify(platformService).resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(alias));
 		Mockito.verifyNoMoreInteractions(platformService);

@@ -3,8 +3,10 @@ package com.inttra.mercury.booking.service;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -29,7 +31,6 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
-import com.inttra.mercury.util.CollectionSupport;
 
 @Singleton
 public class BookingService {
@@ -44,20 +45,23 @@ public class BookingService {
 	
 	private BookingDetailDao bookingDetailDao;
 	
-	private PartyLocator carrierLocator;
+	private CarrierLocator carrierLocator;
 	
-	private PartyLocator submitterLocator;
+	private SubmitterLocator submitterLocator;
 	
 	private BookingLocator bookingLocator;
 	
 	private BookingEventRelay relay;
 	
 	private ValidationPlanFactory validationPlanFactory;
+	
+	private BookingAuthorizer authorizer;
 		
 	@Inject
 	public BookingService(PlatformService platformService, BookingDao bookingDao, BookingDetailDao bookingDetailDao, 
 			CarrierLocator carrierLocator, SubmitterLocator submitterLocator, BookingLocator bookingLocator, 
-			BookingEventRelay relay, ValidationPlanFactory validationPlanFactory) {
+			BookingEventRelay relay, ValidationPlanFactory validationPlanFactory,
+			BookingAuthorizer authorizer) {
 		this.platformService = platformService;
 		this.bookingDao = bookingDao;
 		this.bookingDetailDao = bookingDetailDao;
@@ -66,6 +70,7 @@ public class BookingService {
 		this.bookingLocator = bookingLocator;
 		this.relay = relay;
 		this.validationPlanFactory = validationPlanFactory;
+		this.authorizer = authorizer;
 	}
 	
 	Audit newAudit(InttraPrincipal actor, OffsetDateTime now) {
@@ -103,11 +108,21 @@ public class BookingService {
 		
 		Booking booking = new Booking();
 		booking.setCarrierId(context.getCarrier().getPartyId());
+		booking.setCarrierName(context.getCarrier().getName());
 		booking.setSubmitterId(context.getSubmitter().getPartyId());
+		booking.setSubmitterName(context.getSubmitter().getName());
 		booking.setCarrierReferenceNumber(input.getCarrierReferenceNumber());
 		booking.setShipmentId(input.getShipmentId());
-		booking.setShipperId(input.getShipperId());
-		booking.setForwarderId(input.getForwarderId());
+		if (input.getShipperId() != null) {
+			Party shipper = carrierLocator.getParty(PartyRole.SHIPPER, input.getShipperId(), context.getSubmitter().getPartyId());
+			booking.setShipperId(shipper.getPartyId());
+			booking.setShipperName(shipper.getName());
+		}
+		if (input.getForwarderId() != null) {
+			Party forwarder = carrierLocator.getParty(PartyRole.FORWARDER, input.getForwarderId(), context.getSubmitter().getPartyId());
+			booking.setShipperId(forwarder.getPartyId());
+			booking.setShipperName(forwarder.getName());
+		}
 		booking.setAudit(a);
 		booking.setState(to);
 		booking.setExpiresOn(calcExpiresOn(now));
@@ -261,15 +276,41 @@ public class BookingService {
 			throw new IllegalArgumentException(String.format("Can't determine action for input %s", input));
 		}
 		
+		Set<Party> resolvedParties = new HashSet<Party>();
+		
 		Party submitter = submitterLocator.getParty(input);
+		if (submitter != null) {
+			resolvedParties.add(submitter);
+		}
 		
 		Party carrier = carrierLocator.getParty(input);
+		if (carrier != null) {
+			resolvedParties.add(carrier);
+		}
 		
 		Booking booking = bookingLocator.getBooking(carrier != null ? carrier.getPartyId() : null, submitter != null ? submitter.getPartyId() : null, input);
 		
-		// test access
+		// add any other parties already present on the booking
 		
-		ValidationContext context = new ValidationContext(this, actor, booking, CollectionSupport.list(submitter, carrier));
+		if (booking != null && booking.getShipperId() != null) {
+			resolvedParties.add(new Party(PartyRole.SHIPPER, booking.getShipperId(), booking.getShipperName()));
+		}
+		
+		if (booking != null && booking.getForwarderId() != null) {
+			resolvedParties.add(new Party(PartyRole.FORWARDER, booking.getForwarderId(), booking.getForwarderName()));
+		}
+		
+		if (booking != null && booking.getCarrierId() != null) {
+			resolvedParties.add(new Party(PartyRole.CARRIER, booking.getCarrierId(), booking.getCarrierName()));
+		}
+
+		if (booking != null && booking.getSubmitterId() != null) {
+			resolvedParties.add(new Party(PartyRole.SUBMITTER, booking.getSubmitterId(), booking.getSubmitterName()));
+		}
+
+		ValidationContext context = new ValidationContext(this, actor, booking, resolvedParties);
+		
+		authorizer.checkAccess(context, input);
 		
 		return context;
 	}

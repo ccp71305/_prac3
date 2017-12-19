@@ -1,8 +1,8 @@
 package com.inttra.mercury.booking.validation;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.Booking;
@@ -18,9 +18,9 @@ public class ValidationContext {
 	
 	private Booking booking;
 	
-	private List<Party> resolvedParties = new ArrayList<Party>();
+	private Set<Party> resolvedParties = new HashSet<Party>();
 		
-	public ValidationContext(BookingService bookingService, InttraPrincipal actor, Booking booking, List<Party> resolvedParties) {
+	public ValidationContext(BookingService bookingService, InttraPrincipal actor, Booking booking, Set<Party> resolvedParties) {
 		this.bookingService = bookingService;
 		this.actor = actor;
 		this.booking = booking;
@@ -49,6 +49,18 @@ public class ValidationContext {
 
 	public Party getSubmitter() {
 		return getSingleResolvedPartyOfType(PartyRole.SUBMITTER).orElse(null);
+	}
+	
+	public Party getShipper() {
+		return getSingleResolvedPartyOfType(PartyRole.SHIPPER).orElse(null);
+	}
+	
+	public Party getForwarder() {
+		return getSingleResolvedPartyOfType(PartyRole.FORWARDER).orElse(null);
+	}
+	
+	public boolean isActorAssociatedWithCounterParty() {
+		return resolvedParties.stream().filter(x -> x.getPartyId().equals(String.valueOf(actor.getCompanyId()))).findFirst().isPresent();
 	}
 	
 }

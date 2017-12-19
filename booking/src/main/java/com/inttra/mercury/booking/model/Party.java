@@ -16,9 +16,16 @@ public class Party {
 	
 	private String partyId;
 	
+	private String name;
+	
 	public Party(PartyRole role, String partyId) {
+		this(role, partyId, null);
+	}
+	
+	public Party(PartyRole role, String partyId, String name) {
 		this.role = role;
 		this.partyId = partyId;
+		this.name = name;
 	}
 
 }
