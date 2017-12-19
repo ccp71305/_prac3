@@ -1,7 +1,6 @@
 package com.inttra.mercury.cam.forecast.service.validator;
 
-import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
-import com.inttra.mercury.cam.forecast.validator.WeeklyQuantityValidator;
+import com.inttra.mercury.cam.forecast.validator.ForecastValidator;
 import org.junit.Test;
 
 import java.time.Clock;
@@ -10,12 +9,24 @@ import java.time.ZoneOffset;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class WeeklyQuantityValidatorTest {
+public class ForecastValidatorTest {
 
     private static final Clock CURRENT_TIME_DATE = Clock.fixed(Instant.parse("2017-12-14T10:15:30.00Z"), ZoneOffset.UTC);
 
-    private WeeklyQuantityValidator validator = new WeeklyQuantityValidator(CURRENT_TIME_DATE);
+    private ForecastValidator validator = new ForecastValidator(CURRENT_TIME_DATE);
 
+
+    @Test
+    public void shouldReturnFalseIfQuantityIsNull() {
+        //given
+        Integer quantity = null;
+
+        //when
+        boolean actual = validator.isQuantityValid(quantity);
+
+        //then
+        assertThat(actual).isFalse();
+    }
 
     @Test
     public void shouldReturnFalseIfQuantityIsAboveTheRange() {
@@ -23,7 +34,7 @@ public class WeeklyQuantityValidatorTest {
         int quantity = 10000;
 
         //when
-        boolean actual = validator.isQuantityValid(new WeeklyQuantity(0, quantity));
+        boolean actual = validator.isQuantityValid(quantity);
 
         //then
         assertThat(actual).isFalse();
@@ -35,7 +46,7 @@ public class WeeklyQuantityValidatorTest {
         int quantity = 0;
 
         //when
-        boolean actual = validator.isQuantityValid(new WeeklyQuantity(0, quantity));
+        boolean actual = validator.isQuantityValid(quantity);
 
         //then
         assertThat(actual).isFalse();
@@ -47,10 +58,22 @@ public class WeeklyQuantityValidatorTest {
         int quantity = 568;
 
         //when
-        boolean actual = validator.isQuantityValid(new WeeklyQuantity(0, quantity));
+        boolean actual = validator.isQuantityValid(quantity);
 
         //then
         assertThat(actual).isTrue();
+    }
+
+    @Test
+    public void shouldReturnFalseForNullPeriod() {
+        //given
+        Integer yearAndWeek = null;
+
+        //when
+        boolean actual = validator.isValidPeriod(yearAndWeek);
+
+        //then
+        assertThat(actual).isFalse();
     }
 
     @Test
@@ -59,7 +82,7 @@ public class WeeklyQuantityValidatorTest {
         int yearAndWeek = 201749;
 
         //when
-        boolean actual = validator.isValidPeriod(new WeeklyQuantity(yearAndWeek, 0));
+        boolean actual = validator.isValidPeriod(yearAndWeek);
 
         //then
         assertThat(actual).isFalse();
@@ -71,7 +94,7 @@ public class WeeklyQuantityValidatorTest {
         int yearAndWeek = 201750;
 
         //when
-        boolean actual = validator.isValidPeriod(new WeeklyQuantity(yearAndWeek, 0));
+        boolean actual = validator.isValidPeriod(yearAndWeek);
 
         //then
         assertThat(actual).isTrue();
@@ -83,7 +106,7 @@ public class WeeklyQuantityValidatorTest {
         int yearAndWeek = 201751;
 
         //when
-        boolean actual = validator.isValidPeriod(new WeeklyQuantity(yearAndWeek, 0));
+        boolean actual = validator.isValidPeriod(yearAndWeek);
 
         //then
         assertThat(actual).isTrue();

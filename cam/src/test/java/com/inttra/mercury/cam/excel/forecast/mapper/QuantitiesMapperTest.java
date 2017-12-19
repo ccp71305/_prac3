@@ -6,7 +6,7 @@ import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.excel.forecast.ExcelColumn;
 import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
-import com.inttra.mercury.cam.forecast.validator.WeeklyQuantityValidator;
+import com.inttra.mercury.cam.forecast.validator.ForecastValidator;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -29,7 +29,7 @@ import static org.mockito.BDDMockito.given;
 public class QuantitiesMapperTest {
 
     @Mock
-    private WeeklyQuantityValidator weeklyQuantityValidatorMock;
+    private ForecastValidator weeklyQuantityValidatorMock;
     @Mock
     private User userMock;
 

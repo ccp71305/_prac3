@@ -31,6 +31,7 @@ import com.inttra.mercury.cam.forecast.service.ForecastExternalDataReceiver;
 import com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator;
 import com.inttra.mercury.cam.forecast.service.ForecastOutboundEnricher;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
+import com.inttra.mercury.cam.forecast.validator.ForecastValidator;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 import com.inttra.mercury.cam.supply.service.SupplyExternalDataCollector;
 import com.inttra.mercury.cam.supply.service.SupplyExternalDataValidator;
@@ -90,7 +91,8 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
     private ForecastExternalDataValidator forecastExternalDataValidator = mock(ForecastExternalDataValidator.class);
     private ForecastEnricher forecastEnricher = mock(ForecastEnricher.class);
     private ForecastOutboundEnricher outboundForecastEnricher = new ForecastOutboundEnricher(seaportContinentEnricher, new AllocationPreferenceContractDatesEnricher());
-    protected ForecastService forecastService = new ForecastService(forecastDaoUpd, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, outboundForecastEnricher, contractTrackerService);
+    private ForecastValidator forecastValidator = new ForecastValidator(CLOCK);
+    protected ForecastService forecastService = new ForecastService(forecastDaoUpd, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, outboundForecastEnricher, contractTrackerService, forecastValidator);
     private AllocationCriteriaBuilder allocationCriteriaBuilder = new AllocationCriteriaBuilder(networkParticipantClientMock, geographyClientMock,
             containerTypeService);
     protected AllocationService allocationService = new AllocationService(supplyService, forecastService, new ForecastToRichAllocationsMapper(supplyDaoUpd), null, auditService);

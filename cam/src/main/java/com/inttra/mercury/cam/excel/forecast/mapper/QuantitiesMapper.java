@@ -7,7 +7,7 @@ import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.excel.forecast.ExcelColumn;
 import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
-import com.inttra.mercury.cam.forecast.validator.WeeklyQuantityValidator;
+import com.inttra.mercury.cam.forecast.validator.ForecastValidator;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -23,10 +23,10 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 public class QuantitiesMapper implements ExcelRowMapper<List<WeeklyQuantity>> {
 
-    private final WeeklyQuantityValidator weeklyQuantityValidator;
+    private final ForecastValidator weeklyQuantityValidator;
 
     @Inject
-    public QuantitiesMapper(WeeklyQuantityValidator weeklyQuantityValidator) {
+    public QuantitiesMapper(ForecastValidator weeklyQuantityValidator) {
         this.weeklyQuantityValidator = weeklyQuantityValidator;
     }
 
@@ -50,9 +50,11 @@ public class QuantitiesMapper implements ExcelRowMapper<List<WeeklyQuantity>> {
         }
 
         boolean outOfRangeQuanity = !weeklyQuantities.stream()
+                .map(WeeklyQuantity::getQuantity)
                 .allMatch(weeklyQuantityValidator::isQuantityValid);
 
         boolean invalidPreiods = !weeklyQuantities.stream()
+                .map(WeeklyQuantity::getYearAndWeek)
                 .allMatch(weeklyQuantityValidator::isValidPeriod);
 
         boolean noQuantitiesPresent = weeklyQuantities.isEmpty();
