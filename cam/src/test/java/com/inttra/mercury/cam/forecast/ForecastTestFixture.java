@@ -9,8 +9,12 @@ import com.inttra.mercury.cam.core.enricher.SeaportContinentEnricher;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 import com.inttra.mercury.cam.core.service.external.CachingCountryToContinentService;
-import com.inttra.mercury.cam.excel.forecast.ExcelRowToForecastMapper;
-import com.inttra.mercury.cam.excel.forecast.ForecastRecordParser;
+import com.inttra.mercury.cam.excel.forecast.mapper.AllocationPreferenceListMapper;
+import com.inttra.mercury.cam.excel.forecast.mapper.AllocationPreferenceMapper;
+import com.inttra.mercury.cam.excel.forecast.mapper.CarrierMapper;
+import com.inttra.mercury.cam.excel.forecast.mapper.ForecastDetailsMapper;
+import com.inttra.mercury.cam.excel.forecast.mapper.MultiForecastMapper;
+import com.inttra.mercury.cam.excel.forecast.mapper.QuantitiesMapper;
 import com.inttra.mercury.cam.forecast.resources.ForecastResource;
 import com.inttra.mercury.cam.forecast.service.ForecastEnricher;
 import com.inttra.mercury.cam.forecast.service.ForecastExternalDataReceiver;
@@ -19,6 +23,11 @@ import com.inttra.mercury.cam.forecast.service.ForecastImportService;
 import com.inttra.mercury.cam.forecast.service.ForecastOutboundEnricher;
 import com.inttra.mercury.cam.forecast.service.ForecastPersistenceHelper;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
+import com.inttra.mercury.cam.forecast.validator.AllocationPreferenceValidator;
+import com.inttra.mercury.cam.forecast.validator.ContractValidator;
+import com.inttra.mercury.cam.forecast.validator.PartnershipValidator;
+import com.inttra.mercury.cam.forecast.validator.PortValidator;
+import com.inttra.mercury.cam.forecast.validator.WeeklyQuantityValidator;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
 import io.dropwizard.testing.junit.ResourceTestRule;
@@ -34,14 +43,25 @@ public abstract class ForecastTestFixture extends TestDataContext {
     private ContractTrackerService contractTrackerService = new ContractTrackerService(contractTrackerDao);
     private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);
     private ForecastExternalDataReceiver externalDataReceiver = new ForecastExternalDataReceiver(geographyClientMock, networkParticipantClientMock, contractService, containerTypeService);
-    private ForecastExternalDataValidator forecastExternalDataValidator = new ForecastExternalDataValidator(carrierServiceClientMock);
+    private ForecastExternalDataValidator forecastExternalDataValidator = new ForecastExternalDataValidator(carrierServiceClientMock, new PortValidator());
     private ForecastEnricher forecastEnricher = new ForecastEnricher();
-    private ExcelRowToForecastMapper forecastMapper = new ExcelRowToForecastMapper(geographyClientMock, networkParticipantClientMock, carrierServiceClientMock);
+
+    private WeeklyQuantityValidator weeklyQuantityValidator = new WeeklyQuantityValidator(CLOCK);
+    private PartnershipValidator partnershipValidator = new PartnershipValidator(networkParticipantClientMock);
+    private ContractValidator contractValidator = new ContractValidator(contractService);
+    private QuantitiesMapper quantitiesMapper = new QuantitiesMapper(weeklyQuantityValidator);
+    private CarrierMapper carrierMapper = new CarrierMapper(networkParticipantClientMock, partnershipValidator);
+    private AllocationPreferenceMapper allocationPreferenceMapper = new AllocationPreferenceMapper(networkParticipantClientMock, carrierServiceClientMock, carrierMapper, contractValidator);
+    private AllocationPreferenceValidator allocationPreferenceValidator = new AllocationPreferenceValidator();
+    private AllocationPreferenceListMapper allocationPreferenceListMapper = new AllocationPreferenceListMapper(allocationPreferenceValidator, allocationPreferenceMapper);
+    private PortValidator portValidator = new PortValidator();
+    private ForecastDetailsMapper forecastDetailsMapper = new ForecastDetailsMapper(allocationPreferenceListMapper, geographyClientMock, networkParticipantClientMock, portValidator);
+    private MultiForecastMapper multiForecastMapper = new MultiForecastMapper(forecastDetailsMapper, quantitiesMapper);
     private ForecastPersistenceHelper forecastPersistenceHelper = new ForecastPersistenceHelper(auditService, forecastEnricher, externalDataReceiver, forecastDao, contractTrackerService);
     private final SeaportContinentEnricher seaportContinentEnricher = new SeaportContinentEnricher(new CachingCountryToContinentService(carrierServiceClientMock));
     private ForecastOutboundEnricher outboundForecastEnricher = new ForecastOutboundEnricher(seaportContinentEnricher, new AllocationPreferenceContractDatesEnricher());
     private ForecastService forecastService = new ForecastService(forecastDao, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, outboundForecastEnricher, contractTrackerService);
-    private ForecastImportService forecastImportService = new ForecastImportService(forecastPersistenceHelper, forecastMapper, forecastExternalDataValidator, externalDataReceiver, new ForecastRecordParser(), networkParticipantClientMock);
+    private ForecastImportService forecastImportService = new ForecastImportService(forecastPersistenceHelper, multiForecastMapper, networkParticipantClientMock);
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()

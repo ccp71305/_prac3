@@ -28,7 +28,7 @@ public class SupplyDetails {
     private Integer carrierParticipantId;
     private String carrierName;
 
-    @NotNull(message = ErrorMessages.CONTRACT_INVALID)
+    @NotNull(message = ErrorMessages.CONTRACT_IS_REQUIRED)
     private String contractId;
     private String contractNumber;
     @DynamoDBIgnore

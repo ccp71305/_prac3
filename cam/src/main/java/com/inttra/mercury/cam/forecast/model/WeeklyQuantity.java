@@ -15,10 +15,14 @@ import javax.validation.constraints.Min;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class WeeklyQuantity {
+
+    public static final int MIN_VALUE = 1;
+    public static final int MAX_VALUE = 9999;
+
     @ValidYearAndWeek
     private Integer yearAndWeek;
 
-    @Min(value = 1, message = ErrorMessages.CONTAINER_QUANTITY_INVALID)
-    @Max(value = 9999, message = ErrorMessages.CONTAINER_QUANTITY_INVALID)
+    @Min(value = MIN_VALUE, message = ErrorMessages.CONTAINER_QUANTITY_INVALID)
+    @Max(value = MAX_VALUE, message = ErrorMessages.CONTAINER_QUANTITY_INVALID)
     private int quantity;
 }

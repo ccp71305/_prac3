@@ -8,8 +8,7 @@ import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
 import com.inttra.mercury.cam.excel.ImportResult;
-import com.inttra.mercury.cam.excel.forecast.ExcelRowToForecastMapper;
-import com.inttra.mercury.cam.excel.forecast.ForecastRecordParser;
+import com.inttra.mercury.cam.excel.forecast.mapper.MultiForecastMapper;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
@@ -38,20 +37,17 @@ public class ForecastImportServiceTest {
     @Mock
     private ForecastImportService forecastImportService;
     @Mock
-    private ExcelRowToForecastMapper forecastMapperMock;
-    @Mock
-    private ForecastExternalDataValidator externalDataValidatorMock;
-    @Mock
-    private ForecastExternalDataReceiver externalDataReceiverMock;
-    @Mock
-    private ForecastRecordParser recordParserMock;
+    private MultiForecastMapper forecastMapperMock;
     @Mock
     private NetworkParticipantServiceClient networkParticipantClientMock;
     @Mock
     private ForecastPersistenceHelper persistenceHelperMock;
+    @Mock
+    private User userMock;
+
     @Before
     public void setUp() {
-        forecastImportService = new ForecastImportService(persistenceHelperMock, forecastMapperMock, externalDataValidatorMock, externalDataReceiverMock, recordParserMock, networkParticipantClientMock);
+        forecastImportService = new ForecastImportService(persistenceHelperMock, forecastMapperMock, networkParticipantClientMock);
     }
 
     @Test
@@ -64,7 +60,7 @@ public class ForecastImportServiceTest {
         workbook.setWorksheets(singletonList(worksheet));
 
         //when
-        ImportResult importResult = forecastImportService.importForecasts(workbook, null);
+        ImportResult importResult = forecastImportService.importForecasts(workbook, userMock);
 
         //then
         assertThat(importResult.getValidationErrors())
@@ -81,7 +77,7 @@ public class ForecastImportServiceTest {
         given(networkParticipantClientMock.getGlobalParticipantId(any())).willThrow(new NotFoundException());
 
         //when
-        ImportResult importResult = forecastImportService.importForecasts(createFilledWorkbook(), new User());
+        ImportResult importResult = forecastImportService.importForecasts(createFilledWorkbook(), userMock);
 
         //then
         assertThat(importResult.getValidationErrors())

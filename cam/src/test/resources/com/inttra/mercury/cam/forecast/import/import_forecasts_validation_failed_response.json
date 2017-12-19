@@ -1,8 +1,13 @@
 {
   "uniqueId": "0138784a-b20d-3fde-3977-72c5478b59b1",
   "validationErrors": {
+    "2": [
+      "Customer alias 'incorrect_alias' is invalid.",
+      "Cannot find Port of Load for given location: 'unknownport'"
+    ],
     "3": [
-      "Contract with given id=190|123456789111111|17444|17810 does not exists"
+      "Invalid contract number format: !fake_contract (05-Oct-2017-06-Oct-2018)",
+      "Carrier 'FAKE_SCAC' is invalid."
     ]
   }
 }

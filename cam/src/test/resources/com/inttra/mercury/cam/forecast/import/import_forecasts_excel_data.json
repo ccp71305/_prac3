@@ -1333,10 +1333,10 @@
           },
           {
             "t": "s",
-            "v": "MAEU",
-            "r": "<t>MAEU</t>",
-            "h": "MAEU",
-            "w": "MAEU"
+            "v": "MAEU - Maersk Line",
+            "r": "<t>MAEU - Maersk Line</t>",
+            "h": "MAEU - Maersk Line",
+            "w": "MAEU - Maersk Line"
           },
           null,
           {
@@ -1593,10 +1593,10 @@
           },
           {
             "t": "s",
-            "v": "CMDU",
-            "r": "<t>CMDU</t>",
-            "h": "CMDU",
-            "w": "CMDU"
+            "v": "CMDU - CMA-CGM",
+            "r": "<t>CMDU - CMA-CGM</t>",
+            "h": "CMDU - CMA-CGM",
+            "w": "CMDU - CMA-CGM"
           },
           {
             "t": "s",
@@ -1621,10 +1621,10 @@
           },
           {
             "t": "s",
-            "v": "MAEU",
-            "r": "<t>MAEU</t>",
-            "h": "MAEU",
-            "w": "MAEU"
+            "v": "MAEU - Maersk Line",
+            "r": "<t>MAEU - Maersk Line</t>",
+            "h": "MAEU - Maersk Line",
+            "w": "MAEU - Maersk Line"
           },
           null,
           {

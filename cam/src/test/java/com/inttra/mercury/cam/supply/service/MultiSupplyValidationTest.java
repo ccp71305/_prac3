@@ -67,7 +67,7 @@ public class MultiSupplyValidationTest extends ValidationTestBase<MultiSupply> {
         assertThat(constraintViolations).isNotEmpty().hasSize(5);
         final List<ValidationError> validationErrors = convertToValidationErrors(constraintViolations);
         assertThat(validationErrors).contains(new ValidationError("details.contractId",
-                ErrorMessages.CONTRACT_INVALID));
+                ErrorMessages.CONTRACT_IS_REQUIRED));
         assertThat(validationErrors).contains(nullError("details.supplyBy"));
         assertThat(validationErrors).contains(new ValidationError("details.carrierParticipantId",
                 ErrorMessages.CARRIER_INVALID));

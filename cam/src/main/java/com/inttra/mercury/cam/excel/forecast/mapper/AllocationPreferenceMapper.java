@@ -1,0 +1,147 @@
+package com.inttra.mercury.cam.excel.forecast.mapper;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.core.model.CarrierService;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.excel.ContractNumber;
+import com.inttra.mercury.cam.excel.ExcelRow;
+import com.inttra.mercury.cam.excel.Result;
+import com.inttra.mercury.cam.excel.forecast.ExcelColumn;
+import com.inttra.mercury.cam.forecast.model.AllocationPreference;
+import com.inttra.mercury.cam.forecast.validator.ContractValidator;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_NOT_ACTIVE;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_NUMBER_IS_INVALID;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_RATE_TYPE_PREFERENCE;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.SERVICE_DOESNT_BELONG_TO_CARRIER;
+import static com.inttra.mercury.cam.excel.ExcelDataParseUtil.parseContract;
+import static com.inttra.mercury.cam.excel.ExcelErrorMessages.CONTRACT_NUMBER_INVALID;
+import static java.util.Arrays.asList;
+import static java.util.stream.Collectors.toList;
+import static org.apache.commons.lang3.StringUtils.isBlank;
+
+public class AllocationPreferenceMapper {
+
+    private final NetworkParticipantServiceClient networkParticipantClient;
+    private final CarrierServiceServiceClient carrierServiceClient;
+    private final CarrierMapper carrierMapper;
+    private final ContractValidator contractValidator;
+
+    @Inject
+    public AllocationPreferenceMapper(final NetworkParticipantServiceClient networkParticipantClient,
+                                      final CarrierServiceServiceClient carrierServiceClient,
+                                      final CarrierMapper carrierMapper,
+                                      final ContractValidator contractValidator) {
+        this.networkParticipantClient = networkParticipantClient;
+        this.carrierServiceClient = carrierServiceClient;
+        this.carrierMapper = carrierMapper;
+        this.contractValidator = contractValidator;
+    }
+
+    public Result<AllocationPreference> map(int preferenceIndex, ExcelRow valuesRow, User user) {
+        int startColumnIndex = ExcelColumn.AP_START_COLUMN + ExcelColumn.AP_COLUMN_AMOUNT * preferenceIndex;
+        String rateTypeStr = valuesRow.getColumnValue(startColumnIndex + ExcelColumn.AP_RATE_TYPE);
+        String contractStr = valuesRow.getColumnValue(startColumnIndex + ExcelColumn.AP_CONTRACT);
+        String serviceNameStr = valuesRow.getColumnValue(startColumnIndex + ExcelColumn.AP_PREFERRED_SERVICE);
+        String carrierNameStr = valuesRow.getColumnValue(startColumnIndex + ExcelColumn.AP_CARRIER);
+
+        Result<RateType> rateTypeResult = getRateType(rateTypeStr);
+
+        if (rateTypeResult.isSuccess() && !rateTypeResult.isPresent()) {
+            return Result.success();
+        }
+
+        Result<ContractNumber> contractNumberResult = getContractNumber(contractStr, user);
+        Result<NetworkParticipant> carrierParticipantResult = carrierMapper.map(carrierNameStr, user);
+        Result<CarrierService> carrierServiceResult = carrierParticipantResult
+                .map(participant -> getCarrierService(participant, serviceNameStr)).orElse(Result.success());
+
+        List<Result<?>> mappingResults = asList(rateTypeResult, contractNumberResult, carrierParticipantResult, carrierServiceResult);
+
+        if (mappingResults.stream().anyMatch(Result::isFailure)) {
+            List<String> errors = mappingResults.stream()
+                    .flatMap(result -> result.getErrors().stream())
+                    .collect(toList());
+            return Result.failure(errors);
+        }
+
+        AllocationPreference allocationPreference = new AllocationPreference();
+
+        contractNumberResult.ifSuccess(contract -> {
+            allocationPreference.setContractId(generateContractId(contract, user));
+            allocationPreference.setContractNumber(contract.getNumber());
+        });
+
+        allocationPreference.setRateType(rateTypeResult.get());
+        allocationPreference.setCarrierParticipantId(carrierParticipantResult.map(NetworkParticipant::getId).orElse(null));
+        allocationPreference.setCarrierName(carrierParticipantResult.map(NetworkParticipant::getName).orElse(null));
+        allocationPreference.setServiceId(carrierServiceResult.map(CarrierService::getId).orElse(null));
+        allocationPreference.setServiceName(carrierServiceResult.map(CarrierService::getName).orElse(null));
+
+        return Result.success(allocationPreference);
+    }
+
+    private Result<RateType> getRateType(String rateTypeStr) {
+        if (isBlank(rateTypeStr)) {
+            return Result.success();
+        }
+
+        if (!RateType.FAK.name().equals(rateTypeStr) && !RateType.NAC.name().equals(rateTypeStr)) {
+            return Result.failure(String.format(INVALID_RATE_TYPE_PREFERENCE, rateTypeStr));
+        } else {
+            return Result.success(RateType.valueOf(rateTypeStr));
+        }
+    }
+
+    private Result<CarrierService> getCarrierService(NetworkParticipant carrierParticipant, String serviceStr) {
+        List<CarrierService> services = carrierServiceClient.findServicesBy(carrierParticipant.getId(), null, null, null, serviceStr);
+
+        if (services.isEmpty()) {
+            return Result.failure(String.format(SERVICE_DOESNT_BELONG_TO_CARRIER, serviceStr, carrierParticipant.getScacCode()));
+        }
+        return Result.success(services.get(0));
+    }
+
+    private String generateContractId(ContractNumber contract, User user) {
+        Integer globalParticipantId = networkParticipantClient.getGlobalParticipantId(user.getCompanyId());
+        return Contract.constructPrimaryKey(globalParticipantId, contract.getNumber(), contract.getEffectiveFrom(), contract.getEffectiveUntil());
+    }
+
+    private Result<ContractNumber> getContractNumber(String contractStr, User user) {
+        if (isBlank(contractStr)) {
+            return Result.success();
+        }
+
+        ContractNumber contractNumber;
+        try {
+            contractNumber = parseContract(contractStr);
+        } catch (RuntimeException e) {
+            return Result.failure(String.format(CONTRACT_NUMBER_INVALID, contractStr));
+        }
+
+        boolean exists = contractValidator.exists(contractNumber.getNumber(), contractNumber.getEffectiveFrom(), contractNumber.getEffectiveUntil(), user);
+        boolean active = contractValidator.isActive(contractNumber.getNumber(), contractNumber.getEffectiveFrom(), contractNumber.getEffectiveUntil(), user);
+
+        List<String> errors = new ArrayList<>();
+
+        if (!exists) {
+             errors.add(String.format(CONTRACT_NUMBER_IS_INVALID, contractNumber.getNumber()));
+        } else if (!active) {
+            errors.add(String.format(CONTRACT_NOT_ACTIVE, contractNumber.getNumber()));
+        }
+
+        if (errors.isEmpty()) {
+            return Result.success(contractNumber);
+        } else {
+            return Result.failure(errors);
+        }
+    }
+}

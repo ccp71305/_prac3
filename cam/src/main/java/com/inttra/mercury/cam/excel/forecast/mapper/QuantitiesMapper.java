@@ -1,0 +1,78 @@
+package com.inttra.mercury.cam.excel.forecast.mapper;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.excel.ExcelRow;
+import com.inttra.mercury.cam.excel.Result;
+import com.inttra.mercury.cam.excel.forecast.ExcelColumn;
+import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
+import com.inttra.mercury.cam.forecast.validator.WeeklyQuantityValidator;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTAINER_QUANTITY_INVALID;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.NO_CONTAINERS_SCHEDULED;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED;
+import static com.inttra.mercury.cam.excel.ExcelDataParseUtil.parseYearAndWeek;
+import static com.inttra.mercury.cam.excel.ExcelErrorMessages.WEEK_YEAR_HEADER_INVALID;
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
+
+public class QuantitiesMapper implements ExcelRowMapper<List<WeeklyQuantity>> {
+
+    private final WeeklyQuantityValidator weeklyQuantityValidator;
+
+    @Inject
+    public QuantitiesMapper(WeeklyQuantityValidator weeklyQuantityValidator) {
+        this.weeklyQuantityValidator = weeklyQuantityValidator;
+    }
+
+    @Override
+    public Result<List<WeeklyQuantity>> map(ExcelRow row, ExcelRow headers, User user) {
+        Set<String> errors = new HashSet<>();
+        List<WeeklyQuantity> weeklyQuantities = new ArrayList<>();
+
+        for (int i = ExcelColumn.WEEK_YEAR_QUANTITY; i < row.getCells().size(); i++) {
+            String weekYearStr = headers.getColumnValue(i);
+            String quantityStr = row.getColumnValue(i);
+
+            try {
+                YearAndWeek yearAndWeek = parseYearAndWeek(weekYearStr);
+                if (isNotBlank(quantityStr)) {
+                    weeklyQuantities.add(new WeeklyQuantity(yearAndWeek.toInt(), Integer.valueOf(quantityStr)));
+                }
+            } catch (RuntimeException e) {
+                errors.add(String.format(WEEK_YEAR_HEADER_INVALID, weekYearStr));
+            }
+        }
+
+        boolean outOfRangeQuanity = !weeklyQuantities.stream()
+                .allMatch(weeklyQuantityValidator::isQuantityValid);
+
+        boolean invalidPreiods = !weeklyQuantities.stream()
+                .allMatch(weeklyQuantityValidator::isValidPeriod);
+
+        boolean noQuantitiesPresent = weeklyQuantities.isEmpty();
+
+        if (outOfRangeQuanity) {
+            errors.add(CONTAINER_QUANTITY_INVALID);
+        }
+
+        if (noQuantitiesPresent) {
+            errors.add(NO_CONTAINERS_SCHEDULED);
+        }
+
+        if (invalidPreiods) {
+            errors.add(QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED);
+        }
+
+        if (errors.isEmpty()) {
+            return Result.success(weeklyQuantities);
+        } else {
+            return Result.failure(errors);
+        }
+    }
+}

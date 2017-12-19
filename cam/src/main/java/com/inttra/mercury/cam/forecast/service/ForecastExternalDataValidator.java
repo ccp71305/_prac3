@@ -5,7 +5,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.Geography;
-import com.inttra.mercury.cam.core.model.LocationFunction;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
@@ -13,6 +12,7 @@ import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
+import com.inttra.mercury.cam.forecast.validator.PortValidator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,10 +41,12 @@ public class ForecastExternalDataValidator {
     static final String INVALID_CONTAINER_TYPE = "Container type %s does not exist";
 
     private final CarrierServiceServiceClient carrierServiceServiceClient;
+    private final PortValidator portValidator;
 
     @Inject
-    public ForecastExternalDataValidator(CarrierServiceServiceClient carrierServiceServiceClient) {
+    public ForecastExternalDataValidator(CarrierServiceServiceClient carrierServiceServiceClient, PortValidator portValidator) {
         this.carrierServiceServiceClient = carrierServiceServiceClient;
+        this.portValidator = portValidator;
     }
 
     public void validate(final ForecastDetails forecastDetails,
@@ -83,12 +85,10 @@ public class ForecastExternalDataValidator {
                                       final String invalidPortMessage,
                                       final String notWaterPortMessage) {
         final List<String> errors = new ArrayList<>();
-        final LocationFunction seaport = new LocationFunction(LocationFunction.Code.SEAPORT);
         if (port == null) {
             errors.add(invalidPortMessage);
         } else {
-            final List<LocationFunction> functions = port.getFunctions();
-            if (functions == null || !functions.contains(seaport)) {
+            if (!portValidator.isSeaPort(port)) {
                 errors.add(notWaterPortMessage);
             }
         }
