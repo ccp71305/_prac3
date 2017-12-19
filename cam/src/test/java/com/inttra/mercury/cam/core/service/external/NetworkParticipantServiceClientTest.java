@@ -13,6 +13,7 @@ import org.mockito.Mock;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
@@ -84,7 +85,7 @@ public class NetworkParticipantServiceClientTest {
     public void getNetworkParticipantByInttraCompanyId_shouldReturnEmptyOptional() {
         // given
         initJerseyMocks();
-        given(invocation.get(any(GenericType.class))).willThrow(Exception.class);
+        given(invocation.get(any(GenericType.class))).willThrow(NotFoundException.class);
 
         // when
         final Optional<NetworkParticipant> npOpt = npClient.getNetworkParticipantByInttraCompanyId(INTTRA_COMPANY_ID);
@@ -125,7 +126,7 @@ public class NetworkParticipantServiceClientTest {
     public void getNetworkParticipantById_shouldReturnEmptyOptional_ifErrorOccurred() {
         // given
         initJerseyMocks();
-        given(invocation.get(NetworkParticipant.class)).willThrow(Exception.class);
+        given(invocation.get(NetworkParticipant.class)).willThrow(NotFoundException.class);
 
         // when
         final Optional<NetworkParticipant> npOpt = npClient.getNetworkParticipantById(INTTRA_COMPANY_ID);

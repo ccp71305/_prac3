@@ -63,7 +63,7 @@ public class NetworkParticipantServiceClient {
                 return Optional.of(networkParticipants.get(0));
             }
             return Optional.empty();
-        } catch (Exception ex) {
+        } catch (NotFoundException ex) {
             log.error("Cannot get networkParticipant with inttraCompanyId: " + inttraCompanyId, ex);
             return Optional.empty();
         }
@@ -78,8 +78,8 @@ public class NetworkParticipantServiceClient {
 
         try {
             final NetworkParticipant networkParticipant = request.get(NetworkParticipant.class);
-            return Optional.of(networkParticipant);
-        } catch (Exception ex) {
+            return Optional.ofNullable(networkParticipant);
+        } catch (NotFoundException ex) {
             log.error("Cannot get networkParticipant with id: " + networkParticipantId, ex);
             return Optional.empty();
         }
@@ -98,8 +98,9 @@ public class NetworkParticipantServiceClient {
 
             if (networkParticipants != null && !networkParticipants.isEmpty()) {
                 return Optional.of(networkParticipants.get(0));
+            } else {
+                return Optional.empty();
             }
-            return Optional.empty();
         } catch (NotFoundException ex) {
             log.error("Cannot get networkParticipant with scacCode: " + scac, ex);
             return Optional.empty();
@@ -137,7 +138,7 @@ public class NetworkParticipantServiceClient {
             final Map<Integer, Boolean> result = request.get(new GenericType<Map<Integer, Boolean>>() {
             });
             return result != null ? result : Collections.emptyMap();
-        } catch (Exception ex) {
+        } catch (NotFoundException ex) {
             log.error(String.format(
                     "Cannot verify connections of type %s for participant %d",
                     type,
@@ -155,7 +156,7 @@ public class NetworkParticipantServiceClient {
         try {
             return request.get(new GenericType<List<ContainerType>>() {
             });
-        } catch (Exception ex) {
+        } catch (NotFoundException ex) {
             log.error("Cannot retrieve container types", ex);
             return Collections.emptyList();
         }
