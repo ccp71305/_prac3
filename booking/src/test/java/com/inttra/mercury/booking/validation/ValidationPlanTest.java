@@ -34,7 +34,7 @@ public class ValidationPlanTest {
 		
 		Booking booking = Mockito.mock(Booking.class);
 		
-		ValidationContext vc = new ValidationContext(bookingService, actor, booking, Collections.emptyList());
+		ValidationContext vc = new ValidationContext(bookingService, actor, booking, Collections.emptySet());
 		
 		List<ValidationError> errors = plan.apply(input, vc);
 		
@@ -68,7 +68,7 @@ public class ValidationPlanTest {
 		
 		Booking booking = Mockito.mock(Booking.class);
 		
-		ValidationContext vc = new ValidationContext(bookingService, actor, booking, Collections.emptyList());
+		ValidationContext vc = new ValidationContext(bookingService, actor, booking, Collections.emptySet());
 		
 		List<ValidationError> errors = plan.apply(input, vc);
 		

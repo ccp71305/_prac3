@@ -30,7 +30,7 @@ public class PlatformServiceTest extends AbstractIntegrationTest {
 	public void testGetOrganizationPathNoParent() {
 		
 		InttraPrincipal parentActor = Mockito.mock(InttraPrincipal.class);
-		Mockito.when(parentActor.getCompanyId()).thenReturn(834286);
+		Mockito.when(parentActor.getCompanyId()).thenReturn(999999);
 		
 		PlatformService platformService = getInstance(PlatformService.class);
 		
@@ -38,7 +38,7 @@ public class PlatformServiceTest extends AbstractIntegrationTest {
 		
 		Assert.assertNotNull(parent);
 		Assert.assertEquals(parent.size(), 1);
-		Assert.assertEquals(parent.get(0).getInttraCompanyId(), "834286");
+		Assert.assertEquals(parent.get(0).getInttraCompanyId(), "999999");
 		
 	}
 	
@@ -46,7 +46,7 @@ public class PlatformServiceTest extends AbstractIntegrationTest {
 	public void testGetOrganizationPathParent() {
 		
 		InttraPrincipal childActor = Mockito.mock(InttraPrincipal.class);
-		Mockito.when(childActor.getCompanyId()).thenReturn(806707);
+		Mockito.when(childActor.getCompanyId()).thenReturn(999996);
 		
 		PlatformService platformService = getInstance(PlatformService.class);
 
@@ -54,15 +54,15 @@ public class PlatformServiceTest extends AbstractIntegrationTest {
 		
 		Assert.assertNotNull(child);
 		Assert.assertEquals(child.size(), 2);
-		Assert.assertEquals(child.get(0).getInttraCompanyId(), "806707");
-		Assert.assertEquals(child.get(1).getInttraCompanyId(), "834286");
+		Assert.assertEquals(child.get(0).getInttraCompanyId(), "999996");
+		Assert.assertEquals(child.get(1).getInttraCompanyId(), "999997");
 	}
 	
 	@Test(groups={"integration"})
 	public void testGetOrganizations() {
 		
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-		Mockito.when(actor.getCompanyId()).thenReturn(834286);
+		Mockito.when(actor.getCompanyId()).thenReturn(999997);
 		
 		PlatformService platformService = getInstance(PlatformService.class);
 
@@ -70,10 +70,10 @@ public class PlatformServiceTest extends AbstractIntegrationTest {
 		
 		Assert.assertNotNull(children);
 		Assert.assertEquals(children.size(), 4);
-		Assert.assertEquals(children.get(0).getId(), 190);
-		Assert.assertTrue(children.stream().filter(x -> x.getId() == 191).findFirst().isPresent());
-		Assert.assertTrue(children.stream().filter(x -> x.getId() == 192).findFirst().isPresent());
-		Assert.assertTrue(children.stream().filter(x -> x.getId() == 193).findFirst().isPresent());
+		Assert.assertEquals(children.get(0).getInttraCompanyId(), "999997");
+		Assert.assertTrue(children.stream().filter(x -> x.getInttraCompanyId().equals("999996")).findFirst().isPresent());
+		Assert.assertTrue(children.stream().filter(x -> x.getInttraCompanyId().equals("999995")).findFirst().isPresent());
+		Assert.assertTrue(children.stream().filter(x -> x.getInttraCompanyId().equals("999994")).findFirst().isPresent());
 
 	}
 	
@@ -95,7 +95,7 @@ public class PlatformServiceTest extends AbstractIntegrationTest {
 	@Test(groups={"integration"})
 	public void testGetOrganizationsNoChildren() {
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-		Mockito.when(actor.getCompanyId()).thenReturn(806707);
+		Mockito.when(actor.getCompanyId()).thenReturn(999999);
 
 		PlatformService platformService = getInstance(PlatformService.class);
 
@@ -103,8 +103,25 @@ public class PlatformServiceTest extends AbstractIntegrationTest {
 		
 		Assert.assertNotNull(children);
 		Assert.assertTrue(children.size() == 1);
-		Assert.assertEquals(children.get(0).getInttraCompanyId(), "806707");
+		Assert.assertEquals(children.get(0).getInttraCompanyId(), "999999");
 
 	}
 
+	@Test(groups = {"integration"})
+	public void testBookingRelationshipExistsDirect() {
+
+		PlatformService platformService = getInstance(PlatformService.class);
+		
+		Assert.assertTrue(platformService.bookingRelationshipExists("888999", "999999"));
+		
+	}
+	
+	@Test(groups = {"integration"})
+	public void testBookingRelationshipExistsChildParent() {
+
+		PlatformService platformService = getInstance(PlatformService.class);
+		
+		Assert.assertTrue(platformService.bookingRelationshipExists("888999", "999994"));
+	}
+	
 }

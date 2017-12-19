@@ -98,11 +98,27 @@ public class NetworkParticipantServiceClientTest extends AbstractIntegrationTest
 		
 		NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
 		
-		Map<Integer, Boolean> results = client.verifyConnection(190, 120);
+		Map<Integer, Boolean> results = client.verifyConnection(190, CollectionSupport.set(120));
 		
 		Assert.assertNotNull(results);
+		Assert.assertTrue(results.get(120));
+		
 	}
-	
+
+	@Test(groups={"integration"})
+	public void testVerifyConnectionsMultiple() throws Exception {
+		
+		NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
+		
+		Map<Integer, Boolean> results = client.verifyConnection(190, CollectionSupport.set(120, 121, -123123123));
+		
+		Assert.assertNotNull(results);
+		Assert.assertTrue(results.get(120));
+		Assert.assertTrue(results.get(121));
+		Assert.assertFalse(results.get(-123123123));
+
+	}
+
 	@Test(groups={"integration"})
 	public void testGetNetworkParticipantsByParentId() throws Exception {
 		

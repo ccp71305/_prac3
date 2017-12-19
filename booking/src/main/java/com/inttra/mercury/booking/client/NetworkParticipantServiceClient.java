@@ -2,11 +2,13 @@ package com.inttra.mercury.booking.client;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javax.inject.Singleton;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
+import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
@@ -121,11 +123,13 @@ public class NetworkParticipantServiceClient {
     
     public Map<Integer, Boolean> verifyConnection(Integer globalParticipantId, Integer targetNetworkParticipantId) throws Exception {
         Token token = authClient.getToken();
-        Invocation.Builder request = jerseyClient.target(String.format("%s/network/connections/verify", npServiceUrl))
+        WebTarget target = jerseyClient.target(String.format("%s/network/connections/verify", npServiceUrl))
     			.queryParam("globalParticipantId", globalParticipantId)
-    			.queryParam("type", "carrier")
-    			.queryParam("targetId", targetNetworkParticipantId)
-                .request(MediaType.APPLICATION_JSON_TYPE)
+    			.queryParam("type", "carrier");
+        for (Integer targetId : targetNetworkParticipantIds) {
+        	target = target.queryParam("targetId", targetId);
+        }
+        Invocation.Builder request = target.request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, String.format("%s %s", token.getTokenType(), token.getAccessToken()));
         return request.get(new GenericType<Map<Integer, Boolean>>() {});
     }

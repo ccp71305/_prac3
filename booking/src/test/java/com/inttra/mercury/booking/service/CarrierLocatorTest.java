@@ -19,7 +19,7 @@ public class CarrierLocatorTest {
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.isValidInttraId(Mockito.eq(carrierId))).thenReturn(true);
+		Mockito.when(platformService.resolveInttraId(Mockito.eq(carrierId))).thenReturn(new NetworkParticipant(0, carrierId, carrierId, null));
 
 		BookingRequestContract input = new BookingRequestContract();
 		BRTransactionParty transactionParty = new BRTransactionParty();
@@ -36,7 +36,7 @@ public class CarrierLocatorTest {
 		Assert.assertNotNull(carrier.getPartyId());
 		Assert.assertEquals(carrier.getPartyId(), carrierId);
 		
-		Mockito.verify(platformService).isValidInttraId(Mockito.eq(carrierId));
+		Mockito.verify(platformService).resolveInttraId(Mockito.eq(carrierId));
 		Mockito.verifyNoMoreInteractions(platformService);
 
 	}
