@@ -214,8 +214,8 @@ limit 1;
 
 --
 
-insert into NetworkParticipant (name, name1,  registered, headquarter, globalParentId, status, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
-select 'Gannet Services', 'Gannet Services', 1, 1, null, 'Active', current_timestamp, 'Admin', current_timestamp, 'Admin'
+insert into NetworkParticipant (globalId, name, name1,  registered, headquarter, globalParentId, status, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
+select '50999', 'Gannet Services', 'Gannet Services', 1, 1, null, 'Active', current_timestamp, 'Admin', current_timestamp, 'Admin'
 from NetworkParticipant
 where not exists
 (select * from NetworkParticipant where name = 'Gannet Services')
@@ -244,8 +244,8 @@ limit 1;
 
 --
 
-insert into NetworkParticipant (name, name1, registered, headquarter, globalParentId, status, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
-select 'Gannet Services (Miami)', 'Gannet Services (Miami)', 1, 0, (select id from NetworkParticipant where name = 'Gannet Services'), 'Active', current_timestamp, 'Admin', current_timestamp, 'Admin'
+insert into NetworkParticipant (globalId, name, name1, registered, headquarter, globalParentId, status, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
+select '50999', 'Gannet Services (Miami)', 'Gannet Services (Miami)', 1, 0, (select id from NetworkParticipant where name = 'Gannet Services'), 'Active', current_timestamp, 'Admin', current_timestamp, 'Admin'
 from NetworkParticipant
 where not exists
 (select * from NetworkParticipant where name = 'Gannet Services (Miami)')
@@ -274,8 +274,8 @@ limit 1;
 
 --
 
-insert into NetworkParticipant (name, name1, registered, headquarter, globalParentId, status, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
-select 'Gannet Services (Vancouver)', 'Gannet Services (Vancouver)', 1, 0, (select id from NetworkParticipant where name = 'Gannet Services'), 'Active', current_timestamp, 'Admin', current_timestamp, 'Admin'
+insert into NetworkParticipant (globalId, name, name1, registered, headquarter, globalParentId, status, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
+select '50999', 'Gannet Services (Vancouver)', 'Gannet Services (Vancouver)', 1, 0, (select id from NetworkParticipant where name = 'Gannet Services'), 'Active', current_timestamp, 'Admin', current_timestamp, 'Admin'
 from NetworkParticipant
 where not exists
 (select * from NetworkParticipant where name = 'Gannet Services (Vancouver)')
@@ -304,8 +304,8 @@ limit 1;
 
 --
 
-insert into NetworkParticipant (name, name1, registered, headquarter, globalParentId, status, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
-select 'Gannet Services (Panama City)', 'Gannet Services (Panama City)', 1, 0, (select id from NetworkParticipant where name = 'Gannet Services'), 'Active', current_timestamp, 'Admin', current_timestamp, 'Admin'
+insert into NetworkParticipant (globalId, name, name1, registered, headquarter, globalParentId, status, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
+select '50999', 'Gannet Services (Panama City)', 'Gannet Services (Panama City)', 1, 0, (select id from NetworkParticipant where name = 'Gannet Services'), 'Active', current_timestamp, 'Admin', current_timestamp, 'Admin'
 from NetworkParticipant
 where not exists
 (select * from NetworkParticipant where name = 'Gannet Services (Panama City)')
