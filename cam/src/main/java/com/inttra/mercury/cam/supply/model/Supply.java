@@ -16,11 +16,11 @@ import com.inttra.mercury.cam.core.model.Auditable;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.Versioned;
+import com.inttra.mercury.cam.core.validation.ContainerQuantity;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.validator.constraints.Range;
 
 import java.util.List;
 
@@ -53,7 +53,7 @@ public class Supply implements Versioned, Auditable {
     /**
      * Count of TEUs
      */
-    @Range(min = 1, max = 9999)
+    @ContainerQuantity
     @DynamoDBAttribute
     private int teuQuantity;
 

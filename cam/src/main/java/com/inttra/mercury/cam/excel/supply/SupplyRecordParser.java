@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.excel.supply;
 
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.validation.ContainerQuantity;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.excel.ContractNumber;
 import com.inttra.mercury.cam.excel.ExcelDataParseUtil;
@@ -9,8 +10,6 @@ import com.inttra.mercury.cam.excel.ExcelRegexp;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.ProcessedRecord;
 
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -24,11 +23,6 @@ import static org.apache.commons.lang3.StringUtils.trim;
 import static org.apache.commons.lang3.StringUtils.trimToNull;
 
 public class SupplyRecordParser {
-    private static final DateTimeFormatter DATE_FORMATTER = new DateTimeFormatterBuilder().parseCaseInsensitive()
-            .appendPattern("dd-MMM-yyyy")
-            .toFormatter();
-    public static final int MAX_QTY = 9999;
-
     public static final String CARRIER_SCAC_INVALID = "Carrier %s is invalid.";
     public static final String INVALID_CONTRACT_FORMAT = "Invalid contract number format.";
     public static final String INVALID_RATE_TYPE = "Rate type is invalid";
@@ -114,7 +108,7 @@ public class SupplyRecordParser {
         if (isNotBlank(qty)) {
             try {
                 Integer quantity = Integer.valueOf(qty);
-                if (quantity <= 0 || quantity > MAX_QTY) {
+                if (quantity < ContainerQuantity.MIN || quantity > ContainerQuantity.MAX) {
                     errors.add(ErrorMessages.CONTAINER_QUANTITY_INVALID);
                 }
                 return quantity;

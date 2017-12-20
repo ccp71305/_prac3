@@ -13,6 +13,8 @@ import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
 import com.inttra.mercury.cam.core.model.Versioned;
+import com.inttra.mercury.cam.core.validation.ContainerQuantity;
+import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -39,6 +41,7 @@ public class Forecast implements Versioned, Auditable {
     /**
      * Represents year and week in format YYYYWW, e.g 201701, 201752
      */
+    @ValidYearAndWeek
     @DynamoDBIndexRangeKey(globalSecondaryIndexNames = {"globalParticipantId-index", IS_ALLOCATED_INDEX})
     private int yearAndWeek;
 
@@ -46,6 +49,7 @@ public class Forecast implements Versioned, Auditable {
      * Count of containers of type details.containerType (does not mean TEU).
      * Original qty required for edit dialog
      */
+    @ContainerQuantity
     @DynamoDBAttribute
     private int quantity;
 

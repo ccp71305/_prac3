@@ -2,7 +2,7 @@ package com.inttra.mercury.cam.forecast.validator;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
-import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
+import com.inttra.mercury.cam.core.validation.ContainerQuantity;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -18,7 +18,7 @@ public class ForecastValidator {
 
     public boolean isQuantityValid(Integer weeklyQuantity) {
         return weeklyQuantity != null &&
-                weeklyQuantity >= WeeklyQuantity.MIN_VALUE && weeklyQuantity <= WeeklyQuantity.MAX_VALUE;
+                weeklyQuantity >= ContainerQuantity.MIN && weeklyQuantity <= ContainerQuantity.MAX;
     }
 
     public boolean isValidPeriod(Integer yearAndWeek) {

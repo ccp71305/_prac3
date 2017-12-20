@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.core.ValidationTestBase;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.validation.ContainerQuantity;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.RatedWeeklyQuantity;
@@ -93,7 +94,7 @@ public class MultiSupplyValidationTest extends ValidationTestBase<MultiSupply> {
         assertThat(validationErrors).contains(new ValidationError(
                 "supplies[0].yearAndWeek",
                 YEAR_AND_WEEK_IS_INVALID));
-        assertThat(validationErrors).contains(new ValidationError("supplies[0].teuQuantity", MIN_1_VIOLATION));
+        assertThat(validationErrors).contains(new ValidationError("supplies[0].teuQuantity", ContainerQuantity.MESSAGE));
         assertThat(validationErrors).contains(new ValidationError("portPopulatedForSupplyByPort",
                 "No portLocationId specified in supplies for supply by port"));
     }
