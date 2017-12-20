@@ -117,11 +117,30 @@ public class PlatformServiceTest extends AbstractIntegrationTest {
 	}
 	
 	@Test(groups = {"integration"})
-	public void testBookingRelationshipExistsChildParent() {
+	public void testBookingRelationshipExistsForChildWhenEstablishedAtParent() {
 
 		PlatformService platformService = getInstance(PlatformService.class);
 		
+		Assert.assertTrue(platformService.bookingRelationshipExists("888999", "999996"));
+		Assert.assertTrue(platformService.bookingRelationshipExists("888999", "999995"));
 		Assert.assertTrue(platformService.bookingRelationshipExists("888999", "999994"));
+	}
+	
+	@Test(groups = {"integration"})
+	public void testBookingRelationshipDoesNotExistForSiblingOrParentWhenEstablishedAtChild() {
+
+		PlatformService platformService = getInstance(PlatformService.class);
+		
+		// child
+		Assert.assertTrue(platformService.bookingRelationshipExists("888996", "999996"));
+
+		// siblings
+		Assert.assertFalse(platformService.bookingRelationshipExists("888996", "999995"));
+		Assert.assertFalse(platformService.bookingRelationshipExists("888996", "999994"));
+		
+		// parent
+		Assert.assertFalse(platformService.bookingRelationshipExists("888996", "999997"));
+
 	}
 	
 }
