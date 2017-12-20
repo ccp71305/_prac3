@@ -173,6 +173,8 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         guiceModules.add(new ApplicationConfigurationInjector<>(configuration, configurationClass));
 
         injector = Guice.createInjector(guiceModules);
+
+        environment.servlets().addServletListeners(new ServletContextListener(injector));
     }
 
     private void configureSecurity(Environment environment) {

@@ -12,6 +12,8 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.coreoz.wisp.Job;
 import com.google.inject.AbstractModule;
+import com.google.inject.servlet.GuiceFilter;
+import com.inttra.mercury.cam.GuiceServletModule;
 import com.inttra.mercury.cam.audit.MyBatisAuditModule;
 import com.inttra.mercury.cam.audit.mapper.AuditRepository;
 import com.inttra.mercury.cam.bookingnotice.LockClient;
@@ -20,13 +22,15 @@ import com.inttra.mercury.cam.redshift.mapper.BookingRepository;
 import io.dropwizard.setup.Environment;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
 
+import javax.servlet.DispatcherType;
 import javax.sql.DataSource;
 import java.time.Clock;
+import java.util.EnumSet;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-public class ContainerAllocationApplicationInjector extends AbstractModule {
+public class ContainerAllocationApplicationModule extends AbstractModule {
 
     private final ContainerAllocationConfig config;
     private final Environment environment;
@@ -34,13 +38,15 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
     private static final String REDSHIFT_DATASOURCE_NAME = "redshiftDatasource";
     private static final String AUDIT_DATASOURCE_NAME = "auditDatasource";
 
-    public ContainerAllocationApplicationInjector(ContainerAllocationConfig config, Environment environment) {
+    public ContainerAllocationApplicationModule(ContainerAllocationConfig config, Environment environment) {
         this.config = config;
         this.environment = environment;
     }
 
     @Override
     protected void configure() {
+        install(new GuiceServletModule(environment));
+
         bind(Environment.class).toInstance(environment);
 
         final AmazonDynamoDB dynamoDbClient = AmazonDynamoDBClientBuilder.standard()
@@ -91,6 +97,9 @@ public class ContainerAllocationApplicationInjector extends AbstractModule {
         bindAuditDatasource();
 
         environment.jersey().register(MultiPartFeature.class);
+
+        environment.servlets().addFilter("guice-filter", GuiceFilter.class)
+                .addMappingForUrlPatterns(EnumSet.of(DispatcherType.REQUEST), true, "*");
     }
 
     private void bindRedshiftDatasource() {
