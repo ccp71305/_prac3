@@ -6,8 +6,10 @@ import java.util.List;
 import java.util.Optional;
 
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Party;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRoleType;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.service.BookingService;
 
 public class ValidationContext {
@@ -43,15 +45,15 @@ public class ValidationContext {
     return booking;
   }
 
-  public Optional<Party> getSingleResolvedPartyOfType(PartyRoleType pr) {
-    return resolvedParties.stream().filter(x -> x.getRole() == pr).findFirst();
+  public Optional<Party> getSingleResolvedPartyOfType(PartyRole pr) {
+    return resolvedParties.stream().filter(x -> x.getPartyRole() == pr).findFirst();
   }
 
   public Party getCarrier() {
-    return getSingleResolvedPartyOfType(PartyRoleType.CARRIER).orElse(null);
+    return getSingleResolvedPartyOfType(PartyRole.Carrier).orElse(null);
   }
 
   public Party getSubmitter() {
-    return getSingleResolvedPartyOfType(PartyRoleType.SUBMITTER).orElse(null);
+    return getSingleResolvedPartyOfType(PartyRole.Booker).orElse(null);
   }
 }

@@ -5,6 +5,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -14,11 +15,11 @@ import java.util.List;
 @DynamoDBDocument
 @Data
 @NoArgsConstructor
-public class Party {
+public abstract class BaseParty {
 
-  private PartyIdentifierType partyIdentifierType;
+  private String partyINTTRACompanyId;
 
-  private String partyIdentifierValue;
+  private String partyAlias;
 
   private String partyName;
 
@@ -35,5 +36,11 @@ public class Party {
       this.contacts = new ArrayList<Contact>();
     }
     this.contacts.add(contact);
+  }
+
+  public abstract PartyRole getPartyRole();
+
+  public String getPartyId() {
+    return partyINTTRACompanyId;
   }
 }

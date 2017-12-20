@@ -6,37 +6,36 @@ import java.util.List;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
-import com.inttra.mercury.booking.model.BookingAction;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
 
 @Singleton
 public class ValidationPlanFactory {
 
   private CarrierValidations carrierValidations;
 
-  private SubmitterValidations submitterValidations;
+  private BookerValidations bookerValidations;
 
   @Inject
   public ValidationPlanFactory(
-      CarrierValidations carrierValidations, SubmitterValidations submitterValidations) {
+      CarrierValidations carrierValidations, BookerValidations bookerValidations) {
     this.carrierValidations = carrierValidations;
-    this.submitterValidations = submitterValidations;
+    this.bookerValidations = bookerValidations;
   }
 
-  public ValidationPlan newValidationPlan(BookingRequestContract input, ValidationContext context) {
+  public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
 
     List<ValidationRule> rules = new ArrayList<ValidationRule>();
 
     rules.add(ValidationSupport::mustBeJsr303Valid);
 
-    if (input.getBookingState() == BookingRequestStateType.BookingRequest) {
+    if (contract.getBookingStateValue() == BookingState.REQUEST) {
       rules.add(carrierValidations::bookingMustNotExist);
-      rules.add(submitterValidations::carrierReferenceNumberMustBeUnique);
-    } else if (input.getAction() == BookingAction.AMEND
-        || input.getAction() == BookingAction.CANCEL) {
+      rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
+    } else if (contract.getBookingStateValue() == BookingState.AMEND
+        || contract.getBookingStateValue() == BookingState.CANCEL) {
       rules.add(carrierValidations::bookingMustExist);
-      rules.add(submitterValidations::carrierReferenceNumberMustMatch);
+      rules.add(bookerValidations::carrierReferenceNumberMustMatch);
     }
 
     return new ValidationPlan(rules);

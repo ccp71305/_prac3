@@ -3,6 +3,8 @@ import java.security.Principal;
 import java.util.Collections;
 import java.util.List;
 
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Contract;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -27,8 +29,8 @@ public class ValidationPlanTest {
 		BookingService bookingService = Mockito.mock(BookingService.class);
 		
 		Principal actor = Mockito.mock(Principal.class);
-		
-		Input input = Mockito.mock(Input.class);
+
+		Contract input = Mockito.mock(BookingRequestContract.class);
 		
 		Booking booking = Mockito.mock(Booking.class);
 		
@@ -61,8 +63,8 @@ public class ValidationPlanTest {
 		BookingService bookingService = Mockito.mock(BookingService.class);
 		
 		Principal actor = Mockito.mock(Principal.class);
-		
-		Input input = Mockito.mock(Input.class);
+
+		Contract input = Mockito.mock(BookingRequestContract.class);
 		
 		Booking booking = Mockito.mock(Booking.class);
 		

@@ -43,12 +43,12 @@ public class BookingDao extends AbstractDynamoDBRepository<Booking, String> {
       throws Exception {
 
     Booking booking = new Booking();
-    booking.setSubmitterId(submitterId);
+    booking.setBookerId(submitterId);
     booking.setShipmentId(shipmentId);
 
     DynamoDBQueryExpression<Booking> query =
         new DynamoDBQueryExpression<Booking>()
-            .withIndexName(Booking.SUBMITTER_ID_SHIPMENT_ID_INDEX)
+            .withIndexName(Booking.BOOKER_ID_SHIPMENT_ID_INDEX)
             .withHashKeyValues(booking)
             .withConsistentRead(false);
 
@@ -58,11 +58,11 @@ public class BookingDao extends AbstractDynamoDBRepository<Booking, String> {
   public List<Booking> findBySubmitterId(String submitterId) throws Exception {
 
     Map<String, AttributeValue> eav = new HashMap<String, AttributeValue>();
-    eav.put(":submitterId", new AttributeValue().withS(submitterId));
+    eav.put(":bookerId", new AttributeValue().withS(submitterId));
 
     DynamoDBScanExpression scan =
         new DynamoDBScanExpression()
-            .withFilterExpression("submitterId = :submitterId")
+            .withFilterExpression("bookerId = :bookerId")
             .withExpressionAttributeValues(eav);
 
     return mapper.scan(Booking.class, scan);

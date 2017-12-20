@@ -2,9 +2,12 @@ package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.BaseParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Party;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
@@ -13,7 +16,8 @@ import java.util.List;
 @DynamoDBDocument
 @Data
 @NoArgsConstructor
-public class BRTransactionParty extends Party {
+@EqualsAndHashCode(callSuper = true)
+public class BRTransactionParty extends BaseParty implements Party {
 
   private BRTransactionPartyRole role;
 
@@ -25,5 +29,10 @@ public class BRTransactionParty extends Party {
     }
 
     this.requestedDocuments.add(document);
+  }
+
+  @Override
+  public PartyRole getPartyRole() {
+    return this.role.getValue();
   }
 }

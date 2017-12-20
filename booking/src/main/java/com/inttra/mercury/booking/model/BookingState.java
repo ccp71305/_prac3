@@ -7,26 +7,35 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRoleType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 
 public enum BookingState {
-  REQUESTED(true),
-  PENDING(true),
-  CONFIRMED(true),
-  AMENDED(true),
-  DECLINED(false),
-  CANCELLED(false),
-  REPLACED(false);
+  REQUEST(true,false),
+  PENDING(true,true),
+  CONFIRM(true,true),
+  AMEND(true,false),
+  DECLINE(false,true),
+  CANCEL(false,false),
+  ACKNOWLEDGE(true,true),
+  REPLACE(false,true);
 
   private boolean active;
 
-  private BookingState(boolean active) {
+  private boolean carrierStatus;
+
+  private BookingState(boolean active,boolean isCarrierStatus) {
     this.active = active;
+    this.carrierStatus = isCarrierStatus;
   }
 
   public boolean isActive() {
     return active;
+  }
+
+  public boolean isCarrierStatus() {
+    return carrierStatus;
   }
 
   public static final Set<BookingState> ACTIVE =
@@ -35,147 +44,146 @@ public enum BookingState {
   public static final Set<BookingState> INACTIVE =
       Arrays.stream(values()).filter(x -> !x.isActive()).collect(Collectors.toSet());
 
+  public static final Set<BookingState> CARRIER_STATUSES = Arrays.stream(values()).filter(x -> x.carrierStatus).collect(Collectors.toSet());
+
   private static final Map<Transition, Optional<BookingState>> transitions =
       new HashMap<Transition, Optional<BookingState>>();
 
   static {
     transitions.put(
-        new Transition(Optional.empty(), PartyRoleType.CARRIER_COUNTERPARTY, BookingAction.REQUEST),
-        Optional.of(BookingState.REQUESTED));
+        new Transition(Optional.empty(), PartyRole.Carrier_CounterParty, BookingState.REQUEST),
+        Optional.of(BookingState.REQUEST));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.REQUESTED),
-            PartyRoleType.CARRIER_COUNTERPARTY,
-            BookingAction.CANCEL),
-        Optional.of(BookingState.CANCELLED));
-    transitions.put(
-        new Transition(
-            Optional.of(BookingState.PENDING),
-            PartyRoleType.CARRIER_COUNTERPARTY,
-            BookingAction.AMEND),
-        Optional.of(BookingState.AMENDED));
+            Optional.of(BookingState.REQUEST),
+            PartyRole.Carrier_CounterParty,
+            BookingState.CANCEL),
+        Optional.of(BookingState.CANCEL));
     transitions.put(
         new Transition(
             Optional.of(BookingState.PENDING),
-            PartyRoleType.CARRIER_COUNTERPARTY,
-            BookingAction.CANCEL),
-        Optional.of(BookingState.CANCELLED));
+            PartyRole.Carrier_CounterParty,
+            BookingState.AMEND),
+        Optional.of(BookingState.AMEND));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.CONFIRMED),
-            PartyRoleType.CARRIER_COUNTERPARTY,
-            BookingAction.AMEND),
-        Optional.of(BookingState.AMENDED));
+            Optional.of(BookingState.PENDING),
+            PartyRole.Carrier_CounterParty,
+            BookingState.CANCEL),
+        Optional.of(BookingState.CANCEL));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.CONFIRMED),
-            PartyRoleType.CARRIER_COUNTERPARTY,
-            BookingAction.CANCEL),
-        Optional.of(BookingState.CANCELLED));
+            Optional.of(BookingState.CONFIRM),
+            PartyRole.Carrier_CounterParty,
+            BookingState.AMEND),
+        Optional.of(BookingState.AMEND));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.AMENDED),
-            PartyRoleType.CARRIER_COUNTERPARTY,
-            BookingAction.CANCEL),
-        Optional.of(BookingState.CANCELLED));
+            Optional.of(BookingState.CONFIRM),
+            PartyRole.Carrier_CounterParty,
+            BookingState.CANCEL),
+        Optional.of(BookingState.CANCEL));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.CANCELLED),
-            PartyRoleType.CARRIER_COUNTERPARTY,
-            BookingAction.CANCEL),
-        Optional.of(BookingState.CANCELLED));
+            Optional.of(BookingState.AMEND),
+            PartyRole.Carrier_CounterParty,
+            BookingState.CANCEL),
+        Optional.of(BookingState.CANCEL));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.DECLINED),
-            PartyRoleType.CARRIER_COUNTERPARTY,
-            BookingAction.CANCEL),
-        Optional.of(BookingState.DECLINED));
+            Optional.of(BookingState.CANCEL),
+            PartyRole.Carrier_CounterParty,
+            BookingState.CANCEL),
+        Optional.of(BookingState.CANCEL));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.REPLACED),
-            PartyRoleType.CARRIER_COUNTERPARTY,
-            BookingAction.CANCEL),
-        Optional.of(BookingState.REPLACED));
+            Optional.of(BookingState.DECLINE),
+            PartyRole.Carrier_CounterParty,
+            BookingState.DECLINE),
+        Optional.of(BookingState.DECLINE));
     transitions.put(
-        new Transition(Optional.empty(), PartyRoleType.CARRIER, BookingAction.ACKNOWLEDGE),
+        new Transition(
+            Optional.of(BookingState.REPLACE),
+            PartyRole.Carrier_CounterParty,
+            BookingState.CANCEL),
+        Optional.of(BookingState.CANCEL));
+
+    transitions.put(
+        new Transition(Optional.empty(), PartyRole.Carrier, BookingState.ACKNOWLEDGE),
         Optional.empty());
     transitions.put(
-        new Transition(Optional.empty(), PartyRoleType.CARRIER, BookingAction.DECLINE),
+        new Transition(Optional.empty(), PartyRole.Carrier, BookingState.DECLINE),
         Optional.empty());
     transitions.put(
-        new Transition(Optional.empty(), PartyRoleType.CARRIER, BookingAction.REPLACE),
+        new Transition(Optional.empty(), PartyRole.Carrier, BookingState.REPLACE),
         Optional.empty());
     transitions.put(
-        new Transition(Optional.empty(), PartyRoleType.CARRIER, BookingAction.CONFIRM),
-        Optional.of(BookingState.CONFIRMED));
+        new Transition(Optional.empty(), PartyRole.Carrier, BookingState.CONFIRM),
+        Optional.of(BookingState.CONFIRM));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.REQUESTED), PartyRoleType.CARRIER, BookingAction.ACKNOWLEDGE),
+            Optional.of(BookingState.REQUEST), PartyRole.Carrier, BookingState.ACKNOWLEDGE),
         Optional.of(BookingState.PENDING));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.REQUESTED), PartyRoleType.CARRIER, BookingAction.CONFIRM),
-        Optional.of(BookingState.CONFIRMED));
+            Optional.of(BookingState.REQUEST), PartyRole.Carrier, BookingState.CONFIRM),
+        Optional.of(BookingState.CONFIRM));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.REQUESTED), PartyRoleType.CARRIER, BookingAction.DECLINE),
-        Optional.of(BookingState.DECLINED));
+            Optional.of(BookingState.REQUEST), PartyRole.Carrier, BookingState.DECLINE),
+        Optional.of(BookingState.DECLINE));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.REQUESTED), PartyRoleType.CARRIER, BookingAction.REPLACE),
-        Optional.of(BookingState.REPLACED));
+            Optional.of(BookingState.REQUEST), PartyRole.Carrier, BookingState.REPLACE),
+        Optional.of(BookingState.REPLACE));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.AMENDED), PartyRoleType.CARRIER, BookingAction.ACKNOWLEDGE),
+            Optional.of(BookingState.AMEND), PartyRole.Carrier, BookingState.ACKNOWLEDGE),
         Optional.of(BookingState.PENDING));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.AMENDED), PartyRoleType.CARRIER, BookingAction.CONFIRM),
-        Optional.of(BookingState.CONFIRMED));
+            Optional.of(BookingState.AMEND), PartyRole.Carrier, BookingState.CONFIRM),
+        Optional.of(BookingState.CONFIRM));
+    transitions.put(
+        new Transition(Optional.of(BookingState.AMEND), PartyRole.Carrier, BookingState.DECLINE),
+        Optional.of(BookingState.DECLINE));
+    transitions.put(
+        new Transition(Optional.of(BookingState.AMEND), PartyRole.Carrier, BookingState.REPLACE),
+        Optional.of(BookingState.REPLACE));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.AMENDED), PartyRoleType.CARRIER, BookingAction.DECLINE),
-        Optional.of(BookingState.DECLINED));
+            Optional.of(BookingState.CANCEL), PartyRole.Carrier, BookingState.DECLINE),
+        Optional.of(BookingState.CANCEL));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.AMENDED), PartyRoleType.CARRIER, BookingAction.REPLACE),
-        Optional.of(BookingState.REPLACED));
-    transitions.put(
-        new Transition(
-            Optional.of(BookingState.CANCELLED), PartyRoleType.CARRIER, BookingAction.DECLINE),
-        Optional.of(BookingState.CANCELLED));
-    transitions.put(
-        new Transition(
-            Optional.of(BookingState.PENDING), PartyRoleType.CARRIER, BookingAction.ACKNOWLEDGE),
+            Optional.of(BookingState.PENDING), PartyRole.Carrier, BookingState.ACKNOWLEDGE),
         Optional.of(BookingState.PENDING));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.PENDING), PartyRoleType.CARRIER, BookingAction.CONFIRM),
-        Optional.of(BookingState.CONFIRMED));
+            Optional.of(BookingState.PENDING), PartyRole.Carrier, BookingState.CONFIRM),
+        Optional.of(BookingState.CONFIRM));
+    transitions.put(
+        new Transition(Optional.of(BookingState.PENDING), PartyRole.Carrier, BookingState.DECLINE),
+        Optional.of(BookingState.DECLINE));
+    transitions.put(
+        new Transition(Optional.of(BookingState.PENDING), PartyRole.Carrier, BookingState.REPLACE),
+        Optional.of(BookingState.REPLACE));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.PENDING), PartyRoleType.CARRIER, BookingAction.DECLINE),
-        Optional.of(BookingState.DECLINED));
+            Optional.of(BookingState.CONFIRM), PartyRole.Carrier, BookingState.CONFIRM),
+        Optional.of(BookingState.CONFIRM));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.PENDING), PartyRoleType.CARRIER, BookingAction.REPLACE),
-        Optional.of(BookingState.REPLACED));
+            Optional.of(BookingState.CONFIRM), PartyRole.Carrier, BookingState.DECLINE),
+        Optional.of(BookingState.DECLINE));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.CONFIRMED), PartyRoleType.CARRIER, BookingAction.CONFIRM),
-        Optional.of(BookingState.CONFIRMED));
+            Optional.of(BookingState.CONFIRM), PartyRole.Carrier, BookingState.REPLACE),
+        Optional.of(BookingState.REPLACE));
     transitions.put(
         new Transition(
-            Optional.of(BookingState.CONFIRMED), PartyRoleType.CARRIER, BookingAction.DECLINE),
-        Optional.of(BookingState.DECLINED));
-    transitions.put(
-        new Transition(
-            Optional.of(BookingState.CONFIRMED), PartyRoleType.CARRIER, BookingAction.REPLACE),
-        Optional.of(BookingState.REPLACED));
-    transitions.put(
-        new Transition(
-            Optional.of(BookingState.DECLINED), PartyRoleType.CARRIER, BookingAction.DECLINE),
-        Optional.of(BookingState.DECLINED));
+            Optional.of(BookingState.DECLINE), PartyRole.Carrier, BookingState.DECLINE),
+        Optional.of(BookingState.DECLINE));
   };
 
   /**
@@ -183,35 +191,30 @@ public enum BookingState {
    * StateTransitionException if no transition is defined.
    */
   public static final Optional<BookingState> calcTransition(
-      Optional<BookingState> from, PartyRoleType pr, BookingAction action) {
-    Transition bst = new Transition(from, pr, action);
+      Optional<BookingState> fromState, PartyRole pr, BookingState toState) {
+    Transition bst = new Transition(fromState, pr, toState);
     Optional<BookingState> to = transitions.get(bst);
     if (to == null) {
       throw new IllegalArgumentException(
-          String.format("No transition from %s for action %s (%s)", from, action, pr));
+          String.format("No transition from %s to %s for (%s)", fromState, toState, pr));
     } else {
       return to;
     }
   }
 
   public static final Optional<BookingState> calcTransition(
-      BookingState from, PartyRoleType pr, BookingAction action) throws Exception {
-    return calcTransition(Optional.of(from), pr, action);
+      BookingState fromState, PartyRole pr, BookingState toState) throws Exception {
+    return calcTransition(Optional.of(fromState), pr, toState);
   }
 
   @EqualsAndHashCode
+  @AllArgsConstructor
   private static final class Transition {
 
-    private Optional<BookingState> from;
+    private Optional<BookingState> fromState;
 
-    private PartyRoleType role;
+    private PartyRole role;
 
-    private BookingAction action;
-
-    public Transition(Optional<BookingState> from, PartyRoleType role, BookingAction action) {
-      this.from = from;
-      this.role = role;
-      this.action = action;
-    }
+    private BookingState toState;
   }
 }

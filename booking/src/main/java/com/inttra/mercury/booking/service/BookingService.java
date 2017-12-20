@@ -17,8 +17,7 @@ import org.slf4j.LoggerFactory;
 import com.inttra.mercury.booking.dao.BookingDao;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Party;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRoleType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.resources.BookingView;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -42,7 +41,7 @@ public class BookingService {
 
   private PartyLocator carrierLocator;
 
-  private PartyLocator submitterLocator;
+  private PartyLocator bookerLocator;
 
   private BookingLocator bookingLocator;
 
@@ -56,7 +55,7 @@ public class BookingService {
       BookingDao bookingDao,
       BookingDetailDao bookingDetailDao,
       CarrierLocator carrierLocator,
-      SubmitterLocator submitterLocator,
+      BookerLocator bookerLocator,
       BookingLocator bookingLocator,
       BookingEventRelay relay,
       ValidationPlanFactory validationPlanFactory) {
@@ -64,7 +63,7 @@ public class BookingService {
     this.bookingDao = bookingDao;
     this.bookingDetailDao = bookingDetailDao;
     this.carrierLocator = carrierLocator;
-    this.submitterLocator = submitterLocator;
+    this.bookerLocator = bookerLocator;
     this.bookingLocator = bookingLocator;
     this.relay = relay;
     this.validationPlanFactory = validationPlanFactory;
@@ -94,7 +93,8 @@ public class BookingService {
     }
   }
 
-  BookingResult create(BookingRequestContract input, ValidationContext context, BookingState to) throws Exception {
+  BookingResult create(Contract contract, ValidationContext context, BookingState to)
+      throws Exception {
 
     OffsetDateTime now = OffsetDateTime.now();
 
@@ -102,22 +102,21 @@ public class BookingService {
 
     Booking booking = new Booking();
     booking.setCarrierId(context.getCarrier().getPartyId());
-    booking.setSubmitterId(context.getSubmitter().getPartyId());
-    booking.setCarrierReferenceNumber(input.getCarrierReferenceNumber());
-    booking.setShipmentId(input.getShipmentId());
-    booking.setShipperId(input.getShipperId());
-    booking.setForwarderId(input.getForwarderId());
+    booking.setBookerId(context.getSubmitter().getPartyId());
+    booking.setCarrierReferenceNumber(contract.getCarrierReferenceNumber());
+    booking.setShipmentId(contract.getShipmentId());
+    booking.setShipperId(contract.getShipperId());
+    booking.setForwarderId(contract.getForwarderId());
     booking.setAudit(a);
     booking.setState(to);
     booking.setExpiresOn(calcExpiresOn(now));
-
     bookingDao.save(booking);
 
     BookingDetail detail = new BookingDetail();
     detail.setBookingId(booking.getBookingId());
     detail.setSequenceNumber(0);
     detail.setAudit(a);
-    detail.setPayload(input);
+    detail.setPayload(contract);
     detail.setExpiresOn(booking.getExpiresOn());
 
     bookingDetailDao.save(detail);
@@ -131,7 +130,7 @@ public class BookingService {
     return new BookingResult(booking, detail);
   }
 
-  BookingResult update(Principal actor, Input input, Booking booking, BookingState to)
+  BookingResult update(Principal actor, Contract contract, Booking booking, BookingState to)
       throws Exception {
 
     OffsetDateTime now = OffsetDateTime.now();
@@ -141,7 +140,7 @@ public class BookingService {
     booking.setAudit(a);
     booking.setState(to);
 
-    String carrierReferenceNumber = input.getCarrierReferenceNumber();
+    String carrierReferenceNumber = contract.getCarrierReferenceNumber();
     if (carrierReferenceNumber != null) {
       booking.setCarrierReferenceNumber(carrierReferenceNumber);
     }
@@ -154,7 +153,7 @@ public class BookingService {
     detail.setBookingId(booking.getBookingId());
     detail.setSequenceNumber(details.size());
     detail.setAudit(a);
-    detail.setPayload(input);
+    detail.setPayload(contract);
     detail.setExpiresOn(booking.getExpiresOn());
     bookingDetailDao.save(detail);
 
@@ -166,124 +165,135 @@ public class BookingService {
     logger.info(
         String.format(
             "Applied action %s to booking %s, current state is %s",
-            input.getAction(), booking.getBookingId(), booking.getState()));
+            contract.getBookingStateValue(), booking.getBookingId(), booking.getState()));
 
     return new BookingResult(booking, details);
   }
 
-  BookingResult ignore(BookingAction action, Booking booking) {
+  BookingResult ignore(BookingState state, Booking booking) {
     if (booking != null) {
       logger.info(
           String.format(
               "Ignoring action %s on booking %s in state %s",
-              action, booking.getBookingId(), booking.getState()));
+                  state, booking.getBookingId(), booking.getState()));
       return new BookingResult();
     } else {
-      logger.info(String.format("Ignoring action %s on non-existent booking", action));
+      logger.info(String.format("Ignoring action %s on non-existent booking", state));
       return new BookingResult();
     }
   }
 
-  BookingResult confirm(Input input, ValidationContext context) throws Exception {
+  BookingResult confirm(Contract contract, ValidationContext context)
+      throws Exception {
     Booking booking = context.getBooking();
     if (booking != null) {
       Optional<BookingState> to =
-          BookingState.calcTransition(booking.getState(), PartyRoleType.CARRIER, input.getAction());
-      return update(context.getActor(), input, booking, to.get());
+          BookingState.calcTransition(
+              booking.getState(),
+              PartyRole.Carrier,
+              contract.getBookingStateValue());
+      return update(context.getActor(), contract, booking, to.get());
     } else {
-      return create(input, context, BookingState.CONFIRMED);
+      return create(contract, context, BookingState.CONFIRM);
     }
   }
 
-  BookingResult acknowledge(Input input, ValidationContext context) throws Exception {
+  BookingResult acknowledge(
+      Contract contract, ValidationContext context) throws Exception {
     Booking booking = context.getBooking();
     if (booking != null) {
       Optional<BookingState> to =
-          BookingState.calcTransition(booking.getState(), PartyRoleType.CARRIER, input.getAction());
-      return update(context.getActor(), input, booking, to.get());
+          BookingState.calcTransition(
+              booking.getState(),
+              PartyRole.Carrier,
+              contract.getBookingStateValue());
+      return update(context.getActor(), contract, booking, to.get());
     } else {
-      return ignore(BookingAction.ACKNOWLEDGE, booking);
+      return ignore(BookingState.ACKNOWLEDGE, booking);
     }
   }
 
-  BookingResult decline(Input input, ValidationContext context) throws Exception {
+  BookingResult decline(Contract contract, ValidationContext context)
+      throws Exception {
     Booking booking = context.getBooking();
     if (booking != null) {
-      if (booking.getState() == BookingState.DECLINED
-          || booking.getState() == BookingState.CANCELLED) {
-        return ignore(BookingAction.DECLINE, booking);
+      if (booking.getState() == BookingState.DECLINE
+          || booking.getState() == BookingState.CANCEL) {
+        return ignore(BookingState.DECLINE, booking);
       } else {
         Optional<BookingState> to =
             BookingState.calcTransition(
-                booking.getState(), PartyRoleType.CARRIER, input.getAction());
-        return update(context.getActor(), input, booking, to.get());
+                booking.getState(),
+                PartyRole.Carrier,
+                    contract.getBookingStateValue());
+        return update(context.getActor(), contract, booking, to.get());
       }
     } else {
-      return ignore(BookingAction.DECLINE, booking);
+      return ignore(BookingState.DECLINE, booking);
     }
   }
 
-  BookingResult amend(Input input, ValidationContext context) throws Exception {
+  BookingResult amend(Contract contract, ValidationContext context)
+      throws Exception {
     Booking booking = context.getBooking();
     Optional<BookingState> to =
         BookingState.calcTransition(
-            booking.getState(), PartyRoleType.CARRIER_COUNTERPARTY, input.getAction());
-    return update(context.getActor(), input, booking, to.get());
+            booking.getState(),
+            PartyRole.Carrier_CounterParty,
+                contract.getBookingStateValue());
+    return update(context.getActor(), contract, booking, to.get());
   }
 
-  BookingResult cancel(Input input, ValidationContext context) throws Exception {
+  BookingResult cancel(Contract contract, ValidationContext context)
+      throws Exception {
     Booking booking = context.getBooking();
     Optional<BookingState> to =
         BookingState.calcTransition(
-            booking.getState(), PartyRoleType.CARRIER_COUNTERPARTY, input.getAction());
-    if (booking.getState() == BookingState.CANCELLED
-        || booking.getState() == BookingState.DECLINED
-        || booking.getState() == BookingState.REPLACED) {
-      return ignore(BookingAction.CANCEL, booking);
+            booking.getState(),
+            PartyRole.Carrier_CounterParty,
+                contract.getBookingStateValue());
+    if (booking.getState() == BookingState.CANCEL
+        || booking.getState() == BookingState.DECLINE
+        || booking.getState() == BookingState.REPLACE) {
+      return ignore(BookingState.CANCEL, booking);
     } else {
-      return update(context.getActor(), input, booking, to.get());
+      return update(context.getActor(), contract, booking, to.get());
     }
   }
 
-  BookingResult replace(Input input, ValidationContext context) throws Exception {
+  BookingResult replace(Contract contract, ValidationContext context)
+      throws Exception {
     Booking booking = context.getBooking();
     if (booking != null) {
       Optional<BookingState> to =
-          BookingState.calcTransition(booking.getState(), PartyRoleType.CARRIER, input.getAction());
-      return update(context.getActor(), input, booking, to.get());
+          BookingState.calcTransition(
+              booking.getState(), PartyRole.Carrier, contract.getBookingStateValue());
+      return update(context.getActor(), contract, booking, to.get());
     } else {
-      return ignore(BookingAction.REPLACE, booking);
+      return ignore(BookingState.REPLACE, booking);
     }
   }
 
-  BookingResult split(Input input, ValidationContext context) throws Exception {
-    return replace(input, context);
+  BookingResult split(BookingConfirmContract bookingConfirm, ValidationContext context)
+      throws Exception {
+    return replace(bookingConfirm, context);
   }
 
-  BookingResult request(Input input, ValidationContext context) throws Exception {
-    return create(input, context, BookingState.REQUESTED);
+  BookingResult request(Contract contract, ValidationContext context)
+      throws Exception {
+    return create(contract, context, BookingState.REQUEST);
   }
 
-  ValidationContext buildValidationContext(Principal actor, Input input) throws Exception {
+  ValidationContext buildValidationContext(Principal actor, Contract contract) throws Exception {
 
-    // Party P would like to take action A on booking B with input I
-
-    BookingAction action = input.getAction();
-
-    if (action == null) {
-      throw new IllegalArgumentException(
-          String.format("Can't determine action for input %s", input));
-    }
-
-    Party submitter = submitterLocator.getParty(input);
-
-    Party carrier = carrierLocator.getParty(input);
+    Party submitter = bookerLocator.getParty(contract);
+    Party carrier = carrierLocator.getParty(contract);
 
     Booking booking =
         bookingLocator.getBooking(
             carrier != null ? carrier.getPartyId() : null,
             submitter != null ? submitter.getPartyId() : null,
-            input);
+            contract);
 
     ValidationContext context =
         new ValidationContext(this, actor, booking, CollectionSupport.list(submitter, carrier));
@@ -296,42 +306,42 @@ public class BookingService {
   }
 
   /** Generic entry point. */
-  public BookingResult handle(Principal actor, Input input) throws Exception {
+  public BookingResult handle(Principal actor, Contract contract) throws Exception {
 
-    ValidationContext context = buildValidationContext(actor, input);
+    ValidationContext context = buildValidationContext(actor, contract);
 
-    ValidationPlan plan = validationPlanFactory.newValidationPlan(input, context);
+    ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
 
-    List<ValidationError> errors = plan.apply(input, context);
+    List<ValidationError> errors = plan.apply(contract, context);
 
     if (errors.isEmpty()) {
 
-      BookingAction action = input.getAction();
+      BookingState bookingState = contract.getBookingStateValue();
 
-      switch (action) {
+      switch (bookingState) {
         case ACKNOWLEDGE:
-          return acknowledge(input, context);
+          return acknowledge(contract, context);
 
         case AMEND:
-          return amend(input, context);
+          return amend(contract, context);
 
         case CANCEL:
-          return amend(input, context);
+          return amend(contract, context);
 
         case DECLINE:
-          return decline(input, context);
+          return decline(contract, context);
 
         case REPLACE:
-          return replace(input, context);
+          return replace(contract, context);
 
         case REQUEST:
-          return request(input, context);
+          return request(contract, context);
 
         case CONFIRM:
-          return confirm(input, context);
+          return confirm(contract, context);
 
         default:
-          throw new IllegalStateException(String.format("Unkown action %s", action));
+          throw new IllegalStateException(String.format("Unkown action %s", bookingState));
       }
 
     } else {
@@ -347,8 +357,8 @@ public class BookingService {
     return carrierLocator;
   }
 
-  PartyLocator getSubmitterLocator() {
-    return submitterLocator;
+  PartyLocator getBookerLocator() {
+    return bookerLocator;
   }
 
   BookingDao getBookingDao() {

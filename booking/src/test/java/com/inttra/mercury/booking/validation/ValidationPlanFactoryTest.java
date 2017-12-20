@@ -2,6 +2,8 @@ package com.inttra.mercury.booking.validation;
 
 import java.util.List;
 
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Contract;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -12,11 +14,11 @@ public class ValidationPlanFactoryTest {
 	public void testJsr303() throws Exception {
 		
 		CarrierValidations carrierValidations = Mockito.mock(CarrierValidations.class);
-		SubmitterValidations submitterValidations = Mockito.mock(SubmitterValidations.class);
+		BookerValidations bookerValidations = Mockito.mock(BookerValidations.class);
 		
-		ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, submitterValidations);
+		ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations);
 		
-		Input input = new Input(null);
+		Contract input = new BookingRequestContract();
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		
 		ValidationPlan vp = factory.newValidationPlan(input, context);

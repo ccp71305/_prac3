@@ -30,7 +30,7 @@ public class BookingDetail implements Versioned, Auditable, Expires {
   @DynamoDBRangeKey private Integer sequenceNumber;
 
   @DynamoDBAttribute
-  private BookingRequestContract payload;
+  private Contract payload;
 
   @DynamoDBAttribute @DynamoDBTypeConvertedEpochDate private Date expiresOn;
 

@@ -8,27 +8,28 @@ import javax.inject.Inject;
 
 import com.inttra.mercury.booking.dao.BookingDao;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
 
-public class SubmitterValidations {
+public class BookerValidations {
 
-  private static final MessageSupport messages = new MessageSupport("SubmitterValidations");
+  private static final MessageSupport messages = new MessageSupport("BookerValidations");
 
   private BookingDao bookingDao;
 
   @Inject
-  public SubmitterValidations(BookingDao bookingDao) {
+  public BookerValidations(BookingDao bookingDao) {
     this.bookingDao = bookingDao;
   }
 
   public List<ValidationError> carrierReferenceNumberMustMatch(
-      Input input, ValidationContext context) {
+      Contract contract, ValidationContext context) {
 
     List<ValidationError> errors = new ArrayList<ValidationError>();
 
     Booking booking = context.getBooking();
 
-    String inputCarrierReferenceNumber = input.getCarrierReferenceNumber();
+    String inputCarrierReferenceNumber = contract.getCarrierReferenceNumber();
     String bookingCarrierReferenceNumber = booking.getCarrierReferenceNumber();
 
     if (inputCarrierReferenceNumber == null && bookingCarrierReferenceNumber == null) {
@@ -42,21 +43,21 @@ public class SubmitterValidations {
           new ValidationError(
               "SV-1",
               messages.resolveMessage(
-                  "SV-1", MessageSupport.newELContext("input", input, "context", context))));
+                  "SV-1", MessageSupport.newELContext("input", contract, "context", context))));
     }
 
     return errors;
   }
 
   public List<ValidationError> carrierReferenceNumberMustBeUnique(
-      Input input, ValidationContext context) throws Exception {
+          Contract contract, ValidationContext context) throws Exception {
 
     List<ValidationError> errors = new ArrayList<ValidationError>();
 
-    if (input.getCarrierReferenceNumber() != null) {
+    if (contract.getCarrierReferenceNumber() != null) {
       List<Booking> bookings =
           bookingDao.findByCarrierIdAndCarrierReferenceNumber(
-              context.getCarrier().getPartyId(), input.getCarrierReferenceNumber());
+              context.getCarrier().getPartyId(), contract.getCarrierReferenceNumber());
       if (bookings != null && bookings.size() > 0) {
         if (bookings
                 .stream()
@@ -68,7 +69,7 @@ public class SubmitterValidations {
               new ValidationError(
                   "SV-2",
                   messages.resolveMessage(
-                      "SV-2", MessageSupport.newELContext("input", input, "context", context))));
+                      "SV-2", MessageSupport.newELContext("input", contract, "context", context))));
         }
       }
     }

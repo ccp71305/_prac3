@@ -2,8 +2,11 @@ package com.inttra.mercury.booking.service;
 
 import javax.inject.Inject;
 
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Party;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRoleType;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
+import sun.java2d.pipe.SpanShapeRenderer;
 
 /** Logic for deriving carrier identity from booking inputs. */
 public class CarrierLocator implements PartyLocator {
@@ -16,34 +19,49 @@ public class CarrierLocator implements PartyLocator {
   }
 
   @Override
-  public Party getParty(Input input) {
-    String carrierId = input.getCarrierId();
-    if (carrierId != null) {
-      // see if it is a valid inttra ID
-      if (platformService.isValidInttraId(carrierId)) {
-        return new Party(PartyRoleType.CARRIER, carrierId);
+  public Party getParty(Contract input) {
+    Party carrier = input.getCarrier();
+    if (carrier == null) return null;
+
+    if (!isNullOrEmpty(carrier.getPartyId())) {
+      if (platformService.isValidInttraId(carrier.getPartyId())) {
+        return input.getCarrier();
       } else {
-        String carrierIdFromScac = platformService.resolveScac(carrierId);
-        if (carrierIdFromScac != null) {
-          return new Party(PartyRoleType.CARRIER, carrierIdFromScac);
-        } else {
-          String submitterId = input.getSubmitterId();
-          if (submitterId != null) {
-            String carrierIdFromAlias = platformService.resolvePartyAlias(submitterId, carrierId);
-            if (carrierIdFromAlias != null) {
-              return new Party(PartyRoleType.CARRIER, carrierIdFromAlias);
-            } else {
-              throw new IllegalArgumentException(
-                  String.format("Can't resolve carrier from partyId %s", carrierId));
-            }
-          } else {
+        throw new IllegalArgumentException(
+            String.format("Invalid carrierId: %s", carrier.getPartyId()));
+      }
+    } else if (!isNullOrEmpty(carrier.getPartyAlias())) {
+      String carrierIdFromScac = platformService.resolveScac(carrier.getPartyAlias());
+      if (!isNullOrEmpty(carrierIdFromScac)) {
+        return new SimpleParty(PartyRole.Carrier, carrierIdFromScac);
+      } else {
+        BookerLocator bookerLocator = new BookerLocator(this.platformService);
+        Party booker = bookerLocator.getParty(input);
+        if(booker == null){
             throw new IllegalArgumentException(
-                String.format("Can't resolve carrier from partyId %s", carrierId));
-          }
+                    String.format("Alias owned not resolved\found hence carrier resolution failed for:  %s", carrier.getPartyAlias()));
+        }
+
+        String carrierIdFromAlias =
+            platformService.resolvePartyAlias(booker.getPartyId(), carrier.getPartyAlias());
+        if (!isNullOrEmpty(carrierIdFromAlias)) {
+          return new SimpleParty(PartyRole.Carrier, carrierIdFromAlias);
+        } else {
+          throw new IllegalArgumentException(
+              String.format("Can't resolve carrier from partyAlias %s", carrier.getPartyAlias()));
         }
       }
+    }
+        return null;
+
+  }
+
+  private Boolean isNullOrEmpty(String value) {
+    if (value == null || value.isEmpty()) {
+      return true;
     } else {
-      return null;
+      return false;
     }
   }
+
 }

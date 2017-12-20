@@ -5,13 +5,15 @@ import java.util.MissingResourceException;
 
 import javax.el.ELContext;
 
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyIdentifierType;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.model.BookingAction;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Party;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRoleType;
 
 public class MessageSupportTest {
 
@@ -76,11 +78,14 @@ public class MessageSupportTest {
 	public void testResolveMessage() throws Exception {
 		
 		MessageSupport messages = new MessageSupport("MessageSupportTest");
-		
-		Input input = new Input();
-		input.addParty(new Party(PartyRoleType.CARRIER, "800000"));
+
+		BookingRequestContract input = new BookingRequestContract();
+		BRTransactionParty transactionParty = new BRTransactionParty();
+		transactionParty.setRole(BRTransactionPartyRole.Carrier);
+		transactionParty.setPartyINTTRACompanyId("800000");
+		input.addTransactionParty(transactionParty);
 		input.setBookingId("12345");
-		input.setAction(BookingAction.REQUEST);
+		input.setBookingState(BookingRequestStateType.BookingRequest);
 		
 		ELContext context = MessageSupport.newELContext("input", input);
 		

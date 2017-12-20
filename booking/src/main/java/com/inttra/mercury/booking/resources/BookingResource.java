@@ -16,11 +16,11 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.booking.model.BookingAction;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -80,11 +80,10 @@ public class BookingResource {
   public Response confirm(
       @Context SecurityContext sc,
       @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
-      Input input)
+      Contract contract)
       throws Exception {
-    input.setAction(BookingAction.CONFIRM);
-    input.setBookingId(bookingId);
-    return Response.ok(bookingService.handle(sc.getUserPrincipal(), input)).build();
+    contract.setBookingId(bookingId);
+    return Response.ok(bookingService.handle(sc.getUserPrincipal(), contract)).build();
   }
 
   @Timed
@@ -93,11 +92,10 @@ public class BookingResource {
   public Response amend(
       @Context SecurityContext sc,
       @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
-      Input input)
+      Contract contract)
       throws Exception {
-    input.setAction(BookingAction.AMEND);
-    input.setBookingId(bookingId);
-    return Response.ok(bookingService.handle(sc.getUserPrincipal(), input)).build();
+    contract.setBookingId(bookingId);
+    return Response.ok(bookingService.handle(sc.getUserPrincipal(), contract)).build();
   }
 
   @Timed
@@ -106,11 +104,10 @@ public class BookingResource {
   public Response cancel(
       @Context SecurityContext sc,
       @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
-      Input input)
+      Contract contract)
       throws Exception {
-    input.setAction(BookingAction.CANCEL);
-    input.setBookingId(bookingId);
-    return Response.ok(bookingService.handle(sc.getUserPrincipal(), input)).build();
+    contract.setBookingId(bookingId);
+    return Response.ok(bookingService.handle(sc.getUserPrincipal(), contract)).build();
   }
 
   @Timed
@@ -119,11 +116,10 @@ public class BookingResource {
   public Response decline(
       @Context SecurityContext sc,
       @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
-      Input input)
+      Contract contract)
       throws Exception {
-    input.setAction(BookingAction.DECLINE);
-    input.setBookingId(bookingId);
-    return Response.ok(bookingService.handle(sc.getUserPrincipal(), input)).build();
+    contract.setBookingId(bookingId);
+    return Response.ok(bookingService.handle(sc.getUserPrincipal(), contract)).build();
   }
 
   @Timed
@@ -132,11 +128,10 @@ public class BookingResource {
   public Response replace(
       @Context SecurityContext sc,
       @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
-      Input input)
+      Contract contract)
       throws Exception {
-    input.setAction(BookingAction.REPLACE);
-    input.setBookingId(bookingId);
-    return Response.ok(bookingService.handle(sc.getUserPrincipal(), input)).build();
+    contract.setBookingId(bookingId);
+    return Response.ok(bookingService.handle(sc.getUserPrincipal(), contract)).build();
   }
 
   @Timed
@@ -145,10 +140,9 @@ public class BookingResource {
   public Response acknowledge(
       @Context SecurityContext sc,
       @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
-      Input input)
+      Contract contract)
       throws Exception {
-    input.setAction(BookingAction.ACKNOWLEDGE);
-    input.setBookingId(bookingId);
-    return Response.ok(bookingService.handle(sc.getUserPrincipal(), input)).build();
+    contract.setBookingId(bookingId);
+    return Response.ok(bookingService.handle(sc.getUserPrincipal(), contract)).build();
   }
 }

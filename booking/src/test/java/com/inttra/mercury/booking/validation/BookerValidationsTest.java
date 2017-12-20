@@ -2,6 +2,10 @@ package com.inttra.mercury.booking.validation;
 
 import java.util.List;
 
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -10,22 +14,22 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Party;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRoleType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.BaseParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.util.CollectionSupport;
 
-public class SubmitterValidationsTest {
+public class BookerValidationsTest {
 
 	@Test
 	public void testCarrierReferenceNumberMustMatch() throws Exception {
 		
 		BookingDao bookingDao = Mockito.mock(BookingDao.class);
 		
-		SubmitterValidations validations = new SubmitterValidations(bookingDao);
+		BookerValidations validations = new BookerValidations(bookingDao);
 		
 		// neither input nor booking has carrier reference number
 		
-		Input bothNullInput = Mockito.mock(Input.class);
+		Contract bothNullInput = Mockito.mock(BookingRequestContract.class);
 		Booking bothNullBooking = Mockito.mock(Booking.class);
 		ValidationContext bothNullContext = Mockito.mock(ValidationContext.class);
 		Mockito.when(bothNullContext.getBooking()).thenReturn(bothNullBooking);
@@ -38,7 +42,7 @@ public class SubmitterValidationsTest {
 		// carrier reference number is the same in both
 		
 		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
-		Input bothIdenticalInput = Mockito.mock(Input.class);
+		Contract bothIdenticalInput = Mockito.mock(BookingRequestContract.class);
 		Mockito.when(bothIdenticalInput.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
 		Booking bothIdenticalBooking = Mockito.mock(Booking.class);
 		Mockito.when(bothIdenticalBooking.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
@@ -54,7 +58,7 @@ public class SubmitterValidationsTest {
 		
 		String inputCarrierReferenceNumber = TestSupport.genRandomString("INPUT_CARRIER_REFERENCE_");
 		String bookingCarrierReferenceNumber = TestSupport.genRandomString("BOOKING_CARRIER_REFERENCE_");
-		Input differentInput = Mockito.mock(Input.class);
+		Contract differentInput = Mockito.mock(BookingRequestContract.class);
 		Mockito.when(differentInput.getCarrierReferenceNumber()).thenReturn(inputCarrierReferenceNumber);
 		Booking differentBooking = Mockito.mock(Booking.class);
 		Mockito.when(differentBooking.getCarrierReferenceNumber()).thenReturn(bookingCarrierReferenceNumber);
@@ -83,13 +87,13 @@ public class SubmitterValidationsTest {
 		BookingDao bookingDao = Mockito.mock(BookingDao.class);
 		Mockito.when(bookingDao.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(booking));
 		
-		SubmitterValidations validations = new SubmitterValidations(bookingDao);
+		BookerValidations validations = new BookerValidations(bookingDao);
 
-		Input input = Mockito.mock(Input.class);
+		Contract input = Mockito.mock(BookingRequestContract.class);
 		Mockito.when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
 		
 		ValidationContext context = Mockito.mock(ValidationContext.class);
-		Mockito.when(context.getCarrier()).thenReturn(new Party(PartyRoleType.CARRIER, carrierId));
+		Mockito.when(context.getCarrier()).thenReturn(new SimpleParty(PartyRole.Carrier, carrierId));
 		
 		List<ValidationError> errors = validations.carrierReferenceNumberMustBeUnique(input, context);
 		

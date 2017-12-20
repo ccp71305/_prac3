@@ -1,7 +1,19 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Types;
 
+import com.inttra.mercury.booking.model.BookingState;
+
 public enum BookingRequestStateType {
-  BookingRequest,
-  BookingAmendment,
-  BookingCancellation
+  BookingRequest(BookingState.REQUEST),
+  BookingAmendment(BookingState.AMEND),
+  BookingCancellation(BookingState.CANCEL);
+
+  private BookingState state;
+
+  private BookingRequestStateType(BookingState state)  {
+    this.state = state;
+  }
+
+  public BookingState getValue(){
+    return this.state;
+  }
 }

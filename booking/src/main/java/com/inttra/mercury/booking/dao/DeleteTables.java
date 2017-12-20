@@ -19,35 +19,35 @@ import io.dropwizard.setup.Bootstrap;
 import net.sourceforge.argparse4j.inf.Namespace;
 
 public class DeleteTables extends ConfiguredCommand<BookingConfig> {
-	
-	private static final Logger logger = LoggerFactory.getLogger(DeleteTables.class);
-	
-	public DeleteTables() {
-		super("delete-tables", "Delete all of the booking DynamoDB tables");
-	}
-	
-	@Override
-	protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace, BookingConfig bookingConfig) throws Exception {
-		
-		AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
 
-		DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
-		
-		List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, Booking.class);
-		
-		for (Class<?> table : tables) {
-			DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
-			try {
-				String tableName = tableMapper.describeTable().getTableName();
-				tableMapper.deleteTableIfExists();
-				logger.info(String.format("Deleted table %s", tableName));
-			}
-			catch (ResourceNotFoundException e) {
-				logger.warn(String.format("Table for class %s not found, skipping", table));
-			}
-		}
-		
-		logger.info("Deleted tables");
-	}
+  private static final Logger logger = LoggerFactory.getLogger(DeleteTables.class);
 
+  public DeleteTables() {
+    super("delete-tables", "Delete all of the booking DynamoDB tables");
+  }
+
+  @Override
+  protected void run(
+      Bootstrap<BookingConfig> bootstrap, Namespace namespace, BookingConfig bookingConfig)
+      throws Exception {
+
+    AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
+
+    DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
+
+    List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, Booking.class);
+
+    for (Class<?> table : tables) {
+      DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
+      try {
+        String tableName = tableMapper.describeTable().getTableName();
+        tableMapper.deleteTableIfExists();
+        logger.info(String.format("Deleted table %s", tableName));
+      } catch (ResourceNotFoundException e) {
+        logger.warn(String.format("Table for class %s not found, skipping", table));
+      }
+    }
+
+    logger.info("Deleted tables");
+  }
 }

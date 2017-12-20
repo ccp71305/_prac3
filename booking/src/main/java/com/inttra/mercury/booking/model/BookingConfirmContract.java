@@ -1,14 +1,14 @@
 package com.inttra.mercury.booking.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts.*;
 import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Types.BCPendingReasonType;
 import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Types.BCSplitReason;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRReference;
+import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Types.BCTransactionPartyRole;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.*;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.*;
 import lombok.Data;
@@ -21,7 +21,7 @@ import java.util.Optional;
 
 @Data
 @NoArgsConstructor
-public class BookingConfirmContract {
+public class BookingConfirmContract implements Contract {
 
   private String senderID;
 
@@ -45,11 +45,11 @@ public class BookingConfirmContract {
 
   private BookingResponseType bookingResponseType;
 
-  // private String bookingId; // Check this.
+  private String bookingId;
 
-  // private String carrierReferenceNumber; // Check this.
+  private String carrierReferenceNumber;
 
-  // private String shipmentId; // Check this.
+  private String shipmentId;
 
   private Date messageDate;
 
@@ -173,5 +173,60 @@ public class BookingConfirmContract {
       this.partiesWithAccess = new ArrayList<PartyIdentifier>();
     }
     this.partiesWithAccess.add(partyIdentifier);
+  }
+
+
+  @DynamoDBIgnore
+  public Optional<BCTransactionParty> getSinglePartyOfType(PartyRole pr) {
+    return parties.stream().filter(x -> x.getPartyRole() == pr).findFirst();
+  }
+
+  @DynamoDBIgnore
+  public String getPartyID(PartyRole pr) {
+    return getSinglePartyOfType(pr)
+            .map(x -> x.getPartyINTTRACompanyId())
+            .orElse(null);
+  }
+
+  @Override
+  public String getCarrierId() {
+    return getPartyID(PartyRole.Carrier);
+  }
+
+  @Override
+  public String getShipperId() {
+    return getPartyID(PartyRole.Shipper);
+  }
+
+  @Override
+  public String getForwarderId() {
+    return getPartyID(PartyRole.Forwarder);
+  }
+
+  @Override
+  public String getBookerId() {
+    return getPartyID(PartyRole.Booker);
+  }
+
+  @Override
+  public Party getCarrier() {
+    Optional<BCTransactionParty> party = getSinglePartyOfType(PartyRole.Carrier);
+    if (party.isPresent()) {
+      return party.get();
+    }
+    return null;
+  }
+
+  public Party getBooker(){
+    Optional<BCTransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
+    if (party.isPresent()) {
+      return party.get();
+    }
+    return null;
+  }
+
+  @Override
+  public BookingState getBookingStateValue() {
+    return this.bookingState.getValue();
   }
 }

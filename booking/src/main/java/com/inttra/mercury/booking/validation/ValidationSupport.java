@@ -10,6 +10,7 @@ import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
 
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
 
 public class ValidationSupport {
@@ -24,18 +25,18 @@ public class ValidationSupport {
   }
 
   public static final List<ValidationError> mustBeJsr303Valid(
-		  BookingRequestContract input, ValidationContext context) {
+          Contract contract, ValidationContext context) {
     Validator validator = jsr303ValidatorFactory.getValidator();
-    Set<ConstraintViolation<BookingRequestContract>> cvs = validator.validate(input);
+    Set<ConstraintViolation<Contract>> cvs = validator.validate(contract);
     List<ValidationError> errors = new ArrayList<ValidationError>();
-    for (ConstraintViolation<BookingRequestContract> cv : cvs) {
+    for (ConstraintViolation<Contract> cv : cvs) {
       String key = cv.getMessageTemplate().replaceAll("(\\{)|(\\})", "");
       String message =
           messages.resolveMessage(
               key,
               MessageSupport.newELContext(
                   "input",
-                  input,
+                      contract,
                   "context",
                   context,
                   "path",

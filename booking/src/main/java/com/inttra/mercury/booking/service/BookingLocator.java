@@ -8,9 +8,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 import com.inttra.mercury.booking.dao.BookingDao;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingAction;
-import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.*;
 import com.inttra.mercury.booking.util.MessageSupport;
 
 /** Logic for deriving booking records from inputs. */
@@ -21,12 +19,13 @@ public class BookingLocator {
 
   private BookingDao bookingDao;
 
+
   @Inject
   public BookingLocator(BookingDao bookingDao) {
     this.bookingDao = bookingDao;
   }
 
-  public Booking findBySubmitterIdAndShipmentId(String submitterId, String shipmentId, BookingRequestContract input)
+  public Booking findByBookerIdAndShipmentId(String submitterId, String shipmentId, Contract input)
       throws Exception {
     List<Booking> bookings = bookingDao.findBySubmitterIdAndShipmentId(submitterId, shipmentId);
     if (bookings.isEmpty()) {
@@ -43,13 +42,13 @@ public class BookingLocator {
         // Submitter company.
         throw new IllegalStateException(
             messages.resolveMessage(
-                "UR-1", MessageSupport.newELContext("submitterId", submitterId, "input", input)));
+                "UR-1", MessageSupport.newELContext("bookerId", submitterId, "input", input)));
       }
     }
   }
 
   public Booking findByCarrierIdAndCarrierReferenceNumber(
-      String carrierId, String carrierReferenceNumber, BookingRequestContract input) throws Exception {
+      String carrierId, String carrierReferenceNumber, Contract input) throws Exception {
     List<Booking> bookings =
         bookingDao.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
     if (bookings.isEmpty()) {
@@ -69,7 +68,7 @@ public class BookingLocator {
    * Gets the booking referenced by the supplied input and resolved carrier/submitter IDs, if
    * present.
    */
-  public Booking getBooking(String carrierId, String submitterId, BookingRequestContract input) throws Exception {
+  public Booking getBooking(String carrierId, String submitterId, Contract input) throws Exception {
 
     String bookingId = input.getBookingId();
 
@@ -83,9 +82,9 @@ public class BookingLocator {
             messages.resolveMessage(
                 "UR-3",
                 MessageSupport.newELContext(
-                    "carrierId", carrierId, "submitterId", submitterId, "input", input)));
+                    "carrierId", carrierId, "bookerId", submitterId, "input", input)));
       }
-    } else if (BookingAction.CARRIER_ACTIONS.contains(input.getBookingState())) {
+    } else if (BookingState.CARRIER_STATUSES.contains(input.getBookingStateValue())) {
       String carrierReferenceNumber = input.getCarrierReferenceNumber();
       if (carrierId != null && carrierReferenceNumber != null) {
         return findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber, input);
@@ -95,7 +94,7 @@ public class BookingLocator {
     } else {
       String shipmentId = input.getShipmentId();
       if (submitterId != null && shipmentId != null) {
-        return findBySubmitterIdAndShipmentId(submitterId, shipmentId, input);
+        return findByBookerIdAndShipmentId(submitterId, shipmentId, input);
       } else {
         return null;
       }
