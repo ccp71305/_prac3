@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.VolumeType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
@@ -29,11 +31,9 @@ public class PackageDetails {
   private GoodsClassificationType goodsClassificationType;
   private String goodsClassificationValue;
 
-  private WeightType goodsGrossWeightType;
-  private BigDecimal goodsGrossWeightValue;
+  private Weight goodsGrossWeight;
 
-  private VolumeType goodsGrossVolumeType;
-  private BigDecimal goodsGrossVolumeValue;
+  private Volume goodsGrossVolume;
 
   private List<GoodsReference> goodsReferences = new ArrayList<GoodsReference>();
 

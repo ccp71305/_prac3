@@ -12,6 +12,6 @@ import lombok.NoArgsConstructor;
 public class Document {
   private BillOfLadingType blType;
   private BillOfLadingStatusType blStatusType;
-  private InternalError quantity;
+  private Integer quantity;
   private String houseBillNumber;
 }

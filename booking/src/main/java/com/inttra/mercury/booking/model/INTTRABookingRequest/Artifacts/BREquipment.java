@@ -1,23 +1,17 @@
 package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
-
-import com.inttra.mercury.booking.model.Common.Types.VolumeType;
-import com.inttra.mercury.booking.model.Common.Types.WeightType;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BREquipmentHaulage;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentReference;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ReeferDetails;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
+import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.*;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSupplierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @NoArgsConstructor
@@ -30,11 +24,7 @@ public class BREquipment {
 
   private String identifierValue;
 
-  private EquipmentSizeCodeType sizeCodeType;
-
-  private String sizeCodeValue;
-
-  private String sizeCodeDescription;
+  private EquipmentSizeCode equipmentSizeCode;
 
   @DynamoDBTypeConvertedEnum private EquipmentSupplierType supplierType;
 
@@ -42,17 +32,13 @@ public class BREquipment {
 
   private Boolean fullIndicator;
 
-  private WeightType netWeightType;
+  private Weight netWeight;
 
-  private String netWeightValue;
-
-  private VolumeType netVolumeType;
-
-  private String netVolumeValue;
+  private Volume netVolume;
 
   private List<EquipmentReference> references = new ArrayList<EquipmentReference>();
 
-  private String commments;
+  private List<String> commments = new ArrayList<String>();
 
   private ReeferDetails reeferDetails;
 
@@ -63,6 +49,16 @@ public class BREquipment {
   private BREquipmentHaulage haulage;
 
   public void addReference(EquipmentReference reference) {
+    if(this.references == null){
+      this.references = new ArrayList<EquipmentReference>();
+    }
     references.add(reference);
+  }
+
+  public void addComment(String comment) {
+    if (this.commments == null) {
+      this.commments = new ArrayList<String>();
+    }
+    this.commments.add(comment);
   }
 }

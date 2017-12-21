@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.inttra.mercury.booking.model.Common.Artifacts.SimpleContact;
+import com.inttra.mercury.booking.model.Common.Artifacts.*;
 import com.inttra.mercury.booking.model.Common.Types.RadioActivityType;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.Common.Types.VolumeType;
@@ -34,9 +34,7 @@ public class HazardousGoodsDetail {
 
   private String properShippingName;
 
-  private TemperatureType flashpointTemperatureType;
-
-  private BigDecimal flashpointTemperatureValue;
+  private Temperature flashpointTemperature;
 
   private String emsNumber;
 
@@ -64,21 +62,13 @@ public class HazardousGoodsDetail {
 
   private String regulatoryInformation;
 
-  private WeightType netnetWeightType;
+  private Weight netnetWeight;
 
-  private BigDecimal netnetWeightValue;
+  private Volume netVolume;
 
-  private VolumeType netVolumeType;
+  private RadioActivityMeasure radioActivityMeasure;
 
-  private BigDecimal netVolumeValue;
-
-  private RadioActivityType radioactivityMeasureType;
-
-  private BigDecimal radioactivityMeasureValue;
-
-  private AcidConcentrationType acidConcentrationType;
-
-  private BigDecimal acidConcentrationValue;
+  private AcidConcentration acidConcentration;
 
   private List<SplitHazardousGoodsDetails> splitHazardousGoodsDetailsList =
       new ArrayList<SplitHazardousGoodsDetails>();

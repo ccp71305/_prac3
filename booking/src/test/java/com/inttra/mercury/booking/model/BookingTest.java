@@ -7,6 +7,7 @@ import java.util.Set;
 
 import com.sun.org.apache.xml.internal.serialize.OutputFormat;
 import com.sun.org.apache.xml.internal.serialize.XMLSerializer;
+import org.junit.Ignore;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import org.w3c.dom.Document;
@@ -20,6 +21,7 @@ import javax.xml.transform.dom.DOMResult;
 public class BookingTest {
 
 	@Test
+	@Ignore
 	public void testCalcCarrierCounterParties() {
 
 		// shipper and forwarder

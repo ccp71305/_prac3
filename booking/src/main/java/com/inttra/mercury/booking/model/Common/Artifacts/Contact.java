@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -25,14 +24,23 @@ public class Contact {
   private List<String> emails = new ArrayList<String>();
 
   public void addPhone(String phone) {
+    if (this.phones == null) {
+      this.phones = new ArrayList<String>();
+    }
     phones.add(phone);
   }
 
   public void addFax(String fax) {
+    if (this.faxes == null) {
+      this.faxes = new ArrayList<String>();
+    }
     faxes.add(fax);
   }
 
   public void addEmail(String email) {
+    if (emails == null) {
+      this.emails = new ArrayList<String>();
+    }
     emails.add(email);
   }
 }

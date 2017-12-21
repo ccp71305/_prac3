@@ -66,7 +66,6 @@ public class CarrierLocatorTest {
 	}
 	
 	@Test
-	@Ignore
 	public void testGetPartyWithScac() throws Exception {
 		
 		String scac = TestSupport.genRandomString("SCAC_");

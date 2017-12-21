@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -11,26 +10,25 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class Address {
 
-	private String unstructuredAddress01;
+  private String unstructuredAddress01;
 
-	private String unstructuredAddress02;
+  private String unstructuredAddress02;
 
-	private String unstructuredAddress03;
+  private String unstructuredAddress03;
 
-	private String unstructuredAddress04;
-	
-	private String street01;
+  private String unstructuredAddress04;
 
-	private String street02;
+  private String street01;
 
-	private String city;
+  private String street02;
 
-	private String state;
+  private String city;
 
-	private String postalCode;
+  private String state;
 
-	private String country;
+  private String postalCode;
 
-	private CountryCodeType countryCodeType;
-	
+  private Country country;
+
+
 }

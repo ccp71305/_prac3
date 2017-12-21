@@ -3,6 +3,9 @@ package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.AirFlow;
+import com.inttra.mercury.booking.model.Common.Artifacts.HumidityPercentage;
+import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ControlledAtmosphereSetting;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ReeferParty;
@@ -23,23 +26,16 @@ public class ReeferDetails {
 
   private Boolean inactiveReeferIndicator;
 
-  private TemperatureType temperatureType;
-
-  private BigDecimal temparatureValue;
+  private Temperature temperature;
 
   @DynamoDBTypeConvertedEnum
   private VentSettingType ventSetting;
 
-  @DynamoDBTypeConvertedEnum
-  private AirFlowType airFlowType;
-
-  private BigDecimal airFlowValue;
+  private AirFlow airFlow;
 
   private Boolean humidificationRequested;
 
-  private HumidityPercentageType humidityPercentageType;
-
-  private BigDecimal humidityPercentageValue;
+  private HumidityPercentage humidityPercentage;
 
   private Boolean gensetRequested;
 
