@@ -44,7 +44,13 @@ public final class YearAndWeek {
 
         final int week = yearAndWeek % BASE;
         final int year = yearAndWeek / BASE;
-        checkValidValue(week, year);
+
+        try {
+            checkValidValue(week, year);
+        } catch (DateTimeException e) {
+            throw new InvalidWeekAndYearException();
+        }
+
         return new YearAndWeek(year, week);
     }
 
@@ -54,7 +60,7 @@ public final class YearAndWeek {
      */
     private static void checkValidValue(int week, int year) {
         LocalDate.now()
-                .with(WeekFields.ISO.weekOfYear(), week)
+                .with(WeekFields.ISO.weekOfWeekBasedYear(), week)
                 .with(Year.of(year));
     }
 

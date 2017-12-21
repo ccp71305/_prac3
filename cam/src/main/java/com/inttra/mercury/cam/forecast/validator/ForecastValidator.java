@@ -22,7 +22,11 @@ public class ForecastValidator {
     }
 
     public boolean isValidPeriod(Integer yearAndWeek) {
-        return yearAndWeek != null &&
-                yearAndWeek >= new YearAndWeek(LocalDateTime.now(clock)).toInt();
+        return yearAndWeek != null && YearAndWeek.isValid(yearAndWeek) &&
+                isNotPast(yearAndWeek);
+    }
+
+    private boolean isNotPast(Integer yearAndWeek) {
+        return yearAndWeek >= new YearAndWeek(LocalDateTime.now(clock)).toInt();
     }
 }

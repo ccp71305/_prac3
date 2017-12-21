@@ -112,4 +112,16 @@ public class ForecastValidatorTest {
         assertThat(actual).isTrue();
     }
 
+    @Test
+    public void shouldReturnFalseForNonRealPeriod() {
+        //given
+        int yearAndWeek = 201754;
+
+        //when
+        boolean actual = validator.isValidPeriod(yearAndWeek);
+
+        //then
+        assertThat(actual).isFalse();
+    }
+
 }
