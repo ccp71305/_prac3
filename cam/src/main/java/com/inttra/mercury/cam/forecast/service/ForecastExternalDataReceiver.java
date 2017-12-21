@@ -15,6 +15,7 @@ import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -95,10 +96,13 @@ public class ForecastExternalDataReceiver {
                 .filter(Objects::nonNull)
                 .distinct()
                 .collect(Collectors.toList());
-        return networkParticipantServiceClient.verifyConnectionBetweenParticipants(
-                globalParticipantId,
-                CONNECTION_CARRIER_TYPE,
-                carrierIds
-        );
+        if (!carrierIds.isEmpty()) {
+            return networkParticipantServiceClient.verifyConnectionBetweenParticipants(
+                    globalParticipantId,
+                    CONNECTION_CARRIER_TYPE,
+                    carrierIds
+            );
+        }
+        return Collections.emptyMap();
     }
 }
