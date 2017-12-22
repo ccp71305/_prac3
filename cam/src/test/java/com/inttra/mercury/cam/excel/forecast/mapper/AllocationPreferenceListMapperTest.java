@@ -39,7 +39,7 @@ public class AllocationPreferenceListMapperTest {
     @Before
     public void setUp() {
         given(allocationPreferenceValidatorMock.hasCarrierAndContract(any())).willReturn(true);
-        given(allocationPreferenceValidatorMock.isCorrectOrder(any())).willReturn(true);
+        given(allocationPreferenceValidatorMock.isFAKWithoutCarrierTheLastOne(any())).willReturn(true);
     }
 
     @Test
@@ -92,7 +92,7 @@ public class AllocationPreferenceListMapperTest {
     @Test
     public void shouldReturnFailuresIfPreferencesValidationFailed() {
         //given
-        given(allocationPreferenceValidatorMock.isCorrectOrder(any())).willReturn(false);
+        given(allocationPreferenceValidatorMock.isFAKWithoutCarrierTheLastOne(any())).willReturn(false);
         given(allocationPreferenceValidatorMock.hasCarrierAndContract(any())).willReturn(false);
 
         AllocationPreference preference = new AllocationPreference();

@@ -8,6 +8,7 @@ import org.junit.Test;
 import java.util.List;
 
 import static java.util.Arrays.asList;
+import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class AllocationPreferenceValidatorTest {
@@ -15,10 +16,10 @@ public class AllocationPreferenceValidatorTest {
     private AllocationPreferenceValidator validator = new AllocationPreferenceValidator();
 
     @Test
-    public void shouldReturnFalseIfNACGoesAfterFAK() {
+    public void shouldReturnFalseOnMoreThanOnePrefefencesWithoutCarrier() {
         //given
         AllocationPreference nacPreference = new AllocationPreference();
-        nacPreference.setRateType(RateType.NAC);
+        nacPreference.setRateType(RateType.FAK);
 
         AllocationPreference fakPreference = new AllocationPreference();
         fakPreference.setRateType(RateType.FAK);
@@ -26,7 +27,26 @@ public class AllocationPreferenceValidatorTest {
         List<AllocationPreference> preferences = asList(fakPreference, fakPreference, nacPreference);
 
         //when
-        boolean actual = validator.isCorrectOrder(preferences);
+        boolean actual = validator.isFAKWithoutCarrierTheLastOne(preferences);
+
+        //then
+        assertThat(actual).isFalse();
+    }
+
+    @Test
+    public void shouldReturnFalseIfLowLevelPreferenceGoesBeforeHigherPreference() {
+        //given
+        AllocationPreference fakWithCarrier = new AllocationPreference();
+        fakWithCarrier.setRateType(RateType.FAK);
+        fakWithCarrier.setCarrierParticipantId(1);
+
+        AllocationPreference fak = new AllocationPreference();
+        fak.setRateType(RateType.FAK);
+
+        List<AllocationPreference> preferences = asList(fak, fakWithCarrier);
+
+        //when
+        boolean actual = validator.isFAKWithoutCarrierTheLastOne(preferences);
 
         //then
         assertThat(actual).isFalse();
@@ -35,31 +55,13 @@ public class AllocationPreferenceValidatorTest {
     @Test
     public void shouldReturnTrueIfNoNACPreferences() {
         //given
-        AllocationPreference fakPreference = new AllocationPreference();
-        fakPreference.setRateType(RateType.FAK);
+        AllocationPreference fak = new AllocationPreference();
+        fak.setRateType(RateType.FAK);
 
-        List<AllocationPreference> preferences = asList(fakPreference, fakPreference, fakPreference);
-
-        //when
-        boolean actual = validator.isCorrectOrder(preferences);
-
-        //then
-        assertThat(actual).isTrue();
-    }
-
-    @Test
-    public void shouldReturnTrueIfNoNACAfterFAK() {
-        //given
-        AllocationPreference nacPreference = new AllocationPreference();
-        nacPreference.setRateType(RateType.NAC);
-
-        AllocationPreference fakPreference = new AllocationPreference();
-        nacPreference.setRateType(RateType.FAK);
-
-        List<AllocationPreference> preferences = asList(nacPreference, fakPreference, fakPreference);
+        List<AllocationPreference> preferences = singletonList(fak);
 
         //when
-        boolean actual = validator.isCorrectOrder(preferences);
+        boolean actual = validator.isFAKWithoutCarrierTheLastOne(preferences);
 
         //then
         assertThat(actual).isTrue();

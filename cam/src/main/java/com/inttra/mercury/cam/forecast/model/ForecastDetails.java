@@ -92,6 +92,6 @@ public class ForecastDetails {
     @JsonIgnore
     @ValidationMethod(message = "Allocation preference FAK without carrier should be the last preference.")
     public boolean isFAKAllocationPreferenceWithoutCarrierLastOne() {
-        return allocationPreferences == null || VALIDATOR.isCorrectOrder(allocationPreferences);
+        return allocationPreferences == null || VALIDATOR.isFAKWithoutCarrierTheLastOne(allocationPreferences);
     }
 }

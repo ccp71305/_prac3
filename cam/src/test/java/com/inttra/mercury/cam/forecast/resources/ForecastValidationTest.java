@@ -143,7 +143,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         final Set<ConstraintViolation<MultiForecast>> validationResults = validator.validate(multiForecast);
 
         //then
-        assertThat(validationResults).isNotEmpty().hasSize(2);
+        assertThat(validationResults).isNotEmpty();
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors).contains(nullError("details.allocationPreferences[0].rateType"));
         assertThat(validationErrors).contains(nullError("details.allocationPreferences[1].rateType"));

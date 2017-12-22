@@ -58,7 +58,7 @@ public class AllocationPreferenceListMapper implements ExcelRowMapper<List<Alloc
 
     private List<String> validate(List<AllocationPreference> preferences) {
         List<String> errors = new ArrayList<>();
-        if (!allocationPreferencesValidator.isCorrectOrder(preferences)) {
+        if (!allocationPreferencesValidator.isFAKWithoutCarrierTheLastOne(preferences)) {
             errors.add(NAC_AFTER_FAK_NOT_ALLOWED);
         }
 

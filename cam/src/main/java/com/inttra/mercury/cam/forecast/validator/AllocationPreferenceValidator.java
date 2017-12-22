@@ -4,27 +4,25 @@ import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 public class AllocationPreferenceValidator {
 
-    public boolean isCorrectOrder(List<AllocationPreference> preferences) {
-        boolean correctOrder = true;
+    public boolean isFAKWithoutCarrierTheLastOne(List<AllocationPreference> preferences) {
+        final Predicate<AllocationPreference> fakAllocationWithNoCarrier = ap -> RateType.FAK.equals(ap.getRateType()) && (ap.getCarrierParticipantId() == null);
+        final Predicate<Integer> notLastElement = index -> index < preferences.size();
 
-        boolean nacFound = false;
-
-        for (int i = preferences.size() - 1; i >= 0; i--) {
-            if (preferences.get(i).getRateType() == RateType.FAK) {
-                if (nacFound) {
-                    correctOrder = false;
-                    break;
-                }
-            } else if (preferences.get(i).getRateType() == RateType.NAC) {
-                nacFound = true;
+        int index = 0;
+        for (AllocationPreference ap : preferences) {
+            index++;
+            if (fakAllocationWithNoCarrier.test(ap) && notLastElement.test(index)) {
+                return false;
             }
         }
 
-        return correctOrder;
+        return true;
     }
+
 
     public boolean hasCarrierAndContract(AllocationPreference allocationPreference) {
         return allocationPreference.getContractId() != null
