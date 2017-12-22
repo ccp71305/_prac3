@@ -2,6 +2,8 @@ package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.VolumeType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
@@ -35,8 +37,6 @@ public class BRProperties {
 
   private BigInteger transactionSequence;
 
-  private BookingRequestStateType bookingState;
-
   private String bookingId;
 
   private String carrierReferenceNumber;
@@ -49,21 +49,13 @@ public class BRProperties {
 
   private List<PartyIdentifier> partiesWithAccess = new ArrayList<PartyIdentifier>();
 
-  private List<String> generalComments = new ArrayList<String>();
-
-  private List<String> routingInstructions = new ArrayList<String>();
-
   private BigInteger totalEquipmentCount;
 
   private BigInteger totalPackageCount;
 
-  private WeightType totalGrossWeightType;
+  private Weight totalGrossWeight;
 
-  private BigDecimal totalGrossWeightValue;
-
-  private VolumeType totalGrossVolumeType;
-
-  private BigDecimal totalGrossVolumeValue;
+  private Volume totalGrossVolume;
 
   private Boolean cargoHazardousIndicator;
 
@@ -79,19 +71,6 @@ public class BRProperties {
 
   private ManifestFiler complianceDetails;
 
-  public void addGeneralComment(String comment) {
-    if (this.generalComments == null) {
-      this.generalComments = new ArrayList<String>();
-    }
-    this.generalComments.add(comment);
-  }
-
-  public void addroutingInstruction(String routingInstruction) {
-    if (this.routingInstructions == null) {
-      this.routingInstructions = new ArrayList<String>();
-    }
-    this.routingInstructions.add(routingInstruction);
-  }
 
   public void addPartyWithAccess(PartyIdentifier partyIdentifier) {
     if (this.partiesWithAccess == null) {

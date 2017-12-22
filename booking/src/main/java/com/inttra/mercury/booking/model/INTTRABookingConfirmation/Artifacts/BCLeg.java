@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportMeansType;
@@ -29,9 +30,7 @@ public class BCLeg {
 
     private String lloydsCode;
 
-    private CountryCodeType vesselFlagCountryCodeType;
-
-    private String vessleFlagCountryCodeValue;
+    private Country vesselFlagCountry;
 
     private String conveyanceNumber;
 

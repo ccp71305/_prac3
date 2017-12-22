@@ -198,7 +198,7 @@ public class BookingService {
     }
   }
 
-  BookingResult acknowledge(
+  BookingResult pending(
       Contract contract, ValidationContext context) throws Exception {
     Booking booking = context.getBooking();
     if (booking != null) {
@@ -209,7 +209,7 @@ public class BookingService {
               contract.getBookingStateValue());
       return update(context.getActor(), contract, booking, to.get());
     } else {
-      return ignore(BookingState.ACKNOWLEDGE, booking);
+      return ignore(BookingState.PENDING, booking);
     }
   }
 
@@ -312,15 +312,15 @@ public class BookingService {
 
     ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
 
+    BookingState bookingState = contract.getBookingStateValue();
+
     List<ValidationError> errors = plan.apply(contract, context);
 
     if (errors.isEmpty()) {
 
-      BookingState bookingState = contract.getBookingStateValue();
-
       switch (bookingState) {
-        case ACKNOWLEDGE:
-          return acknowledge(contract, context);
+        case PENDING:
+          return pending(contract, context);
 
         case AMEND:
           return amend(contract, context);

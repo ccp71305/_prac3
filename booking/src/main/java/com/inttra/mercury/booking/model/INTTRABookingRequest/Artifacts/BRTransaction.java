@@ -13,6 +13,10 @@ import java.util.List;
 @NoArgsConstructor
 public class BRTransaction {
 
+    private List<String> generalComments = new ArrayList<String>();
+
+    private List<String> routingInstructions = new ArrayList<String>();
+
     private List<BRTransactionLocation> brTransactionLocations =
             new ArrayList<BRTransactionLocation>();
 
@@ -27,6 +31,20 @@ public class BRTransaction {
     private List<CargoLine> cargoLines = new ArrayList<CargoLine>();
 
     private List<BREquipment> equipments = new ArrayList<BREquipment>();
+
+    public void addGeneralComment(String comment) {
+        if (this.generalComments == null) {
+            this.generalComments = new ArrayList<String>();
+        }
+        this.generalComments.add(comment);
+    }
+
+    public void addroutingInstruction(String routingInstruction) {
+        if (this.routingInstructions == null) {
+            this.routingInstructions = new ArrayList<String>();
+        }
+        this.routingInstructions.add(routingInstruction);
+    }
 
     public void addReference(BRReference reference) {
         if (this.references == null) {

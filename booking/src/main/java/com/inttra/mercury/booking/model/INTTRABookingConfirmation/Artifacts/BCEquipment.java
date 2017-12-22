@@ -2,13 +2,12 @@ package com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.VolumeType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts.BCEquipmentHaulage;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentReference;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ReeferDetails;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.*;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSupplierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
@@ -27,11 +26,7 @@ public class BCEquipment {
 
   private List<BCEquipmentIdentifier> equipmentIdentifiers = new ArrayList<BCEquipmentIdentifier>();
 
-  private EquipmentSizeCodeType sizeCodeType;
-
-  private String sizeCodeValue;
-
-  private String sizeCodeDescription;
+  private EquipmentSizeCode equipmentSizeCode;
 
   @DynamoDBTypeConvertedEnum private EquipmentSupplierType supplierType;
 
@@ -39,13 +34,9 @@ public class BCEquipment {
 
   private Boolean fullIndicator;
 
-  private WeightType netWeightType;
+  private Weight netWeight;
 
-  private String netWeightValue;
-
-  private VolumeType netVolumeType;
-
-  private String netVolumeValue;
+  private Volume netVolume;
 
   private List<EquipmentReference> references = new ArrayList<EquipmentReference>();
 

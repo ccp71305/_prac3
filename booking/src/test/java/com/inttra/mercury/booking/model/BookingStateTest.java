@@ -20,7 +20,7 @@ public class BookingStateTest {
     for (BookingState from : CollectionSupport.list(BookingState.CONFIRM, BookingState.PENDING)) {
       Assert.assertEquals(
           BookingState.calcTransition(
-              Optional.of(from), PartyRole.Carrier_CounterParty, BookingState.PENDING),
+              Optional.of(from), PartyRole.Carrier_CounterParty, BookingState.AMEND),
           Optional.of(BookingState.AMEND));
     }
 
@@ -45,7 +45,7 @@ public class BookingStateTest {
 
     // shipper can cancel from any active state
 
-    for (BookingState from : BookingState.ACTIVE) {
+    for (BookingState from : CollectionSupport.set(BookingState.REQUEST,BookingState.AMEND,BookingState.PENDING,BookingState.CONFIRM)) {
       Assert.assertEquals(
           BookingState.calcTransition(
               Optional.of(from), PartyRole.Carrier_CounterParty, BookingState.CANCEL),
@@ -89,7 +89,7 @@ public class BookingStateTest {
 
     // carrier can decline from any active state
 
-    for (BookingState from : BookingState.ACTIVE) {
+    for (BookingState from : CollectionSupport.set(BookingState.REQUEST,BookingState.AMEND,BookingState.PENDING,BookingState.CONFIRM)) {
       Assert.assertEquals(
           BookingState.calcTransition(Optional.of(from), PartyRole.Carrier, BookingState.DECLINE),
           Optional.of(BookingState.DECLINE));
@@ -124,7 +124,7 @@ public class BookingStateTest {
 
     // carrier can confirm from any active state
 
-    for (BookingState from : BookingState.ACTIVE) {
+    for (BookingState from : CollectionSupport.set(BookingState.REQUEST,BookingState.AMEND,BookingState.PENDING,BookingState.CONFIRM)) {
       Assert.assertEquals(
           BookingState.calcTransition(Optional.of(from), PartyRole.Carrier, BookingState.CONFIRM),
           Optional.of(BookingState.CONFIRM));
@@ -150,13 +150,13 @@ public class BookingStateTest {
     // carrier can acknowledge from any active state except confirmed
 
     for (BookingState from : BookingState.ACTIVE) {
-      if (from == BookingState.CONFIRM || from == BookingState.ACKNOWLEDGE) {
+      if (from == BookingState.CONFIRM) {
         try {
           BookingState.calcTransition(
-              Optional.of(from), PartyRole.Carrier, BookingState.ACKNOWLEDGE);
+              Optional.of(from), PartyRole.Carrier, BookingState.PENDING);
           Assert.fail(
               String.format(
-                  "Expected transition failure for %s on %s", BookingState.ACKNOWLEDGE, from));
+                  "Expected transition failure for %s on %s", BookingState.PENDING, from));
         } catch (IllegalArgumentException e) {
           String message = e.getMessage();
           Assert.assertNotNull(message);
@@ -164,7 +164,7 @@ public class BookingStateTest {
       } else {
         Assert.assertEquals(
             BookingState.calcTransition(
-                Optional.of(from), PartyRole.Carrier, BookingState.ACKNOWLEDGE),
+                Optional.of(from), PartyRole.Carrier, BookingState.PENDING),
             Optional.of(BookingState.PENDING));
       }
     }
@@ -173,10 +173,10 @@ public class BookingStateTest {
 
     for (BookingState from : BookingState.INACTIVE) {
       try {
-        BookingState.calcTransition(Optional.of(from), PartyRole.Carrier, BookingState.ACKNOWLEDGE);
+        BookingState.calcTransition(Optional.of(from), PartyRole.Carrier, BookingState.PENDING);
         Assert.fail(
             String.format(
-                "Expected transition failure for %s on %s", BookingState.ACKNOWLEDGE, from));
+                "Expected transition failure for %s on %s", BookingState.PENDING, from));
       } catch (IllegalArgumentException e) {
         String message = e.getMessage();
         Assert.assertNotNull(message);
@@ -189,7 +189,7 @@ public class BookingStateTest {
 
     // carrier can replace from any active state
 
-    for (BookingState from : BookingState.ACTIVE) {
+    for (BookingState from : CollectionSupport.set(BookingState.REQUEST,BookingState.AMEND,BookingState.PENDING,BookingState.CONFIRM)) {
       Assert.assertEquals(
           BookingState.calcTransition(Optional.of(from), PartyRole.Carrier, BookingState.REPLACE),
           Optional.of(BookingState.REPLACE));
@@ -216,7 +216,7 @@ public class BookingStateTest {
     Set<BookingState> notAllowed = CollectionSupport.set(BookingState.values());
     notAllowed.removeAll(
         CollectionSupport.set(
-            BookingState.ACKNOWLEDGE,
+            BookingState.PENDING,
             BookingState.DECLINE,
             BookingState.CONFIRM,
             BookingState.REPLACE));

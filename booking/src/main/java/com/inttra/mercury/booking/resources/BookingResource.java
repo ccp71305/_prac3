@@ -70,7 +70,6 @@ public class BookingResource {
   @POST
   @Path("/request")
   public Response request(@Context SecurityContext sc, BookingRequestContract i) throws Exception {
-    i.setBookingState(BookingRequestStateType.BookingRequest);
     return Response.ok(bookingService.handle(sc.getUserPrincipal(), i)).build();
   }
 

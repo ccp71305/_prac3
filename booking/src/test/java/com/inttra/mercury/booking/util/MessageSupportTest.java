@@ -6,6 +6,7 @@ import java.util.MissingResourceException;
 import javax.el.ELContext;
 
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
@@ -83,7 +84,8 @@ public class MessageSupportTest {
 		BRTransactionParty transactionParty = new BRTransactionParty();
 		transactionParty.setRole(BRTransactionPartyRole.Carrier);
 		transactionParty.setPartyINTTRACompanyId("800000");
-		input.addTransactionParty(transactionParty);
+		input.setBrTransaction(new BRTransaction());
+		input.getBrTransaction().addTransactionParty(transactionParty);
 		input.setBookingId("12345");
 		input.setBookingState(BookingRequestStateType.BookingRequest);
 		
@@ -94,6 +96,6 @@ public class MessageSupportTest {
 		
 		String value = messages.resolveMessage("testResolveMessage", context);
 		Assert.assertNotNull(value);
-		Assert.assertEquals(value, "The input with carrierId 800000, bookingId 12345 and action REQUEST is being tested");
+		Assert.assertEquals(value, "The input with carrierId 800000, bookingId 12345 and state BookingRequest is being tested");
 	}
 }

@@ -29,7 +29,7 @@ public class BookingLocatorTest {
 		
 		BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
 		Mockito.when(input.getBookingId()).thenReturn(bookingId);
-		Mockito.when(input.getBookingStateValue()).thenReturn(BookingState.ACKNOWLEDGE);
+		Mockito.when(input.getBookingStateValue()).thenReturn(BookingState.REQUEST);
 		
 		BookingLocator locator = new BookingLocator(bookingDao);
 		
@@ -43,7 +43,7 @@ public class BookingLocatorTest {
 		
 	}
 	
-	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "The INTTRA BRReference .* provided with the incoming transaction is invalid.")
+	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "The INTTRA Reference .* provided with the incoming transaction is invalid.")
 	public void testGetBookingWithBookingIdNotFound() throws Exception {
 
 		String carrierId = TestSupport.genRandomString("CARRIER_");
@@ -55,7 +55,7 @@ public class BookingLocatorTest {
 
 		BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
 		Mockito.when(input.getBookingId()).thenReturn(bookingId);
-		Mockito.when(input.getBookingStateValue()).thenReturn(BookingState.ACKNOWLEDGE);
+		Mockito.when(input.getBookingStateValue()).thenReturn(BookingState.REQUEST);
 		Mockito.when(input.getCarrierId()).thenReturn(carrierId);
 		Mockito.when(input.getBookerId()).thenReturn(null);
 		
