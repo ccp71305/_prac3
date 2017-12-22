@@ -21,6 +21,7 @@ import com.inttra.mercury.cam.config.ddbmigrations.ForecastAllocatedIndexCreatio
 import com.inttra.mercury.cam.config.ddbmigrations.Migration;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.model.ContractTracker;
+import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.supply.model.Supply;
 import io.dropwizard.cli.ConfiguredCommand;
@@ -57,6 +58,7 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
         models.add(ClientConfiguration.class);
         models.add(BookingNotice.class);
         models.add(ContractTracker.class);
+        models.add(Customer.class);
 
         // DynamoDB client
         AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()

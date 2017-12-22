@@ -85,7 +85,7 @@ public class SupplyService {
     }
 
     public Supply update(String supplyId, Supply changedSupply, User user) throws CannotEditSupplyException {
-        Optional<Supply> supplyOptional = supplyDao.findOne(supplyId);
+        Optional<Supply> supplyOptional = findOne(user.getCompanyId(), supplyId);
         if (supplyOptional.isPresent()) {
             Supply supply = supplyOptional.get();
             validateQuantity(changedSupply, supply);

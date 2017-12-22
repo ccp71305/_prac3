@@ -1,0 +1,43 @@
+package com.inttra.mercury.cam.customer.model;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.hibernate.validator.constraints.NotBlank;
+
+import javax.validation.constraints.Size;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@DynamoDBDocument
+public class Address {
+    @NotBlank
+    @Size(max = 40)
+    private String street1;
+
+    @Size(max = 40)
+    private String street2;
+
+    @NotBlank
+    @Size(max = 256)
+    private String city;
+
+    @NotBlank
+    @Size(max = 70)
+    private String country;
+
+    @NotBlank
+    @Size(max = 70)
+    private String subdivision;
+
+    @Size(max = 17)
+    private String postalCode;
+
+    private Integer geoLocationId;
+}

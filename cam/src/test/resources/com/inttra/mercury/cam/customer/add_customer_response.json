@@ -1,0 +1,20 @@
+{
+  "customerKey": "$IGNORED$",
+  "globalManagingParticipantId": 190,
+  "managingParticipantId": 100,
+  "managingParticipantName": "TEST me",
+  "name": "New customer",
+  "alias": "ALIASED",
+  "globalParent": false,
+  "address": {
+    "street1": "Interstate Pkwy",
+    "city": "Parsippany",
+    "country": "USA",
+    "subdivision": "NJ"
+  },
+  "audit": {
+    "createdDateUtc": "2017-10-09",
+    "lastModifiedDateUtc": "2017-10-09"
+  },
+  "version": 1
+}
