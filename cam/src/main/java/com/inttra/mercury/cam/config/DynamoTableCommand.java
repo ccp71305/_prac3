@@ -7,17 +7,17 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClient;
 import com.amazonaws.services.dynamodbv2.CreateDynamoDBTableOptions;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.model.ResourceInUseException;
+import com.amazonaws.services.dynamodbv2.model.StreamSpecification;
+import com.amazonaws.services.dynamodbv2.model.StreamViewType;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.bookingnotice.LockClient;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.clientconfig.ClientConfiguration;
-import com.inttra.mercury.cam.config.ddbmigrations.ForecastAllocatedIndexCreationMigration;
 import com.inttra.mercury.cam.config.ddbmigrations.Migration;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.model.ContractTracker;
@@ -32,6 +32,8 @@ import net.sourceforge.argparse4j.inf.Subparser;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static java.util.stream.Collectors.toList;
 
 /**
  * Dropwizard command that will be executed to generate required DynamoDB Tables.
@@ -51,15 +53,6 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
     @Override
     protected void run(Bootstrap<ContainerAllocationConfig> bootstrap,
                        Namespace namespace, ContainerAllocationConfig config) throws Exception {
-        List<Class<?>> models = new ArrayList<>();
-        models.add(Forecast.class);
-        models.add(Contract.class);
-        models.add(Supply.class);
-        models.add(ClientConfiguration.class);
-        models.add(BookingNotice.class);
-        models.add(ContractTracker.class);
-        models.add(Customer.class);
-
         // DynamoDB client
         AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
                 .withRegion(Regions.US_EAST_1)
@@ -68,55 +61,88 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
 
         final String prefix = (config.getDynamoDBPrefix() != null) ? config.getDynamoDBPrefix() : "";
 
-        DynamoDBMapperConfig.Builder builder = DynamoDBMapperConfig.builder();
-        builder.setTableNameResolver((cl, c) -> prefix + cl.getSimpleName().toLowerCase());
-        builder.setObjectTableNameResolver((o, c) -> prefix + o.getClass().getSimpleName().toLowerCase());
+        createResources(client, prefix);
+    }
 
-        DynamoDBMapperConfig dynamoDBMapperConfig = builder.build();
-
-        // Reuse mapper for ORM as documented in aws
-        DynamoDBMapper dynamoDBMapper = new DynamoDBMapper(client, dynamoDBMapperConfig);
+    public static DynamoDbConfig createResources(AmazonDynamoDB client, String prefix) {
+        final DynamoDbConfig dynamoDbConfig = new DynamoDbConfig(client, prefix);
+        DynamoDBMapper dynamoDBMapper = dynamoDbConfig.createMapper();
 
         ProvisionedThroughput throughput = new ProvisionedThroughput(25L, 5L);
 
-        for (Class model : models) {
-            CreateTableRequest createTableRequest = dynamoDBMapper.generateCreateTableRequest(model);
-            createTableRequest.setProvisionedThroughput(throughput);
-            if (createTableRequest.getGlobalSecondaryIndexes() != null) {
-                for (final GlobalSecondaryIndex
-                        gsi : createTableRequest.getGlobalSecondaryIndexes()) {
-                    gsi.setProvisionedThroughput(throughput);
-                }
-            }
+        List<CreateTableRequest> creationRequests = new ArrayList<>();
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Forecast.class, false));
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Contract.class, false));
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Supply.class, false));
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, ClientConfiguration.class, false));
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, BookingNotice.class, false));
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, ContractTracker.class, false));
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Customer.class, true));
 
-            boolean created = TableUtils.createTableIfNotExists(client, createTableRequest);
-            TableUtils.waitUntilExists(client, createTableRequest.getTableName());
-            TableUtils.waitUntilActive(client, createTableRequest.getTableName());
+        List<Boolean> createdTables = creationRequests.parallelStream()
+                .map(createTableRequest -> {
+                    boolean created = TableUtils.createTableIfNotExists(client, createTableRequest);
+                    String tableName = createTableRequest.getTableName();
+                    if (created && waitTableReady(client, tableName)) {
+                        log.info(tableName + " created.");
+                    }
+                    return created;
+                })
+                .filter(Boolean::booleanValue)
+                .collect(toList());
 
-            log.info(model.getSimpleName() + " - created? " + created);
-        }
+        log.info("Create table request: " + createdTables);
 
-        String lockTableName = prefix + LockClient.LOCK_TABLE;
+        String lockTableName = (prefix == null ? "" : prefix) + LockClient.LOCK_TABLE;
         createLockTableIfNotExists(client, lockTableName);
 
         //keep migrations until all envs are up to date
-        List<Migration> migrations = ImmutableList.of(
-                new ForecastAllocatedIndexCreationMigration()
-        );
+        List<Migration> migrations = ImmutableList.of();
         for (Migration migration : migrations) {
-            migration.migrate(client, dynamoDBMapper, dynamoDBMapperConfig);
+            migration.migrate(client, dynamoDBMapper, dynamoDbConfig);
         }
+        return dynamoDbConfig;
     }
 
-    private void createLockTableIfNotExists(AmazonDynamoDB client, String lockTableName) throws InterruptedException {
+    private static boolean waitTableReady(AmazonDynamoDB client, String tableName) {
+        try {
+            TableUtils.waitUntilExists(client, tableName);
+            TableUtils.waitUntilActive(client, tableName);
+        } catch (InterruptedException e) {
+            log.error(tableName + " - Unable to wait for table creation", e);
+            return false;
+        }
+        return true;
+    }
+
+    private static CreateTableRequest createTableRequest(DynamoDBMapper dynamoDBMapper, ProvisionedThroughput throughput, Class model, boolean streamed) {
+        CreateTableRequest createTableRequest = dynamoDBMapper.generateCreateTableRequest(model);
+        createTableRequest.setProvisionedThroughput(throughput);
+        if (createTableRequest.getGlobalSecondaryIndexes() != null) {
+            for (final GlobalSecondaryIndex
+                    gsi : createTableRequest.getGlobalSecondaryIndexes()) {
+                gsi.setProvisionedThroughput(throughput);
+            }
+        }
+
+        if (streamed) {
+            StreamSpecification streamSpecification = new StreamSpecification()
+                    .withStreamEnabled(true)
+                    .withStreamViewType(StreamViewType.NEW_AND_OLD_IMAGES);
+            createTableRequest.withStreamSpecification(streamSpecification);
+        }
+
+        return createTableRequest;
+    }
+
+    private static void createLockTableIfNotExists(AmazonDynamoDB client, String lockTableName) {
         CreateDynamoDBTableOptions lockTableOptions = CreateDynamoDBTableOptions
                 .builder(client, new ProvisionedThroughput(8L, 1L), lockTableName)
                 .build();
 
         try {
             AmazonDynamoDBLockClient.createLockTableInDynamoDB(lockTableOptions);
-            TableUtils.waitUntilExists(client, lockTableName);
-            TableUtils.waitUntilActive(client, lockTableName);
+            waitTableReady(client, lockTableName);
         } catch (final ResourceInUseException e) {
             if (log.isTraceEnabled()) {
                 log.trace("Table " + lockTableName + " already exists", e);

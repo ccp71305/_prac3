@@ -2,7 +2,6 @@ package com.inttra.mercury.cam.config.ddbmigrations;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperTableModel;
 import com.amazonaws.services.dynamodbv2.model.AttributeDefinition;
 import com.amazonaws.services.dynamodbv2.model.CreateGlobalSecondaryIndexAction;
@@ -17,6 +16,7 @@ import com.amazonaws.services.dynamodbv2.model.TableDescription;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableResult;
 import com.google.common.util.concurrent.Uninterruptibles;
+import com.inttra.mercury.cam.config.DynamoDbConfig;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import lombok.extern.slf4j.Slf4j;
 
@@ -30,14 +30,14 @@ import static java.util.stream.Collectors.toList;
 /**
  * Adds allocatedKey index to existing dynamodb tables and updates items.
  * Class and ForecastAllocatedIndexUpdateMigration
- *      should be removed once all existing envs are updated.
+ * should be removed once all existing envs are updated.
  */
 @Slf4j
 public class ForecastAllocatedIndexCreationMigration implements Migration {
     @Override
-    public void migrate(AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig config) {
+    public void migrate(AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, DynamoDbConfig config) {
         DynamoDBMapperTableModel<Forecast> forecastModel = dynamoDBMapper.getTableModel(Forecast.class);
-        final String forecastTableName = config.getTableNameResolver().getTableName(Forecast.class, config);
+        final String forecastTableName = config.getTableName(Forecast.class);
 
         if (getAllocatedForecastIdx(client, forecastTableName).isPresent()) {
             log.info(Forecast.IS_ALLOCATED_INDEX + " already exists.");
@@ -76,6 +76,7 @@ public class ForecastAllocatedIndexCreationMigration implements Migration {
                     .withAttributeDefinitions(attributeDefinitions)
                     .withGlobalSecondaryIndexUpdates(new GlobalSecondaryIndexUpdate()
                             .withCreate(createRequest));
+
 
             UpdateTableResult updateTableResult = client.updateTable(updateTableRequest);
 

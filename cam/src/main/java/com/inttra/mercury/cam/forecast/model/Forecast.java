@@ -26,7 +26,7 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@DynamoDBTable(tableName = "CAM_FORECAST")
+@DynamoDBTable(tableName = "forecast")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Forecast implements Versioned, Auditable {
     public static final String IS_ALLOCATED_INDEX = "allocatedKey-index";

@@ -1,8 +1,11 @@
 package com.inttra.mercury.cam.customer;
 
+import com.amazonaws.services.dynamodbv2.model.ListStreamsRequest;
+import com.amazonaws.services.dynamodbv2.model.ListStreamsResult;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.customer.model.Customer;
+import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;

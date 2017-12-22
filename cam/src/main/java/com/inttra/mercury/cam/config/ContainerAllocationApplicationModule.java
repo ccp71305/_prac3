@@ -69,14 +69,10 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
 
         final String prefix = (config.getDynamoDBPrefix() != null) ? config.getDynamoDBPrefix() : "";
 
-        DynamoDBMapperConfig.Builder builder = DynamoDBMapperConfig.builder();
-        builder.setTableNameResolver((cl, c) -> prefix + cl.getSimpleName().toLowerCase());
-        builder.setObjectTableNameResolver((o, c) -> prefix + o.getClass().getSimpleName().toLowerCase());
-
-        DynamoDBMapperConfig dynamoDBMapperConfig = builder.build();
+        DynamoDbConfig dynamoDbConfig = new DynamoDbConfig(dynamoDbClient, prefix);
 
         // Reuse mapper for ORM as documented in aws
-        DynamoDBMapper mapper = new DynamoDBMapper(dynamoDbClient, dynamoDBMapperConfig);
+        DynamoDBMapper mapper = dynamoDbConfig.createMapper();
         bind(AmazonDynamoDB.class).toInstance(dynamoDbClient);
         bind(AmazonS3.class).toInstance(s3Client);
         bind(DynamoDBMapper.class).toInstance(mapper);

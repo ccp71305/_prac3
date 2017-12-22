@@ -1,18 +1,15 @@
 package com.inttra.mercury.cam;
 
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
-import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
+import com.inttra.mercury.cam.config.DynamoDbConfig;
+import com.inttra.mercury.cam.config.DynamoTableCommand;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.model.ContractTracker;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.contract.persistence.ContractTrackerDao;
-import com.inttra.mercury.cam.core.UserContext;
-import com.inttra.mercury.cam.core.UserContext;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.model.CarrierService;
@@ -25,20 +22,14 @@ import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.TradeLane;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
-import com.inttra.mercury.cam.core.service.AuditService;
-import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
-import com.inttra.mercury.cam.customer.model.Customer;
-import com.inttra.mercury.cam.customer.persistence.CustomerDao;
-import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
-import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 import org.junit.After;
 import org.junit.Before;
@@ -92,14 +83,12 @@ public abstract class TestDataContext {
     protected CarrierServiceServiceClient carrierServiceClientMock = mock(CarrierServiceServiceClient.class);
     protected GeographyClient geographyClientMock = mock(GeographyClient.class);
 
-    private final UserContext userContext = new UserContext(() -> user);
-    private AuditService auditService = new AuditService(CLOCK, userContext);
-    protected SupplyDao supplyDao = new SupplyDao(createMapper(Supply.class));
-    protected ContractDao contractDao = new ContractDao(createMapper(Contract.class));
-    protected ForecastDao forecastDao = new ForecastDao(createMapper(Forecast.class));
-    protected BookingNoticeDao bookingNoticeDao = new BookingNoticeDao(createMapper(BookingNotice.class));
-    protected ContractTrackerDao contractTrackerDao = new ContractTrackerDao(createMapper(ContractTracker.class));
-    protected CustomerDao customerDao = new CustomerDao(createMapper(Customer.class));
+    protected SupplyDao supplyDao = new SupplyDao(dbMapper);
+    protected ContractDao contractDao = new ContractDao(dbMapper);
+    protected ForecastDao forecastDao = new ForecastDao(dbMapper);
+    protected BookingNoticeDao bookingNoticeDao = new BookingNoticeDao(dbMapper);
+    protected ContractTrackerDao contractTrackerDao = new ContractTrackerDao(dbMapper);
+    protected CustomerDao customerDao = new CustomerDao(dbMapper);
 
     @Before
     public void setUp() throws Exception {
@@ -118,7 +107,9 @@ public abstract class TestDataContext {
 
     private DynamoDBMapper createDynamoDBMapper() {
         dynamoDB.start();
-        return new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
+        AmazonDynamoDB amazonDynamoDB = dynamoDB.getAmazonDynamoDB();
+        DynamoDbConfig dynamoDbConfig = DynamoTableCommand.createResources(amazonDynamoDB, "test_");
+        return dynamoDbConfig.createMapper();
     }
 
     private User createUser() {
@@ -261,11 +252,5 @@ public abstract class TestDataContext {
         given(carrierServiceClientMock.findServicesBy(eq(CMA_PARTICIPANT_ID), isNull(), isNull(), isNull(), eq(cmaServiceName))).willReturn(singletonList(cmaService));
         given(carrierServiceClientMock.getTradeLane(eq(MAERSK_SERVICE_ID), anyInt()))
                 .willReturn(Optional.of(new TradeLane("AS-OC", "Asia - Oceania")));
-    }
-
-    private <T> DynamoDBMapper createMapper(Class<T> clazz) {
-        DynamoDBTableMapper<T, String, Object> mapper = dbMapper.newTableMapper(clazz);
-        mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
-        return dbMapper;
     }
 }

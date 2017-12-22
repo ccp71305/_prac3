@@ -39,7 +39,7 @@ import static com.amazonaws.util.StringUtils.upperCase;
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-@DynamoDBTable(tableName = "CAM_CONTRACT")
+@DynamoDBTable(tableName = "contract")
 public class Contract implements Versioned, Auditable {
 
     @DynamoDBHashKey(attributeName = "uniqueId")

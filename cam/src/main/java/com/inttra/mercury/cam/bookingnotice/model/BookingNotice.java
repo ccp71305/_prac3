@@ -27,7 +27,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@DynamoDBTable(tableName = "booking-notice")
+@DynamoDBTable(tableName = "bookingnotice")
 @JsonIgnoreProperties(ignoreUnknown = true)
 @EqualsAndHashCode(of = {"uniqueId"})
 public class BookingNotice implements Versioned, Auditable {

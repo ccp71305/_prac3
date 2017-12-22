@@ -2,11 +2,11 @@ package com.inttra.mercury.cam.config.ddbmigrations;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedScanList;
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.common.util.concurrent.Uninterruptibles;
+import com.inttra.mercury.cam.config.DynamoDbConfig;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import lombok.extern.slf4j.Slf4j;
 
@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class ForecastAllocatedIndexUpdateMigration implements Migration {
     @Override
-    public void migrate(AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig config) {
+    public void migrate(AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, DynamoDbConfig config) {
         PaginatedScanList<Forecast> scan = dynamoDBMapper.scan(Forecast.class,
                 new DynamoDBScanExpression()
                         .withFilterExpression("attribute_exists(allocations)"));
