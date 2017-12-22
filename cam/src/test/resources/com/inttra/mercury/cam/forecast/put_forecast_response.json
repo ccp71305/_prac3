@@ -28,9 +28,11 @@
       }
     ]
   },
-  "audit": {
-    "createdDateUtc": "2017-10-09",
-    "lastModifiedDateUtc": "2017-10-09"
+  "audit" : {
+    "createdBy" : "test@inttra.com",
+    "createdDateUtc" : "2017-10-09T10:15:30",
+    "lastModifiedBy" : "test@inttra.com",
+    "lastModifiedDateUtc" : "2017-10-09T10:15:30"
   },
   "version": 2
 }

@@ -11,6 +11,8 @@ import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.model.ContractTracker;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.contract.persistence.ContractTrackerDao;
+import com.inttra.mercury.cam.core.UserContext;
+import com.inttra.mercury.cam.core.UserContext;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.model.CarrierService;
@@ -23,9 +25,13 @@ import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.TradeLane;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
+import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.persistence.CustomerDao;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
@@ -86,18 +92,14 @@ public abstract class TestDataContext {
     protected CarrierServiceServiceClient carrierServiceClientMock = mock(CarrierServiceServiceClient.class);
     protected GeographyClient geographyClientMock = mock(GeographyClient.class);
 
-    private DynamoDBTableMapper<Supply, String, ?> supplyTableMapper = createMapper(Supply.class);
-    protected SupplyDao supplyDao = new SupplyDao(supplyTableMapper);
-    private DynamoDBTableMapper<Contract, String, ?> contractTableMapper = createMapper(Contract.class);
-    protected ContractDao contractDao = new ContractDao(contractTableMapper);
-    private DynamoDBTableMapper<Forecast, String, ?> forecastTableMapper = createMapper(Forecast.class);
-    protected ForecastDao forecastDao = new ForecastDao(forecastTableMapper);
-    private DynamoDBTableMapper<BookingNotice, String, ?> bookingNoticeTableMapper = createMapper(BookingNotice.class);
-    protected BookingNoticeDao bookingNoticeDao = new BookingNoticeDao(bookingNoticeTableMapper);
-    private DynamoDBTableMapper<ContractTracker, String, ?> contractTrackerTableMapper = createMapper(ContractTracker.class);
-    protected ContractTrackerDao contractTrackerDao = new ContractTrackerDao(contractTrackerTableMapper);
-    private DynamoDBTableMapper<Customer, String, ?> customerTableMapper = createMapper(Customer.class);
-    protected CustomerDao customerDao = new CustomerDao(customerTableMapper);
+    private final UserContext userContext = new UserContext(() -> user);
+    private AuditService auditService = new AuditService(CLOCK, userContext);
+    protected SupplyDao supplyDao = new SupplyDao(createMapper(Supply.class));
+    protected ContractDao contractDao = new ContractDao(createMapper(Contract.class));
+    protected ForecastDao forecastDao = new ForecastDao(createMapper(Forecast.class));
+    protected BookingNoticeDao bookingNoticeDao = new BookingNoticeDao(createMapper(BookingNotice.class));
+    protected ContractTrackerDao contractTrackerDao = new ContractTrackerDao(createMapper(ContractTracker.class));
+    protected CustomerDao customerDao = new CustomerDao(createMapper(Customer.class));
 
     @Before
     public void setUp() throws Exception {
@@ -121,6 +123,9 @@ public abstract class TestDataContext {
 
     private User createUser() {
         User user = new User();
+        user.setLoginName("test@inttra.com");
+        user.setFirstName("Somename");
+        user.setSurName("Somelastname");
         user.setCompanyId(COMPANY_ID);
         user.setNetworkParticipantId(123);
         return user;
@@ -258,9 +263,9 @@ public abstract class TestDataContext {
                 .willReturn(Optional.of(new TradeLane("AS-OC", "Asia - Oceania")));
     }
 
-    private <T> DynamoDBTableMapper<T, String, Object> createMapper(Class<T> clazz) {
+    private <T> DynamoDBMapper createMapper(Class<T> clazz) {
         DynamoDBTableMapper<T, String, Object> mapper = dbMapper.newTableMapper(clazz);
         mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
-        return mapper;
+        return dbMapper;
     }
 }

@@ -14,7 +14,7 @@ import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
@@ -93,8 +93,8 @@ public class SupplyDaoTest {
         Audit audit = new Audit();
         audit.setLastModifiedBy("Admin");
         audit.setCreatedBy("Admin");
-        audit.setCreatedDateUtc(LocalDate.now().minus(1, ChronoUnit.DAYS));
-        audit.setLastModifiedDateUtc(LocalDate.now());
+        audit.setCreatedDateUtc(LocalDateTime.now().minus(1, ChronoUnit.DAYS));
+        audit.setLastModifiedDateUtc(LocalDateTime.now());
         supply.setAudit(audit);
         return supply;
     }

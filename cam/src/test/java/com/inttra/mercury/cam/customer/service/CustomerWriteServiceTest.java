@@ -1,6 +1,5 @@
 package com.inttra.mercury.cam.customer.service;
 
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.UserContext;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -8,7 +7,7 @@ import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceCli
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
-import com.inttra.mercury.cam.customer.service.CustomerWriteService;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -41,6 +40,11 @@ public class CustomerWriteServiceTest {
     @InjectMocks
     private CustomerWriteService customerWriteService;
 
+    @Before
+    public void setUp() {
+        given(userContext.getCompanyId()).willReturn(COMPANY_ID);
+    }
+
     @Test
     public void shouldAddCustomer() {
         //given
@@ -55,7 +59,6 @@ public class CustomerWriteServiceTest {
                         .build())
                 .build();
 
-        User user = setUpUser();
         setUpCurrentUserParticipant();
 
         //when
@@ -63,7 +66,6 @@ public class CustomerWriteServiceTest {
 
         //then
         verify(customerDao).findByAlias(Customer.createAliasKey(customer));
-        verify(auditService).generateAudit(customer, user);
         verify(customerDao).save(customer);
 
         assertThat(customer.getManagingParticipantId()).isEqualTo(PARTICIPANT_ID);
@@ -78,7 +80,6 @@ public class CustomerWriteServiceTest {
                 .alias("EXISTING ALIAS")
                 .build();
 
-        setUpUser();
         setUpCurrentUserParticipant();
 
         given(customerDao.findByAlias(Customer.createAliasKey(GLOBAL_PARENT_ID, "EXISTING ALIAS")))
@@ -98,7 +99,6 @@ public class CustomerWriteServiceTest {
                 .managingParticipantId(999)
                 .build();
 
-        setUpUser();
         setUpCurrentUserParticipant();
 
         //when/then
@@ -115,7 +115,6 @@ public class CustomerWriteServiceTest {
                 .managingParticipantId(999)
                 .build();
 
-        setUpUser();
         setUpCurrentUserParticipant();
         NetworkParticipant networkParticipant = new NetworkParticipant();
         networkParticipant.setGlobalParentId(100000);
@@ -136,7 +135,6 @@ public class CustomerWriteServiceTest {
                 .parentCustomerKey("parent-key")
                 .build();
 
-        setUpUser();
         setUpCurrentUserParticipant();
 
         //when/then
@@ -153,7 +151,6 @@ public class CustomerWriteServiceTest {
                 .parentCustomerKey("parent-key")
                 .build();
 
-        setUpUser();
         setUpCurrentUserParticipant();
         given(customerDao.findOne("parent-key"))
                 .willReturn(Optional.of(Customer.builder()
@@ -173,13 +170,5 @@ public class CustomerWriteServiceTest {
         networkParticipant.setGlobalParentId(GLOBAL_PARENT_ID);
         given(participantServiceClient.getNetworkParticipantByInttraCompanyId(COMPANY_ID))
                 .willReturn(Optional.of(networkParticipant));
-    }
-
-    private User setUpUser() {
-        User user = new User();
-        user.setCompanyId(COMPANY_ID);
-        given(userContext.getCurrentPrincipal())
-                .willReturn(Optional.of(user));
-        return user;
     }
 }

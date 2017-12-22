@@ -1,9 +1,7 @@
 package com.inttra.mercury.cam.supply.service;
 
 import com.google.common.collect.ImmutableList;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.CarrierServicePort;
@@ -14,12 +12,10 @@ import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.CachingCarrierServicePortsService;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
-import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
-import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.MatchedSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupplyExternalData;
@@ -64,27 +60,13 @@ public class SupplyBestMatchServiceTest {
     private static final Seaport SHANGHAI = new Seaport(100, "CNSHA", "Shanghai", 1, "AS");
 
     @Mock
-    CarrierServiceServiceClient serviceServiceClient;
-
-    @Mock
-    GeographyClient geographyClient;
-
-    private AuditService auditService = new AuditService();
-
-    @Mock
-    private ContractService contractService;
-
-    @Mock
-    private ForecastService forecastService;
+    private CarrierServiceServiceClient serviceServiceClient;
 
     @Mock
     private ContractTrackerService contractTrackerService;
 
     @Mock
     private NetworkParticipantServiceClient networkParticipantServiceClient;
-
-    @Mock
-    private User user;
 
     @Mock
     private SupplyDao supplyDao;
@@ -98,6 +80,9 @@ public class SupplyBestMatchServiceTest {
     @Mock
     private SupplyOutboundEnricher supplyEnricher;
 
+    @Mock
+    private AuditService auditServiceMock;
+
     private SupplyBestMatchService supplyBestMatchService;
 
     @Before
@@ -107,10 +92,10 @@ public class SupplyBestMatchServiceTest {
                 networkParticipantServiceClient,
                 collector,
                 validator,
-                new SupplyFactory(auditService),
-                auditService,
+                new SupplyFactory(auditServiceMock),
                 supplyEnricher,
-                contractTrackerService);
+                contractTrackerService,
+                auditServiceMock);
         supplyBestMatchService = new SupplyBestMatchService(supplyService, new CachingCarrierServicePortsService(serviceServiceClient));
     }
 
@@ -140,14 +125,14 @@ public class SupplyBestMatchServiceTest {
         when(externalData.getContract()).thenReturn(new Contract());
 
         List<Supply> supplies = new ArrayList<>();
-        SupplyFactory factory = new SupplyFactory(auditService);
-        supplies.addAll(factory.createSupplies(user, generateMultiSupply(COMPANY_ID, SHANGHAI, 201750, 1,
+        SupplyFactory factory = new SupplyFactory(auditServiceMock);
+        supplies.addAll(factory.createSupplies(generateMultiSupply(COMPANY_ID, SHANGHAI, 201750, 1,
                 RateType.NAC, CARRIER_ID, CARRIER_NAME, CONTRACT_ID, SERVICE_ID), externalData));
-        supplies.addAll(factory.createSupplies(user, generateMultiSupply(COMPANY_ID, SHANGHAI, 201750, 1,
+        supplies.addAll(factory.createSupplies(generateMultiSupply(COMPANY_ID, SHANGHAI, 201750, 1,
                 RateType.FAK, null, null, null, null), externalData));
-        supplies.addAll(factory.createSupplies(user, generateMultiSupply(COMPANY_ID, SHANGHAI, 201750, 1,
+        supplies.addAll(factory.createSupplies(generateMultiSupply(COMPANY_ID, SHANGHAI, 201750, 1,
                 RateType.NAC, CARRIER_ID, CARRIER_NAME, null, null), externalData));
-        supplies.addAll(factory.createSupplies(user, generateMultiSupply(COMPANY_ID, NEW_YORK, 201750, 1,
+        supplies.addAll(factory.createSupplies(generateMultiSupply(COMPANY_ID, NEW_YORK, 201750, 1,
                 RateType.NAC, CARRIER_ID, CARRIER_NAME, CONTRACT_ID, SERVICE_ID), externalData));
 
         when(supplyDao.findSupplies(COMPANY_ID, YearAndWeek.valueOf(201750), YearAndWeek.valueOf(201750))).thenReturn(supplies);

@@ -48,7 +48,7 @@ public class ForecastPersistenceHelper {
     private void enrichForecasts(List<Forecast> forecasts, ForecastExternalData externalData, User user) {
         for (Forecast forecast : forecasts) {
             forecastEnricher.enrichWithExternalData(forecast, externalData);
-            forecast.setAudit(auditService.generateAudit(forecast, user));
+            forecast.setAudit(auditService.generateAuditOld(forecast, user));
         }
     }
 }

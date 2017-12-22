@@ -22,6 +22,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 import org.mockito.stubbing.Answer;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -73,7 +74,7 @@ public class ContractServiceTest {
                 .willReturn(GLOBAL_PARTICIPANT_ID);
         given(npClient.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("carrier"), anyList()))
                 .willReturn(ImmutableMap.of(CARRIER_ID, true));
-        given(auditService.generateAudit(any(), any())).willReturn(new Audit());
+        given(auditService.generateAuditOld(any(), any())).willReturn(new Audit());
     }
 
     @Test
@@ -267,7 +268,7 @@ public class ContractServiceTest {
                 .effectiveUntil(EFFECTIVE_UNTIL)
                 .carrierParticipantId(CARRIER_ID)
                 .commitments(ImmutableList.of())
-                .audit(Audit.builder().createdBy("test").createdDateUtc(LocalDate.now()).build())
+                .audit(Audit.builder().createdBy("test").createdDateUtc(LocalDateTime.now()).build())
                 .build();
         contract.setUniqueId(contract.constructPrimaryKey());
         return contract;

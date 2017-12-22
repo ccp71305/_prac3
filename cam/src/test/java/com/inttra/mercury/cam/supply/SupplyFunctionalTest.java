@@ -64,7 +64,7 @@ public class SupplyFunctionalTest extends SupplyTestFixture {
                         .quantity(65)
                         .build()
         ));
-        supplyService.save(user, newSupply);
+        supplyService.save(newSupply);
 
         String request = readFile("put_supply_request.json", getClass());
 
@@ -84,7 +84,7 @@ public class SupplyFunctionalTest extends SupplyTestFixture {
         // given
         contractDao.save(createContract());
         Supply newSupply = createNewSupply();
-        supplyService.save(user, newSupply);
+        supplyService.save(newSupply);
 
         String request = readFile("put_supply_request.json", getClass());
 

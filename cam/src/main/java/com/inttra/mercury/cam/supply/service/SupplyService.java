@@ -1,6 +1,5 @@
 package com.inttra.mercury.cam.supply.service;
 
-import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
@@ -28,9 +27,9 @@ public class SupplyService {
     private final SupplyExternalDataCollector supplyExternalDataCollector;
     private final SupplyExternalDataValidator supplyExternalDataValidator;
     private final SupplyFactory supplyFactory;
-    private final AuditService auditService;
     private final ContractTrackerService contractTrackerService;
     private final Enricher<Supply> supplyOutboundEnricher;
+    private final AuditService auditService;
 
     @Inject
     public SupplyService(SupplyDao supplyDao,
@@ -38,18 +37,18 @@ public class SupplyService {
                          SupplyExternalDataCollector supplyExternalDataCollector,
                          SupplyExternalDataValidator supplyExternalDataValidator,
                          SupplyFactory supplyFactory,
-                         AuditService auditService,
                          SupplyOutboundEnricher supplyOutboundEnricher,
-                         ContractTrackerService contractTrackerService) {
+                         ContractTrackerService contractTrackerService,
+                         AuditService auditService) {
 
         this.supplyDao = supplyDao;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.supplyExternalDataCollector = supplyExternalDataCollector;
         this.supplyExternalDataValidator = supplyExternalDataValidator;
         this.supplyFactory = supplyFactory;
-        this.auditService = auditService;
         this.supplyOutboundEnricher = supplyOutboundEnricher;
         this.contractTrackerService = contractTrackerService;
+        this.auditService = auditService;
     }
 
     public Optional<Supply> findOne(Integer inttraCompanyId, String supplyId) {
@@ -67,11 +66,11 @@ public class SupplyService {
         return supplies;
     }
 
-    public List<Supply> save(User user, MultiSupply multiSupply) throws ValidationException, NetworkParticipantNotFoundException {
-        final MultiSupplyExternalData collectedData = supplyExternalDataCollector.collectData(user.getCompanyId(), multiSupply);
+    public List<Supply> save(MultiSupply multiSupply) throws ValidationException, NetworkParticipantNotFoundException {
+        final MultiSupplyExternalData collectedData = supplyExternalDataCollector.collectData(multiSupply);
         supplyExternalDataValidator.validate(multiSupply, collectedData);
 
-        final List<Supply> supplies = supplyFactory.createSupplies(user, multiSupply, collectedData);
+        final List<Supply> supplies = supplyFactory.createSupplies(multiSupply, collectedData);
         final List<Supply> savedSupplies = supplyDao.saveAll(supplies);
 
         // Execute after save to wait for supplyId generated
@@ -80,12 +79,12 @@ public class SupplyService {
     }
 
     // TODO: make more specific for allocations use only
-    public Supply save(User user, Supply supply) {
+    public Supply save(Supply supply) {
         return supplyDao.save(supply);
     }
 
-    public Supply update(String supplyId, Supply changedSupply, User user) throws CannotEditSupplyException {
-        Optional<Supply> supplyOptional = findOne(user.getCompanyId(), supplyId);
+    public Supply update(String supplyId, Supply changedSupply) throws CannotEditSupplyException {
+        Optional<Supply> supplyOptional = supplyDao.findOne(supplyId);
         if (supplyOptional.isPresent()) {
             Supply supply = supplyOptional.get();
             validateQuantity(changedSupply, supply);
@@ -93,8 +92,8 @@ public class SupplyService {
             if (changedSupply.getDetails() != null) {
                 supply.getDetails().setComments(changedSupply.getDetails().getComments());
             }
-            supply.setAudit(auditService.generateAudit(supply, user));
             supply.setVersion(changedSupply.getVersion());
+            auditService.fillAuditInfo(changedSupply);
             Supply supplySaved = supplyDao.save(supply);
             supplyOutboundEnricher.enrich(supplySaved);
             return supplySaved;

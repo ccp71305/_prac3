@@ -37,9 +37,9 @@ public class AllocationServiceFunctionalTest extends AllocationServiceTestFixtur
         Supply supply1 = createNewSupply();
         Supply supply2 = createNewSupply();
         Supply supply3 = createNewSupply();
-        supplyService.save(user, supply1);
-        supplyService.save(user, supply2);
-        supplyService.save(user, supply3);
+        supplyService.save(supply1);
+        supplyService.save(supply2);
+        supplyService.save(supply3);
 
         final int quantity = 100;
 
@@ -81,7 +81,7 @@ public class AllocationServiceFunctionalTest extends AllocationServiceTestFixtur
         forecastService.save(user, forecast1);
 
         Supply supply1 = createNewSupply();
-        supplyService.save(user, supply1);
+        supplyService.save(supply1);
 
         //when
         HttpResponse createAllocationResponse = updateAllocations(100, forecast1.getUniqueId(), supply1.getUniqueId());
@@ -125,7 +125,7 @@ public class AllocationServiceFunctionalTest extends AllocationServiceTestFixtur
         forecastService.save(user, forecast1);
 
         Supply supply1 = createNewSupply();
-        supplyService.save(user, supply1);
+        supplyService.save(supply1);
 
         //when
         HttpResponse createAllocationResponse = updateAllocations(100, forecast1.getUniqueId(), supply1.getUniqueId());

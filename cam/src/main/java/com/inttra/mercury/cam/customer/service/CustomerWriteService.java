@@ -2,10 +2,8 @@ package com.inttra.mercury.cam.customer.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.core.UserContext;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
-import com.inttra.mercury.cam.core.exceptions.NoInttraPrincipalInContextException;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
@@ -31,10 +29,7 @@ public class CustomerWriteService {
     }
 
     public Customer addCustomer(Customer customer) {
-        InttraPrincipal user = userContext.getCurrentPrincipal()
-                .orElseThrow(NoInttraPrincipalInContextException::new);
-
-        NetworkParticipant controllingBranch = getControllingBranch(customer, user);
+        NetworkParticipant controllingBranch = getControllingBranch(customer);
         final Integer globalParticipantId = getGlobalParticipantId(controllingBranch);
 
         checkAliasDoesNotExist(globalParticipantId, customer.getAlias());
@@ -48,7 +43,7 @@ public class CustomerWriteService {
         customer.setGlobalManagingParticipantId(globalParticipantId);
         customer.setManagingParticipantId(controllingBranch.getId());
         customer.setManagingParticipantName(controllingBranch.getName());
-        customer.setAudit(auditService.generateAudit(customer, user));
+        auditService.fillAuditInfo(customer);
         customerDao.save(customer);
         return customer;
     }
@@ -71,9 +66,10 @@ public class CustomerWriteService {
         return parentCustomer;
     }
 
-    private NetworkParticipant getControllingBranch(Customer customer, InttraPrincipal user) {
-        final NetworkParticipant currentUserBranch = participantServiceClient.getNetworkParticipantByInttraCompanyId(user.getCompanyId())
-                .orElseThrow(() -> new NetworkParticipantNotFoundException(user.getCompanyId()));
+    private NetworkParticipant getControllingBranch(Customer customer) {
+        Integer companyId = userContext.getCompanyId();
+        final NetworkParticipant currentUserBranch = participantServiceClient.getNetworkParticipantByInttraCompanyId(companyId)
+                .orElseThrow(() -> new NetworkParticipantNotFoundException(companyId));
         if (customer.getManagingParticipantId() != null && customer.getManagingParticipantId() != currentUserBranch.getId()) {
             Optional<NetworkParticipant> controllingBranchOptional = participantServiceClient.getNetworkParticipantById(customer.getManagingParticipantId());
 

@@ -20,14 +20,14 @@ import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceCli
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
-import java.util.Objects;
 import java.util.Map;
-import java.util.Arrays;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
-import java.util.ArrayList;
 
 import static java.util.stream.Collectors.toList;
 
@@ -59,7 +59,7 @@ public class ContractService {
         contract.setGlobalParticipantId(globalParticipantId);
         final String uniqueId = contract.constructPrimaryKey();
         contract.setUniqueId(uniqueId);
-        contract.setAudit(auditService.generateAudit(contract, user));
+        contract.setAudit(auditService.generateAuditOld(contract, user));
 
         validateCarrier(globalParticipantId, contract.getCarrierParticipantId());
         validateAccounts(globalParticipantId, contract.getCommitments());
@@ -79,7 +79,7 @@ public class ContractService {
         Contract existingContract = contractOptional
                 .orElseThrow(() -> new CannotEditContractException("Cannot find contract with id:" + contract.getUniqueId()));
 
-        contract.setAudit(auditService.generateAudit(existingContract, user));
+        contract.setAudit(auditService.generateAuditOld(existingContract, user));
 
         validateCarrier(globalParticipantId, contract.getCarrierParticipantId());
         validateAccounts(globalParticipantId, contract.getCommitments());
@@ -138,7 +138,7 @@ public class ContractService {
 
     public List<Contract> saveAll(InttraPrincipal inttraPrincipal, final List<Contract> contracts) {
         contracts.forEach(contract ->
-                contract.setAudit(auditService.generateAudit(contract, inttraPrincipal)));
+                contract.setAudit(auditService.generateAuditOld(contract, inttraPrincipal)));
         return contractDao.saveAll(contracts);
     }
 

@@ -15,8 +15,8 @@ import org.junit.Rule;
 import java.util.Optional;
 
 public class CustomerTestFixture extends TestDataContext {
-    private AuditService auditService = new AuditService(CLOCK);
     private UserContext userContext = new UserContext(() -> user);
+    private AuditService auditService = new AuditService(CLOCK, userContext);
     private CustomerWriteService customerWriteService = new CustomerWriteService(customerDao, networkParticipantClientMock, auditService, userContext);
     private final CustomerSearchService customerSearchService = new CustomerSearchService(customerDao, networkParticipantClientMock, userContext);
 

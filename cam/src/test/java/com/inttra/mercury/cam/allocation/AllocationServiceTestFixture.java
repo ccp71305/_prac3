@@ -8,6 +8,7 @@ import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.allocation.service.ForecastToRichAllocationsMapper;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
+import com.inttra.mercury.cam.core.UserContext;
 import com.inttra.mercury.cam.core.enricher.AllocationPreferenceContractDatesEnricher;
 import com.inttra.mercury.cam.core.enricher.SeaportContinentEnricher;
 import com.inttra.mercury.cam.core.enricher.SupplyContractDatesEnricher;
@@ -38,9 +39,8 @@ import org.junit.Rule;
 import java.util.Optional;
 
 public class AllocationServiceTestFixture extends TestDataContext {
-
-    private AuditService auditService = new AuditService(CLOCK);
-
+    private final UserContext userContext = new UserContext(() -> user);
+    private AuditService auditService = new AuditService(CLOCK, userContext);
     private ContainerTypeService containerTypeService = new ContainerTypeService(networkParticipantClientMock);
     private ContractTrackerService contractTrackerService = new ContractTrackerService(contractTrackerDao);
     private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);
@@ -53,14 +53,14 @@ public class AllocationServiceTestFixture extends TestDataContext {
     protected final ForecastService forecastService = new ForecastService(forecastDao, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, outboundForecastEnricher, contractTrackerService, forecastValidator);
 
 
-    private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock);
+    private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock, userContext);
     private SupplyExternalDataValidator supplyExternalDataValidator = new SupplyExternalDataValidator(networkParticipantClientMock);
     private SupplyFactory supplyFactory = new SupplyFactory(auditService);
     private CachingCarrierServicePortsService cachingCarrierServicePortsService = new CachingCarrierServicePortsService(carrierServiceClientMock);
     private final SupplyOutboundEnricher supplyEnricher = new SupplyOutboundEnricher(new SupplyPortOfLoadEnricher(cachingCarrierServicePortsService), new SupplyContractDatesEnricher());
     protected final SupplyService supplyService = new SupplyService(supplyDao,
             networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator,
-            supplyFactory, auditService, supplyEnricher, contractTrackerService);
+            supplyFactory, supplyEnricher, contractTrackerService, auditService);
 
 
     private final ForecastToRichAllocationsMapper forecastToRichAllocationsMapper = new ForecastToRichAllocationsMapper(supplyDao);

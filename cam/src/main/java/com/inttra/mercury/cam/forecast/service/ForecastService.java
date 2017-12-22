@@ -91,7 +91,7 @@ public class ForecastService {
         final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(forecasts, user.getCompanyId());
         forecasts.forEach(f -> {
             forecastEnricher.enrichWithExternalData(f, externalData);
-            f.setAudit(auditService.generateAudit(f, user));
+            f.setAudit(auditService.generateAuditOld(f, user));
         });
         final List<Forecast> savedForecasts = forecastDao.saveAll(forecasts);
 
@@ -115,9 +115,9 @@ public class ForecastService {
         if (forecast.getUniqueId() != null) {
             Optional<Forecast> existingForecast = forecastDao.findOne(forecast.getUniqueId());
             if (existingForecast.isPresent()) {
-                forecast.setAudit(auditService.generateAudit(existingForecast.get(), inttraPrincipal));
+                forecast.setAudit(auditService.generateAuditOld(existingForecast.get(), inttraPrincipal));
             } else {
-                forecast.setAudit(auditService.generateAudit(forecast, inttraPrincipal));
+                forecast.setAudit(auditService.generateAuditOld(forecast, inttraPrincipal));
             }
         }
     }

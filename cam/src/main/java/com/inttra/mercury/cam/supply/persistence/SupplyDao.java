@@ -2,7 +2,6 @@ package com.inttra.mercury.cam.supply.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
@@ -20,10 +19,6 @@ public class SupplyDao extends AbstractDynamoDBRepository<Supply, String> {
     @Inject
     public SupplyDao(final DynamoDBMapper dynamoDBMapper) {
         super(dynamoDBMapper.newTableMapper(Supply.class));
-    }
-
-    public SupplyDao(DynamoDBTableMapper<Supply, String, ?> mapper) {
-        super(mapper);
     }
 
     public List<Supply> findSupplies(int globalParticipantId, YearAndWeek from, YearAndWeek to) {

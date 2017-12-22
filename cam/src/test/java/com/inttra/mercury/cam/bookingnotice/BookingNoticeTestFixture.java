@@ -20,6 +20,7 @@ import com.inttra.mercury.cam.bookingnotice.service.TerminatingStateBookingAlloc
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
+import com.inttra.mercury.cam.core.UserContext;
 import com.inttra.mercury.cam.core.enricher.AllocationPreferenceContractDatesEnricher;
 import com.inttra.mercury.cam.core.enricher.SeaportContinentEnricher;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -55,7 +56,8 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
     protected BookingNoticeDao bookingNoticeDao = mock(BookingNoticeDao.class);
     protected ContractDao contractDao = mock(ContractDao.class);
     protected ForecastDao forecastDaoUpd = mock(ForecastDao.class);
-    private AuditService auditService = new AuditService(CLOCK);
+    private final UserContext userContext = new UserContext(() -> user);
+    private AuditService auditService = new AuditService(CLOCK, userContext);
     private BookingNoticeValidator bookingNoticeValidator = new BookingNoticeValidator(geographyClientMock, networkParticipantClientMock);
     private BookingNoticeSubmitterService bookingNoticeService = new
             BookingNoticeSubmitterService(bookingNoticeValidator, auditService, mock(BookingNoticeMatcher.class), bookingNoticeDao, Runnable::run);
@@ -80,13 +82,13 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
             externalConfirmBookingAllocationRule);
     private ContractTrackerService contractTrackerService = mock(ContractTrackerService.class);
     private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);
-    private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock);
+    private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock, userContext);
     private SupplyExternalDataValidator supplyExternalDataValidator = new SupplyExternalDataValidator(networkParticipantClientMock);
     private SupplyFactory supplyFactory = new SupplyFactory(auditService);
     private SupplyOutboundEnricher supplyPortOfLoadEnricher = mock(SupplyOutboundEnricher.class);
     protected SupplyService supplyService = new SupplyService(supplyDaoUpd,
             networkParticipantClientMock, supplyExternalDataCollector, supplyExternalDataValidator,
-            supplyFactory, auditService, supplyPortOfLoadEnricher, contractTrackerService);
+            supplyFactory, supplyPortOfLoadEnricher, contractTrackerService, auditService);
     private ForecastExternalDataReceiver externalDataReceiver = mock(ForecastExternalDataReceiver.class);
     private ForecastExternalDataValidator forecastExternalDataValidator = mock(ForecastExternalDataValidator.class);
     private ForecastEnricher forecastEnricher = mock(ForecastEnricher.class);

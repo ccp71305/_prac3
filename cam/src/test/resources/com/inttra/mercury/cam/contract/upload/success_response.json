@@ -9,10 +9,10 @@
     "carrierName": "Maersk Line",
     "comments": "No comments",
     "audit": {
-      "createdBy": null,
-      "createdDateUtc": "2017-10-09",
-      "lastModifiedBy": null,
-      "lastModifiedDateUtc": "2017-10-09"
+      "createdBy": "test@inttra.com",
+      "createdDateUtc": "2017-10-09T10:15:30",
+      "lastModifiedBy": "test@inttra.com",
+      "lastModifiedDateUtc": "2017-10-09T10:15:30"
     },
     "commitments": [
       {

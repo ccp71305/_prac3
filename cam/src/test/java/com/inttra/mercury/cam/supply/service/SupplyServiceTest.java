@@ -45,7 +45,8 @@ public class SupplyServiceTest {
     @Mock
     private ContractTrackerService contractTrackerService;
 
-    private final AuditService auditService = new AuditService();
+    @Mock
+    private AuditService auditServiceMock;
 
     private SupplyService supplyService;
 
@@ -56,10 +57,10 @@ public class SupplyServiceTest {
                 networkParticipantServiceClient,
                 collector,
                 validator,
-                new SupplyFactory(auditService),
-                auditService,
+                new SupplyFactory(auditServiceMock),
                 supplyEnricher,
-                contractTrackerService);
+                contractTrackerService,
+                auditServiceMock);
     }
 
     @Test

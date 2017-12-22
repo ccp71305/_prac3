@@ -6,20 +6,20 @@ import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
-import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -135,9 +135,9 @@ public class ForecastDaoTest {
         forecast.setQuantity(quantity);
         forecast.setAudit(Audit.builder()
                                   .createdBy("Admin")
-                                  .createdDateUtc(LocalDate.now())
+                                  .createdDateUtc(LocalDateTime.now())
                                   .lastModifiedBy("Admin")
-                                  .lastModifiedDateUtc(LocalDate.now())
+                                  .lastModifiedDateUtc(LocalDateTime.now())
                                   .build());
 
         final AllocationPreference allocationPreference = AllocationPreference.builder()

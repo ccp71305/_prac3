@@ -130,7 +130,7 @@ public class ForecastServiceTest {
         verify(forecastExternalDataReceiver).getForecastExternalData(any(), anyInt());
         verify(forecastExternalDataValidator).validate(any(), eq(externalData));
         verify(forecastEnricher, times(2)).enrichWithExternalData(any(), eq(externalData));
-        verify(auditService, times(2)).generateAudit(any(), eq(user));
+        verify(auditService, times(2)).generateAuditOld(any(), eq(user));
         verify(forecastDao).saveAll(any());
         verifyZeroInteractions(forecastOutboundEnricher);
     }

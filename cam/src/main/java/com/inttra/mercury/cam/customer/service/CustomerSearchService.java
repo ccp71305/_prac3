@@ -28,7 +28,7 @@ public class CustomerSearchService {
     }
 
     public List<Customer> findCustomers(String name, boolean onlyGlobalCustomers) {
-        InttraPrincipal user = userContext.getCurrentPrincipal()
+        InttraPrincipal user = userContext.tryGetCurrentPrincipal()
                 .orElseThrow(NoInttraPrincipalInContextException::new);
         Integer globalParticipantId = participantServiceClient.getGlobalParticipantId(user.getCompanyId());
         return customerDao.findAll().stream()

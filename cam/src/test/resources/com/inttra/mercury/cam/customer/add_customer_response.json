@@ -13,8 +13,10 @@
     "subdivision": "NJ"
   },
   "audit": {
-    "createdDateUtc": "2017-10-09",
-    "lastModifiedDateUtc": "2017-10-09"
+    "createdBy": "Somename Somelastname",
+    "createdDateUtc": "2017-10-09T10:15:30",
+    "lastModifiedBy": "Somename Somelastname",
+    "lastModifiedDateUtc": "2017-10-09T10:15:30"
   },
   "version": 1
 }

@@ -77,7 +77,7 @@ public class AllocationService {
 
         // TODO : transaction required
         forecastService.save(user, forecast);
-        supplyService.save(user, supply);
+        supplyService.save(supply);
 
         // Add into the set to remove duplicates allocation that exist in both supply and forecast
         allocationsResult.addAll(forecast.getAllocations());
@@ -97,7 +97,7 @@ public class AllocationService {
                 .supplyId(supplyId)
                 .quantity(quantity)
                 .build();
-        Audit audit = auditService.generateAudit(allocation, user);
+        Audit audit = auditService.generateAuditOld(allocation, user);
         allocation.setAudit(audit);
         return allocation;
     }
@@ -110,7 +110,7 @@ public class AllocationService {
                 .findFirst();
         optionalAllocation.ifPresent(a -> {
             a.setQuantity(allocation.getQuantity());
-            a.setAudit(auditService.generateAudit(a, user));
+            a.setAudit(auditService.generateAuditOld(a, user));
         });
         if (!optionalAllocation.isPresent()) {
             results.add(allocation);
