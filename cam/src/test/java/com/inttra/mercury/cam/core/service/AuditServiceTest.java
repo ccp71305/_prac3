@@ -2,7 +2,7 @@ package com.inttra.mercury.cam.core.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.core.UserContext;
+import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
 import lombok.Data;
@@ -36,7 +36,7 @@ public class AuditServiceTest {
     @Mock
     private InttraPrincipal principal;
     @Mock
-    private UserContext userContextMock;
+    private InttraSecurityContext userContextMock;
 
     private AuditService auditService;
 

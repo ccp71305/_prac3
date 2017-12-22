@@ -74,7 +74,6 @@ public class ContractServiceTest {
                 .willReturn(GLOBAL_PARTICIPANT_ID);
         given(npClient.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("carrier"), anyList()))
                 .willReturn(ImmutableMap.of(CARRIER_ID, true));
-        given(auditService.generateAuditOld(any(), any())).willReturn(new Audit());
     }
 
     @Test
@@ -137,7 +136,6 @@ public class ContractServiceTest {
 
         // then
         assertThat(contract).isEqualTo(expectedContract);
-        assertThat(contract.getAudit()).isNotNull();
         verify(contractDao).findOne(expectedUniqueId);
         verify(contractDao).save(expectedContract);
     }

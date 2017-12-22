@@ -8,7 +8,7 @@ import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.allocation.service.ForecastToRichAllocationsMapper;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
-import com.inttra.mercury.cam.core.UserContext;
+import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.enricher.AllocationPreferenceContractDatesEnricher;
 import com.inttra.mercury.cam.core.enricher.SeaportContinentEnricher;
 import com.inttra.mercury.cam.core.enricher.SupplyContractDatesEnricher;
@@ -39,7 +39,7 @@ import org.junit.Rule;
 import java.util.Optional;
 
 public class AllocationServiceTestFixture extends TestDataContext {
-    private final UserContext userContext = new UserContext(() -> user);
+    private final InttraSecurityContext userContext = new InttraSecurityContext(() -> user);
     private AuditService auditService = new AuditService(CLOCK, userContext);
     private ContainerTypeService containerTypeService = new ContainerTypeService(networkParticipantClientMock);
     private ContractTrackerService contractTrackerService = new ContractTrackerService(contractTrackerDao);

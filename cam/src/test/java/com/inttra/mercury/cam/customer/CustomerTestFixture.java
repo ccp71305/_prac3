@@ -2,7 +2,7 @@ package com.inttra.mercury.cam.customer;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
-import com.inttra.mercury.cam.core.UserContext;
+import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.customer.service.CustomerSearchService;
 import com.inttra.mercury.cam.customer.service.CustomerWriteService;
@@ -15,7 +15,7 @@ import org.junit.Rule;
 import java.util.Optional;
 
 public class CustomerTestFixture extends TestDataContext {
-    private UserContext userContext = new UserContext(() -> user);
+    private InttraSecurityContext userContext = new InttraSecurityContext(() -> user);
     private AuditService auditService = new AuditService(CLOCK, userContext);
     private CustomerWriteService customerWriteService = new CustomerWriteService(customerDao, networkParticipantClientMock, auditService, userContext);
     private final CustomerSearchService customerSearchService = new CustomerSearchService(customerDao, networkParticipantClientMock, userContext);

@@ -11,7 +11,7 @@ import com.inttra.mercury.cam.contract.service.ContractImportService;
 import com.inttra.mercury.cam.contract.service.ContractImportValidationService;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
-import com.inttra.mercury.cam.core.UserContext;
+import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.service.AuditService;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
@@ -23,7 +23,7 @@ import org.junit.Rule;
 import java.util.Optional;
 
 public class ContractTestFixture extends TestDataContext {
-    private final UserContext userContext = new UserContext(() -> user);
+    private final InttraSecurityContext userContext = new InttraSecurityContext(() -> user);
     private final AuditService auditService = new AuditService(CLOCK, userContext);
     private final ContractTrackerService contractTrackerService = new ContractTrackerService(contractTrackerDao);
     private final ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);

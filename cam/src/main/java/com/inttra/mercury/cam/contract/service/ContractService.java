@@ -3,7 +3,6 @@ package com.inttra.mercury.cam.contract.service;
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.exceptions.AccountIsNotConnectedException;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
@@ -29,6 +28,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static java.util.Collections.singletonList;
 import static java.util.stream.Collectors.toList;
 
 @Singleton
@@ -59,7 +59,7 @@ public class ContractService {
         contract.setGlobalParticipantId(globalParticipantId);
         final String uniqueId = contract.constructPrimaryKey();
         contract.setUniqueId(uniqueId);
-        contract.setAudit(auditService.generateAuditOld(contract, user));
+        auditService.fillAuditInfo(contract);
 
         validateCarrier(globalParticipantId, contract.getCarrierParticipantId());
         validateAccounts(globalParticipantId, contract.getCommitments());
@@ -79,7 +79,7 @@ public class ContractService {
         Contract existingContract = contractOptional
                 .orElseThrow(() -> new CannotEditContractException("Cannot find contract with id:" + contract.getUniqueId()));
 
-        contract.setAudit(auditService.generateAuditOld(existingContract, user));
+        auditService.fillAuditInfo(existingContract);
 
         validateCarrier(globalParticipantId, contract.getCarrierParticipantId());
         validateAccounts(globalParticipantId, contract.getCommitments());
@@ -136,9 +136,8 @@ public class ContractService {
         return contractDao.findByIds(contractIds);
     }
 
-    public List<Contract> saveAll(InttraPrincipal inttraPrincipal, final List<Contract> contracts) {
-        contracts.forEach(contract ->
-                contract.setAudit(auditService.generateAuditOld(contract, inttraPrincipal)));
+    public List<Contract> saveAll(final List<Contract> contracts) {
+        contracts.forEach(auditService::fillAuditInfo);
         return contractDao.saveAll(contracts);
     }
 
@@ -183,8 +182,8 @@ public class ContractService {
         return contract.constructPrimaryKey();
     }
 
-    public void updateContracts(InttraPrincipal inttraPrincipal, String contractId, Booking booking) {
-        List<Contract> contracts = getContractsByIds(Arrays.asList(contractId));
+    public void updateContracts(String contractId, Booking booking) {
+        List<Contract> contracts = getContractsByIds(singletonList(contractId));
         Contract contract = contracts.get(0);
 
         if (booking.getBookedTeu() >= 0) {
@@ -192,7 +191,8 @@ public class ContractService {
         } else {
             contract.setBookings(this.deleteBookings(contract.getBookings(), booking));
         }
-        saveAll(inttraPrincipal, Arrays.asList(contract));
+
+        saveAll(singletonList(contract));
     }
 
     public List<Booking> updateBookings(final List<Booking> bookings,

@@ -20,7 +20,7 @@ import com.inttra.mercury.cam.bookingnotice.service.TerminatingStateBookingAlloc
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
-import com.inttra.mercury.cam.core.UserContext;
+import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.enricher.AllocationPreferenceContractDatesEnricher;
 import com.inttra.mercury.cam.core.enricher.SeaportContinentEnricher;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -56,7 +56,7 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
     protected BookingNoticeDao bookingNoticeDao = mock(BookingNoticeDao.class);
     protected ContractDao contractDao = mock(ContractDao.class);
     protected ForecastDao forecastDaoUpd = mock(ForecastDao.class);
-    private final UserContext userContext = new UserContext(() -> user);
+    private final InttraSecurityContext userContext = new InttraSecurityContext(() -> user);
     private AuditService auditService = new AuditService(CLOCK, userContext);
     private BookingNoticeValidator bookingNoticeValidator = new BookingNoticeValidator(geographyClientMock, networkParticipantClientMock);
     private BookingNoticeSubmitterService bookingNoticeService = new

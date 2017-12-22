@@ -4,7 +4,7 @@ import com.google.inject.Provider;
 import com.google.inject.Provides;
 import com.google.inject.servlet.ServletModule;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.cam.core.UserContext;
+import com.inttra.mercury.cam.core.InttraSecurityContext;
 import io.dropwizard.setup.Environment;
 
 import javax.servlet.http.HttpServletRequest;
@@ -25,8 +25,8 @@ public class GuiceServletModule extends ServletModule {
     }
 
     @Provides
-    public UserContext principalProvider(Provider<InttraPrincipal> principal) {
-        return new UserContext(principal);
+    public InttraSecurityContext principalProvider(Provider<InttraPrincipal> principal) {
+        return new InttraSecurityContext(principal);
     }
 
     @Provides

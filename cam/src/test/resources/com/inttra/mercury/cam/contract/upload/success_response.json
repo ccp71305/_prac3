@@ -8,11 +8,11 @@
     "effectiveUntil": "2022-10-09",
     "carrierName": "Maersk Line",
     "comments": "No comments",
-    "audit": {
-      "createdBy": "test@inttra.com",
-      "createdDateUtc": "2017-10-09T10:15:30",
-      "lastModifiedBy": "test@inttra.com",
-      "lastModifiedDateUtc": "2017-10-09T10:15:30"
+    "audit" : {
+      "createdBy" : "Somename Somelastname",
+      "createdDateUtc" : "2017-10-09T10:15:30",
+      "lastModifiedBy" : "Somename Somelastname",
+      "lastModifiedDateUtc" : "2017-10-09T10:15:30"
     },
     "commitments": [
       {

@@ -3,7 +3,7 @@ package com.inttra.mercury.cam.supply.service;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
-import com.inttra.mercury.cam.core.UserContext;
+import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.Geography;
@@ -30,10 +30,10 @@ public class SupplyExternalDataCollector {
     private final CarrierServiceServiceClient serviceServiceClient;
     private final ContractService contractService;
     private final GeographyClient geographyClient;
-    private final UserContext userContext;
+    private final InttraSecurityContext userContext;
 
     @Inject
-    public SupplyExternalDataCollector(NetworkParticipantServiceClient networkParticipantServiceClient, CarrierServiceServiceClient serviceServiceClient, ContractService contractService, GeographyClient geographyClient, UserContext userContext) {
+    public SupplyExternalDataCollector(NetworkParticipantServiceClient networkParticipantServiceClient, CarrierServiceServiceClient serviceServiceClient, ContractService contractService, GeographyClient geographyClient, InttraSecurityContext userContext) {
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.serviceServiceClient = serviceServiceClient;
         this.contractService = contractService;

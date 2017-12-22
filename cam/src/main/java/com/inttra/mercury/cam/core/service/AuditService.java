@@ -4,7 +4,7 @@ import com.google.common.base.Joiner;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.core.UserContext;
+import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
 import lombok.extern.slf4j.Slf4j;
@@ -23,16 +23,16 @@ public class AuditService {
     private static final String SYSTEM = "SYSTEM";
 
     private final Clock clock;
-    private final UserContext userContext;
+    private final InttraSecurityContext userContext;
 
     @Inject
-    public AuditService(final Clock clock, final UserContext securityContext) {
+    public AuditService(final Clock clock, final InttraSecurityContext securityContext) {
         this.clock = clock;
         this.userContext = securityContext;
     }
 
     /**
-     * Use AuditFiller#fillAuditInfo instead
+     * Use AuditService#fillAuditInfo instead
      */
     @Deprecated
     public Audit generateAuditOld(final Auditable auditable, final InttraPrincipal user) {

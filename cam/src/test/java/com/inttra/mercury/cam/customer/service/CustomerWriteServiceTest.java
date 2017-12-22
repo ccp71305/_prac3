@@ -1,6 +1,6 @@
 package com.inttra.mercury.cam.customer.service;
 
-import com.inttra.mercury.cam.core.UserContext;
+import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
@@ -35,7 +35,7 @@ public class CustomerWriteServiceTest {
     @Mock
     private AuditService auditService;
     @Mock
-    private UserContext userContext;
+    private InttraSecurityContext userContext;
 
     @InjectMocks
     private CustomerWriteService customerWriteService;

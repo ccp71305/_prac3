@@ -2,7 +2,7 @@ package com.inttra.mercury.cam.customer.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.cam.core.UserContext;
+import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -18,10 +18,10 @@ public class CustomerWriteService {
     private final CustomerDao customerDao;
     private final NetworkParticipantServiceClient participantServiceClient;
     private final AuditService auditService;
-    private final UserContext userContext;
+    private final InttraSecurityContext userContext;
 
     @Inject
-    public CustomerWriteService(CustomerDao customerDao, NetworkParticipantServiceClient participantServiceClient, AuditService auditService, UserContext userContext) {
+    public CustomerWriteService(CustomerDao customerDao, NetworkParticipantServiceClient participantServiceClient, AuditService auditService, InttraSecurityContext userContext) {
         this.customerDao = customerDao;
         this.participantServiceClient = participantServiceClient;
         this.auditService = auditService;

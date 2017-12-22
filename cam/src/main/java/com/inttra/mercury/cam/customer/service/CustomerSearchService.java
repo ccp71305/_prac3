@@ -3,7 +3,7 @@ package com.inttra.mercury.cam.customer.service;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.cam.core.UserContext;
+import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.exceptions.NoInttraPrincipalInContextException;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -18,10 +18,10 @@ import static java.util.stream.Collectors.toList;
 public class CustomerSearchService {
     private final CustomerDao customerDao;
     private final NetworkParticipantServiceClient participantServiceClient;
-    private final UserContext userContext;
+    private final InttraSecurityContext userContext;
 
     @Inject
-    public CustomerSearchService(CustomerDao customerDao, NetworkParticipantServiceClient participantServiceClient, UserContext userContext) {
+    public CustomerSearchService(CustomerDao customerDao, NetworkParticipantServiceClient participantServiceClient, InttraSecurityContext userContext) {
         this.customerDao = customerDao;
         this.participantServiceClient = participantServiceClient;
         this.userContext = userContext;

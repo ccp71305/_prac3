@@ -2,7 +2,6 @@ package com.inttra.mercury.cam.customer.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -20,10 +19,6 @@ public class CustomerDao extends AbstractDynamoDBRepository<Customer, String> {
     @Inject
     public CustomerDao(DynamoDBMapper dynamoDBMapper) {
         super(dynamoDBMapper.newTableMapper(Customer.class));
-    }
-
-    public CustomerDao(DynamoDBTableMapper<Customer, String, ?> mapper) {
-        super(mapper);
     }
 
     public Optional<Customer> findByAlias(String aliasKey) {
