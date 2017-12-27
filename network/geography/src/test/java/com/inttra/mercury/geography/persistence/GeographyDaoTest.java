@@ -238,6 +238,8 @@ public class GeographyDaoTest {
                 .getByLocationCode(locationCode1, null);
         assertEquals(names[0], geography.get(0).getLocationName());
 
+        assertThat(geography.get(0).getFunctions()).isNotEmpty();
+
         //TODO: Commenting out effective date based functionality - after the logic change of keeping 2 identifiers active for the same entity.
 
         /**
