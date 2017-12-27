@@ -9,7 +9,6 @@ import com.inttra.mercury.cam.allocation.model.AllocationDetails;
 import com.inttra.mercury.cam.allocation.model.RichAllocation;
 import com.inttra.mercury.cam.allocation.model.RichAllocationToAllocationDetailsMapper;
 import com.inttra.mercury.cam.allocation.search.PortOfLoadPredicate;
-import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -58,7 +57,7 @@ public class AllocationService {
         final int inttraCompanyId = user.getCompanyId();
         final Optional<Forecast> optionalForecast = forecastService.findOne(inttraCompanyId, forecastId);
         final Optional<Supply> optionalSupply = supplyService.findOne(inttraCompanyId, supplyId);
-        final Allocation allocation = this.generateAllocation(user, forecastId, supplyId, quantity);
+        final Allocation allocation = generateAllocation(forecastId, supplyId, quantity);
         final Set<Allocation> allocationsResult = new HashSet<>();
 
         if (!optionalForecast.isPresent() || !optionalSupply.isPresent()) {
@@ -68,8 +67,8 @@ public class AllocationService {
         final Supply supply = optionalSupply.get();
 
         if (quantity > 0) {
-            supply.setAllocations(this.updateAllocation(supply.getAllocations(), allocation, user));
-            forecast.setAllocations(this.updateAllocation(forecast.getAllocations(), allocation, user));
+            supply.setAllocations(this.updateAllocation(supply.getAllocations(), allocation));
+            forecast.setAllocations(this.updateAllocation(forecast.getAllocations(), allocation));
         } else if (quantity == 0) {
             supply.setAllocations(this.deleteAllocation(supply.getAllocations(), allocation));
             forecast.setAllocations(this.deleteAllocation(forecast.getAllocations(), allocation));
@@ -87,8 +86,7 @@ public class AllocationService {
     }
 
 
-    private Allocation generateAllocation(final InttraPrincipal user,
-                                          final String forecastId,
+    private Allocation generateAllocation(final String forecastId,
                                           final String supplyId,
                                           final int quantity) {
         Allocation allocation = Allocation.builder()
@@ -97,20 +95,19 @@ public class AllocationService {
                 .supplyId(supplyId)
                 .quantity(quantity)
                 .build();
-        Audit audit = auditService.generateAuditOld(allocation, user);
-        allocation.setAudit(audit);
+        auditService.fillAuditInfo(allocation);
         return allocation;
     }
 
     private List<Allocation> updateAllocation(final List<Allocation> allocations,
-                                              final Allocation allocation, InttraPrincipal user) {
+                                              final Allocation allocation) {
         final List<Allocation> results = allocations == null ? new ArrayList<>() : allocations;
         final Optional<Allocation> optionalAllocation = results.stream()
                 .filter(a -> a.equals(allocation))
                 .findFirst();
         optionalAllocation.ifPresent(a -> {
             a.setQuantity(allocation.getQuantity());
-            a.setAudit(auditService.generateAuditOld(a, user));
+            auditService.fillAuditInfo(a);
         });
         if (!optionalAllocation.isPresent()) {
             results.add(allocation);
