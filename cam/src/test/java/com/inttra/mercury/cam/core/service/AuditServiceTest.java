@@ -42,17 +42,16 @@ public class AuditServiceTest {
 
     @Before
     public void setUp() throws Exception {
-        initUser(LOGIN, FIRST_NAME, LAST_NAME);
         initPrincipal(LOGIN);
+        initUser(LOGIN, FIRST_NAME, LAST_NAME);
 
-        given(userContextMock.tryGetCurrentUser()).willReturn(Optional.of(user));
         auditService = new AuditService(CLOCK, userContextMock);
     }
 
     @Test
     public void shouldFillAuditInfoWithUserLogin() {
         //given
-        initUser(LOGIN, null, null);
+        given(userContextMock.tryGetCurrentPrincipal()).willReturn(Optional.of(principal));
 
         final TestObject auditable = new TestObject();
 
@@ -67,6 +66,7 @@ public class AuditServiceTest {
     @Test
     public void shouldFillAuditInfoWithUserFullName() {
         //given
+        given(userContextMock.tryGetCurrentPrincipal()).willReturn(Optional.of(user));
         final TestObject auditable = new TestObject();
 
         //when
@@ -80,6 +80,7 @@ public class AuditServiceTest {
     @Test
     public void shouldFillAuditInfoWithFirstNameOnly() {
         //given
+        given(userContextMock.tryGetCurrentPrincipal()).willReturn(Optional.of(user));
         initUser(LOGIN, FIRST_NAME, null);
         final TestObject auditable = new TestObject();
 
@@ -92,23 +93,9 @@ public class AuditServiceTest {
     }
 
     @Test
-    public void shouldUsePrincipalNameIfUserIsNotInContext() {
-        //given
-        given(userContextMock.tryGetCurrentUser()).willReturn(Optional.empty());
-        final TestObject auditable = new TestObject();
-
-        //when
-        auditService.fillAuditInfo(auditable);
-
-        //then
-        assertThat(auditable.getAudit().getCreatedBy()).isEqualTo(LOGIN);
-        assertThat(auditable.getAudit().getLastModifiedBy()).isEqualTo(LOGIN);
-    }
-
-
-    @Test
     public void shouldUpdateAuditInfo() {
         //given
+        given(userContextMock.tryGetCurrentPrincipal()).willReturn(Optional.of(user));
         String originalUserName = "original creator";
         LocalDateTime originalDate = LocalDateTime.of(2016, 12, 20, 10, 30, 25);
 
@@ -134,7 +121,7 @@ public class AuditServiceTest {
         final TestObject auditable = new TestObject();
 
         // when
-        final Audit audit = auditService.generateAuditOld(auditable, user);
+        final Audit audit = auditService.generateAudit(auditable, LOGIN);
 
         // then
         assertThat(audit).isNotNull();
@@ -152,8 +139,6 @@ public class AuditServiceTest {
     @Test
     public void shouldGenerateObject_withUpdatedModifiedByAndDateFields() {
         // given
-        given(user.getName()).willReturn(LOGIN);
-
         final TestObject auditable = new TestObject();
         final Audit previousAudit = Audit.builder()
                 .createdDateUtc(LocalDateTime.MIN)
@@ -161,7 +146,7 @@ public class AuditServiceTest {
         auditable.setAudit(previousAudit);
 
         // when
-        final Audit audit = auditService.generateAuditOld(auditable, user);
+        final Audit audit = auditService.generateAudit(auditable, LOGIN);
 
         // then
         assertThat(audit).isNotNull();
@@ -194,14 +179,10 @@ public class AuditServiceTest {
 
     private void initPrincipal(String login) {
         given(principal.getName()).willReturn(login);
-        given(userContextMock.tryGetCurrentPrincipal()).willReturn(Optional.of(principal));
     }
 
     @Data
     private static class TestObject implements Auditable {
-
-
-
         private Audit audit;
     }
 }

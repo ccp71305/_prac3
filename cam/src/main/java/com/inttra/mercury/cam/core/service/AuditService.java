@@ -23,60 +23,65 @@ public class AuditService {
     private static final String SYSTEM = "SYSTEM";
 
     private final Clock clock;
-    private final InttraSecurityContext userContext;
+    private final InttraSecurityContext securityContext;
 
     @Inject
     public AuditService(final Clock clock, final InttraSecurityContext securityContext) {
         this.clock = clock;
-        this.userContext = securityContext;
-    }
-
-    /**
-     * Use AuditService#fillAuditInfo instead
-     */
-    @Deprecated
-    public Audit generateAuditOld(final Auditable auditable, final InttraPrincipal user) {
-        final LocalDateTime now = ZonedDateTime.now(clock).toLocalDateTime();
-        final String userId = user.getName();
-
-        final Audit previousAudit = auditable.getAudit();
-        return Audit.builder()
-                .createdBy(previousAudit != null ? previousAudit.getCreatedBy() : userId)
-                .createdDateUtc(previousAudit != null ? previousAudit.getCreatedDateUtc() : now)
-                .lastModifiedBy(userId)
-                .lastModifiedDateUtc(now)
-                .build();
+        this.securityContext = securityContext;
     }
 
     public void fillAuditInfo(final Auditable auditable) {
         if (auditable != null) {
-            Audit audit = generateAudit(auditable);
+            String editorName = getUserNameFromSecurityContext();
+            Audit audit = generateAudit(auditable, editorName);
             auditable.setAudit(audit);
         }
     }
 
-    private Audit generateAudit(final Auditable auditable) {
-        final LocalDateTime now = ZonedDateTime.now(clock).toLocalDateTime();
-        final String name = getUserName();
+    public Audit generateAudit(Auditable auditable) {
+        return generateAudit(auditable, getUserNameFromSecurityContext());
+    }
 
+    public Audit generateAudit(Auditable auditable, String editorName) {
+        final LocalDateTime now = ZonedDateTime.now(clock).toLocalDateTime();
         final Audit previousAudit = auditable.getAudit();
         return Audit.builder()
-                .createdBy(previousAudit != null ? previousAudit.getCreatedBy() : name)
+                .createdBy(previousAudit != null ? previousAudit.getCreatedBy() : editorName)
                 .createdDateUtc(previousAudit != null ? previousAudit.getCreatedDateUtc() : now)
-                .lastModifiedBy(name)
+                .lastModifiedBy(editorName)
                 .lastModifiedDateUtc(now)
                 .build();
     }
 
-    private String getUserName() {
-        Optional<User> currentUser = userContext.tryGetCurrentUser();
+    private String getUserNameFromSecurityContext() {
+        Optional<InttraPrincipal> inttraPrincipalOptional = securityContext.tryGetCurrentPrincipal();
 
-        if (!currentUser.isPresent()) {
-            return userContext.tryGetCurrentPrincipal()
-                    .map(InttraPrincipal::getName).orElse(SYSTEM);
+        String name = SYSTEM;
+
+        if (inttraPrincipalOptional.isPresent()) {
+            InttraPrincipal inttraPrincipal = inttraPrincipalOptional.get();
+            if (inttraPrincipal instanceof User) {
+                name = getUserName((User) inttraPrincipal);
+            } else {
+                name = getPrincipalName(inttraPrincipal);
+            }
+        }
+        return name;
+    }
+
+    private String getPrincipalName(InttraPrincipal inttraPrincipal) {
+        String name;
+        if (inttraPrincipal instanceof User) {
+            name = getUserName((User)inttraPrincipal);
+        } else {
+            name = inttraPrincipal.getName();
         }
 
-        User user = currentUser.get();
+        return name;
+    }
+
+    private String getUserName(User user) {
         String firstName = user.getFirstName();
         String lastName = user.getSurName();
         String name;

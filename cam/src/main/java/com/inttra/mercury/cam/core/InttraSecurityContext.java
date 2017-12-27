@@ -2,7 +2,6 @@ package com.inttra.mercury.cam.core;
 
 import com.google.inject.Provider;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NoInttraPrincipalInContextException;
 import lombok.extern.slf4j.Slf4j;
 
@@ -18,15 +17,19 @@ public class InttraSecurityContext {
     }
 
     public Integer getCompanyId() {
-        return tryGetCurrentPrincipal().map(InttraPrincipal::getCompanyId).orElseThrow(NoInttraPrincipalInContextException::new);
+        return tryGetCurrentPrincipal()
+                .map(InttraPrincipal::getCompanyId)
+                .orElseThrow(NoInttraPrincipalInContextException::new);
     }
 
     public Optional<Integer> tryGetCompanyId() {
-        return tryGetCurrentPrincipal().map(InttraPrincipal::getCompanyId);
+        return tryGetCurrentPrincipal()
+                .map(InttraPrincipal::getCompanyId);
     }
 
     public InttraPrincipal getCurrentPrincipal() {
-        return tryGetCurrentPrincipal().orElseThrow(NoInttraPrincipalInContextException::new);
+        return tryGetCurrentPrincipal()
+                .orElseThrow(NoInttraPrincipalInContextException::new);
     }
 
     public Optional<InttraPrincipal> tryGetCurrentPrincipal() {
@@ -34,18 +37,6 @@ public class InttraSecurityContext {
             return Optional.of(inttraPrincipal.get());
         } catch (RuntimeException e) {
             log.error("Unable to get current principal", e);
-        }
-
-        return Optional.empty();
-    }
-
-    public Optional<User> tryGetCurrentUser() {
-        Optional<InttraPrincipal> currentPrincipal = tryGetCurrentPrincipal();
-        if (currentPrincipal.isPresent()) {
-            InttraPrincipal inttraPrincipal = currentPrincipal.get();
-            if (inttraPrincipal instanceof User) {
-                return Optional.of((User) inttraPrincipal);
-            }
         }
 
         return Optional.empty();

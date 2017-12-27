@@ -90,7 +90,7 @@ public class BookingNoticeSubmitterService {
             if (bookingNotice.getBookerParticipantId() == null) {
                 bookingNotice.setBookerParticipantId(principal.getNetworkParticipantId());
             }
-            bookingNotice.setAudit(auditService.generateAuditOld(bookingNotice, principal));
+            bookingNotice.setAudit(auditService.generateAudit(bookingNotice, principal.getName()));
         });
         List<List<BookingNotice>> bookingNoticesList = Lists.partition(bookingNotices, WRITE_ITEM_COUNT);
         for (List<BookingNotice> bnList : bookingNoticesList) {

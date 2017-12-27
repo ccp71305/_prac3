@@ -40,15 +40,15 @@ public class ForecastPersistenceHelper {
                 user.getCompanyId());
 
         List<Forecast> forecasts = multiForecast.toSingleWeekForecasts();
-        enrichForecasts(forecasts, externalData, user);
+        enrichForecasts(forecasts, externalData);
         forecastDao.saveAll(forecasts);
         contractTrackerService.saveAllForecastTrackers(forecasts);
     }
 
-    private void enrichForecasts(List<Forecast> forecasts, ForecastExternalData externalData, User user) {
+    private void enrichForecasts(List<Forecast> forecasts, ForecastExternalData externalData) {
         for (Forecast forecast : forecasts) {
             forecastEnricher.enrichWithExternalData(forecast, externalData);
-            forecast.setAudit(auditService.generateAuditOld(forecast, user));
+            auditService.fillAuditInfo(forecast);
         }
     }
 }

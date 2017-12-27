@@ -89,9 +89,9 @@ public class ForecastService {
     public List<Forecast> save(final User user,
                                final List<Forecast> forecasts) throws NetworkParticipantNotFoundException, ValidationException {
         final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(forecasts, user.getCompanyId());
-        forecasts.forEach(f -> {
-            forecastEnricher.enrichWithExternalData(f, externalData);
-            f.setAudit(auditService.generateAuditOld(f, user));
+        forecasts.forEach(forecast -> {
+            forecastEnricher.enrichWithExternalData(forecast, externalData);
+            auditService.fillAuditInfo(forecast);
         });
         final List<Forecast> savedForecasts = forecastDao.saveAll(forecasts);
 
@@ -103,7 +103,7 @@ public class ForecastService {
     public Forecast save(final InttraPrincipal inttraPrincipal, final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
         final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(singletonList(forecast), inttraPrincipal.getCompanyId());
         forecastEnricher.enrichWithExternalData(forecast, externalData);
-        setForecastAudit(inttraPrincipal, forecast);
+        setForecastAudit(forecast);
 
         Forecast forecastSaved = forecastDao.save(forecast);
         contractTrackerService.updateForecastTrackers(forecast);
@@ -111,13 +111,13 @@ public class ForecastService {
         return forecastSaved;
     }
 
-    private void setForecastAudit(InttraPrincipal inttraPrincipal, Forecast forecast) {
+    private void setForecastAudit(Forecast forecast) {
         if (forecast.getUniqueId() != null) {
             Optional<Forecast> existingForecast = forecastDao.findOne(forecast.getUniqueId());
             if (existingForecast.isPresent()) {
-                forecast.setAudit(auditService.generateAuditOld(existingForecast.get(), inttraPrincipal));
+                forecast.setAudit(auditService.generateAudit(existingForecast.get()));
             } else {
-                forecast.setAudit(auditService.generateAuditOld(forecast, inttraPrincipal));
+                auditService.fillAuditInfo(forecast);
             }
         }
     }
