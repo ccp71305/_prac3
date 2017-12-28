@@ -58,7 +58,8 @@ import static org.mockito.Mockito.mock;
 
 public abstract class TestDataContext {
 
-    protected static final Clock CLOCK = Clock.fixed(Instant.parse("2017-10-09T10:15:30.00Z"), ZoneOffset.UTC);
+    protected MutableClock clock = new MutableClock(Clock.fixed(Instant.parse("2017-10-09T10:15:30.00Z"), ZoneOffset.UTC));
+
     protected static final String USNYC_UNLOCODE = "USNYC";
     protected static final String CNNGB_UNLOCODE = "CNNGB";
     protected static final String MAERSK_SCAC = "MAEU";

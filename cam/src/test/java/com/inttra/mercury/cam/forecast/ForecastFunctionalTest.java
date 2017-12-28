@@ -3,13 +3,16 @@ package com.inttra.mercury.cam.forecast;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -46,9 +49,12 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
     @Test
     public void shouldUpdateForecast() throws Exception {
         // given
-        Forecast forecast = forecastDao.save(createForecast());
+        Forecast forecast = createForecast();
+        forecast.setAudit(new Audit(user.getLoginName(), LocalDateTime.now(clock), user.getLoginName(), LocalDateTime.now(clock)));
+        forecastDao.save(forecast);
         String request = readFile("put_forecast_request.json", getClass());
         String expectedResponse = readFile("put_forecast_response.json", getClass());
+        clock.offset(Duration.ofDays(1));
 
         //when
         HttpResponse response = executeRequest(() -> resources.target("/forecasts")

@@ -16,7 +16,7 @@ import java.util.Optional;
 
 public class CustomerTestFixture extends TestDataContext {
     private InttraSecurityContext userContext = new InttraSecurityContext(() -> user);
-    private AuditService auditService = new AuditService(CLOCK, userContext);
+    private AuditService auditService = new AuditService(clock, userContext);
     private CustomerWriteService customerWriteService = new CustomerWriteService(customerDao, networkParticipantClientMock, auditService, userContext);
     private final CustomerSearchService customerSearchService = new CustomerSearchService(customerDao, networkParticipantClientMock, userContext);
 

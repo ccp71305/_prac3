@@ -71,6 +71,7 @@ public class SupplyService {
         supplyExternalDataValidator.validate(multiSupply, collectedData);
 
         final List<Supply> supplies = supplyFactory.createSupplies(multiSupply, collectedData);
+        supplies.forEach(auditService::fillAuditInfo);
         final List<Supply> savedSupplies = supplyDao.saveAll(supplies);
 
         // Execute after save to wait for supplyId generated
@@ -80,6 +81,7 @@ public class SupplyService {
 
     // TODO: make more specific for allocations use only
     public Supply save(Supply supply) {
+        auditService.fillAuditInfo(supply);
         return supplyDao.save(supply);
     }
 
@@ -93,7 +95,7 @@ public class SupplyService {
                 supply.getDetails().setComments(changedSupply.getDetails().getComments());
             }
             supply.setVersion(changedSupply.getVersion());
-            auditService.fillAuditInfo(changedSupply);
+            auditService.fillAuditInfo(supply);
             Supply supplySaved = supplyDao.save(supply);
             supplyOutboundEnricher.enrich(supplySaved);
             return supplySaved;

@@ -39,7 +39,7 @@ import java.util.Optional;
 
 public abstract class ForecastTestFixture extends TestDataContext {
     private final InttraSecurityContext userContext = new InttraSecurityContext(() -> user);
-    private AuditService auditService = new AuditService(CLOCK, userContext);
+    private AuditService auditService = new AuditService(clock, userContext);
     private ContainerTypeService containerTypeService = new ContainerTypeService(networkParticipantClientMock);
     private ContractTrackerService contractTrackerService = new ContractTrackerService(contractTrackerDao);
     private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);
@@ -47,7 +47,7 @@ public abstract class ForecastTestFixture extends TestDataContext {
     private ForecastExternalDataValidator forecastExternalDataValidator = new ForecastExternalDataValidator(carrierServiceClientMock, new PortValidator());
     private ForecastEnricher forecastEnricher = new ForecastEnricher();
 
-    private ForecastValidator weeklyQuantityValidator = new ForecastValidator(CLOCK);
+    private ForecastValidator weeklyQuantityValidator = new ForecastValidator(clock);
     private PartnershipValidator partnershipValidator = new PartnershipValidator(networkParticipantClientMock);
     private ContractValidator contractValidator = new ContractValidator(contractService);
     private QuantitiesMapper quantitiesMapper = new QuantitiesMapper(weeklyQuantityValidator);
@@ -61,7 +61,7 @@ public abstract class ForecastTestFixture extends TestDataContext {
     private ForecastPersistenceHelper forecastPersistenceHelper = new ForecastPersistenceHelper(auditService, forecastEnricher, externalDataReceiver, forecastDao, contractTrackerService);
     private final SeaportContinentEnricher seaportContinentEnricher = new SeaportContinentEnricher(new CachingCountryToContinentService(carrierServiceClientMock));
     private ForecastOutboundEnricher outboundForecastEnricher = new ForecastOutboundEnricher(seaportContinentEnricher, new AllocationPreferenceContractDatesEnricher());
-    private ForecastValidator forecastValidator = new ForecastValidator(CLOCK);
+    private ForecastValidator forecastValidator = new ForecastValidator(clock);
     private ForecastService forecastService = new ForecastService(forecastDao, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, outboundForecastEnricher, contractTrackerService, forecastValidator);
     private ForecastImportService forecastImportService = new ForecastImportService(forecastPersistenceHelper, multiForecastMapper, networkParticipantClientMock);
 

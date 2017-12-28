@@ -180,6 +180,8 @@ public class ContractServiceTest {
         given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(Optional.of(contractFromDB));
         given(contractDao.save(any())).will(returnFirstArgument());
         given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
+        given(auditService.generateAudit(contractFromDB))
+                .willReturn(new Audit("creator", LocalDateTime.now(), "updator", LocalDateTime.now()));
 
         // when
         final Contract updatedContract = contractService.updateContract(contractToUpdate, user);
@@ -187,6 +189,8 @@ public class ContractServiceTest {
         // then
         assertThat(updatedContract).isNotNull();
         assertThat(updatedContract.getAudit()).isNotNull();
+        assertThat(updatedContract.getAudit().getCreatedBy()).isEqualTo("creator");
+        assertThat(updatedContract.getAudit().getLastModifiedBy()).isEqualTo("updator");
         verify(contractDao).findOne(contractToUpdate.getUniqueId());
         verify(contractDao).save(eq(contractFromDB));
         verifyNoMoreInteractions(contractDao);

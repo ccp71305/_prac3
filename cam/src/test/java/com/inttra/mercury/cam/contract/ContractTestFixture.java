@@ -24,7 +24,7 @@ import java.util.Optional;
 
 public class ContractTestFixture extends TestDataContext {
     private final InttraSecurityContext userContext = new InttraSecurityContext(() -> user);
-    private final AuditService auditService = new AuditService(CLOCK, userContext);
+    private final AuditService auditService = new AuditService(clock, userContext);
     private final ContractTrackerService contractTrackerService = new ContractTrackerService(contractTrackerDao);
     private final ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);
     private final ContractsCsvReadService csvReadService = new ContractsCsvReadService(networkParticipantClientMock, new ContractCsvReader(), new CommitmentsGrouper());

@@ -50,8 +50,6 @@ public class SupplyFactory {
                     .findFirst();
             seaportOptional.ifPresent(supply::setPort);
         }
-
-        auditService.fillAuditInfo(supply);
         return supply;
     }
 }

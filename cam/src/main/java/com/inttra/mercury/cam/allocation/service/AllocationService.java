@@ -75,7 +75,7 @@ public class AllocationService {
         }
 
         // TODO : transaction required
-        forecastService.save(user, forecast);
+        forecastService.update(user, forecast);
         supplyService.save(supply);
 
         // Add into the set to remove duplicates allocation that exist in both supply and forecast
@@ -209,7 +209,7 @@ public class AllocationService {
             forecast.setAllocations(this.updateAllocationWithBookingInfo(forecast.getAllocations(), allocation));
         }
 
-        forecastService.save(inttraPrincipal, forecast);
+        forecastService.update(inttraPrincipal, forecast);
 
         // Add into the set to remove duplicates allocation that exist in both supply and forecast
         allocationsResult.addAll(forecast.getAllocations());

@@ -57,7 +57,7 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
     protected ContractDao contractDao = mock(ContractDao.class);
     protected ForecastDao forecastDaoUpd = mock(ForecastDao.class);
     private final InttraSecurityContext userContext = new InttraSecurityContext(() -> user);
-    private AuditService auditService = new AuditService(CLOCK, userContext);
+    private AuditService auditService = new AuditService(clock, userContext);
     private BookingNoticeValidator bookingNoticeValidator = new BookingNoticeValidator(geographyClientMock, networkParticipantClientMock);
     private BookingNoticeSubmitterService bookingNoticeService = new
             BookingNoticeSubmitterService(bookingNoticeValidator, auditService, mock(BookingNoticeMatcher.class), bookingNoticeDao, Runnable::run);
@@ -93,7 +93,7 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
     private ForecastExternalDataValidator forecastExternalDataValidator = mock(ForecastExternalDataValidator.class);
     private ForecastEnricher forecastEnricher = mock(ForecastEnricher.class);
     private ForecastOutboundEnricher outboundForecastEnricher = new ForecastOutboundEnricher(seaportContinentEnricher, new AllocationPreferenceContractDatesEnricher());
-    private ForecastValidator forecastValidator = new ForecastValidator(CLOCK);
+    private ForecastValidator forecastValidator = new ForecastValidator(clock);
     protected ForecastService forecastService = new ForecastService(forecastDaoUpd, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, outboundForecastEnricher, contractTrackerService, forecastValidator);
     private AllocationCriteriaBuilder allocationCriteriaBuilder = new AllocationCriteriaBuilder(networkParticipantClientMock, geographyClientMock,
             containerTypeService);

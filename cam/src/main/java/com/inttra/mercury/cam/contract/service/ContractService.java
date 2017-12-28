@@ -79,12 +79,11 @@ public class ContractService {
         Contract existingContract = contractOptional
                 .orElseThrow(() -> new CannotEditContractException("Cannot find contract with id:" + contract.getUniqueId()));
 
-        auditService.fillAuditInfo(existingContract);
-
         validateCarrier(globalParticipantId, contract.getCarrierParticipantId());
         validateAccounts(globalParticipantId, contract.getCommitments());
 
         try {
+            contract.setAudit(auditService.generateAudit(existingContract));
             return contractDao.save(contract);
         } catch (ConditionalCheckFailedException ex) {
             throw new CannotEditContractException("Required contract with version: " + existingContract.getVersion() + ". Found version: " + contract.getVersion());

@@ -40,7 +40,7 @@ import java.util.Optional;
 
 public class AllocationServiceTestFixture extends TestDataContext {
     private final InttraSecurityContext userContext = new InttraSecurityContext(() -> user);
-    private AuditService auditService = new AuditService(CLOCK, userContext);
+    private AuditService auditService = new AuditService(clock, userContext);
     private ContainerTypeService containerTypeService = new ContainerTypeService(networkParticipantClientMock);
     private ContractTrackerService contractTrackerService = new ContractTrackerService(contractTrackerDao);
     private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);
@@ -49,7 +49,7 @@ public class AllocationServiceTestFixture extends TestDataContext {
     private ForecastEnricher forecastEnricher = new ForecastEnricher();
     private final SeaportContinentEnricher seaportContinentEnricher = new SeaportContinentEnricher(new CachingCountryToContinentService(carrierServiceClientMock));
     private ForecastOutboundEnricher outboundForecastEnricher = new ForecastOutboundEnricher(seaportContinentEnricher, new AllocationPreferenceContractDatesEnricher());
-    private ForecastValidator forecastValidator = new ForecastValidator(CLOCK);
+    private ForecastValidator forecastValidator = new ForecastValidator(clock);
     protected final ForecastService forecastService = new ForecastService(forecastDao, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, outboundForecastEnricher, contractTrackerService, forecastValidator);
 
 

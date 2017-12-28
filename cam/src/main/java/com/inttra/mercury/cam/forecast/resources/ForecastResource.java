@@ -94,7 +94,7 @@ public class ForecastResource {
         final User user = (User) securityContext.getUserPrincipal();
         try {
             forecast.setUniqueId(uniqueId);
-            return forecastService.save(user, forecast);
+            return forecastService.update(user, forecast);
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {

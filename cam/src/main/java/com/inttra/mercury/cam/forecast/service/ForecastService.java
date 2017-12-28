@@ -11,6 +11,7 @@ import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.forecast.exception.CannotEditForecastException;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
@@ -103,8 +104,22 @@ public class ForecastService {
     public Forecast save(final InttraPrincipal inttraPrincipal, final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
         final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(singletonList(forecast), inttraPrincipal.getCompanyId());
         forecastEnricher.enrichWithExternalData(forecast, externalData);
-        setForecastAudit(forecast);
+        auditService.fillAuditInfo(forecast);
+        Forecast forecastSaved = forecastDao.save(forecast);
+        contractTrackerService.updateForecastTrackers(forecast);
+        forecastOutboundEnricher.enrich(forecastSaved);
+        return forecastSaved;
+    }
 
+    public Forecast update(final InttraPrincipal inttraPrincipal, final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
+        Optional<Forecast> existingForecastOptional = forecastDao.findOne(forecast.getUniqueId());
+
+        Forecast existingForecast = existingForecastOptional.orElseThrow(CannotEditForecastException::new);
+
+        final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(singletonList(forecast), inttraPrincipal.getCompanyId());
+        forecastEnricher.enrichWithExternalData(forecast, externalData);
+
+        forecast.setAudit(auditService.generateAudit(existingForecast));
         Forecast forecastSaved = forecastDao.save(forecast);
         contractTrackerService.updateForecastTrackers(forecast);
         forecastOutboundEnricher.enrich(forecastSaved);

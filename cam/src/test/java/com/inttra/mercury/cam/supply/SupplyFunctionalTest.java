@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
@@ -14,6 +15,7 @@ import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -86,6 +88,8 @@ public class SupplyFunctionalTest extends SupplyTestFixture {
         Supply newSupply = createNewSupply();
         supplyService.save(newSupply);
 
+        clock.offset(Duration.ofDays(1));
+
         String request = readFile("put_supply_request.json", getClass());
 
         //when
@@ -103,6 +107,10 @@ public class SupplyFunctionalTest extends SupplyTestFixture {
         assertThat(actual.getUniqueId()).isEqualTo(newSupply.getUniqueId());
         assertThat(actual.getTeuQuantity()).isEqualTo(128);
         assertThat(actual.getVersion()).isEqualTo(newSupply.getVersion() + 1);
+
+        Audit audit = actual.getAudit();
+        assertThat(audit.getLastModifiedDateUtc())
+                .isAfter(audit.getCreatedDateUtc());
     }
 
     @Test

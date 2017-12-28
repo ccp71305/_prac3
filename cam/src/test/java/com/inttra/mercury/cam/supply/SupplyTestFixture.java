@@ -28,7 +28,7 @@ import java.util.Optional;
 public abstract class SupplyTestFixture extends TestDataContext {
 
     private InttraSecurityContext userContext = new InttraSecurityContext(() -> user);
-    private AuditService auditService = new AuditService(CLOCK, userContext);
+    private AuditService auditService = new AuditService(clock, userContext);
     private ContractTrackerService contractTrackerService = new ContractTrackerService(contractTrackerDao);
     private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);
     private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock, userContext);
