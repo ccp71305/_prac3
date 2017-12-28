@@ -10,6 +10,7 @@ import com.inttra.mercury.connections.model.ConnectionDetails;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ConnectionsSearchCriteria;
 import com.inttra.mercury.connections.persistence.ConnectionsDao;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 
@@ -47,6 +48,7 @@ public class ConnectionSearchService {
     }
 
     public List<Connection> search(final ConnectionType type,
+                                   final ModuleType moduleType,
                                    final String name,
                                    final Integer inttraCompanyId,
                                    final boolean onlyGlobalCustomers) throws ClientNotFoundException {
@@ -54,6 +56,7 @@ public class ConnectionSearchService {
         NetworkParticipant client = clientOptional.orElseThrow(() -> new ClientNotFoundException(inttraCompanyId));
         ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 type,
+                moduleType,
                 firstNonNull(client.getGlobalParentId(), client.getId()),
                 name,
                 onlyGlobalCustomers);
@@ -86,9 +89,11 @@ public class ConnectionSearchService {
 
     public Map<Integer, Boolean> verifyConnectionBetweenParticipants(final Integer globalParticipantId,
                                                                      final ConnectionType type,
+                                                                     final ModuleType moduleType,
                                                                      final Set<Integer> idsToVerify) {
         final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 type,
+                moduleType,
                 globalParticipantId,
                 null,
                 false

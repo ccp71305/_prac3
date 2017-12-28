@@ -25,6 +25,7 @@ public class ConnectionsDao {
         return connectionsMapper.search(
                 criteria.getGlobalParticipantId(),
                 criteria.getConnectionType().name().toLowerCase(),
+                criteria.getModuleType().name(),
                 namePattern,
                 criteria.isOnlyGlobalCustomers());
     }

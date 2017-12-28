@@ -11,6 +11,7 @@ import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.connections.service.ConnectionInvitationService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -66,15 +67,19 @@ public class ConnectionsResource {
     @Timed
     public List<Connection> searchConnections(@Context SecurityContext securityContext,
                                               @NotNull @QueryParam("type") final ConnectionType type,
+                                              @QueryParam("module") ModuleType module,
                                               @QueryParam("name") final String name,
                                               @QueryParam("onlyGlobal") boolean onlyGlobalCustomers) {
+
+        //TODO: Remove the Hardcode of Module to CAM
+        module = ModuleType.ContainerAllocationManagement;
 
         final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
         try {
             final Integer inttraCompanyId = Optional.ofNullable(principal)
                     .map(InttraPrincipal::getCompanyId)
                     .orElseThrow(ClientNotFoundException::new);
-            return connectionSearchService.search(type, name, inttraCompanyId, onlyGlobalCustomers);
+            return connectionSearchService.search(type, module, name, inttraCompanyId, onlyGlobalCustomers);
         } catch (ClientNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
@@ -86,9 +91,14 @@ public class ConnectionsResource {
     public Map<Integer, Boolean> verifyConnection(
             @NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
             @NotNull @QueryParam("type") ConnectionType type,
+            @QueryParam("module") ModuleType module,
             @NotEmpty @QueryParam("targetId") Set<Integer> idsToVerify) {
+
+        //TODO: Remove the Hardcode of Module to CAM
+        module = ModuleType.ContainerAllocationManagement;
+
         return connectionSearchService.
-                verifyConnectionBetweenParticipants(globalParticipantId, type, idsToVerify);
+                verifyConnectionBetweenParticipants(globalParticipantId, type, module, idsToVerify);
     }
 
     @POST

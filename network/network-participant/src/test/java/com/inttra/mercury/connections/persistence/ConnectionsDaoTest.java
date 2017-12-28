@@ -7,6 +7,7 @@ import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ConnectionsSearchCriteria;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import org.apache.ibatis.annotations.Delete;
@@ -26,8 +27,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Category(IntegrationTest.class)
 public class ConnectionsDaoTest {
 
-    private static final String MODULE = "CAM";
+    private static final String MODULE = ModuleType.ContainerAllocationManagement.toString();
     private static final ConnectionType CONNECTION_TYPE = ConnectionType.CUSTOMER;
+    private static final ModuleType MODULE_TYPE = ModuleType.ContainerAllocationManagement;
     private static final String GLOBAL_NP_NAME = "global";
     private static final String OTHER_NP_NAME = "other customer";
     private static final String CUSTOMER_NP_NAME = "customer";
@@ -92,6 +94,7 @@ public class ConnectionsDaoTest {
 
         final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
+                MODULE_TYPE,
                 otherParticipant.getGlobalParentId(),
                 null,
                 false);
@@ -113,6 +116,7 @@ public class ConnectionsDaoTest {
                 MODULE, CONNECTION_TYPE, true);
         final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
+                MODULE_TYPE,
                 globalParticipant.getId(),
                 null,
                 false);
@@ -137,6 +141,7 @@ public class ConnectionsDaoTest {
 
         final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
+                MODULE_TYPE,
                 globalParticipant.getId(),
                 null,
                 false);
@@ -160,6 +165,7 @@ public class ConnectionsDaoTest {
                 MODULE, CONNECTION_TYPE, true);
         final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
+                MODULE_TYPE,
                 otherParticipant.getGlobalParentId(),
                 "customer",
                 false);
@@ -188,6 +194,7 @@ public class ConnectionsDaoTest {
 
         final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
+                MODULE_TYPE,
                 globalParticipant.getId(),
                 null,
                 true);
