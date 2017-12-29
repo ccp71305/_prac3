@@ -2,23 +2,25 @@ package com.inttra.mercury.connections.resource;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.exceptions.InputValidationException;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionType;
+import com.inttra.mercury.connections.model.MigrationCustomer;
 import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.connections.service.ConnectionInvitationService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.validator.constraints.NotBlank;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.validation.Valid;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
@@ -72,7 +74,9 @@ public class ConnectionsResource {
                                               @QueryParam("onlyGlobal") boolean onlyGlobalCustomers) {
 
         //TODO: Remove the Hardcode of Module to CAM
-        module = ModuleType.ContainerAllocationManagement;
+        if (module == null) {
+            module = ModuleType.ContainerAllocationManagement;
+        }
 
         final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
         try {
@@ -91,11 +95,8 @@ public class ConnectionsResource {
     public Map<Integer, Boolean> verifyConnection(
             @NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
             @NotNull @QueryParam("type") ConnectionType type,
-            @QueryParam("module") ModuleType module,
+            @NotBlank @QueryParam("module") ModuleType module,
             @NotEmpty @QueryParam("targetId") Set<Integer> idsToVerify) {
-
-        //TODO: Remove the Hardcode of Module to CAM
-        module = ModuleType.ContainerAllocationManagement;
 
         return connectionSearchService.
                 verifyConnectionBetweenParticipants(globalParticipantId, type, module, idsToVerify);
@@ -126,6 +127,13 @@ public class ConnectionsResource {
             validate.forEach(log::info);
             throw new InputValidationException(validate);
         }
+    }
+
+    @GET
+    @Path("/list-customers")
+    public List<MigrationCustomer> getCustomers(@NotNull @Min(0) @QueryParam("from") Integer from,
+                                                @NotNull @Min(1) @QueryParam("size") Integer size) {
+        return connectionSearchService.getCustomers(from, size);
     }
 }
 

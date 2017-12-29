@@ -9,6 +9,7 @@ import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionDetails;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ConnectionsSearchCriteria;
+import com.inttra.mercury.connections.model.MigrationCustomer;
 import com.inttra.mercury.connections.persistence.ConnectionsDao;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -140,5 +141,9 @@ public class ConnectionSearchService {
                 .filter(Objects::nonNull)
                 .distinct()
                 .collect(Collectors.toList());
+    }
+
+    public List<MigrationCustomer> getCustomers(Integer from, Integer size) {
+        return connectionsDao.fetchCustomers(from, size);
     }
 }

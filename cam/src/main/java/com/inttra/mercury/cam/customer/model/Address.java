@@ -30,11 +30,11 @@ public class Address {
 
     @NotBlank
     @Size(max = 70)
-    private String country;
+    private String subdivision;
 
     @NotBlank
     @Size(max = 70)
-    private String subdivision;
+    private String country;
 
     @Size(max = 17)
     private String postalCode;

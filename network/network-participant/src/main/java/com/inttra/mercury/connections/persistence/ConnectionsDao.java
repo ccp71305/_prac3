@@ -3,6 +3,7 @@ package com.inttra.mercury.connections.persistence;
 import com.google.inject.Inject;
 import com.inttra.mercury.connections.model.ConnectionDetails;
 import com.inttra.mercury.connections.model.ConnectionsSearchCriteria;
+import com.inttra.mercury.connections.model.MigrationCustomer;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import org.apache.commons.lang3.StringUtils;
 
@@ -32,6 +33,10 @@ public class ConnectionsDao {
 
     public void insert(ConnectionDetails connectionDetails) {
         connectionsMapper.insert(connectionDetails);
+    }
+
+    public List<MigrationCustomer> fetchCustomers(Integer from, Integer size) {
+        return connectionsMapper.fetchMigrationCustomers(from, size);
     }
 }
 

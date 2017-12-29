@@ -1,10 +1,13 @@
 package com.inttra.mercury.connections.persistence.mapper;
 
 import com.inttra.mercury.connections.model.ConnectionDetails;
+import com.inttra.mercury.connections.model.MigrationCustomer;
 import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Many;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectProvider;
 
 import java.util.List;
@@ -28,4 +31,8 @@ public interface ConnectionsMapper {
             "VALUES (#{sourceNetworkParticipantId}, #{targetNetworkParticipantId}, #{globalNetworkParticipantId}, #{module},",
                 "#{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{active}, NOW(), #{lastModifiedBy})"})
     void insert(ConnectionDetails connectionDetails);
+
+    //remove once cam migration is complete
+    List<MigrationCustomer> fetchMigrationCustomers(@Param("from") Integer from,
+                                                    @Param("size") Integer size);
 }

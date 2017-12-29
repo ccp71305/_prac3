@@ -33,6 +33,7 @@ public class NetworkParticipantServiceClient {
     private static final String VERIFY_CONNECTION_PATH = "/network/connections/verify";
     private static final String CONTAINER_TYPE_PATH = "/network/containertype/all";
     private static final String GET_ALIAS_PATH = "/network/participants/aliases/{alias}";
+    public static final String CAM_MODULE = "ContainerAllocationManagement";
 
     private final Client jerseyClient;
     private final String npServiceUrl;
@@ -129,6 +130,7 @@ public class NetworkParticipantServiceClient {
         final Token token = authClient.getToken();
         final Invocation.Builder request = jerseyClient.target(npServiceUrl + VERIFY_CONNECTION_PATH)
                 .queryParam("globalParticipantId", globalParticipantId)
+                .queryParam("module", CAM_MODULE)
                 .queryParam("type", type)
                 .queryParam("targetId", idsToVerify.toArray())
                 .request(MediaType.APPLICATION_JSON_TYPE)
