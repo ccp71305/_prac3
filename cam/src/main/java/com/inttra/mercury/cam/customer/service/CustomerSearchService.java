@@ -5,36 +5,62 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.exceptions.NoInttraPrincipalInContextException;
+import com.inttra.mercury.cam.core.model.PaginatedResult;
+import com.inttra.mercury.cam.core.service.es.ElasticSearchIndex;
+import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Customer;
-import com.inttra.mercury.cam.customer.persistence.CustomerDao;
-
-import java.util.List;
-import java.util.Objects;
-
-import static java.util.stream.Collectors.toList;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.elasticsearch.index.query.BoolQueryBuilder;
+import org.elasticsearch.index.query.QueryBuilders;
+import org.elasticsearch.index.query.TermQueryBuilder;
+import org.elasticsearch.search.builder.SearchSourceBuilder;
+import org.elasticsearch.search.sort.SortOrder;
 
 @Singleton
+@Slf4j
 public class CustomerSearchService {
-    private final CustomerDao customerDao;
     private final NetworkParticipantServiceClient participantServiceClient;
+    private final ElasticSearchRepository elasticSearchRepository;
     private final InttraSecurityContext userContext;
 
     @Inject
-    public CustomerSearchService(CustomerDao customerDao, NetworkParticipantServiceClient participantServiceClient, InttraSecurityContext userContext) {
-        this.customerDao = customerDao;
+    public CustomerSearchService(NetworkParticipantServiceClient participantServiceClient, ElasticSearchRepository elasticSearchRepository, InttraSecurityContext userContext) {
         this.participantServiceClient = participantServiceClient;
         this.userContext = userContext;
+        this.elasticSearchRepository = elasticSearchRepository;
     }
 
-    public List<Customer> findCustomers(String name, boolean onlyGlobalCustomers) {
+    public PaginatedResult<Customer> findCustomers(String input, boolean onlyGlobalCustomers, Integer from, Integer size) {
         InttraPrincipal user = userContext.tryGetCurrentPrincipal()
                 .orElseThrow(NoInttraPrincipalInContextException::new);
-        Integer globalParticipantId = participantServiceClient.getGlobalParticipantId(user.getCompanyId());
-        return customerDao.findAll().stream()
-                .filter(customer -> Objects.equals(customer.getGlobalManagingParticipantId(), globalParticipantId))
-                .filter(customer -> name == null || customer.getName().contains(name))
-                .filter(customer -> !onlyGlobalCustomers || customer.isGlobalParent())
-                .collect(toList()); //TODO: use AWS ES
+        final int globalParticipantId = participantServiceClient.getGlobalParticipantId(user.getCompanyId());
+
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+
+        TermQueryBuilder tenantQuery = QueryBuilders.termQuery("globalManagingParticipantId", globalParticipantId);
+        BoolQueryBuilder mainQuery = QueryBuilders.boolQuery()
+                .filter(tenantQuery);
+        if (StringUtils.isNotBlank(input)) {
+            BoolQueryBuilder inputSearchQuery = QueryBuilders.boolQuery()
+                    .should(QueryBuilders.matchPhrasePrefixQuery("name", input))
+                    .should(QueryBuilders.matchPhrasePrefixQuery("alias", input));
+            mainQuery.must(inputSearchQuery);
+        }
+        if (onlyGlobalCustomers) {
+            mainQuery.filter(QueryBuilders.termQuery("globalParent", true));
+        }
+        searchSourceBuilder.size(size);
+        searchSourceBuilder.from(from);
+        searchSourceBuilder.query(mainQuery);
+
+        if (StringUtils.isBlank(input)) {
+            searchSourceBuilder.sort("audit.lastModifiedDateUtc", SortOrder.DESC);
+        }
+        String query = searchSourceBuilder.toString();
+        return elasticSearchRepository.search(ElasticSearchIndex.CUSTOMER.getIndexName(),
+                ElasticSearchIndex.CUSTOMER.getIndexType(),
+                query, Customer.class);
     }
 }

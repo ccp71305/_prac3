@@ -49,6 +49,11 @@ serviceDefinitions:
 
 dynamoDBPrefix: inttra_int_cfast_
 
+elasticSearchServiceConfig:
+  endpointUrl: https://search-inttra-int-cfast-fe7w3tbebh4ct7xnz4darbh3aa.us-east-1.es.amazonaws.com
+  region: us-east-1
+  service: es
+
 redshiftDataSource:
   driverClass: com.amazon.redshift.jdbc42.Driver
   # plain text user. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)

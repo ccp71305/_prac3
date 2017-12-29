@@ -5,6 +5,7 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.validator.constraints.NotBlank;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -14,7 +15,7 @@ import java.util.List;
 @Setter
 public class ContainerAllocationConfig extends ApplicationConfiguration {
 
-    @Valid
+    @NotBlank
     private String dynamoDBPrefix;
 
     @Valid
@@ -29,4 +30,6 @@ public class ContainerAllocationConfig extends ApplicationConfiguration {
     @NotNull
     private List<Integer> parentCompanyInttraIds;
 
+    @NotNull
+    private ElasticSearchConfig elasticSearchServiceConfig;
 }

@@ -7,10 +7,10 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClient;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClientOptions;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.coreoz.wisp.Job;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.AbstractModule;
 import com.google.inject.servlet.GuiceFilter;
 import com.inttra.mercury.cam.GuiceServletModule;
@@ -19,6 +19,7 @@ import com.inttra.mercury.cam.audit.mapper.AuditRepository;
 import com.inttra.mercury.cam.bookingnotice.LockClient;
 import com.inttra.mercury.cam.redshift.MyBatisRedshiftModule;
 import com.inttra.mercury.cam.redshift.mapper.BookingRepository;
+import com.inttra.mercury.module.JestModule;
 import io.dropwizard.setup.Environment;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
 
@@ -48,6 +49,7 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
         install(new GuiceServletModule(environment));
 
         bind(Environment.class).toInstance(environment);
+        bind(ObjectMapper.class).toInstance(environment.getObjectMapper());
 
         final AmazonDynamoDB dynamoDbClient = AmazonDynamoDBClientBuilder.standard()
                 .withRegion(Regions.US_EAST_1)
@@ -91,6 +93,7 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
 
         bindRedshiftDatasource();
         bindAuditDatasource();
+        install(new JestModule(config.getElasticSearchServiceConfig()));
 
         environment.jersey().register(MultiPartFeature.class);
 

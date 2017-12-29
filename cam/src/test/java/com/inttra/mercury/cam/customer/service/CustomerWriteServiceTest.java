@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.customer.service;
 import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -36,6 +37,8 @@ public class CustomerWriteServiceTest {
     private AuditService auditService;
     @Mock
     private InttraSecurityContext userContext;
+    @Mock
+    private ElasticSearchRepository elasticSearchRepository;
 
     @InjectMocks
     private CustomerWriteService customerWriteService;

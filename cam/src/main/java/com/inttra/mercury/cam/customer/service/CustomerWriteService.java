@@ -6,6 +6,8 @@ import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.es.ElasticSearchIndex;
+import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
@@ -18,14 +20,16 @@ public class CustomerWriteService {
     private final CustomerDao customerDao;
     private final NetworkParticipantServiceClient participantServiceClient;
     private final AuditService auditService;
+    private final ElasticSearchRepository elasticSearchRepository;
     private final InttraSecurityContext userContext;
 
     @Inject
-    public CustomerWriteService(CustomerDao customerDao, NetworkParticipantServiceClient participantServiceClient, AuditService auditService, InttraSecurityContext userContext) {
+    public CustomerWriteService(CustomerDao customerDao, NetworkParticipantServiceClient participantServiceClient, AuditService auditService, InttraSecurityContext userContext, ElasticSearchRepository elasticSearchRepository) {
         this.customerDao = customerDao;
         this.participantServiceClient = participantServiceClient;
         this.auditService = auditService;
         this.userContext = userContext;
+        this.elasticSearchRepository = elasticSearchRepository;
     }
 
     public Customer addCustomer(Customer customer) {
@@ -45,6 +49,10 @@ public class CustomerWriteService {
         customer.setManagingParticipantName(controllingBranch.getName());
         auditService.fillAuditInfo(customer);
         customerDao.save(customer);
+        elasticSearchRepository.submit(
+                ElasticSearchIndex.CUSTOMER.getIndexName(),
+                ElasticSearchIndex.CUSTOMER.getIndexType(),
+                customer);
         return customer;
     }
 

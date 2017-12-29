@@ -1,0 +1,17 @@
+package com.inttra.mercury.cam.config;
+
+import com.inttra.mercury.config.ElasticSearchServiceConfig;
+import lombok.Data;
+import org.hibernate.validator.constraints.NotEmpty;
+
+@Data
+public class ElasticSearchConfig implements ElasticSearchServiceConfig {
+    @NotEmpty
+    private String endpointUrl;
+
+    @NotEmpty
+    private String region;
+
+    @NotEmpty
+    private String service;
+}
