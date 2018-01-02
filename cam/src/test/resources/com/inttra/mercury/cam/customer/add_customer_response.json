@@ -1,22 +1,22 @@
 {
-  "customerKey": "$IGNORED$",
-  "globalManagingParticipantId": 190,
-  "managingParticipantId": 100,
-  "managingParticipantName": "TEST me",
-  "name": "New customer",
-  "alias": "ALIASED",
-  "globalParent": false,
-  "address": {
-    "street1": "Interstate Pkwy",
-    "city": "Parsippany",
-    "country": "USA",
-    "subdivision": "NJ"
+  "address" : {
+    "street1" : "Interstate Pkwy",
+    "city" : "Parsippany",
+    "subdivision" : "NJ",
+    "country" : "USA"
   },
-  "audit": {
-    "createdBy": "Somename Somelastname",
-    "createdDateUtc": "2017-10-09T10:15:30",
-    "lastModifiedBy": "Somename Somelastname",
-    "lastModifiedDateUtc": "2017-10-09T10:15:30"
+  "alias" : "ALIASED",
+  "audit" : {
+    "createdBy" : "Somename Somelastname",
+    "createdDateUtc" : "2017-10-09T10:15:30",
+    "lastModifiedBy" : "Somename Somelastname",
+    "lastModifiedDateUtc" : "2017-10-09T10:15:30"
   },
-  "version": 1
+  "customerKey" : "$IGNORED$",
+  "globalManagingParticipantId" : 190,
+  "globalParent" : false,
+  "managingParticipantId" : 100,
+  "managingParticipantName" : "TEST me",
+  "name" : "New customer",
+  "version" : 1
 }

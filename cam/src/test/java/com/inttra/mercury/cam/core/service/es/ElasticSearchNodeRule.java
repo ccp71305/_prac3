@@ -9,6 +9,7 @@ import org.junit.runners.model.Statement;
 import pl.allegro.tech.embeddedelasticsearch.EmbeddedElastic;
 import pl.allegro.tech.embeddedelasticsearch.PopularProperties;
 
+import java.io.File;
 import java.net.ServerSocket;
 import java.net.URL;
 import java.util.ArrayList;
@@ -26,7 +27,7 @@ public class ElasticSearchNodeRule implements TestRule {
     private List<Consumer<JestClient>> actions = new ArrayList<>();
 
     public ElasticSearchNodeRule() {
-        this.clusterName = "testcluster" + new Random().nextInt();
+        this.clusterName = "test" + new Random().nextInt();
         this.httpPort = findFreePort();
     }
 
@@ -60,7 +61,8 @@ public class ElasticSearchNodeRule implements TestRule {
                 .withEsJavaOpts("-Xms32m -Xmx128m")
                 .withSetting(PopularProperties.HTTP_PORT, httpPort)
                 .withSetting(PopularProperties.CLUSTER_NAME, clusterName)
-                .withStartTimeout(1, MINUTES)
+                .withStartTimeout(2, MINUTES)
+                .withInstallationDirectory(new File(System.getProperty("java.io.tmpdir"), "embedded-es-temp-" + clusterName))
                 .build();
 
         embeddedElastic.start();
@@ -88,10 +90,6 @@ public class ElasticSearchNodeRule implements TestRule {
     private void stopNode() throws Exception {
         jestClient.close();
         embeddedElastic.stop();
-    }
-
-    public String getClusterName() {
-        return clusterName;
     }
 
     public int getHttpPort() {
