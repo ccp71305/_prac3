@@ -13,7 +13,6 @@ import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import lombok.extern.slf4j.Slf4j;
-import org.hibernate.validator.constraints.NotBlank;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.annotation.security.RolesAllowed;
@@ -95,7 +94,7 @@ public class ConnectionsResource {
     public Map<Integer, Boolean> verifyConnection(
             @NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
             @NotNull @QueryParam("type") ConnectionType type,
-            @NotBlank @QueryParam("module") ModuleType module,
+            @NotNull @QueryParam("module") ModuleType module,
             @NotEmpty @QueryParam("targetId") Set<Integer> idsToVerify) {
 
         return connectionSearchService.
