@@ -10,7 +10,6 @@ import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransac
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyIdentifierType;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -84,8 +83,8 @@ public class MessageSupportTest {
 		BRTransactionParty transactionParty = new BRTransactionParty();
 		transactionParty.setRole(BRTransactionPartyRole.Carrier);
 		transactionParty.setPartyINTTRACompanyId("800000");
-		input.setBrTransaction(new BRTransaction());
-		input.getBrTransaction().addTransactionParty(transactionParty);
+		input.setTransaction(new BRTransaction());
+		input.getTransaction().addTransactionParty(transactionParty);
 		input.setBookingId("12345");
 		input.setBookingState(BookingRequestStateType.BookingRequest);
 		

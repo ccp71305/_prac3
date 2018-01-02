@@ -1,13 +1,10 @@
 package com.inttra.mercury.booking.service;
 
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRProperties;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyIdentifierType;
 import com.inttra.mercury.booking.model.Party;
-import org.mockito.MockSettings;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -28,8 +25,8 @@ public class BookerLocatorTest {
 		transactionParty.setRole(BRTransactionPartyRole.Booker);
 		transactionParty.setPartyINTTRACompanyId(bookerId);
 		BookingRequestContract input = new BookingRequestContract();
-		input.setBrTransaction(new BRTransaction());
-		input.getBrTransaction().addTransactionParty(transactionParty);
+		input.setTransaction(new BRTransaction());
+		input.getTransaction().addTransactionParty(transactionParty);
 		
 		BookerLocator bookerLocator = new BookerLocator(platformService);
 
@@ -57,8 +54,8 @@ public class BookerLocatorTest {
 		transactionParty.setRole(BRTransactionPartyRole.Booker);
 		transactionParty.setPartyINTTRACompanyId(bookerId);
 		BookingRequestContract input = new BookingRequestContract();
-		input.setBrTransaction(new BRTransaction());
-		input.getBrTransaction().addTransactionParty(transactionParty);
+		input.setTransaction(new BRTransaction());
+		input.getTransaction().addTransactionParty(transactionParty);
 		
 		BookerLocator bookerLocator = new BookerLocator(platformService);
 		
@@ -78,8 +75,8 @@ public class BookerLocatorTest {
 		transactionParty.setRole(BRTransactionPartyRole.Booker);
 		transactionParty.setPartyAlias(bookerAlias);
 		BookingRequestContract input = new BookingRequestContract();
-		input.setBrTransaction(new BRTransaction());
-		input.getBrTransaction().addTransactionParty(transactionParty);
+		input.setTransaction(new BRTransaction());
+		input.getTransaction().addTransactionParty(transactionParty);
 
 
 		

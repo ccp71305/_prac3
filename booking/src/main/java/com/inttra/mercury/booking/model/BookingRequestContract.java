@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonValue;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRProperties;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
@@ -18,13 +19,14 @@ public class BookingRequestContract implements Contract {
 
   private BookingRequestStateType bookingState;
 
-  private BRProperties brProperties;
+  private BRProperties properties;
 
-  private BRTransaction brTransaction;
+  private BRTransaction transaction;
 
   @DynamoDBIgnore
+  @JsonIgnore
   public Optional<BRTransactionParty> getSinglePartyOfType(PartyRole pr) {
-    return this.brTransaction.getParties().stream().filter(x -> x.getPartyRole() == pr).findFirst();
+    return this.transaction.getParties().stream().filter(x -> x.getPartyRole() == pr).findFirst();
   }
 
   @DynamoDBIgnore
@@ -39,21 +41,26 @@ public class BookingRequestContract implements Contract {
   }
 
   @DynamoDBIgnore
+  @JsonIgnore
   public String getShipperId() {
     return getPartyID(PartyRole.Shipper);
   }
 
   @DynamoDBIgnore
+  @JsonIgnore
   public String getForwarderId() {
     return getPartyID(PartyRole.Forwarder);
   }
 
   @DynamoDBIgnore
+  @JsonIgnore
   public String getBookerId() {
     return getPartyID(PartyRole.Booker);
   }
 
   @Override
+  @DynamoDBIgnore
+  @JsonIgnore
   public Party getCarrier() {
     Optional<BRTransactionParty> party = getSinglePartyOfType(PartyRole.Carrier);
     if (party.isPresent()) {
@@ -63,10 +70,14 @@ public class BookingRequestContract implements Contract {
   }
 
   @Override
+  @DynamoDBIgnore
+  @JsonIgnore
   public String getBookingId() {
-    return this.brProperties.getBookingId();
+    return this.properties.getBookingId();
   }
 
+  @DynamoDBIgnore
+  @JsonIgnore
   public Party getBooker() {
     Optional<BRTransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
     if (party.isPresent()) {
@@ -76,25 +87,33 @@ public class BookingRequestContract implements Contract {
   }
 
   @Override
+  @DynamoDBIgnore
+  @JsonIgnore
   public BookingState getBookingStateValue() {
     return this.getBookingState().getValue();
   }
 
   @Override
+  @DynamoDBIgnore
+  @JsonIgnore
   public String getCarrierReferenceNumber() {
-    return this.brProperties.getCarrierReferenceNumber();
+    return this.properties.getCarrierReferenceNumber();
   }
 
   @Override
+  @DynamoDBIgnore
+  @JsonIgnore
   public String getShipmentId() {
-    return this.brProperties.getShipmentId();
+    return this.properties.getShipmentId();
   }
 
   @Override
+  @DynamoDBIgnore
+  @JsonIgnore
   public void setBookingId(String bookingId) {
-    if(brProperties == null){
-      this.brProperties = new BRProperties();
+    if(properties == null){
+      this.properties = new BRProperties();
     }
-    this.brProperties.setBookingId(bookingId);
+    this.properties.setBookingId(bookingId);
   }
 }

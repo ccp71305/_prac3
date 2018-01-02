@@ -17,7 +17,7 @@ public class BRTransaction {
 
     private List<String> routingInstructions = new ArrayList<String>();
 
-    private List<BRTransactionLocation> brTransactionLocations =
+    private List<BRTransactionLocation> transactionLocations =
             new ArrayList<BRTransactionLocation>();
 
     private List<BRCharge> charges = new ArrayList<BRCharge>();
@@ -39,7 +39,7 @@ public class BRTransaction {
         this.generalComments.add(comment);
     }
 
-    public void addroutingInstruction(String routingInstruction) {
+    public void addRoutingInstruction(String routingInstruction) {
         if (this.routingInstructions == null) {
             this.routingInstructions = new ArrayList<String>();
         }
@@ -89,10 +89,10 @@ public class BRTransaction {
     }
 
     public void addTransactionLocation(BRTransactionLocation brTransactionLocation) {
-        if (this.brTransactionLocations == null) {
-            this.brTransactionLocations = new ArrayList<BRTransactionLocation>();
+        if (this.transactionLocations == null) {
+            this.transactionLocations = new ArrayList<BRTransactionLocation>();
         }
-        this.brTransactionLocations.add(brTransactionLocation);
+        this.transactionLocations.add(brTransactionLocation);
     }
 
 }

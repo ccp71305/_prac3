@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
@@ -15,6 +16,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
+@JsonPropertyOrder({ "sequenceNumber", "stage", "carrierScac", "mode", "means", "vesselName", "lloydsCode" , "vesselFlagCountry" , "serviceName" , "conveyanceNumber" , "startLocation" , "endLocation" })
 public class BRLeg {
 
   private String sequenceNumber;

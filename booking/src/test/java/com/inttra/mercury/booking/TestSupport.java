@@ -52,5 +52,16 @@ public final class TestSupport {
 		return om.readValue(getResource(resource), clazz);
 	}
 
+	public static <E> E getRandomEnumValue(Class<E> enumObj){
+		return enumObj.getEnumConstants()[new Random().nextInt(enumObj.getEnumConstants().length)];
+	}
+
+	public static final Integer getRandomNumber(){
+		return new Random().nextInt(10000);
+	}
+
+	public static final Double getRandomDoubleValue(){
+		return new Random().nextDouble() * 1000;
+	}
 
 }

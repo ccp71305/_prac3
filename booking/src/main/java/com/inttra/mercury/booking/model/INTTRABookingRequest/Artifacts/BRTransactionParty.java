@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.BaseParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
@@ -17,6 +18,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
+@JsonPropertyOrder({ "role" , "partyINTTRACompanyId" , "partyAlias" , "partyName" , "dunsNumber" , "passThroughCode" , "address" , "contacts" , "requestedDocuments"})
 public class BRTransactionParty extends BaseParty implements Party {
 
   private BRTransactionPartyRole role;

@@ -1,5 +1,5 @@
 server:
-  type: default
+  type: sample
   rootPath: /booking
   applicationContextPath: /
   adminContextPath: /admin

@@ -17,13 +17,13 @@ public class BookingConfirmContract implements Contract {
 
   private BookingConfirmationStateType bookingState;
 
-  private BCProperties bcProperties;
+  private BCProperties properties;
 
-  private BCTransaction bcTransaction;
+  private BCTransaction transaction;
 
   @DynamoDBIgnore
   public Optional<BCTransactionParty> getSinglePartyOfType(PartyRole pr) {
-    return bcTransaction.getParties().stream().filter(x -> x.getPartyRole() == pr).findFirst();
+    return transaction.getParties().stream().filter(x -> x.getPartyRole() == pr).findFirst();
   }
 
   @DynamoDBIgnore
@@ -62,7 +62,7 @@ public class BookingConfirmContract implements Contract {
 
   @Override
   public String getBookingId() {
-    return bcProperties.getBookingId();
+    return properties.getBookingId();
   }
 
   public Party getBooker() {
@@ -80,16 +80,16 @@ public class BookingConfirmContract implements Contract {
 
   @Override
   public String getCarrierReferenceNumber() {
-    return getBcProperties().getCarrierReferenceNumber();
+    return getProperties().getCarrierReferenceNumber();
   }
 
   @Override
   public String getShipmentId() {
-    return getBcProperties().getShipmentId();
+    return getProperties().getShipmentId();
   }
 
   @Override
   public void setBookingId(String bookingId) {
-    this.bcProperties.setBookingId(bookingId);
+    this.properties.setBookingId(bookingId);
   }
 }

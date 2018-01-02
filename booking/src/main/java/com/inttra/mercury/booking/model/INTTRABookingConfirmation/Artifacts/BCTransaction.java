@@ -24,7 +24,7 @@ public class BCTransaction {
 
     private List<String> carrierReasonForChange = new ArrayList<String>();
 
-    private List<BCTransactionLocation> bcTransactionLocations =
+    private List<BCTransactionLocation> transactionLocations =
             new ArrayList<BCTransactionLocation>();
 
     private List<BCCharge> acknowledgedCharges = new ArrayList<BCCharge>();
@@ -82,10 +82,10 @@ public class BCTransaction {
     }
 
     public void addTransactionLocation(BCTransactionLocation bcTransactionLocation) {
-        if (this.bcTransactionLocations == null) {
-            this.bcTransactionLocations = new ArrayList<BCTransactionLocation>();
+        if (this.transactionLocations == null) {
+            this.transactionLocations = new ArrayList<BCTransactionLocation>();
         }
-        this.bcTransactionLocations.add(bcTransactionLocation);
+        this.transactionLocations.add(bcTransactionLocation);
     }
 
     public void addGeneralComment(String comment) {

@@ -4,9 +4,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyIdentifierType;
 import com.inttra.mercury.booking.model.Party;
-import org.junit.Ignore;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -27,8 +25,8 @@ public class CarrierLocatorTest {
 		BRTransactionParty transactionParty = new BRTransactionParty();
 		transactionParty.setRole(BRTransactionPartyRole.Carrier);
 		transactionParty.setPartyINTTRACompanyId(carrierId);
-		input.setBrTransaction(new BRTransaction());
-		input.getBrTransaction().addTransactionParty(transactionParty);
+		input.setTransaction(new BRTransaction());
+		input.getTransaction().addTransactionParty(transactionParty);
 		
 		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 
@@ -55,8 +53,8 @@ public class CarrierLocatorTest {
 		BRTransactionParty transactionParty = new BRTransactionParty();
 		transactionParty.setRole(BRTransactionPartyRole.Carrier);
 		transactionParty.setPartyINTTRACompanyId(carrierId);
-		input.setBrTransaction(new BRTransaction());
-		input.getBrTransaction().addTransactionParty(transactionParty);
+		input.setTransaction(new BRTransaction());
+		input.getTransaction().addTransactionParty(transactionParty);
 
 		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 		
@@ -83,8 +81,8 @@ public class CarrierLocatorTest {
 		transactionParty2.setRole(BRTransactionPartyRole.Booker);
 		transactionParty2.setPartyINTTRACompanyId(aliasOwner);
 
-		input.setBrTransaction(new BRTransaction());
-		input.getBrTransaction().addTransactionParty(transactionParty);
+		input.setTransaction(new BRTransaction());
+		input.getTransaction().addTransactionParty(transactionParty);
 
 		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 
@@ -105,8 +103,8 @@ public class CarrierLocatorTest {
 		BRTransactionParty transactionParty = new BRTransactionParty();
 		transactionParty.setRole(BRTransactionPartyRole.Carrier);
 		transactionParty.setPartyAlias(carrierScac);
-		input.setBrTransaction(new BRTransaction());
-		input.getBrTransaction().addTransactionParty(transactionParty);
+		input.setTransaction(new BRTransaction());
+		input.getTransaction().addTransactionParty(transactionParty);
 		
 		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 
@@ -137,13 +135,13 @@ public class CarrierLocatorTest {
 		BRTransactionParty transactionParty = new BRTransactionParty();
 		transactionParty.setRole(BRTransactionPartyRole.Carrier);
 		transactionParty.setPartyAlias(carrierAlias);
-		input.setBrTransaction(new BRTransaction());
-		input.getBrTransaction().addTransactionParty(transactionParty);
+		input.setTransaction(new BRTransaction());
+		input.getTransaction().addTransactionParty(transactionParty);
 
 		transactionParty = new BRTransactionParty();
 		transactionParty.setRole(BRTransactionPartyRole.Booker);
 		transactionParty.setPartyINTTRACompanyId(aliasOwner);
-		input.getBrTransaction().addTransactionParty(transactionParty);
+		input.getTransaction().addTransactionParty(transactionParty);
 		
 		CarrierLocator carrierLocator = new CarrierLocator(platformService);
 
