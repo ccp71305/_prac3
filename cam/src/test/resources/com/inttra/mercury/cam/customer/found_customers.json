@@ -1,24 +1,24 @@
 [
   {
-    "customerKey": "$IGNORED$",
-    "globalManagingParticipantId": 190,
-    "managingParticipantId": 100,
-    "managingParticipantName": "TEST me",
-    "name": "Asimiline Maldonado",
-    "alias": "SOLAREN GENMY",
-    "globalParent": true,
     "address": {
       "street1": "265 Brighton Avenue",
       "city": "Cressey",
-      "country": "Kyrgyzstan",
-      "subdivision": "Tennessee"
+      "subdivision": "Tennessee",
+      "country": "Kyrgyzstan"
     },
+    "alias": "SOLAREN GENMY",
     "audit": {
       "createdBy": "Somename Somelastname",
       "createdDateUtc": "2017-10-09T10:15:30",
       "lastModifiedBy": "Somename Somelastname",
       "lastModifiedDateUtc": "2017-10-09T10:15:30"
     },
+    "customerKey": "$IGNORED$",
+    "globalManagingParticipantId": 190,
+    "globalParent": true,
+    "managingParticipantId": 100,
+    "managingParticipantName": "TEST me",
+    "name": "Asimiline Maldonado",
     "version": 1
   }
 ]
