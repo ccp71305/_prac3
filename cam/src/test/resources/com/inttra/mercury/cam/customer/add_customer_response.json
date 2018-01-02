@@ -1,9 +1,9 @@
 {
   "address" : {
-    "street1" : "Interstate Pkwy",
     "city" : "Parsippany",
-    "subdivision" : "NJ",
-    "country" : "USA"
+    "country" : "USA",
+    "street1" : "Interstate Pkwy",
+    "subdivision" : "NJ"
   },
   "alias" : "ALIASED",
   "audit" : {

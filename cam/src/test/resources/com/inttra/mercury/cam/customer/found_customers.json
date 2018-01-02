@@ -1,10 +1,10 @@
 [
   {
     "address": {
-      "street1": "265 Brighton Avenue",
       "city": "Cressey",
-      "subdivision": "Tennessee",
-      "country": "Kyrgyzstan"
+      "country": "Kyrgyzstan",
+      "street1": "265 Brighton Avenue",
+      "subdivision": "Tennessee"
     },
     "alias": "SOLAREN GENMY",
     "audit": {
