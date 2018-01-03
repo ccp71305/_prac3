@@ -46,9 +46,9 @@ public class BookingResource {
   public BookingResponse<BookingView> getBooking(
       @Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId)
       throws Exception {
-    BookingView bv = bookingService.getBooking(sc.getUserPrincipal(), bookingId);
-    if (bv != null) {
-      return new BookingResponse<BookingView>(bv);
+    BookingView bookingView = bookingService.getBooking(sc.getUserPrincipal(), bookingId);
+    if (bookingView != null) {
+      return new BookingResponse<BookingView>(bookingView);
     } else {
       throw new NotFoundException(
           messages.resolveMessage(
@@ -62,8 +62,8 @@ public class BookingResource {
   @Path("/")
   public BookingResponse<BookingResult> handle(
       @Context SecurityContext sc, @Valid BookingRequestContract i) throws Exception {
-    BookingResult br = bookingService.handle(sc.getUserPrincipal(), i);
-    return new BookingResponse<BookingResult>(br);
+    BookingResult bookingResult = bookingService.handle(sc.getUserPrincipal(), i);
+    return new BookingResponse<BookingResult>(bookingResult);
   }
 
   @Timed
