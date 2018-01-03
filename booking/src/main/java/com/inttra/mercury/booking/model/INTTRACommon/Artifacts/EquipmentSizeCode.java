@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,6 +12,7 @@ import java.math.BigDecimal;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonPropertyOrder({"sizeCodeType","sizeCodeValue","sizeCodeDescription"})
 public class EquipmentSizeCode {
     private EquipmentSizeCodeType sizeCodeType;
 

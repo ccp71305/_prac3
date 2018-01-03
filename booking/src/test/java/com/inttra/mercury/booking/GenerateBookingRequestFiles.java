@@ -20,10 +20,12 @@ import org.codehaus.jackson.map.SerializationConfig;
 import org.codehaus.jackson.schema.JsonSchema;
 import org.junit.Test;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
+import java.lang.reflect.*;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
 
 
@@ -46,12 +48,119 @@ public class GenerateBookingRequestFiles {
     @Test
     public void generateSampleFiles() throws Exception{
 
-        Contract contract = getBookingMaxRequest();
+        Contract contract = getBookingMaxRequest2();
         com.fasterxml.jackson.databind.ObjectMapper mapper1 = new com.fasterxml.jackson.databind.ObjectMapper();
         mapper1.setVisibility(PropertyAccessor.FIELD, JsonAutoDetect.Visibility.ANY);
         mapper1.setVisibility(PropertyAccessor.GETTER, JsonAutoDetect.Visibility.NONE);
         //mapper1.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         System.out.println(mapper1.writerWithDefaultPrettyPrinter().writeValueAsString(contract));
+    }
+
+    private BookingRequestContract getBookingMaxRequest2()throws  Exception{
+
+        return (BookingRequestContract)getObject(BookingRequestContract.class);
+    }
+
+    private Object getObject(Class objectClass) throws Exception{
+
+        Method setMethod;
+        String setMethodName;
+        Object resultObj = null;
+        Object object = null;
+        String fieldName = "";
+
+        try {
+            if (objectClass.equals(String.class) || objectClass.equals(Integer.class) || objectClass.isEnum() || objectClass.equals(BigInteger.class)
+                    || objectClass.equals(BigDecimal.class) || objectClass.equals(Boolean.class)) {
+                    resultObj = getData(objectClass,"");
+                    return resultObj;
+            } else {
+                object = objectClass.getConstructor().newInstance();
+                List<Field> allFields = new ArrayList<Field>();
+                for (Field field : getAllFields(allFields,objectClass)) {
+                    setMethodName = getSetMethodName(field.getName());
+                    setMethod = objectClass.getMethod(setMethodName, field.getType());
+                    fieldName = field.getName();
+
+                    try {
+                        if (field.getType().equals(String.class) ||
+                                field.getType().isEnum() ||
+                                field.getType().equals(Integer.class) ||
+                                field.getType().equals(BigInteger.class) ||
+                                field.getType().equals(BigDecimal.class) ||
+                                field.getType().equals(Boolean.class) ) {
+                            resultObj = getData(field.getType(),field.getName());
+                        } else if (field.getType().equals(List.class)) {
+                            resultObj = getListObject(field);
+                        } else if (field.getType().getName().contains("com.inttra.mercury.booking.model")) {
+                            resultObj = getObject(field.getType());
+                        }
+
+                    } catch (Exception ex) {
+                        System.out.println("Error1: " + ex.getMessage());
+                    }
+                    setMethod.invoke(object, resultObj);
+
+                }
+            }
+        }
+        catch(Exception ex) {
+            System.out.println("Error2: " + fieldName + " : " + ex.getMessage());
+        }
+
+        return object;
+    }
+
+    private List<Field> getAllFields(List<Field> fields, Class<?> type) {
+        fields.addAll(Arrays.asList(type.getDeclaredFields()));
+
+        if (type.getSuperclass() != null) {
+            getAllFields(fields, type.getSuperclass());
+        }
+
+        return fields;
+    }
+
+
+
+    private Object getData(Class classObject, String fieldName){
+        Object resultObj = null;
+        if (classObject.equals(String.class)) {
+            resultObj = TestSupport.genRandomString(fieldName.toUpperCase() + "_");
+        } else if (classObject.isEnum()) {
+            resultObj = TestSupport.getRandomEnumValue(classObject);
+        } else if(classObject.equals(Integer.class)){
+            resultObj = TestSupport.getRandomNumber();
+        } else if(classObject.equals(BigInteger.class)){
+            resultObj = BigInteger.valueOf(TestSupport.getRandomNumber());
+        } else if(classObject.equals(BigDecimal.class)){
+            resultObj = BigDecimal.valueOf(TestSupport.getRandomDoubleValue());
+        }else if(classObject.equals(Boolean.class)){
+            resultObj = true;
+        }else if(classObject.equals(List.class)){
+            resultObj = null;
+        }else if (classObject.getName().contains("com.inttra.mercury.booking.model")) {
+            resultObj = null;
+        }
+
+        return resultObj;
+    }
+
+    private Object getListObject(Field field) throws Exception{
+        ParameterizedType pt = (ParameterizedType) field.getGenericType();
+        Type type =  pt.getActualTypeArguments()[0];
+        Class clazz = Class.forName("java.util.ArrayList");
+        Object result = clazz.newInstance();
+        Method addMethod = result.getClass().getMethod("add",Object.class);
+
+        addMethod.invoke(result,getObject(Class.forName(type.getTypeName())));
+        addMethod.invoke(result,getObject(Class.forName(type.getTypeName())));
+
+        return result;
+    }
+
+    private String getSetMethodName(String fieldName){
+        return "set"+fieldName.substring(0,1).toUpperCase() + fieldName.substring(1,fieldName.length());
     }
 
     private BookingRequestContract getBookingMaxRequest()throws  Exception{
@@ -78,8 +187,8 @@ public class GenerateBookingRequestFiles {
 
         properties.setTotalEquipmentCount(BigInteger.valueOf(TestSupport.getRandomNumber()));
         properties.setTotalPackageCount(BigInteger.valueOf(TestSupport.getRandomNumber()));
-        properties.setTotalGrossWeight(new Weight(WeightType.KGM, BigDecimal.valueOf(TestSupport.getRandomDoubleValue())));
-        properties.setTotalGrossVolume(new Volume(VolumeType.FTQ,BigDecimal.valueOf(TestSupport.getRandomDoubleValue())));
+        properties.setTotalGrossWeight(TestSupport.genRandomWeight());
+        properties.setTotalGrossVolume(TestSupport.genRandomVolume());
         properties.setCargoHazardousIndicator(false);
         properties.setCargoEnvironmentalPollutantIndicator(true);
         properties.setCargoControlledEnvironmentIndicator(false);
@@ -171,6 +280,37 @@ public class GenerateBookingRequestFiles {
         equipment.setCount(TestSupport.getRandomNumber());
         equipment.setIdentifierIsActual(true);
         equipment.setIdentifierValue(TestSupport.genRandomString("IDENTFIER_VAL_"));
+        equipment.setEquipmentSizeCode(
+                new EquipmentSizeCode(
+                        TestSupport.getRandomEnumValue(EquipmentSizeCodeType.class),
+                        BigDecimal.valueOf(TestSupport.getRandomDoubleValue()),
+                        TestSupport.genRandomString("CODE_DESCRIP_")));
+
+        equipment.setSupplierType(TestSupport.getRandomEnumValue(EquipmentSupplierType.class));
+        equipment.setServiceType(TestSupport.getRandomEnumValue(ServiceType.class));
+        equipment.setFullIndicator(true);
+        equipment.setNetWeight(TestSupport.genRandomWeight());
+        equipment.setNetVolume(TestSupport.genRandomVolume());
+
+        equipment.addReference(new EquipmentReference(TestSupport.getRandomEnumValue(EquipmentReferenceType.class),TestSupport.genRandomString("REF_VALUE_")));
+        equipment.addReference(new EquipmentReference(TestSupport.getRandomEnumValue(EquipmentReferenceType.class),TestSupport.genRandomString("REF_VALUE_")));
+        equipment.addReference(new EquipmentReference(TestSupport.getRandomEnumValue(EquipmentReferenceType.class),TestSupport.genRandomString("REF_VALUE_")));
+
+        equipment.addComment(TestSupport.genRandomSentence());
+        equipment.addComment(TestSupport.genRandomSentence());
+
+        ReeferDetails reeferDetails = new ReeferDetails();
+        reeferDetails.setInactiveReeferIndicator(true);
+        reeferDetails.setTemperature(TestSupport.genRandomTemperature());
+        reeferDetails.setVentSetting(TestSupport.getRandomEnumValue(VentSettingType.class));
+        reeferDetails.setAirFlow(TestSupport.genRandomAirFlowValue());
+        reeferDetails.setHumidificationRequested(false);
+        reeferDetails.setHumidityPercentage(TestSupport.genRandomHumidityPercentage());
+        reeferDetails.setGensetRequested(true);
+
+
+
+
 
 
 

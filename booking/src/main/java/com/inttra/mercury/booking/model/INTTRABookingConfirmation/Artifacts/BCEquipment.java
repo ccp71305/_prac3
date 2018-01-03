@@ -22,7 +22,7 @@ import java.util.List;
 @DynamoDBDocument
 public class BCEquipment {
 
-  private int count;
+  private Integer count;
 
   private List<BCEquipmentIdentifier> equipmentIdentifiers = new ArrayList<BCEquipmentIdentifier>();
 

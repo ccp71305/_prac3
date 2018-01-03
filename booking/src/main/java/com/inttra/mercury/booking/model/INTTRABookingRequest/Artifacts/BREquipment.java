@@ -18,7 +18,7 @@ import java.util.List;
 @DynamoDBDocument
 public class BREquipment {
 
-  private int count;
+  private Integer count;
 
   private Boolean identifierIsActual;
 

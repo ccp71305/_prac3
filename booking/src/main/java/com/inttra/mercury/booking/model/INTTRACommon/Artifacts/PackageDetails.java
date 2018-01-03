@@ -21,7 +21,7 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class PackageDetails {
 
-  private int count;
+  private Integer count;
 
   private String typeCode;
   private String typeValue;
