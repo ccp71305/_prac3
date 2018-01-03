@@ -20,6 +20,7 @@ import org.codehaus.jackson.map.SerializationConfig;
 import org.codehaus.jackson.schema.JsonSchema;
 import org.junit.Test;
 
+import java.io.File;
 import java.lang.reflect.*;
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -52,8 +53,14 @@ public class GenerateBookingRequestFiles {
         com.fasterxml.jackson.databind.ObjectMapper mapper1 = new com.fasterxml.jackson.databind.ObjectMapper();
         mapper1.setVisibility(PropertyAccessor.FIELD, JsonAutoDetect.Visibility.ANY);
         mapper1.setVisibility(PropertyAccessor.GETTER, JsonAutoDetect.Visibility.NONE);
-        //mapper1.setSerializationInclusion(JsonInclude.Include.NON_NULL);
-        System.out.println(mapper1.writerWithDefaultPrettyPrinter().writeValueAsString(contract));
+
+        String filePath = System.getProperty("user.dir") + "\\BookingRequestSample.json";
+        File file = new File(filePath);
+        if(file.exists()){
+            file.delete();
+        }
+        mapper1.writerWithDefaultPrettyPrinter().writeValue(file,contract);
+        System.out.println("File saved: " + filePath);
     }
 
     private BookingRequestContract getBookingMaxRequest2()throws  Exception{
@@ -155,6 +162,9 @@ public class GenerateBookingRequestFiles {
 
         addMethod.invoke(result,getObject(Class.forName(type.getTypeName())));
         addMethod.invoke(result,getObject(Class.forName(type.getTypeName())));
+        addMethod.invoke(result,getObject(Class.forName(type.getTypeName())));
+        addMethod.invoke(result,getObject(Class.forName(type.getTypeName())));
+        addMethod.invoke(result,getObject(Class.forName(type.getTypeName())));
 
         return result;
     }
@@ -163,6 +173,9 @@ public class GenerateBookingRequestFiles {
         return "set"+fieldName.substring(0,1).toUpperCase() + fieldName.substring(1,fieldName.length());
     }
 
+
+    // region Obsolete methods
+    /*
     private BookingRequestContract getBookingMaxRequest()throws  Exception{
         BookingRequestContract requestContract = new BookingRequestContract();
         requestContract.setBookingState(BookingRequestStateType.BookingRequest);
@@ -317,9 +330,6 @@ public class GenerateBookingRequestFiles {
         return equipment;
     }
 
-
-
-
     private BRReference getReference(){
         BRReference reference = new BRReference();
         reference.setReferenceType(TestSupport.getRandomEnumValue(BRReferenceType.class));
@@ -355,7 +365,6 @@ public class GenerateBookingRequestFiles {
         charge.setChargeParty(chargeParty);
         return charge;
     }
-
 
     private <E> E getLocation(Class<E> locationClass) throws  Exception{
         Object locationObject = locationClass.getConstructor().newInstance(); // use No arguments Contructor.
@@ -504,4 +513,8 @@ public class GenerateBookingRequestFiles {
         cntct.addPhone(TestSupport.getRandomNumber().toString());
         return  cntct;
     }
+
+    */
+
+    //endregion Obsolete methods
 }
