@@ -4,10 +4,8 @@ import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.exceptions.InputValidationException;
-import com.inttra.mercury.connections.model.Connection;
-import com.inttra.mercury.connections.model.ConnectionType;
-import com.inttra.mercury.connections.model.MigrationCustomer;
-import com.inttra.mercury.connections.model.ParticipantInvitation;
+import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
+import com.inttra.mercury.connections.model.*;
 import com.inttra.mercury.connections.service.ConnectionInvitationService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
@@ -133,6 +131,24 @@ public class ConnectionsResource {
     public List<MigrationCustomer> getCustomers(@NotNull @Min(0) @QueryParam("from") Integer from,
                                                 @NotNull @Min(1) @QueryParam("size") Integer size) {
         return connectionSearchService.getCustomers(from, size);
+    }
+
+    @POST
+    @Timed
+    @Path("/connect")
+    @RolesAllowed({"CONNECTION_EDIT"})
+    public Optional<Connection> connectCustomer(@Context SecurityContext securityContext,
+                                               @NotNull @Valid ParticipantConnection participantConnection) {
+        try {
+            final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
+            final Integer inttraCompanyId = Optional.ofNullable(principal)
+                    .map(InttraPrincipal::getCompanyId)
+                    .orElseThrow(ClientNotFoundException::new);
+
+            return connectionInvitationService.connect(inttraCompanyId, participantConnection);
+        } catch (ClientNotFoundException | ParticipantNotFoundException e) {
+            throw new NotFoundException(e.getMessage());
+        }
     }
 }
 

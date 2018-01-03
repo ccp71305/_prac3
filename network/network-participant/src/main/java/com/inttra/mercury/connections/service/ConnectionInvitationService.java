@@ -1,23 +1,28 @@
 package com.inttra.mercury.connections.service;
 
+import com.google.common.collect.Sets;
 import com.google.inject.Inject;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
-import com.inttra.mercury.connections.model.Connection;
-import com.inttra.mercury.connections.model.ConnectionDetails;
-import com.inttra.mercury.connections.model.ConnectionType;
-import com.inttra.mercury.connections.model.ParticipantInvitation;
+import com.inttra.mercury.connections.exceptions.InputValidationException;
+import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
+import com.inttra.mercury.connections.model.*;
 import com.inttra.mercury.connections.persistence.ConnectionsDao;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import com.sun.tools.classfile.Opcode;
 import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
 
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public class ConnectionInvitationService {
     public static final String MODULE = ModuleType.ContainerAllocationManagement.toString();
@@ -63,6 +68,50 @@ public class ConnectionInvitationService {
             return Optional.of(new Connection(managingParticipant, alias, invitedParticipant, newParticipantsGlobalParent.orElse(null)));
         }
         return Optional.empty();
+    }
+
+    @Transactional
+    public Optional<Connection> connect(Integer inttraCompanyId, ParticipantConnection participantConnection) throws ClientNotFoundException, ParticipantNotFoundException {
+        Optional<NetworkParticipant> clientByInttraCompanyId = networkParticipantService.findNetworkParticipant(inttraCompanyId);
+        if (clientByInttraCompanyId.isPresent()) {
+            final NetworkParticipant client = clientByInttraCompanyId.get();
+            final int clientParentId = NetworkParticipantService.getGlobalParentId(client);
+
+            Optional<NetworkParticipant> invitedParticipant = networkParticipantService.getNetworkParticipantById(participantConnection.getTargetNetworkParticipantId());
+            final int invitedParticipantId = invitedParticipant.orElseThrow(ParticipantNotFoundException::new).getId();
+
+            Optional<NetworkParticipant> managingParticipant = networkParticipantService.getNetworkParticipantById(participantConnection.getManagingParticipantId());
+            final int managingParticipantId = managingParticipant.orElseThrow(ClientNotFoundException::new).getId();
+
+            Optional<NetworkParticipant> newParticipantsGlobalParent = Optional.empty();
+
+            validateConnection(clientParentId, invitedParticipantId);
+
+            if (invitedParticipant.get().getGlobalParentId() > 0) {
+                newParticipantsGlobalParent = networkParticipantService.getNetworkParticipantById(invitedParticipant.get().getGlobalParentId());
+            }
+
+            saveConnectionDetails(clientParentId, managingParticipantId, invitedParticipantId);
+
+            Optional<Alias> newAlias = Optional.empty();
+            if (StringUtils.isNotBlank(participantConnection.getAlias())) {
+                final Alias alias = new Alias(OwnerEntityType.PARTICIPANT, clientParentId, invitedParticipantId, participantConnection.getAlias(), true, true);
+                newAlias = aliasService.create(alias);
+            }
+
+            String alias = newAlias.map(Alias::getAlias).orElse(null);
+            return Optional.of(new Connection(managingParticipant.get(), alias, invitedParticipant.get(), newParticipantsGlobalParent.orElse(null)));
+        }
+        return Optional.empty();
+    }
+
+    private void validateConnection(int clientParentId, int invitedParticipantId) {
+        List<ConnectionDetails> connectionDetailsList = connectionsDao.searchConnectionDetails(
+                new ConnectionsSearchCriteria(null, ModuleType.ContainerAllocationManagement, clientParentId, null, false));
+
+        connectionDetailsList.forEach(connectionDetails ->
+                            {if (connectionDetails.getTargetNetworkParticipantId() == invitedParticipantId)
+                                {throw new InputValidationException(Sets.newHashSet("Connection Already Exists"));}});
     }
 
     private NetworkParticipant getManagingParticipant(ParticipantInvitation invitation, NetworkParticipant client) {
