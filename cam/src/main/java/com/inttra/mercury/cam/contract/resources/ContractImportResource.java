@@ -43,6 +43,10 @@ public class ContractImportResource {
     @RolesAllowed({"CONTRACT_EDIT"})
     public Response importContracts(@FormDataParam("file") InputStream fileInputStream,
                                     @Context SecurityContext securityContext) {
+
+        if (fileInputStream == null) {
+            throw new WebApplicationException("No file parameter specified.", Response.Status.BAD_REQUEST);
+        }
         User user = (User) securityContext.getUserPrincipal();
         try {
             List<Contract> contractImportItems = contractImportService.importContracts(user, fileInputStream);

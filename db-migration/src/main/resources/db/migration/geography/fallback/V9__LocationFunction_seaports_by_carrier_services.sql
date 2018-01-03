@@ -1,0 +1,4 @@
+INSERT INTO `LocationFunction` (`locationReferenceId`, `functionCode`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`, `active`) Values (239900, 'seaport', '2017-12-05 12:00:00', 'admin', '2017-12-13 12:00:00', 'admin', NULL);
+INSERT INTO `LocationFunction` (`locationReferenceId`, `functionCode`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`, `active`) Values (277608, 'seaport', '2017-12-05 12:00:00', 'admin', '2017-12-13 12:00:00', 'admin', NULL);
+INSERT INTO `LocationFunction` (`locationReferenceId`, `functionCode`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`, `active`) Values (286420, 'seaport', '2017-12-05 12:00:00', 'admin', '2017-12-13 12:00:00', 'admin', NULL);
+INSERT INTO `LocationFunction` (`locationReferenceId`, `functionCode`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`, `active`) Values (287235, 'seaport', '2017-12-05 12:00:00', 'admin', '2017-12-13 12:00:00', 'admin', NULL);

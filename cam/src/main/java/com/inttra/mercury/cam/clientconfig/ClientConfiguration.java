@@ -23,7 +23,7 @@ import javax.validation.constraints.Min;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@DynamoDBTable(tableName = "ClientConfiguration")
+@DynamoDBTable(tableName = "clientconfiguration")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ClientConfiguration implements Versioned, Auditable {
 

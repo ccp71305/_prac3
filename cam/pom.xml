@@ -36,6 +36,7 @@
         <mybatis.version>3.4.5</mybatis.version>
         <h2.version>1.4.196</h2.version>
         <commons-io.version>2.6</commons-io.version>
+        <elasticsearch.version>5.3.3</elasticsearch.version>
     </properties>
 
     <dependencies>
@@ -207,6 +208,30 @@
             <type>so</type>
             <scope>test</scope>
         </dependency>
+
+        <!-- es dependencies -->
+        <dependency>
+            <groupId>org.elasticsearch</groupId>
+            <artifactId>elasticsearch</artifactId>
+            <version>${elasticsearch.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.searchbox</groupId>
+            <artifactId>jest</artifactId>
+            <version>${elasticsearch.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-to-slf4j</artifactId>
+            <version>2.7</version>
+        </dependency>
+        <dependency>
+            <groupId>pl.allegro.tech</groupId>
+            <artifactId>embedded-elasticsearch</artifactId>
+            <version>2.3.0</version>
+            <scope>testCompile</scope>
+        </dependency>
+        <!-- end of es dependencies -->
     </dependencies>
     <build>
         <finalName>cam-${project.version}</finalName>

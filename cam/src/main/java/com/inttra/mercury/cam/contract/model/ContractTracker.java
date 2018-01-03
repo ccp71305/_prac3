@@ -18,7 +18,7 @@ import lombok.EqualsAndHashCode;
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-@DynamoDBTable(tableName = "CAM_CONTRACT_TRACKER")
+@DynamoDBTable(tableName = "contracttracker")
 @EqualsAndHashCode(of = {"contractId", "forecastId", "supplyId"})
 public class ContractTracker implements Versioned {
 

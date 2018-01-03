@@ -49,6 +49,13 @@ serviceDefinitions:
 
 dynamoDBPrefix: [your_network_id_here]_inttra_dev_cfast_
 
+# Create your own with (replace DEV-NAME and DEV-ACC):
+# aws es create-elasticsearch-domain --domain-name DEV-NAME-inttra-dev-cfast --elasticsearch-version 5.3 --elasticsearch-cluster-config InstanceType=t2.small.elasticsearch,InstanceCount=1 --ebs-options EBSEnabled=true,VolumeType=gp2,VolumeSize=10 --access-policies '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":["arn:aws:iam::081020446316:user/DEV-ACC","arn:aws:iam::081020446316:role/INTTRA-ECS-INT-CAM-Task"]},"Action":["es:*"]}]}'
+elasticSearchServiceConfig:
+  endpointUrl: https://search-ibo001-inttra-dev-cfast-qdk2z2doyc6xme7jv26bdxswri.us-east-1.es.amazonaws.com
+  region: us-east-1
+  service: es
+
 redshiftDataSource:
   driverClass: com.amazon.redshift.jdbc42.Driver
   # plain text user. Use `${awsps:/key}` placeholder to use Parameter Store (set up EC2 -> Parameter Store)

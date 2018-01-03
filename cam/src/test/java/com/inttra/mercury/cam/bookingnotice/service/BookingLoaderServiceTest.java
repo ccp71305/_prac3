@@ -71,16 +71,6 @@ public class BookingLoaderServiceTest {
     }
 
     @Test
-    public void shouldLoadCompanyIdsOnlyOnce() {
-        //when
-        bookingLoaderService.loadBookings(asList(1, 2, 3));
-        bookingLoaderService.loadBookings(asList(1, 2, 3));
-
-        //then
-        verify(networkParticipantClientMock, times(1)).findNetworkParticipantsByGlobalParentId(anyInt());
-    }
-
-    @Test
     public void shouldUseCorrectParamsForBookingsRetrieval() {
         //given
         List<Integer> processIdList = asList(1, 2, 3);

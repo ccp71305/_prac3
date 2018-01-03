@@ -69,7 +69,7 @@ auditDataSource:
 
 bookingNoticePollerConfig:
   # Interval between poller executions in seconds
-  bookingNoticePollIntervalInSec: 900
+  bookingNoticePollIntervalInSec: 300
   # Maximum audit processes to work on in single poll
   auditProcessQueryLimit: 10
   # Initial audit process id to start from (later value will be carried by distributed lock)
@@ -79,3 +79,8 @@ bookingNoticePollerConfig:
 parentCompanyInttraIds: [834286]
 
 dynamoDBPrefix: inttra2_qa_cfast_
+
+elasticSearchServiceConfig:
+  endpointUrl: https://search-inttra-int-cfast-fe7w3tbebh4ct7xnz4darbh3aa.us-east-1.es.amazonaws.com
+  region: us-east-1
+  service: es

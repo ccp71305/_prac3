@@ -1,14 +1,13 @@
 package com.inttra.mercury.cam;
 
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
-import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
+import com.inttra.mercury.cam.config.DynamoDbConfig;
+import com.inttra.mercury.cam.config.DynamoTableCommand;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.model.ContractTracker;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.contract.persistence.ContractTrackerDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
@@ -26,11 +25,11 @@ import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.customer.persistence.CustomerDao;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
-import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 import org.junit.After;
 import org.junit.Before;
@@ -59,7 +58,8 @@ import static org.mockito.Mockito.mock;
 
 public abstract class TestDataContext {
 
-    protected static final Clock CLOCK = Clock.fixed(Instant.parse("2017-10-09T10:15:30.00Z"), ZoneOffset.UTC);
+    protected MutableClock clock = new MutableClock(Clock.fixed(Instant.parse("2017-10-09T10:15:30.00Z"), ZoneOffset.UTC));
+
     protected static final String USNYC_UNLOCODE = "USNYC";
     protected static final String CNNGB_UNLOCODE = "CNNGB";
     protected static final String MAERSK_SCAC = "MAEU";
@@ -84,20 +84,15 @@ public abstract class TestDataContext {
     protected CarrierServiceServiceClient carrierServiceClientMock = mock(CarrierServiceServiceClient.class);
     protected GeographyClient geographyClientMock = mock(GeographyClient.class);
 
-    private DynamoDBTableMapper<Supply, String, ?> supplyTableMapper = createSupplyMapper();
-    protected SupplyDao supplyDao = new SupplyDao(supplyTableMapper);
-    private DynamoDBTableMapper<Contract, String, ?> contractTableMapper = createContractMapper();
-    protected ContractDao contractDao = new ContractDao(contractTableMapper);
-    private DynamoDBTableMapper<Forecast, String, ?> forecastTableMapper = createForecastMapper();
-    protected ForecastDao forecastDao = new ForecastDao(forecastTableMapper);
-    private DynamoDBTableMapper<BookingNotice, String, ?> bookingNoticeTableMapper = createBookingNoticeMapper();
-    protected BookingNoticeDao bookingNoticeDao = new BookingNoticeDao(bookingNoticeTableMapper);
-    private DynamoDBTableMapper<ContractTracker, String, ?> contractTrackerTableMapper = createContractTrackerMapper();
-    protected ContractTrackerDao contractTrackerDao = new ContractTrackerDao(contractTrackerTableMapper);
+    protected SupplyDao supplyDao = new SupplyDao(dbMapper);
+    protected ContractDao contractDao = new ContractDao(dbMapper);
+    protected ForecastDao forecastDao = new ForecastDao(dbMapper);
+    protected BookingNoticeDao bookingNoticeDao = new BookingNoticeDao(dbMapper);
+    protected ContractTrackerDao contractTrackerDao = new ContractTrackerDao(dbMapper);
+    protected CustomerDao customerDao = new CustomerDao(dbMapper);
 
     @Before
     public void setUp() throws Exception {
-        initDynamoRepositories();
         initGeographyData();
         initNetworkParticipantConnectionsData();
         initNetworkParticipantData();
@@ -113,20 +108,16 @@ public abstract class TestDataContext {
 
     private DynamoDBMapper createDynamoDBMapper() {
         dynamoDB.start();
-        return new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
-    }
-
-    private void initDynamoRepositories() {
-        DynamoDBTableMapper<Supply, String, ?> supplyTableMapper = createSupplyMapper();
-        DynamoDBTableMapper<Contract, String, ?> contractTableMapper = createContractMapper();
-        DynamoDBTableMapper<Forecast, String, ?> forecastTableMapper = createForecastMapper();
-        supplyDao = new SupplyDao(supplyTableMapper);
-        contractDao = new ContractDao(contractTableMapper);
-        forecastDao = new ForecastDao(forecastTableMapper);
+        AmazonDynamoDB amazonDynamoDB = dynamoDB.getAmazonDynamoDB();
+        DynamoDbConfig dynamoDbConfig = DynamoTableCommand.createResources(amazonDynamoDB, "test_");
+        return dynamoDbConfig.createMapper();
     }
 
     private User createUser() {
         User user = new User();
+        user.setLoginName("test@inttra.com");
+        user.setFirstName("Somename");
+        user.setSurName("Somelastname");
         user.setCompanyId(COMPANY_ID);
         user.setNetworkParticipantId(123);
         return user;
@@ -262,35 +253,5 @@ public abstract class TestDataContext {
         given(carrierServiceClientMock.findServicesBy(eq(CMA_PARTICIPANT_ID), isNull(), isNull(), isNull(), eq(cmaServiceName))).willReturn(singletonList(cmaService));
         given(carrierServiceClientMock.getTradeLane(eq(MAERSK_SERVICE_ID), anyInt()))
                 .willReturn(Optional.of(new TradeLane("AS-OC", "Asia - Oceania")));
-    }
-
-    private DynamoDBTableMapper<Supply, String, Object> createSupplyMapper() {
-        DynamoDBTableMapper<Supply, String, Object> mapper = dbMapper.newTableMapper(Supply.class);
-        mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
-        return mapper;
-    }
-
-    private DynamoDBTableMapper<Contract, String, Object> createContractMapper() {
-        DynamoDBTableMapper<Contract, String, Object> mapper = dbMapper.newTableMapper(Contract.class);
-        mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
-        return mapper;
-    }
-
-    private DynamoDBTableMapper<Forecast, String, Object> createForecastMapper() {
-        DynamoDBTableMapper<Forecast, String, Object> mapper = dbMapper.newTableMapper(Forecast.class);
-        mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
-        return mapper;
-    }
-
-    private DynamoDBTableMapper<BookingNotice, String, Object> createBookingNoticeMapper() {
-        DynamoDBTableMapper<BookingNotice, String, Object> mapper = dbMapper.newTableMapper(BookingNotice.class);
-        mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
-        return mapper;
-    }
-
-    private DynamoDBTableMapper<ContractTracker, String, Object> createContractTrackerMapper() {
-        DynamoDBTableMapper<ContractTracker, String, Object> mapper = dbMapper.newTableMapper(ContractTracker.class);
-        mapper.createTableIfNotExists(new ProvisionedThroughput(5L, 5L));
-        return mapper;
     }
 }

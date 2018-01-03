@@ -124,7 +124,7 @@ public class BookingNoticeSubmitterServiceTest {
         InttraPrincipal user = User.builder().companyId(1).networkParticipantId(1).build();
         Audit audit = new Audit();
 
-        given(auditServiceMock.generateAudit(bookingNotice, user)).willReturn(audit);
+        given(auditServiceMock.generateAudit(bookingNotice, user.getName())).willReturn(audit);
 
         //when
         bookingNoticeService.submitBookingNoticesAsync(user, singletonList(bookingNotice));

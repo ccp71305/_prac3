@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.supply.service;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
+import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.Geography;
@@ -29,20 +30,24 @@ public class SupplyExternalDataCollector {
     private final CarrierServiceServiceClient serviceServiceClient;
     private final ContractService contractService;
     private final GeographyClient geographyClient;
+    private final InttraSecurityContext userContext;
 
     @Inject
-    public SupplyExternalDataCollector(NetworkParticipantServiceClient networkParticipantServiceClient, CarrierServiceServiceClient serviceServiceClient, ContractService contractService, GeographyClient geographyClient) {
+    public SupplyExternalDataCollector(NetworkParticipantServiceClient networkParticipantServiceClient, CarrierServiceServiceClient serviceServiceClient, ContractService contractService, GeographyClient geographyClient, InttraSecurityContext userContext) {
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.serviceServiceClient = serviceServiceClient;
         this.contractService = contractService;
         this.geographyClient = geographyClient;
+        this.userContext = userContext;
     }
 
-    public MultiSupplyExternalData collectData(Integer inttraCompanyId, MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
+    public MultiSupplyExternalData collectData(MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
         SupplyDetails details = multiSupply.getDetails();
         MultiSupplyExternalData data = new MultiSupplyExternalData();
 
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
+        Integer companyId = userContext.getCompanyId();
+
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(companyId);
         data.setGlobalParticipantId(globalParticipantId);
 
         collectCarrier(details, data);

@@ -3,7 +3,6 @@ package com.inttra.mercury.cam.forecast.service;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.contract.persistence.ContractTrackerDao;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -41,15 +40,15 @@ public class ForecastPersistenceHelper {
                 user.getCompanyId());
 
         List<Forecast> forecasts = multiForecast.toSingleWeekForecasts();
-        enrichForecasts(forecasts, externalData, user);
+        enrichForecasts(forecasts, externalData);
         forecastDao.saveAll(forecasts);
         contractTrackerService.saveAllForecastTrackers(forecasts);
     }
 
-    private void enrichForecasts(List<Forecast> forecasts, ForecastExternalData externalData, User user) {
+    private void enrichForecasts(List<Forecast> forecasts, ForecastExternalData externalData) {
         for (Forecast forecast : forecasts) {
             forecastEnricher.enrichWithExternalData(forecast, externalData);
-            forecast.setAudit(auditService.generateAudit(forecast, user));
+            auditService.fillAuditInfo(forecast);
         }
     }
 }

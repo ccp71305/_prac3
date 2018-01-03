@@ -2,7 +2,8 @@ package com.inttra.mercury.cam.core.validation;
 
 public interface ErrorMessages {
 
-    String CONTRACT_INVALID = "Contract is invalid.";
+    String CONTRACT_IS_REQUIRED = "Contract is required.";
+    String CONTRACT_NUMBER_IS_INVALID = "Contract '%s' is an invalid contract.";
     String CARRIER_INVALID = "Carrier is invalid.";
     String CARRIER_SCAC_IS_INVALID = "Carrier '%s' is invalid.";
     String NO_CONTAINERS_SCHEDULED = "At least one container quantity is required.";
@@ -18,4 +19,13 @@ public interface ErrorMessages {
     String CANT_FIND_POD_BY_UNLOCODE = "Cannot find Port of Discharge for given location: '%s'";
     String SERVICE_DOESNT_BELONG_TO_CARRIER = "'%s' is not a service of carrier '%s'.";
     String INVALID_RATE_TYPE_PREFERENCE = "Invalid rate type '%s', only FAK or NAC are allowed";
+    String INVALID_CARRIER = "C-FAST is not configured to use carrier '%s'.";
+    String CONTRACT_NOT_ACTIVE = "Contract '%s' is inactive.";
+    String QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED = "Quantities for the past period are not allowed.";
+    String NAC_AFTER_FAK_NOT_ALLOWED = "Allocation preference with only FAK rate type invalidates subsequent preferences.";
+    String CARRIER_AND_CONTRACT_REQUIRED_FOR_NAC = "When Rate Type is NAC, Carrier and Contract are required.";
+    String SAME_POL_AND_POD = "Port of Load and Port of Discharge cannot be same";
+    String POD_IS_NOT_SEAPORT = "Port of Discharge must be a water port.";
+    String POL_IS_NOT_SEAPORT = "Port of Load must be a water port.";
+    String INVALID_CONTAINER_TYPE = "Invalid container type: %s";
 }

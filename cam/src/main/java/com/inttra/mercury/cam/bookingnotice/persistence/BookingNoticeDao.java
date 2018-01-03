@@ -2,7 +2,6 @@ package com.inttra.mercury.cam.bookingnotice.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
@@ -16,10 +15,6 @@ public class BookingNoticeDao extends AbstractDynamoDBRepository<BookingNotice, 
     @Inject
     public BookingNoticeDao(final DynamoDBMapper dynamoDBMapper) {
         super(dynamoDBMapper.newTableMapper(BookingNotice.class));
-    }
-
-    public BookingNoticeDao(DynamoDBTableMapper<BookingNotice, String, ?> mapper) {
-        super(mapper);
     }
 
     public List<BookingNotice> getBookingNoticesByFreightForwarderRef(String freightForwarderReference) {

@@ -13,6 +13,8 @@ import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
+import com.inttra.mercury.cam.forecast.validator.ForecastValidator;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -24,7 +26,11 @@ import javax.ws.rs.NotFoundException;
 import java.util.List;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED;
+import static java.util.Collections.singletonList;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -58,12 +64,18 @@ public class ForecastServiceTest {
     private ContractTrackerService contractTrackerService;
     @Mock
     private ForecastOutboundEnricher forecastOutboundEnricher;
-
+    @Mock
+    private ForecastValidator forecastValidatorMock;
 
     @InjectMocks
     private ForecastService forecastService;
 
     private User user = User.builder().companyId(INTTRA_COMPANY_ID).build();
+
+    @Before
+    public void setUp() {
+        given(forecastValidatorMock.isValidPeriod(any(Integer.class))).willReturn(true);
+    }
     
     @Test
     public void find_shouldCallDatabase_withGlobalParticipantId() throws Exception {
@@ -118,7 +130,6 @@ public class ForecastServiceTest {
         verify(forecastExternalDataReceiver).getForecastExternalData(any(), anyInt());
         verify(forecastExternalDataValidator).validate(any(), eq(externalData));
         verify(forecastEnricher, times(2)).enrichWithExternalData(any(), eq(externalData));
-        verify(auditService, times(2)).generateAudit(any(), eq(user));
         verify(forecastDao).saveAll(any());
         verifyZeroInteractions(forecastOutboundEnricher);
     }
@@ -160,6 +171,19 @@ public class ForecastServiceTest {
         // then
         verifyZeroInteractions(forecastEnricher);
         verifyZeroInteractions(auditService);
+        verifyZeroInteractions(forecastDao);
+    }
+
+    @Test
+    public void save_shouldNotSaveForecast_ifValidationPeriodIsInvalid() throws Exception {
+        // given
+        given(forecastValidatorMock.isValidPeriod(any(Integer.class))).willReturn(false);
+
+        // when
+        Throwable throwable = catchThrowable(() -> forecastService.save(user, singletonList(createForecast())));
+
+        // then
+        assertThat(throwable.getMessage()).contains(QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED);
         verifyZeroInteractions(forecastDao);
     }
 
@@ -218,6 +242,7 @@ public class ForecastServiceTest {
 
     private Forecast createForecast() {
         final Forecast forecast = new Forecast();
+        forecast.setYearAndWeek(201701);
         forecast.setDetails(ForecastDetails.builder().build());
         return forecast;
     }

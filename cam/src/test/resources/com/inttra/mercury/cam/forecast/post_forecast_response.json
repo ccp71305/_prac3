@@ -2,7 +2,7 @@
   {
     "uniqueId": "$IGNORED$",
     "globalParticipantId": 190,
-    "yearAndWeek": 201710,
+    "yearAndWeek": 201750,
     "quantity": 10,
     "teuQuantity": 20.0,
     "details": {
@@ -28,9 +28,11 @@
         }
       ]
     },
-    "audit": {
-      "createdDateUtc": "2017-10-09",
-      "lastModifiedDateUtc": "2017-10-09"
+    "audit" : {
+      "createdBy" : "Somename Somelastname",
+      "createdDateUtc" : "2017-10-09T10:15:30",
+      "lastModifiedBy" : "Somename Somelastname",
+      "lastModifiedDateUtc" : "2017-10-09T10:15:30"
     },
     "version": 1
   }

@@ -6,10 +6,9 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.exceptions.ForecastSupplyNotFoundException;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.model.AllocationDetails;
+import com.inttra.mercury.cam.allocation.model.RichAllocation;
 import com.inttra.mercury.cam.allocation.model.RichAllocationToAllocationDetailsMapper;
 import com.inttra.mercury.cam.allocation.search.PortOfLoadPredicate;
-import com.inttra.mercury.cam.core.model.Audit;
-import com.inttra.mercury.cam.allocation.model.RichAllocation;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -36,16 +35,17 @@ public class AllocationService {
     private final SupplyService supplyService;
     private final ForecastService forecastService;
     private final ForecastToRichAllocationsMapper forecastToRichAllocationsMapper;
-    private final RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper = new RichAllocationToAllocationDetailsMapper();
+    private final RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper;
     private final AuditService auditService;
 
     @Inject
     public AllocationService(SupplyService supplyService,
                              ForecastService forecastService,
-                             ForecastToRichAllocationsMapper forecastToRichAllocationsMapper, AuditService auditService) {
+                             ForecastToRichAllocationsMapper forecastToRichAllocationsMapper, RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper, AuditService auditService) {
         this.supplyService = supplyService;
         this.forecastService = forecastService;
         this.forecastToRichAllocationsMapper = forecastToRichAllocationsMapper;
+        this.richAllocationToAllocationDetailsMapper = richAllocationToAllocationDetailsMapper;
         this.auditService = auditService;
     }
 
@@ -57,7 +57,7 @@ public class AllocationService {
         final int inttraCompanyId = user.getCompanyId();
         final Optional<Forecast> optionalForecast = forecastService.findOne(inttraCompanyId, forecastId);
         final Optional<Supply> optionalSupply = supplyService.findOne(inttraCompanyId, supplyId);
-        final Allocation allocation = this.generateAllocation(user, forecastId, supplyId, quantity);
+        final Allocation allocation = generateAllocation(forecastId, supplyId, quantity);
         final Set<Allocation> allocationsResult = new HashSet<>();
 
         if (!optionalForecast.isPresent() || !optionalSupply.isPresent()) {
@@ -75,8 +75,8 @@ public class AllocationService {
         }
 
         // TODO : transaction required
-        forecastService.save(user, forecast);
-        supplyService.save(user, supply);
+        forecastService.update(user, forecast);
+        supplyService.save(supply);
 
         // Add into the set to remove duplicates allocation that exist in both supply and forecast
         allocationsResult.addAll(forecast.getAllocations());
@@ -86,8 +86,7 @@ public class AllocationService {
     }
 
 
-    private Allocation generateAllocation(final InttraPrincipal user,
-                                          final String forecastId,
+    private Allocation generateAllocation(final String forecastId,
                                           final String supplyId,
                                           final int quantity) {
         Allocation allocation = Allocation.builder()
@@ -96,8 +95,7 @@ public class AllocationService {
                 .supplyId(supplyId)
                 .quantity(quantity)
                 .build();
-        Audit audit = auditService.generateAudit(allocation, user);
-        allocation.setAudit(audit);
+        auditService.fillAuditInfo(allocation);
         return allocation;
     }
 
@@ -107,7 +105,10 @@ public class AllocationService {
         final Optional<Allocation> optionalAllocation = results.stream()
                 .filter(a -> a.equals(allocation))
                 .findFirst();
-        optionalAllocation.ifPresent(a -> a.setQuantity(allocation.getQuantity()));
+        optionalAllocation.ifPresent(a -> {
+            a.setQuantity(allocation.getQuantity());
+            auditService.fillAuditInfo(a);
+        });
         if (!optionalAllocation.isPresent()) {
             results.add(allocation);
         }
@@ -208,7 +209,7 @@ public class AllocationService {
             forecast.setAllocations(this.updateAllocationWithBookingInfo(forecast.getAllocations(), allocation));
         }
 
-        forecastService.save(inttraPrincipal, forecast);
+        forecastService.update(inttraPrincipal, forecast);
 
         // Add into the set to remove duplicates allocation that exist in both supply and forecast
         allocationsResult.addAll(forecast.getAllocations());

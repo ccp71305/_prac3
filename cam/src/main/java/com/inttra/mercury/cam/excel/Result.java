@@ -21,22 +21,26 @@ public abstract class Result<T> {
     private final T value;
     private final List<String> errors;
 
-    public abstract boolean isValid();
+    public abstract boolean isSuccess();
 
-    public boolean isNotValid() {
-        return !isValid();
+    public boolean isFailure() {
+        return !isSuccess();
     }
 
-    public static <T> Result<T> errors(String... errors) {
+    public static <T> Result<T> failure(String... errors) {
         return new FailureResult<>(copyOf(errors));
     }
 
-    public static <T> Result<T> errors(Collection<String> errors) {
+    public static <T> Result<T> failure(Collection<String> errors) {
         return new FailureResult<>(errors);
     }
 
-    public static <T> Result<T> of(T value) {
+    public static <T> Result<T> success(T value) {
         return new SuccessfulResult<>(value);
+    }
+
+    public static <T> Result<T> success() {
+        return new SuccessfulResult<>();
     }
 
     private Result(Collection<String> errors) {
@@ -50,18 +54,18 @@ public abstract class Result<T> {
     }
 
     public T get() {
-        if (isValid()) {
+        if (isSuccess()) {
             return value;
         }
         throw new NoSuchElementException("No value present");
     }
 
     public T orElse(T other) {
-        return isValid() && value != null ? value : other;
+        return isSuccess() && value != null ? value : other;
     }
 
     public boolean isPresent() {
-        return isValid() && value != null;
+        return isSuccess() && value != null;
     }
 
     public List<String> getErrors() {
@@ -82,10 +86,10 @@ public abstract class Result<T> {
         if (!isPresent())
             return this;
         else
-            return predicate.test(value) ? this : Result.of(null);
+            return predicate.test(value) ? this : Result.success();
     }
 
-    public void ifPresent(Consumer<? super T> consumer) {
+    public void ifSuccess(Consumer<? super T> consumer) {
         if (isPresent())
             consumer.accept(value);
     }
@@ -93,19 +97,23 @@ public abstract class Result<T> {
     public static class SuccessfulResult<T> extends Result<T> {
 
         @Override
-        public boolean isValid() {
+        public boolean isSuccess() {
             return true;
         }
 
         private SuccessfulResult(T value) {
             super(value);
         }
+
+        private SuccessfulResult() {
+            super((T) null);
+        }
     }
 
     public static class FailureResult<T> extends Result<T> {
 
         @Override
-        public boolean isValid() {
+        public boolean isSuccess() {
             return false;
         }
 

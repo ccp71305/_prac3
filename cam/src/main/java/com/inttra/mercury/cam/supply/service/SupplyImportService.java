@@ -59,7 +59,7 @@ public class SupplyImportService {
             return new ImportResult(workbook.getUniqueId(), rowErrors);
         }
 
-        rowErrors = saveMultiSupplies(user, convertedMultiSupplies);
+        rowErrors = saveMultiSupplies(convertedMultiSupplies);
         return new ImportResult(workbook.getUniqueId(), rowErrors);
     }
 
@@ -75,11 +75,11 @@ public class SupplyImportService {
                 .collect(toList());
     }
 
-    private Map<Integer, List<String>> saveMultiSupplies(User user, List<ProcessedRecord<MultiSupply>> convertedMultiSupplies) {
+    private Map<Integer, List<String>> saveMultiSupplies(List<ProcessedRecord<MultiSupply>> convertedMultiSupplies) {
         Map<Integer, List<String>> rowErrors;
         convertedMultiSupplies.forEach(record -> {
             try {
-                supplyService.save(user, record.getBean());
+                supplyService.save(record.getBean());
             } catch (ValidationException v) {
                 record.getErrors().addAll(v.getErrors());
             }

@@ -11,6 +11,8 @@ import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 
 import java.security.Principal;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.annotation.Priority;
 import javax.ws.rs.Priorities;
 import javax.ws.rs.WebApplicationException;
@@ -82,16 +84,31 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
     }
 
+    private final static Pattern URL_SEGMENT = Pattern.compile("^/[^/]+/(?<appPath>.*$)");
     private boolean isExemptedPath(ContainerRequestContext containerRequestContext, String path) {
-        return "/oceanschedules/services/ping".equals(path)
-              || "/network/services/ping".equals(path)
-              || "/network/services/version".equals(path)
-              || "/cam/services/ping".equals(path)
-              || "/cam/services/version".equals(path)
-              || "/network/auth".equals(path)
-              || "/network/auth/validate".equals(path)
-              || "/network/auth/token".equals(path)
-              || "OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod());
+
+        if ("OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod())) {
+            return true;
+        }
+
+        if (path != null && !path.isEmpty()) {
+            if ("/network/auth".equals(path)
+                    || "/network/auth/validate".equals(path)
+                    || "/network/auth/token".equals(path)) {
+                return true;
+            }
+
+            Matcher matcher = URL_SEGMENT.matcher(path);
+            if (matcher.matches()) {
+                String appPath = matcher.group("appPath");
+                if ("services/ping".equals(appPath) ||
+                        "services/version".equals(appPath)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private SecurityContext createPrincipalContext(String authToken, Token token, String path) {

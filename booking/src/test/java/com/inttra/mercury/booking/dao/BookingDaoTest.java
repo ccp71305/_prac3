@@ -35,8 +35,10 @@ public class BookingDaoTest extends AbstractIntegrationTest {
 		
 		b.setCarrierId(TestSupport.genRandomString("CARRIER_"));
 		b.setForwarderId(TestSupport.genRandomString("FORWARDER_"));
+
 		b.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b.setBookerId(b.getForwarderId());
+
 		b.setAudit(newAudit(now));
 		b.setExpiresOn(BookingService.calcExpiresOn(now));
 		
@@ -61,7 +63,6 @@ public class BookingDaoTest extends AbstractIntegrationTest {
 		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
 
 		Booking b = new Booking();
-		b.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b.setCarrierId(carrierId);
 		b.setCarrierReferenceNumber(carrierReferenceNumber);
 		b.setAudit(newAudit(now));
@@ -90,8 +91,10 @@ public class BookingDaoTest extends AbstractIntegrationTest {
 		String shipmentId = TestSupport.genRandomString("SHIPMENT_");
 
 		Booking b = new Booking();
+
 		b.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b.setBookerId(submitterId);
+
 		b.setShipmentId(shipmentId);
 		b.setAudit(newAudit(now));
 		b.setExpiresOn(BookingService.calcExpiresOn(now));
@@ -119,7 +122,6 @@ public class BookingDaoTest extends AbstractIntegrationTest {
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 
 		Booking b0 = new Booking();
-		b0.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b0.setCarrierId(carrierId);
 		b0.setBookerId(submitterId);
 		b0.setShipmentId(TestSupport.genRandomString("SHIPMENT_"));
@@ -128,7 +130,6 @@ public class BookingDaoTest extends AbstractIntegrationTest {
 		bookingDao.save(b0);
 		
 		Booking b1 = new Booking();
-		b1.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b1.setCarrierId(carrierId);
 		b1.setBookerId(submitterId);
 		b1.setAudit(newAudit(now));
@@ -155,7 +156,6 @@ public class BookingDaoTest extends AbstractIntegrationTest {
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 
 		Booking b0 = new Booking();
-		b0.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b0.setCarrierId(carrierId);
 		b0.setBookerId(submitterId);
 		b0.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
@@ -164,7 +164,6 @@ public class BookingDaoTest extends AbstractIntegrationTest {
 		bookingDao.save(b0);
 		
 		Booking b1 = new Booking();
-		b1.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b1.setCarrierId(carrierId);
 		b1.setBookerId(submitterId);
 		b1.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
@@ -174,7 +173,6 @@ public class BookingDaoTest extends AbstractIntegrationTest {
 
 		// b2 has no carrierReferenceNumber
 		Booking b2 = new Booking();
-		b2.setBookingId(TestSupport.genRandomString("BOOKING_"));
 		b2.setCarrierId(carrierId);
 		b2.setBookerId(submitterId);
 		b2.setAudit(newAudit(now));

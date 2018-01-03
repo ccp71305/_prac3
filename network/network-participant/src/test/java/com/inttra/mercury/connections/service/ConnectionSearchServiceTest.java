@@ -12,6 +12,7 @@ import com.inttra.mercury.connections.model.ConnectionDetails;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ConnectionsSearchCriteria;
 import com.inttra.mercury.connections.persistence.ConnectionsDao;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import org.junit.Before;
@@ -44,6 +45,7 @@ import static org.mockito.Mockito.verifyZeroInteractions;
 @RunWith(MockitoJUnitRunner.class)
 public class ConnectionSearchServiceTest {
     private static final ConnectionType CONNECTION_TYPE = ConnectionType.CUSTOMER;
+    private static final ModuleType MODULE_TYPE = ModuleType.ContainerAllocationManagement;
     private static final Integer INTTRA_COMPANY_ID = 12345;
     private static final Integer MANAGING_1_ID = 100;
     private static final Integer MANAGING_1_ID_GLOBAL = 10;
@@ -91,7 +93,7 @@ public class ConnectionSearchServiceTest {
 
         // when
         assertThatThrownBy(() -> connectionSearchService.search(
-                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false))
+                CONNECTION_TYPE, MODULE_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false))
                 .isExactlyInstanceOf(ClientNotFoundException.class)
                 .hasMessageStartingWith(ClientNotFoundException.MESSAGE);
 
@@ -105,6 +107,7 @@ public class ConnectionSearchServiceTest {
         // given
         final ConnectionsSearchCriteria expectedSearchCriteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
+                MODULE_TYPE,
                 MANAGING_1_ID,
                 NAME_PATTERN,
                 false);
@@ -114,7 +117,7 @@ public class ConnectionSearchServiceTest {
 
         // when
         final List<Connection> connections = connectionSearchService.search(
-                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false);
+                CONNECTION_TYPE, MODULE_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false);
 
         // then
         assertThat(connections).isNotEmpty();
@@ -145,6 +148,7 @@ public class ConnectionSearchServiceTest {
         final Map<Integer, Boolean> result = connectionSearchService.verifyConnectionBetweenParticipants(
                 CUSTOMER_GLOBAL_PARENT_ID,
                 ConnectionType.CARRIER,
+                ModuleType.ContainerAllocationManagement,
                 idList);
 
         // then
@@ -165,7 +169,7 @@ public class ConnectionSearchServiceTest {
 
         // when
         final List<Connection> connections = connectionSearchService.search(
-                CONNECTION_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false);
+                CONNECTION_TYPE, MODULE_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false);
 
         // then
         assertThat(connections).isNotEmpty();

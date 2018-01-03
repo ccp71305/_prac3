@@ -1,12 +1,18 @@
 package com.inttra.mercury.connections.persistence;
 
+import com.inttra.mercury.alias.model.Alias;
+import com.inttra.mercury.alias.model.OwnerEntityType;
+import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.connections.model.ConnectionDetails;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ConnectionsSearchCriteria;
+import com.inttra.mercury.connections.model.MigrationCustomer;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import org.apache.ibatis.annotations.Delete;
@@ -26,8 +32,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Category(IntegrationTest.class)
 public class ConnectionsDaoTest {
 
-    private static final String MODULE = "CAM";
+    private static final String MODULE = ModuleType.ContainerAllocationManagement.toString();
     private static final ConnectionType CONNECTION_TYPE = ConnectionType.CUSTOMER;
+    private static final ModuleType MODULE_TYPE = ModuleType.ContainerAllocationManagement;
     private static final String GLOBAL_NP_NAME = "global";
     private static final String OTHER_NP_NAME = "other customer";
     private static final String CUSTOMER_NP_NAME = "customer";
@@ -37,6 +44,7 @@ public class ConnectionsDaoTest {
             Arrays.asList(
                     ConnectionsMapper.class,
                     NetworkParticipantMapper.class,
+                    ParticipantAliasMapper.class,
                     TestDataMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT
@@ -48,6 +56,7 @@ public class ConnectionsDaoTest {
 
     private static ConnectionsMapper connectionsMapper;
     private static NetworkParticipantMapper npMapper;
+    private static ParticipantAliasMapper aliasMapper;
     private static TestDataMapper testDataMapper;
 
     private ConnectionsDao connectionsDao;
@@ -56,6 +65,7 @@ public class ConnectionsDaoTest {
     public static void before() {
         connectionsMapper = databaseRule.getInstance(ConnectionsMapper.class);
         npMapper = databaseRule.getInstance(NetworkParticipantMapper.class);
+        aliasMapper = databaseRule.getInstance(ParticipantAliasMapper.class);
         testDataMapper = databaseRule.getInstance(TestDataMapper.class);
 
         npMapper.insert(globalParticipant);
@@ -92,6 +102,7 @@ public class ConnectionsDaoTest {
 
         final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
+                MODULE_TYPE,
                 otherParticipant.getGlobalParentId(),
                 null,
                 false);
@@ -113,6 +124,7 @@ public class ConnectionsDaoTest {
                 MODULE, CONNECTION_TYPE, true);
         final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
+                MODULE_TYPE,
                 globalParticipant.getId(),
                 null,
                 false);
@@ -137,6 +149,7 @@ public class ConnectionsDaoTest {
 
         final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
+                MODULE_TYPE,
                 globalParticipant.getId(),
                 null,
                 false);
@@ -160,6 +173,7 @@ public class ConnectionsDaoTest {
                 MODULE, CONNECTION_TYPE, true);
         final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
+                MODULE_TYPE,
                 otherParticipant.getGlobalParentId(),
                 "customer",
                 false);
@@ -188,6 +202,7 @@ public class ConnectionsDaoTest {
 
         final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
                 CONNECTION_TYPE,
+                MODULE_TYPE,
                 globalParticipant.getId(),
                 null,
                 true);
@@ -199,6 +214,36 @@ public class ConnectionsDaoTest {
         assertThat(connections).isNotEmpty().hasSize(1);
         assertThat(connections.get(0).getTargetNetworkParticipantId())
                 .isEqualTo(customer.getId());
+    }
+
+    @Test
+    public void shouldFetchMigrationCustomer() {
+        //given
+        insert(globalParticipant.getId(), customer.getId(), globalParticipant.getId(),
+                MODULE, CONNECTION_TYPE, true);
+        Alias alias = new Alias();
+        alias.setOwnerId(globalParticipant.getId());
+        alias.setRefId(customer.getId());
+        alias.setOwnerType(OwnerEntityType.PARTICIPANT);
+        alias.setAlias("Alias Me");
+        aliasMapper.create(alias);
+        npMapper.insertAddress(Address.builder()
+                .networkParticipantId(customer.getId())
+                .city("NJ")
+                .subdivision("NJ")
+                .country("USA")
+                .geoLocationId("2345456")
+                .street1("Lakefield 51")
+                .build());
+
+        //when
+        List<MigrationCustomer> migrationCustomers = connectionsMapper.fetchMigrationCustomers(0, 10);
+
+        //then
+        assertThat(migrationCustomers).isNotEmpty();
+        migrationCustomers.forEach(customer ->
+                assertThat(customer.getAddress()).isNotNull()
+        );
     }
 
     void insert(int sourceNetworkParticipantId,

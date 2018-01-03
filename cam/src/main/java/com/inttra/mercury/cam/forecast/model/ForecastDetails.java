@@ -7,12 +7,12 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
+import com.inttra.mercury.cam.forecast.validator.AllocationPreferenceValidator;
 import io.dropwizard.validation.ValidationMethod;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotBlank;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -21,7 +21,6 @@ import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.util.List;
-import java.util.function.Predicate;
 
 @Data
 @Builder
@@ -30,6 +29,9 @@ import java.util.function.Predicate;
 @DynamoDBDocument
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ForecastDetails {
+
+    final static AllocationPreferenceValidator VALIDATOR = new AllocationPreferenceValidator();
+
     /**
      * Customer participant id chosen from connections. Required
      */
@@ -79,34 +81,17 @@ public class ForecastDetails {
     @JsonIgnore
     @ValidationMethod(message = "Contract or carrier missing for one of NAC allocation preferences")
     public boolean isNACAllocationPreferenceValid() {
-        if (allocationPreferences != null) {
-            final Predicate<AllocationPreference> isNACType = ap -> RateType.NAC.equals(ap.getRateType());
-            final Predicate<AllocationPreference> noParticipant = ap -> ap.getCarrierParticipantId() == null;
-            final Predicate<AllocationPreference> noContract = ap -> StringUtils.isBlank(ap.getContractId());
-            final boolean invalidEntryFound = allocationPreferences.stream()
-                    .filter(isNACType)
-                    .anyMatch(ap -> noParticipant.or(noContract).test(ap));
-            return !invalidEntryFound;
-        }
-        return true;
+        return allocationPreferences == null ||
+                allocationPreferences.stream()
+                        .filter(preference -> preference.getRateType() == RateType.NAC)
+                        .allMatch(VALIDATOR::hasCarrierAndContract);
+
     }
 
     @DynamoDBIgnore
     @JsonIgnore
     @ValidationMethod(message = "Allocation preference FAK without carrier should be the last preference.")
     public boolean isFAKAllocationPreferenceWithoutCarrierLastOne() {
-        if (allocationPreferences != null) {
-            final Predicate<AllocationPreference> fakAllocationWithNoCarrier = ap -> RateType.FAK.equals(ap.getRateType()) && (ap.getCarrierParticipantId() == null);
-            final Predicate<Integer> notLastElement = index -> index < allocationPreferences.size();
-            
-            int index = 0;
-            for (AllocationPreference ap : allocationPreferences) {
-                index++;
-                if (fakAllocationWithNoCarrier.test(ap) && notLastElement.test(index)) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return allocationPreferences == null || VALIDATOR.isFAKWithoutCarrierTheLastOne(allocationPreferences);
     }
 }

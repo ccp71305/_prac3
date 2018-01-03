@@ -14,6 +14,7 @@ import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
+import com.inttra.mercury.cam.forecast.validator.PortValidator;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -43,6 +44,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -54,12 +56,16 @@ public class ForecastExternalDataValidatorTest {
 
     @Mock
     private CarrierServiceServiceClient carrierServiceMock;
+    @Mock
+    private PortValidator portValidatorMock;
 
     @InjectMocks
     private ForecastExternalDataValidator validator;
 
     @Before
     public void setUp() throws Exception {
+        given(portValidatorMock.isSeaPort(any())).willReturn(true);
+
         forecastDetails = ForecastDetails.builder()
                 .allocationPreferences(Collections.emptyList())
                 .containerType("PPG0")
@@ -152,6 +158,7 @@ public class ForecastExternalDataValidatorTest {
     @Test
     public void validate_shouldValidateWaterPorts_ifNotWaterPort() {
         // given
+        given(portValidatorMock.isSeaPort(any())).willReturn(false);
         forecastExternalData = ForecastExternalData.builder()
                 .customer(new NetworkParticipant())
                 .portOfLoad(new Geography())

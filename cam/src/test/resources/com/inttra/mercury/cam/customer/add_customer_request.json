@@ -1,0 +1,19 @@
+{
+  "customerKey": null,
+  "parentCustomerKey": null,
+  "parentCustomerName": null,
+  "globalManagingParticipantId": null,
+  "managingParticipantId": null,
+  "managingParticipantName": null,
+  "name": "New customer",
+  "alias": "ALIASED",
+  "globalParent": false,
+  "address": {
+    "street1": "Interstate Pkwy",
+    "city": "Parsippany",
+    "country": "USA",
+    "subdivision": "NJ"
+  },
+  "audit": null,
+  "version": null
+}

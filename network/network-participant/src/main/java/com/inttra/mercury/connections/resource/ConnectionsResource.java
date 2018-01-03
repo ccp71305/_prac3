@@ -1,15 +1,17 @@
 package com.inttra.mercury.connections.resource;
 
 import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.exceptions.InputValidationException;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionType;
+import com.inttra.mercury.connections.model.MigrationCustomer;
 import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.connections.service.ConnectionInvitationService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -17,6 +19,7 @@ import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.validation.Valid;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
@@ -65,15 +68,21 @@ public class ConnectionsResource {
     @Timed
     public List<Connection> searchConnections(@Context SecurityContext securityContext,
                                               @NotNull @QueryParam("type") final ConnectionType type,
+                                              @QueryParam("module") ModuleType module,
                                               @QueryParam("name") final String name,
                                               @QueryParam("onlyGlobal") boolean onlyGlobalCustomers) {
 
-        final User user = (User) securityContext.getUserPrincipal();
+        //TODO: Remove the Hardcode of Module to CAM
+        if (module == null) {
+            module = ModuleType.ContainerAllocationManagement;
+        }
+
+        final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
         try {
-            final Integer inttraCompanyId = Optional.ofNullable(user)
-                    .map(User::getCompanyId)
+            final Integer inttraCompanyId = Optional.ofNullable(principal)
+                    .map(InttraPrincipal::getCompanyId)
                     .orElseThrow(ClientNotFoundException::new);
-            return connectionSearchService.search(type, name, inttraCompanyId, onlyGlobalCustomers);
+            return connectionSearchService.search(type, module, name, inttraCompanyId, onlyGlobalCustomers);
         } catch (ClientNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
@@ -85,9 +94,11 @@ public class ConnectionsResource {
     public Map<Integer, Boolean> verifyConnection(
             @NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
             @NotNull @QueryParam("type") ConnectionType type,
+            @NotNull @QueryParam("module") ModuleType module,
             @NotEmpty @QueryParam("targetId") Set<Integer> idsToVerify) {
+
         return connectionSearchService.
-                verifyConnectionBetweenParticipants(globalParticipantId, type, idsToVerify);
+                verifyConnectionBetweenParticipants(globalParticipantId, type, module, idsToVerify);
     }
 
     @POST
@@ -97,9 +108,9 @@ public class ConnectionsResource {
     public Optional<Connection> inviteCustomer(@Context SecurityContext securityContext,
                                                @NotNull @Valid ParticipantInvitation invitation) {
         try {
-            final User user = (User) securityContext.getUserPrincipal();
-            final Integer inttraCompanyId = Optional.ofNullable(user)
-                    .map(User::getCompanyId)
+            final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
+            final Integer inttraCompanyId = Optional.ofNullable(principal)
+                    .map(InttraPrincipal::getCompanyId)
                     .orElseThrow(ClientNotFoundException::new);
             validateInvitation(invitation, inttraCompanyId);
             return connectionInvitationService.invite(inttraCompanyId, invitation);
@@ -111,8 +122,17 @@ public class ConnectionsResource {
     private void validateInvitation(ParticipantInvitation invitation, Integer inttraCompanyId) {
         Set<String> validate = invitationValidationService.validate(inttraCompanyId, invitation);
         if (!validate.isEmpty()) {
+            log.info("Validation Exceptions:");
+            validate.forEach(log::info);
             throw new InputValidationException(validate);
         }
+    }
+
+    @GET
+    @Path("/list-customers")
+    public List<MigrationCustomer> getCustomers(@NotNull @Min(0) @QueryParam("from") Integer from,
+                                                @NotNull @Min(1) @QueryParam("size") Integer size) {
+        return connectionSearchService.getCustomers(from, size);
     }
 }
 

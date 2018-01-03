@@ -22,6 +22,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 import org.mockito.stubbing.Answer;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -73,7 +74,6 @@ public class ContractServiceTest {
                 .willReturn(GLOBAL_PARTICIPANT_ID);
         given(npClient.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("carrier"), anyList()))
                 .willReturn(ImmutableMap.of(CARRIER_ID, true));
-        given(auditService.generateAudit(any(), any())).willReturn(new Audit());
     }
 
     @Test
@@ -136,7 +136,6 @@ public class ContractServiceTest {
 
         // then
         assertThat(contract).isEqualTo(expectedContract);
-        assertThat(contract.getAudit()).isNotNull();
         verify(contractDao).findOne(expectedUniqueId);
         verify(contractDao).save(expectedContract);
     }
@@ -181,6 +180,8 @@ public class ContractServiceTest {
         given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(Optional.of(contractFromDB));
         given(contractDao.save(any())).will(returnFirstArgument());
         given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
+        given(auditService.generateAudit(contractFromDB))
+                .willReturn(new Audit("creator", LocalDateTime.now(), "updator", LocalDateTime.now()));
 
         // when
         final Contract updatedContract = contractService.updateContract(contractToUpdate, user);
@@ -188,6 +189,8 @@ public class ContractServiceTest {
         // then
         assertThat(updatedContract).isNotNull();
         assertThat(updatedContract.getAudit()).isNotNull();
+        assertThat(updatedContract.getAudit().getCreatedBy()).isEqualTo("creator");
+        assertThat(updatedContract.getAudit().getLastModifiedBy()).isEqualTo("updator");
         verify(contractDao).findOne(contractToUpdate.getUniqueId());
         verify(contractDao).save(eq(contractFromDB));
         verifyNoMoreInteractions(contractDao);
@@ -267,7 +270,7 @@ public class ContractServiceTest {
                 .effectiveUntil(EFFECTIVE_UNTIL)
                 .carrierParticipantId(CARRIER_ID)
                 .commitments(ImmutableList.of())
-                .audit(Audit.builder().createdBy("test").createdDateUtc(LocalDate.now()).build())
+                .audit(Audit.builder().createdBy("test").createdDateUtc(LocalDateTime.now()).build())
                 .build();
         contract.setUniqueId(contract.constructPrimaryKey());
         return contract;

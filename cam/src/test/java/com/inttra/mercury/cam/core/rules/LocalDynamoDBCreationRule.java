@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.core.rules;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDBStreams;
 import com.amazonaws.services.dynamodbv2.local.embedded.DynamoDBEmbedded;
 import com.amazonaws.services.dynamodbv2.local.shared.access.AmazonDynamoDBLocal;
 import org.junit.rules.ExternalResource;
@@ -49,5 +50,9 @@ public class LocalDynamoDBCreationRule extends ExternalResource {
 
     public AmazonDynamoDB getAmazonDynamoDB() {
         return amazonDynamoDBLocal.amazonDynamoDB();
+    }
+
+    public AmazonDynamoDBStreams getAmazonDynamoDBStreams() {
+        return amazonDynamoDBLocal.amazonDynamoDBStreams();
     }
 }

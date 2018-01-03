@@ -2,34 +2,27 @@ package com.inttra.mercury.cam.excel.supply;
 
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.validation.ContainerQuantity;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
+import com.inttra.mercury.cam.excel.ContractNumber;
+import com.inttra.mercury.cam.excel.ExcelDataParseUtil;
+import com.inttra.mercury.cam.excel.ExcelRegexp;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.ProcessedRecord;
-import com.inttra.mercury.cam.excel.forecast.regex.ForecastExcelRegexp;
-import com.inttra.mercury.cam.excel.forecast.regex.ForecastRegexUtil;
-import org.apache.commons.lang3.StringUtils;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.INTERNAL_ERROR;
-import static com.inttra.mercury.cam.excel.forecast.regex.ForecastRegexUtil.toYearWeekString;
+import static com.inttra.mercury.cam.excel.ExcelDataParseUtil.parseYearAndWeek;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 import static org.apache.commons.lang3.StringUtils.trim;
 import static org.apache.commons.lang3.StringUtils.trimToNull;
 
 public class SupplyRecordParser {
-    private static final DateTimeFormatter DATE_FORMATTER = new DateTimeFormatterBuilder().parseCaseInsensitive()
-            .appendPattern("dd-MMM-yyyy")
-            .toFormatter();
-    public static final int MAX_QTY = 9999;
-
     public static final String CARRIER_SCAC_INVALID = "Carrier %s is invalid.";
     public static final String INVALID_CONTRACT_FORMAT = "Invalid contract number format.";
     public static final String INVALID_RATE_TYPE = "Rate type is invalid";
@@ -101,15 +94,11 @@ public class SupplyRecordParser {
 
     private void setContract(SupplyExcelRow row, String contractNumberAndDates, List<String> errors) {
         try {
-            row.setContractNumber(ForecastRegexUtil.parseContractNumber(contractNumberAndDates).get());
-            String contractFrom = ForecastRegexUtil.parseContractEffectiveFrom(contractNumberAndDates).get();
-            LocalDate effectiveFrom = StringUtils.isNotEmpty(contractFrom) ? LocalDate.parse(contractFrom, DATE_FORMATTER) : null;
+            ContractNumber contractNumber = ExcelDataParseUtil.parseContract(contractNumberAndDates);
 
-            String contractTo = ForecastRegexUtil.parseContractEffectiveTo(contractNumberAndDates).get();
-            LocalDate effectiveTo = StringUtils.isNotEmpty(contractTo) ? LocalDate.parse(contractTo, DATE_FORMATTER) : null;
-
-            row.setContractFrom(effectiveFrom);
-            row.setContractTo(effectiveTo);
+            row.setContractNumber(contractNumber.getNumber());
+            row.setContractFrom(contractNumber.getEffectiveFrom());
+            row.setContractTo(contractNumber.getEffectiveUntil());
         } catch (Exception e) {
             errors.add(INVALID_CONTRACT_FORMAT);
         }
@@ -119,7 +108,7 @@ public class SupplyRecordParser {
         if (isNotBlank(qty)) {
             try {
                 Integer quantity = Integer.valueOf(qty);
-                if (quantity <= 0 || quantity > MAX_QTY) {
+                if (quantity < ContainerQuantity.MIN || quantity > ContainerQuantity.MAX) {
                     errors.add(ErrorMessages.CONTAINER_QUANTITY_INVALID);
                 }
                 return quantity;
@@ -132,7 +121,7 @@ public class SupplyRecordParser {
 
     private String getCarrierScac(String columnValue, List<String> errors) {
         String scacWithDescription = trim(columnValue);
-        Matcher scacCodeMatcher = ForecastExcelRegexp.CODE_WITH_DESCRIPTION_REGEX.matcher(scacWithDescription);
+        Matcher scacCodeMatcher = ExcelRegexp.CODE_WITH_DESCRIPTION_REGEX.matcher(scacWithDescription);
         if (scacCodeMatcher.find()) {
             return trim(scacCodeMatcher.group(1));
         } else {
@@ -143,18 +132,15 @@ public class SupplyRecordParser {
 
     private Optional<Integer> getYearAndWeek(ExcelRow weekHeader, RateType rateType, int i) {
         try {
-            String yearAndWeek;
+            YearAndWeek yearAndWeek;
             if (RateType.FAK == rateType) {
-                yearAndWeek = toYearWeekString(weekHeader.getColumnValue(i)).get();
+                yearAndWeek = parseYearAndWeek(weekHeader.getColumnValue(i));
             } else if (RateType.NAC == rateType) {
-                yearAndWeek = toYearWeekString(weekHeader.getColumnValue(i - 1)).get();
+                yearAndWeek = parseYearAndWeek(weekHeader.getColumnValue(i - 1));
             } else {
                 return Optional.empty();
             }
-
-            Integer yearAndWeekInt = Integer.valueOf(yearAndWeek);
-            YearAndWeek.valueOf(yearAndWeekInt);
-            return Optional.of(yearAndWeekInt);
+            return Optional.of(yearAndWeek.toInt());
         } catch (Exception e) {
             return Optional.empty();
         }

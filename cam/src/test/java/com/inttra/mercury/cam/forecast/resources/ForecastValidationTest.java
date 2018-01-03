@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.forecast.resources;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.core.ValidationTestBase;
 import com.inttra.mercury.cam.core.model.Seaport;
+import com.inttra.mercury.cam.core.validation.ContainerQuantity;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
@@ -72,7 +73,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         assertThat(validationErrors).contains(new ValidationError(
                 "forecasts[0].yearAndWeek",
                 YEAR_AND_WEEK_IS_INVALID));
-        assertThat(validationErrors).contains(new ValidationError("forecasts[0].quantity", "Container quantity must be a positive non-zero number, and no larger than 4 digits."));
+        assertThat(validationErrors).contains(new ValidationError("forecasts[0].quantity", ContainerQuantity.MESSAGE));
     }
 
     @Test
@@ -89,7 +90,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors)
-                .contains(new ValidationError("forecasts[0].quantity", "Container quantity must be a positive non-zero number, and no larger than 4 digits."));
+                .contains(new ValidationError("forecasts[0].quantity", ContainerQuantity.MESSAGE));
     }
 
     @Test
@@ -142,7 +143,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         final Set<ConstraintViolation<MultiForecast>> validationResults = validator.validate(multiForecast);
 
         //then
-        assertThat(validationResults).isNotEmpty().hasSize(2);
+        assertThat(validationResults).isNotEmpty();
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors).contains(nullError("details.allocationPreferences[0].rateType"));
         assertThat(validationErrors).contains(nullError("details.allocationPreferences[1].rateType"));

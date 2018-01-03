@@ -37,7 +37,7 @@ public class ClientConfigurationService {
         int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraPrincipal.getCompanyId());
 
         clientConfiguration.setGlobalParticipantId(globalParticipantId);
-        auditService.generateAudit(clientConfiguration, inttraPrincipal);
+        auditService.generateAudit(clientConfiguration, inttraPrincipal.getName());
         return clientConfigurationDao.save(clientConfiguration);
     }
 }

@@ -10,6 +10,7 @@ import com.inttra.mercury.connections.model.ConnectionDetails;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.connections.persistence.ConnectionsDao;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import org.apache.commons.lang3.StringUtils;
@@ -19,7 +20,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 public class ConnectionInvitationService {
-    public static final String MODULE = "cam";
+    public static final String MODULE = ModuleType.ContainerAllocationManagement.toString();
 
     private final ConnectionsDao connectionsDao;
     private final NetworkParticipantService networkParticipantService;

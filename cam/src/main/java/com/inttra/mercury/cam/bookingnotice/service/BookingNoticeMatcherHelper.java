@@ -18,6 +18,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class BookingNoticeMatcherHelper {
@@ -38,6 +40,21 @@ public class BookingNoticeMatcherHelper {
         this.networkParticipantClient = networkParticipantClient;
     }
 
+    Map<String, Allocation> matchAllocations(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNoticesWithRequestState) {
+        return bookingNoticesWithRequestState
+                .stream()
+                .filter(this::freightForwarderRefNotAllocated)
+                .map(allocationMatchingService::matchAllocationsWithBookingNoticeRequest)
+                .filter(Objects::nonNull)
+                .map(allocation -> allocationMatchingService.persist(inttraPrincipal, allocation))
+                .collect(Collectors.toMap(Allocation::getFFReferenceNumber, Function.identity()));
+    }
+
+    private boolean freightForwarderRefNotAllocated(BookingNotice bookingNotice) {
+        return !getBookingNoticesByFFRef(bookingNotice.getFreightForwarderReference())
+                .stream()
+                .anyMatch(bkNotice -> Objects.nonNull(bkNotice.getAllocationId()));
+    }
 
     String findInttraRefFromCarrierBookingNumber(List<BookingNotice> bkNotices) {
         Optional<String> carrierBookingNumber = getCarrierBookingNumber(bkNotices);
@@ -85,11 +102,11 @@ public class BookingNoticeMatcherHelper {
         if (BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {
             Booking booking = new Booking(allocation.getAllocationId(), allocation.getFFReferenceNumber(),
                     allocation.getInttraReferenceNumber(), -1);
-            contractService.updateContracts(inttraPrincipal, contractId, booking);
+            contractService.updateContracts(contractId, booking);
         } else if (BookingAllocationStateType.Confirmed.equals(bookingAllocation.getState())) {
             Booking booking = new Booking(allocation.getAllocationId(), allocation.getFFReferenceNumber(),
                     allocation.getInttraReferenceNumber(), allocation.getBookedTeu());
-            contractService.updateContracts(inttraPrincipal, contractId, booking);
+            contractService.updateContracts(contractId, booking);
         }
     }
 

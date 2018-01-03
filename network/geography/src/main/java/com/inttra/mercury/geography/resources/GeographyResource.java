@@ -9,7 +9,6 @@ import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.services.GeographySearchService;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -50,6 +49,9 @@ public class GeographyResource {
         this.geographySearchService = geographySearchService;
     }
 
+    /**
+     * Returns list of geography objects without location functions
+     */
     @GET
     @Timed
     @Path("/all")

@@ -85,10 +85,9 @@ public class SupplyResource {
     @POST
     @Timed
     @RolesAllowed({"SUPPLY_EDIT"})
-    public List<Supply> saveSupplies(@Context SecurityContext securityContext, @Valid MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
-        final User user = (User) securityContext.getUserPrincipal();
+    public List<Supply> saveSupplies(@Valid MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
         try {
-            return supplyService.save(user, multiSupply);
+            return supplyService.save(multiSupply);
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
@@ -100,12 +99,10 @@ public class SupplyResource {
     @Path("/{id}")
     @Timed
     @RolesAllowed({"SUPPLY_EDIT"})
-    public Supply update(@Context SecurityContext securityContext,
-                         @PathParam("id") String supplyId,
+    public Supply update(@PathParam("id") String supplyId,
                          @Valid Supply supply) {
-        final User user = (User) securityContext.getUserPrincipal();
         try {
-            return supplyService.update(supplyId, supply, user);
+            return supplyService.update(supplyId, supply);
         } catch (SupplyService.CannotEditSupplyException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }

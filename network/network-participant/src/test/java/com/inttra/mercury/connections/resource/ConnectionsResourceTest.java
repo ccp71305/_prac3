@@ -8,6 +8,7 @@ import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -41,15 +42,15 @@ public class ConnectionsResourceTest {
     @Test
     public void shouldThrowNotFoundException_whenNoSuchClient() throws Exception {
         // given
-        given(connectionSearchService.search(any(ConnectionType.class), any(), anyInt(), anyBoolean()))
+        given(connectionSearchService.search(any(ConnectionType.class), any(ModuleType.class), any(), anyInt(), anyBoolean()))
                 .willThrow(new ClientNotFoundException())
                 .willThrow(new ClientNotFoundException(12345));
 
         // when/then
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, null, false))
+        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, ModuleType.ContainerAllocationManagement,null, false))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("Cannot find specific client");
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, null, false))
+        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, ModuleType.ContainerAllocationManagement,null, false))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("Cannot find specific client: 12345");
     }

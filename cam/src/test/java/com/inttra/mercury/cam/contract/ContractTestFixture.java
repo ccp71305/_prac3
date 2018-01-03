@@ -2,15 +2,16 @@ package com.inttra.mercury.cam.contract;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
-import com.inttra.mercury.cam.contract.resources.ContractResource;
-import com.inttra.mercury.cam.contract.service.ContractService;
-import com.inttra.mercury.cam.contract.resources.ContractImportResource;
-import com.inttra.mercury.cam.contract.service.ContractImportService;
-import com.inttra.mercury.cam.contract.service.ContractImportValidationService;
 import com.inttra.mercury.cam.contract.csv.CommitmentsGrouper;
 import com.inttra.mercury.cam.contract.csv.ContractCsvReader;
 import com.inttra.mercury.cam.contract.csv.ContractsCsvReadService;
+import com.inttra.mercury.cam.contract.resources.ContractImportResource;
+import com.inttra.mercury.cam.contract.resources.ContractResource;
+import com.inttra.mercury.cam.contract.service.ContractImportService;
+import com.inttra.mercury.cam.contract.service.ContractImportValidationService;
+import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
+import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.service.AuditService;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
@@ -22,7 +23,8 @@ import org.junit.Rule;
 import java.util.Optional;
 
 public class ContractTestFixture extends TestDataContext {
-    private final AuditService auditService = new AuditService(CLOCK);
+    private final InttraSecurityContext userContext = new InttraSecurityContext(() -> user);
+    private final AuditService auditService = new AuditService(clock, userContext);
     private final ContractTrackerService contractTrackerService = new ContractTrackerService(contractTrackerDao);
     private final ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);
     private final ContractsCsvReadService csvReadService = new ContractsCsvReadService(networkParticipantClientMock, new ContractCsvReader(), new CommitmentsGrouper());

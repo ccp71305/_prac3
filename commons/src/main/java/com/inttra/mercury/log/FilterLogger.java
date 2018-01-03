@@ -102,4 +102,8 @@ public class FilterLogger {
         }
     }
 
+    protected String removeNewlineChars(String message) {
+        return message.replaceAll("\n","").replaceAll("\r","");
+    }
+
 }

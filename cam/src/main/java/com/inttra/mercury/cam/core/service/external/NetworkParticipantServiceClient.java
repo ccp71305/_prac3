@@ -7,6 +7,7 @@ import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundExceptio
 import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +26,7 @@ import java.util.Optional;
 @Slf4j
 @Singleton
 public class NetworkParticipantServiceClient {
+    public static final String CAM_MODULE = "ContainerAllocationManagement";
 
     private static final String SERVICE_NAME = "network-participant";
     private static final String GET_NP_PATH = "/network/reference/participants";
@@ -33,6 +35,9 @@ public class NetworkParticipantServiceClient {
     private static final String VERIFY_CONNECTION_PATH = "/network/connections/verify";
     private static final String CONTAINER_TYPE_PATH = "/network/containertype/all";
     private static final String GET_ALIAS_PATH = "/network/participants/aliases/{alias}";
+
+    //clean up after migration complete
+    private static final String MIGRATION_CONNECTION = "/network/connections/list-customers";
 
     private final Client jerseyClient;
     private final String npServiceUrl;
@@ -63,7 +68,7 @@ public class NetworkParticipantServiceClient {
                 return Optional.of(networkParticipants.get(0));
             }
             return Optional.empty();
-        } catch (Exception ex) {
+        } catch (NotFoundException ex) {
             log.error("Cannot get networkParticipant with inttraCompanyId: " + inttraCompanyId, ex);
             return Optional.empty();
         }
@@ -78,8 +83,8 @@ public class NetworkParticipantServiceClient {
 
         try {
             final NetworkParticipant networkParticipant = request.get(NetworkParticipant.class);
-            return Optional.of(networkParticipant);
-        } catch (Exception ex) {
+            return Optional.ofNullable(networkParticipant);
+        } catch (NotFoundException ex) {
             log.error("Cannot get networkParticipant with id: " + networkParticipantId, ex);
             return Optional.empty();
         }
@@ -98,8 +103,9 @@ public class NetworkParticipantServiceClient {
 
             if (networkParticipants != null && !networkParticipants.isEmpty()) {
                 return Optional.of(networkParticipants.get(0));
+            } else {
+                return Optional.empty();
             }
-            return Optional.empty();
         } catch (NotFoundException ex) {
             log.error("Cannot get networkParticipant with scacCode: " + scac, ex);
             return Optional.empty();
@@ -128,6 +134,7 @@ public class NetworkParticipantServiceClient {
         final Token token = authClient.getToken();
         final Invocation.Builder request = jerseyClient.target(npServiceUrl + VERIFY_CONNECTION_PATH)
                 .queryParam("globalParticipantId", globalParticipantId)
+                .queryParam("module", CAM_MODULE)
                 .queryParam("type", type)
                 .queryParam("targetId", idsToVerify.toArray())
                 .request(MediaType.APPLICATION_JSON_TYPE)
@@ -137,7 +144,7 @@ public class NetworkParticipantServiceClient {
             final Map<Integer, Boolean> result = request.get(new GenericType<Map<Integer, Boolean>>() {
             });
             return result != null ? result : Collections.emptyMap();
-        } catch (Exception ex) {
+        } catch (NotFoundException ex) {
             log.error(String.format(
                     "Cannot verify connections of type %s for participant %d",
                     type,
@@ -155,7 +162,7 @@ public class NetworkParticipantServiceClient {
         try {
             return request.get(new GenericType<List<ContainerType>>() {
             });
-        } catch (Exception ex) {
+        } catch (NotFoundException ex) {
             log.error("Cannot retrieve container types", ex);
             return Collections.emptyList();
         }
@@ -176,6 +183,23 @@ public class NetworkParticipantServiceClient {
         } catch (NotFoundException ex) {
             log.error(String.format("Cannot get alias with name=%s and ownerId=%s", aliasName, ownerId), ex);
             return Optional.empty();
+        }
+    }
+
+    public List<Customer> getCustomers(Integer from, Integer size) {
+        final Token token = authClient.getToken();
+        final Invocation.Builder request = jerseyClient.target(npServiceUrl + MIGRATION_CONNECTION)
+                .queryParam("from", from)
+                .queryParam("size", size)
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
+
+        try {
+            return request.get(new GenericType<List<Customer>>() {
+            });
+        } catch (Exception ex) {
+            log.error("Cannot get customers: ", ex);
+            throw new RuntimeException(ex);
         }
     }
 

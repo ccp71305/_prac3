@@ -1,12 +1,24 @@
 package com.inttra.mercury.cam.allocation.model;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.cam.core.model.ContainerType;
+import com.inttra.mercury.cam.core.service.external.CachingContainerTypeService;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 
+import java.util.Optional;
 import java.util.function.Function;
 
+@Singleton
 public class RichAllocationToAllocationDetailsMapper implements Function<RichAllocation, AllocationDetails> {
+    private final CachingContainerTypeService cachingContainerTypeService;
+
+    @Inject
+    public RichAllocationToAllocationDetailsMapper(CachingContainerTypeService cachingContainerTypeService) {
+        this.cachingContainerTypeService = cachingContainerTypeService;
+    }
 
     @Override
     public AllocationDetails apply(RichAllocation richAllocation) {
@@ -15,17 +27,17 @@ public class RichAllocationToAllocationDetailsMapper implements Function<RichAll
         Supply supply = richAllocation.getSupply();
         SupplyBy supplyBy = supply.getDetails().getSupplyBy();
 
-        //TODO: Add alias and controlling branch for customer
+        final String containerType = forecast.getDetails().getContainerType();
         return AllocationDetails.builder()
                 .allocationId(allocation.getAllocationId())
                 .supplyId(supply.getUniqueId())
                 .forecastId(forecast.getUniqueId())
                 .yearAndWeek(forecast.getYearAndWeek())
-                .quantity(forecast.getQuantity())
-                .teuQuantity(allocation.getQuantity())
+                .containerQuantity(calculateContainerQuantity(allocation.getQuantity(), containerType).orElse(null))
+                .allocatedTeu(allocation.getQuantity())
                 .bookedTeu(allocation.getBookedTeu())
                 .rateType(supply.getRateType())
-                .containerType(forecast.getDetails().getContainerType())
+                .containerType(containerType)
                 .containerTypeDescription(forecast.getDetails().getContainerTypeDescription())
                 .customerId(forecast.getDetails().getCustomerParticipantId())
                 .customerName(forecast.getDetails().getCustomerName())
@@ -38,5 +50,15 @@ public class RichAllocationToAllocationDetailsMapper implements Function<RichAll
                 .carrierServiceName(supply.getDetails().getServiceName())
                 .audit(allocation.getAudit())
                 .build();
+    }
+
+    private Optional<Integer> calculateContainerQuantity(int allocatedQty, String containerCode) {
+        Optional<ContainerType> containerTypeOptional = cachingContainerTypeService.getContainerType(containerCode);
+        if (containerTypeOptional.isPresent()) {
+            ContainerType containerType = containerTypeOptional.get();
+            double quantityAllocated = allocatedQty / containerType.getTeu();
+            return Optional.of((int) Math.ceil(quantityAllocated));
+        }
+        return Optional.empty();
     }
 }

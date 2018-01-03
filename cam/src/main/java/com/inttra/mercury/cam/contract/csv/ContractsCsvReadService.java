@@ -16,6 +16,7 @@ import org.apache.commons.lang3.StringUtils;
 import javax.inject.Inject;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -65,6 +66,9 @@ public class ContractsCsvReadService {
                 .map(alias -> participantServiceClient.findAlias(alias, globalParticipantId))
                 .flatMap(o -> o.map(Stream::of).orElseGet(Stream::empty))
                 .collect(Collectors.toMap(Alias::getAlias, Alias::getRefId));
+        if (aliasToRefId.isEmpty()) {
+            return Collections.emptyMap();
+        }
         Map<String, Integer> connectedAccounts = getConnectedAccounts(globalParticipantId, aliasToRefId);
         return getAliasToNetworkParticipant(connectedAccounts);
     }
