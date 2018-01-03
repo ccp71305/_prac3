@@ -22,52 +22,51 @@ import io.dropwizard.setup.Bootstrap;
 import net.sourceforge.argparse4j.inf.Namespace;
 
 public class CreateTables extends ConfiguredCommand<BookingConfig> {
+	
+	private static final Logger logger = LoggerFactory.getLogger(CreateTables.class);
+	
+	public CreateTables() {
+		super("create-tables", "Create all of the booking DynamoDB tables");
+	}
+	
+	@Override
+	protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace, BookingConfig bookingConfig) throws Exception {
+		
+		AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
 
-  private static final Logger logger = LoggerFactory.getLogger(CreateTables.class);
+		ProvisionedThroughput pt = new ProvisionedThroughput(bookingConfig.getReadCapacityUnits(), bookingConfig.getWriteCapacityUnits());
 
-  public CreateTables() {
-    super("create-tables", "Create all of the booking DynamoDB tables");
-  }
-
-  @Override
-  protected void run(
-      Bootstrap<BookingConfig> bootstrap, Namespace namespace, BookingConfig bookingConfig)
-      throws Exception {
-
-    AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
-
-    ProvisionedThroughput pt =
-        new ProvisionedThroughput(
-            bookingConfig.getReadCapacityUnits(), bookingConfig.getWriteCapacityUnits());
-
-    DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
-
-    List<Class<?>> tables = CollectionSupport.list(Booking.class, BookingDetail.class);
-
-    for (Class<?> table : tables) {
-      DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
-      if (tableMapper.createTableIfNotExists(pt)) {
-        String tableName = tableMapper.describeTable().getTableName();
-        logger.info(String.format("Created %s", tableName));
-        try {
-          if (Expires.class.isAssignableFrom(table)) {
-            UpdateTimeToLiveRequest updateTimeToLiveRequest = new UpdateTimeToLiveRequest();
-            updateTimeToLiveRequest.setTableName(tableMapper.describeTable().getTableName());
-            TimeToLiveSpecification timeToLiveSpecification = new TimeToLiveSpecification();
-            timeToLiveSpecification.setAttributeName(Expires.EXPIRES_ON_ATTRIBUTE_NAME);
-            timeToLiveSpecification.setEnabled(true);
-            updateTimeToLiveRequest.setTimeToLiveSpecification(timeToLiveSpecification);
-            client.updateTimeToLive(updateTimeToLiveRequest);
-            logger.info(String.format("Set TTL on table %s", tableName));
-          }
-        } catch (Exception e) {
-          logger.warn(String.format("Unable to set TTL on table %s", tableName));
-        }
-      } else {
-        logger.warn(String.format("Table for class %s already exists, skipping", table));
-      }
-    }
-
-    logger.info("Created tables");
-  }
+		DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig); 
+		
+		List<Class<?>> tables = CollectionSupport.list(Booking.class, BookingDetail.class);
+		
+		for (Class<?> table : tables) {
+			DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
+			if (tableMapper.createTableIfNotExists(pt)) {
+				String tableName = tableMapper.describeTable().getTableName();
+				logger.info(String.format("Created %s", tableName));
+				try {
+					if (Expires.class.isAssignableFrom(table)) {
+						UpdateTimeToLiveRequest updateTimeToLiveRequest = new UpdateTimeToLiveRequest();
+						updateTimeToLiveRequest.setTableName(tableMapper.describeTable().getTableName());
+						TimeToLiveSpecification timeToLiveSpecification = new TimeToLiveSpecification();
+						timeToLiveSpecification.setAttributeName(Expires.EXPIRES_ON_ATTRIBUTE_NAME);
+						timeToLiveSpecification.setEnabled(true);
+						updateTimeToLiveRequest.setTimeToLiveSpecification(timeToLiveSpecification);
+						client.updateTimeToLive(updateTimeToLiveRequest);
+						logger.info(String.format("Set TTL on table %s", tableName));
+					}
+				}
+				catch (Exception e) {
+					logger.warn(String.format("Unable to set TTL on table %s", tableName));
+				}
+			}
+			else {
+				logger.warn(String.format("Table for class %s already exists, skipping", table));
+			}
+		}
+		
+		logger.info("Created tables");
+	}
+	
 }

@@ -3,54 +3,55 @@ package com.inttra.mercury.booking.config;
 import com.inttra.mercury.config.ApplicationConfiguration;
 
 public class BookingConfig extends ApplicationConfiguration {
+	
+	private String regionEndpoint;
+	
+	private String signingRegion;
+	
+	private String environment;
+	
+	private Long readCapacityUnits = 25L;
+	
+	private Long writeCapacityUnits = 25L;
 
-  private String regionEndpoint;
+	public String getRegionEndpoint() {
+		return regionEndpoint;
+	}
 
-  private String signingRegion;
+	public void setRegionEndpoint(String regionEndpoint) {
+		this.regionEndpoint = regionEndpoint;
+	}
 
-  private String environment;
+	public String getSigningRegion() {
+		return signingRegion;
+	}
 
-  private Long readCapacityUnits = 25L;
+	public void setSigningRegion(String signingRegion) {
+		this.signingRegion = signingRegion;
+	}
 
-  private Long writeCapacityUnits = 25L;
+	public String getEnvironment() {
+		return environment;
+	}
 
-  public String getRegionEndpoint() {
-    return regionEndpoint;
-  }
+	public void setEnvironment(String environment) {
+		this.environment = environment;
+	}
 
-  public void setRegionEndpoint(String regionEndpoint) {
-    this.regionEndpoint = regionEndpoint;
-  }
+	public Long getReadCapacityUnits() {
+		return readCapacityUnits;
+	}
 
-  public String getSigningRegion() {
-    return signingRegion;
-  }
+	public void setReadCapacityUnits(Long readCapacityUnits) {
+		this.readCapacityUnits = readCapacityUnits;
+	}
 
-  public void setSigningRegion(String signingRegion) {
-    this.signingRegion = signingRegion;
-  }
+	public Long getWriteCapacityUnits() {
+		return writeCapacityUnits;
+	}
 
-  public String getEnvironment() {
-    return environment;
-  }
-
-  public void setEnvironment(String environment) {
-    this.environment = environment;
-  }
-
-  public Long getReadCapacityUnits() {
-    return readCapacityUnits;
-  }
-
-  public void setReadCapacityUnits(Long readCapacityUnits) {
-    this.readCapacityUnits = readCapacityUnits;
-  }
-
-  public Long getWriteCapacityUnits() {
-    return writeCapacityUnits;
-  }
-
-  public void setWriteCapacityUnits(Long writeCapacityUnits) {
-    this.writeCapacityUnits = writeCapacityUnits;
-  }
+	public void setWriteCapacityUnits(Long writeCapacityUnits) {
+		this.writeCapacityUnits = writeCapacityUnits;
+	}
+	
 }
