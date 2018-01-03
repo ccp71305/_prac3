@@ -32,9 +32,10 @@ import javax.validation.constraints.NotNull;
 @NoArgsConstructor
 public class Booking implements Versioned, Auditable, Expires {
 
-  public static final String CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX = "carrierId_carrierReferenceNumber";
+  public static final String CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX =
+          "carrierId_carrierReferenceNumber";
 
-  public static final String SUBMITTER_ID_SHIPMENT_ID_INDEX = "submitterId_shipmentId";
+  public static final String BOOKER_ID_SHIPMENT_ID_INDEX = "bookerId_shipmentId";
 
   @NotNull
   @Min(1)
@@ -42,43 +43,37 @@ public class Booking implements Versioned, Auditable, Expires {
   @DynamoDBHashKey
   private String bookingId = UUID.randomUUID().toString().replaceAll("\\-", "");
 
-  @DynamoDBVersionAttribute
-  private Integer version;
+  @DynamoDBVersionAttribute private Integer version;
 
-  @DynamoDBAttribute
-  private Audit audit;
+  @DynamoDBAttribute private Audit audit;
 
-  @DynamoDBAttribute
-  private String parentBookingId;
+  @DynamoDBAttribute private String parentBookingId;
 
   @DynamoDBIndexHashKey(globalSecondaryIndexName = CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX)
   private String carrierId;
 
-  @DynamoDBAttribute
-  private String shipperId;
+  @DynamoDBAttribute private String shipperId;
 
-  @DynamoDBAttribute
-  private String forwarderId;
+  @DynamoDBAttribute private String forwarderId;
 
-  @DynamoDBIndexHashKey(globalSecondaryIndexName = SUBMITTER_ID_SHIPMENT_ID_INDEX)
-  private String submitterId;
+  @DynamoDBIndexHashKey(globalSecondaryIndexName = BOOKER_ID_SHIPMENT_ID_INDEX)
+  private String bookerId;
 
-  @DynamoDBIndexRangeKey(globalSecondaryIndexName = SUBMITTER_ID_SHIPMENT_ID_INDEX)
+  @DynamoDBIndexRangeKey(globalSecondaryIndexName = BOOKER_ID_SHIPMENT_ID_INDEX)
   private String shipmentId;
 
   @DynamoDBIndexRangeKey(globalSecondaryIndexName = CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX)
   private String carrierReferenceNumber;
 
-  @DynamoDBAttribute
-  @DynamoDBTypeConvertedEnum
-  private BookingState state;
+  @DynamoDBAttribute @DynamoDBTypeConvertedEnum private BookingState state;
 
-  @DynamoDBAttribute
-  @DynamoDBTypeConvertedEpochDate
-  private Date expiresOn;
+  @DynamoDBAttribute @DynamoDBTypeConvertedEpochDate private Date expiresOn;
 
   public Set<String> calcCarrierCounterParties() {
-    return CollectionSupport.list(getShipperId(), getForwarderId()).stream().filter(x -> x != null).collect(Collectors.toSet());
+    return CollectionSupport.list(getShipperId(), getForwarderId())
+            .stream()
+            .filter(x -> x != null)
+            .collect(Collectors.toSet());
   }
 
 }
