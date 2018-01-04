@@ -6,9 +6,11 @@ import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.enrichment.ElasticSearchScheduleEnrichmentFunction;
 import com.inttra.mercury.oceanschedules.enrichment.EnrichmentFunction;
 import com.inttra.mercury.oceanschedules.enrichment.HamburgSudScheduleEnrichmentFunction;
+import com.inttra.mercury.oceanschedules.enrichment.WeccLinesScheduleEnrichmentFunction;
 import com.inttra.mercury.oceanschedules.request.ApiRequestConfiguratorFunction;
 import com.inttra.mercury.oceanschedules.request.ElasticSearchScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.request.HamburgSudScheduleRequestConfigurator;
+import com.inttra.mercury.oceanschedules.request.WeccLinesScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.translator.ElasticSearchScheduleTranslatorFunction;
@@ -67,6 +69,8 @@ public final class ApiAggregationStrategy {
                         hamburgSudScheduleRequestConfigurator)
                 .put(buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()),
                         hamburgSudScheduleRequestConfigurator)
+                .put(buildScheduleFunctionMapKey(ResourceOwner.WECC_LINES.getOwner()),
+                        new WeccLinesScheduleRequestConfigurator())
                 .build();
     }
 
@@ -80,7 +84,7 @@ public final class ApiAggregationStrategy {
                         hamburgSudScheduleTranslatorFunction)
                 .put(buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()),
                         hamburgSudScheduleTranslatorFunction)
-                .put(buildScheduleFunctionMapKey(ResourceOwner.WEC_LINES.getOwner()),
+                .put(buildScheduleFunctionMapKey(ResourceOwner.WECC_LINES.getOwner()),
                         new WecLinesScheduleTranslatorFunction())
                 .build();
     }
@@ -97,6 +101,8 @@ public final class ApiAggregationStrategy {
                         hamburgSudScheduleEnrichmentFunction)
                 .put(buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()),
                         hamburgSudScheduleEnrichmentFunction)
-                .build();
+                .put(buildScheduleFunctionMapKey(ResourceOwner.WECC_LINES.getOwner()),
+                        new WeccLinesScheduleEnrichmentFunction(geographyClient, cutoffOffsetService)).
+                build();
     }
 }

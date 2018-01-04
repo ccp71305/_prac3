@@ -6,6 +6,7 @@ import static com.inttra.mercury.oceanschedules.util.ResourceOwner.ALIANCA;
 import static com.inttra.mercury.oceanschedules.util.ResourceOwner.CCNI;
 import static com.inttra.mercury.oceanschedules.util.ResourceOwner.HAMBURG_SUD;
 import static com.inttra.mercury.oceanschedules.util.ResourceOwner.INTTRA;
+import static com.inttra.mercury.oceanschedules.util.ResourceOwner.WECC_LINES;
 import java.util.HashMap;
 import java.util.Map;
 import mockit.Mock;
@@ -21,6 +22,7 @@ public class ApiAggregationStrategyMockUp {
     public static final String HAMBURG_SUD_OWNER = "sudu";
     public static final String ALIANCA_OWNER = "anrm";
     public static final String CCNI_OWNER = "ccnr";
+    public static final String WECC_LINES_OWNER = "wecc";
 
     public ServiceLocator initializeServiceLocatorAllCarriersMockUp() {
         return new MockUp<ServiceLocator>() {
@@ -33,6 +35,8 @@ public class ApiAggregationStrategyMockUp {
                                 HAMBURG_SUD));
                         put(ALIANCA_OWNER, getServiceDiscoveryObject(ALIANCA_OWNER, ALIANCA));
                         put(CCNI_OWNER, getServiceDiscoveryObject(CCNI_OWNER, CCNI));
+                        put(WECC_LINES_OWNER, getServiceDiscoveryObject(WECC_LINES_OWNER,
+                                WECC_LINES));
                     }
                 };
             }
