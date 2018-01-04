@@ -1,9 +1,16 @@
 package com.inttra.mercury.booking;
 
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.util.Random;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.booking.model.Common.Artifacts.*;
+import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
+import com.inttra.mercury.booking.model.Common.Types.VolumeType;
+import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.AirFlowType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.HumidityPercentageType;
 import com.inttra.mercury.util.JsonSupport;
 
 public final class TestSupport {
@@ -52,5 +59,36 @@ public final class TestSupport {
 		return om.readValue(getResource(resource), clazz);
 	}
 
+	public static <E> E getRandomEnumValue(Class<E> enumObj){
+		return enumObj.getEnumConstants()[new Random().nextInt(enumObj.getEnumConstants().length)];
+	}
+
+	public static final Integer getRandomNumber(){
+		return new Random().nextInt(10000);
+	}
+
+	public static final Double getRandomDoubleValue(){
+		return new Random().nextDouble() * 1000;
+	}
+
+	public static final Weight genRandomWeight(){
+		return new Weight(getRandomEnumValue(WeightType.class), BigDecimal.valueOf(TestSupport.getRandomDoubleValue()));
+	}
+
+	public  static final Volume genRandomVolume(){
+		return new Volume(getRandomEnumValue(VolumeType.class),BigDecimal.valueOf(TestSupport.getRandomDoubleValue()));
+	}
+
+	public static final Temperature genRandomTemperature(){
+		return new Temperature(getRandomEnumValue(TemperatureType.class),BigDecimal.valueOf(TestSupport.getRandomDoubleValue()));
+	}
+
+	public static final AirFlow genRandomAirFlowValue(){
+		return new AirFlow(getRandomEnumValue(AirFlowType.class),BigDecimal.valueOf(TestSupport.getRandomDoubleValue()));
+	}
+
+	public static final HumidityPercentage genRandomHumidityPercentage(){
+		return new HumidityPercentage(getRandomEnumValue(HumidityPercentageType.class),BigDecimal.valueOf(TestSupport.getRandomDoubleValue()));
+	}
 
 }

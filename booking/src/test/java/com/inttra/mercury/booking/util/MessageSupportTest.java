@@ -5,14 +5,15 @@ import java.util.MissingResourceException;
 
 import javax.el.ELContext;
 
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.model.BookingAction;
-import com.inttra.mercury.booking.model.Input;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.PartyRole;
 
 public class MessageSupportTest {
 
@@ -77,11 +78,15 @@ public class MessageSupportTest {
 	public void testResolveMessage() throws Exception {
 		
 		MessageSupport messages = new MessageSupport("MessageSupportTest");
-		
-		Input input = new Input();
-		input.addParty(new Party(PartyRole.CARRIER, "800000"));
+
+		BookingRequestContract input = new BookingRequestContract();
+		BRTransactionParty transactionParty = new BRTransactionParty();
+		transactionParty.setRole(BRTransactionPartyRole.Carrier);
+		transactionParty.setPartyINTTRACompanyId("800000");
+		input.setTransaction(new BRTransaction());
+		input.getTransaction().addTransactionParty(transactionParty);
 		input.setBookingId("12345");
-		input.setAction(BookingAction.REQUEST);
+		input.setBookingState(BookingRequestStateType.BookingRequest);
 		
 		ELContext context = MessageSupport.newELContext("input", input);
 		
@@ -90,6 +95,6 @@ public class MessageSupportTest {
 		
 		String value = messages.resolveMessage("testResolveMessage", context);
 		Assert.assertNotNull(value);
-		Assert.assertEquals(value, "The input with carrierId 800000, bookingId 12345 and action REQUEST is being tested");
+		Assert.assertEquals(value, "The input with carrierId 800000, bookingId 12345 and state BookingRequest is being tested");
 	}
 }

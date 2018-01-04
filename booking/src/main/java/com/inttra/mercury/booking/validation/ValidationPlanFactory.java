@@ -6,39 +6,38 @@ import java.util.List;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
-import com.inttra.mercury.booking.model.BookingAction;
-import com.inttra.mercury.booking.model.Input;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
 
 @Singleton
 public class ValidationPlanFactory {
-	
-	private CarrierValidations carrierValidations;
-	
-	private SubmitterValidations submitterValidations;
-	
-	@Inject
-	public ValidationPlanFactory(CarrierValidations carrierValidations, SubmitterValidations submitterValidations) {
-		this.carrierValidations = carrierValidations;
-		this.submitterValidations = submitterValidations;
-	}
 
-	public ValidationPlan newValidationPlan(Input input, ValidationContext context) {
+  private CarrierValidations carrierValidations;
 
-		List<ValidationRule> rules = new ArrayList<ValidationRule>();
-		
-		rules.add(ValidationSupport::mustBeJsr303Valid);
-		
-		if (input.getAction() == BookingAction.REQUEST) {
-			rules.add(carrierValidations::bookingMustNotExist);
-			rules.add(submitterValidations::carrierReferenceNumberMustBeUnique);
-		}
-		else if (input.getAction() == BookingAction.AMEND ||	input.getAction() == BookingAction.CANCEL) {
-			rules.add(carrierValidations::bookingMustExist);
-			rules.add(submitterValidations::carrierReferenceNumberMustMatch);
-		}
-		
-		return new ValidationPlan(rules);
-		
-	}
-	
+  private BookerValidations bookerValidations;
+
+  @Inject
+  public ValidationPlanFactory(
+      CarrierValidations carrierValidations, BookerValidations bookerValidations) {
+    this.carrierValidations = carrierValidations;
+    this.bookerValidations = bookerValidations;
+  }
+
+  public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
+
+    List<ValidationRule> rules = new ArrayList<ValidationRule>();
+
+    rules.add(ValidationSupport::mustBeJsr303Valid);
+
+    if (contract.getBookingStateValue() == BookingState.REQUEST) {
+      rules.add(carrierValidations::bookingMustNotExist);
+      rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
+    } else if (contract.getBookingStateValue() == BookingState.AMEND
+        || contract.getBookingStateValue() == BookingState.CANCEL) {
+      rules.add(carrierValidations::bookingMustExist);
+      rules.add(bookerValidations::carrierReferenceNumberMustMatch);
+    }
+
+    return new ValidationPlan(rules);
+  }
 }

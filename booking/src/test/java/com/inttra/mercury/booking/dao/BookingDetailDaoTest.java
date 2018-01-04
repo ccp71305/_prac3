@@ -3,15 +3,15 @@ package com.inttra.mercury.booking.dao;
 import java.time.OffsetDateTime;
 import java.util.List;
 
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.booking.model.BookingAction;
 import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.Input;
 import com.inttra.mercury.booking.service.BookingService;
 
 public class BookingDetailDaoTest extends AbstractIntegrationTest {
@@ -36,9 +36,11 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 		a.setCreatedDateUtc(now.toLocalDate());
 		a.setLastModifiedDateUtc(now.toLocalDate());
 		detail.setAudit(a);
-		
-		Input i = new Input(bookingId, BookingAction.REQUEST);
-		detail.setPayload(i);
+
+		BookingRequestContract requestContract = new BookingRequestContract();
+		requestContract.setBookingId(bookingId);
+		requestContract.setBookingState(BookingRequestStateType.BookingRequest);
+		detail.setPayload(requestContract);
 		
 		bookingDetailDao.save(detail);
 
