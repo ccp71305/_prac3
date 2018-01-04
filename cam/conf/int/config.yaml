@@ -31,21 +31,21 @@ jerseyClient:
 
 securityResources:
   ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://mercury-api.alpha.inttra.com/network/auth/validate
-  userInfoUri: https://mercury-api.alpha.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://mercury-api.alpha.inttra.com/network/auth/principal
+  oauthTokenValidationUri: https://api-alpha.inttra.com/network/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/network/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/network/auth/principal
 
 serviceDefinitions:
   - name: auth
-    uri: https://mercury-api.alpha.inttra.com
+    uri: https://api-alpha.inttra.com
     clientId: ${awsps:/inttra/int/cam/mercuryservices/authclientid}
     clientSecret: ${awsps:/inttra/int/cam/mercuryservices/authclientsecret}
   - name: network-participant
-    uri: https://mercury-api.alpha.inttra.com
+    uri: https://api-alpha.inttra.com
   - name: geography
-    uri: https://mercury-api.alpha.inttra.com
+    uri: https://api-alpha.inttra.com
   - name: carrier-service
-    uri: https://mercury-api.alpha.inttra.com
+    uri: https://api-alpha.inttra.com
 
 dynamoDBPrefix: inttra_int_cfast_
 
