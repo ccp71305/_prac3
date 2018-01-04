@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.model;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRProperties;
@@ -13,10 +15,12 @@ import lombok.NoArgsConstructor;
 
 import java.util.Optional;
 
+@DynamoDBDocument
 @Data
 @NoArgsConstructor
 public class BookingRequestContract implements Contract {
 
+  @DynamoDBTypeConvertedEnum
   private BookingRequestStateType bookingState;
 
   private BRProperties properties;

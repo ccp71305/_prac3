@@ -21,16 +21,20 @@ import org.codehaus.jackson.schema.JsonSchema;
 import org.junit.Test;
 
 import java.io.File;
+import java.lang.invoke.WrongMethodTypeException;
 import java.lang.reflect.*;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Random;
 
 
-public class GenerateBookingRequestFiles {
+public class GenerateBookingSampleFiles {
 
 
     public void generateSchema() throws Exception{
@@ -47,14 +51,20 @@ public class GenerateBookingRequestFiles {
 
 
     @Test
-    public void generateSampleFiles() throws Exception{
+    public void generateBookingFiles() throws Exception{
 
-        Contract contract = getBookingMaxRequest2();
+        String filePath = System.getProperty("user.dir") + "\\BookingRequestSample.json";
+        WriteToFile(getBookingMaxRequest2(),filePath);
+
+        filePath = System.getProperty("user.dir") + "\\BookingConfirmSample.json";
+        WriteToFile(getBookingMaxConfirm(),filePath);
+
+    }
+
+    private void WriteToFile(Contract contract, String filePath) throws Exception{
         com.fasterxml.jackson.databind.ObjectMapper mapper1 = new com.fasterxml.jackson.databind.ObjectMapper();
         mapper1.setVisibility(PropertyAccessor.FIELD, JsonAutoDetect.Visibility.ANY);
         mapper1.setVisibility(PropertyAccessor.GETTER, JsonAutoDetect.Visibility.NONE);
-
-        String filePath = System.getProperty("user.dir") + "\\BookingRequestSample.json";
         File file = new File(filePath);
         if(file.exists()){
             file.delete();
@@ -66,6 +76,10 @@ public class GenerateBookingRequestFiles {
     private BookingRequestContract getBookingMaxRequest2()throws  Exception{
 
         return (BookingRequestContract)getObject(BookingRequestContract.class);
+    }
+
+    private BookingConfirmContract getBookingMaxConfirm() throws  Exception{
+        return (BookingConfirmContract)getObject(BookingConfirmContract.class);
     }
 
     private Object getObject(Class objectClass) throws Exception{
@@ -133,7 +147,14 @@ public class GenerateBookingRequestFiles {
     private Object getData(Class classObject, String fieldName){
         Object resultObj = null;
         if (classObject.equals(String.class)) {
-            resultObj = TestSupport.genRandomString(fieldName.toUpperCase() + "_");
+            if(fieldName.toLowerCase().contains("datevalue")){
+                DateFormat dateFormat = new SimpleDateFormat("yyyyMMdd");
+                java.util.Date date = new Date();
+                resultObj =  dateFormat.format(date).toString();
+            }
+            else {
+                resultObj = TestSupport.genRandomString(fieldName.toUpperCase() + "_");
+            }
         } else if (classObject.isEnum()) {
             resultObj = TestSupport.getRandomEnumValue(classObject);
         } else if(classObject.equals(Integer.class)){
@@ -160,9 +181,6 @@ public class GenerateBookingRequestFiles {
         Object result = clazz.newInstance();
         Method addMethod = result.getClass().getMethod("add",Object.class);
 
-        addMethod.invoke(result,getObject(Class.forName(type.getTypeName())));
-        addMethod.invoke(result,getObject(Class.forName(type.getTypeName())));
-        addMethod.invoke(result,getObject(Class.forName(type.getTypeName())));
         addMethod.invoke(result,getObject(Class.forName(type.getTypeName())));
         addMethod.invoke(result,getObject(Class.forName(type.getTypeName())));
 

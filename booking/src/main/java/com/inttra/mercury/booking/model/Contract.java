@@ -1,5 +1,8 @@
 package com.inttra.mercury.booking.model;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+
+@DynamoDBDocument
 public interface Contract {
 
   public String getCarrierId();

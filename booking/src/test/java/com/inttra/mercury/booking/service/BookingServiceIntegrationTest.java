@@ -95,7 +95,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test(groups = {"integration"})
-  public void testRequestWithSubmitterAlias() throws Exception {
+  public void testRequestWithBookerAlias() throws Exception {
 
     Principal actor = Mockito.mock(Principal.class);
 
@@ -113,7 +113,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test(groups = {"integration"})
-  public void testRequestWithSubmitterAliasAndCarrierScac() throws Exception {
+  public void testRequestWithBookerAliasAndCarrierScac() throws Exception {
 
     Principal actor = Mockito.mock(Principal.class);
 
@@ -166,7 +166,6 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     Assert.assertEquals(detail.getPayload(), acknowledge);
   }
 
-  @Test(groups = {"integration"})
   public void testRequestAcknowledge() throws Exception {
 
     Principal actor = Mockito.mock(Principal.class);
@@ -186,7 +185,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     verifyAcknowleged(bookingService, request, acknowledge, res1);
   }
 
-  @Test(groups = {"integration"})
+
   public void testRequestAcknowledgeWithCarrierReferenceNumber() throws Exception {
 
     Principal actor = Mockito.mock(Principal.class);
@@ -211,7 +210,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     Assert.assertEquals(res1.getBooking().getCarrierReferenceNumber(), "800000-123456");
   }
 
-  @Test(groups = {"integration"})
+
   public void testRequestAcknowledgeCancel() throws Exception {
 
     Principal submitter = Mockito.mock(Principal.class);

@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
@@ -21,6 +23,7 @@ import java.util.List;
 
 @Data
 @NoArgsConstructor
+@DynamoDBDocument
 public class BRProperties {
 
   private String senderID;
@@ -65,8 +68,10 @@ public class BRProperties {
 
   private Boolean cargoOutofGaugeIndicator;
 
+  @DynamoDBTypeConvertedEnum
   private MoveType moveType;
 
+  @DynamoDBTypeConvertedEnum
   private ServiceType serviceType;
 
   private ManifestFiler complianceDetails;
