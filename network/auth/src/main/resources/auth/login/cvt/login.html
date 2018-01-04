@@ -64,11 +64,27 @@
         {el: '#okta-login-container'},
         function (res) {
             if (res.status === 'SUCCESS') {
-                var tokenFullUrl = "{0}//mercury-api.{1}/network/auth/token" + "?sessionToken=" + res.session.token;
-                var hostArr = window.location.hostname.split('.');
-                hostArr.shift();
-                var domainUrl = hostArr.join('.');
-                var tokenUrl = tokenFullUrl.replace('{0}', window.location.protocol).replace('{1}', domainUrl);
+                var tokenUrl = '';
+                // if hostname is cam.alpha.inttra.com
+                if (window.location.hostname.indexOf('-') == -1) {
+                    var tokenFullUrl = "{0}//mercury-api.{1}/network/auth/token" + "?sessionToken=" + res.session.token;
+                    var hostArr = window.location.hostname.split('.');
+                    hostArr.shift();
+                    var domainUrl = hostArr.join('.');
+                    tokenUrl = tokenFullUrl.replace('{0}', window.location.protocol).replace('{1}', domainUrl);
+                } else {
+                    // if hostname is cfast-alpha.inttra.com
+                    var environment = '';
+                    var tokenFullUrl = "{0}//api-{1}.inttra.com/network/auth/token" + "?sessionToken=" + res.session.token;
+                    var hostArr = window.location.hostname.split('-');
+                    if (hostArr.length === 2) {
+                        subHostArr = hostArr[1].split('.');
+                        if (subHostArr.length > 0) {
+                            environment = subHostArr[0];
+                        }
+                    }
+                    tokenUrl = tokenFullUrl.replace('{0}', window.location.protocol).replace('{1}', environment);
+                }
 
                 var xhr = new XMLHttpRequest();
                 xhr.open('GET', tokenUrl, true);
