@@ -80,9 +80,9 @@ jerseyClient:
 
 securityResources:
   ptuiAuthenticationUri: https://www.gamma.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://mercury-api.gamma.inttra.com/network/auth/validate
-  userInfoUri: https://mercury-api.gamma.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://mercury-api.gamma.inttra.com/network/auth/principal
+  oauthTokenValidationUri: https://api-gamma.inttra.com/network/auth/validate
+  userInfoUri: https://api-gamma.inttra.com/network/auth/validate-user
+  userPrincipalUri: https://api-gamma.inttra.com/network/auth/principal
 
 
 serviceDiscovery:
@@ -92,7 +92,7 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: https
-      domain: mercury-api.gamma.inttra.com
+      domain: api-gamma.inttra.com
       port:
       baseUri: /network
       path: /auth
@@ -108,7 +108,7 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: https
-      domain: mercury-api.gamma.inttra.com
+      domain: api-gamma.inttra.com
       port:
       baseUri: /network
       path: /reference/participants
@@ -137,7 +137,7 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: http
-      domain: mercury-api.gamma.inttra.com
+      domain: -api.gamma.inttra.com
       port: 8080
       baseUri: /network/reference/geography
       path: /all
@@ -150,7 +150,7 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: https
-      domain: mercury-api.gamma.inttra.com
+      domain: api-gamma.inttra.com
       port:
       baseUri: /network/reference/geography
       path:
