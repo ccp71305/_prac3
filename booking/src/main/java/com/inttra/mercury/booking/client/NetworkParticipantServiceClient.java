@@ -135,7 +135,8 @@ public class NetworkParticipantServiceClient {
         Token token = authClient.getToken();
         WebTarget target = jerseyClient.target(String.format("%s/network/connections/verify", npServiceUrl))
     			.queryParam("globalParticipantId", globalParticipantId)
-    			.queryParam("type", "carrier");
+    			.queryParam("type", "carrier")
+    			.queryParam("module", "booking");
         for (Integer targetId : targetNetworkParticipantIds) {
         	target = target.queryParam("targetId", targetId);
         }

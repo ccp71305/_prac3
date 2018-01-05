@@ -124,8 +124,6 @@ public class PlatformService {
 
 		for (NetworkParticipant counterParty : counterPartyPath) {
 
-			// XXX need to add module-awareness to this call ...
-			
 			Map<Integer, Boolean> connections = networkParticipantServiceClient.verifyConnection(counterParty.getId(), 
 					carrierPath.stream().map(x -> x.getId()).collect(Collectors.toSet()));
 			

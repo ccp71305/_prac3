@@ -99,10 +99,16 @@ public class NetworkParticipantServiceClientTest extends AbstractIntegrationTest
 		
 		NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
 		
-		Map<Integer, Boolean> results = client.verifyConnection(190, CollectionSupport.set(120));
+		NetworkParticipant beluga = client.getNetworkParticipantByInttraCompanyId("888999");
+		Assert.assertNotNull(beluga);
+		
+		NetworkParticipant cormorant = client.getNetworkParticipantByInttraCompanyId("999999");
+		Assert.assertNotNull(cormorant);
+		
+		Map<Integer, Boolean> results = client.verifyConnection(cormorant.getId(), CollectionSupport.set(beluga.getId()));
 		
 		Assert.assertNotNull(results);
-		Assert.assertTrue(results.get(120));
+		Assert.assertTrue(results.get(beluga.getId()));
 		
 	}
 
@@ -111,12 +117,21 @@ public class NetworkParticipantServiceClientTest extends AbstractIntegrationTest
 		
 		NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
 		
-		Map<Integer, Boolean> results = client.verifyConnection(190, CollectionSupport.set(120, 121, -123123123));
+		NetworkParticipant beluga = client.getNetworkParticipantByInttraCompanyId("888999");
+		Assert.assertNotNull(beluga);
+		
+		NetworkParticipant bowhead = client.getNetworkParticipantByInttraCompanyId("888998");
+		Assert.assertNotNull(bowhead);
+		
+		NetworkParticipant cormorant = client.getNetworkParticipantByInttraCompanyId("999999");
+		Assert.assertNotNull(cormorant);
+
+		
+		Map<Integer, Boolean> results = client.verifyConnection(cormorant.getId(), CollectionSupport.set(beluga.getId(), bowhead.getId()));
 		
 		Assert.assertNotNull(results);
-		Assert.assertTrue(results.get(120));
-		Assert.assertTrue(results.get(121));
-		Assert.assertFalse(results.get(-123123123));
+		Assert.assertTrue(results.get(beluga.getId()));
+		Assert.assertFalse(results.get(bowhead.getId()));
 
 	}
 
