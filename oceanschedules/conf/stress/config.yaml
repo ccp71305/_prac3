@@ -137,7 +137,7 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: http
-      domain: -api.gamma.inttra.com
+      domain: api-gamma.inttra.com
       port: 8080
       baseUri: /network/reference/geography
       path: /all
