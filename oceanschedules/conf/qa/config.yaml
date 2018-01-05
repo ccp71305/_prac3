@@ -177,6 +177,19 @@ serviceDiscovery:
         x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
       payload:
       authorizationRequired: false
+    - type: schedule
+      id: 188
+      owner: wecc
+      method: GET
+      protocol: https
+      domain: dev02.locuslive.com
+      port:
+      baseUri: /Odyssey/seam/resource/rest
+      path: /schedules
+      queryParams:
+      headers:
+      payload:
+      authorizationRequired: false
 
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
