@@ -85,9 +85,9 @@ public class ConnectionInvitationService {
 
             Optional<NetworkParticipant> newParticipantsGlobalParent = Optional.empty();
 
-            validateConnection(clientParentId, invitedParticipantId);
+            validateConnection(clientParentId, invitedParticipantId, participantConnection.getType());
 
-            if (invitedParticipant.get().getGlobalParentId() > 0) {
+            if (invitedParticipant.get().getGlobalParentId() != null) {
                 newParticipantsGlobalParent = networkParticipantService.getNetworkParticipantById(invitedParticipant.get().getGlobalParentId());
             }
 
@@ -95,6 +95,7 @@ public class ConnectionInvitationService {
 
             Optional<Alias> newAlias = Optional.empty();
             if (StringUtils.isNotBlank(participantConnection.getAlias())) {
+                validateAlias(participantConnection, clientParentId);
                 final Alias alias = new Alias(OwnerEntityType.PARTICIPANT, clientParentId, invitedParticipantId, participantConnection.getAlias(), true, true);
                 newAlias = aliasService.create(alias);
             }
@@ -105,9 +106,14 @@ public class ConnectionInvitationService {
         return Optional.empty();
     }
 
-    private void validateConnection(int clientParentId, int invitedParticipantId) {
+    private void validateAlias(ParticipantConnection participantConnection, int clientParentId) {
+        Optional<Alias> optionalAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, clientParentId, participantConnection.getAlias());
+        optionalAlias.ifPresent(alias -> {throw new InputValidationException(Sets.newHashSet("Alias Already Exists"));});
+    }
+
+    private void validateConnection(int clientParentId, int invitedParticipantId, ConnectionType connectionType) {
         List<ConnectionDetails> connectionDetailsList = connectionsDao.searchConnectionDetails(
-                new ConnectionsSearchCriteria(null, ModuleType.ContainerAllocationManagement, clientParentId, null, false));
+                new ConnectionsSearchCriteria(connectionType, ModuleType.ContainerAllocationManagement, clientParentId, null, false));
 
         connectionDetailsList.forEach(connectionDetails ->
                             {if (connectionDetails.getTargetNetworkParticipantId() == invitedParticipantId)
