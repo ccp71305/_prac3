@@ -202,8 +202,7 @@
         } ],
         "parties" : [ {
             "role" : "Carrier",
-            "partyINTTRACompanyId" : "800000",
-            "partyAlias" : "PARTYALIAS_U01kp2",
+            "partyAlias" : "Beluga",
             "partyName" : "PARTYNAME_jwGT5iS3",
             "dunsNumber" : "DUNSNUMBER_jxXlxaR",
             "passThroughCode" : "PASSTHROUGHCODE_SeQvh9Tv",
@@ -248,7 +247,7 @@
             } ]
         }, {
             "role" : "Booker",
-            "partyAlias" : "CA20",
+            "partyINTTRACompanyId" : "999999",
             "partyName" : "PARTYNAME_eXVJEU",
             "dunsNumber" : "DUNSNUMBER_lD6cYt",
             "passThroughCode" : "PASSTHROUGHCODE_k24uoIqG2",

@@ -1,15 +1,16 @@
 package com.inttra.mercury.booking.service;
 
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
-import com.inttra.mercury.booking.model.Party;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
 
 public class CarrierLocatorTest {
 
@@ -47,7 +48,7 @@ public class CarrierLocatorTest {
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.isValidInttraId(Mockito.eq(carrierId))).thenReturn(false);
+		Mockito.when(platformService.resolveInttraId(Mockito.eq(carrierId))).thenReturn(null);
 
 		BookingRequestContract input = new BookingRequestContract();
 		BRTransactionParty transactionParty = new BRTransactionParty();
@@ -93,11 +94,11 @@ public class CarrierLocatorTest {
 	@Test
 	public void testGetPartyWithScac() throws Exception {
 		
-		String partyIdFromScac = TestSupport.genRandomString("SCAC_");
-		String carrierScac = TestSupport.genRandomString("CARRIER_");
+		String carrierId = TestSupport.genRandomString("CARRIER_");
+		String carrierScac = TestSupport.genRandomString("SCAC_");
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.resolveScac(Mockito.eq(carrierScac))).thenReturn(partyIdFromScac);
+		Mockito.when(platformService.resolveScac(Mockito.eq(carrierScac))).thenReturn(new NetworkParticipant(0, carrierId, carrierId, null));
 
 		BookingRequestContract input = new BookingRequestContract();
 		BRTransactionParty transactionParty = new BRTransactionParty();
@@ -112,7 +113,7 @@ public class CarrierLocatorTest {
 		
 		Assert.assertNotNull(carrier);
 		Assert.assertNotNull(carrier.getPartyId());
-		Assert.assertEquals(carrier.getPartyId(), partyIdFromScac);
+		Assert.assertEquals(carrier.getPartyId(), carrierId);
 		Mockito.verify(platformService).resolveScac(Mockito.eq(carrierScac));
 		Mockito.verifyNoMoreInteractions(platformService);
 
@@ -126,9 +127,9 @@ public class CarrierLocatorTest {
 		String aliasOwner = TestSupport.genRandomString("ALIAS_OWNER_");
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.isValidInttraId(Mockito.eq(aliasOwner))).thenReturn(true);
+		Mockito.when(platformService.resolveInttraId(Mockito.eq(aliasOwner))).thenReturn(new NetworkParticipant(0, aliasOwner, aliasOwner, null));
 		Mockito.when(platformService.resolveScac(Mockito.eq(carrierAlias))).thenReturn(null);
-		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(carrierAlias))).thenReturn(carrierId);
+		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(carrierAlias))).thenReturn(new NetworkParticipant(1, carrierId, carrierId, null));
 
 
 		BookingRequestContract input = new BookingRequestContract();
@@ -151,7 +152,7 @@ public class CarrierLocatorTest {
 		Assert.assertNotNull(carrier.getPartyId());
 		Assert.assertEquals(carrier.getPartyId(), carrierId);
 
-		Mockito.verify(platformService).isValidInttraId(Mockito.eq(aliasOwner));
+		Mockito.verify(platformService).resolveInttraId(Mockito.eq(aliasOwner));
 		Mockito.verify(platformService).resolveScac(Mockito.eq(carrierAlias));
 		Mockito.verify(platformService).resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(carrierAlias));
 		Mockito.verifyNoMoreInteractions(platformService);

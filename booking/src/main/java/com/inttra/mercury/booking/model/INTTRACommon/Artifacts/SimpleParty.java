@@ -18,10 +18,14 @@ public class SimpleParty implements Party {
   private String partyId;
 
   private String partyAlias;
+  
+  private String partyName;
 
-  public SimpleParty(PartyRole partyRole, String partyId) {
+  public SimpleParty(PartyRole partyRole, String partyId, String partyName) {
     this.partyRole = partyRole;
     this.partyId = partyId;
     this.partyAlias = null;
+    this.partyName = partyName;
   }
+  
 }

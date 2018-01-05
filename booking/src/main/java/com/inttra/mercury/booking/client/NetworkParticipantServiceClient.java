@@ -58,7 +58,7 @@ public class NetworkParticipantServiceClient {
     return getNetworkParticipantById("scacCode", scac);
   }
 
-  public NetworkParticipant getNetworkParticipant(String networkParticipantId) {
+  public NetworkParticipant getNetworkParticipant(Integer networkParticipantId) {
     Token token = authClient.getToken();
     Invocation.Builder request =
         jerseyClient
@@ -75,6 +75,7 @@ public class NetworkParticipantServiceClient {
     } catch (NotFoundException e) {
       return null;
     }
+    
   }
 
   public NetworkParticipant getNetworkParticipantById(String idType, String id) {
@@ -103,6 +104,15 @@ public class NetworkParticipantServiceClient {
       return null;
     }
   }
+  
+  public List<NetworkParticipant> getNetworkParticipantsByParentId(Integer networkParticipantId) {
+      Token token = authClient.getToken();
+      Invocation.Builder request = jerseyClient.target(String.format("%s/network/reference/participants", npServiceUrl))
+      		.queryParam("globalParentId", networkParticipantId)
+              .request(MediaType.APPLICATION_JSON_TYPE)
+              .header(HttpHeaders.AUTHORIZATION, String.format("%s %s", token.getTokenType(), token.getAccessToken()));
+      return request.get(new GenericType<List<NetworkParticipant>>() {});
+  }
 
   public Alias getAlias(String aliasOwner, String alias) {
     final Token token = authClient.getToken();
@@ -121,7 +131,7 @@ public class NetworkParticipantServiceClient {
     }
   }
     
-    public Map<Integer, Boolean> verifyConnection(Integer globalParticipantId, Integer targetNetworkParticipantId) throws Exception {
+  public Map<Integer, Boolean> verifyConnection(Integer globalParticipantId, Set<Integer> targetNetworkParticipantIds) {
         Token token = authClient.getToken();
         WebTarget target = jerseyClient.target(String.format("%s/network/connections/verify", npServiceUrl))
     			.queryParam("globalParticipantId", globalParticipantId)

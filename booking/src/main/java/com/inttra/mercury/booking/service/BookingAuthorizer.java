@@ -2,8 +2,8 @@ package com.inttra.mercury.booking.service;
 
 import javax.inject.Inject;
 
-import com.inttra.mercury.booking.model.BookingAction;
-import com.inttra.mercury.booking.model.Input;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 
@@ -20,30 +20,30 @@ public class BookingAuthorizer {
 
 	/**
 	 * Raise a SecurityException if the actor is not authorized for perform the 
-	 * work specified for the supplied ValidationContext and Input.
+	 * work specified for the supplied ValidationContext and Contract.
 	 */
-	public void checkAccess(ValidationContext context, Input input) throws SecurityException {
-		BookingAction action = input.getAction();
-		if (action.isCarrierAction()) {
-			checkCarrierAccess(context, input);
+	public void checkAccess(ValidationContext context, Contract contract) throws SecurityException {
+		BookingState action = contract.getBookingStateValue();
+		if (action.isCarrierStatus()) {
+			checkCarrierAccess(context, contract);
 		}
 		else {
-			checkCounterpartyAccess(context, input);
+			checkCounterpartyAccess(context, contract);
 		}
 	}
 	
-	void checkCarrierAccess(ValidationContext context, Input input) throws SecurityException {
+	void checkCarrierAccess(ValidationContext context, Contract contract) throws SecurityException {
 	}
 	
-	void checkCounterpartyAccess(ValidationContext context, Input input) throws SecurityException {
+	void checkCounterpartyAccess(ValidationContext context, Contract contract) throws SecurityException {
 		
-		switch (input.getAction()) {
+		switch (contract.getBookingStateValue()) {
 
 		case REQUEST:
 
 			// #285: booker needs to be activated to submit bookings to the carrier
-			if (!platformService.bookingRelationshipExists(context.getCarrier().getPartyId(), context.getSubmitter().getPartyId())) {
-				throw new SecurityException(messages.resolveMessage("285", MessageSupport.newELContext("context", context, "input", input)));
+			if (!platformService.bookingRelationshipExists(context.getCarrier().getPartyId(), context.getBooker().getPartyId())) {
+				throw new SecurityException(messages.resolveMessage("285", MessageSupport.newELContext("context", context, "input", contract)));
 			}
 			break;
 			
@@ -51,7 +51,7 @@ public class BookingAuthorizer {
 
 			// #287: An amendment may only be submitted by one of the Booker Party, The Shipper Party or the Forwarder Party as established in the Booking Request. 
 			if (!context.isActorAssociatedWithCounterParty()) {
-				throw new SecurityException(messages.resolveMessage("287", MessageSupport.newELContext("context", context, "input", input)));
+				throw new SecurityException(messages.resolveMessage("287", MessageSupport.newELContext("context", context, "input", contract)));
 			}
 			break;
 			
@@ -59,7 +59,7 @@ public class BookingAuthorizer {
 
 			// #288: A cancellation may only be submitted by one of the Booker Party, The Shipper Party or the Forwarder Party as established in the Booking Request 
 			if (!context.isActorAssociatedWithCounterParty()) {
-				throw new SecurityException(messages.resolveMessage("288", MessageSupport.newELContext("context", context, "input", input)));
+				throw new SecurityException(messages.resolveMessage("288", MessageSupport.newELContext("context", context, "input", contract)));
 			}
 			break;
 			

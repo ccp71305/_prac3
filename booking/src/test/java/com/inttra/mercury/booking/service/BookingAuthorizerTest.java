@@ -5,10 +5,11 @@ import org.testng.annotations.Test;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingAction;
-import com.inttra.mercury.booking.model.Input;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.CollectionSupport;
 
@@ -35,31 +36,31 @@ public class BookingAuthorizerTest {
 	
 	private void testBookingRelationshipBetweenParties(PlatformService platformService) {
 		
-		Party carrier = new Party(PartyRole.CARRIER, "888999", "Beluga Ocean Logistics");
-		Party submitter = new Party(PartyRole.FORWARDER, "999999", "Cormorant Inc.");
+		Party carrier = new SimpleParty(PartyRole.Carrier, "888999", "Beluga Ocean Logistics");
+		Party booker = new SimpleParty(PartyRole.Forwarder, "999999", "Cormorant Inc.");
 
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getCarrier()).thenReturn(carrier);
-		Mockito.when(context.getSubmitter()).thenReturn(submitter);
+		Mockito.when(context.getBooker()).thenReturn(booker);
 		
-		Input input = Mockito.mock(Input.class);
-		Mockito.when(input.getAction()).thenReturn(BookingAction.REQUEST);
+		Contract contract = Mockito.mock(Contract.class);
+		Mockito.when(contract.getBookingStateValue()).thenReturn(BookingState.REQUEST);
 		
 		BookingAuthorizer authorizer = new BookingAuthorizer(platformService);
 		
-		authorizer.checkAccess(context, input);
+		authorizer.checkAccess(context, contract);
 		
-		Mockito.verify(platformService).bookingRelationshipExists(carrier.getPartyId(), submitter.getPartyId());
+		Mockito.verify(platformService).bookingRelationshipExists(carrier.getPartyId(), booker.getPartyId());
 		
 		Mockito.verifyNoMoreInteractions(platformService);
 		
 	}
 	
-	private void testAction(InttraPrincipal actor, BookingAction action) {
+	private void testAction(InttraPrincipal actor, BookingState action) {
 		
-		Party carrier = new Party(PartyRole.CARRIER, "888999", "Beluga Ocean Logistics");
-		Party submitter = new Party(PartyRole.SUBMITTER, "999999", "Cormorant Inc.");
-		Party forwarder = new Party(PartyRole.FORWARDER, "999999", "Cormorant Inc.");
+		Party carrier = new SimpleParty(PartyRole.Carrier, "888999", "Beluga Ocean Logistics");
+		Party submitter = new SimpleParty(PartyRole.Booker, "999999", "Cormorant Inc.");
+		Party forwarder = new SimpleParty(PartyRole.Forwarder, "999999", "Cormorant Inc.");
 		
 		BookingService bookingService = Mockito.mock(BookingService.class);
 
@@ -67,12 +68,12 @@ public class BookingAuthorizerTest {
 		Mockito.when(platformService.bookingRelationshipExists(carrier.getPartyId(), submitter.getPartyId())).thenReturn(true);
 		
 		Booking booking = Mockito.mock(Booking.class);
-		Mockito.when(booking.calcCarrierCounterParties()).thenReturn(CollectionSupport.set(new Party(PartyRole.SUBMITTER, "999999", "Cormorant Inc.")));
+		Mockito.when(booking.calcCarrierCounterParties()).thenReturn(CollectionSupport.set(new SimpleParty(PartyRole.Booker, "999999", "Cormorant Inc.")));
 
 		ValidationContext context = new ValidationContext(bookingService, actor, booking, CollectionSupport.set(carrier, submitter, forwarder));
 		
-		Input input = Mockito.mock(Input.class);
-		Mockito.when(input.getAction()).thenReturn(action);
+		Contract input = Mockito.mock(Contract.class);
+		Mockito.when(input.getBookingStateValue()).thenReturn(action);
 
 		BookingAuthorizer authorizer = new BookingAuthorizer(platformService);
 		
@@ -86,7 +87,7 @@ public class BookingAuthorizerTest {
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		Mockito.when(actor.getCompanyId()).thenReturn(800000);
 		
-		testAction(actor, BookingAction.AMEND);
+		testAction(actor, BookingState.AMEND);
 	}
 	
 	@Test
@@ -95,7 +96,7 @@ public class BookingAuthorizerTest {
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		Mockito.when(actor.getCompanyId()).thenReturn(999999);
 		
-		testAction(actor, BookingAction.AMEND);
+		testAction(actor, BookingState.AMEND);
 	}
 	
 	@Test(expectedExceptions = SecurityException.class, expectedExceptionsMessageRegExp = ".* is not authorized to cancel this booking\\.")
@@ -104,7 +105,7 @@ public class BookingAuthorizerTest {
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		Mockito.when(actor.getCompanyId()).thenReturn(800000);
 		
-		testAction(actor, BookingAction.CANCEL);
+		testAction(actor, BookingState.CANCEL);
 	}
 	
 	@Test
@@ -113,7 +114,7 @@ public class BookingAuthorizerTest {
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		Mockito.when(actor.getCompanyId()).thenReturn(999999);
 		
-		testAction(actor, BookingAction.CANCEL);
+		testAction(actor, BookingState.CANCEL);
 	}
 
 

@@ -1,22 +1,13 @@
 package com.inttra.mercury.booking.model;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 
-import com.sun.org.apache.xml.internal.serialize.OutputFormat;
-import com.sun.org.apache.xml.internal.serialize.XMLSerializer;
 import org.junit.Ignore;
 import org.testng.Assert;
 import org.testng.annotations.Test;
-import org.w3c.dom.Document;
 
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.JAXBException;
-import javax.xml.bind.SchemaOutputResolver;
-import javax.xml.transform.Result;
-import javax.xml.transform.dom.DOMResult;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
 public class BookingTest {
 	
@@ -28,7 +19,7 @@ public class BookingTest {
 		booking0.setCarrierName("carrierName");
 		Party carrier0 = booking0.calcCarrier();
 		Assert.assertNotNull(carrier0);
-		Assert.assertEquals(carrier0, new Party(PartyRole.CARRIER, "carrierId", "carrierName"));
+		Assert.assertEquals(carrier0, new SimpleParty(PartyRole.Carrier, "carrierId", "carrierName"));
 	}
 
 	@Test
@@ -44,8 +35,8 @@ public class BookingTest {
 		Set<Party> counterParties0 = booking0.calcCarrierCounterParties();
 		Assert.assertNotNull(counterParties0);
 		Assert.assertEquals(counterParties0.size(), 2);
-		Assert.assertTrue(counterParties0.contains(new Party(PartyRole.SHIPPER, "shipperId", "shipperName")));
-		Assert.assertTrue(counterParties0.contains(new Party(PartyRole.FORWARDER, "forwarderId", "forwarderName")));
+		Assert.assertTrue(counterParties0.contains(new SimpleParty(PartyRole.Shipper, "shipperId", "shipperName")));
+		Assert.assertTrue(counterParties0.contains(new SimpleParty(PartyRole.Forwarder, "forwarderId", "forwarderName")));
 		
 		// shipper only
 		Booking booking1 = new Booking();
@@ -54,7 +45,7 @@ public class BookingTest {
 		Set<Party> counterParties1 = booking1.calcCarrierCounterParties();
 		Assert.assertNotNull(counterParties1);
 		Assert.assertEquals(counterParties1.size(), 1);
-		Assert.assertTrue(counterParties1.contains(new Party(PartyRole.SHIPPER, "shipperId", "shipperName")));
+		Assert.assertTrue(counterParties1.contains(new SimpleParty(PartyRole.Shipper, "shipperId", "shipperName")));
 		
 		// forwarder only
 		Booking booking2 = new Booking();
@@ -63,7 +54,7 @@ public class BookingTest {
 		Set<Party> counterParties2 = booking2.calcCarrierCounterParties();
 		Assert.assertNotNull(counterParties2);
 		Assert.assertEquals(counterParties2.size(), 1);
-		Assert.assertTrue(counterParties2.contains(new Party(PartyRole.FORWARDER, "forwarderId", "forwarderName")));
+		Assert.assertTrue(counterParties2.contains(new SimpleParty(PartyRole.Forwarder, "forwarderId", "forwarderName")));
 		
 		// no counterparties
 		Booking booking3 = new Booking();

@@ -8,7 +8,7 @@ import org.testng.annotations.Test;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
-import com.inttra.mercury.booking.model.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 
 public class PlatformServiceTest extends AbstractIntegrationTest {
 

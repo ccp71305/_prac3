@@ -9,4 +9,6 @@ public interface Party {
     public String getPartyId();
 
     public String getPartyAlias();
+    
+    public String getPartyName();
 }

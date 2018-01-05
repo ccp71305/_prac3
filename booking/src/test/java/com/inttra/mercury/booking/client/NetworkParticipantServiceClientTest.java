@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.util.CollectionSupport;
 
 public class NetworkParticipantServiceClientTest extends AbstractIntegrationTest {
 

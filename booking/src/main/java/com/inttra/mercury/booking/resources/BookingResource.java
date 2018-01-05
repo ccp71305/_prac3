@@ -15,15 +15,12 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.model.BookingAction;
-import com.inttra.mercury.booking.model.Input;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -49,7 +46,7 @@ public class BookingResource {
   public BookingResponse<BookingView> getBooking(
       @Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId)
       throws Exception {
-    BookingView bookingView = bookingService.getBooking(sc.getUserPrincipal(), bookingId);
+    BookingView bookingView = bookingService.getBooking((InttraPrincipal)sc.getUserPrincipal(), bookingId);
     if (bookingView != null) {
       return new BookingResponse<BookingView>(bookingView);
     } else {
@@ -65,7 +62,7 @@ public class BookingResource {
   @Path("/")
   public BookingResponse<BookingResult> handle(
       @Context SecurityContext sc, @Valid BookingRequestContract i) throws Exception {
-    BookingResult bookingResult = bookingService.handle(sc.getUserPrincipal(), i);
+    BookingResult bookingResult = bookingService.handle((InttraPrincipal)sc.getUserPrincipal(), i);
     return new BookingResponse<BookingResult>(bookingResult);
   }
 
@@ -73,8 +70,9 @@ public class BookingResource {
   @POST
   @Path("/request")
   public Response request(@Context SecurityContext sc, BookingRequestContract i) throws Exception {
-    return Response.ok(bookingService.handle(sc.getUserPrincipal(), i)).build();
+    return Response.ok(bookingService.handle((InttraPrincipal)sc.getUserPrincipal(), i)).build();
   }
+  
 
   @Timed
   @POST
@@ -85,7 +83,7 @@ public class BookingResource {
       Contract contract)
       throws Exception {
     contract.setBookingId(bookingId);
-    return Response.ok(bookingService.handle(sc.getUserPrincipal(), contract)).build();
+    return Response.ok(bookingService.handle((InttraPrincipal)sc.getUserPrincipal(), contract)).build();
   }
 
   @Timed
@@ -97,7 +95,7 @@ public class BookingResource {
       Contract contract)
       throws Exception {
     contract.setBookingId(bookingId);
-    return Response.ok(bookingService.handle(sc.getUserPrincipal(), contract)).build();
+    return Response.ok(bookingService.handle((InttraPrincipal)sc.getUserPrincipal(), contract)).build();
   }
 
   @Timed
@@ -109,7 +107,7 @@ public class BookingResource {
       Contract contract)
       throws Exception {
     contract.setBookingId(bookingId);
-    return Response.ok(bookingService.handle(sc.getUserPrincipal(), contract)).build();
+    return Response.ok(bookingService.handle((InttraPrincipal)sc.getUserPrincipal(), contract)).build();
   }
 
   @Timed
@@ -121,7 +119,7 @@ public class BookingResource {
       Contract contract)
       throws Exception {
     contract.setBookingId(bookingId);
-    return Response.ok(bookingService.handle(sc.getUserPrincipal(), contract)).build();
+    return Response.ok(bookingService.handle((InttraPrincipal)sc.getUserPrincipal(), contract)).build();
   }
 
   @Timed
@@ -133,7 +131,7 @@ public class BookingResource {
       Contract contract)
       throws Exception {
     contract.setBookingId(bookingId);
-    return Response.ok(bookingService.handle(sc.getUserPrincipal(), contract)).build();
+    return Response.ok(bookingService.handle((InttraPrincipal)sc.getUserPrincipal(), contract)).build();
   }
 
   @Timed
@@ -145,6 +143,7 @@ public class BookingResource {
       Contract contract)
       throws Exception {
     contract.setBookingId(bookingId);
-    return Response.ok(bookingService.handle(sc.getUserPrincipal(), contract)).build();
+    return Response.ok(bookingService.handle((InttraPrincipal)sc.getUserPrincipal(), contract)).build();
   }
+  
 }

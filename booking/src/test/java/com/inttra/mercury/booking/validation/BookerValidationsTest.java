@@ -93,7 +93,7 @@ public class BookerValidationsTest {
 		Mockito.when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
 		
 		ValidationContext context = Mockito.mock(ValidationContext.class);
-		Mockito.when(context.getCarrier()).thenReturn(new SimpleParty(PartyRole.Carrier, carrierId));
+		Mockito.when(context.getCarrier()).thenReturn(new SimpleParty(PartyRole.Carrier, carrierId, carrierId));
 		
 		List<ValidationError> errors = validations.carrierReferenceNumberMustBeUnique(input, context);
 		

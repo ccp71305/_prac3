@@ -11,7 +11,6 @@ import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
-import com.inttra.mercury.booking.model.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,6 +18,12 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dao.BookingDao;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.resources.BookingView;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -40,15 +45,17 @@ public class BookingService {
 
   private BookingDetailDao bookingDetailDao;
 
-  private PartyLocator carrierLocator;
+  private CarrierLocator carrierLocator;
 
-  private PartyLocator bookerLocator;
+  private BookerLocator bookerLocator;
 
   private BookingLocator bookingLocator;
 
   private BookingEventRelay relay;
 
   private ValidationPlanFactory validationPlanFactory;
+  
+  private BookingAuthorizer authorizer;
 
   @Inject
   public BookingService(
@@ -59,7 +66,8 @@ public class BookingService {
       BookerLocator bookerLocator,
       BookingLocator bookingLocator,
       BookingEventRelay relay,
-      ValidationPlanFactory validationPlanFactory) {
+      ValidationPlanFactory validationPlanFactory,
+      BookingAuthorizer authorizer) {
     this.platformService = platformService;
     this.bookingDao = bookingDao;
     this.bookingDetailDao = bookingDetailDao;
@@ -68,9 +76,10 @@ public class BookingService {
     this.bookingLocator = bookingLocator;
     this.relay = relay;
     this.validationPlanFactory = validationPlanFactory;
+    this.authorizer = authorizer;
   }
 
-  Audit newAudit(Principal actor, OffsetDateTime now) {
+  Audit newAudit(InttraPrincipal actor, OffsetDateTime now) {
     Audit a = new Audit();
     a.setCreatedBy(actor.getName());
     a.setCreatedDateUtc(now.toLocalDate());
@@ -85,7 +94,7 @@ public class BookingService {
     return Date.from(expiresOn.toInstant());
   }
 
-  public BookingView getBooking(Principal actor, String bookingId) throws Exception {
+  public BookingView getBooking(InttraPrincipal actor, String bookingId) throws Exception {
     Optional<Booking> b = bookingDao.findOne(bookingId);
     if (b.isPresent()) {
       return new BookingView(b.get(), bookingDetailDao.findByBookingId(bookingId));
@@ -103,12 +112,22 @@ public class BookingService {
 
     Booking booking = new Booking();
     booking.setCarrierId(context.getCarrier().getPartyId());
-    booking.setBookerId(context.getSubmitter().getPartyId());
-    booking.setCarrierReferenceNumber(contract.getCarrierReferenceNumber());
-    booking.setShipmentId(contract.getShipmentId());
-    booking.setShipperId(contract.getShipperId());
-    booking.setForwarderId(contract.getForwarderId());
-    booking.setAudit(a);
+	booking.setCarrierName(context.getCarrier().getPartyName());
+	booking.setBookerId(context.getBooker().getPartyId());
+	booking.setBookerName(context.getBooker().getPartyName());
+	booking.setCarrierReferenceNumber(contract.getCarrierReferenceNumber());
+	booking.setShipmentId(contract.getShipmentId());
+	if (contract.getShipperId() != null) {
+		Party shipper = carrierLocator.getParty(new SimpleParty(PartyRole.Shipper, contract.getShipperId(), null), context.getBooker());
+		booking.setShipperId(shipper.getPartyId());
+		booking.setShipperName(shipper.getPartyName());
+	}
+	if (contract.getForwarderId() != null) {
+		Party forwarder = carrierLocator.getParty(new SimpleParty(PartyRole.Forwarder, contract.getForwarderId(), null), context.getBooker());
+		booking.setShipperId(forwarder.getPartyId());
+		booking.setShipperName(forwarder.getPartyName());
+	}
+	booking.setAudit(a);
     booking.setState(to);
     booking.setExpiresOn(calcExpiresOn(now));
     bookingDao.save(booking);
@@ -131,7 +150,7 @@ public class BookingService {
     return new BookingResult(booking, detail);
   }
 
-  BookingResult update(Principal actor, Contract contract, Booking booking, BookingState to)
+  BookingResult update(InttraPrincipal actor, Contract contract, Booking booking, BookingState to)
       throws Exception {
 
     OffsetDateTime now = OffsetDateTime.now();
@@ -275,39 +294,70 @@ public class BookingService {
     }
   }
 
-  BookingResult split(BookingConfirmContract bookingConfirm, ValidationContext context)
-      throws Exception {
-    return replace(bookingConfirm, context);
-  }
+	BookingResult split(Contract contract, ValidationContext context) throws Exception {
+		return replace(contract, context);
+	}
+	
+	BookingResult request(Contract contract, ValidationContext context) throws Exception {
+		return create(contract, context, BookingState.REQUEST);
+	}
+	
+	ValidationContext buildValidationContext(InttraPrincipal actor, Contract contract) throws Exception {
+		
+		// Party P would like to take action A on booking B with input I
 
-  BookingResult request(Contract contract, ValidationContext context)
-      throws Exception {
-    return create(contract, context, BookingState.REQUEST);
-  }
+		BookingState action = contract.getBookingStateValue();
+		
+		if (action == null) {
+			throw new IllegalArgumentException(String.format("Can't determine action for contract %s", contract));
+		}
+		
+		Set<Party> resolvedParties = new HashSet<Party>();
+		
+		Party booker = bookerLocator.getParty(contract);
+		if (booker != null) {
+			resolvedParties.add(booker);
+		}
+		
+		Party carrier = carrierLocator.getParty(contract);
+		if (carrier != null) {
+			resolvedParties.add(carrier);
+		}
+		
+		Booking booking = bookingLocator.getBooking(carrier != null ? carrier.getPartyId() : null, booker != null ? booker.getPartyId() : null, contract);
+		
+		// add any other parties already present on the booking
+		
+		if (booking != null && booking.getShipperId() != null) {
+			resolvedParties.add(new SimpleParty(PartyRole.Shipper, booking.getShipperId(), booking.getShipperName()));
+		}
+		
+		if (booking != null && booking.getForwarderId() != null) {
+			resolvedParties.add(new SimpleParty(PartyRole.Forwarder, booking.getForwarderId(), booking.getForwarderName()));
 
-  ValidationContext buildValidationContext(Principal actor, Contract contract) throws Exception {
+		}
+		
+		if (booking != null && booking.getCarrierId() != null) {
+			resolvedParties.add(new SimpleParty(PartyRole.Carrier, booking.getCarrierId(), booking.getCarrierName()));
+		}
 
-    Party submitter = bookerLocator.getParty(contract);
-    Party carrier = carrierLocator.getParty(contract);
+		if (booking != null && booking.getBookerId() != null) {
+			resolvedParties.add(new SimpleParty(PartyRole.Booker, booking.getBookerId(), booking.getBookerName()));
+		}
 
-    Booking booking =
-        bookingLocator.getBooking(
-            carrier != null ? carrier.getPartyId() : null,
-            submitter != null ? submitter.getPartyId() : null,
-            contract);
+		ValidationContext context = new ValidationContext(this, actor, booking, resolvedParties);
 
-    ValidationContext context =
-        new ValidationContext(this, actor, booking, CollectionSupport.list(submitter, carrier));
-
-    return context;
-  }
-
+		authorizer.checkAccess(context, contract);
+		
+		return context;
+	}
+	
   public MessageSupport getMessages() {
     return messages;
   }
 
   /** Generic entry point. */
-  public BookingResult handle(Principal actor, Contract contract) throws Exception {
+  public BookingResult handle(InttraPrincipal actor, Contract contract) throws Exception {
 
     ValidationContext context = buildValidationContext(actor, contract);
 
@@ -377,4 +427,5 @@ public class BookingService {
   BookingEventRelay getBookingEventRelay() {
     return relay;
   }
+  
 }
