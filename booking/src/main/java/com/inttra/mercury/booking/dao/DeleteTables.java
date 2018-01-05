@@ -1,10 +1,5 @@
 package com.inttra.mercury.booking.dao;
 
-import java.util.List;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
@@ -13,41 +8,45 @@ import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.util.CollectionSupport;
-
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
+import java.util.List;
 import net.sourceforge.argparse4j.inf.Namespace;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+
 
 public class DeleteTables extends ConfiguredCommand<BookingConfig> {
-	
-	private static final Logger logger = LoggerFactory.getLogger(DeleteTables.class);
-	
-	public DeleteTables() {
-		super("delete-tables", "Delete all of the booking DynamoDB tables");
-	}
-	
-	@Override
-	protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace, BookingConfig bookingConfig) throws Exception {
-		
-		AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
 
-		DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
-		
-		List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, Booking.class);
-		
-		for (Class<?> table : tables) {
-			DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
-			try {
-				String tableName = tableMapper.describeTable().getTableName();
-				tableMapper.deleteTableIfExists();
-				logger.info(String.format("Deleted table %s", tableName));
-			}
-			catch (ResourceNotFoundException e) {
-				logger.warn(String.format("Table for class %s not found, skipping", table));
-			}
-		}
-		
-		logger.info("Deleted tables");
-	}
+    private static final Logger logger = LoggerFactory.getLogger(DeleteTables.class);
+
+    public DeleteTables() {
+        super("delete-tables", "Delete all of the booking DynamoDB tables");
+    }
+
+    @Override
+    protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace,
+                       BookingConfig bookingConfig) throws Exception {
+
+        AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
+
+        DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
+
+        List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, Booking.class);
+
+        for (Class<?> table : tables) {
+            DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
+            try {
+                String tableName = tableMapper.describeTable().getTableName();
+                tableMapper.deleteTableIfExists();
+                logger.info(String.format("Deleted table %s", tableName));
+            } catch (ResourceNotFoundException e) {
+                logger.warn(String.format("Table for class %s not found, skipping", table));
+            }
+        }
+
+        logger.info("Deleted tables");
+    }
 
 }
