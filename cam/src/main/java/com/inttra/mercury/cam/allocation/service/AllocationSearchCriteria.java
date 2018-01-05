@@ -4,6 +4,8 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 
+import java.util.List;
+
 @RequiredArgsConstructor
 @Getter
 @ToString
@@ -11,8 +13,8 @@ public class AllocationSearchCriteria {
     private final Integer carrierParticipantId;
     private final String contractNumber;
     private final Integer yearWeek; //sail date
-    private final Integer portOfLoadLocationId;
-    private final Integer portOfDischargeLocationId;
+    private final List<String> portOfLoadLocationCodes;
+    private final List<String> portOfDischargeLocationCodes;
     private final Integer teuQuantity;
     private final Integer globalParticipantId;
     private final Integer inttraCompanyId;

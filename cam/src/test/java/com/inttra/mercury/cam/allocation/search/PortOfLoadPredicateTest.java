@@ -7,32 +7,46 @@ import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
+import org.junit.Before;
 import org.junit.Test;
+
+import java.util.Collections;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class PortOfLoadPredicateTest {
-    public static final int SUPPLY_LOCATION = 100;
-    public static final int FORECAST_LOCATION = 200;
-    private Supply supply = Supply.builder()
-            .details(SupplyDetails.builder()
-                    .build())
-            .port(new Seaport(SUPPLY_LOCATION))
-            .build();
-    private Forecast forecast = Forecast.builder()
-            .details(ForecastDetails.builder()
-                    .portOfLoad(new Seaport(FORECAST_LOCATION))
-                    .build())
-            .build();
+    private static final int SUPPLY_LOCATION = 100;
+    private static final int FORECAST_LOCATION = 200;
+    private Supply supply;
+    private Forecast forecast;
+
+    @Before
+    public void setUp() {
+        Seaport seaport1 = new Seaport(SUPPLY_LOCATION);
+        seaport1.setUnlocCode("USNYC");
+        supply = Supply.builder()
+                .details(SupplyDetails.builder()
+                        .build())
+                .port(seaport1)
+                .build();
+
+        Seaport seaport2 = new Seaport(FORECAST_LOCATION);
+        seaport2.setUnlocCode("SGSIN");
+        forecast = Forecast.builder()
+                .details(ForecastDetails.builder()
+                        .portOfLoad(seaport2)
+                        .build())
+                .build();
+    }
 
     @Test
-    public void shouldMatchByPortOfLoadOfSupply(){
+    public void shouldMatchByPortOfLoadOfSupply() {
         //given
         supply.getDetails().setSupplyBy(SupplyBy.PORT);
         RichAllocation richAllocation = new RichAllocation(null, forecast, supply);
 
         //when
-        boolean test = new PortOfLoadPredicate(SUPPLY_LOCATION, false)
+        boolean test = new PortOfLoadPredicate(Collections.singletonList("USNYC"), false)
                 .test(richAllocation);
 
         //then
@@ -40,13 +54,13 @@ public class PortOfLoadPredicateTest {
     }
 
     @Test
-    public void shouldNotMatchByPortOfLoadOfSupplyByService(){
+    public void shouldNotMatchByPortOfLoadOfSupplyByService() {
         //given
         supply.getDetails().setSupplyBy(SupplyBy.SERVICE);
         RichAllocation richAllocation = new RichAllocation(null, forecast, supply);
 
         //when
-        boolean test = new PortOfLoadPredicate(SUPPLY_LOCATION, false)
+        boolean test = new PortOfLoadPredicate(Collections.singletonList("USNYC"), false)
                 .test(richAllocation);
 
         //then
@@ -54,13 +68,13 @@ public class PortOfLoadPredicateTest {
     }
 
     @Test
-    public void shouldMatchByPortOfLoadOfForecast(){
+    public void shouldMatchByPortOfLoadOfForecast() {
         //given
         supply.getDetails().setSupplyBy(SupplyBy.SERVICE);
         RichAllocation richAllocation = new RichAllocation(null, forecast, supply);
 
         //when
-        boolean test = new PortOfLoadPredicate(FORECAST_LOCATION, false)
+        boolean test = new PortOfLoadPredicate(Collections.singletonList("SGSIN"), false)
                 .test(richAllocation);
 
         //then
