@@ -56,7 +56,7 @@ public class ConnectionInvitationService {
             NetworkParticipant managingParticipant = getManagingParticipant(invitation, client);
             final int managingParticipantId = managingParticipant.getId();
 
-            saveConnectionDetails(clientParentId, managingParticipantId, invitedParticipantId);
+            saveConnectionDetails(clientParentId, managingParticipantId, invitedParticipantId, ConnectionType.CUSTOMER, ModuleType.ContainerAllocationManagement);
 
             Optional<Alias> newAlias = Optional.empty();
             if (StringUtils.isNotBlank(invitation.getAlias())) {
@@ -91,7 +91,7 @@ public class ConnectionInvitationService {
                 newParticipantsGlobalParent = networkParticipantService.getNetworkParticipantById(invitedParticipant.get().getGlobalParentId());
             }
 
-            saveConnectionDetails(clientParentId, managingParticipantId, invitedParticipantId);
+            saveConnectionDetails(clientParentId, managingParticipantId, invitedParticipantId, participantConnection.getType(), participantConnection.getModule());
 
             Optional<Alias> newAlias = Optional.empty();
             if (StringUtils.isNotBlank(participantConnection.getAlias())) {
@@ -131,14 +131,14 @@ public class ConnectionInvitationService {
         return managingParticipant;
     }
 
-    private void saveConnectionDetails(Integer globalParentId, int managingParticipantId, int invitedParticipantId) {
+    private void saveConnectionDetails(Integer globalParentId, int managingParticipantId, int invitedParticipantId, ConnectionType type, ModuleType moduleType) {
         ConnectionDetails connectionDetails = new ConnectionDetails();
         connectionDetails.setSourceNetworkParticipantId(managingParticipantId);
         connectionDetails.setGlobalNetworkParticipantId(globalParentId);
         connectionDetails.setTargetNetworkParticipantId(invitedParticipantId);
         connectionDetails.setActive(true);
-        connectionDetails.setType(ConnectionType.CUSTOMER);
-        connectionDetails.setModule(MODULE);
+        connectionDetails.setType(type);
+        connectionDetails.setModule(moduleType.toString());
 
         connectionsDao.insert(connectionDetails);
     }
