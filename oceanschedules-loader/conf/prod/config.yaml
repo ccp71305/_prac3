@@ -12,5 +12,3 @@ s3Config:
   fileStashLocation: /app/oceanschedules-loader/carrierschedules
   s3ConfigBucketPath: inttra-config
   s3ServiceTranshipmentObjectName: prod/oceanschedules-loader/service_transhipment.txt
-  s3CarrierExcludeObjectName: prod/oceanschedules-loader/carrier_exclude.txt
-  s3TranshipmentObjectName: prod/oceanschedules-loader/carrier_ts.txt
