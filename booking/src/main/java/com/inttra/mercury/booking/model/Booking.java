@@ -1,8 +1,5 @@
 package com.inttra.mercury.booking.model;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.PrintWriter;
 import java.util.Date;
 import java.util.Set;
 import java.util.UUID;
@@ -24,14 +21,12 @@ import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.Auditable;
 import com.inttra.mercury.booking.dynamodb.Expires;
 import com.inttra.mercury.booking.dynamodb.Versioned;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.util.CollectionSupport;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotNull;
 
 @DynamoDBTable(tableName = "Booking")
 @Data
@@ -58,12 +53,24 @@ public class Booking implements Versioned, Auditable, Expires {
   @DynamoDBIndexHashKey(globalSecondaryIndexName = CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX)
   private String carrierId;
 
+	@DynamoDBAttribute
+	private String carrierName;
+
   @DynamoDBAttribute private String shipperId;
+  
+	@DynamoDBAttribute
+	private String shipperName;
 
   @DynamoDBAttribute private String forwarderId;
+  
+	@DynamoDBAttribute
+	private String forwarderName;
 
   @DynamoDBIndexHashKey(globalSecondaryIndexName = BOOKER_ID_SHIPMENT_ID_INDEX)
   private String bookerId;
+  
+	@DynamoDBAttribute
+	private String bookerName;
 
   @DynamoDBIndexRangeKey(globalSecondaryIndexName = BOOKER_ID_SHIPMENT_ID_INDEX)
   private String shipmentId;
@@ -75,11 +82,24 @@ public class Booking implements Versioned, Auditable, Expires {
 
   @DynamoDBAttribute @DynamoDBTypeConvertedEpochDate private Date expiresOn;
 
-  public Set<String> calcCarrierCounterParties() {
-    return CollectionSupport.list(getShipperId(), getForwarderId())
-            .stream()
-            .filter(x -> x != null)
-            .collect(Collectors.toSet());
-  }
+	public Set<Party> calcAllParties() {
+		return CollectionSupport.list(new SimpleParty(PartyRole.Shipper, getShipperId(), getShipperName()), 
+				new SimpleParty(PartyRole.Forwarder, getForwarderId(), getForwarderName()), 
+				new SimpleParty(PartyRole.Booker, getBookerId(), getBookerName()),
+				new SimpleParty(PartyRole.Carrier, getCarrierId(), getCarrierName())).stream().filter(x -> x.getPartyId() != null).collect(Collectors.toSet());
+	}
+	
+	public Set<Party> calcCarrierCounterParties() {
+		return calcAllParties().stream().filter(x -> x.getPartyRole() != PartyRole.Carrier).collect(Collectors.toSet());
+	}
+	
+	public Party calcCarrier() {
+		if (carrierId != null) {
+			return new SimpleParty(PartyRole.Carrier, getCarrierId(), getCarrierName());
+		}
+		else {
+			return null;
+		}
+	}
 
 }

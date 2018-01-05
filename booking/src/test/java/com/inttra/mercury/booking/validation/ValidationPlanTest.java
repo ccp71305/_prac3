@@ -1,5 +1,4 @@
 package com.inttra.mercury.booking.validation;
-import java.security.Principal;
 import java.util.Collections;
 import java.util.List;
 
@@ -9,6 +8,7 @@ import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.util.CollectionSupport;
@@ -28,13 +28,13 @@ public class ValidationPlanTest {
 		
 		BookingService bookingService = Mockito.mock(BookingService.class);
 		
-		Principal actor = Mockito.mock(Principal.class);
-
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+		
 		Contract input = Mockito.mock(BookingRequestContract.class);
 		
 		Booking booking = Mockito.mock(Booking.class);
 		
-		ValidationContext vc = new ValidationContext(bookingService, actor, booking, Collections.emptyList());
+		ValidationContext vc = new ValidationContext(bookingService, actor, booking, Collections.emptySet());
 		
 		List<ValidationError> errors = plan.apply(input, vc);
 		
@@ -62,13 +62,13 @@ public class ValidationPlanTest {
 		
 		BookingService bookingService = Mockito.mock(BookingService.class);
 		
-		Principal actor = Mockito.mock(Principal.class);
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
 		Contract input = Mockito.mock(BookingRequestContract.class);
 		
 		Booking booking = Mockito.mock(Booking.class);
 		
-		ValidationContext vc = new ValidationContext(bookingService, actor, booking, Collections.emptyList());
+		ValidationContext vc = new ValidationContext(bookingService, actor, booking, Collections.emptySet());
 		
 		List<ValidationError> errors = plan.apply(input, vc);
 		

@@ -3,9 +3,10 @@ package com.inttra.mercury.booking.service;
 import javax.inject.Inject;
 
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.Party;
 
 /** Logic for deriving submitter identity from booking inputs. */
 public class BookerLocator implements PartyLocator {
@@ -25,17 +26,18 @@ public class BookerLocator implements PartyLocator {
     if (booker == null) return null;
 
     if (!isNullOrEmpty(booker.getPartyId())) {
-      if (platformService.isValidInttraId(booker.getPartyId())) {
-        return new SimpleParty(PartyRole.Booker, booker.getPartyId());
+    	NetworkParticipant bookerNetworkNetworkParticpantFromId = platformService.resolveInttraId(booker.getPartyId());
+      if (bookerNetworkNetworkParticpantFromId != null) {
+        return new SimpleParty(PartyRole.Booker, bookerNetworkNetworkParticpantFromId.getInttraCompanyId(), bookerNetworkNetworkParticpantFromId.getName());
       } else {
         throw new IllegalArgumentException(
             String.format("Invalid bookerId provided : %s", booker.getPartyId()));
       }
     } else if (!isNullOrEmpty(booker.getPartyAlias())) {
-      String bookerIdFromAlias =
+      NetworkParticipant bookerNetworkNetworkParticpantFromAlias =
           platformService.resolvePartyAlias(INTTRA_ALIAS_OWNER, booker.getPartyAlias());
-      if (!isNullOrEmpty(bookerIdFromAlias)) {
-        return new SimpleParty(PartyRole.Booker, bookerIdFromAlias);
+      if (bookerNetworkNetworkParticpantFromAlias != null) {
+        return new SimpleParty(PartyRole.Booker, bookerNetworkNetworkParticpantFromAlias.getInttraCompanyId(), bookerNetworkNetworkParticpantFromAlias.getName());
       } else {
         throw new IllegalArgumentException(
             String.format("Can't resolve booker from partyAlias %s", booker.getPartyAlias()));

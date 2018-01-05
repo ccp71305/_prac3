@@ -202,7 +202,7 @@
 		} ],
 		"parties" : [ {
 			"role" : "Carrier",
-			"partyINTTRACompanyId" : "800000",
+			"partyINTTRACompanyId" : "888999",
 			"partyAlias" : "PARTYALIAS_U01kp2",
 			"partyName" : "PARTYNAME_jwGT5iS3",
 			"dunsNumber" : "DUNSNUMBER_jxXlxaR",
@@ -248,7 +248,7 @@
 			} ]
 		}, {
 			"role" : "Booker",
-			"partyINTTRACompanyId" : "834286",
+			"partyINTTRACompanyId" : "999999",
 			"partyAlias" : "PARTYALIAS_sHoGxh6",
 			"partyName" : "PARTYNAME_eXVJEU",
 			"dunsNumber" : "DUNSNUMBER_lD6cYt",

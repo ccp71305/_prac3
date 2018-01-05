@@ -6,7 +6,5 @@
     "sequenceNumber" : "1",
     "messageDate" : "2013-04-10T09:45:47Z",
  "creationDate" : "2013-04-10T09:45:47Z",
- "action" : "CANCEL",
-  "parties": [ { "role" : "CARRIER", "partyId" : "800000" },
-	       { "role" : "SUBMITTER", "partyId" : "834286" } ]
+ "action" : "CANCEL"
 }

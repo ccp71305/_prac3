@@ -1,5 +1,8 @@
 package com.inttra.mercury.booking.client;
 
+import java.util.List;
+import java.util.Map;
+
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -7,6 +10,7 @@ import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.util.CollectionSupport;
 
 public class NetworkParticipantServiceClientTest extends AbstractIntegrationTest {
 
@@ -80,9 +84,9 @@ public class NetworkParticipantServiceClientTest extends AbstractIntegrationTest
 		// inttra ID 1000 is always guaranteed to exist
 		NetworkParticipant networkParticipant0 = client.getNetworkParticipantByInttraCompanyId("1000");
 		
-		client.getNetworkParticipant(String.valueOf(networkParticipant0.getId()));
+		client.getNetworkParticipant(networkParticipant0.getId());
 		
-		NetworkParticipant networkParticipant1 = client.getNetworkParticipant(String.valueOf(networkParticipant0.getId()));
+		NetworkParticipant networkParticipant1 = client.getNetworkParticipant(networkParticipant0.getId());
 		
 		Assert.assertNotNull(networkParticipant1);
 		Assert.assertEquals(networkParticipant1, networkParticipant0);
@@ -90,4 +94,59 @@ public class NetworkParticipantServiceClientTest extends AbstractIntegrationTest
 
 	}
 	
+	@Test(groups={"integration"})
+	public void testVerifyConnections() throws Exception {
+		
+		NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
+		
+		NetworkParticipant beluga = client.getNetworkParticipantByInttraCompanyId("888999");
+		Assert.assertNotNull(beluga);
+		
+		NetworkParticipant cormorant = client.getNetworkParticipantByInttraCompanyId("999999");
+		Assert.assertNotNull(cormorant);
+		
+		Map<Integer, Boolean> results = client.verifyConnection(cormorant.getId(), CollectionSupport.set(beluga.getId()));
+		
+		Assert.assertNotNull(results);
+		Assert.assertTrue(results.get(beluga.getId()));
+		
+	}
+
+	@Test(groups={"integration"})
+	public void testVerifyConnectionsMultiple() throws Exception {
+		
+		NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
+		
+		NetworkParticipant beluga = client.getNetworkParticipantByInttraCompanyId("888999");
+		Assert.assertNotNull(beluga);
+		
+		NetworkParticipant bowhead = client.getNetworkParticipantByInttraCompanyId("888998");
+		Assert.assertNotNull(bowhead);
+		
+		NetworkParticipant cormorant = client.getNetworkParticipantByInttraCompanyId("999999");
+		Assert.assertNotNull(cormorant);
+
+		
+		Map<Integer, Boolean> results = client.verifyConnection(cormorant.getId(), CollectionSupport.set(beluga.getId(), bowhead.getId()));
+		
+		Assert.assertNotNull(results);
+		Assert.assertTrue(results.get(beluga.getId()));
+		Assert.assertFalse(results.get(bowhead.getId()));
+
+	}
+
+	@Test(groups={"integration"})
+	public void testGetNetworkParticipantsByParentId() throws Exception {
+		
+		NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
+
+		List<NetworkParticipant> children = client.getNetworkParticipantsByParentId(190);
+		
+		Assert.assertNotNull(children);
+		Assert.assertEquals(children.size(), 3);
+		Assert.assertTrue(children.stream().filter(x -> x.getId() == 191).findFirst().isPresent());
+		Assert.assertTrue(children.stream().filter(x -> x.getId() == 192).findFirst().isPresent());
+		Assert.assertTrue(children.stream().filter(x -> x.getId() == 193).findFirst().isPresent());
+	}
+
 }

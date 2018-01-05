@@ -1,14 +1,11 @@
 package com.inttra.mercury.booking.service;
 
-import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.dao.BookingDao;
-import com.inttra.mercury.booking.dao.BookingDetailDao;
-import com.inttra.mercury.booking.model.*;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.validation.ValidationContext;
-import com.inttra.mercury.booking.validation.ValidationPlanFactory;
-import com.inttra.mercury.util.CollectionSupport;
+import static org.mockito.Mockito.when;
+
+import java.io.IOException;
+import java.time.OffsetDateTime;
+import java.util.Date;
+
 import org.junit.Ignore;
 import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
@@ -16,12 +13,21 @@ import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-import java.io.IOException;
-import java.security.Principal;
-import java.time.OffsetDateTime;
-import java.util.Date;
-
-import static org.mockito.Mockito.when;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.dao.BookingDao;
+import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingConfirmContract;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationPlanFactory;
+import com.inttra.mercury.util.CollectionSupport;
 
 public class BookingServiceTest {
 
@@ -35,6 +41,7 @@ public class BookingServiceTest {
     BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
     BookingEventRelay relay = Mockito.mock(BookingEventRelay.class);
     ValidationPlanFactory validationPlanFactory = Mockito.mock(ValidationPlanFactory.class);
+    BookingAuthorizer authorizer = Mockito.mock(BookingAuthorizer.class);
     BookingService bookingService =
         new BookingService(
             platformService,
@@ -44,7 +51,8 @@ public class BookingServiceTest {
             bookerLocator,
             bookingLocator,
             relay,
-            validationPlanFactory);
+            validationPlanFactory,
+            authorizer);
 
     return bookingService;
   }
@@ -72,7 +80,7 @@ public class BookingServiceTest {
   @Test(expectedExceptions = NullPointerException.class)
   public void testHandleNoAction() throws Exception {
 
-    Principal actor = Mockito.mock(Principal.class);
+    InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
     BookingRequestContract input = new BookingRequestContract();
     BookingService bookingService = newBookingServiceWithMocks();
     bookingService.handle(actor, input);
@@ -90,7 +98,7 @@ public class BookingServiceTest {
 
   void testCreate(PartyRole role, BookingState expectedState) throws Exception {
 
-    Principal actor = Mockito.mock(Principal.class);
+	  InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
     String carrierId = TestSupport.genRandomString("CARRIER_");
     String bookerId =
@@ -102,12 +110,13 @@ public class BookingServiceTest {
             : Mockito.mock(BookingRequestContract.class);
     when(input.getCarrierId()).thenReturn(carrierId);
     when(input.getBookerId()).thenReturn(bookerId);
+    when(input.getBookingStateValue()).thenReturn(expectedState);
 
     BookingService bookingService = newBookingServiceWithMocks();
     when(bookingService.getCarrierLocator().getParty(Mockito.eq(input)))
-        .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId) {});
+        .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId, carrierId));
     when(bookingService.getBookerLocator().getParty(Mockito.eq(input)))
-        .thenReturn(new SimpleParty(PartyRole.Booker, bookerId));
+        .thenReturn(new SimpleParty(PartyRole.Booker, bookerId, bookerId));
 
     // emulate the behavior of dynamo by generating an ID and a version number
 
@@ -197,7 +206,7 @@ public class BookingServiceTest {
   @SuppressWarnings("incomplete-switch")
   void testIsIgnored(BookingState state, Booking booking) throws Exception {
 
-    Principal actor = Mockito.mock(Principal.class);
+	  InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
     String carrierId = TestSupport.genRandomString("CARRIER_");
     String bookerId = state.isCarrierStatus() ? carrierId : TestSupport.genRandomString("SHIPPER_");
@@ -214,9 +223,9 @@ public class BookingServiceTest {
             .getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input)))
         .thenReturn(booking);
     when(bookingService.getCarrierLocator().getParty(Mockito.eq(input)))
-        .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId));
+        .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId, carrierId));
     when(bookingService.getBookerLocator().getParty(Mockito.eq(input)))
-        .thenReturn(new SimpleParty(PartyRole.Carrier_CounterParty, bookerId));
+        .thenReturn(new SimpleParty(PartyRole.Booker, bookerId, bookerId));
 
     ValidationContext context = bookingService.buildValidationContext(actor, input);
 
@@ -385,7 +394,7 @@ public class BookingServiceTest {
 
     OffsetDateTime now = OffsetDateTime.now();
 
-    Principal actor = Mockito.mock(Principal.class);
+    InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
     String bookingId = TestSupport.genRandomString("BOOKING_");
     String carrierId = TestSupport.genRandomString("CARRIER_");
@@ -427,9 +436,9 @@ public class BookingServiceTest {
     when(bookingService.getBookingDetailDao().findByBookingId(bookingId))
         .thenReturn(CollectionSupport.mutableList(new BookingDetail(1, booking.getExpiresOn())));
     when(bookingService.getCarrierLocator().getParty(Mockito.eq(input)))
-        .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId));
+        .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId, carrierId));
     when(bookingService.getBookerLocator().getParty(Mockito.eq(input)))
-        .thenReturn(new SimpleParty(PartyRole.Carrier_CounterParty, bookerId));
+        .thenReturn(new SimpleParty(PartyRole.Carrier_CounterParty, bookerId, bookerId));
 
     ValidationContext context = bookingService.buildValidationContext(actor, input);
 

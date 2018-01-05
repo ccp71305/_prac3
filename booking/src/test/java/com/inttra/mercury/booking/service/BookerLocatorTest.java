@@ -1,15 +1,16 @@
 package com.inttra.mercury.booking.service;
 
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
-import com.inttra.mercury.booking.model.Party;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
 
 public class BookerLocatorTest {
 
@@ -19,8 +20,8 @@ public class BookerLocatorTest {
 		String bookerId = TestSupport.genRandomString("SHIPPER_");
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.isValidInttraId(Mockito.eq(bookerId))).thenReturn(true);
-
+		Mockito.when(platformService.resolveInttraId(Mockito.eq(bookerId))).thenReturn(new NetworkParticipant(0, bookerId, bookerId, null));
+		
 		BRTransactionParty transactionParty = new BRTransactionParty();
 		transactionParty.setRole(BRTransactionPartyRole.Booker);
 		transactionParty.setPartyINTTRACompanyId(bookerId);
@@ -36,18 +37,18 @@ public class BookerLocatorTest {
 		Assert.assertNotNull(submitter.getPartyId());
 		Assert.assertEquals(submitter.getPartyId(), bookerId);
 		
-		Mockito.verify(platformService).isValidInttraId(Mockito.eq(bookerId));
+		Mockito.verify(platformService).resolveInttraId(Mockito.eq(bookerId));
 		Mockito.verifyNoMoreInteractions(platformService);
 
 	}
 	
 	@Test(expectedExceptions = IllegalArgumentException.class)
-	public void testGetPartyWithUnresolvableSubmitterId() throws Exception {
+	public void testGetPartyWithUnresolvableBookerId() throws Exception {
 		
 		String bookerId = TestSupport.genRandomString("SHIPPER_");
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.isValidInttraId(Mockito.eq(bookerId))).thenReturn(false);
+		Mockito.when(platformService.resolveInttraId(Mockito.eq(bookerId))).thenReturn(null);
 		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(BookerLocator.INTTRA_ALIAS_OWNER), Mockito.eq(bookerId))).thenReturn(null);
 
 		BRTransactionParty transactionParty = new BRTransactionParty();
@@ -69,7 +70,7 @@ public class BookerLocatorTest {
 		String bookerId = TestSupport.genRandomString("SHIPPER_");
 		
 		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(BookerLocator.INTTRA_ALIAS_OWNER), Mockito.eq(bookerAlias))).thenReturn(bookerId);
+		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(BookerLocator.INTTRA_ALIAS_OWNER), Mockito.eq(bookerAlias))).thenReturn(new NetworkParticipant(0, bookerId, bookerId, null));
 
 		BRTransactionParty transactionParty = new BRTransactionParty();
 		transactionParty.setRole(BRTransactionPartyRole.Booker);
@@ -77,8 +78,6 @@ public class BookerLocatorTest {
 		BookingRequestContract input = new BookingRequestContract();
 		input.setTransaction(new BRTransaction());
 		input.getTransaction().addTransactionParty(transactionParty);
-
-
 		
 		BookerLocator bookerLocator = new BookerLocator(platformService);
 

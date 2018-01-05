@@ -1,19 +1,23 @@
 package com.inttra.mercury.booking.service;
 
-import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
 
-import com.inttra.mercury.booking.model.*;
-import org.junit.Ignore;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDao;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingConfirmContract;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
 
 public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
@@ -33,13 +37,20 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     Assert.assertTrue(ob.isPresent());
 
     Booking booking = ob.get();
-    Assert.assertNotNull(booking.getBookingId());
-    Assert.assertNotNull(booking.getBookerId());
-    Assert.assertNotNull(booking.getCarrierId());
-    Assert.assertEquals(booking.getState(), BookingState.REQUEST);
-    Assert.assertNotNull(booking.getExpiresOn());
-    Assert.assertNotNull(booking.getAudit());
-
+	Assert.assertNotNull(booking.getBookingId());
+	Assert.assertNotNull(booking.getBookerId());
+	Assert.assertEquals(booking.getBookerId(), "999999");
+	Assert.assertNotNull(booking.getBookerName());
+	Assert.assertNotNull(booking.getCarrierId());
+	Assert.assertEquals(booking.getCarrierId(), "888999");
+	Assert.assertNotNull(booking.getCarrierName());
+	Assert.assertNotNull(booking.getBookerId());
+	Assert.assertEquals(booking.getBookerId(), "999999");
+	Assert.assertNotNull(booking.getBookerName());
+	Assert.assertEquals(booking.getState(), BookingState.REQUEST);
+	Assert.assertNotNull(booking.getExpiresOn());
+	Assert.assertNotNull(booking.getAudit());
+	
     BookingDetailDao bookingDetailDao = bs.getBookingDetailDao();
     List<BookingDetail> details = bookingDetailDao.findByBookingId(ob.get().getBookingId());
 
@@ -53,12 +64,14 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     Assert.assertNotNull(detail.getExpiresOn());
     Assert.assertEquals(detail.getExpiresOn(), booking.getExpiresOn());
     Assert.assertNotNull(detail.getAudit());
+    
+    
   }
 
   @Test(groups = {"integration"})
   public void testRequest() throws Exception {
 
-    Principal actor = Mockito.mock(Principal.class);
+    InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
     Contract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
@@ -72,12 +85,13 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
     Assert.assertNotNull(res.getBooking().getCarrierId());
     Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId());
+    
   }
 
   @Test(groups = {"integration"})
   public void testRequestWithCarrierScac() throws Exception {
 
-    Principal actor = Mockito.mock(Principal.class);
+	  InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
     Contract request =
         TestSupport.getJsonResource("request_scac.json", BookingRequestContract.class);
@@ -91,13 +105,14 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     Assert.assertNotNull(res.getBooking().getBookerId());
     Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
     Assert.assertNotNull(res.getBooking().getCarrierId());
-    Assert.assertEquals(res.getBooking().getCarrierId(), "800000");
+    Assert.assertEquals(res.getBooking().getCarrierId(), "888999");
+    
   }
 
   @Test(groups = {"integration"})
   public void testRequestWithBookerAlias() throws Exception {
 
-    Principal actor = Mockito.mock(Principal.class);
+	  InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
     Contract request =
         TestSupport.getJsonResource("request_alias.json", BookingRequestContract.class);
@@ -108,14 +123,15 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
     verifyRequested(bookingService, request, res);
 
-    Assert.assertEquals(res.getBooking().getBookerId(), "802435");
-    Assert.assertEquals(res.getBooking().getCarrierId(), "800000");
+    Assert.assertEquals(res.getBooking().getBookerId(), "999999");
+    Assert.assertEquals(res.getBooking().getCarrierId(), "888999");
+    
   }
 
   @Test(groups = {"integration"})
   public void testRequestWithBookerAliasAndCarrierScac() throws Exception {
 
-    Principal actor = Mockito.mock(Principal.class);
+	  InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
     Contract request =
         TestSupport.getJsonResource("request_alias_scac.json", BookingRequestContract.class);
@@ -127,9 +143,10 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     verifyRequested(bookingService, request, res);
 
     Assert.assertNotNull(res.getBooking().getBookerId());
-    Assert.assertEquals(res.getBooking().getBookerId(), "802435");
+    Assert.assertEquals(res.getBooking().getBookerId(), "999999");
     Assert.assertNotNull(res.getBooking().getCarrierId());
-    Assert.assertEquals(res.getBooking().getCarrierId(), "800000");
+    Assert.assertEquals(res.getBooking().getCarrierId(), "888999");
+    
   }
 
   private void verifyAcknowleged(
@@ -164,11 +181,12 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     Assert.assertNotNull(detail.getBookingId());
     Assert.assertEquals(detail.getBookingId(), booking.getBookingId());
     Assert.assertEquals(detail.getPayload(), acknowledge);
+    
   }
 
   public void testRequestAcknowledge() throws Exception {
 
-    Principal actor = Mockito.mock(Principal.class);
+	  InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
     Contract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
@@ -188,7 +206,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
   public void testRequestAcknowledgeWithCarrierReferenceNumber() throws Exception {
 
-    Principal actor = Mockito.mock(Principal.class);
+	  InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
     Contract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
@@ -208,20 +226,23 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     Assert.assertNotNull(res1.getBooking());
     Assert.assertNotNull(res1.getBooking().getCarrierReferenceNumber());
     Assert.assertEquals(res1.getBooking().getCarrierReferenceNumber(), "800000-123456");
+    
+    
   }
 
 
   public void testRequestAcknowledgeCancel() throws Exception {
 
-    Principal submitter = Mockito.mock(Principal.class);
+	  InttraPrincipal booker = Mockito.mock(InttraPrincipal.class);
+	  Mockito.when(booker.getCompanyId()).thenReturn(999999);
 
     Contract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
     BookingService bookingService = newBookingService();
 
-    BookingResult res0 = bookingService.handle(submitter, request);
+    BookingResult res0 = bookingService.handle(booker, request);
 
-    Principal carrier = Mockito.mock(Principal.class);
+    InttraPrincipal carrier = Mockito.mock(InttraPrincipal.class);
 
     Contract acknowledge =
         TestSupport.getJsonResource("acknowledge.json", BookingConfirmContract.class);
@@ -234,9 +255,10 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     Contract cancel = TestSupport.getJsonResource("cancel.json", BookingConfirmContract.class);
     cancel.setBookingId(res0.getBooking().getBookingId());
 
-    BookingResult res2 = bookingService.handle(submitter, cancel);
+    BookingResult res2 = bookingService.handle(booker, cancel);
 
     verifyCancelled(bookingService, request, cancel, res2);
+    
   }
 
   private void verifyCancelled(
@@ -271,5 +293,10 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     Assert.assertNotNull(detail.getBookingId());
     Assert.assertEquals(detail.getBookingId(), booking.getBookingId());
     Assert.assertEquals(detail.getPayload(), cancel);
+    
   }
+  
+  
+  
+  
 }
