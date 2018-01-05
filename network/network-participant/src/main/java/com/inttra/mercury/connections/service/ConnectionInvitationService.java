@@ -85,7 +85,7 @@ public class ConnectionInvitationService {
 
             Optional<NetworkParticipant> newParticipantsGlobalParent = Optional.empty();
 
-            validateConnection(clientParentId, invitedParticipantId, participantConnection.getType());
+            validateConnection(clientParentId, invitedParticipantId, participantConnection.getType(), participantConnection.getModule());
 
             if (invitedParticipant.get().getGlobalParentId() != null) {
                 newParticipantsGlobalParent = networkParticipantService.getNetworkParticipantById(invitedParticipant.get().getGlobalParentId());
@@ -106,14 +106,49 @@ public class ConnectionInvitationService {
         return Optional.empty();
     }
 
+    @Transactional
+    public void delete(Integer inttraCompanyId, ParticipantConnection participantConnection) throws ClientNotFoundException {
+        Optional<NetworkParticipant> clientByInttraCompanyId = networkParticipantService.findNetworkParticipant(inttraCompanyId);
+        if (clientByInttraCompanyId.isPresent()) {
+            final NetworkParticipant client = clientByInttraCompanyId.get();
+            final int clientParentId = NetworkParticipantService.getGlobalParentId(client);
+
+            List<ConnectionDetails> connectionDetailsList = connectionsDao.searchConnectionDetails(
+                    new ConnectionsSearchCriteria(participantConnection.getType(), participantConnection.getModule(), clientParentId, null, false));
+
+            if (connectionDetailsList.size() == 0) {
+                throw new InputValidationException(Sets.newHashSet("Connection Not Found"));
+            }
+
+            final int[] deleteCounter = {0};
+
+            connectionDetailsList.forEach(connectionDetails ->
+                            {if (connectionDetails.getSourceNetworkParticipantId() == participantConnection.getManagingParticipantId() &&
+                                    connectionDetails.getTargetNetworkParticipantId() == participantConnection.getTargetNetworkParticipantId()) {
+                                        connectionDetails.setModule(participantConnection.getModule().toString());
+                                        connectionDetails.setType(participantConnection.getType());
+                                        connectionDetails.setGlobalNetworkParticipantId(clientParentId);
+                                        connectionsDao.delete(connectionDetails);
+                                        deleteCounter[0]++;
+                                    }});
+
+            if (deleteCounter[0] == 0 ) {
+                throw new InputValidationException(Sets.newHashSet("Connection Not Found"));
+            }
+
+        } else {
+            throw new ClientNotFoundException();
+        }
+    }
+
     private void validateAlias(ParticipantConnection participantConnection, int clientParentId) {
         Optional<Alias> optionalAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, clientParentId, participantConnection.getAlias());
         optionalAlias.ifPresent(alias -> {throw new InputValidationException(Sets.newHashSet("Alias Already Exists"));});
     }
 
-    private void validateConnection(int clientParentId, int invitedParticipantId, ConnectionType connectionType) {
+    private void validateConnection(int clientParentId, int invitedParticipantId, ConnectionType connectionType, ModuleType moduleType) {
         List<ConnectionDetails> connectionDetailsList = connectionsDao.searchConnectionDetails(
-                new ConnectionsSearchCriteria(connectionType, ModuleType.ContainerAllocationManagement, clientParentId, null, false));
+                new ConnectionsSearchCriteria(connectionType, moduleType, clientParentId, null, false));
 
         connectionDetailsList.forEach(connectionDetails ->
                             {if (connectionDetails.getTargetNetworkParticipantId() == invitedParticipantId)
@@ -158,4 +193,5 @@ public class ConnectionInvitationService {
         }
         return Optional.empty();
     }
+
 }
