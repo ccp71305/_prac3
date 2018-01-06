@@ -1,0 +1,32 @@
+package com.inttra.mercury.booking.validation;
+
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
+
+import lombok.Data;
+
+@Data
+public class TestContract implements Contract {
+
+	private String carrierId;
+	
+	private String shipperId;
+	
+	private String forwarderId;
+	
+	private String bookerId;
+	
+	private Party carrier;
+	
+	private String bookingId;
+	
+	private BookingState bookingStateValue;
+	
+	private String shipmentId;
+	
+	private String carrierReferenceNumber;
+	
+	private Party booker;
+	
+}

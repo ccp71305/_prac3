@@ -9,7 +9,6 @@ import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
 
-import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
 
@@ -42,7 +41,9 @@ public class ValidationSupport {
                   "path",
                   cv.getPropertyPath(),
                   "value",
-                  cv.getInvalidValue()));
+                  cv.getInvalidValue(),
+                  "constraintDescriptor",
+                  cv.getConstraintDescriptor()));
       errors.add(new ValidationError(key, message));
     }
     return errors;
