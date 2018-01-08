@@ -40,17 +40,35 @@ public class ExternalConfirmBookingAmendAllocationRuleTest {
             .state("Amend")
             .containers(Collections.singletonList(new Container("22G0", 4)))
             .build();
+    private BookingNotice ExternalAmendBookingNotice_2 = BookingNotice.builder()
+            .createdDateTimeUTC(LocalDateTime.now().minusSeconds(2500))
+            .source("External")
+            .state("Amend")
+            .containers(Collections.singletonList(new Container("22G0", 5)))
+            .build();
 
     @Mock
     private ContainerTypeService containerTypeService;
     @InjectMocks
     private ExternalConfirmAmendBookingAllocationRule externalConfirmBookingAmendAllocationRule;
 
-
     @Test
     public void shouldReturnTeusFromAmendment() {
         //given
         List<BookingNotice> bookingNotices = Arrays.asList(ExternalRequestBookingNotice, ExternalConfirmBookingNotice, ExternalAmendBookingNotice);
+        given(containerTypeService.getContainerType(any())).willReturn(Optional.of(new ContainerType("22G0", 20,
+                8.5f, "20 Standard Dry", 1, "22G0", 2)));
+        //when
+        Optional<BookingAllocation> bookingAllocation = externalConfirmBookingAmendAllocationRule.getBookingAllocation(bookingNotices);
+
+        //then
+        assertThat(bookingAllocation.get().getTeu()).isEqualTo(4.0);
+    }
+
+    @Test
+    public void shouldReturnLastTeusFromAmendment() {
+        //given
+        List<BookingNotice> bookingNotices = Arrays.asList(ExternalRequestBookingNotice, ExternalConfirmBookingNotice, ExternalAmendBookingNotice, ExternalAmendBookingNotice_2);
         given(containerTypeService.getContainerType(any())).willReturn(Optional.of(new ContainerType("22G0", 20,
                 8.5f, "20 Standard Dry", 1, "22G0", 2)));
         //when
