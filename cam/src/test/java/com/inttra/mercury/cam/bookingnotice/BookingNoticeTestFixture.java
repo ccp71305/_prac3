@@ -14,7 +14,8 @@ import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeMatcher;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeMatcherHelper;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeValidator;
-import com.inttra.mercury.cam.bookingnotice.service.ExternalConfirmBookingAllocationRule;
+import com.inttra.mercury.cam.bookingnotice.service.ExternalConfirmAmendBookingAllocationRule;
+import com.inttra.mercury.cam.bookingnotice.service.ExternalConfirmRequestBookingAllocationRule;
 import com.inttra.mercury.cam.bookingnotice.service.INTTRAConfirmBookingAllocationRule;
 import com.inttra.mercury.cam.bookingnotice.service.TerminatingStateBookingAllocationRule;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
@@ -75,11 +76,15 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
     private TerminatingStateBookingAllocationRule terminatingStateBookingAllocationRule = new TerminatingStateBookingAllocationRule();
     private INTTRAConfirmBookingAllocationRule inttraConfirmBookingAllocationRule =
             new INTTRAConfirmBookingAllocationRule(containerTypeService);
-    private ExternalConfirmBookingAllocationRule externalConfirmBookingAllocationRule = new ExternalConfirmBookingAllocationRule(containerTypeService);
+    private ExternalConfirmRequestBookingAllocationRule externalConfirmRequestBookingAllocationRule = new ExternalConfirmRequestBookingAllocationRule(containerTypeService);
+    private ExternalConfirmAmendBookingAllocationRule externalConfirmAmendBookingAllocationRule = new ExternalConfirmAmendBookingAllocationRule(containerTypeService);
+
     private BookingAllocationService bookingAllocationService = new BookingAllocationService(
             terminatingStateBookingAllocationRule,
             inttraConfirmBookingAllocationRule,
-            externalConfirmBookingAllocationRule);
+            externalConfirmAmendBookingAllocationRule,
+            externalConfirmRequestBookingAllocationRule
+            );
     private ContractTrackerService contractTrackerService = mock(ContractTrackerService.class);
     private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);
     private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock, userContext);
