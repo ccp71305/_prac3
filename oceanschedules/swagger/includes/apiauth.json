@@ -12,17 +12,17 @@
         "implicit" : {
           "tokenName" : "access_token",
           "loginEndpoint" : {
-            "url" : "http://www1.alpha.inttra.com/okta/login"
+            "url" : "http://www.test.inttra.com/okta/login"
           }
         },
         "authorization_code" : {
           "tokenRequestEndpoint" : {
-            "url" : "http://www1.alpha.inttra.com/network/auth",
+            "url" : "http://www.test.inttra.com/network/auth",
             "clientIdName" : "client_id",
             "clientSecretName" : "client_secret"
           },
           "tokenEndpoint" : {
-            "url" : "http://www1.alpha.inttra.com/network/auth",
+            "url" : "http://www.test.inttra.com/network/auth",
             "tokenName" : "access_code"
           }
         }
