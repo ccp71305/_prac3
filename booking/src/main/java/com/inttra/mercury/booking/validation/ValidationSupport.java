@@ -5,11 +5,11 @@ import java.util.List;
 import java.util.Set;
 
 import javax.validation.ConstraintViolation;
+import javax.validation.Valid;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
 
-import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
 
@@ -25,7 +25,7 @@ public class ValidationSupport {
   }
 
   public static final List<ValidationError> mustBeJsr303Valid(
-          Contract contract, ValidationContext context) {
+          @Valid Contract contract, ValidationContext context) {
     Validator validator = jsr303ValidatorFactory.getValidator();
     Set<ConstraintViolation<Contract>> cvs = validator.validate(contract);
     List<ValidationError> errors = new ArrayList<ValidationError>();
@@ -42,7 +42,9 @@ public class ValidationSupport {
                   "path",
                   cv.getPropertyPath(),
                   "value",
-                  cv.getInvalidValue()));
+                  cv.getInvalidValue(),
+                  "constraintDescriptor",
+                  cv.getConstraintDescriptor()));
       errors.add(new ValidationError(key, message));
     }
     return errors;
