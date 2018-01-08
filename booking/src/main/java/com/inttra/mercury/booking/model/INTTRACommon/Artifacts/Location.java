@@ -8,6 +8,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Max;
+
 @Data
 @NoArgsConstructor
 @EqualsAndHashCode
@@ -26,10 +28,14 @@ public class Location {
 
     private String identifierValue;
 
+    @Max(256)
+
     private String city;
 
+    @Max(70)
     private String subdivision;
 
+    @Max(70)
     private Country country;
 
     private String locationSystemLiteral;
