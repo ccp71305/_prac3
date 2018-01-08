@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 
 import javax.validation.ConstraintViolation;
+import javax.validation.Valid;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
@@ -24,7 +25,7 @@ public class ValidationSupport {
   }
 
   public static final List<ValidationError> mustBeJsr303Valid(
-          Contract contract, ValidationContext context) {
+          @Valid Contract contract, ValidationContext context) {
     Validator validator = jsr303ValidatorFactory.getValidator();
     Set<ConstraintViolation<Contract>> cvs = validator.validate(contract);
     List<ValidationError> errors = new ArrayList<ValidationError>();
