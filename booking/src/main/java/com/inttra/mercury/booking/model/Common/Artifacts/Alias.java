@@ -13,13 +13,13 @@ public class Alias {
     private final String ownerType = "PARTICIPANT";
 
     private Integer ownerId;
-    
+
     private Integer refId;
-    
+
     private String alias;
-    
+
     private boolean prime;
-    
+
     private boolean active;
 
 }
