@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @DynamoDBDocument
 public class SimpleContact {
-  private String name;
+    private String name;
 
-  private String phone;
+    private String phone;
 }
