@@ -49,6 +49,10 @@ public class TokenService {
         return savedToken;
     }
 
+    public Token getToken(String access_token) {
+        return tokenDao.getToken(access_token);
+    }
+
     public Token validateToken(String authorization) {
         if (Strings.isNullOrEmpty(authorization)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -63,7 +67,7 @@ public class TokenService {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
 
-        return token;
+        return registerTokenAccess(token);
     }
 
     public boolean invalidateToken(String authorization) {
@@ -77,21 +81,10 @@ public class TokenService {
         tokenDao.delete(clientId);
     }
 
-    private Token getToken(String access_token) {
-        Token token = tokenDao.getToken(access_token);
-
-        if (null != token) {
-            if (token.getTokenExpiryType().equals(ONE_TIME_USE)) {
-                token.setTokenTtl(0);
-                tokenDao.updateToken(token);
-            }
-
-            token.setTokenLastAccessUtc(new Date());
-            token.setTokenType(TOKEN_TYPE_BEARER);
-            tokenDao.updateToken(token);
-        }
-
-        return token;
+    private Token registerTokenAccess(Token token) {
+        token.setTokenLastAccessUtc(new Date());
+        token.setTokenType(TOKEN_TYPE_BEARER);
+        return tokenDao.updateToken(token);
     }
 
     private boolean checkTTLExpiry(Token token) {

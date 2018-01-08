@@ -48,6 +48,8 @@ public class AuthResource {
     public static final String PASSWORD = "password";
     public static final String PARTNER_ODEX = "odex";
 
+    public static final String TOKEN_TYPE_BEARER = "Bearer";
+
     private final URI odexRedirectURL;
     private final ClientService clientService;
     private final TokenService tokenService;
@@ -175,7 +177,11 @@ public class AuthResource {
     @Path("/validate-user")
     public User validateUser(@HeaderParam("Authorization") String authorization) {
         if (!Strings.isNullOrEmpty(authorization)) {
-            Token token = tokenService.validateToken(authorization);
+            String access_token = authorization.contains(TOKEN_TYPE_BEARER)?authorization.substring(7):authorization;
+            Token token = tokenService.getToken(access_token);
+
+            tokenService.invalidateToken(authorization);
+
             if (token.getGrantType().equals(SESSION_KEY)) {
                 return getUserFromToken(token);
             } else {
