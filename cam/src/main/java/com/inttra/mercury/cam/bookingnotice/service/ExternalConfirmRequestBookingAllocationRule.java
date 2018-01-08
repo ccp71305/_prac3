@@ -9,9 +9,9 @@ import java.util.Optional;
 
 import static com.inttra.mercury.cam.bookingnotice.service.BookingAllocationStateType.Confirmed;
 
-public class ExternalConfirmBookingAllocationRule extends AbstractActivatingStateBookingAllocationRule {
+public class ExternalConfirmRequestBookingAllocationRule extends AbstractActivatingStateBookingAllocationRule {
     @Inject
-    public ExternalConfirmBookingAllocationRule(ContainerTypeService containerTypeService) {
+    public ExternalConfirmRequestBookingAllocationRule(ContainerTypeService containerTypeService) {
         super(containerTypeService);
     }
 

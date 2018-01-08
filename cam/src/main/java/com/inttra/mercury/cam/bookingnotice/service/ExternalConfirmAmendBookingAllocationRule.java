@@ -9,9 +9,9 @@ import java.util.Optional;
 
 import static com.inttra.mercury.cam.bookingnotice.service.BookingAllocationStateType.Confirmed;
 
-public class ExternalConfirmRequestBookingAllocationRule extends AbstractActivatingStateBookingAllocationRule {
+public class ExternalConfirmAmendBookingAllocationRule extends AbstractActivatingStateBookingAllocationRule {
     @Inject
-    public ExternalConfirmRequestBookingAllocationRule(ContainerTypeService containerTypeService) {
+    public ExternalConfirmAmendBookingAllocationRule(ContainerTypeService containerTypeService) {
         super(containerTypeService);
     }
 
@@ -25,8 +25,8 @@ public class ExternalConfirmRequestBookingAllocationRule extends AbstractActivat
         if (bookingNotice.isPresent()) {
             return bookingNotices.stream()
                     .filter(this::isExternalSource)
-                    .filter(this::isRequest)
-                    .findFirst()
+                    .filter(this::isAmend)
+                    .max((x1, x2) -> x1.getCreatedDateTimeUTC().compareTo(x2.getCreatedDateTimeUTC()))
                     .map(bNotice -> new BookingAllocation(super.calculateTotalTEU(bNotice.getContainers()), Confirmed));
         }
         return Optional.empty();

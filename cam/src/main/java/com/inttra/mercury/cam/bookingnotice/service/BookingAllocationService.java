@@ -14,10 +14,12 @@ public class BookingAllocationService {
     @Inject
     public BookingAllocationService(TerminatingStateBookingAllocationRule terminatingStateContainerResolver,
                                     INTTRAConfirmBookingAllocationRule inttraConfirmContainerResolver,
-                                    ExternalConfirmBookingAllocationRule externalConfirmContainerResolver) {
+                                    ExternalConfirmAmendBookingAllocationRule externalConfirmAmendContainerResolver,
+                                    ExternalConfirmRequestBookingAllocationRule externalConfirmRequestContainerResolver) {
         bookingAllocationRules = ImmutableList.of(terminatingStateContainerResolver,
                 inttraConfirmContainerResolver,
-                externalConfirmContainerResolver);
+                externalConfirmAmendContainerResolver,
+                externalConfirmRequestContainerResolver);
     }
 
     public Optional<BookingAllocation> getBookingAllocation(List<BookingNotice> bookingNotices) {
