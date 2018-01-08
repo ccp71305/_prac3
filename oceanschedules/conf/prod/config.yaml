@@ -79,9 +79,9 @@ jerseyClient:
 
 securityResources:
   ptuiAuthenticationUri: https://www.ship.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://api-ship.inttra.com/network/auth/validate
-  userInfoUri: https://api-ship.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://api-ship.inttra.com/network/auth/principal
+  oauthTokenValidationUri: https://api.inttra.com/network/auth/validate
+  userInfoUri: https://api.inttra.com/network/auth/validate-user
+  userPrincipalUri: https://api.inttra.com/network/auth/principal
 
 serviceDiscovery:
   inttraResources:
@@ -90,7 +90,7 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: https
-      domain: api-ship.inttra.com
+      domain: api.inttra.com
       port:
       baseUri: /network
       path: /auth
@@ -106,7 +106,7 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: https
-      domain: api-ship.inttra.com
+      domain: api.inttra.com
       port:
       baseUri: /network
       path: /reference/participants
@@ -135,7 +135,7 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: http
-      domain: api-ship.inttra.com
+      domain: api.inttra.com
       port: 8080
       baseUri: /network/reference/geography
       path: /all
@@ -148,7 +148,7 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: https
-      domain: api-ship.inttra.com
+      domain: api.inttra.com
       port:
       baseUri: /network/reference/geography
       path:
