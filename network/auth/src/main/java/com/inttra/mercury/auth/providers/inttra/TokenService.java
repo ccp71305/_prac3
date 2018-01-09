@@ -81,11 +81,6 @@ public class TokenService {
         Token token = tokenDao.getToken(access_token);
 
         if (null != token) {
-            if (token.getTokenExpiryType().equals(ONE_TIME_USE)) {
-                token.setTokenTtl(0);
-                tokenDao.updateToken(token);
-            }
-
             token.setTokenLastAccessUtc(new Date());
             token.setTokenType(TOKEN_TYPE_BEARER);
             tokenDao.updateToken(token);

@@ -48,6 +48,8 @@ public class AuthResource {
     public static final String PASSWORD = "password";
     public static final String PARTNER_ODEX = "odex";
 
+    public static final String ONE_TIME_USE = "OneTimeUse";
+
     private final URI odexRedirectURL;
     private final ClientService clientService;
     private final TokenService tokenService;
@@ -176,6 +178,10 @@ public class AuthResource {
     public User validateUser(@HeaderParam("Authorization") String authorization) {
         if (!Strings.isNullOrEmpty(authorization)) {
             Token token = tokenService.validateToken(authorization);
+            if (token.getTokenExpiryType().equals(ONE_TIME_USE)) {
+                invalidateToken(authorization);
+            }
+
             if (token.getGrantType().equals(SESSION_KEY)) {
                 return getUserFromToken(token);
             } else {
