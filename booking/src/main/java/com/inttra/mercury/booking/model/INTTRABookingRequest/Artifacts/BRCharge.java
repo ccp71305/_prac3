@@ -12,10 +12,10 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
-@JsonPropertyOrder({ "chargeType" , "paymentTerm" , "chargeParty" , "chargeLocation"})
+@JsonPropertyOrder({ "chargeType","paymentTerm","chargeParty","chargeLocation"})
 public class BRCharge {
-  private ChargeType chargeType;
-  private PaymentTermType paymentTerm;
-  private ChargeParty chargeParty;
-  private ChargeLocation chargeLocation;
+    private ChargeType chargeType;
+    private PaymentTermType paymentTerm;
+    private ChargeParty chargeParty;
+    private ChargeLocation chargeLocation;
 }

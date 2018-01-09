@@ -2,12 +2,13 @@ package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.ArrayList;
-import java.util.List;
+
 
 @Data
 @AllArgsConstructor
@@ -19,8 +20,7 @@ public class BRTransaction {
 
     private List<String> routingInstructions = new ArrayList<String>();
 
-    private List<BRTransactionLocation> transactionLocations =
-            new ArrayList<BRTransactionLocation>();
+    private List<BRTransactionLocation> transactionLocations = new ArrayList<BRTransactionLocation>();
 
     private List<BRCharge> charges = new ArrayList<BRCharge>();
 
@@ -96,5 +96,4 @@ public class BRTransaction {
         }
         this.transactionLocations.add(brTransactionLocation);
     }
-
 }
