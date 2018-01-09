@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
+import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationRule;
@@ -22,7 +23,7 @@ import java.util.Set;
 
 public class LocationTest {
 
-    private static Validator validator;
+    private Validator validator;
 
     @BeforeMethod
     public void setUp() throws Exception {
@@ -34,7 +35,7 @@ public class LocationTest {
     public void testCityMaxLength() throws Exception {
         Location location = new Location();
         //greater than 256 fails
-        location.setCity("1234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678X");
+        location.setCity(TestSupport.genRandomString("",257));
         Set<ConstraintViolation<Location>> constraintViolations = validator.validate(location);
         Assert.assertEquals(1,constraintViolations.size());
     }
@@ -43,7 +44,7 @@ public class LocationTest {
     public void testSubdivisionMaxLength() throws Exception {
         Location location = new Location();
         //greater than 70 fails
-        location.setSubdivision("1234567890123456789012345678901234567890123456789012345678901234567890X");
+        location.setSubdivision(TestSupport.genRandomString("",71));
         Set<ConstraintViolation<Location>> constraintViolations = validator.validate(location);
         Assert.assertEquals(1,constraintViolations.size());
     }
