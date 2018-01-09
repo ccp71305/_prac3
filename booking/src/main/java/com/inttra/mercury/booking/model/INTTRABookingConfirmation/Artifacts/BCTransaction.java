@@ -1,12 +1,13 @@
 package com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts;
 
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.ArrayList;
-import java.util.List;
+
 
 @Data
 @NoArgsConstructor
@@ -25,7 +26,7 @@ public class BCTransaction {
     private List<String> carrierReasonForChange = new ArrayList<String>();
 
     private List<BCTransactionLocation> transactionLocations =
-            new ArrayList<BCTransactionLocation>();
+        new ArrayList<BCTransactionLocation>();
 
     private List<BCCharge> acknowledgedCharges = new ArrayList<BCCharge>();
 

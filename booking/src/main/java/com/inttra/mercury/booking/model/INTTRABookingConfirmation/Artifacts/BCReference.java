@@ -12,12 +12,12 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class BCReference {
 
-  @DynamoDBTypeConvertedEnum
-  private BCReferenceType referenceType;
+    @DynamoDBTypeConvertedEnum
+    private BCReferenceType referenceType;
 
-  private DateFormat dateFormat;
+    private DateFormat dateFormat;
 
-  private String issueDate;
+    private String issueDate;
 
-  private String expiryDate;
+    private String expiryDate;
 }
