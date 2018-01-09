@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @DynamoDBDocument
 public class ManifestFiler {
-  private ManifestFilerType filer;
+    private ManifestFilerType filer;
 
-  private String filerID;
+    private String filerID;
 }

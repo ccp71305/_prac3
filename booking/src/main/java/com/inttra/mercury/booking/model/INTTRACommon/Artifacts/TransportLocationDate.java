@@ -13,5 +13,5 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class TransportLocationDate extends Date {
 
-  private TransportLocationDateType type;
+    private TransportLocationDateType type;
 }

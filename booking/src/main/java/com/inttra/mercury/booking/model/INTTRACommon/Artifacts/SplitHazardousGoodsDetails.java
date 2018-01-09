@@ -11,8 +11,8 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class SplitHazardousGoodsDetails {
 
-  private String equipmentIdentifier;
-  private Integer packageCount;
-  private Weight netnetWeight;
-  private Volume netVolume;
+    private String equipmentIdentifier;
+    private Integer packageCount;
+    private Weight netnetWeight;
+    private Volume netVolume;
 }

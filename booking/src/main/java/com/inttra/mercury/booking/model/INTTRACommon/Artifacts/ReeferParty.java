@@ -13,10 +13,10 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class ReeferParty extends BaseParty {
 
-  private ReeferPartyRoleType role;
+    private ReeferPartyRoleType role;
 
-  @Override
-  public PartyRole getPartyRole() {
-    return this.role.getValue();
-  }
+    @Override
+    public PartyRole getPartyRole() {
+        return this.role.getValue();
+    }
 }
