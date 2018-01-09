@@ -178,7 +178,6 @@ public class AuthResource {
     public User validateUser(@HeaderParam("Authorization") String authorization) {
         if (!Strings.isNullOrEmpty(authorization)) {
             Token token = tokenService.validateToken(authorization);
-
             if (token.getTokenExpiryType().equals(ONE_TIME_USE)) {
                 invalidateToken(authorization);
             }
