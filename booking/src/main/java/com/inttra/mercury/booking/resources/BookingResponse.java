@@ -6,31 +6,31 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
 @JsonInclude(Include.NON_NULL)
 public class BookingResponse<T> {
 
-  private T data;
+    private T data;
 
-  private String error;
+    private String error;
 
-  public BookingResponse() {
-    super();
-  }
+    public BookingResponse() {
+        super();
+    }
 
-  public BookingResponse(T data) {
-    this.data = data;
-  }
+    public BookingResponse(T data) {
+        this.data = data;
+    }
 
-  public T getData() {
-    return data;
-  }
+    public T getData() {
+        return data;
+    }
 
-  public void setData(T data) {
-    this.data = data;
-  }
+    public void setData(T data) {
+        this.data = data;
+    }
 
-  public String getError() {
-    return error;
-  }
+    public String getError() {
+        return error;
+    }
 
-  public void setError(String error) {
-    this.error = error;
-  }
+    public void setError(String error) {
+        this.error = error;
+    }
 }

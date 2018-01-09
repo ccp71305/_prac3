@@ -5,9 +5,9 @@ import com.inttra.mercury.booking.model.BookingDetail;
 
 public class BookingEventRelay {
 
-  public BookingEventRelay() {}
+    public BookingEventRelay() {}
 
-  public void bookingWasUpdated(Booking booking, BookingDetail detail) {}
+    public void bookingWasUpdated(Booking booking, BookingDetail detail) {}
 
-  public void bookingWasCreated(Booking booking, BookingDetail detail) {}
+    public void bookingWasCreated(Booking booking, BookingDetail detail) {}
 }
