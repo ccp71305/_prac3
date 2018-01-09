@@ -2,10 +2,8 @@ package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
-
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
-import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportMeansType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
@@ -16,29 +14,42 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
-@JsonPropertyOrder({ "sequenceNumber", "stage", "carrierScac", "mode", "means", "vesselName", "lloydsCode" , "vesselFlagCountry" , "serviceName" , "conveyanceNumber" , "startLocation" , "endLocation" })
+@JsonPropertyOrder({
+    "sequenceNumber",
+    "stage",
+    "carrierScac",
+    "mode",
+    "means",
+    "vesselName",
+    "lloydsCode",
+    "vesselFlagCountry",
+    "serviceName",
+    "conveyanceNumber",
+    "startLocation",
+    "endLocation"
+})
 public class BRLeg {
 
-  private String sequenceNumber;
-  @DynamoDBTypeConvertedEnum private TransportStageType stage;
+    private String sequenceNumber;
+    @DynamoDBTypeConvertedEnum private TransportStageType stage;
 
-  private String carrierScac;
+    private String carrierScac;
 
-  @DynamoDBTypeConvertedEnum private TransportModeType mode;
+    @DynamoDBTypeConvertedEnum private TransportModeType mode;
 
-  @DynamoDBTypeConvertedEnum private TransportMeansType means;
+    @DynamoDBTypeConvertedEnum private TransportMeansType means;
 
-  private String vesselName;
+    private String vesselName;
 
-  private String lloydsCode;
+    private String lloydsCode;
 
-  private Country vesselFlagCountry;
+    private Country vesselFlagCountry;
 
-  private String serviceName;
+    private String serviceName;
 
-  private String conveyanceNumber;
+    private String conveyanceNumber;
 
-  private TransportLocation startLocation;
+    private TransportLocation startLocation;
 
-  private TransportLocation endLocation;
+    private TransportLocation endLocation;
 }

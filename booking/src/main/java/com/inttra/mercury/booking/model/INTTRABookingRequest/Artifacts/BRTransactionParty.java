@@ -7,34 +7,43 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.BaseParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @DynamoDBDocument
 @Data
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
-@JsonPropertyOrder({ "role" , "partyINTTRACompanyId" , "partyAlias" , "partyName" , "dunsNumber" , "passThroughCode" , "address" , "contacts" , "requestedDocuments"})
+@JsonPropertyOrder({
+        "role",
+        "partyINTTRACompanyId",
+        "partyAlias",
+        "partyName",
+        "dunsNumber",
+        "passThroughCode",
+        "address",
+        "contacts",
+        "requestedDocuments"
+})
 public class BRTransactionParty extends BaseParty implements Party {
 
-  private BRTransactionPartyRole role;
+    private BRTransactionPartyRole role;
 
-  private List<Document> requestedDocuments = new ArrayList<Document>();
+    private List<Document> requestedDocuments = new ArrayList<Document>();
 
-  public void addRequestedDocument(Document document) {
-    if (this.requestedDocuments == null) {
-      this.requestedDocuments = new ArrayList<Document>();
+    public void addRequestedDocument(Document document) {
+        if (this.requestedDocuments == null) {
+            this.requestedDocuments = new ArrayList<Document>();
+        }
+
+        this.requestedDocuments.add(document);
     }
 
-    this.requestedDocuments.add(document);
-  }
-
-  @Override
-  public PartyRole getPartyRole() {
-    return this.role.getValue();
-  }
+    @Override
+    public PartyRole getPartyRole() {
+        return this.role.getValue();
+    }
 }

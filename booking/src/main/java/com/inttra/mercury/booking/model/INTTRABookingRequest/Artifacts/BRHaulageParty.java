@@ -15,10 +15,10 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class BRHaulageParty extends BaseParty {
 
-  private BRHaulagePartyType role;
+    private BRHaulagePartyType role;
 
-  @Override
-  public PartyRole getPartyRole() {
-    return this.role.getValue();
-  }
+    @Override
+    public PartyRole getPartyRole() {
+        return this.role.getValue();
+    }
 }

@@ -8,12 +8,20 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
-
 @Data
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @DynamoDBDocument
-@JsonPropertyOrder({ "locationType", "locationDate", "identifierType", "identifierValue", "city", "subdivision", "country" , "locationSystemLiteral" })
+@JsonPropertyOrder({
+        "locationType",
+        "locationDate",
+        "identifierType",
+        "identifierValue",
+        "city",
+        "subdivision",
+        "country",
+        "locationSystemLiteral"
+})
 public class BRTransactionLocation extends Location {
 
     private BRTransactionLocationType locationType;

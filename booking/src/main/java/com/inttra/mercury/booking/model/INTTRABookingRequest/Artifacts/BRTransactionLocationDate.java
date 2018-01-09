@@ -13,6 +13,6 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode(callSuper = true)
 @DynamoDBDocument
 @AllArgsConstructor
-public class BRTransactionLocationDate extends Date{
+public class BRTransactionLocationDate extends Date {
     private BRTransactionLocationDateType type;
 }
