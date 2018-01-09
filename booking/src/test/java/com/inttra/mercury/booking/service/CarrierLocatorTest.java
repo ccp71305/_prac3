@@ -1,176 +1,177 @@
 package com.inttra.mercury.booking.service;
 
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
-
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
+import com.inttra.mercury.booking.model.Party;
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
 public class CarrierLocatorTest {
 
-	@Test
-	public void testGetPartyWithInttraId() throws Exception {
-		
-		String carrierId = TestSupport.genRandomString("CARRIER_");
-		
-		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.resolveInttraId(Mockito.eq(carrierId))).thenReturn(new NetworkParticipant(0, carrierId, carrierId, null));
+    @Test
+    public void testGetPartyWithInttraId() throws Exception {
 
-		BookingRequestContract input = new BookingRequestContract();
-		BRTransactionParty transactionParty = new BRTransactionParty();
-		transactionParty.setRole(BRTransactionPartyRole.Carrier);
-		transactionParty.setPartyINTTRACompanyId(carrierId);
-		input.setTransaction(new BRTransaction());
-		input.getTransaction().addTransactionParty(transactionParty);
-		
-		CarrierLocator carrierLocator = new CarrierLocator(platformService);
+        String carrierId = TestSupport.genRandomString("CARRIER_");
 
-		Party carrier = carrierLocator.getParty(input);
-		
-		Assert.assertNotNull(carrier);
-		Assert.assertNotNull(carrier.getPartyId());
-		Assert.assertEquals(carrier.getPartyId(), carrierId);
-		
-		Mockito.verify(platformService).resolveInttraId(Mockito.eq(carrierId));
-		Mockito.verifyNoMoreInteractions(platformService);
+        PlatformService platformService = Mockito.mock(PlatformService.class);
+        Mockito.when(platformService.resolveInttraId(Mockito.eq(carrierId)))
+            .thenReturn(new NetworkParticipant(0, carrierId, carrierId, null));
 
-	}
-	
-	@Test(expectedExceptions = IllegalArgumentException.class)
-	public void testGetPartyWithUnresolvableCarrierId() throws Exception {
-		
-		String carrierId = TestSupport.genRandomString("CARRIER_");
-		
-		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.resolveInttraId(Mockito.eq(carrierId))).thenReturn(null);
+        BookingRequestContract input = new BookingRequestContract();
+        BRTransactionParty transactionParty = new BRTransactionParty();
+        transactionParty.setRole(BRTransactionPartyRole.Carrier);
+        transactionParty.setPartyINTTRACompanyId(carrierId);
+        input.setTransaction(new BRTransaction());
+        input.getTransaction().addTransactionParty(transactionParty);
 
-		BookingRequestContract input = new BookingRequestContract();
-		BRTransactionParty transactionParty = new BRTransactionParty();
-		transactionParty.setRole(BRTransactionPartyRole.Carrier);
-		transactionParty.setPartyINTTRACompanyId(carrierId);
-		input.setTransaction(new BRTransaction());
-		input.getTransaction().addTransactionParty(transactionParty);
+        CarrierLocator carrierLocator = new CarrierLocator(platformService);
 
-		CarrierLocator carrierLocator = new CarrierLocator(platformService);
-		
-		carrierLocator.getParty(input);
+        Party carrier = carrierLocator.getParty(input);
 
-	}
+        Assert.assertNotNull(carrier);
+        Assert.assertNotNull(carrier.getPartyId());
+        Assert.assertEquals(carrier.getPartyId(), carrierId);
 
-	@Test(expectedExceptions = IllegalArgumentException.class)
-	public void testGetPartyWithUnresolvableAlias() throws Exception {
+        Mockito.verify(platformService).resolveInttraId(Mockito.eq(carrierId));
+        Mockito.verifyNoMoreInteractions(platformService);
+    }
 
-		String carrierAlias = TestSupport.genRandomString("ALIAS");
-		String aliasOwner = TestSupport.genRandomString("ALIAS_OWNER");
+    @Test(expectedExceptions = IllegalArgumentException.class)
+    public void testGetPartyWithUnresolvableCarrierId() throws Exception {
 
-		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(aliasOwner),Mockito.eq(carrierAlias))).thenReturn(null);
+        String carrierId = TestSupport.genRandomString("CARRIER_");
 
-		BookingRequestContract input = new BookingRequestContract();
+        PlatformService platformService = Mockito.mock(PlatformService.class);
+        Mockito.when(platformService.resolveInttraId(Mockito.eq(carrierId))).thenReturn(null);
 
-		BRTransactionParty transactionParty = new BRTransactionParty();
-		transactionParty.setRole(BRTransactionPartyRole.Carrier);
-		transactionParty.setPartyAlias(carrierAlias);
+        BookingRequestContract input = new BookingRequestContract();
+        BRTransactionParty transactionParty = new BRTransactionParty();
+        transactionParty.setRole(BRTransactionPartyRole.Carrier);
+        transactionParty.setPartyINTTRACompanyId(carrierId);
+        input.setTransaction(new BRTransaction());
+        input.getTransaction().addTransactionParty(transactionParty);
 
-		BRTransactionParty transactionParty2 = new BRTransactionParty();
-		transactionParty2.setRole(BRTransactionPartyRole.Booker);
-		transactionParty2.setPartyINTTRACompanyId(aliasOwner);
+        CarrierLocator carrierLocator = new CarrierLocator(platformService);
 
-		input.setTransaction(new BRTransaction());
-		input.getTransaction().addTransactionParty(transactionParty);
+        carrierLocator.getParty(input);
+    }
 
-		CarrierLocator carrierLocator = new CarrierLocator(platformService);
+    @Test(expectedExceptions = IllegalArgumentException.class)
+    public void testGetPartyWithUnresolvableAlias() throws Exception {
 
-		carrierLocator.getParty(input);
+        String carrierAlias = TestSupport.genRandomString("ALIAS");
+        String aliasOwner = TestSupport.genRandomString("ALIAS_OWNER");
 
-	}
-	
-	@Test
-	public void testGetPartyWithScac() throws Exception {
-		
-		String carrierId = TestSupport.genRandomString("CARRIER_");
-		String carrierScac = TestSupport.genRandomString("SCAC_");
-		
-		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.resolveScac(Mockito.eq(carrierScac))).thenReturn(new NetworkParticipant(0, carrierId, carrierId, null));
+        PlatformService platformService = Mockito.mock(PlatformService.class);
+        Mockito.when(
+            platformService.resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(carrierAlias)))
+            .thenReturn(null);
 
-		BookingRequestContract input = new BookingRequestContract();
-		BRTransactionParty transactionParty = new BRTransactionParty();
-		transactionParty.setRole(BRTransactionPartyRole.Carrier);
-		transactionParty.setPartyAlias(carrierScac);
-		input.setTransaction(new BRTransaction());
-		input.getTransaction().addTransactionParty(transactionParty);
-		
-		CarrierLocator carrierLocator = new CarrierLocator(platformService);
+        BookingRequestContract input = new BookingRequestContract();
 
-		Party carrier = carrierLocator.getParty(input);
-		
-		Assert.assertNotNull(carrier);
-		Assert.assertNotNull(carrier.getPartyId());
-		Assert.assertEquals(carrier.getPartyId(), carrierId);
-		Mockito.verify(platformService).resolveScac(Mockito.eq(carrierScac));
-		Mockito.verifyNoMoreInteractions(platformService);
+        BRTransactionParty transactionParty = new BRTransactionParty();
+        transactionParty.setRole(BRTransactionPartyRole.Carrier);
+        transactionParty.setPartyAlias(carrierAlias);
 
-	}
-	
-	@Test
-	public void testGetPartyWithAlias() throws Exception {
+        BRTransactionParty transactionParty2 = new BRTransactionParty();
+        transactionParty2.setRole(BRTransactionPartyRole.Booker);
+        transactionParty2.setPartyINTTRACompanyId(aliasOwner);
 
-		String carrierId = TestSupport.genRandomString("CARRIER_");
-		String carrierAlias = TestSupport.genRandomString("ALIAS_");
-		String aliasOwner = TestSupport.genRandomString("ALIAS_OWNER_");
-		
-		PlatformService platformService = Mockito.mock(PlatformService.class);
-		Mockito.when(platformService.resolveInttraId(Mockito.eq(aliasOwner))).thenReturn(new NetworkParticipant(0, aliasOwner, aliasOwner, null));
-		Mockito.when(platformService.resolveScac(Mockito.eq(carrierAlias))).thenReturn(null);
-		Mockito.when(platformService.resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(carrierAlias))).thenReturn(new NetworkParticipant(1, carrierId, carrierId, null));
+        input.setTransaction(new BRTransaction());
+        input.getTransaction().addTransactionParty(transactionParty);
 
+        CarrierLocator carrierLocator = new CarrierLocator(platformService);
 
-		BookingRequestContract input = new BookingRequestContract();
-		BRTransactionParty transactionParty = new BRTransactionParty();
-		transactionParty.setRole(BRTransactionPartyRole.Carrier);
-		transactionParty.setPartyAlias(carrierAlias);
-		input.setTransaction(new BRTransaction());
-		input.getTransaction().addTransactionParty(transactionParty);
+        carrierLocator.getParty(input);
+    }
 
-		transactionParty = new BRTransactionParty();
-		transactionParty.setRole(BRTransactionPartyRole.Booker);
-		transactionParty.setPartyINTTRACompanyId(aliasOwner);
-		input.getTransaction().addTransactionParty(transactionParty);
-		
-		CarrierLocator carrierLocator = new CarrierLocator(platformService);
+    @Test
+    public void testGetPartyWithScac() throws Exception {
 
-		Party carrier = carrierLocator.getParty(input);
-		
-		Assert.assertNotNull(carrier);
-		Assert.assertNotNull(carrier.getPartyId());
-		Assert.assertEquals(carrier.getPartyId(), carrierId);
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+        String carrierScac = TestSupport.genRandomString("SCAC_");
 
-		Mockito.verify(platformService).resolveInttraId(Mockito.eq(aliasOwner));
-		Mockito.verify(platformService).resolveScac(Mockito.eq(carrierAlias));
-		Mockito.verify(platformService).resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(carrierAlias));
-		Mockito.verifyNoMoreInteractions(platformService);
-	}
-	
-	@Test
-	public void testGetPartyWithNoCarrierId() throws Exception {
-		
-		PlatformService platformService = Mockito.mock(PlatformService.class);
+        PlatformService platformService = Mockito.mock(PlatformService.class);
+        Mockito.when(platformService.resolveScac(Mockito.eq(carrierScac)))
+            .thenReturn(new NetworkParticipant(0, carrierId, carrierId, null));
 
-		BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
-		Mockito.when(input.getCarrier()).thenReturn(null);
+        BookingRequestContract input = new BookingRequestContract();
+        BRTransactionParty transactionParty = new BRTransactionParty();
+        transactionParty.setRole(BRTransactionPartyRole.Carrier);
+        transactionParty.setPartyAlias(carrierScac);
+        input.setTransaction(new BRTransaction());
+        input.getTransaction().addTransactionParty(transactionParty);
 
-		CarrierLocator carrierLocator = new CarrierLocator(platformService);
-		
-		Party carrier = carrierLocator.getParty(input);
-		
-		Assert.assertNull(carrier);
-	}
+        CarrierLocator carrierLocator = new CarrierLocator(platformService);
 
+        Party carrier = carrierLocator.getParty(input);
+
+        Assert.assertNotNull(carrier);
+        Assert.assertNotNull(carrier.getPartyId());
+        Assert.assertEquals(carrier.getPartyId(), carrierId);
+        Mockito.verify(platformService).resolveScac(Mockito.eq(carrierScac));
+        Mockito.verifyNoMoreInteractions(platformService);
+    }
+
+    @Test
+    public void testGetPartyWithAlias() throws Exception {
+
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+        String carrierAlias = TestSupport.genRandomString("ALIAS_");
+        String aliasOwner = TestSupport.genRandomString("ALIAS_OWNER_");
+
+        PlatformService platformService = Mockito.mock(PlatformService.class);
+        Mockito.when(platformService.resolveInttraId(Mockito.eq(aliasOwner)))
+            .thenReturn(new NetworkParticipant(0, aliasOwner, aliasOwner, null));
+        Mockito.when(platformService.resolveScac(Mockito.eq(carrierAlias))).thenReturn(null);
+        Mockito.when(
+            platformService.resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(carrierAlias)))
+            .thenReturn(new NetworkParticipant(1, carrierId, carrierId, null));
+
+        BookingRequestContract input = new BookingRequestContract();
+        BRTransactionParty transactionParty = new BRTransactionParty();
+        transactionParty.setRole(BRTransactionPartyRole.Carrier);
+        transactionParty.setPartyAlias(carrierAlias);
+        input.setTransaction(new BRTransaction());
+        input.getTransaction().addTransactionParty(transactionParty);
+
+        transactionParty = new BRTransactionParty();
+        transactionParty.setRole(BRTransactionPartyRole.Booker);
+        transactionParty.setPartyINTTRACompanyId(aliasOwner);
+        input.getTransaction().addTransactionParty(transactionParty);
+
+        CarrierLocator carrierLocator = new CarrierLocator(platformService);
+
+        Party carrier = carrierLocator.getParty(input);
+
+        Assert.assertNotNull(carrier);
+        Assert.assertNotNull(carrier.getPartyId());
+        Assert.assertEquals(carrier.getPartyId(), carrierId);
+
+        Mockito.verify(platformService).resolveInttraId(Mockito.eq(aliasOwner));
+        Mockito.verify(platformService).resolveScac(Mockito.eq(carrierAlias));
+        Mockito.verify(platformService)
+            .resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(carrierAlias));
+        Mockito.verifyNoMoreInteractions(platformService);
+    }
+
+    @Test
+    public void testGetPartyWithNoCarrierId() throws Exception {
+
+        PlatformService platformService = Mockito.mock(PlatformService.class);
+
+        BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
+        Mockito.when(input.getCarrier()).thenReturn(null);
+
+        CarrierLocator carrierLocator = new CarrierLocator(platformService);
+
+        Party carrier = carrierLocator.getParty(input);
+
+        Assert.assertNull(carrier);
+    }
 }
