@@ -4,6 +4,7 @@ package com.inttra.mercury.cam.forecast.service;
 import com.google.common.base.Preconditions;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.enricher.Enricher;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
@@ -101,6 +102,15 @@ public class ForecastService {
         return savedForecasts;
     }
 
+    public Allocation saveAllocation(Allocation allocation) {
+        return forecastDao.saveAllocation(allocation);
+    }
+
+    public void deleteAllocation(Allocation allocation) {
+        forecastDao.deleteAllocation(allocation);
+    }
+
+    @Deprecated
     public Forecast save(final InttraPrincipal inttraPrincipal, final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
         final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(singletonList(forecast), inttraPrincipal.getCompanyId());
         forecastEnricher.enrichWithExternalData(forecast, externalData);

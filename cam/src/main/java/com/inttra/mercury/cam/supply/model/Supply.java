@@ -22,6 +22,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -74,7 +75,7 @@ public class Supply implements Versioned, Auditable {
     @DynamoDBVersionAttribute
     private Integer version;
 
-    @DynamoDBAttribute(attributeName = "allocations")
+    @DynamoDBIgnore
     private List<Allocation> allocations;
 
     /**
@@ -82,4 +83,11 @@ public class Supply implements Versioned, Auditable {
      */
     @DynamoDBIgnore
     private List<Integer> portsOfLoad;
+
+    public List<Allocation> getAllocations() {
+        if (allocations != null) {
+            return allocations;
+        }
+        return new ArrayList<>();
+    }
 }

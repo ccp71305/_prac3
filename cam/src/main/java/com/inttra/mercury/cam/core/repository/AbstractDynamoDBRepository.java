@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Slf4j
-public abstract class AbstractDynamoDBRepository<T extends Versioned, K> implements DynamoDBRepository<T, K> {
+public abstract class AbstractDynamoDBRepository<T, K> implements DynamoDBRepository<T, K> {
 
     protected final DynamoDBTableMapper<T, K, ?> tableMapper;
 
@@ -34,7 +34,12 @@ public abstract class AbstractDynamoDBRepository<T extends Versioned, K> impleme
     @Override
     public List<T> saveAll(final List<T> entities) {
         // batch saveAll does not set version automatically
-        entities.forEach(each -> each.setVersion(1));
+        entities.forEach(each -> {
+            if (each instanceof Versioned) {
+                Versioned versioned = (Versioned) each;
+                versioned.setVersion(1);
+            }
+        });
 
         List<DynamoDBMapper.FailedBatch> failedBatches = tableMapper.batchSave(entities);
 

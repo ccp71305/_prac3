@@ -81,9 +81,9 @@ public abstract class TestDataContext {
     public final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
     private final DynamoDBMapper dbMapper = createDynamoDBMapper();
 
-    protected SupplyDao supplyDao = new SupplyDao(dbMapper);
-    protected ContractDao contractDao = new ContractDao(dbMapper);
     protected ForecastDao forecastDao = new ForecastDao(dbMapper);
+    protected SupplyDao supplyDao = new SupplyDao(dbMapper, forecastDao);
+    protected ContractDao contractDao = new ContractDao(dbMapper);
     protected BookingNoticeDao bookingNoticeDao = new BookingNoticeDao(dbMapper);
     protected ContractTrackerDao contractTrackerDao = new ContractTrackerDao(dbMapper);
     protected CustomerDao customerDao = new CustomerDao(dbMapper);
