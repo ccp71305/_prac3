@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationRule;
 import com.inttra.mercury.booking.validation.ValidationSupport;
@@ -7,35 +8,46 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.mockito.Mockito;
 import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
+
+import javax.validation.ConstraintViolation;
+import javax.validation.Validation;
+import javax.validation.Validator;
+import javax.validation.ValidatorFactory;
 import javax.validation.constraints.Size;
+import java.util.Set;
 
 public class LocationTest {
 
-    @Data
-    @EqualsAndHashCode(callSuper = true)
-    private static final class TestSize extends Location {
-        @Size(max = 256)
-        private String size;
+    private static Validator validator;
+
+    @BeforeMethod
+    public void setUp() throws Exception {
+        ValidatorFactory validatorFactory = Validation.buildDefaultValidatorFactory();
+        validator = validatorFactory.getValidator();
     }
 
     @Test
     public void testCityMaxLength() throws Exception {
-        ValidationContext validationContext = Mockito.mock(ValidationContext.class);
-        ValidationRule validationRule = ValidationSupport::mustBeJsr303Valid;
-
-        TestSize cityTooLong = new TestSize();
         Location location = new Location();
-        cityTooLong.setSize("1234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678X");
-        Assert.assertEquals(location.getCity().length(),256);
+        //greater than 256 fails
+        location.setCity("1234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678123456781234567812345678X");
+        Set<ConstraintViolation<Location>> constraintViolations = validator.validate(location);
+        Assert.assertEquals(1,constraintViolations.size());
     }
 
     @Test
     public void testSubdivisionMaxLength() throws Exception {
+        Location location = new Location();
+        //greater than 70 fails
+        location.setSubdivision("1234567890123456789012345678901234567890123456789012345678901234567890X");
+        Set<ConstraintViolation<Location>> constraintViolations = validator.validate(location);
+        Assert.assertEquals(1,constraintViolations.size());
     }
 
-    @Test
-    public void testCountryMaxLength() throws Exception {
-    }
-
+  @AfterMethod
+  public void tearDown() throws Exception {}
 }

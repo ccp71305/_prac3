@@ -5,6 +5,7 @@ import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import javax.validation.constraints.Size;
 
 @Data
 @NoArgsConstructor
@@ -12,5 +13,6 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class Country {
     private CountryCodeType countryCodeType;
+    @Size(max = 70)
     private String country;
 }
