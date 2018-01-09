@@ -5,48 +5,42 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.inttra.mercury.booking.model.Common.Artifacts.AirFlow;
 import com.inttra.mercury.booking.model.Common.Artifacts.HumidityPercentage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
-import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.AirFlowType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.HumidityPercentageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.VentSettingType;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
 public class CargoReeferDetails {
 
-  private Temperature temperature;
+    private Temperature temperature;
 
-  @DynamoDBTypeConvertedEnum
-  private VentSettingType ventSetting;
+    @DynamoDBTypeConvertedEnum private VentSettingType ventSetting;
 
-  private AirFlow airFlow;
+    private AirFlow airFlow;
 
-  private Boolean humidificationRequested;
+    private Boolean humidificationRequested;
 
-private HumidityPercentage humidityPercentage;
+    private HumidityPercentage humidityPercentage;
 
-  private Boolean gensetRequested;
+    private Boolean gensetRequested;
 
-  private Boolean controlledAtmosphereRequested;
+    private Boolean controlledAtmosphereRequested;
 
-  private List<ControlledAtmosphereSetting> controlledAtmosphereSettings =
-      new ArrayList<ControlledAtmosphereSetting>();
+    private List<ControlledAtmosphereSetting> controlledAtmosphereSettings =
+        new ArrayList<ControlledAtmosphereSetting>();
 
-  private String temperatureControlInstructions;
+    private String temperatureControlInstructions;
 
-  public void addControlledAtmosphereSetting(
-      ControlledAtmosphereSetting controlledAtmosphereSetting) {
-    if (this.controlledAtmosphereSettings == null) {
-      this.controlledAtmosphereSettings = new ArrayList<ControlledAtmosphereSetting>();
+    public void addControlledAtmosphereSetting(
+        ControlledAtmosphereSetting controlledAtmosphereSetting) {
+        if (this.controlledAtmosphereSettings == null) {
+            this.controlledAtmosphereSettings = new ArrayList<ControlledAtmosphereSetting>();
+        }
+
+        this.controlledAtmosphereSettings.add(controlledAtmosphereSetting);
     }
-
-    this.controlledAtmosphereSettings.add(controlledAtmosphereSetting);
-  }
 }

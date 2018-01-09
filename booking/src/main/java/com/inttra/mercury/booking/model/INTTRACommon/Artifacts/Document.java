@@ -12,8 +12,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Document {
-  private BillOfLadingType blType;
-  private BillOfLadingStatusType blStatusType;
-  private Integer quantity;
-  private String houseBillNumber;
+    private BillOfLadingType blType;
+    private BillOfLadingStatusType blStatusType;
+    private Integer quantity;
+    private String houseBillNumber;
 }

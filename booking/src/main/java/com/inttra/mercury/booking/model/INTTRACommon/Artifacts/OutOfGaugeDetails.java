@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @DynamoDBDocument
 public class OutOfGaugeDetails {
-  private Dimension length;
-  private Dimension width;
-  private Dimension height;
+    private Dimension length;
+    private Dimension width;
+    private Dimension height;
 }
