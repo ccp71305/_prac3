@@ -9,7 +9,9 @@ import com.inttra.mercury.cam.core.enricher.AllocationPreferenceContractDatesEnr
 import com.inttra.mercury.cam.core.enricher.SeaportContinentEnricher;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
+import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
 import com.inttra.mercury.cam.core.service.external.CachingCountryToContinentService;
+import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.excel.forecast.mapper.AllocationPreferenceListMapper;
 import com.inttra.mercury.cam.excel.forecast.mapper.AllocationPreferenceMapper;
 import com.inttra.mercury.cam.excel.forecast.mapper.CarrierMapper;
@@ -37,13 +39,17 @@ import org.junit.Rule;
 
 import java.util.Optional;
 
+import static org.mockito.Mockito.mock;
+
 public abstract class ForecastTestFixture extends TestDataContext {
     private final InttraSecurityContext userContext = new InttraSecurityContext(() -> user);
     private AuditService auditService = new AuditService(clock, userContext);
     private ContainerTypeService containerTypeService = new ContainerTypeService(networkParticipantClientMock);
     private ContractTrackerService contractTrackerService = new ContractTrackerService(contractTrackerDao);
-    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);
-    private ForecastExternalDataReceiver externalDataReceiver = new ForecastExternalDataReceiver(geographyClientMock, networkParticipantClientMock, contractService, containerTypeService);
+    private final ElasticSearchRepository elasticSearchRepository = mock(ElasticSearchRepository.class);
+    protected final CustomerService customerService = new CustomerService(customerDao, networkParticipantClientMock, auditService, userContext, elasticSearchRepository);
+    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService, customerService);
+    private ForecastExternalDataReceiver externalDataReceiver = new ForecastExternalDataReceiver(geographyClientMock, networkParticipantClientMock, contractService, containerTypeService, customerService);
     private ForecastExternalDataValidator forecastExternalDataValidator = new ForecastExternalDataValidator(carrierServiceClientMock, new PortValidator());
     private ForecastEnricher forecastEnricher = new ForecastEnricher();
 
@@ -56,7 +62,7 @@ public abstract class ForecastTestFixture extends TestDataContext {
     private AllocationPreferenceValidator allocationPreferenceValidator = new AllocationPreferenceValidator();
     private AllocationPreferenceListMapper allocationPreferenceListMapper = new AllocationPreferenceListMapper(allocationPreferenceValidator, allocationPreferenceMapper);
     private PortValidator portValidator = new PortValidator();
-    private ForecastDetailsMapper forecastDetailsMapper = new ForecastDetailsMapper(allocationPreferenceListMapper, geographyClientMock, networkParticipantClientMock, portValidator);
+    private ForecastDetailsMapper forecastDetailsMapper = new ForecastDetailsMapper(allocationPreferenceListMapper, geographyClientMock, customerService, portValidator);
     private MultiForecastMapper multiForecastMapper = new MultiForecastMapper(forecastDetailsMapper, quantitiesMapper);
     private ForecastPersistenceHelper forecastPersistenceHelper = new ForecastPersistenceHelper(auditService, forecastEnricher, externalDataReceiver, forecastDao, contractTrackerService);
     private final SeaportContinentEnricher seaportContinentEnricher = new SeaportContinentEnricher(new CachingCountryToContinentService(carrierServiceClientMock));

@@ -35,8 +35,12 @@ public class ForecastDetails {
     /**
      * Customer participant id chosen from connections. Required
      */
-    @Min(1)
+    @JsonIgnore
+    @Deprecated
     private int customerParticipantId;
+
+    @NotBlank
+    private String customerKey;
 
     private String customerName;
 

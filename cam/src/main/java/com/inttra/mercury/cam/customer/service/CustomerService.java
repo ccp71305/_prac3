@@ -13,10 +13,11 @@ import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.Objects;
 import java.util.Optional;
 
 @Singleton
-public class CustomerWriteService {
+public class CustomerService {
     private final CustomerDao customerDao;
     private final NetworkParticipantServiceClient participantServiceClient;
     private final AuditService auditService;
@@ -24,7 +25,7 @@ public class CustomerWriteService {
     private final InttraSecurityContext userContext;
 
     @Inject
-    public CustomerWriteService(CustomerDao customerDao, NetworkParticipantServiceClient participantServiceClient, AuditService auditService, InttraSecurityContext userContext, ElasticSearchRepository elasticSearchRepository) {
+    public CustomerService(CustomerDao customerDao, NetworkParticipantServiceClient participantServiceClient, AuditService auditService, InttraSecurityContext userContext, ElasticSearchRepository elasticSearchRepository) {
         this.customerDao = customerDao;
         this.participantServiceClient = participantServiceClient;
         this.auditService = auditService;
@@ -39,8 +40,7 @@ public class CustomerWriteService {
         checkAliasDoesNotExist(globalParticipantId, customer.getAlias());
 
         if (StringUtils.isNotBlank(customer.getParentCustomerKey())) {
-            Customer parentCustomer = getParentCustomer(customer);
-            customer.setParentCustomerKey(parentCustomer.getCustomerKey());
+            Customer parentCustomer = getParentCustomer(customer.getParentCustomerKey());
             customer.setParentCustomerName(parentCustomer.getName());
         }
 
@@ -56,6 +56,31 @@ public class CustomerWriteService {
         return customer;
     }
 
+    public Optional<Customer> getByAlias(String alias) {
+        Optional<Integer> companyIdOptional = userContext.tryGetCompanyId();
+        if (companyIdOptional.isPresent()) {
+            final Integer companyId = companyIdOptional.get();
+            final Integer globalParticipantId = participantServiceClient.getGlobalParticipantId(companyId);
+            return getByAlias(globalParticipantId, alias);
+        }
+        return Optional.empty();
+    }
+
+    public Optional<Customer> getByAlias(Integer globalParticipantId, String alias) {
+        return customerDao.findByAlias(Customer.createAliasKey(globalParticipantId, alias));
+    }
+
+    public Optional<Customer> getByKey(String customerKey) {
+        Optional<Integer> companyIdOptional = userContext.tryGetCompanyId();
+        if (companyIdOptional.isPresent()) {
+            final Integer companyId = companyIdOptional.get();
+            final Integer globalParticipantId = participantServiceClient.getGlobalParticipantId(companyId);
+            return customerDao.findOne(customerKey)
+                    .filter(customer -> Objects.equals(customer.getGlobalManagingParticipantId(), globalParticipantId));
+        }
+        return Optional.empty();
+    }
+
     private void checkAliasDoesNotExist(Integer globalParticipantId, String alias) {
         String aliasKey = Customer.createAliasKey(globalParticipantId, alias);
         Optional<Customer> aliasedCustomer = customerDao.findByAlias(aliasKey);
@@ -64,32 +89,41 @@ public class CustomerWriteService {
         }
     }
 
-    private Customer getParentCustomer(Customer customer) {
-        Optional<Customer> parentCustomerOptional = customerDao.findOne(customer.getParentCustomerKey());
+    private Customer getParentCustomer(String parentCustomerKey) {
+        Optional<Customer> parentCustomerOptional = customerDao.findOne(parentCustomerKey);
         Customer parentCustomer = parentCustomerOptional
                 .orElseThrow(() -> new CannotAddCustomerException("Cannot find parent customer."));
-        if (parentCustomer.getParentCustomerKey() != null) {
+        if (StringUtils.isNotBlank(parentCustomer.getParentCustomerKey())) {
             throw new CannotAddCustomerException("Specified parent customer is a branch.");
         }
         return parentCustomer;
     }
 
     private NetworkParticipant getControllingBranch(Customer customer) {
-        Integer companyId = userContext.getCompanyId();
-        final NetworkParticipant currentUserBranch = participantServiceClient.getNetworkParticipantByInttraCompanyId(companyId)
-                .orElseThrow(() -> new NetworkParticipantNotFoundException(companyId));
-        if (customer.getManagingParticipantId() != null && customer.getManagingParticipantId() != currentUserBranch.getId()) {
-            Optional<NetworkParticipant> controllingBranchOptional = participantServiceClient.getNetworkParticipantById(customer.getManagingParticipantId());
-
-            final NetworkParticipant controllingBranch = controllingBranchOptional
-                    .orElseThrow(() -> new CannotAddCustomerException("Cannot find specified controlling branch."));
-
-            if (getGlobalParticipantId(controllingBranch) != getGlobalParticipantId(currentUserBranch)) {
-                throw new CannotAddCustomerException("Current user branch and controlling branch are not in the same organization.");
+        Optional<Integer> companyIdOptional = userContext.tryGetCompanyId();
+        NetworkParticipant currentUserBranch = null;
+        if (companyIdOptional.isPresent()) {
+            final Integer companyId = companyIdOptional.get();
+            currentUserBranch = participantServiceClient.getNetworkParticipantByInttraCompanyId(companyId)
+                    .orElseThrow(() -> new NetworkParticipantNotFoundException(companyId));
+            if (customer.getManagingParticipantId() == null || customer.getManagingParticipantId() == currentUserBranch.getId()) {
+                return currentUserBranch;
             }
-            return controllingBranch;
         }
-        return currentUserBranch;
+
+        if (customer.getManagingParticipantId() == null) {
+            throw new CannotAddCustomerException("Cannot get controlling branch from any source.");
+        }
+
+        Optional<NetworkParticipant> controllingBranchOptional = participantServiceClient.getNetworkParticipantById(customer.getManagingParticipantId());
+
+        final NetworkParticipant controllingBranch = controllingBranchOptional
+                .orElseThrow(() -> new CannotAddCustomerException("Cannot find specified controlling branch."));
+
+        if (currentUserBranch != null && getGlobalParticipantId(controllingBranch) != getGlobalParticipantId(currentUserBranch)) {
+            throw new CannotAddCustomerException("Current user branch and controlling branch are not in the same organization.");
+        }
+        return controllingBranch;
     }
 
     private int getGlobalParticipantId(NetworkParticipant networkParticipant) {

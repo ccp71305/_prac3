@@ -48,11 +48,34 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     }
 
     @Test
+    public void shouldAddCustomersWithParentChildRelation() throws Exception {
+        //given
+        String customersJson = readFile("parent_child_customers.json", getClass());
+        List<Customer> customers = objectMapper.readValue(customersJson, new TypeReference<List<Customer>>() {});
+        customers.forEach(customerService::addCustomer);
+        NODE_RULE.refresh();
+
+        //when
+        HttpResponse searchResponse = executeRequest(() ->
+                resources.target("/customers")
+                        .queryParam("input", "Child Customer")
+                        .request().header("Authorization", "Bearer TOKEN").get());
+
+        //then
+        List<Customer> searchResult = fromJson(searchResponse.getBody(), new TypeReference<List<Customer>>() {
+        });
+        searchResult.forEach(this::ignoreUniqueIds);
+        String expectedSearchResult = readFile("parent_child_customers_found.json", getClass());
+        assertThat(toJson(searchResult))
+                .isEqualTo(expectedSearchResult);
+    }
+
+    @Test
     public void shouldFilterOutResults() throws Exception {
         //given
         String customersJson = readFile("customers_list.json", getClass());
         List<Customer> customers = objectMapper.readValue(customersJson, new TypeReference<List<Customer>>() {});
-        customers.forEach(customerWriteService::addCustomer);
+        customers.forEach(customerService::addCustomer);
         NODE_RULE.refresh();
 
         //when
@@ -68,7 +91,7 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         List<Customer> searchResult = fromJson(searchResponse.getBody(), new TypeReference<List<Customer>>() {
         });
         searchResult.forEach(this::ignoreUniqueIds);
-        String expectedSearchResult = readFile("found_customers.json", getClass());
+        String expectedSearchResult = readFile("customers_found.json", getClass());
         assertThat(toJson(searchResult))
                 .isEqualTo(expectedSearchResult);
     }

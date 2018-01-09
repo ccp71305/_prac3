@@ -16,7 +16,7 @@ public class AllocationSearchCriteria {
     private final Integer teuQuantity;
     private final Integer globalParticipantId;
     private final Integer inttraCompanyId;
-    private final Integer consignor; //cargo sender
-    private final Integer consignee; //cargo receiver
+    private final String consignor; //cargo sender
+    private final String consignee; //cargo receiver
     private final String containerType;
 }

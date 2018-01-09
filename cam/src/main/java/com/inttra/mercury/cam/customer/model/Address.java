@@ -22,17 +22,16 @@ import javax.validation.constraints.Size;
 @DynamoDBDocument
 public class Address {
     @NotBlank
-    @Size(max = 40)
+    @Size(max = 50)
     private String street1;
 
-    @Size(max = 40)
+    @Size(max = 50)
     private String street2;
 
     @NotBlank
     @Size(max = 256)
     private String city;
 
-    @NotBlank
     @Size(max = 70)
     private String subdivision;
 

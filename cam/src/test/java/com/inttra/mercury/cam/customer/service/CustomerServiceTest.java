@@ -23,7 +23,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 
 @RunWith(MockitoJUnitRunner.class)
-public class CustomerWriteServiceTest {
+public class CustomerServiceTest {
     public static final int COMPANY_ID = 1000;
     public static final int PARTICIPANT_ID = 100;
     public static final String JAS_NJ = "Jas NJ";
@@ -41,11 +41,11 @@ public class CustomerWriteServiceTest {
     private ElasticSearchRepository elasticSearchRepository;
 
     @InjectMocks
-    private CustomerWriteService customerWriteService;
+    private CustomerService customerService;
 
     @Before
     public void setUp() {
-        given(userContext.getCompanyId()).willReturn(COMPANY_ID);
+        given(userContext.tryGetCompanyId()).willReturn(Optional.of(COMPANY_ID));
     }
 
     @Test
@@ -65,7 +65,7 @@ public class CustomerWriteServiceTest {
         setUpCurrentUserParticipant();
 
         //when
-        customerWriteService.addCustomer(customer);
+        customerService.addCustomer(customer);
 
         //then
         verify(customerDao).findByAlias(Customer.createAliasKey(customer));
@@ -89,8 +89,8 @@ public class CustomerWriteServiceTest {
                 .willReturn(Optional.of(new Customer()));
 
         //when/then
-        assertThatThrownBy(() -> customerWriteService.addCustomer(customer))
-                .isInstanceOf(CustomerWriteService.CannotAddCustomerException.class)
+        assertThatThrownBy(() -> customerService.addCustomer(customer))
+                .isInstanceOf(CustomerService.CannotAddCustomerException.class)
                 .hasMessage("Alias already exists.");
     }
 
@@ -105,8 +105,8 @@ public class CustomerWriteServiceTest {
         setUpCurrentUserParticipant();
 
         //when/then
-        assertThatThrownBy(() -> customerWriteService.addCustomer(customer))
-                .isInstanceOf(CustomerWriteService.CannotAddCustomerException.class)
+        assertThatThrownBy(() -> customerService.addCustomer(customer))
+                .isInstanceOf(CustomerService.CannotAddCustomerException.class)
                 .hasMessage("Cannot find specified controlling branch.");
     }
 
@@ -125,8 +125,8 @@ public class CustomerWriteServiceTest {
                 .willReturn(Optional.of(networkParticipant));
 
         //when/then
-        assertThatThrownBy(() -> customerWriteService.addCustomer(customer))
-                .isInstanceOf(CustomerWriteService.CannotAddCustomerException.class)
+        assertThatThrownBy(() -> customerService.addCustomer(customer))
+                .isInstanceOf(CustomerService.CannotAddCustomerException.class)
                 .hasMessage("Current user branch and controlling branch are not in the same organization.");
     }
 
@@ -141,8 +141,8 @@ public class CustomerWriteServiceTest {
         setUpCurrentUserParticipant();
 
         //when/then
-        assertThatThrownBy(() -> customerWriteService.addCustomer(customer))
-                .isInstanceOf(CustomerWriteService.CannotAddCustomerException.class)
+        assertThatThrownBy(() -> customerService.addCustomer(customer))
+                .isInstanceOf(CustomerService.CannotAddCustomerException.class)
                 .hasMessage("Cannot find parent customer.");
     }
 
@@ -161,8 +161,8 @@ public class CustomerWriteServiceTest {
                         .build()));
 
         //when/then
-        assertThatThrownBy(() -> customerWriteService.addCustomer(customer))
-                .isInstanceOf(CustomerWriteService.CannotAddCustomerException.class)
+        assertThatThrownBy(() -> customerService.addCustomer(customer))
+                .isInstanceOf(CustomerService.CannotAddCustomerException.class)
                 .hasMessage("Specified parent customer is a branch.");
     }
 

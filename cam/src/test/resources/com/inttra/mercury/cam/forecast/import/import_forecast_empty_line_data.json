@@ -1490,10 +1490,10 @@
           null,
           {
             "t": "s",
-            "v": "my_customer1",
-            "r": "<t>my_customer1</t>",
-            "h": "my_customer1",
-            "w": "my_customer1"
+            "v": "my_customer_1",
+            "r": "<t>my_customer_1</t>",
+            "h": "my_customer_1",
+            "w": "my_customer_1"
           },
           {
             "t": "s",

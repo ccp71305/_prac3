@@ -7,6 +7,8 @@ import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.service.CustomerService;
 import org.apache.commons.lang3.StringUtils;
 
 import java.time.LocalDate;
@@ -36,14 +38,14 @@ public class ContractImportItemConverter implements Function<ContractCsvRecord, 
     static final String CARRIER_SCAC_BLANK = "Carrier SCAC cannot be blank";
     public static final String CONTRACT_NUMBER_WRONG_FORMAT = "Contract number is of wrong format";
 
+    private final CustomerService customerService;
     private final Integer globalParticipantId;
     private final Map<String, NetworkParticipant> scacToParticipantId;
-    private final Map<String, NetworkParticipant> aliasToParticipantId;
 
-    public ContractImportItemConverter(Integer globalParticipantId, Map<String, NetworkParticipant> scacToParticipantId, Map<String, NetworkParticipant> aliasToParticipantId) {
+    public ContractImportItemConverter(CustomerService customerService, Integer globalParticipantId, Map<String, NetworkParticipant> scacToParticipantId) {
         this.globalParticipantId = globalParticipantId;
         this.scacToParticipantId = scacToParticipantId;
-        this.aliasToParticipantId = aliasToParticipantId;
+        this.customerService = customerService;
     }
 
     @Override
@@ -112,12 +114,13 @@ public class ContractImportItemConverter implements Function<ContractCsvRecord, 
 
     private void setAccountByAlias(Commitment commitment, String accountAlias, List<ContractImportValidationError> validationErrors) {
         if (StringUtils.isNotBlank(accountAlias)) {
-            final NetworkParticipant account = aliasToParticipantId.get(accountAlias);
-            if (account == null) {
-                validationErrors.add(new ContractImportValidationError(ContractCsvRecord.ACCOUNT_ALIAS, CANNOT_RESOLVE_ALIAS));
+            final Optional<Customer> accountOptional = customerService.getByAlias(globalParticipantId, accountAlias);
+            if (accountOptional.isPresent()) {
+                Customer customer = accountOptional.get();
+                commitment.setAccountKey(customer.getCustomerKey());
+                commitment.setAccountName(customer.getName());
             } else {
-                commitment.setAccountId(account.getId());
-                commitment.setAccountName(account.getName());
+                validationErrors.add(new ContractImportValidationError(ContractCsvRecord.ACCOUNT_ALIAS, CANNOT_RESOLVE_ALIAS));
             }
         }
     }

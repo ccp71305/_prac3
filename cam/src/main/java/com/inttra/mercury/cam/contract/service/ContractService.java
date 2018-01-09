@@ -4,7 +4,8 @@ import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.contract.exceptions.AccountIsNotConnectedException;
+import com.inttra.mercury.cam.contract.exceptions.AccountIsNotFoundException;
+import com.inttra.mercury.cam.contract.exceptions.CannotAddContractException;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.CarrierIsNotConnectedException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
@@ -14,9 +15,13 @@ import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.service.CustomerService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -24,9 +29,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import static java.util.Collections.singletonList;
 import static java.util.stream.Collectors.toList;
@@ -34,22 +37,23 @@ import static java.util.stream.Collectors.toList;
 @Singleton
 @Slf4j
 public class ContractService {
-
     private final ContractDao contractDao;
     private final AuditService auditService;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final ContractTrackerService contractTrackerService;
+    private final CustomerService customerService;
     private final ContractsSortComparator sortingComparator = new ContractsSortComparator();
 
     @Inject
     public ContractService(final ContractDao contractDao,
                            final AuditService auditService,
                            final NetworkParticipantServiceClient networkParticipantServiceClient,
-                           final ContractTrackerService contractTrackerService) {
+                           final ContractTrackerService contractTrackerService, CustomerService customerService) {
         this.contractDao = contractDao;
         this.auditService = auditService;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.contractTrackerService = contractTrackerService;
+        this.customerService = customerService;
     }
 
     public Contract saveContract(final Contract contract,
@@ -61,8 +65,8 @@ public class ContractService {
         contract.setUniqueId(uniqueId);
         auditService.fillAuditInfo(contract);
 
-        validateCarrier(globalParticipantId, contract.getCarrierParticipantId());
-        validateAccounts(globalParticipantId, contract.getCommitments());
+        setUpCarrier(contract, globalParticipantId, contract.getCarrierParticipantId());
+        setUpAccounts(contract.getCommitments());
 
         if (contractDao.findOne(uniqueId).isPresent()) {
             throw new ContractAlreadyExistsException(uniqueId);
@@ -79,8 +83,8 @@ public class ContractService {
         Contract existingContract = contractOptional
                 .orElseThrow(() -> new CannotEditContractException("Cannot find contract with id:" + contract.getUniqueId()));
 
-        validateCarrier(globalParticipantId, contract.getCarrierParticipantId());
-        validateAccounts(globalParticipantId, contract.getCommitments());
+        setUpCarrier(contract, globalParticipantId, contract.getCarrierParticipantId());
+        setUpAccounts(contract.getCommitments());
 
         try {
             contract.setAudit(auditService.generateAudit(existingContract));
@@ -140,31 +144,31 @@ public class ContractService {
         return contractDao.saveAll(contracts);
     }
 
-    private void validateAccounts(Integer globalParticipantId, List<Commitment> commitments) {
-        List<Integer> accountIds = commitments.stream()
-                .map(Commitment::getAccountId)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
-        if (!accountIds.isEmpty()) {
-            Map<Integer, Boolean> connectedAccounts = networkParticipantServiceClient.verifyConnectionBetweenParticipants(globalParticipantId, "customer", accountIds);
-            Optional<Integer> anyNonConnectedAccount = accountIds.stream()
-                    .filter(accountId ->
-                            !connectedAccounts.getOrDefault(accountId, false))
-                    .findAny();
-
-            if (anyNonConnectedAccount.isPresent()) {
-                throw new AccountIsNotConnectedException(anyNonConnectedAccount.get());
+    private void setUpAccounts(List<Commitment> commitments) {
+        for (Commitment commitment : commitments) {
+            if (StringUtils.isNotBlank(commitment.getAccountKey())) {
+                Optional<Customer> customerByKey = customerService.getByKey(commitment.getAccountKey());
+                if (customerByKey.isPresent()) {
+                    Customer customer = customerByKey.get();
+                    commitment.setAccountName(customer.getName());
+                } else {
+                    throw new AccountIsNotFoundException(commitment.getAccountKey());
+                }
             }
         }
     }
 
-    private void validateCarrier(Integer globalParticipantId, Integer carrierParticipantId) {
+    private void setUpCarrier(Contract contract, Integer globalParticipantId, Integer carrierParticipantId) {
         Map<Integer, Boolean> connectedCarriers = networkParticipantServiceClient.verifyConnectionBetweenParticipants(globalParticipantId, "carrier", Arrays.asList(carrierParticipantId));
         Boolean isCarrierConnected = connectedCarriers.getOrDefault(carrierParticipantId, false);
 
         if (!isCarrierConnected) {
             throw new CarrierIsNotConnectedException(carrierParticipantId);
         }
+        NetworkParticipant carrierNetworkParticipant = networkParticipantServiceClient.getNetworkParticipantById(carrierParticipantId)
+                .orElseThrow(() -> new CannotAddContractException("Cannot find carrier: " + carrierParticipantId));
+
+        contract.setCarrierName(carrierNetworkParticipant.getName());
     }
 
     private String createContractId(final String contractNumber,

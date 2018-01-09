@@ -7,9 +7,9 @@ import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.contract.model.Booking;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.supply.model.Supply;
 import org.junit.Before;
@@ -28,7 +28,6 @@ import static com.inttra.mercury.cam.TestUtil.fromJson;
 import static com.inttra.mercury.cam.TestUtil.readFile;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -59,12 +58,15 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         NetworkParticipant np = new NetworkParticipant();
         np.setId(190);
         np.setInttraCompanyId(834286);
-        Alias alias = new Alias();
-        alias.setRefId(216);
         given(networkParticipantClientMock.getNetworkParticipantById(190)).willReturn(Optional.of(np));
         given(networkParticipantClientMock.getGlobalParticipantId(834286)).willReturn(190);
         given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(834286)).willReturn(Optional.of(np));
-        given(networkParticipantClientMock.findAlias(eq("RWMC"), eq(190))).willReturn(Optional.of(alias));
+        customerService.addCustomer(Customer.builder()
+                .customerKey("216")
+                .globalManagingParticipantId(190)
+                .name("RWMC")
+                .alias("RWMC")
+                .build());
     }
 
     private void buildForecast() throws Exception {

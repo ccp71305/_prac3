@@ -11,6 +11,7 @@ import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.Audit;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import org.junit.Before;
@@ -74,6 +75,9 @@ public class ContractServiceTest {
                 .willReturn(GLOBAL_PARTICIPANT_ID);
         given(npClient.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("carrier"), anyList()))
                 .willReturn(ImmutableMap.of(CARRIER_ID, true));
+
+        given(npClient.getNetworkParticipantById(eq(CARRIER_ID)))
+                .willReturn(Optional.of(new NetworkParticipant()));
     }
 
     @Test

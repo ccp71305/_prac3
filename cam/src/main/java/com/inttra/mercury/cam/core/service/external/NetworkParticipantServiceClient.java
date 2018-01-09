@@ -35,6 +35,7 @@ public class NetworkParticipantServiceClient {
     private static final String VERIFY_CONNECTION_PATH = "/network/connections/verify";
     private static final String CONTAINER_TYPE_PATH = "/network/containertype/all";
     private static final String GET_ALIAS_PATH = "/network/participants/aliases/{alias}";
+    private static final String GET_ALIAS_BETWEEN_PATH = "/network/participants/{participantId}/aliases";
 
     //clean up after migration complete
     private static final String MIGRATION_CONNECTION = "/network/connections/list-customers";
@@ -182,6 +183,24 @@ public class NetworkParticipantServiceClient {
             return Optional.of(alias);
         } catch (NotFoundException ex) {
             log.error(String.format("Cannot get alias with name=%s and ownerId=%s", aliasName, ownerId), ex);
+            return Optional.empty();
+        }
+    }
+
+    public Optional<Alias> getAliasBetween(Integer refId, Integer ownerId) {
+        final Token token = authClient.getToken();
+        final Invocation.Builder request = jerseyClient.target(npServiceUrl)
+                .path(GET_ALIAS_BETWEEN_PATH)
+                .resolveTemplate("participantId", refId)
+                .queryParam("ownerId", ownerId)
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
+
+        try {
+            final Alias alias = request.get(Alias.class);
+            return Optional.of(alias);
+        } catch (NotFoundException ex) {
+            log.error(String.format("Cannot get alias between refId=%s and ownerId=%s", refId, ownerId), ex);
             return Optional.empty();
         }
     }

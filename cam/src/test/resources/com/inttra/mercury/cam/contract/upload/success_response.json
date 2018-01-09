@@ -18,13 +18,13 @@
       {
         "rateType": "NAC",
         "mqcsInTEUs": 25,
-        "accountId": 365,
+        "accountKey" : "customerHashKey",
         "accountName": "Nike Inc."
       },
       {
         "rateType": "FAK",
         "mqcsInTEUs": 10,
-        "accountId": null,
+        "accountKey" : null,
         "accountName": null
       }
     ],

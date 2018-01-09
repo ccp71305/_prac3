@@ -74,7 +74,7 @@ public class CommitmentsGrouperTest {
 
     private Commitment createCommitment(RateType rateType, int mqc) {
         Commitment commitment = new Commitment();
-        commitment.setAccountId(191);
+        commitment.setAccountKey("191");
         commitment.setAccountName("Account A");
         commitment.setMqcsInTEUs(mqc);
         commitment.setRateType(rateType);

@@ -5,12 +5,13 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeUtil;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.core.TeuUtil;
-import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
 import lombok.extern.slf4j.Slf4j;
 
@@ -25,18 +26,20 @@ import static com.inttra.mercury.cam.redshift.model.PartyType.Shipper;
 @Slf4j
 public class AllocationCriteriaBuilder {
 
-    private NetworkParticipantServiceClient networkParticipantClient;
-    private GeographyClient geographyClient;
-    private ContainerTypeService containerTypeService;
+    private final NetworkParticipantServiceClient networkParticipantClient;
+    private final GeographyClient geographyClient;
+    private final ContainerTypeService containerTypeService;
+    private final CustomerService customerService;
 
     @Inject
     public AllocationCriteriaBuilder(NetworkParticipantServiceClient networkParticipantClient,
                                      GeographyClient geographyClient,
-                                     ContainerTypeService containerTypeService) {
+                                     ContainerTypeService containerTypeService, CustomerService customerService) {
 
         this.networkParticipantClient = networkParticipantClient;
         this.geographyClient = geographyClient;
         this.containerTypeService = containerTypeService;
+        this.customerService = customerService;
     }
 
     public AllocationSearchCriteria prepareAllocationSearchCriteria(BookingNotice bookingNotice) {
@@ -49,14 +52,14 @@ public class AllocationCriteriaBuilder {
             Integer teuQuantity = getTeuQuantity(bookingNotice).intValue();
             String contractNumber = BookingNoticeUtil.getReference(bookingNotice, ReferenceType.CarrierContractNumber).orElse(null);
             Integer parentBookerNetworkParticipantId = Integer.valueOf(bookingNotice.getBookerParticipantId());
-            Integer consignorCustomerId = BookingNoticeUtil.getParty(bookingNotice, Shipper)
-                    .flatMap(party -> getCustomerParticipantId(party.getPartnerAlias(), parentBookerNetworkParticipantId))
+            String consignorCustomerKey = BookingNoticeUtil.getParty(bookingNotice, Shipper)
+                    .flatMap(party -> getCustomerParticipantKey(party.getPartnerAlias(), parentBookerNetworkParticipantId))
                     .orElse(null);
-            Integer consigneeCustomerId = BookingNoticeUtil.getParty(bookingNotice, Consignee)
-                    .flatMap(party -> getCustomerParticipantId(party.getPartnerAlias(), parentBookerNetworkParticipantId))
+            String consigneeCustomerKey = BookingNoticeUtil.getParty(bookingNotice, Consignee)
+                    .flatMap(party -> getCustomerParticipantKey(party.getPartnerAlias(), parentBookerNetworkParticipantId))
                     .orElse(null);
 
-            if (consignorCustomerId == null && consigneeCustomerId == null) {
+            if (consignorCustomerKey == null && consigneeCustomerKey == null) {
                 throw new InvalidBookingNoticeException("Can't resolve any customers in the Booking");
             }
 
@@ -71,8 +74,8 @@ public class AllocationCriteriaBuilder {
                     teuQuantity,
                     parentBookerNetworkParticipantId,
                     getBookerInttraCompanyId(bookingNotice.getBookerParticipantId()),
-                    consignorCustomerId,
-                    consigneeCustomerId,
+                    consignorCustomerKey,
+                    consigneeCustomerKey,
                     containerType);
         } catch (Exception e) {
             throw new UnableToCreateSearchCriteriaException(e.getMessage(), e);
@@ -119,11 +122,8 @@ public class AllocationCriteriaBuilder {
                 .getInttraCompanyId();
     }
 
-    private Optional<Integer> getCustomerParticipantId(String alias, Integer globalParticipantId) {
-        Optional<Alias> optionalAlias = networkParticipantClient.findAlias(alias, globalParticipantId);
-        if (optionalAlias.isPresent()) {
-            return Optional.of(optionalAlias.get().getRefId());
-        }
-        return Optional.empty();
+    private Optional<String> getCustomerParticipantKey(String alias, Integer globalParticipantId) {
+        Optional<Customer> optionalAlias = customerService.getByAlias(globalParticipantId, alias);
+        return optionalAlias.map(Customer::getCustomerKey);
     }
 }

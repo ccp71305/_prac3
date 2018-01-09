@@ -7,6 +7,7 @@ import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.Seaport;
+import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
@@ -82,9 +83,11 @@ public class ForecastEnricherTest {
     @Test
     public void enrich_shouldSetCustomerName() {
         // given
-        final NetworkParticipant customerNetworkParticipant = new NetworkParticipant(1, "Nike Global", null, null, 1);
+        final Customer customer = Customer.builder()
+                .name("Nike Global")
+                .build();
         final ForecastExternalData externalData = ForecastExternalData.builder()
-                .customer(customerNetworkParticipant)
+                .customer(customer)
                 .build();
 
         // when
@@ -92,7 +95,7 @@ public class ForecastEnricherTest {
 
         // then
         final ForecastDetails details = forecast.getDetails();
-        assertThat(details.getCustomerName()).isNotNull().isEqualTo(customerNetworkParticipant.getName());
+        assertThat(details.getCustomerName()).isNotNull().isEqualTo(customer.getName());
     }
 
     @Test

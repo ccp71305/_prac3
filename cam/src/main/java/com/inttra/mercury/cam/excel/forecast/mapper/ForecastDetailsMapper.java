@@ -2,12 +2,12 @@ package com.inttra.mercury.cam.excel.forecast.mapper;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
-import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
+import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.excel.ExcelDataParseUtil;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.Result;
@@ -36,29 +36,28 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
 
     private final AllocationPreferenceListMapper allocationPreferenceListMapper;
     private final GeographyClient geographyClient;
-    private final NetworkParticipantServiceClient networkParticipantClient;
+    private final CustomerService customerService;
     private final PortValidator portValidator;
 
     @Inject
     public ForecastDetailsMapper(AllocationPreferenceListMapper allocationPreferenceListMapper,
                                  GeographyClient geographyClient,
-                                 NetworkParticipantServiceClient networkParticipantClient,
-                                 PortValidator portValidator) {
+                                 CustomerService customerService, PortValidator portValidator) {
         this.allocationPreferenceListMapper = allocationPreferenceListMapper;
         this.geographyClient = geographyClient;
-        this.networkParticipantClient = networkParticipantClient;
+        this.customerService = customerService;
         this.portValidator = portValidator;
     }
 
     @Override
     public Result<ForecastDetails> map(ExcelRow row, ExcelRow headers, User user) {
-        Result<Integer> customerParticipantIdResult = getCustomerParticipantId(row, user);
+        Result<String> customerParticipantKeyResult = getCustomerParticipantKey(row, user);
         Result<Seaport> portOfLoadResult = getPoL(row);
         Result<Seaport> portOfDischargeResult = getPoD(row);
         Result<List<AllocationPreference>> allocationPreferencesResult = allocationPreferenceListMapper.map(row, headers, user);
         Result<String> containerType = getContainerType(row);
 
-        List<Result<?>> mappingResults = asList(customerParticipantIdResult, portOfLoadResult, portOfDischargeResult, allocationPreferencesResult, containerType);
+        List<Result<?>> mappingResults = asList(customerParticipantKeyResult, portOfLoadResult, portOfDischargeResult, allocationPreferencesResult, containerType);
 
         boolean failuresPresent = mappingResults.stream().anyMatch(Result::isFailure);
 
@@ -69,7 +68,7 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
         }
 
         ForecastDetails details = new ForecastDetails();
-        details.setCustomerParticipantId(customerParticipantIdResult.get());
+        details.setCustomerKey(customerParticipantKeyResult.get());
         details.setPortOfLoad(portOfLoadResult.get());
         details.setPortOfDischarge(portOfDischargeResult.get());
         details.setAllocationPreferences(allocationPreferencesResult.get());
@@ -137,31 +136,30 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
         return result;
     }
 
-    private Result<Integer> getCustomerParticipantId(ExcelRow row, User user) {
+    private Result<String> getCustomerParticipantKey(ExcelRow row, User user) {
         String customerAlias = row.getColumnValue(ExcelColumn.CUSTOMER_ALIAS);
         if (isBlank(customerAlias)) {
             return Result.failure(ErrorMessages.CUSTOMER_ALIAS_IS_REQUIRED);
         }
 
-        Optional<Integer> customerParticipantId = Optional.empty();
         try {
-            Integer globalParticipantId = networkParticipantClient.getGlobalParticipantId(user.getCompanyId());
-            Optional<Alias> aliasOpt = networkParticipantClient.findAlias(customerAlias, globalParticipantId);
-            customerParticipantId = aliasOpt.flatMap(alias -> Optional.of(alias.getRefId()));
+            Optional<Customer> customerOptional = customerService.getByAlias(customerAlias);
+            if (customerOptional.isPresent()) {
+                Customer customer = customerOptional.get();
+                return Result.success(customer.getCustomerKey());
+            }
         } catch (Exception e) {
             log.error(e.getMessage(), e);
         }
-
-        return customerParticipantId.map(Result::success)
-                .orElseGet(() -> Result.failure(String.format(CUSTOMER_ALIAS_IS_INVALID, customerAlias)));
+        return Result.failure(String.format(CUSTOMER_ALIAS_IS_INVALID, customerAlias));
     }
 
     private Result<String> getContainerType(ExcelRow row) {
+        String containerTypeRawStr = row.getColumnValue(ExcelColumn.CONTAINER_TYPE);
         try {
-            String containerTypeRawStr = row.getColumnValue(ExcelColumn.CONTAINER_TYPE);
             return Result.success(ExcelDataParseUtil.parseContainerTypeCode(containerTypeRawStr));
         } catch (RuntimeException e) {
-            return Result.failure(INVALID_CONTAINER_TYPE);
+            return Result.failure(String.format(INVALID_CONTAINER_TYPE, containerTypeRawStr == null ? "" : containerTypeRawStr));
         }
     }
 }

@@ -1,6 +1,5 @@
 package com.inttra.mercury.cam.allocation.model;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
@@ -35,7 +34,7 @@ public class AllocationDetails {
 
     private String containerTypeDescription;
 
-    private Integer customerId;
+    private String customerKey;
 
     private String customerName;
 

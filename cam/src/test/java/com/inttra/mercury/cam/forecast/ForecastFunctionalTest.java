@@ -5,8 +5,10 @@ import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.forecast.model.Forecast;
+import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
@@ -24,6 +26,11 @@ import static com.inttra.mercury.cam.TestUtil.toJson;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ForecastFunctionalTest extends ForecastTestFixture {
+    @Before
+    public void setUp() throws Exception {
+        super.setUp();
+        setUpCustomer();
+    }
 
     @Test
     public void shouldStoreForecasts() throws Exception {
@@ -116,11 +123,11 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
         assertThat(actualForecasts).hasSize(10);
 
         List<Forecast> customer1Forecasts = actualForecasts.stream()
-                .filter(f -> f.getDetails().getCustomerParticipantId() == CUSTOMER_PARTICIPANT_1_ID)
+                .filter(f -> f.getDetails().getCustomerKey().equals(CUSTOMER_1_KEY))
                 .sorted(Comparator.comparingInt(Forecast::getYearAndWeek))
                 .collect(Collectors.toList());
         List<Forecast> customer2Forecasts = actualForecasts.stream()
-                .filter(f -> f.getDetails().getCustomerParticipantId() == CUSTOMER_PARTICIPANT_2_ID)
+                .filter(f -> f.getDetails().getCustomerKey().equals(CUSTOMER_2_KEY))
                 .sorted(Comparator.comparingInt(Forecast::getYearAndWeek))
                 .collect(Collectors.toList());
 
@@ -131,8 +138,8 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
         assertThat(customer2Forecasts.get(0).getQuantity()).isEqualTo(5);
         assertThat(customer2Forecasts.get(0).getGlobalParticipantId()).isEqualTo(GLOBAL_PARTICIPANT_ID);
 
-        assertThat(customer2Forecasts.get(0).getDetails().getCustomerParticipantId()).isEqualTo(CUSTOMER_PARTICIPANT_2_ID);
-        assertThat(customer2Forecasts.get(0).getDetails().getCustomerName()).isEqualTo(CUSTOMER_PARTICIPANT_2_NAME);
+        assertThat(customer2Forecasts.get(0).getDetails().getCustomerKey()).isEqualTo(CUSTOMER_2_KEY);
+        assertThat(customer2Forecasts.get(0).getDetails().getCustomerName()).isEqualTo(CUSTOMER_2_NAME);
         assertThat(customer2Forecasts.get(0).getDetails().getAllocationPreferences()).hasSize(3);
         assertThat(customer2Forecasts.get(0).getDetails().getAllocationPreferences().get(0).getRateType()).isEqualTo(RateType.NAC);
         assertThat(customer2Forecasts.get(0).getDetails().getAllocationPreferences().get(1).getRateType()).isEqualTo(RateType.FAK);
@@ -209,5 +216,19 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
     private Forecast ignoreUniqueId(Forecast forecast) {
         forecast.setUniqueId("$IGNORED$");
         return forecast;
+    }
+
+    private void setUpCustomer() {
+        customerService.addCustomer(Customer.builder()
+                .customerKey(CUSTOMER_1_KEY)
+                .name(CUSTOMER_1_NAME)
+                .alias("my_customer_1")
+                .build());
+
+        customerService.addCustomer(Customer.builder()
+                .customerKey(CUSTOMER_2_KEY)
+                .name(CUSTOMER_2_NAME)
+                .alias("my_customer_2")
+                .build());
     }
 }

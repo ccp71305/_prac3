@@ -1,10 +1,10 @@
 package com.inttra.mercury.cam.excel.forecast.mapper;
 
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
-import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.Result;
@@ -39,15 +39,12 @@ import static org.mockito.BDDMockito.given;
 @RunWith(MockitoJUnitRunner.class)
 public class ForecastDetailsMapperTest {
 
-    private final static int COMPANY_ID = 1000;
-    private final static int GLOBAL_PARTICIPANT_ID = 1;
-
     @Mock
     private AllocationPreferenceListMapper allocationPreferenceListMapperMock;
     @Mock
     private GeographyClient geographyClientMock;
     @Mock
-    private NetworkParticipantServiceClient networkParticipantClientMock;
+    private CustomerService customerService;
     @Mock
     private User userMock;
     @Mock
@@ -57,15 +54,15 @@ public class ForecastDetailsMapperTest {
 
     @Before
     public void setUp() {
-        given(userMock.getCompanyId()).willReturn(COMPANY_ID);
-        given(networkParticipantClientMock.getGlobalParticipantId(COMPANY_ID)).willReturn(GLOBAL_PARTICIPANT_ID);
+        given(customerService.getByAlias("alias1")).willReturn(Optional.of(Customer.builder()
+                .customerKey("customerHashKey")
+                .build()));
         given(allocationPreferenceListMapperMock.map(any(), any(), eq(userMock))).willReturn(Result.success(emptyList()));
         given(portValidatorMock.isSeaPort(any())).willReturn(true);
 
         initPortMocks();
-        initAliasToParticipantLink(42, "alias1");
 
-        forecastDetailsMapper = new ForecastDetailsMapper(allocationPreferenceListMapperMock, geographyClientMock, networkParticipantClientMock, portValidatorMock);
+        forecastDetailsMapper = new ForecastDetailsMapper(allocationPreferenceListMapperMock, geographyClientMock, customerService, portValidatorMock);
     }
 
     private void initPortMocks() {
@@ -90,7 +87,7 @@ public class ForecastDetailsMapperTest {
 
         assertThat(actual.get().getAllocationPreferences()).isNotNull();
         assertThat(actual.get().getCustomerName()).isEqualTo("some name");
-        assertThat(actual.get().getCustomerParticipantId()).isEqualTo(42);
+        assertThat(actual.get().getCustomerKey()).isEqualTo("customerHashKey");
         assertThat(actual.get().getComments()).isEqualTo("my comments");
         assertThat(actual.get().getContainerType()).isEqualTo("22P1");
         assertThat(actual.get().getPortOfLoad()).matches(seaport -> seaport.getLocationId() == 1);
@@ -197,14 +194,15 @@ public class ForecastDetailsMapperTest {
     @Test
     public void shouldReturnErrorForInvalidContainerValue() {
         //given
-        ExcelRow row = createRow("some name", "alias1", "USNYC", "CNNGB", "my comments", "asdfghjk");
+        final String containerType = "asdfghjk";
+        ExcelRow row = createRow("some name", "alias1", "USNYC", "CNNGB", "my comments", containerType);
 
         //when
         Result<ForecastDetails> actual = forecastDetailsMapper.map(row, null, userMock);
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).contains(INVALID_CONTAINER_TYPE);
+        assertThat(actual.getErrors()).contains(String.format(INVALID_CONTAINER_TYPE, containerType));
     }
 
     @Test
@@ -242,11 +240,4 @@ public class ForecastDetailsMapperTest {
 
         return ExcelRow.fromCells(-1, row);
     }
-
-    private void initAliasToParticipantLink(int participantId, String alias) {
-        Alias aliasObj = new Alias();
-        aliasObj.setRefId(participantId);
-        given(networkParticipantClientMock.findAlias(alias, GLOBAL_PARTICIPANT_ID)).willReturn(Optional.of(aliasObj));
-    }
-
 }

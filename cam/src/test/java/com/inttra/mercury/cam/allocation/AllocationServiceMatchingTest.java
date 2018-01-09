@@ -92,8 +92,8 @@ public class AllocationServiceMatchingTest {
                 teu,
                 190,
                 834286,
-                216,
-                333,
+                "216",
+                "333",
                 "22G0"
         );
     }
@@ -161,7 +161,7 @@ public class AllocationServiceMatchingTest {
     @Test
     public void shouldFindAllocationConsigneeMatch() throws Exception {
         //given
-        forecast.getDetails().setCustomerParticipantId(216);
+        forecast.getDetails().setCustomerKey("216");
 
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
@@ -175,7 +175,7 @@ public class AllocationServiceMatchingTest {
     @Test
     public void shouldFindAllocationConsignorMatch() throws Exception {
         //given
-        forecast.getDetails().setCustomerParticipantId(333);
+        forecast.getDetails().setCustomerKey("333");
 
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
@@ -189,7 +189,7 @@ public class AllocationServiceMatchingTest {
     @Test
     public void shouldNotFindAllocationCustomerMatch() throws Exception {
         //given
-        forecast.getDetails().setCustomerParticipantId(123);
+        forecast.getDetails().setCustomerKey("123");
 
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 

@@ -8,7 +8,7 @@ import com.inttra.mercury.cam.core.exceptions.NoInttraPrincipalInContextExceptio
 import com.inttra.mercury.cam.core.model.PaginatedResult;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerSearchService;
-import com.inttra.mercury.cam.customer.service.CustomerWriteService;
+import com.inttra.mercury.cam.customer.service.CustomerService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.Valid;
@@ -34,12 +34,12 @@ public class CustomerResource {
     public static final int SEARCH_RESULT_LIMIT = 50;
     public static final String SEARCH_RESULT_LIMIT_STR = "" + SEARCH_RESULT_LIMIT;
 
-    private final CustomerWriteService customerWriteService;
+    private final CustomerService customerService;
     private final CustomerSearchService customerSearchService;
 
     @Inject
-    public CustomerResource(CustomerWriteService customerWriteService, CustomerSearchService customerSearchService) {
-        this.customerWriteService = customerWriteService;
+    public CustomerResource(CustomerService customerService, CustomerSearchService customerSearchService) {
+        this.customerService = customerService;
         this.customerSearchService = customerSearchService;
     }
 
@@ -47,10 +47,10 @@ public class CustomerResource {
     @Timed
     public Customer addCustomer(@Valid Customer customer) {
         try {
-            return customerWriteService.addCustomer(customer);
+            return customerService.addCustomer(customer);
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
-        } catch (CustomerWriteService.CannotAddCustomerException e) {
+        } catch (CustomerService.CannotAddCustomerException e) {
             throw new WebApplicationException(e.getMessage(), HttpStatus.UNPROCESSABLE_ENTITY);
         } catch (NoInttraPrincipalInContextException e) {
             throw new WebApplicationException(e, Response.Status.UNAUTHORIZED);

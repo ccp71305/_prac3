@@ -6,12 +6,14 @@ import com.inttra.mercury.cam.allocation.model.AllocationDetails;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
+import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
+import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
@@ -23,6 +25,11 @@ import static com.inttra.mercury.cam.TestUtil.fromJson;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class AllocationServiceFunctionalTest extends AllocationServiceTestFixture {
+    @Before
+    public void setUp() throws Exception {
+        super.setUp();
+        setUpCustomer();
+    }
 
     @Test
     public void shouldAllocateAndRetrieveAllocations() throws Exception {
@@ -72,6 +79,14 @@ public class AllocationServiceFunctionalTest extends AllocationServiceTestFixtur
 
         assertThat(allocationDetails.getSupplyId()).isEqualTo(supply3.getUniqueId());
         assertThat(allocationDetails.getYearAndWeek()).isEqualTo(YEARANDWEEK);
+    }
+
+    private void setUpCustomer() {
+        customerService.addCustomer(Customer.builder()
+                .customerKey(CUSTOMER_1_KEY)
+                .name(CUSTOMER_1_NAME)
+                .alias("my_customer_1")
+                .build());
     }
 
     @Test
@@ -190,7 +205,7 @@ public class AllocationServiceFunctionalTest extends AllocationServiceTestFixtur
                             .containerType("42R1")
                             .portOfLoad(new Seaport(1))
                             .portOfDischarge(new Seaport(2))
-                            .customerParticipantId(CUSTOMER_PARTICIPANT_1_ID)
+                            .customerKey(CUSTOMER_1_KEY)
                             .allocationPreferences(Collections.singletonList(
                                     AllocationPreference.builder()
                                     .rateType(RateType.FAK)

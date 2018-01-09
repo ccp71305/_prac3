@@ -90,3 +90,5 @@ bookingNoticePollerConfig:
 
 # Companies filter for booking import
 parentCompanyInttraIds: [834286]
+
+migrateExistingCustomers: true

@@ -32,4 +32,7 @@ public class ContainerAllocationConfig extends ApplicationConfiguration {
 
     @NotNull
     private ElasticSearchConfig elasticSearchServiceConfig;
+
+    //Remove once customer migration is complete
+    private boolean migrateExistingCustomers;
 }

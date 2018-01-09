@@ -18,22 +18,27 @@ import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.bookingnotice.LockClient;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.clientconfig.ClientConfiguration;
+import com.inttra.mercury.cam.config.ddbmigrations.CustomersMigration;
 import com.inttra.mercury.cam.config.ddbmigrations.Migration;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.model.ContractTracker;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.config.ParameterStoreConfigTransform;
+import com.inttra.mercury.config.ParameterStoreLookup;
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
 import net.sourceforge.argparse4j.inf.Namespace;
 import net.sourceforge.argparse4j.inf.Subparser;
+import org.apache.commons.lang3.tuple.ImmutablePair;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
-import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
 
 /**
  * Dropwizard command that will be executed to generate required DynamoDB Tables.
@@ -53,6 +58,7 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
     @Override
     protected void run(Bootstrap<ContainerAllocationConfig> bootstrap,
                        Namespace namespace, ContainerAllocationConfig config) throws Exception {
+        processConfig(config);
         // DynamoDB client
         AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
                 .withRegion(Regions.US_EAST_1)
@@ -61,14 +67,30 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
 
         final String prefix = (config.getDynamoDBPrefix() != null) ? config.getDynamoDBPrefix() : "";
 
-        createResources(client, prefix);
+        final DynamoDbConfig dynamoDbConfig = new DynamoDbConfig(client, prefix);
+        createResources(dynamoDbConfig);
+
+        //keep migrations until all envs are up to date
+        final List<Migration> migrations = ImmutableList.of(new CustomersMigration(config));
+        for (Migration migration : migrations) {
+            migration.migrate(client, dynamoDbConfig.createMapper(), dynamoDbConfig);
+        }
     }
 
-    public static DynamoDbConfig createResources(AmazonDynamoDB client, String prefix) {
-        final DynamoDbConfig dynamoDbConfig = new DynamoDbConfig(client, prefix);
+    private void processConfig(ContainerAllocationConfig config) {
+        final ParameterStoreConfigTransform parameterStoreConfigTransform = new ParameterStoreConfigTransform(new ParameterStoreLookup());
+        config.getServiceDefinitions().forEach(serviceDefinition -> {
+            String clientId = parameterStoreConfigTransform.apply(serviceDefinition.getClientId());
+            serviceDefinition.setClientId(clientId);
+            String clientSecret = parameterStoreConfigTransform.apply(serviceDefinition.getClientSecret());
+            serviceDefinition.setClientSecret(clientSecret);
+        });
+    }
+
+    public static Map<String, Boolean> createResources(DynamoDbConfig dynamoDbConfig) {
         DynamoDBMapper dynamoDBMapper = dynamoDbConfig.createMapper();
 
-        ProvisionedThroughput throughput = new ProvisionedThroughput(25L, 5L);
+        ProvisionedThroughput throughput = new ProvisionedThroughput(5L, 5L);
 
         List<CreateTableRequest> creationRequests = new ArrayList<>();
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Forecast.class, false));
@@ -79,29 +101,23 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, ContractTracker.class, false));
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Customer.class, true));
 
-        List<Boolean> createdTables = creationRequests.parallelStream()
+        Map<String, Boolean> tableNameToCreated = creationRequests.parallelStream()
                 .map(createTableRequest -> {
-                    boolean created = TableUtils.createTableIfNotExists(client, createTableRequest);
+                    boolean created = TableUtils.createTableIfNotExists(dynamoDbConfig.getClient(), createTableRequest);
                     String tableName = createTableRequest.getTableName();
-                    if (created && waitTableReady(client, tableName)) {
+                    if (created && waitTableReady(dynamoDbConfig.getClient(), tableName)) {
                         log.info(tableName + " created.");
                     }
-                    return created;
+                    return new ImmutablePair<>(tableName, created);
                 })
-                .filter(Boolean::booleanValue)
-                .collect(toList());
+                .collect(toMap(ImmutablePair::getLeft, ImmutablePair::getRight));
 
-        log.info("Create table request: " + createdTables);
+        log.info("Create table results: " + tableNameToCreated);
 
-        String lockTableName = (prefix == null ? "" : prefix) + LockClient.LOCK_TABLE;
-        createLockTableIfNotExists(client, lockTableName);
+        String lockTableName = (dynamoDbConfig.getResourcePrefix() == null ? "" : dynamoDbConfig.getResourcePrefix()) + LockClient.LOCK_TABLE;
+        createLockTableIfNotExists(dynamoDbConfig.getClient(), lockTableName);
 
-        //keep migrations until all envs are up to date
-        List<Migration> migrations = ImmutableList.of();
-        for (Migration migration : migrations) {
-            migration.migrate(client, dynamoDBMapper, dynamoDbConfig);
-        }
-        return dynamoDbConfig;
+        return tableNameToCreated;
     }
 
     private static boolean waitTableReady(AmazonDynamoDB client, String tableName) {

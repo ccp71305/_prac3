@@ -105,7 +105,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         assertThat(validationResults).isNotEmpty().hasSize(5);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
-        assertThat(validationErrors).contains(new ValidationError("details.customerParticipantId", MIN_1_VIOLATION));
+        assertThat(validationErrors).contains(emptyError("details.customerKey"));
         assertThat(validationErrors).contains(nullError("details.portOfLoad"));
         assertThat(validationErrors).contains(nullError("details.portOfDischarge"));
         assertThat(validationErrors).contains(emptyError("details.containerType"));
@@ -205,7 +205,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
 
     private ForecastDetails createValidForecastDetails() {
         final ForecastDetails details = new ForecastDetails();
-        details.setCustomerParticipantId(100);
+        details.setCustomerKey("customerHashKey");
         details.setContainerType("42R1");
         details.setPortOfLoad(new Seaport(1, null, "Shanghai, China", 1, "AS"));
         details.setPortOfDischarge(new Seaport(2, null, "Shanghai, China", 1, "AS"));

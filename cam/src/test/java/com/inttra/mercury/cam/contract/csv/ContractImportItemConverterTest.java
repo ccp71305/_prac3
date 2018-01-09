@@ -6,11 +6,14 @@ import com.inttra.mercury.cam.contract.csv.model.ContractCsvRecord;
 import com.inttra.mercury.cam.contract.csv.model.ContractImportItem;
 import com.inttra.mercury.cam.contract.csv.model.ContractImportValidationError;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.service.CustomerService;
 import lombok.SneakyThrows;
 import org.junit.Before;
 import org.junit.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static com.inttra.mercury.cam.contract.csv.ContractImportItemConverter.CANNOT_FIND_CARRIER;
 import static com.inttra.mercury.cam.contract.csv.ContractImportItemConverter.CANNOT_PARSE_EXPIRATION_DATE;
@@ -22,20 +25,25 @@ import static com.inttra.mercury.cam.contract.csv.ContractImportItemConverter.CA
 import static com.inttra.mercury.cam.contract.csv.ContractImportItemConverter.CONTRACT_NUMBER_BLANK;
 import static com.inttra.mercury.cam.contract.csv.ContractImportItemConverter.CONTRACT_NUMBER_WRONG_FORMAT;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 
 public class ContractImportItemConverterTest {
     private ContractImportItemConverter converter;
+    private CustomerService customerServiceMock = mock(CustomerService.class);
 
     @Before
     public void setUp() {
         NetworkParticipant carrier = new NetworkParticipant();
         carrier.setId(120);
-
-        NetworkParticipant account = new NetworkParticipant();
-        carrier.setId(25);
-        converter = new ContractImportItemConverter(190,
-                ImmutableMap.of("MAEU", carrier),
-                ImmutableMap.of("Nike NJ", account));
+        given(customerServiceMock.getByAlias(190, "Nike NJ"))
+                .willReturn(Optional.of(Customer.builder()
+                        .customerKey("customerHashKey")
+                        .name("Nike New Jersey")
+                        .alias("Nike NJ")
+                        .build()));
+        converter = new ContractImportItemConverter(customerServiceMock,190,
+                ImmutableMap.of("MAEU", carrier));
     }
 
     @Test

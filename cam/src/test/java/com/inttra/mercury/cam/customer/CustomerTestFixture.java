@@ -10,7 +10,7 @@ import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchNodeRule;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
 import com.inttra.mercury.cam.customer.service.CustomerSearchService;
-import com.inttra.mercury.cam.customer.service.CustomerWriteService;
+import com.inttra.mercury.cam.customer.service.CustomerService;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
 import io.dropwizard.jackson.Jackson;
@@ -31,7 +31,7 @@ public class CustomerTestFixture extends TestDataContext {
     private AuditService auditService = new AuditService(clock, userContext);
     protected final ObjectMapper objectMapper = Jackson.newObjectMapper();
     private final ElasticSearchRepository repository = new ElasticSearchRepository(NODE_RULE.client(), objectMapper);
-    final CustomerWriteService customerWriteService = new CustomerWriteService(customerDao, networkParticipantClientMock, auditService, userContext, repository);
+    final CustomerService customerService = new CustomerService(customerDao, networkParticipantClientMock, auditService, userContext, repository);
     final CustomerSearchService customerSearchService = new CustomerSearchService(networkParticipantClientMock, repository, userContext);
 
     @ClassRule
@@ -47,7 +47,7 @@ public class CustomerTestFixture extends TestDataContext {
                     .setAuthenticator(credentials -> Optional.of(user))
                     .setPrefix("Bearer")
                     .buildAuthFilter())
-            .addResource(new CustomerResource(customerWriteService, customerSearchService))
+            .addResource(new CustomerResource(customerService, customerSearchService))
             .build();
 
     private static void putMapping(JestClient jestClient) {

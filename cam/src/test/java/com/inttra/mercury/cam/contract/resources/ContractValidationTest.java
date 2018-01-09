@@ -198,18 +198,15 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
 
         // then
-        assertThat(validationResults).isNotEmpty().hasSize(3);
+        assertThat(validationResults).isNotEmpty().hasSize(2);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors).contains(new ValidationError(
                         "commitmentListValid",
                         "Contract could contain only one commitment with type FAK"),
                 new ValidationError(
-                        "commitments[1].accountIdSetForNAC",
-                        "accountId is required for rate type of NAC"),
-                new ValidationError(
-                        "commitments[1].accountNameSetForNAC",
-                        "accountName is required for rate type of NAC")
+                        "commitments[1].accountKeySetForNAC",
+                        "accountKey is required for rate type of NAC")
         );
     }
 

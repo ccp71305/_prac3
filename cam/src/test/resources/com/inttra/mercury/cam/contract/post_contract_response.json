@@ -1,0 +1,32 @@
+{
+  "uniqueId": "190|MY CONTRACT NUMBER|17429|18198",
+  "globalParticipantId": 190,
+  "carrierParticipantId": 120,
+  "contractNumber": "My contract number",
+  "effectiveFrom": "2017-09-20",
+  "effectiveUntil": "2019-10-29",
+  "carrierName": "Maersk",
+  "comments": "aaa",
+  "audit": {
+    "createdBy": "Somename Somelastname",
+    "createdDateUtc": "2017-10-09T10:15:30",
+    "lastModifiedBy": "Somename Somelastname",
+    "lastModifiedDateUtc": "2017-10-09T10:15:30"
+  },
+  "commitments": [
+    {
+      "rateType": "FAK",
+      "mqcsInTEUs": 40
+    },
+    {
+      "rateType": "NAC",
+      "mqcsInTEUs": 20,
+      "accountKey": "accountHashKey",
+      "accountName": "My Customer"
+    }
+  ],
+  "version": 1,
+  "associationExists": false,
+  "active": true,
+  "totalBookedTeu": 0.0
+}

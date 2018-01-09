@@ -3,8 +3,8 @@ package com.inttra.mercury.cam.contract.upload;
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.contract.ContractTestFixture;
-import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.customer.model.Customer;
 import org.glassfish.jersey.media.multipart.FormDataBodyPart;
 import org.glassfish.jersey.media.multipart.FormDataMultiPart;
 import org.junit.Before;
@@ -42,20 +42,11 @@ public class ContractImportFunctionalTest extends ContractTestFixture {
         given(networkParticipantClientMock.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("carrier"), anyList()))
                 .willReturn(ImmutableMap.of(120, true, 125, true));
 
-        Alias alias = new Alias();
-        alias.setAlias("Nike Global");
-        alias.setRefId(365);
-        given(networkParticipantClientMock.findAlias("Nike Global", GLOBAL_PARTICIPANT_ID))
-                .willReturn(Optional.of(alias));
-
-        given(networkParticipantClientMock.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("customer"), anyList()))
-                .willReturn(ImmutableMap.of(365, true));
-
-        NetworkParticipant account = new NetworkParticipant();
-        account.setId(365);
-        account.setName("Nike Inc.");
-        given(networkParticipantClientMock.getNetworkParticipantById(365))
-                .willReturn(Optional.of(account));
+        customerService.addCustomer(Customer.builder()
+                .customerKey("customerHashKey")
+                .alias("Nike Global")
+                .name("Nike Inc.")
+                .build());
     }
 
     @Test
@@ -75,7 +66,6 @@ public class ContractImportFunctionalTest extends ContractTestFixture {
 
         //then
         verify(networkParticipantClientMock).findNetworkParticipantByScac("MAEU");
-        verify(networkParticipantClientMock).findAlias("Nike Global", GLOBAL_PARTICIPANT_ID);
         assertThat(response.getStatus()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo(expectedResponse);
     }

@@ -11,6 +11,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
@@ -29,21 +30,18 @@ public class Commitment {
     @Min(1)
     private int mqcsInTEUs;
 
+    @JsonIgnore
+    @Deprecated
     private Integer accountId;
+
+    private String accountKey;
 
     private String accountName;
 
     @JsonIgnore
     @DynamoDBIgnore
-    @ValidationMethod(message = "accountId is required for rate type of NAC")
-    public boolean isAccountIdSetForNAC() {
-        return !(RateType.NAC == rateType && accountId == null);
-    }
-
-    @JsonIgnore
-    @DynamoDBIgnore
-    @ValidationMethod(message = "accountName is required for rate type of NAC")
-    public boolean isAccountNameSetForNAC() {
-        return !(RateType.NAC == rateType && accountName == null);
+    @ValidationMethod(message = "accountKey is required for rate type of NAC")
+    public boolean isAccountKeySetForNAC() {
+        return RateType.NAC != rateType || StringUtils.isNotBlank(accountKey);
     }
 }

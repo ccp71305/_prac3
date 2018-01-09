@@ -44,8 +44,6 @@ public class Customer implements Versioned, Auditable {
 
     // remove after migration
     @Deprecated
-    private Integer customerParticipantId;
-    @Deprecated
     private Integer parentCustomerParticipantId;
 
     private String parentCustomerKey;
@@ -56,7 +54,7 @@ public class Customer implements Versioned, Auditable {
     private String managingParticipantName;
 
     @NotBlank
-    @Size(min=1, max = 80)
+    @Size(min=1, max = 100)
     private String name;
 
     @NotBlank

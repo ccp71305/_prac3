@@ -3,7 +3,8 @@ package com.inttra.mercury.cam.contract.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.contract.exceptions.AccountIsNotConnectedException;
+import com.inttra.mercury.cam.contract.exceptions.AccountIsNotFoundException;
+import com.inttra.mercury.cam.contract.exceptions.CannotAddContractException;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.CarrierIsNotConnectedException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
@@ -76,9 +77,9 @@ public class ContractResource {
         final User user = (User) securityContext.getUserPrincipal();
         try {
             return contractService.saveContract(contract, user);
-        } catch (NetworkParticipantNotFoundException | ContractAlreadyExistsException ex) {
+        } catch (NetworkParticipantNotFoundException | ContractAlreadyExistsException | CannotAddContractException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
-        } catch (CarrierIsNotConnectedException | AccountIsNotConnectedException e) {
+        } catch (CarrierIsNotConnectedException | AccountIsNotFoundException e) {
             throw new WebApplicationException(e.getMessage(), HttpStatus.UNPROCESSABLE_ENTITY);
         }
     }
@@ -92,7 +93,7 @@ public class ContractResource {
             return contractService.updateContract(contract, user);
         } catch (NetworkParticipantNotFoundException | CannotEditContractException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
-        } catch (CarrierIsNotConnectedException | AccountIsNotConnectedException e) {
+        } catch (CarrierIsNotConnectedException | AccountIsNotFoundException e) {
             throw new WebApplicationException(e.getMessage(), HttpStatus.UNPROCESSABLE_ENTITY);
         }
     }

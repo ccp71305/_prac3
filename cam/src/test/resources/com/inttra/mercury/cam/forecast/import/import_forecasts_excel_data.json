@@ -1305,10 +1305,10 @@
           },
           {
             "t": "s",
-            "v": "my_customer1",
-            "r": "<t>my_customer1</t>",
-            "h": "my_customer1",
-            "w": "my_customer1"
+            "v": "my_customer_1",
+            "r": "<t>my_customer_1</t>",
+            "h": "my_customer_1",
+            "w": "my_customer_1"
           },
           {
             "t": "s",
@@ -1565,10 +1565,10 @@
           },
           {
             "t": "s",
-            "v": "my_customer2",
-            "r": "<t>my_customer2</t>",
-            "h": "my_customer2",
-            "w": "my_customer2"
+            "v": "my_customer_2",
+            "r": "<t>my_customer_2</t>",
+            "h": "my_customer_2",
+            "w": "my_customer_2"
           },
           {
             "t": "s",

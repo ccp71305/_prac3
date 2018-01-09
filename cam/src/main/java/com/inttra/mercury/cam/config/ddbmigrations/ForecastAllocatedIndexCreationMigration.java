@@ -46,10 +46,7 @@ public class ForecastAllocatedIndexCreationMigration implements Migration {
         GlobalSecondaryIndex allocatedForecastIndex = forecastModel.globalSecondaryIndex(Forecast.IS_ALLOCATED_INDEX);
         CreateGlobalSecondaryIndexAction createRequest = createIndexRequestFromModel(allocatedForecastIndex);
         boolean indexActive = updateTable(client, forecastTableName, forecastModel, createRequest);
-
-        if (indexActive) {
-            new ForecastAllocatedIndexUpdateMigration().migrate(client, dynamoDBMapper, config);
-        }
+        log.info("Index is active: " + indexActive);
     }
 
     private CreateGlobalSecondaryIndexAction createIndexRequestFromModel(GlobalSecondaryIndex allocatedForecastIndex) {

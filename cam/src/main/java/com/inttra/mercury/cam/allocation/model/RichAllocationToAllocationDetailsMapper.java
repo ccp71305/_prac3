@@ -39,7 +39,7 @@ public class RichAllocationToAllocationDetailsMapper implements Function<RichAll
                 .rateType(supply.getRateType())
                 .containerType(containerType)
                 .containerTypeDescription(forecast.getDetails().getContainerTypeDescription())
-                .customerId(forecast.getDetails().getCustomerParticipantId())
+                .customerKey(forecast.getDetails().getCustomerKey())
                 .customerName(forecast.getDetails().getCustomerName())
                 .portOfLoad(supplyBy == SupplyBy.PORT ? supply.getPort() : forecast.getDetails().getPortOfLoad())
                 .portOfDischarge(forecast.getDetails().getPortOfDischarge())

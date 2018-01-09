@@ -116,7 +116,12 @@ public class ContractDaoTest {
 
     private Contract createContract(int globalParticipantId, String contractNumber) {
         ArrayList<Commitment> commitments = new ArrayList<>();
-        commitments.add(new Commitment(RateType.NAC, 1, 100, "accountName"));
+        commitments.add(Commitment.builder()
+                .rateType(RateType.NAC)
+                .mqcsInTEUs(1)
+                .accountId(100)
+                .accountName("accountName")
+                .build());
         final Contract contract = Contract.builder()
                 .globalParticipantId(globalParticipantId)
                 .contractNumber(contractNumber)

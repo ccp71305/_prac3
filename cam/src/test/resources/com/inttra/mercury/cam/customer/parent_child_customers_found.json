@@ -1,0 +1,26 @@
+[
+  {
+    "address": {
+      "city": "Glidden",
+      "country": "USA",
+      "street1": "496 Garden Street",
+      "subdivision": "Michigan"
+    },
+    "alias": "Child 1 Inc.",
+    "audit": {
+      "createdBy": "Somename Somelastname",
+      "createdDateUtc": "2017-10-09T10:15:30",
+      "lastModifiedBy": "Somename Somelastname",
+      "lastModifiedDateUtc": "2017-10-09T10:15:30"
+    },
+    "customerKey": "$IGNORED$",
+    "globalManagingParticipantId": 190,
+    "globalParent": false,
+    "managingParticipantId": 100,
+    "managingParticipantName": "TEST me",
+    "name": "Child Customer",
+    "parentCustomerKey" : "Parent Customer Key",
+    "parentCustomerName" : "Parent Customer",
+    "version": 1
+  }
+]

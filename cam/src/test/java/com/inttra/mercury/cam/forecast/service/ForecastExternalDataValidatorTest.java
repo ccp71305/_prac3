@@ -11,6 +11,7 @@ import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
@@ -32,7 +33,6 @@ import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValida
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.CUSTOMER_NOT_FOUND;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_CARRIER;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_CONTAINER_TYPE;
-import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_CUSTOMER;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_POD;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_POL;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.NOT_CARRIER_CONTRACT;
@@ -80,8 +80,7 @@ public class ForecastExternalDataValidatorTest {
         final ContainerType containerType = new ContainerType();
         containerType.setLength(2);
         return ForecastExternalData.builder()
-                .customer(new NetworkParticipant())
-                .isCustomerValid(true)
+                .customer(new Customer())
                 .portOfLoad(port)
                 .portOfDischarge(port)
                 .containerType(containerType)
@@ -126,24 +125,10 @@ public class ForecastExternalDataValidatorTest {
     }
 
     @Test
-    public void validate_shouldValidateWhetherForecastCustomerBelongsToMyCustomerList() {
-        // given
-        forecastExternalData = ForecastExternalData.builder()
-                .customer(new NetworkParticipant())
-                .isCustomerValid(false)
-                .build();
-
-        // when / then
-        assertThatThrownBy(() -> validator.validate(forecastDetails, forecastExternalData))
-                .isExactlyInstanceOf(ValidationException.class)
-                .hasMessageContaining(INVALID_CUSTOMER);
-    }
-
-    @Test
     public void validate_shouldValidateWaterPorts_ifNull() {
         // given
         forecastExternalData = ForecastExternalData.builder()
-                .customer(new NetworkParticipant())
+                .customer(new Customer())
                 .portOfLoad(null)
                 .portOfDischarge(null)
                 .build();
@@ -160,7 +145,7 @@ public class ForecastExternalDataValidatorTest {
         // given
         given(portValidatorMock.isSeaPort(any())).willReturn(false);
         forecastExternalData = ForecastExternalData.builder()
-                .customer(new NetworkParticipant())
+                .customer(new Customer())
                 .portOfLoad(new Geography())
                 .portOfDischarge(new Geography())
                 .build();

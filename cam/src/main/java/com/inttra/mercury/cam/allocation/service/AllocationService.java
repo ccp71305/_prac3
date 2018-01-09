@@ -161,12 +161,12 @@ public class AllocationService {
     }
 
     private boolean filterByParties(AllocationSearchCriteria searchCriteria, Forecast forecast) {
-        Integer consigneeParticipantId = searchCriteria.getConsignee();
-        Integer consignorParticipantId = searchCriteria.getConsignor();
-        Integer forecastCustParticipantId = forecast.getDetails().getCustomerParticipantId();
+        String consigneeKey = searchCriteria.getConsignee();
+        String consignorKey = searchCriteria.getConsignor();
+        String forecastCustomerKey = forecast.getDetails().getCustomerKey();
 
-        return (consigneeParticipantId != null && consigneeParticipantId.equals(forecastCustParticipantId) ||
-                (consignorParticipantId != null && consignorParticipantId.equals(forecastCustParticipantId)));
+        return (consigneeKey != null && consigneeKey.equals(forecastCustomerKey) ||
+                (consignorKey != null && consignorKey.equals(forecastCustomerKey)));
     }
 
     private List<Allocation> updateAllocationWithBookingInfo(final List<Allocation> allocations,

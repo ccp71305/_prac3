@@ -35,7 +35,7 @@
     "containerType": "22G0",
     "containerTypeDescription": "20 Standard Dry",
     "customerName": "Test Shipper",
-    "customerParticipantId": 216,
+    "customerKey": "216",
     "portOfDischarge": {
       "countryId": 2075,
       "locationId": 302842,

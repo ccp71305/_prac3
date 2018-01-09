@@ -6,7 +6,7 @@
     "quantity": 10,
     "teuQuantity": 20.0,
     "details": {
-      "customerParticipantId": 100,
+      "customerKey" : "customerHashKey1",
       "customerName": "INTTRA",
       "portOfLoad": {
         "locationId": 1,

@@ -34,7 +34,7 @@ public class InttraSecurityContext {
 
     public Optional<InttraPrincipal> tryGetCurrentPrincipal() {
         try {
-            return Optional.of(inttraPrincipal.get());
+            return Optional.ofNullable(inttraPrincipal.get());
         } catch (RuntimeException e) {
             log.error("Unable to get current principal", e);
         }

@@ -25,7 +25,9 @@ import com.inttra.mercury.cam.core.enricher.AllocationPreferenceContractDatesEnr
 import com.inttra.mercury.cam.core.enricher.SeaportContinentEnricher;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
+import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
 import com.inttra.mercury.cam.core.service.external.CachingCountryToContinentService;
+import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 import com.inttra.mercury.cam.forecast.service.ForecastEnricher;
 import com.inttra.mercury.cam.forecast.service.ForecastExternalDataReceiver;
@@ -81,7 +83,9 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
             inttraConfirmBookingAllocationRule,
             externalConfirmBookingAllocationRule);
     private ContractTrackerService contractTrackerService = mock(ContractTrackerService.class);
-    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService);
+    private final ElasticSearchRepository elasticSearchRepository = mock(ElasticSearchRepository.class);
+    protected final CustomerService customerService = new CustomerService(customerDao, networkParticipantClientMock, auditService, userContext, elasticSearchRepository);
+    private ContractService contractService = new ContractService(contractDao, auditService, networkParticipantClientMock, contractTrackerService, customerService);
     private SupplyExternalDataCollector supplyExternalDataCollector = new SupplyExternalDataCollector(networkParticipantClientMock, carrierServiceClientMock, contractService, geographyClientMock, userContext);
     private SupplyExternalDataValidator supplyExternalDataValidator = new SupplyExternalDataValidator(networkParticipantClientMock);
     private SupplyFactory supplyFactory = new SupplyFactory(auditService);
@@ -96,7 +100,7 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
     private ForecastValidator forecastValidator = new ForecastValidator(clock);
     protected ForecastService forecastService = new ForecastService(forecastDaoUpd, auditService, networkParticipantClientMock, externalDataReceiver, forecastExternalDataValidator, forecastEnricher, outboundForecastEnricher, contractTrackerService, forecastValidator);
     private AllocationCriteriaBuilder allocationCriteriaBuilder = new AllocationCriteriaBuilder(networkParticipantClientMock, geographyClientMock,
-            containerTypeService);
+            containerTypeService, customerService);
     protected AllocationService allocationService = new AllocationService(supplyService, forecastService, new ForecastToRichAllocationsMapper(supplyDaoUpd), null, auditService);
     private AllocationMatchingService allocationMatchingService = new AllocationMatchingService(allocationService, allocationCriteriaBuilder, forecastService);
     private BookingNoticeMatcherHelper bookingNoticeMatcherHelper = new BookingNoticeMatcherHelper(allocationMatchingService, bookingNoticeDao,

@@ -50,6 +50,7 @@ public class CustomerSearchService {
         }
         if (onlyGlobalCustomers) {
             mainQuery.filter(QueryBuilders.termQuery("globalParent", true));
+            mainQuery.mustNot(QueryBuilders.existsQuery("parentCustomerKey"));
         }
         searchSourceBuilder.size(size);
         searchSourceBuilder.from(from);

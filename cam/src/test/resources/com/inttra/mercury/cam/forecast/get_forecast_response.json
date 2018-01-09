@@ -6,7 +6,7 @@
     "quantity": 0,
     "teuQuantity": 0.0,
     "details": {
-      "customerParticipantId": 1,
+      "customerKey" : "customerHashKey1",
       "customerName": "cuname",
       "portOfLoad": {
         "locationId": 1,

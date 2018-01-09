@@ -126,17 +126,6 @@ public class ForecastService {
         return forecastSaved;
     }
 
-    private void setForecastAudit(Forecast forecast) {
-        if (forecast.getUniqueId() != null) {
-            Optional<Forecast> existingForecast = forecastDao.findOne(forecast.getUniqueId());
-            if (existingForecast.isPresent()) {
-                forecast.setAudit(auditService.generateAudit(existingForecast.get()));
-            } else {
-                auditService.fillAuditInfo(forecast);
-            }
-        }
-    }
-
     public void delete(final InttraPrincipal inttraPrincipal, final String uniqueId) {
         int inttraCompanyId = inttraPrincipal.getCompanyId();
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
@@ -174,6 +163,5 @@ public class ForecastService {
         if (invalidEntryPresent) {
             throw new ValidationException(singletonList(QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED));
         }
-
     }
 }

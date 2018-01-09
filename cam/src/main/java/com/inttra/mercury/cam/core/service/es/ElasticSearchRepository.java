@@ -1,9 +1,15 @@
 package com.inttra.mercury.cam.core.service.es;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.rholder.retry.RetryException;
+import com.github.rholder.retry.Retryer;
+import com.github.rholder.retry.RetryerBuilder;
+import com.github.rholder.retry.StopStrategies;
+import com.github.rholder.retry.WaitStrategies;
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.core.model.PaginatedResult;
 import io.searchbox.client.JestClient;
+import io.searchbox.client.JestResult;
 import io.searchbox.core.DocumentResult;
 import io.searchbox.core.Index;
 import io.searchbox.core.Search;
@@ -11,16 +17,24 @@ import io.searchbox.core.SearchResult;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
-
-import static java.util.stream.Collectors.toList;
+import java.util.Objects;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 public class ElasticSearchRepository {
     private final JestClient jestClient;
     private final ObjectMapper objectMapper;
+
+    private final Retryer<JestResult> retryer = RetryerBuilder.<JestResult>newBuilder()
+            .retryIfExceptionOfType(IOException.class)
+            .retryIfRuntimeException()
+            .retryIfResult(Objects::isNull)
+            .withWaitStrategy(WaitStrategies.exponentialWait(100, 5, TimeUnit.SECONDS))
+            .withStopStrategy(StopStrategies.stopAfterAttempt(3))
+            .build();
 
     @Inject
     public ElasticSearchRepository(JestClient jestClient, ObjectMapper objectMapper) {
@@ -35,13 +49,20 @@ public class ElasticSearchRepository {
                     .index(indexName)
                     .type(indexType)
                     .build();
-            DocumentResult result = jestClient.execute(index);
+
+            DocumentResult result = (DocumentResult) retryer.call(() -> jestClient.execute(index));
             if (!result.isSucceeded()) {
                 log.error(result.getErrorMessage());
                 throw new UnableToIndexDocumentException();
             }
         } catch (IOException e) {
-            log.error("Unable to submit document for indexing", e);
+            log.error("Unable to submit document for indexing.", e);
+            throw new UnableToIndexDocumentException();
+        } catch (RetryException e) {
+            log.error("Unable to submit document after several attempts.", e);
+            throw new UnableToIndexDocumentException();
+        } catch (ExecutionException e) {
+            log.error("Exception during retry execution.", e);
             throw new UnableToIndexDocumentException();
         }
     }
@@ -52,12 +73,13 @@ public class ElasticSearchRepository {
                 .addType(indexType)
                 .build();
         try {
-            SearchResult result = jestClient.execute(search);
+            SearchResult result = (SearchResult) retryer.call(() -> jestClient.execute(search));
             List<String> sourceAsObjectList = result.getSourceAsStringList();
             if (sourceAsObjectList != null) {
-                List<T> collection = sourceAsObjectList.stream()
-                        .flatMap(json -> readObject(tClass, json))
-                        .collect(toList());
+                List<T> collection = new ArrayList<>(sourceAsObjectList.size());
+                for (String jsonObject : sourceAsObjectList) {
+                    collection.add(objectMapper.readValue(jsonObject, tClass));
+                }
                 return new PaginatedResult<>(collection, result.getTotal());
             } else {
                 if (!result.isSucceeded()) {
@@ -69,16 +91,13 @@ public class ElasticSearchRepository {
         } catch (IOException e) {
             log.error("Unable to perform search", e);
             throw new UnableToPerformSearchException();
+        } catch (RetryException e) {
+            log.error("Unable to submit document after several attempts.", e);
+            throw new UnableToIndexDocumentException();
+        } catch (ExecutionException e) {
+            log.error("Exception during retry execution.", e);
+            throw new UnableToIndexDocumentException();
         }
-    }
-
-    private <T> Stream<T> readObject(Class<T> tClass, String json) {
-        try {
-            return Stream.of(objectMapper.readValue(json, tClass));
-        } catch (IOException e) {
-            log.error("Unable to read object", e);
-        }
-        return Stream.empty();
     }
 
     private static class UnableToIndexDocumentException extends RuntimeException {

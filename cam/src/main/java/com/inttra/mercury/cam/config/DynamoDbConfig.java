@@ -8,13 +8,17 @@ import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfi
 
 public class DynamoDbConfig {
     private final AmazonDynamoDB client;
+
     private final DynamoDBMapperConfig dynamoDBMapperConfig;
+
+    private final String resourcePrefix;
 
     public DynamoDbConfig(AmazonDynamoDB client, String resourcePrefix) {
         this.client = client;
+        this.resourcePrefix = resourcePrefix;
 
         dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
-                .withTableNameOverride(withTableNamePrefix(resourcePrefix))
+                .withTableNameOverride(withTableNamePrefix(this.resourcePrefix))
                 .build();
     }
 
@@ -23,6 +27,14 @@ public class DynamoDbConfig {
     }
 
     public String getTableName(Class<?> itemClass) {
-        return dynamoDBMapperConfig.getTableNameResolver().getTableName(itemClass, dynamoDBMapperConfig);
+        return new DynamoDBMapperConfig.DefaultTableNameResolver().getTableName(itemClass, dynamoDBMapperConfig);
+    }
+
+    public AmazonDynamoDB getClient() {
+        return client;
+    }
+
+    public String getResourcePrefix() {
+        return resourcePrefix;
     }
 }

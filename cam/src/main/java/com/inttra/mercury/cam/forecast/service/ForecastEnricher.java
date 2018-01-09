@@ -4,8 +4,8 @@ import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.TeuUtil;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.Geography;
-import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.Seaport;
+import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
@@ -28,9 +28,9 @@ public class ForecastEnricher {
             allocationPreferences.forEach(ap -> enrichAllocationPreference(ap, data));
         }
 
-        final NetworkParticipant customerNetworkParticipant = data.getCustomer();
-        if (customerNetworkParticipant != null) {
-            details.setCustomerName(customerNetworkParticipant.getName());
+        final Customer customer = data.getCustomer();
+        if (customer != null) {
+            details.setCustomerName(customer.getName());
         }
 
         final ContainerType containerType = data.getContainerType();

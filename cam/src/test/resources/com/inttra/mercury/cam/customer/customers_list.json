@@ -11,6 +11,7 @@
     }
   },
   {
+    "customerKey": "XURBAN FARMAGE CUSTOMER KEY",
     "name": "Magnemo Kline",
     "alias": "XURBAN FARMAGE",
     "globalParent": true,
@@ -89,13 +90,15 @@
   },
   {
     "name": "Andryx Joyner",
-    "alias": "TERASCAPE COMTRAK",
-    "globalParent": false,
+    "alias": "MALDONADO COMTRAK",
+    "globalParent": true,
+    "parentCustomerKey": "XURBAN FARMAGE CUSTOMER KEY",
     "address": {
       "street1": "337 Schenck Place",
       "city": "Healy",
       "subdivision": "Oregon",
-      "country": "Panama"
+      "country": "Panama",
+      "geoLocationId": 301839
     }
   },
   {

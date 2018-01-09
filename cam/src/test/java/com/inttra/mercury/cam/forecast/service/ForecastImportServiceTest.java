@@ -93,7 +93,16 @@ public class ForecastImportServiceTest {
         multiForecast.setForecasts(singletonList(new WeeklyQuantity(201701, 1)));
         AllocationPreference allocationPreference = new AllocationPreference();
         allocationPreference.setRateType(RateType.FAK);
-        multiForecast.setDetails(new ForecastDetails(1, "name", new Seaport(1), new Seaport(2), "22P1", "22P1 description", "commetns...", singletonList(allocationPreference)));
+        multiForecast.setDetails(ForecastDetails.builder()
+                .customerParticipantId(1)
+                .customerName("name")
+                .portOfLoad(new Seaport(1))
+                .portOfDischarge(new Seaport(2))
+                .containerType("22P1")
+                .containerTypeDescription("22P1 description")
+                .comments("commetns...")
+                .allocationPreferences(singletonList(allocationPreference))
+                .build());
         return multiForecast;
     }
 
