@@ -5,27 +5,25 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 @DynamoDBDocument
 public interface Contract {
 
-  public String getCarrierId();
+    public String getCarrierId();
 
-  public String getShipperId();
+    public String getShipperId();
 
-  public String getForwarderId();
+    public String getForwarderId();
 
-  public String getBookerId();
+    public String getBookerId();
 
-  public Party getCarrier();
+    public Party getCarrier();
 
-  public String getBookingId();
+    public String getBookingId();
 
-  public BookingState getBookingStateValue();
+    public void setBookingId(String bookingId);
 
-  public String getCarrierReferenceNumber();
+    public BookingState getBookingStateValue();
 
-  public String getShipmentId();
+    public String getCarrierReferenceNumber();
 
-  public void setBookingId(String bookingId);
+    public String getShipmentId();
 
-  public Party getBooker();
-
-
+    public Party getBooker();
 }

@@ -4,120 +4,117 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonValue;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRProperties;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import java.util.Optional;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.Optional;
 
 @DynamoDBDocument
 @Data
 @NoArgsConstructor
 public class BookingRequestContract implements Contract {
 
-  @DynamoDBTypeConvertedEnum
-  private BookingRequestStateType bookingState;
+    @DynamoDBTypeConvertedEnum private BookingRequestStateType bookingState;
 
-  private BRProperties properties;
+    private BRProperties properties;
 
-  private BRTransaction transaction;
+    private BRTransaction transaction;
 
-  @DynamoDBIgnore
-  @JsonIgnore
-  public Optional<BRTransactionParty> getSinglePartyOfType(PartyRole pr) {
-    return this.transaction.getParties().stream().filter(x -> x.getPartyRole() == pr).findFirst();
-  }
-
-  @DynamoDBIgnore
-  public String getPartyID(PartyRole pr) {
-    return getSinglePartyOfType(pr).map(x -> x.getPartyINTTRACompanyId()).orElse(null);
-  }
-
-  @DynamoDBIgnore
-  @JsonIgnore
-  public String getCarrierId() {
-    return getPartyID(PartyRole.Carrier);
-  }
-
-  @DynamoDBIgnore
-  @JsonIgnore
-  public String getShipperId() {
-    return getPartyID(PartyRole.Shipper);
-  }
-
-  @DynamoDBIgnore
-  @JsonIgnore
-  public String getForwarderId() {
-    return getPartyID(PartyRole.Forwarder);
-  }
-
-  @DynamoDBIgnore
-  @JsonIgnore
-  public String getBookerId() {
-    return getPartyID(PartyRole.Booker);
-  }
-
-  @Override
-  @DynamoDBIgnore
-  @JsonIgnore
-  public Party getCarrier() {
-    Optional<BRTransactionParty> party = getSinglePartyOfType(PartyRole.Carrier);
-    if (party.isPresent()) {
-      return party.get();
+    @DynamoDBIgnore
+    @JsonIgnore
+    public Optional<BRTransactionParty> getSinglePartyOfType(PartyRole pr) {
+        return this.transaction.getParties().stream().filter(x -> x.getPartyRole() == pr).findFirst();
     }
-    return null;
-  }
 
-  @Override
-  @DynamoDBIgnore
-  @JsonIgnore
-  public String getBookingId() {
-    return this.properties.getBookingId();
-  }
-
-  @DynamoDBIgnore
-  @JsonIgnore
-  public Party getBooker() {
-    Optional<BRTransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
-    if (party.isPresent()) {
-      return party.get();
+    @DynamoDBIgnore
+    public String getPartyID(PartyRole pr) {
+        return getSinglePartyOfType(pr).map(x -> x.getPartyINTTRACompanyId()).orElse(null);
     }
-    return null;
-  }
 
-  @Override
-  @DynamoDBIgnore
-  @JsonIgnore
-  public BookingState getBookingStateValue() {
-    return this.getBookingState().getValue();
-  }
-
-  @Override
-  @DynamoDBIgnore
-  @JsonIgnore
-  public String getCarrierReferenceNumber() {
-    return this.properties.getCarrierReferenceNumber();
-  }
-
-  @Override
-  @DynamoDBIgnore
-  @JsonIgnore
-  public String getShipmentId() {
-    return this.properties.getShipmentId();
-  }
-
-  @Override
-  @DynamoDBIgnore
-  @JsonIgnore
-  public void setBookingId(String bookingId) {
-    if(properties == null){
-      this.properties = new BRProperties();
+    @DynamoDBIgnore
+    @JsonIgnore
+    public String getCarrierId() {
+        return getPartyID(PartyRole.Carrier);
     }
-    this.properties.setBookingId(bookingId);
-  }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public String getShipperId() {
+        return getPartyID(PartyRole.Shipper);
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public String getForwarderId() {
+        return getPartyID(PartyRole.Forwarder);
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public String getBookerId() {
+        return getPartyID(PartyRole.Booker);
+    }
+
+    @Override
+    @DynamoDBIgnore
+    @JsonIgnore
+    public Party getCarrier() {
+        Optional<BRTransactionParty> party = getSinglePartyOfType(PartyRole.Carrier);
+        if (party.isPresent()) {
+            return party.get();
+        }
+        return null;
+    }
+
+    @Override
+    @DynamoDBIgnore
+    @JsonIgnore
+    public String getBookingId() {
+        return this.properties.getBookingId();
+    }
+
+    @Override
+    @DynamoDBIgnore
+    @JsonIgnore
+    public void setBookingId(String bookingId) {
+        if (properties == null) {
+            this.properties = new BRProperties();
+        }
+        this.properties.setBookingId(bookingId);
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public Party getBooker() {
+        Optional<BRTransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
+        if (party.isPresent()) {
+            return party.get();
+        }
+        return null;
+    }
+
+    @Override
+    @DynamoDBIgnore
+    @JsonIgnore
+    public BookingState getBookingStateValue() {
+        return this.getBookingState().getValue();
+    }
+
+    @Override
+    @DynamoDBIgnore
+    @JsonIgnore
+    public String getCarrierReferenceNumber() {
+        return this.properties.getCarrierReferenceNumber();
+    }
+
+    @Override
+    @DynamoDBIgnore
+    @JsonIgnore
+    public String getShipmentId() {
+        return this.properties.getShipmentId();
+    }
 }

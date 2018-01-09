@@ -8,92 +8,90 @@ import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts.BCTr
 import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts.BCTransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import java.util.Optional;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.Optional;
 
 @DynamoDBDocument
 @Data
 @NoArgsConstructor
 public class BookingConfirmContract implements Contract {
 
-    @DynamoDBTypeConvertedEnum
-  private BookingConfirmationStateType bookingState;
+    @DynamoDBTypeConvertedEnum private BookingConfirmationStateType bookingState;
 
-  private BCProperties properties;
+    private BCProperties properties;
 
-  private BCTransaction transaction;
+    private BCTransaction transaction;
 
-  @DynamoDBIgnore
-  public Optional<BCTransactionParty> getSinglePartyOfType(PartyRole pr) {
-    return transaction.getParties().stream().filter(x -> x.getPartyRole() == pr).findFirst();
-  }
-
-  @DynamoDBIgnore
-  public String getPartyID(PartyRole pr) {
-    return getSinglePartyOfType(pr).map(x -> x.getPartyINTTRACompanyId()).orElse(null);
-  }
-
-  @Override
-  public String getCarrierId() {
-    return getPartyID(PartyRole.Carrier);
-  }
-
-  @Override
-  public String getShipperId() {
-    return getPartyID(PartyRole.Shipper);
-  }
-
-  @Override
-  public String getForwarderId() {
-    return getPartyID(PartyRole.Forwarder);
-  }
-
-  @Override
-  public String getBookerId() {
-    return getPartyID(PartyRole.Booker);
-  }
-
-  @Override
-  public Party getCarrier() {
-    Optional<BCTransactionParty> party = getSinglePartyOfType(PartyRole.Carrier);
-    if (party.isPresent()) {
-      return party.get();
+    @DynamoDBIgnore
+    public Optional<BCTransactionParty> getSinglePartyOfType(PartyRole pr) {
+        return transaction.getParties().stream().filter(x -> x.getPartyRole() == pr).findFirst();
     }
-    return null;
-  }
 
-  @Override
-  public String getBookingId() {
-    return properties.getBookingId();
-  }
-
-  public Party getBooker() {
-    Optional<BCTransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
-    if (party.isPresent()) {
-      return party.get();
+    @DynamoDBIgnore
+    public String getPartyID(PartyRole pr) {
+        return getSinglePartyOfType(pr).map(x -> x.getPartyINTTRACompanyId()).orElse(null);
     }
-    return null;
-  }
 
-  @Override
-  public BookingState getBookingStateValue() {
-    return this.bookingState.getValue();
-  }
+    @Override
+    public String getCarrierId() {
+        return getPartyID(PartyRole.Carrier);
+    }
 
-  @Override
-  public String getCarrierReferenceNumber() {
-    return getProperties().getCarrierReferenceNumber();
-  }
+    @Override
+    public String getShipperId() {
+        return getPartyID(PartyRole.Shipper);
+    }
 
-  @Override
-  public String getShipmentId() {
-    return getProperties().getShipmentId();
-  }
+    @Override
+    public String getForwarderId() {
+        return getPartyID(PartyRole.Forwarder);
+    }
 
-  @Override
-  public void setBookingId(String bookingId) {
-    this.properties.setBookingId(bookingId);
-  }
+    @Override
+    public String getBookerId() {
+        return getPartyID(PartyRole.Booker);
+    }
+
+    @Override
+    public Party getCarrier() {
+        Optional<BCTransactionParty> party = getSinglePartyOfType(PartyRole.Carrier);
+        if (party.isPresent()) {
+            return party.get();
+        }
+        return null;
+    }
+
+    @Override
+    public String getBookingId() {
+        return properties.getBookingId();
+    }
+
+    @Override
+    public void setBookingId(String bookingId) {
+        this.properties.setBookingId(bookingId);
+    }
+
+    public Party getBooker() {
+        Optional<BCTransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
+        if (party.isPresent()) {
+            return party.get();
+        }
+        return null;
+    }
+
+    @Override
+    public BookingState getBookingStateValue() {
+        return this.bookingState.getValue();
+    }
+
+    @Override
+    public String getCarrierReferenceNumber() {
+        return getProperties().getCarrierReferenceNumber();
+    }
+
+    @Override
+    public String getShipmentId() {
+        return getProperties().getShipmentId();
+    }
 }
