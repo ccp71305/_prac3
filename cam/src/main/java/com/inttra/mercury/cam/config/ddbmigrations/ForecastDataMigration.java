@@ -1,0 +1,61 @@
+package com.inttra.mercury.cam.config.ddbmigrations;
+
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBSaveExpression;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedScanList;
+import com.google.common.util.concurrent.Uninterruptibles;
+import com.inttra.mercury.cam.allocation.model.Allocation;
+import com.inttra.mercury.cam.config.DynamoDbConfig;
+import com.inttra.mercury.cam.forecast.model.ForecastOld;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.Iterator;
+import java.util.concurrent.TimeUnit;
+
+@Slf4j
+public class ForecastDataMigration implements Migration {
+    @Override
+    public void migrate(AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, DynamoDbConfig config) {
+        final PaginatedScanList<ForecastOld> scan = dynamoDBMapper.scan(ForecastOld.class, new DynamoDBScanExpression());
+
+        scan.loadAllResults();
+        log.info("Found " + scan.size() + " items.");
+
+        for (ForecastOld oldForecast : scan) {
+//            Forecast newForecast = Forecast.builder()
+//                .uniqueId(oldForecast.getUniqueId())
+//                .distinguishedName(TypedEntity.MAIN_ENTITY_TYPE)
+//                .entityType(TypedEntity.MAIN_ENTITY_TYPE)
+//                .globalParticipantId(oldForecast.getGlobalParticipantId())
+//                .yearAndWeek(oldForecast.getYearAndWeek())
+//                .quantity(oldForecast.getQuantity())
+//                .teuQuantity(oldForecast.getTeuQuantity())
+//                .details(oldForecast.getDetails())
+//                .audit(oldForecast.getAudit())
+//                .version(oldForecast.getVersion())
+//                .build();
+//
+//            dynamoDBMapper.save(newForecast, DynamoDBMapperConfig.SaveBehavior.CLOBBER.config());
+//            log.info("Done migrate forecast {}", oldForecast.getUniqueId());
+
+            if (oldForecast.getAllocations() != null) {
+                for (Allocation allocation : oldForecast.getAllocations()) {
+                    // add missing fields
+                    allocation.setForecastId(oldForecast.getUniqueId());
+                    allocation.setGlobalParticipantId(oldForecast.getGlobalParticipantId());
+                    allocation.setYearAndWeek(oldForecast.getYearAndWeek());
+                    allocation.setAudit(oldForecast.getAudit());
+                    dynamoDBMapper.save(allocation);
+                    log.info("Done migrate allocation {} in forecast {}", allocation.getAllocationId(), oldForecast.getUniqueId());
+                }
+            }
+
+            Uninterruptibles.sleepUninterruptibly(500, TimeUnit.MILLISECONDS);
+        }
+        log.info("Done migration from the old table 'forecasts' to new table 'forecast_allocations'.");
+    }
+}
