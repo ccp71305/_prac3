@@ -81,10 +81,10 @@ public class AllocationService {
 
         if (quantity > 0) {
             allocationsResult.add(allocation);
-            allocationDao.saveAllocation(allocation);
+            allocationDao.save(allocation);
         } else if (quantity == 0) {
             allocationsResult.remove(allocation);
-            allocationDao.deleteAllocation(allocation);
+            allocationDao.delete(allocation);
         }
         return new ArrayList<>(allocationsResult);
     }
@@ -219,7 +219,7 @@ public class AllocationService {
             a.setFFReferenceNumber(allocation.getFFReferenceNumber());
             a.setInttraReferenceNumber(allocation.getInttraReferenceNumber());
             a.setBookedTeu(allocation.getBookedTeu());
-            allocationDao.saveAllocation(a);
+            allocationDao.save(a);
         });
     }
 }

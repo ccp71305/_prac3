@@ -9,7 +9,6 @@ import com.inttra.mercury.cam.core.model.TypedEntity;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
 import com.inttra.mercury.cam.forecast.exception.AllocationIndexValueMissingException;
-import com.inttra.mercury.cam.forecast.model.Forecast;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
@@ -30,6 +29,19 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
         final PaginatedQueryList<Allocation> queryResult = tableMapper.query(queryExpression);
         queryResult.loadAllResults();
         return new ArrayList<>(queryResult);
+    }
+
+    @Override
+    public Allocation save(final Allocation allocation) {
+        // to make sure index fields are populated
+        if (allocation.getGlobalParticipantId() == 0 || allocation.getYearAndWeek() == 0) {
+            throw new AllocationIndexValueMissingException();
+        }
+        return this.save(allocation);
+    }
+
+    public void delete(final Allocation allocation) {
+        this.tableMapper.delete(allocation);
     }
 
     public List<Allocation> findAllocations(final int globalParticipantId,
@@ -77,16 +89,6 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
         return this.query(queryExpression);
     }
 
-    public Allocation saveAllocation(final Allocation allocation) {
-        if (allocation.getGlobalParticipantId() == 0 || allocation.getYearAndWeek() == 0) {
-            throw new AllocationIndexValueMissingException();
-        }
-        this.save(allocation);
-        return allocation;
-    }
 
-    public void deleteAllocation(final Allocation allocation) {
-        this.tableMapper.delete(allocation);
-    }
 
 }
