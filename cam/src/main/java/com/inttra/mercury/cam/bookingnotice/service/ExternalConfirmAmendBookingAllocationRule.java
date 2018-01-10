@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,13 +21,15 @@ public class ExternalConfirmAmendBookingAllocationRule extends AbstractActivatin
         Optional<BookingNotice> bookingNotice = bookingNotices.stream()
                 .filter(this::isExternalSource)
                 .filter(this::isConfirm)
-                .findFirst();
+                .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
 
         if (bookingNotice.isPresent()) {
             return bookingNotices.stream()
                     .filter(this::isExternalSource)
                     .filter(this::isAmend)
-                    .max((x1, x2) -> x1.getCreatedDateTimeUTC().compareTo(x2.getCreatedDateTimeUTC()))
+                    .filter(bNotice ->  (bNotice.getCreatedDateTimeUTC().isBefore(bookingNotice.get().getCreatedDateTimeUTC()) ||
+                                         bNotice.getCreatedDateTimeUTC().isEqual(bookingNotice.get().getCreatedDateTimeUTC())))
+                    .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC))
                     .map(bNotice -> new BookingAllocation(super.calculateTotalTEU(bNotice.getContainers()), Confirmed));
         }
         return Optional.empty();
