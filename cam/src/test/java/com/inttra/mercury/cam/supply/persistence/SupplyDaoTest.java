@@ -29,7 +29,7 @@ public class SupplyDaoTest {
 
     private DynamoDBMapper mapper = new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
     private DynamoDBTableMapper<Supply, String, ?> tableMapper = mapper.newTableMapper(Supply.class);
-    private AllocationDao allocationDao = new AllocationDao(mapper);
+    private AllocationDao allocationDao = new AllocationDao(mapper, null);
     private SupplyDao supplyDao = new SupplyDao(mapper, allocationDao);
 
     @Before

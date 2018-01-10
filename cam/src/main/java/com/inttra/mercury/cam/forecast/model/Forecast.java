@@ -34,7 +34,7 @@ import java.util.List;
 @AllArgsConstructor
 @DynamoDBTable(tableName = "forecast_allocations")
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties({"distinguishedName", "entityType", "allocatedKey"})
+@JsonIgnoreProperties({"distinguishedName", "entityType"})
 public class Forecast implements Versioned, Auditable, TypedEntity {
 
     @DynamoDBHashKey(attributeName = "uniqueId")

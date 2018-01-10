@@ -3,8 +3,14 @@ package com.inttra.mercury.cam.allocation.persistence;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
+import com.amazonaws.services.dynamodbv2.document.DynamoDB;
+import com.amazonaws.services.dynamodbv2.document.PrimaryKey;
+import com.amazonaws.services.dynamodbv2.document.Table;
+import com.amazonaws.services.dynamodbv2.document.spec.UpdateItemSpec;
+import com.amazonaws.services.dynamodbv2.document.utils.ValueMap;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.cam.allocation.model.Allocation;
+import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.TypedEntity;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
@@ -18,9 +24,12 @@ import java.util.Map;
 
 public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String> {
 
+    final private DynamoDB dynamoDB;
+
     @Inject
-    public AllocationDao(final DynamoDBMapper dynamoDBMapper) {
+    public AllocationDao(final DynamoDBMapper dynamoDBMapper, final DynamoDB dynamoDB) {
         super(dynamoDBMapper.newTableMapper(Allocation.class));
+        this.dynamoDB = dynamoDB;
     }
 
     @Override
@@ -37,11 +46,51 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
         if (allocation.getGlobalParticipantId() == 0 || allocation.getYearAndWeek() == 0) {
             throw new AllocationIndexValueMissingException();
         }
-        return this.save(allocation);
+        return super.save(allocation);
     }
 
     public void delete(final Allocation allocation) {
         this.tableMapper.delete(allocation);
+    }
+
+    /**
+     * Use lower level API to update the quantity field without worry about race condition
+     */
+    public void updateQuantity(final String forecastId,
+                               final String distinguishedName,
+                               final int quantity,
+                               final Audit audit) {
+        final Table table = dynamoDB.getTable("inttra_int_cfast_forecast_allocations");
+        final UpdateItemSpec updateItemSpec = new UpdateItemSpec()
+                .withPrimaryKey(new PrimaryKey("uniqueId", forecastId, "distinguishedName", distinguishedName))
+                .withUpdateExpression("set quantity = :quantity, audit = :audit")
+                .withConditionExpression("attribute_exists(uniqueId)")
+                .withValueMap(new ValueMap()
+                        .withInt(":quantity", quantity)
+                        .with(":audit", audit.toMap()));
+        table.updateItem(updateItemSpec);
+    }
+
+    /**
+     * Use lower level API to update the Booking fields without worry about race condition
+     */
+    public void updateBookingFields(final String forecastId,
+                                    final String distinguishedName,
+                                    final double bookedTeu,
+                                    final String fFReferenceNumber,
+                                    final String inttraReferenceNumber,
+                                    final Audit audit) {
+        final Table table = dynamoDB.getTable("inttra_int_cfast_forecast_allocations");
+        final UpdateItemSpec updateItemSpec = new UpdateItemSpec()
+                .withPrimaryKey(new PrimaryKey("uniqueId", forecastId, "distinguishedName", distinguishedName))
+                .withUpdateExpression("set quantity = :quantity, audit = :audit")
+                .withConditionExpression("attribute_exists(uniqueId)")
+                .withValueMap(new ValueMap()
+                        .withNumber(":bookedTeu", bookedTeu)
+                        .withString(":fFReferenceNumber", fFReferenceNumber)
+                        .withString(":inttraReferenceNumber", inttraReferenceNumber)
+                        .with(":audit", audit.toMap()));
+        table.updateItem(updateItemSpec);
     }
 
     public List<Allocation> findAllocations(final int globalParticipantId,
@@ -88,7 +137,5 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
 
         return this.query(queryExpression);
     }
-
-
 
 }
