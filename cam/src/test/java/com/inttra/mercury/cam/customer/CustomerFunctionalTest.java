@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.customer;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import org.junit.Before;
 import org.junit.Test;
@@ -94,6 +95,48 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         String expectedSearchResult = readFile("customers_found.json", getClass());
         assertThat(toJson(searchResult))
                 .isEqualTo(expectedSearchResult);
+    }
+
+    @Test
+    public void shouldReturnCustomerByKey() throws Exception {
+        //given
+        String customersJson = readFile("get_customer_by_key_source.json", getClass());
+        Customer customer = objectMapper.readValue(customersJson, Customer.class);
+        customerService.addCustomer(customer);
+
+        //when
+        HttpResponse getByKeyResponse = executeRequest(() ->
+                resources.target("/customers/{customerKey}")
+                        .resolveTemplate("customerKey", "get_customer_by_key_source")
+                        .request().header("Authorization", "Bearer TOKEN").get());
+
+        //then
+        assertThat(getByKeyResponse.getStatus()).isEqualTo(200);
+        Customer customerByKey = fromJson(getByKeyResponse.getBody(), Customer.class);
+        String expectedResult = readFile("get_customer_by_key_response.json", getClass());
+        assertThat(toJson(customerByKey))
+                .isEqualTo(expectedResult);
+    }
+
+    @Test
+    public void shouldReturnCustomerByAlias() throws Exception {
+        //given
+        String customersJson = readFile("get_customer_by_alias_source.json", getClass());
+        Customer customer = objectMapper.readValue(customersJson, Customer.class);
+        customerService.addCustomer(customer);
+
+        //when
+        HttpResponse getByKeyResponse = executeRequest(() ->
+                resources.target("/customers/alias/{alias}")
+                        .resolveTemplate("alias", "FIREWAX-ALIA$")
+                        .request().header("Authorization", "Bearer TOKEN").get());
+
+        //then
+        assertThat(getByKeyResponse.getStatus()).isEqualTo(200);
+        Customer customerByKey = fromJson(getByKeyResponse.getBody(), Customer.class);
+        String expectedResult = readFile("get_customer_by_alias_response.json", getClass());
+        assertThat(toJson(customerByKey))
+                .isEqualTo(expectedResult);
     }
 
     private void setUpNetworkParticipantService() {
