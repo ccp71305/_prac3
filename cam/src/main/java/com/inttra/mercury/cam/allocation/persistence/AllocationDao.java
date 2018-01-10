@@ -9,6 +9,7 @@ import com.inttra.mercury.cam.core.model.TypedEntity;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
 import com.inttra.mercury.cam.forecast.exception.AllocationIndexValueMissingException;
+import com.inttra.mercury.cam.forecast.model.Forecast;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
@@ -21,6 +22,14 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
     @Inject
     public AllocationDao(final DynamoDBMapper dynamoDBMapper) {
         super(dynamoDBMapper.newTableMapper(Allocation.class));
+    }
+
+    @Override
+    public List<Allocation> query(final DynamoDBQueryExpression<Allocation> queryExpression) {
+        // override query() to make GSI to return ALL attribute
+        final PaginatedQueryList<Allocation> queryResult = tableMapper.query(queryExpression);
+        queryResult.loadAllResults();
+        return new ArrayList<>(queryResult);
     }
 
     public List<Allocation> findAllocations(final int globalParticipantId,
@@ -52,9 +61,7 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
                 .withKeyConditionExpression("uniqueId = :uniqueId and begins_with(distinguishedName, :distinguishedName)")
                 .withExpressionAttributeValues(eav);
 
-        final PaginatedQueryList<Allocation> queryResult = tableMapper.query(queryExpression);
-        queryResult.loadAllResults();
-        return new ArrayList<>(queryResult);
+        return this.query(queryExpression);
     }
 
     public List<Allocation> findAllocationsBySupplyId(final String supplyId) {
@@ -67,9 +74,7 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
                 .withKeyConditionExpression("supplyId = :supplyId")
                 .withExpressionAttributeValues(eav);
 
-        final PaginatedQueryList<Allocation> queryResult = this.tableMapper.query(queryExpression);
-        queryResult.loadAllResults();
-        return new ArrayList<>(queryResult);
+        return this.query(queryExpression);
     }
 
     public Allocation saveAllocation(final Allocation allocation) {

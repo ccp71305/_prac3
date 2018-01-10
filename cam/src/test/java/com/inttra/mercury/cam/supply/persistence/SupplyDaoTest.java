@@ -3,11 +3,11 @@ package com.inttra.mercury.cam.supply.persistence;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
+import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
-import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
@@ -29,8 +29,8 @@ public class SupplyDaoTest {
 
     private DynamoDBMapper mapper = new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
     private DynamoDBTableMapper<Supply, String, ?> tableMapper = mapper.newTableMapper(Supply.class);
-    private ForecastDao forecastDao = new ForecastDao(mapper);
-    private SupplyDao supplyDao = new SupplyDao(mapper, forecastDao);
+    private AllocationDao allocationDao = new AllocationDao(mapper);
+    private SupplyDao supplyDao = new SupplyDao(mapper, allocationDao);
 
     @Before
     public void setUp() throws Exception {

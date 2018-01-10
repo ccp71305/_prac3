@@ -4,6 +4,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.google.common.collect.ImmutableList;
+import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
@@ -18,6 +19,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.mockito.Mock;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -25,6 +27,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 public class ForecastDaoTest {
     @ClassRule
@@ -33,7 +36,11 @@ public class ForecastDaoTest {
 
     private DynamoDBMapper mapper = new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
     private DynamoDBTableMapper<Forecast, String, ?> tableMapper = mapper.newTableMapper(Forecast.class);
-    private ForecastDao forecastDao = new ForecastDao(mapper);
+
+    @Mock
+    AllocationDao allocationDao = mock(AllocationDao.class);
+
+    private ForecastDao forecastDao = new ForecastDao(mapper, allocationDao);
 
     private List<Forecast> forecasts;
 

@@ -39,18 +39,21 @@ public class AllocationService {
     private final ForecastToRichAllocationsMapper forecastToRichAllocationsMapper;
     private final RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper;
     private final AuditService auditService;
+    private final AllocationDao allocationDao;
 
     @Inject
     public AllocationService(SupplyService supplyService,
                              ForecastService forecastService,
                              ForecastToRichAllocationsMapper forecastToRichAllocationsMapper,
                              RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper,
-                             AuditService auditService) {
+                             AuditService auditService,
+                             AllocationDao allocationDao) {
         this.supplyService = supplyService;
         this.forecastService = forecastService;
         this.forecastToRichAllocationsMapper = forecastToRichAllocationsMapper;
         this.richAllocationToAllocationDetailsMapper = richAllocationToAllocationDetailsMapper;
         this.auditService = auditService;
+        this.allocationDao = allocationDao;
     }
 
 
@@ -78,10 +81,10 @@ public class AllocationService {
 
         if (quantity > 0) {
             allocationsResult.add(allocation);
-            forecastService.saveAllocation(allocation);
+            allocationDao.saveAllocation(allocation);
         } else if (quantity == 0) {
             allocationsResult.remove(allocation);
-            forecastService.deleteAllocation(allocation);
+            allocationDao.deleteAllocation(allocation);
         }
         return new ArrayList<>(allocationsResult);
     }
@@ -216,7 +219,7 @@ public class AllocationService {
             a.setFFReferenceNumber(allocation.getFFReferenceNumber());
             a.setInttraReferenceNumber(allocation.getInttraReferenceNumber());
             a.setBookedTeu(allocation.getBookedTeu());
-            forecastService.saveAllocation(a);
+            allocationDao.saveAllocation(a);
         });
     }
 }

@@ -9,6 +9,7 @@ import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.google.inject.util.Modules;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
 import com.inttra.mercury.cam.config.DynamoTableCommand;
@@ -81,8 +82,9 @@ public abstract class TestDataContext {
     public final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
     private final DynamoDBMapper dbMapper = createDynamoDBMapper();
 
-    protected ForecastDao forecastDao = new ForecastDao(dbMapper);
-    protected SupplyDao supplyDao = new SupplyDao(dbMapper, forecastDao);
+    protected AllocationDao allocationDao = new AllocationDao(dbMapper);
+    protected ForecastDao forecastDao = new ForecastDao(dbMapper, allocationDao);
+    protected SupplyDao supplyDao = new SupplyDao(dbMapper, allocationDao);
     protected ContractDao contractDao = new ContractDao(dbMapper);
     protected BookingNoticeDao bookingNoticeDao = new BookingNoticeDao(dbMapper);
     protected ContractTrackerDao contractTrackerDao = new ContractTrackerDao(dbMapper);

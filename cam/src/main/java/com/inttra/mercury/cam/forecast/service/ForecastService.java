@@ -102,14 +102,6 @@ public class ForecastService {
         return savedForecasts;
     }
 
-    public Allocation saveAllocation(Allocation allocation) {
-        return forecastDao.saveAllocation(allocation);
-    }
-
-    public void deleteAllocation(Allocation allocation) {
-        forecastDao.deleteAllocation(allocation);
-    }
-
     @Deprecated
     public Forecast save(final InttraPrincipal inttraPrincipal, final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
         final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(singletonList(forecast), inttraPrincipal.getCompanyId());

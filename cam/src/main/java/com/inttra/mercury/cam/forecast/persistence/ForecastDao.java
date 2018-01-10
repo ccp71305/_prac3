@@ -5,10 +5,10 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.cam.allocation.model.Allocation;
+import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.core.model.TypedEntity;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
-import com.inttra.mercury.cam.core.repository.AbstractOneToManySupportedDynamoDBSupportedRepository;
-import com.inttra.mercury.cam.forecast.exception.AllocationIndexValueMissingException;
+import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 
 import javax.inject.Inject;
@@ -19,12 +19,29 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-@Deprecated
-public class ForecastDao extends AbstractOneToManySupportedDynamoDBSupportedRepository<Forecast, Allocation> {
+public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
+    private AllocationDao allocationDao;
 
     @Inject
-    public ForecastDao(final DynamoDBMapper dynamoDBMapper) {
-        super(dynamoDBMapper.newTableMapper(Forecast.class), dynamoDBMapper.newTableMapper(Allocation.class));
+    public ForecastDao(final DynamoDBMapper dynamoDBMapper, final AllocationDao allocationDao) {
+        super(dynamoDBMapper.newTableMapper(Forecast.class));
+        this.allocationDao = allocationDao;
+    }
+
+    @Override
+    public Optional<Forecast> findOne(final String forecastId) {
+        Optional<Forecast> optionalForecast = super.findOne(forecastId);
+        List<Allocation> allocations = this.allocationDao.findAllocationsByForecastId(forecastId);
+        optionalForecast.ifPresent(forecast -> forecast.setAllocations(allocations));
+        return optionalForecast;
+    }
+
+    @Override
+    public List<Forecast> query(final DynamoDBQueryExpression<Forecast> queryExpression) {
+        // override query to make GSI to return ALL attribute
+        final PaginatedQueryList<Forecast> queryResult = tableMapper.query(queryExpression);
+        queryResult.loadAllResults();
+        return new ArrayList<>(queryResult);
     }
 
     /**
@@ -47,13 +64,13 @@ public class ForecastDao extends AbstractOneToManySupportedDynamoDBSupportedRepo
                 .withExpressionAttributeValues(eav);
 
         final List<Forecast> forecasts = this.query(queryExpression);
-        final List<Allocation> allocations = this.findAllocations(globalParticipantId, from, to);
+        final List<Allocation> allocations = this.allocationDao.findAllocations(globalParticipantId, from, to);
 
         return this.enrichForecastWithAllocations(forecasts, allocations);
     }
 
     public List<Forecast> findAllocatedForecasts(final int globalParticipantId, final YearAndWeek from, final YearAndWeek to) {
-        List<Allocation> allocations = this.findAllocations(globalParticipantId, from, to);
+        List<Allocation> allocations = this.allocationDao.findAllocations(globalParticipantId, from, to);
         List<Forecast> forecastToLoad = allocations.stream()
                 .map(a -> {
                     Forecast forecast = new Forecast();
@@ -61,76 +78,7 @@ public class ForecastDao extends AbstractOneToManySupportedDynamoDBSupportedRepo
                     return forecast;
                 })
                 .collect(Collectors.toList());
-        return this.mainRecordMapper.batchLoad(forecastToLoad);
-    }
-
-    @Override
-    public Optional<Forecast> findOne(final String forecastId) {
-        Optional<Forecast> optionalForecast = super.findOne(forecastId);
-        List<Allocation> allocations = this.findAllocationsByForecastId(forecastId);
-        optionalForecast.ifPresent(forecast -> forecast.setAllocations(allocations));
-        return optionalForecast;
-    }
-
-    public List<Allocation> findAllocations(final int globalParticipantId,
-                                            final YearAndWeek from,
-                                            final YearAndWeek to) {
-        final Map<String, AttributeValue> eav = new HashMap<>();
-        eav.put(":participantId", new AttributeValue().withN(Integer.toString(globalParticipantId)));
-        eav.put(":from", new AttributeValue().withN(from.toString()));
-        eav.put(":to", new AttributeValue().withN(to.toString()));
-        eav.put(":entityType", new AttributeValue().withS(TypedEntity.ALLOCATION_ENTITY_TYPE));
-
-        final DynamoDBQueryExpression<Allocation> queryExpression = new DynamoDBQueryExpression<Allocation>()
-                .withIndexName("globalParticipantId-index")
-                .withConsistentRead(false)
-                .withKeyConditionExpression("globalParticipantId = :participantId and yearAndWeek between :from and :to")
-                .withFilterExpression("begins_with(distinguishedName, :entityType)")
-                .withExpressionAttributeValues(eav);
-
-        return this.queryRelationRecords(queryExpression);
-    }
-
-    public List<Allocation> findAllocationsByForecastId(final String forecastId) {
-        final Map<String, AttributeValue> eav = new HashMap<>();
-        eav.put(":uniqueId", new AttributeValue().withS(forecastId));
-        eav.put(":distinguishedName", new AttributeValue().withS(TypedEntity.ALLOCATION_ENTITY_TYPE));
-
-        final DynamoDBQueryExpression<Allocation> queryExpression = new DynamoDBQueryExpression<Allocation>()
-                .withConsistentRead(false)
-                .withKeyConditionExpression("uniqueId = :uniqueId and begins_with(distinguishedName, :distinguishedName)")
-                .withExpressionAttributeValues(eav);
-
-        final PaginatedQueryList<Allocation> queryResult = relationRecordsMapper.query(queryExpression);
-        queryResult.loadAllResults();
-        return new ArrayList<>(queryResult);
-    }
-
-    public List<Allocation> findAllocationsBySupplyId(final String supplyId) {
-        final Map<String, AttributeValue> eav = new HashMap<>();
-        eav.put(":supplyId", new AttributeValue().withS(supplyId));
-
-        final DynamoDBQueryExpression<Allocation> queryExpression = new DynamoDBQueryExpression<Allocation>()
-                .withIndexName("supplyId-index")
-                .withConsistentRead(false)
-                .withKeyConditionExpression("supplyId = :supplyId")
-                .withExpressionAttributeValues(eav);
-
-        final PaginatedQueryList<Allocation> queryResult = this.relationRecordsMapper.query(queryExpression);
-        queryResult.loadAllResults();
-        return new ArrayList<>(queryResult);
-    }
-
-    public Allocation saveAllocation(final Allocation allocation) {
-        if (allocation.getGlobalParticipantId() == 0 || allocation.getYearAndWeek() == 0) {
-            throw new AllocationIndexValueMissingException();
-        }
-        this.saveRelationRecord(allocation);
-        return allocation;
-    }
-
-    public void deleteAllocation(final Allocation allocation) {
-        relationRecordsMapper.delete(allocation);
+        return this.tableMapper.batchLoad(forecastToLoad);
     }
 
     private List<Forecast> enrichForecastWithAllocations(final List<Forecast> forecasts,
