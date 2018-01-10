@@ -16,6 +16,7 @@ import javax.validation.constraints.Size;
 public class Country {
     private CountryCodeType countryCodeType;
 
+
     @Size(max = 70)
     private String country;
 }
