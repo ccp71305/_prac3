@@ -13,6 +13,7 @@ import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.allocation.search.PortOfLoadPredicate;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.Supply;
@@ -40,6 +41,7 @@ public class AllocationService {
     private final RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper;
     private final AuditService auditService;
     private final AllocationDao allocationDao;
+    private final NetworkParticipantServiceClient networkParticipantServiceClient;
 
     @Inject
     public AllocationService(SupplyService supplyService,
@@ -47,13 +49,15 @@ public class AllocationService {
                              ForecastToRichAllocationsMapper forecastToRichAllocationsMapper,
                              RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper,
                              AuditService auditService,
-                             AllocationDao allocationDao) {
+                             AllocationDao allocationDao,
+                             NetworkParticipantServiceClient networkParticipantServiceClient) {
         this.supplyService = supplyService;
         this.forecastService = forecastService;
         this.forecastToRichAllocationsMapper = forecastToRichAllocationsMapper;
         this.richAllocationToAllocationDetailsMapper = richAllocationToAllocationDetailsMapper;
         this.auditService = auditService;
         this.allocationDao = allocationDao;
+        this.networkParticipantServiceClient = networkParticipantServiceClient;
     }
 
 
@@ -134,22 +138,21 @@ public class AllocationService {
     }
 
     public void updateAllocationsWithBookingInfo(final Allocation allocation,
-                                                 final InttraPrincipal inttraPrincipal) {
-        final int inttraCompanyId = inttraPrincipal.getCompanyId();
-        final Optional<Forecast> optionalForecast = forecastService.findOne(inttraCompanyId, allocation.getForecastId());
+                                                 final int inttraCompanyId) {
+        final int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
+        final Optional<Allocation> optionalAllocation = this.allocationDao.findOne(allocation.getForecastId(), allocation.getDistinguishedName());
 
-        if (!optionalForecast.isPresent()) {
+        if (!optionalAllocation.isPresent() || globalParticipantId != optionalAllocation.get().getGlobalParticipantId()) {
             throw new ForecastSupplyNotFoundException(allocation.getForecastId(), allocation.getSupplyId());
         }
-        final Forecast forecast = optionalForecast.get();
-
         if (allocation.getBookedTeu() == TERMINATING_INDICATOR) {
             allocation.setFFReferenceNumber(null);
             allocation.setInttraReferenceNumber(null);
             allocation.setBookedTeu(0);
         }
-
-        this.updateAllocationWithBookingInfo(forecast.getAllocations(), allocation);
+        allocationDao.updateBookingFields(allocation.getForecastId(), allocation.getDistinguishedName(),
+                allocation.getBookedTeu(), allocation.getFFReferenceNumber(), allocation.getInttraReferenceNumber(),
+                allocation.getAudit());
 
     }
 
@@ -171,21 +174,6 @@ public class AllocationService {
                 .flatMap(forecastToRichAllocationsMapper)
                 .map(richAllocationToAllocationDetailsMapper)
                 .collect(toList());
-    }
-
-    private void updateAllocationWithBookingInfo(final List<Allocation> allocations,
-                                                 final Allocation allocation) {
-        final Optional<Allocation> optionalAllocation = allocations.stream()
-                .filter(a -> a.equals(allocation))
-                .findFirst();
-
-        optionalAllocation.ifPresent(a -> {
-            a.setFFReferenceNumber(allocation.getFFReferenceNumber());
-            a.setInttraReferenceNumber(allocation.getInttraReferenceNumber());
-            a.setBookedTeu(allocation.getBookedTeu());
-            allocationDao.updateBookingFields(a.getForecastId(), a.getDistinguishedName(),
-                    a.getBookedTeu(), a.getFFReferenceNumber(), a.getInttraReferenceNumber(), a.getAudit());
-        });
     }
 
     private Allocation generateOrGetUpdatedAllocation(final String forecastId,

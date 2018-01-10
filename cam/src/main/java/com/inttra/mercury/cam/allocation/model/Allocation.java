@@ -72,11 +72,18 @@ public class Allocation implements Auditable, TypedEntity {
 
 
     public String getDistinguishedName() {
-        return  TypedEntity.ALLOCATION_ENTITY_TYPE + "_" + this.getSupplyId();
+        if (distinguishedName != null) {
+            return distinguishedName;
+        } else {
+            if (supplyId == null) {
+                throw new RuntimeException("supplyId should be null");
+            }
+            return  TypedEntity.ALLOCATION_ENTITY_TYPE + "_" + this.supplyId;
+        }
     }
 
     public void setDistinguishedName(String distinguishedName) {
-        // empty
+        this.distinguishedName = distinguishedName;
     }
 
     public String getEntityType() {

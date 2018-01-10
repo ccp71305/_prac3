@@ -21,18 +21,21 @@ import java.util.stream.Collectors;
 
 public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
     private AllocationDao allocationDao;
+    private DynamoDBMapper dynamoDBMapper;
 
     @Inject
     public ForecastDao(final DynamoDBMapper dynamoDBMapper, final AllocationDao allocationDao) {
         super(dynamoDBMapper.newTableMapper(Forecast.class));
         this.allocationDao = allocationDao;
+        this.dynamoDBMapper = dynamoDBMapper;
     }
 
     @Override
     public Optional<Forecast> findOne(final String forecastId) {
-        Optional<Forecast> optionalForecast = super.findOne(forecastId);
+        Forecast forecast = dynamoDBMapper.load(Forecast.class, forecastId, TypedEntity.MAIN_ENTITY_TYPE);
+        Optional<Forecast> optionalForecast = Optional.ofNullable(forecast);
         List<Allocation> allocations = this.allocationDao.findAllocationsByForecastId(forecastId);
-        optionalForecast.ifPresent(forecast -> forecast.setAllocations(allocations));
+        optionalForecast.ifPresent(f -> f.setAllocations(allocations));
         return optionalForecast;
     }
 

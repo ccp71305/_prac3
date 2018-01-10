@@ -85,7 +85,7 @@ public class AllocationServiceMatchingTest {
         given(supplyDao.findOne(any(String.class))).willReturn(Optional.of(supply));
 
         allocationService = new AllocationService(supplyService, forecastService,
-                new ForecastToRichAllocationsMapper(supplyDao), null, auditService, allocationDao);
+                new ForecastToRichAllocationsMapper(supplyDao), null, auditService, allocationDao, null);
     }
 
     private AllocationSearchCriteria createSearchCriteria(int teu) {

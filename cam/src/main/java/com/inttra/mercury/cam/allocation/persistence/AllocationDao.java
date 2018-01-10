@@ -17,19 +17,34 @@ import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
 import com.inttra.mercury.cam.forecast.exception.AllocationIndexValueMissingException;
 
 import javax.inject.Inject;
+import javax.ws.rs.NotSupportedException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String> {
 
     final private DynamoDB dynamoDB;
+    final private DynamoDBMapper dynamoDBMapper;
 
     @Inject
     public AllocationDao(final DynamoDBMapper dynamoDBMapper, final DynamoDB dynamoDB) {
-        super(dynamoDBMapper.newTableMapper(Allocation.class));
+        super(dynamoDBMapper.<Allocation, String, String>newTableMapper(Allocation.class));
         this.dynamoDB = dynamoDB;
+        this.dynamoDBMapper = dynamoDBMapper;
+    }
+
+    @Override
+    @Deprecated
+    public Optional<Allocation> findOne(final String hashKey) {
+        throw new NotSupportedException();
+    }
+
+    public Optional<Allocation> findOne(final String forecastId, final String distinguishedName) {
+        Allocation allocation = dynamoDBMapper.load(Allocation.class, forecastId, distinguishedName);
+        return Optional.ofNullable(allocation);
     }
 
     @Override
@@ -83,7 +98,7 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
         final Table table = dynamoDB.getTable("inttra_int_cfast_forecast_allocations");
         final UpdateItemSpec updateItemSpec = new UpdateItemSpec()
                 .withPrimaryKey(new PrimaryKey("uniqueId", forecastId, "distinguishedName", distinguishedName))
-                .withUpdateExpression("set quantity = :quantity, audit = :audit")
+                .withUpdateExpression("set bookedTeu = :bookedTeu, fFReferenceNumber = :fFReferenceNumber, inttraReferenceNumber = :inttraReferenceNumber, audit = :audit")
                 .withConditionExpression("attribute_exists(uniqueId)")
                 .withValueMap(new ValueMap()
                         .withNumber(":bookedTeu", bookedTeu)
