@@ -65,6 +65,7 @@ public class AllocationService {
                                                       final String supplyId,
                                                       final int quantity,
                                                       final User user) {
+        // find allocations through forecast and supply to verify inttraCompanyId
         final int inttraCompanyId = user.getCompanyId();
         final Optional<Forecast> optionalForecast = forecastService.findOne(inttraCompanyId, forecastId);
         final Optional<Supply> optionalSupply = supplyService.findOne(inttraCompanyId, supplyId);
@@ -82,12 +83,7 @@ public class AllocationService {
         final Allocation latestAllocation = this.generateOrGetUpdatedAllocation(forecastId, supplyId, quantity,
                 forecast.getGlobalParticipantId(), forecast.getYearAndWeek(), optionalAllocation);
 
-        // unique set of allocations
-        final Set<Allocation> allocationsResult = new HashSet<>();
-        allocationsResult.addAll(forecast.getAllocations());
-        allocationsResult.addAll(supply.getAllocations());
-
-        return this.createOrUpdateAllocation(quantity, optionalAllocation, latestAllocation, allocationsResult);
+        return this.saveAllocation(quantity, optionalAllocation, latestAllocation, forecast.getAllocations(), supply.getAllocations());
     }
 
     public List<Allocation> findAllocations(final String ffRef, final AllocationSearchCriteria searchCriteria) {
@@ -203,18 +199,23 @@ public class AllocationService {
         }
     }
 
-    private List<Allocation> createOrUpdateAllocation(int quantity, Optional<Allocation> optionalAllocation, Allocation latestAllocation, Set<Allocation> allocationsResult) {
-        if (quantity > 0) {
+    private List<Allocation> saveAllocation(int quantity, Optional<Allocation> optionalAllocation,
+                                            Allocation latestAllocation, List<Allocation> forecastAllocations,
+                                            List<Allocation> supplyAllocations) {
+        // return list contains all allocations from forecast and supply
+        final Set<Allocation> allocationsResult = new HashSet<>(forecastAllocations);
+        allocationsResult.addAll(supplyAllocations);
+
+        // create, update or delete in database
+        if (quantity > 0 && optionalAllocation.isPresent()) {
             allocationsResult.add(latestAllocation);
-            // update or create new allocation
-            if (optionalAllocation.isPresent()) {
-                allocationDao.updateQuantity(latestAllocation.getForecastId(),
-                        latestAllocation.getDistinguishedName(),
-                        latestAllocation.getQuantity(),
-                        latestAllocation.getAudit());
-            } else {
-                allocationDao.save(latestAllocation);
-            }
+            allocationDao.updateQuantity(latestAllocation.getForecastId(),
+                    latestAllocation.getDistinguishedName(),
+                    latestAllocation.getQuantity(),
+                    latestAllocation.getAudit());
+        } else if (quantity > 0 && !optionalAllocation.isPresent()) {
+            allocationsResult.add(latestAllocation);
+            allocationDao.save(latestAllocation);
         } else if (quantity == 0) {
             allocationsResult.remove(latestAllocation);
             allocationDao.delete(latestAllocation);
