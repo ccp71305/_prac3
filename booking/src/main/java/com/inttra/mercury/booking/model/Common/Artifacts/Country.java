@@ -7,15 +7,12 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import javax.validation.constraints.Size;
 
-import javax.validation.constraints.Size;
-
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @DynamoDBDocument
 public class Country {
     private CountryCodeType countryCodeType;
-
 
     @Size(max = 70)
     private String country;
