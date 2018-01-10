@@ -15,9 +15,10 @@ public class ValidationPlanFactoryTest {
 
         CarrierValidations carrierValidations = Mockito.mock(CarrierValidations.class);
         BookerValidations bookerValidations = Mockito.mock(BookerValidations.class);
+        PartyValidations partyValidations = Mockito.mock(PartyValidations.class);
 
         ValidationPlanFactory factory =
-            new ValidationPlanFactory(carrierValidations, bookerValidations);
+            new ValidationPlanFactory(carrierValidations, bookerValidations,partyValidations);
 
         TestJsr303Rule input = new TestJsr303Rule();
         ValidationContext context = Mockito.mock(ValidationContext.class);

@@ -28,10 +28,20 @@ public class ValidationPlanFactory {
 
   public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
 
-    List<ValidationRule> rules = new ArrayList<ValidationRule>();
+    List<ValidationRule> rules = new ArrayList<>();
 
     rules.add(ValidationSupport::mustBeJsr303Valid);
+
+    //party Entity validations -- starts
+
     rules.add(partyValidations::checkPartyRoleCount);
+    rules.add(partyValidations::checkInformationContactPhoneLength);
+    rules.add(partyValidations::checkInformationContactEmailLength);
+    rules.add(partyValidations::checkNotificationContactEmailLength);
+    rules.add(partyValidations::checkInformationContactFaxLength);
+    rules.add(partyValidations::checkShipperFreightForwarder);
+
+    //party Entity validations -- Ends
 
     if (contract.getBookingStateValue() == BookingState.REQUEST) {
       rules.add(carrierValidations::bookingMustNotExist);
