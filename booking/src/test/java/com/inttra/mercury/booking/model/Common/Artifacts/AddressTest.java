@@ -34,6 +34,7 @@ public class AddressTest {
     address.setUnstructuredAddress01(TestSupport.genRandomString(TestSupport.genRandomString("",36)));
     Set<ConstraintViolation<Address>> constraintViolations = validator.validate(address);
     Assert.assertEquals(1,constraintViolations.size());
+    Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("Address01"));
   }
 
   @Test
@@ -42,6 +43,7 @@ public class AddressTest {
     address.setUnstructuredAddress02(TestSupport.genRandomString(TestSupport.genRandomString("",36)));
     Set<ConstraintViolation<Address>> constraintViolations = validator.validate(address);
     Assert.assertEquals(1,constraintViolations.size());
+    Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("Address02"));
   }
 
   @Test
@@ -50,6 +52,7 @@ public class AddressTest {
     address.setUnstructuredAddress03(TestSupport.genRandomString(TestSupport.genRandomString("",36)));
     Set<ConstraintViolation<Address>> constraintViolations = validator.validate(address);
     Assert.assertEquals(1,constraintViolations.size());
+    Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("Address03"));
   }
 
   @Test
@@ -58,6 +61,7 @@ public class AddressTest {
     address.setUnstructuredAddress04(TestSupport.genRandomString(TestSupport.genRandomString("",36)));
     Set<ConstraintViolation<Address>> constraintViolations = validator.validate(address);
     Assert.assertEquals(1,constraintViolations.size());
+    Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("Address04"));
   }
 
   @Test
@@ -66,6 +70,7 @@ public class AddressTest {
     address.setStreet01(TestSupport.genRandomString(TestSupport.genRandomString("",36)));
     Set<ConstraintViolation<Address>> constraintViolations = validator.validate(address);
     Assert.assertEquals(1,constraintViolations.size());
+    Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("street01"));
   }
 
   @Test
@@ -74,6 +79,7 @@ public class AddressTest {
     address.setStreet02(TestSupport.genRandomString(TestSupport.genRandomString("",36)));
     Set<ConstraintViolation<Address>> constraintViolations = validator.validate(address);
     Assert.assertEquals(1,constraintViolations.size());
+    Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("street02"));
   }
 
   @Test
@@ -82,6 +88,7 @@ public class AddressTest {
     address.setCity(TestSupport.genRandomString(TestSupport.genRandomString("",36)));
     Set<ConstraintViolation<Address>> constraintViolations = validator.validate(address);
     Assert.assertEquals(1,constraintViolations.size());
+    Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("city"));
   }
 
   @Test
@@ -90,6 +97,7 @@ public class AddressTest {
     address.setState(TestSupport.genRandomString(TestSupport.genRandomString("",36)));
     Set<ConstraintViolation<Address>> constraintViolations = validator.validate(address);
     Assert.assertEquals(1,constraintViolations.size());
+    Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("state"));
   }
 
   @Test
@@ -98,5 +106,6 @@ public class AddressTest {
     address.setPostalCode(TestSupport.genRandomString(TestSupport.genRandomString("",18)));
     Set<ConstraintViolation<Address>> constraintViolations = validator.validate(address);
     Assert.assertEquals(1,constraintViolations.size());
+    Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("postalCode"));
   }
 }

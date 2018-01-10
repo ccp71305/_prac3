@@ -34,6 +34,7 @@ public class BRTransactionPartyTest {
     brTransactionParty.setPartyINTTRACompanyId(TestSupport.genRandomString("",36));
     Set<ConstraintViolation<BRTransactionParty>> constraintViolations = validator.validate(brTransactionParty);
     Assert.assertEquals(1,constraintViolations.size());
+    Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("partyINTTRACompanyId"));
   }
 
   @Test
@@ -42,6 +43,7 @@ public class BRTransactionPartyTest {
       brTransactionParty.setPartyAlias(TestSupport.genRandomString("",36));
       Set<ConstraintViolation<BRTransactionParty>> constraintViolations = validator.validate(brTransactionParty);
       Assert.assertEquals(1,constraintViolations.size());
+      Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("partyAlias"));
   }
 
   @Test
@@ -50,6 +52,7 @@ public class BRTransactionPartyTest {
       brTransactionParty.setPartyName(TestSupport.genRandomString("",36));
       Set<ConstraintViolation<BRTransactionParty>> constraintViolations = validator.validate(brTransactionParty);
       Assert.assertEquals(1,constraintViolations.size());
+      Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("partyName"));
   }
 
   @Test
@@ -58,6 +61,7 @@ public class BRTransactionPartyTest {
       brTransactionParty.setDunsNumber(TestSupport.genRandomString("",36));
       Set<ConstraintViolation<BRTransactionParty>> constraintViolations = validator.validate(brTransactionParty);
       Assert.assertEquals(1,constraintViolations.size());
+      Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("dunsNumber"));
   }
 
   @Test
@@ -66,5 +70,6 @@ public class BRTransactionPartyTest {
       brTransactionParty.setPassThroughCode(TestSupport.genRandomString("",36));
       Set<ConstraintViolation<BRTransactionParty>> constraintViolations = validator.validate(brTransactionParty);
       Assert.assertEquals(1,constraintViolations.size());
+      Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("passThroughCode"));
   }
 }

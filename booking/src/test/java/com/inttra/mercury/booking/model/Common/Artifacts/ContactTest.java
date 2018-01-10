@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -27,8 +28,10 @@ public class ContactTest {
   @Test
   public void getName() {
       Contact contact = new Contact();
-      contact.setName(TestSupport.genRandomString("",35));
+      contact.setName(TestSupport.genRandomString("",36));
+      contact.setContactType(ContactType.InformationContact);
       Set<ConstraintViolation<Contact>> constraintViolations = validator.validate(contact);
       Assert.assertEquals(1,constraintViolations.size());
+      Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("name"));
   }
 }
