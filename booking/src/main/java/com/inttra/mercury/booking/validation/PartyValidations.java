@@ -25,7 +25,7 @@ public class PartyValidations {
     this.bookingDao = bookingDao;
   }
 
-  public List<ValidationError> checkPartyRoleCount(Contract contract, ValidationContext context ) {
+  public List<ValidationError> checkPartyRoleCount(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<ValidationError>();
     List<BRTransactionParty> parties = ((BookingRequestContract)contract).getPartyList();
     for (PartyRole partyRole : PartyRole.values()) {
