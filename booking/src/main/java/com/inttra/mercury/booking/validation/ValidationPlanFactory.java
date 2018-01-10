@@ -14,11 +14,14 @@ public class ValidationPlanFactory {
 
     private BookerValidations bookerValidations;
 
+    private PartyValidations partyValidations;
+
     @Inject
     public ValidationPlanFactory(
-        CarrierValidations carrierValidations, BookerValidations bookerValidations) {
+        CarrierValidations carrierValidations, BookerValidations bookerValidations, PartyValidations partyValidations) {
         this.carrierValidations = carrierValidations;
         this.bookerValidations = bookerValidations;
+        this.partyValidations = partyValidations;
     }
 
     public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -26,6 +29,7 @@ public class ValidationPlanFactory {
         List<ValidationRule> rules = new ArrayList<ValidationRule>();
 
         rules.add(ValidationSupport::mustBeJsr303Valid);
+        rules.add(partyValidations::checkPartyRoleCount);
 
         if (contract.getBookingStateValue() == BookingState.REQUEST) {
             rules.add(carrierValidations::bookingMustNotExist);
