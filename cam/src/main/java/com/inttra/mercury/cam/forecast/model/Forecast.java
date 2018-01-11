@@ -48,7 +48,7 @@ public class Forecast implements Versioned, Auditable, TypedEntity {
      * Represents year and week in format YYYYWW, e.g 201701, 201752
      */
     @ValidYearAndWeek
-    @DynamoDBIndexRangeKey(globalSecondaryIndexNames = {"globalParticipantId-index"})
+    @DynamoDBIndexRangeKey(attributeName = "yearAndWeek", globalSecondaryIndexNames = {"globalParticipantId-index"})
     private int yearAndWeek;
 
     /**
@@ -84,6 +84,20 @@ public class Forecast implements Versioned, Auditable, TypedEntity {
 
     @DynamoDBAttribute
     private String entityType;
+
+    /**
+     * Just for index creation - should always be null for main object
+     */
+    @DynamoDBIndexHashKey(attributeName = "supplyId", globalSecondaryIndexName = "supplyId-index")
+    private String supplyId;
+
+    public String getSupplyId() {
+        return null;
+    }
+
+    public void setSupplyId() {
+        // empty
+    }
 
     public List<Allocation> getAllocations() {
         if (allocations != null) {

@@ -33,7 +33,7 @@ public class Allocation implements Auditable, TypedEntity {
     @DynamoDBAttribute
     private String allocationId;
 
-    @DynamoDBAttribute
+    @DynamoDBIndexHashKey(attributeName = "supplyId", globalSecondaryIndexName = "supplyId-index")
     private String supplyId;
 
     @DynamoDBHashKey(attributeName = "uniqueId")
@@ -61,7 +61,7 @@ public class Allocation implements Auditable, TypedEntity {
     private int globalParticipantId;
 
     @ValidYearAndWeek
-    @DynamoDBIndexRangeKey(globalSecondaryIndexNames = {"globalParticipantId-index"})
+    @DynamoDBIndexRangeKey(attributeName = "yearAndWeek", globalSecondaryIndexNames = {"globalParticipantId-index"})
     private int yearAndWeek;
 
     @DynamoDBRangeKey
