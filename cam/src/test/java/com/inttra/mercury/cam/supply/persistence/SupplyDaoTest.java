@@ -2,10 +2,8 @@ package com.inttra.mercury.cam.supply.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
-import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
-import com.inttra.mercury.cam.config.DynamoDbConfig;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
@@ -26,20 +24,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class SupplyDaoTest {
     @ClassRule
-    public static final LocalDynamoDBCreationRule localDynamoDBCreationRule = new LocalDynamoDBCreationRule();
+    public static final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
     public static final int GLOBAL_PARTICIPANT_ID = 1;
     public static final YearAndWeek YEAR_AND_WEEK = YearAndWeek.valueOf(201735);
 
-    private DynamoDBMapper mapper = new DynamoDBMapper(localDynamoDBCreationRule.getAmazonDynamoDB());
+    private DynamoDBMapper mapper = new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
     private DynamoDBTableMapper<Supply, String, ?> tableMapper = mapper.newTableMapper(Supply.class);
 
     @Mock
-    private DynamoDB dynamoDB;
+    private AllocationDao allocationDao;
 
-    @Mock
-    private DynamoDbConfig dynamoDbConfig;
-
-    private AllocationDao allocationDao = new AllocationDao(mapper, dynamoDB, dynamoDbConfig);
     private SupplyDao supplyDao = new SupplyDao(mapper, allocationDao);
 
     @Before
