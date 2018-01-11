@@ -20,6 +20,7 @@ import com.inttra.mercury.cam.bookingnotice.LockClient;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.clientconfig.ClientConfiguration;
 import com.inttra.mercury.cam.config.ddbmigrations.CustomersMigration;
+import com.inttra.mercury.cam.config.ddbmigrations.ForecastDataMigration;
 import com.inttra.mercury.cam.config.ddbmigrations.Migration;
 import com.inttra.mercury.cam.config.ddbmigrations.PortNameSplitMigration;
 import com.inttra.mercury.cam.contract.model.Contract;
@@ -81,7 +82,8 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
             //keep migrations until all envs are up to date
             final List<Migration> migrations = ImmutableList.of(
                     new CustomersMigration(config),
-                    PortNameSplitMigration.create(config));
+                    PortNameSplitMigration.create(config),
+                    new ForecastDataMigration());
             for (Migration migration : migrations) {
                 migration.migrate(client, dynamoDbConfig.createMapper(), dynamoDbConfig);
             }

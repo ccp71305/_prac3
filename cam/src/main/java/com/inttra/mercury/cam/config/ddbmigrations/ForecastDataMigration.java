@@ -10,6 +10,8 @@ import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedScanList;
 import com.google.common.util.concurrent.Uninterruptibles;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
+import com.inttra.mercury.cam.core.model.TypedEntity;
+import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastOld;
 import lombok.extern.slf4j.Slf4j;
 
@@ -26,21 +28,21 @@ public class ForecastDataMigration implements Migration {
         log.info("Found " + scan.size() + " items.");
 
         for (ForecastOld oldForecast : scan) {
-//            Forecast newForecast = Forecast.builder()
-//                .uniqueId(oldForecast.getUniqueId())
-//                .distinguishedName(TypedEntity.MAIN_ENTITY_TYPE)
-//                .entityType(TypedEntity.MAIN_ENTITY_TYPE)
-//                .globalParticipantId(oldForecast.getGlobalParticipantId())
-//                .yearAndWeek(oldForecast.getYearAndWeek())
-//                .quantity(oldForecast.getQuantity())
-//                .teuQuantity(oldForecast.getTeuQuantity())
-//                .details(oldForecast.getDetails())
-//                .audit(oldForecast.getAudit())
-//                .version(oldForecast.getVersion())
-//                .build();
-//
-//            dynamoDBMapper.save(newForecast, DynamoDBMapperConfig.SaveBehavior.CLOBBER.config());
-//            log.info("Done migrate forecast {}", oldForecast.getUniqueId());
+            Forecast migratedForecast = Forecast.builder()
+                .uniqueId(oldForecast.getUniqueId())
+                .distinguishedName(TypedEntity.MAIN_ENTITY_TYPE)
+                .entityType(TypedEntity.MAIN_ENTITY_TYPE)
+                .globalParticipantId(oldForecast.getGlobalParticipantId())
+                .yearAndWeek(oldForecast.getYearAndWeek())
+                .quantity(oldForecast.getQuantity())
+                .teuQuantity(oldForecast.getTeuQuantity())
+                .details(oldForecast.getDetails())
+                .audit(oldForecast.getAudit())
+                .version(oldForecast.getVersion())
+                .build();
+
+            dynamoDBMapper.save(migratedForecast, DynamoDBMapperConfig.SaveBehavior.CLOBBER.config());
+            log.info("Done migrate forecast {}", oldForecast.getUniqueId());
 
             if (oldForecast.getAllocations() != null) {
                 for (Allocation allocation : oldForecast.getAllocations()) {
