@@ -130,7 +130,7 @@ public class AllocationMatchingService {
         Optional<Forecast> optionalForecast = forecastService.findOne(inttraPrincipal.getCompanyId(), forecastId);
         if (optionalForecast.isPresent() && optionalForecast.get().getAllocations() != null) {
             return optionalForecast.get().getAllocations().stream()
-                    .filter(x -> x.getAllocationId().equals(allocationId)).findFirst();
+                    .filter(allocation -> allocationId.equals(allocation.getAllocationId())).findFirst();
         }
         return Optional.empty();
     }
