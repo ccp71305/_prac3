@@ -1,9 +1,14 @@
 package com.inttra.mercury.booking.service;
 
+import java.util.List;
+
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.dao.BookingDao;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingConfirmContract;
@@ -11,11 +16,6 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
-import java.util.List;
-import java.util.Optional;
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
 
 public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
@@ -28,13 +28,10 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         Assert.assertEquals(res.getDisposition(), BookingDisposition.APPLIED);
 
-        BookingDao bookingDao = bs.getBookingDao();
-        Optional<Booking> ob = bookingDao.findOne(res.getBooking().getBookingId());
+        BookingLocator bookingLocator = bs.getBookingLocator();
+        Booking booking = bookingLocator.findByBookingId(res.getBooking().getBookingId());
 
-        Assert.assertNotNull(ob);
-        Assert.assertTrue(ob.isPresent());
-
-        Booking booking = ob.get();
+        Assert.assertNotNull(booking);
         Assert.assertNotNull(booking.getBookingId());
         Assert.assertNotNull(booking.getBookerId());
         Assert.assertEquals(booking.getBookerId(), "999999");
@@ -45,12 +42,11 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertNotNull(booking.getBookerId());
         Assert.assertEquals(booking.getBookerId(), "999999");
         Assert.assertNotNull(booking.getBookerName());
-        Assert.assertEquals(booking.getState(), BookingState.REQUEST);
+        Assert.assertEquals(booking.calcState(), BookingState.REQUEST);
         Assert.assertNotNull(booking.getExpiresOn());
-        Assert.assertNotNull(booking.getAudit());
 
         BookingDetailDao bookingDetailDao = bs.getBookingDetailDao();
-        List<BookingDetail> details = bookingDetailDao.findByBookingId(ob.get().getBookingId());
+        List<BookingDetail> details = bookingDetailDao.findByBookingId(booking.getBookingId());
 
         Assert.assertNotNull(details);
         Assert.assertTrue(details.size() == 1);
@@ -147,23 +143,20 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         Assert.assertEquals(res.getDisposition(), BookingDisposition.APPLIED);
 
-        BookingDao bookingDao = bookingService.getBookingDao();
-        Optional<Booking> ob = bookingDao.findOne(res.getBooking().getBookingId());
+        BookingLocator bookingLocator = bookingService.getBookingLocator();
+        Booking booking = bookingLocator.findByBookingId(res.getBooking().getBookingId());
 
-        Assert.assertNotNull(ob);
-        Assert.assertTrue(ob.isPresent());
-
-        Booking booking = ob.get();
+        Assert.assertNotNull(booking);
         Assert.assertNotNull(booking.getBookingId());
         Assert.assertNotNull(booking.getBookerId());
         Assert.assertEquals(booking.getBookerId(), request.getBookerId());
         Assert.assertNotNull(booking.getCarrierId());
         Assert.assertEquals(booking.getCarrierId(), request.getCarrierId());
-        Assert.assertNotNull(booking.getState());
-        Assert.assertEquals(booking.getState(), BookingState.PENDING);
+        Assert.assertNotNull(booking.calcState());
+        Assert.assertEquals(booking.calcState(), BookingState.PENDING);
 
         BookingDetailDao bookingDetailDao = bookingService.getBookingDetailDao();
-        List<BookingDetail> details = bookingDetailDao.findByBookingId(ob.get().getBookingId());
+        List<BookingDetail> details = bookingDetailDao.findByBookingId(booking.getBookingId());
 
         Assert.assertNotNull(details);
         Assert.assertTrue(details.size() == 2);
@@ -253,23 +246,20 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         Assert.assertEquals(res.getDisposition(), BookingDisposition.APPLIED);
 
-        BookingDao bookingDao = bookingService.getBookingDao();
-        Optional<Booking> ob = bookingDao.findOne(res.getBooking().getBookingId());
+        BookingLocator bookingLocator = bookingService.getBookingLocator();
+        Booking booking = bookingLocator.findByBookingId(res.getBooking().getBookingId());
 
-        Assert.assertNotNull(ob);
-        Assert.assertTrue(ob.isPresent());
-
-        Booking booking = ob.get();
+        Assert.assertNotNull(booking);
         Assert.assertNotNull(booking.getBookingId());
         Assert.assertNotNull(booking.getBookerId());
         Assert.assertEquals(booking.getBookerId(), request.getBookerId());
         Assert.assertNotNull(booking.getCarrierId());
         Assert.assertEquals(booking.getCarrierId(), request.getCarrierId());
-        Assert.assertNotNull(booking.getState());
-        Assert.assertEquals(booking.getState(), BookingState.CANCEL);
+        Assert.assertNotNull(booking.calcState());
+        Assert.assertEquals(booking.calcState(), BookingState.CANCEL);
 
         BookingDetailDao bookingDetailDao = bookingService.getBookingDetailDao();
-        List<BookingDetail> details = bookingDetailDao.findByBookingId(ob.get().getBookingId());
+        List<BookingDetail> details = bookingDetailDao.findByBookingId(booking.getBookingId());
 
         Assert.assertNotNull(details);
         Assert.assertTrue(details.size() == 3);

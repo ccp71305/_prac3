@@ -1,23 +1,25 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.dao.BookingDao;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.util.MessageSupport;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+
 import javax.inject.Inject;
+
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.service.BookingLocator;
+import com.inttra.mercury.booking.util.MessageSupport;
 
 public class BookerValidations {
 
     private static final MessageSupport messages = new MessageSupport("BookerValidations");
 
-    private BookingDao bookingDao;
+    private BookingLocator bookingLocator;
 
     @Inject
-    public BookerValidations(BookingDao bookingDao) {
-        this.bookingDao = bookingDao;
+    public BookerValidations(BookingLocator bookingLocator) {
+        this.bookingLocator = bookingLocator;
     }
 
     public List<ValidationError> carrierReferenceNumberMustMatch(
@@ -54,12 +56,12 @@ public class BookerValidations {
 
         if (contract.getCarrierReferenceNumber() != null) {
             List<Booking> bookings =
-                bookingDao.findByCarrierIdAndCarrierReferenceNumber(
+                bookingLocator.findByCarrierIdAndCarrierReferenceNumber(
                     context.getCarrier().getPartyId(), contract.getCarrierReferenceNumber());
             if (bookings != null && bookings.size() > 0) {
                 if (bookings
                     .stream()
-                    .filter(x -> x.getState().isActive())
+                    .filter(x -> x.calcState().isActive())
                     .collect(Collectors.toList())
                     .size()
                     > 0) {

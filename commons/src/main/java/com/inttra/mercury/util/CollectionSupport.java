@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class CollectionSupport {
@@ -24,7 +25,12 @@ public class CollectionSupport {
 	
 	@SafeVarargs
 	public static final <E> List<E> mutableList(E... es) {
-		return new ArrayList<E>(list(es));
+		if (es != null) {
+			return new ArrayList<E>(list(es));
+		}
+		else {
+			return new ArrayList<E>();
+		}
 	}
 	
 	@SafeVarargs
@@ -47,6 +53,38 @@ public class CollectionSupport {
 			}
 		}
 		return m;
+	}
+	
+	/**
+	 * Apply f to each element in ts, returning the first non-null value found, or null
+	 * if there are no non-null values.
+	 */
+	public static final <T, R> R firstOrNull(List<T> ts, Function<T, R> f) {
+		if (ts != null) {
+			for (T t : ts) {
+				R r = f.apply(t);
+				if (r != null) {
+					return r;
+				}
+			}
+		}
+		return null;
+	}
+	
+	/**
+	 * Apply f to each element in ts in reverse order, returning the first-non null 
+	 * value found, or noull if there are no non-null values.
+	 */
+	public static final <T, R> R lastOrNull(List<T> ts, Function<T, R> f) {
+		if (ts != null) {
+			for (int i = ts.size() - 1; i >= 0; i--) {
+				R r = f.apply(ts.get(i));
+				if (r != null) {
+					return r;
+				}
+			}
+		}
+		return null;
 	}
 	
 }
