@@ -1,6 +1,9 @@
 package com.inttra.mercury.cam.allocation.persistence;
 
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClient;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperTableModel;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
@@ -10,11 +13,14 @@ import com.amazonaws.services.dynamodbv2.document.spec.UpdateItemSpec;
 import com.amazonaws.services.dynamodbv2.document.utils.ValueMap;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.cam.allocation.model.Allocation;
+import com.inttra.mercury.cam.config.ContainerAllocationConfig;
+import com.inttra.mercury.cam.config.DynamoDbConfig;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.TypedEntity;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
 import com.inttra.mercury.cam.forecast.exception.AllocationIndexValueMissingException;
+import com.inttra.mercury.cam.forecast.model.Forecast;
 
 import javax.inject.Inject;
 import javax.ws.rs.NotSupportedException;
@@ -28,12 +34,16 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
 
     final private DynamoDB dynamoDB;
     final private DynamoDBMapper dynamoDBMapper;
+    final private String tableName;
 
     @Inject
-    public AllocationDao(final DynamoDBMapper dynamoDBMapper, final DynamoDB dynamoDB) {
+    public AllocationDao(final DynamoDBMapper dynamoDBMapper,
+                         final DynamoDB dynamoDB,
+                         final DynamoDbConfig dynamoDbConfig) {
         super(dynamoDBMapper.<Allocation, String, String>newTableMapper(Allocation.class));
         this.dynamoDB = dynamoDB;
         this.dynamoDBMapper = dynamoDBMapper;
+        this.tableName = dynamoDbConfig.getTableName(Allocation.class);
     }
 
     @Override
@@ -75,7 +85,7 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
                                final String distinguishedName,
                                final int quantity,
                                final Audit audit) {
-        final Table table = dynamoDB.getTable("inttra_int_cfast_forecast_allocations");
+        final Table table = dynamoDB.getTable(tableName);
         final UpdateItemSpec updateItemSpec = new UpdateItemSpec()
                 .withPrimaryKey(new PrimaryKey("uniqueId", forecastId, "distinguishedName", distinguishedName))
                 .withUpdateExpression("set quantity = :quantity, audit = :audit")
@@ -95,7 +105,7 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
                                     final String fFReferenceNumber,
                                     final String inttraReferenceNumber,
                                     final Audit audit) {
-        final Table table = dynamoDB.getTable("inttra_int_cfast_forecast_allocations");
+        final Table table = dynamoDB.getTable(tableName);
         final UpdateItemSpec updateItemSpec = new UpdateItemSpec()
                 .withPrimaryKey(new PrimaryKey("uniqueId", forecastId, "distinguishedName", distinguishedName))
                 .withUpdateExpression("set bookedTeu = :bookedTeu, fFReferenceNumber = :fFReferenceNumber, inttraReferenceNumber = :inttraReferenceNumber, audit = :audit")

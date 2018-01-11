@@ -78,6 +78,7 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
         DynamoDBMapper mapper = dynamoDbConfig.createMapper();
         bind(AmazonDynamoDB.class).toInstance(dynamoDbClient);
         bind(DynamoDB.class).toInstance(new DynamoDB(dynamoDbClient));
+        bind(DynamoDbConfig.class).toInstance(dynamoDbConfig);
         bind(AmazonS3.class).toInstance(s3Client);
         bind(DynamoDBMapper.class).toInstance(mapper);
         bind(AmazonDynamoDBLockClient.class).toInstance(dynamoDBLockClient);
