@@ -13,20 +13,14 @@ import com.inttra.mercury.connections.persistence.ConnectionsDao;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
-import com.sun.tools.classfile.Opcode;
 import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
 
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 public class ConnectionInvitationService {
-    public static final String MODULE = ModuleType.ContainerAllocationManagement.toString();
-
     private final ConnectionsDao connectionsDao;
     private final NetworkParticipantService networkParticipantService;
     private final ParticipantAliasService aliasService;
