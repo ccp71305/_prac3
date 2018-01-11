@@ -134,6 +134,7 @@ public class ConnectionsResource {
 
     @POST
     @Timed
+    @Path("/link")
     @RolesAllowed({"CONNECTION_EDIT"})
     public Optional<Connection> connect(@Context SecurityContext securityContext,
                                         @NotNull @Valid ParticipantConnection participantConnection) {
@@ -149,8 +150,9 @@ public class ConnectionsResource {
         }
     }
 
-    @DELETE
+    @POST
     @Timed
+    @Path("/unlink")
     @RolesAllowed({"CONNECTION_EDIT"})
     public void deleteConnection(@Context SecurityContext securityContext,
                                                 @NotNull @Valid ParticipantConnection participantConnection) {
