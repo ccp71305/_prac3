@@ -11,6 +11,9 @@ import java.util.List;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Size;
+
 @DynamoDBDocument
 @Data
 @NoArgsConstructor
@@ -25,14 +28,19 @@ import lombok.NoArgsConstructor;
 })
 public abstract class BaseParty {
 
+    @Size(max = 35)
     private String partyINTTRACompanyId;
 
+    @Size(max = 35)
     private String partyAlias;
 
+    @Size(max = 35)
     private String partyName;
 
+    @Size(max = 35)
     private String dunsNumber;
 
+    @Size(max = 35)
     private String passThroughCode;
 
     private Address address;
