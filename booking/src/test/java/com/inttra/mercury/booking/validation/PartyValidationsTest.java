@@ -41,7 +41,7 @@ public class PartyValidationsTest {
   public void checkPartyRoleCount() {}
 
   @Test
-  public void checkInformationContactPhoneLength() {
+  public void checkInformationContactLength() {
 
       /*Booking booking = Mockito.mock(Booking.class);
       BookingDao bookingDao = Mockito.mock(BookingDao.class);
@@ -57,12 +57,6 @@ public class PartyValidationsTest {
     Set<ConstraintViolation<Contact>> constraintViolations = validator.validate(contact);
     Assert.assertEquals(1,constraintViolations.size());*/
   }
-
-  @Test
-  public void checkNotificationContactEmailLength() {}
-
-  @Test
-  public void checkInformationContactFaxLength() {}
 
   @Test
   public void checkInformationContactEmailLength() {}

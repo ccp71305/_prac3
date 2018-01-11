@@ -35,10 +35,8 @@ public class ValidationPlanFactory {
     //party Entity validations -- starts
 
     rules.add(partyValidations::checkPartyRoleCount);
-    rules.add(partyValidations::checkInformationContactPhoneLength);
-    rules.add(partyValidations::checkInformationContactEmailLength);
+    rules.add(partyValidations::checkInformationContactLength);
     rules.add(partyValidations::checkNotificationContactEmailLength);
-    rules.add(partyValidations::checkInformationContactFaxLength);
     rules.add(partyValidations::checkShipperFreightForwarder);
 
     //party Entity validations -- Ends
