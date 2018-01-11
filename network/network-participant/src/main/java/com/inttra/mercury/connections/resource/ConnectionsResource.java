@@ -4,10 +4,8 @@ import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.exceptions.InputValidationException;
-import com.inttra.mercury.connections.model.Connection;
-import com.inttra.mercury.connections.model.ConnectionType;
-import com.inttra.mercury.connections.model.MigrationCustomer;
-import com.inttra.mercury.connections.model.ParticipantInvitation;
+import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
+import com.inttra.mercury.connections.model.*;
 import com.inttra.mercury.connections.service.ConnectionInvitationService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
@@ -21,13 +19,7 @@ import javax.inject.Singleton;
 import javax.validation.Valid;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.GET;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
-import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
+import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
@@ -97,6 +89,11 @@ public class ConnectionsResource {
             @NotNull @QueryParam("module") ModuleType module,
             @NotEmpty @QueryParam("targetId") Set<Integer> idsToVerify) {
 
+        //TODO: Remove the Hardcode of Module to CAM
+        if (module == null) {
+            module = ModuleType.ContainerAllocationManagement;
+        }
+
         return connectionSearchService.
                 verifyConnectionBetweenParticipants(globalParticipantId, type, module, idsToVerify);
     }
@@ -133,6 +130,42 @@ public class ConnectionsResource {
     public List<MigrationCustomer> getCustomers(@NotNull @Min(0) @QueryParam("from") Integer from,
                                                 @NotNull @Min(1) @QueryParam("size") Integer size) {
         return connectionSearchService.getCustomers(from, size);
+    }
+
+    @POST
+    @Timed
+    @Path("/link")
+    @RolesAllowed({"CONNECTION_EDIT"})
+    public Optional<Connection> connect(@Context SecurityContext securityContext,
+                                        @NotNull @Valid ParticipantConnection participantConnection) {
+        try {
+            final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
+            final Integer inttraCompanyId = Optional.ofNullable(principal)
+                    .map(InttraPrincipal::getCompanyId)
+                    .orElseThrow(ClientNotFoundException::new);
+
+            return connectionInvitationService.connect(inttraCompanyId, participantConnection);
+        } catch (ClientNotFoundException | ParticipantNotFoundException e) {
+            throw new NotFoundException(e.getMessage());
+        }
+    }
+
+    @POST
+    @Timed
+    @Path("/unlink")
+    @RolesAllowed({"CONNECTION_EDIT"})
+    public void deleteConnection(@Context SecurityContext securityContext,
+                                                @NotNull @Valid ParticipantConnection participantConnection) {
+        try {
+            final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
+            final Integer inttraCompanyId = Optional.ofNullable(principal)
+                    .map(InttraPrincipal::getCompanyId)
+                    .orElseThrow(ClientNotFoundException::new);
+
+            connectionInvitationService.delete(inttraCompanyId, participantConnection);
+        } catch (ClientNotFoundException e) {
+            throw new NotFoundException(e.getMessage());
+        }
     }
 }
 
