@@ -290,7 +290,53 @@
                 "quantity" : 4828,
                 "houseBillNumber" : "HOUSEBILLNUMBER_0K5x300vo"
             } ]
-        } ],
+        } ,{
+            "role" : "Shipper",
+            "partyINTTRACompanyId" : "999999",
+            "partyAlias" : "PARTYALIAS_sHoGxh6",
+            "partyName" : "PARTYNAME_eXVJEU",
+            "dunsNumber" : "DUNSNUMBER_lD6cYt",
+            "passThroughCode" : "PASSTHROUGHCODE_k24uoIqG2",
+            "address" : {
+                "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_YQZls0",
+                "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_QPuHulckj",
+                "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_y0RYk",
+                "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_mRtAJGoPj",
+                "street01" : "STREET01_pNiJpbn",
+                "street02" : "STREET02_BKDIZk",
+                "city" : "CITY_dESFc",
+                "state" : "STATE_7ZaGO",
+                "postalCode" : "POSTALCODE_y4986Pq2",
+                "country" : {
+                    "countryCodeType" : "ISO",
+                    "country" : "COUNTRY_2iA5WFz"
+                }
+            },
+            "contacts" : [ {
+                "name" : "NAME_UxQNu8bP",
+                "contactType" : "InformationContact",
+                "phones" : [ "_rB4Rz0gNQ", "_zkbqW" ],
+                "faxes" : [ "_rrZ2Gsso9", "_RMo5iWo" ],
+                "emails" : [ "_4KszE", "_wFYfc8" ]
+            }, {
+                "name" : "NAME_XsT0w",
+                "contactType" : "NotificationContact",
+                "phones" : [ "_mYrjm9", "_xj3ycJo" ],
+                "faxes" : [ "_FYjwR", "_e7Y9F9" ],
+                "emails" : [ "_6JUMqR3", "_6iHGW" ]
+            } ],
+            "requestedDocuments" : [ {
+                "blType" : "HouseBill",
+                "blStatusType" : "Freighted",
+                "quantity" : 4603,
+                "houseBillNumber" : "HOUSEBILLNUMBER_mvF025N4K"
+            }, {
+                "blType" : "BillOfLadingCopy",
+                "blStatusType" : "NotFreighted",
+                "quantity" : 4828,
+                "houseBillNumber" : "HOUSEBILLNUMBER_0K5x300vo"
+            } ]
+        }],
         "transportLegs" : [ {
             "sequenceNumber" : "SEQUENCENUMBER_vXQ54Nw",
             "stage" : "OnCarriage",
