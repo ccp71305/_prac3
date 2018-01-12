@@ -25,7 +25,6 @@ import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
 import java.time.Duration;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -53,6 +52,8 @@ public class SupplyFunctionalTest extends TestDataContext {
     private SupplyService supplyService = injector.getInstance(SupplyService.class);
 
     public static final String TEST_COMMENTS = "Süd is good comment.";
+    public static final String TEST_FORECAST_ID_1 = "test_forecast_id_1";
+    public static final String TEST_FORECAST_ID_2 = "test_forecast_id_2";
 
     @Test
     public void shouldStoreSupplies() throws Exception {
@@ -81,15 +82,22 @@ public class SupplyFunctionalTest extends TestDataContext {
     public void shouldFailUpdateSupply() throws Exception {
         // given
         Supply newSupply = createNewSupply();
-        newSupply.setAllocations(Arrays.asList(
-                Allocation.builder()
-                        .quantity(64)
-                        .build(),
-                Allocation.builder()
-                        .quantity(65)
-                        .build()
-        ));
-        supplyService.save(newSupply);
+        Supply savedSupply = supplyService.save(newSupply);
+
+        allocationDao.save(Allocation.builder()
+                .forecastId(TEST_FORECAST_ID_1)
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                .yearAndWeek(YEARANDWEEK)
+                .supplyId(savedSupply.getUniqueId())
+                .quantity(64)
+                .build());
+        allocationDao.save(Allocation.builder()
+                .forecastId(TEST_FORECAST_ID_2)
+                .supplyId(savedSupply.getUniqueId())
+                .quantity(65)
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                .yearAndWeek(YEARANDWEEK)
+                .build());
 
         String request = readFile("put_supply_request.json", getClass());
 
