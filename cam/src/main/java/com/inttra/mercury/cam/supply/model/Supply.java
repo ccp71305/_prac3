@@ -84,10 +84,4 @@ public class Supply implements Versioned, Auditable {
     @DynamoDBIgnore
     private List<Integer> portsOfLoad;
 
-    public List<Allocation> getAllocations() {
-        if (allocations != null) {
-            return allocations;
-        }
-        return new ArrayList<>();
-    }
 }

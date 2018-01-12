@@ -202,9 +202,14 @@ public class AllocationService {
     private List<Allocation> saveAllocation(int quantity, Optional<Allocation> optionalAllocation,
                                             Allocation latestAllocation, List<Allocation> forecastAllocations,
                                             List<Allocation> supplyAllocations) {
-        // return list contains all allocations from forecast and supply
-        final Set<Allocation> allocationsResult = new HashSet<>(forecastAllocations);
-        allocationsResult.addAll(supplyAllocations);
+        // return unique set that contains all allocations from forecast and supply
+        final Set<Allocation> allocationsResult = new HashSet<>();
+        if (forecastAllocations != null) {
+            allocationsResult.addAll(forecastAllocations);
+        }
+        if (supplyAllocations != null) {
+            allocationsResult.addAll(supplyAllocations);
+        }
 
         // create, update or delete in database
         if (quantity > 0 && optionalAllocation.isPresent()) {

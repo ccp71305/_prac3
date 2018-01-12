@@ -99,17 +99,6 @@ public class Forecast implements Versioned, Auditable, TypedEntity {
         // empty
     }
 
-    public List<Allocation> getAllocations() {
-        if (allocations != null) {
-            return allocations;
-        }
-        return new ArrayList<>();
-    }
-
-    public void setAllocations(List<Allocation> allocations) {
-        this.allocations = allocations;
-    }
-
     public String getEntityType() {
         return TypedEntity.MAIN_ENTITY_TYPE;
     }
