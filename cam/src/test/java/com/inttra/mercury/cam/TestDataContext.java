@@ -143,8 +143,20 @@ public abstract class TestDataContext {
         Forecast forecast = new Forecast();
         forecast.setYearAndWeek(YEARANDWEEK);
         forecast.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID);
-        Seaport seaport1 = new Seaport(1, "unlocode1", "portname1", 100, "AF");
-        Seaport seaport2 = new Seaport(2, "unlocode2", "portname2", 200, "AF");
+        Seaport seaport1 = Seaport.builder()
+                .locationId(1)
+                .unlocCode("unlocode1")
+                .locationName("portname1")
+                .countryId(100)
+                .continent("AF")
+                .build();
+        Seaport seaport2 = Seaport.builder()
+                .locationId(2)
+                .unlocCode("unlocode2")
+                .locationName("portname2")
+                .countryId(200)
+                .continent("AF")
+                .build();
         List<AllocationPreference> allocationPreferences = Collections.singletonList(
                 AllocationPreference.builder()
                         .rateType(RateType.NAC)

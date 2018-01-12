@@ -56,8 +56,20 @@ public class SupplyBestMatchServiceTest {
     private static final String CARRIER_NAME = "Slomo";
     private static final String CONTRACT_ID = "BINDED";
     private static final Integer SERVICE_ID = 999;
-    private static final Seaport NEW_YORK = new Seaport(10, "USNYC", "New York", 1, "AS");
-    private static final Seaport SHANGHAI = new Seaport(100, "CNSHA", "Shanghai", 1, "AS");
+    private static final Seaport NEW_YORK = Seaport.builder()
+            .locationId(10)
+            .unlocCode("USNYC")
+            .locationName("New York")
+            .countryId(1)
+            .continent("AS")
+            .build();
+    private static final Seaport SHANGHAI = Seaport.builder()
+            .locationId(100)
+            .unlocCode("CNSHA")
+            .locationName("Shanghai")
+            .countryId(1)
+            .continent("AS")
+            .build();
 
     @Mock
     private CarrierServiceServiceClient serviceServiceClient;

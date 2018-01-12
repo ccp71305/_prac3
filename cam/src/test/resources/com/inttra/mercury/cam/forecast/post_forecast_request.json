@@ -8,12 +8,10 @@
   "details": {
     "customerKey": "customerHashKey1",
     "portOfLoad": {
-      "locationId": 1,
-      "portName": "Shanghai, China"
+      "locationId": 1
     },
     "portOfDischarge": {
-      "locationId": 2,
-      "portName": "Shanghai, China"
+      "locationId": 2
     },
     "containerType": "42R1",
     "allocationPreferences": [

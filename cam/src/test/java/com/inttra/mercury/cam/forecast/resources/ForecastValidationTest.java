@@ -116,7 +116,14 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
     public void multiForecast_shouldNotAllowSamePorts() {
         //given
         final ForecastDetails details = createValidForecastDetails();
-        final Seaport seaport = new Seaport(1, "AAA", "Shanghai, China", 1, "AS");
+        final Seaport seaport = Seaport.builder()
+                .locationId(1)
+                .unlocCode("AAA")
+                .locationName("Shanghai")
+                .countryName("China")
+                .countryId(1)
+                .continent("AS")
+                .build();
         details.setPortOfLoad(seaport);
         details.setPortOfDischarge(seaport);
         multiForecast.setDetails(details);
@@ -207,8 +214,20 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         final ForecastDetails details = new ForecastDetails();
         details.setCustomerKey("customerHashKey");
         details.setContainerType("42R1");
-        details.setPortOfLoad(new Seaport(1, null, "Shanghai, China", 1, "AS"));
-        details.setPortOfDischarge(new Seaport(2, null, "Shanghai, China", 1, "AS"));
+        details.setPortOfLoad(Seaport.builder()
+                .locationId(1)
+                .locationName("Shanghai")
+                .countryName("China")
+                .countryId(1)
+                .continent("AS")
+                .build());
+        details.setPortOfDischarge(Seaport.builder()
+                .locationId(2)
+                .locationName("Shanghai")
+                .countryName("China")
+                .countryId(1)
+                .continent("AS")
+                .build());
 
         final AllocationPreference ap = AllocationPreference.builder().rateType(FAK).build();
         details.setAllocationPreferences(ImmutableList.of(ap));
