@@ -2,6 +2,7 @@ package com.inttra.mercury.cam;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
@@ -82,7 +83,7 @@ public abstract class TestDataContext {
     public final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
     private final DynamoDBMapper dbMapper = createDynamoDBMapper();
 
-    protected AllocationDao allocationDao = new AllocationDao(dbMapper, null);
+    protected AllocationDao allocationDao = new AllocationDao(dbMapper, dynamoDB.getDynamoDB() , dynamoDB.getDynamoDbConfig());
     protected ForecastDao forecastDao = new ForecastDao(dbMapper, allocationDao);
     protected SupplyDao supplyDao = new SupplyDao(dbMapper, allocationDao);
     protected ContractDao contractDao = new ContractDao(dbMapper);
@@ -132,8 +133,7 @@ public abstract class TestDataContext {
 
     protected DynamoDBMapper createDynamoDBMapper() {
         dynamoDB.start();
-        AmazonDynamoDB amazonDynamoDB = dynamoDB.getAmazonDynamoDB();
-        final DynamoDbConfig dynamoDbConfig = new DynamoDbConfig(amazonDynamoDB, "test_");
+        DynamoDbConfig dynamoDbConfig = dynamoDB.getDynamoDbConfig();
         DynamoTableCommand.createResources(dynamoDbConfig);
         return dynamoDbConfig.createMapper();
     }
