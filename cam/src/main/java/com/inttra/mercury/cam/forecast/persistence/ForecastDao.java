@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
@@ -74,13 +75,13 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
 
     public List<Forecast> findAllocatedForecasts(final int globalParticipantId, final YearAndWeek from, final YearAndWeek to) {
         final List<Allocation> allocations = this.allocationDao.findAllocations(globalParticipantId, from, to);
-        final List<Forecast> forecastToLoad = allocations.stream()
+        final Set<Forecast> forecastToLoad = allocations.stream()
                 .map(a -> {
                     Forecast forecast = new Forecast();
                     forecast.setUniqueId(a.getForecastId());
                     return forecast;
                 })
-                .collect(Collectors.toList());
+                .collect(Collectors.toSet());
         final List<Forecast> forecasts = this.tableMapper.batchLoad(forecastToLoad);
         return this.enrichForecastWithAllocations(forecasts, allocations);
     }
