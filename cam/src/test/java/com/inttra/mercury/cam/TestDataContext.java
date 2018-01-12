@@ -101,7 +101,7 @@ public abstract class TestDataContext {
     protected final MutableClock clock = injector.getInstance(MutableClock.class);
 
     private Injector createDependencyInjector() {
-        GuiceTestModule mainModule = new GuiceTestModule(user, dbMapper);
+        GuiceTestModule mainModule = new GuiceTestModule(user, dbMapper, dynamoDB.getDynamoDB(), dynamoDB.getDynamoDbConfig());
 
         AbstractModule additionalModulesWrapper = new AbstractModule() {
             @Override

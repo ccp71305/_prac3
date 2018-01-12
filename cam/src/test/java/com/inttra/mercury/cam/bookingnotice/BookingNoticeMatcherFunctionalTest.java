@@ -133,7 +133,6 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
 
         //then
         verifyUpdateToBookingNotice();
-        verify(forecastDaoMock, times(1)).save(forecastCaptor.capture());
         verify(contractDaoMock, never()).saveAll(contractCaptor.capture());
         verify(allocationDaoMock, times(1)).updateBookingFields(allocationCaptor.capture());
     }
@@ -363,8 +362,8 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
 
         //then
         verify(allocationDaoMock, times(4)).updateBookingFields(allocationCaptor.capture());
-        verify(contractDao, times(3)).saveAll(contractCaptor.capture());
-        verify(bookingNoticeDao, times(2)).save(bookingNoticeCaptor.capture());
+        verify(contractDaoMock, times(3)).saveAll(contractCaptor.capture());
+        verify(bookingNoticeDaoMock, times(2)).save(bookingNoticeCaptor.capture());
     }
 
     private void verifyUpdateToAllocation(String ffRef, String inttraRef, double bookedTeu, int times) {

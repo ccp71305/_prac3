@@ -1,9 +1,11 @@
 package com.inttra.mercury.cam.guice;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.MutableClock;
+import com.inttra.mercury.cam.config.DynamoDbConfig;
 import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
@@ -30,11 +32,15 @@ public class GuiceTestModule extends AbstractModule {
 
     private final User currentUser;
     private final DynamoDBMapper dbMapper;
+    private final DynamoDB dynamoDB;
+    private final DynamoDbConfig dynamoDbConfig;
 
-    public GuiceTestModule(User currentUser, DynamoDBMapper dbMapper) {
+    public GuiceTestModule(User currentUser, DynamoDBMapper dbMapper, DynamoDB dynamoDB, DynamoDbConfig dynamoDbConfig) {
         MockitoAnnotations.initMocks(this);
         this.currentUser = currentUser;
         this.dbMapper = dbMapper;
+        this.dynamoDB = dynamoDB;
+        this.dynamoDbConfig = dynamoDbConfig;
     }
 
     @Override
@@ -47,5 +53,7 @@ public class GuiceTestModule extends AbstractModule {
         bind(DynamoDBMapper.class).toInstance(dbMapper);
         bind(MutableClock.class).toInstance(clock);
         bind(Clock.class).toInstance(clock);
+        bind(DynamoDB.class).toInstance(dynamoDB);
+        bind(DynamoDbConfig.class).toInstance(dynamoDbConfig);
     }
 }
