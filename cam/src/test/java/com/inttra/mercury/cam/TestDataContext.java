@@ -3,9 +3,11 @@ package com.inttra.mercury.cam;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.google.common.collect.ImmutableMap;
+import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
+import com.google.inject.util.Modules;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
@@ -39,7 +41,6 @@ import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 import org.junit.After;
 import org.junit.Before;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -97,10 +98,16 @@ public abstract class TestDataContext {
     protected final MutableClock clock = injector.getInstance(MutableClock.class);
 
     private Injector createDependencyInjector() {
-        ArrayList<Module> modules = new ArrayList<>();
-        modules.add(new GuiceTestModule(user, dbMapper));
-        modules.addAll(getAdditionalModules());
-        return Guice.createInjector(modules);
+        GuiceTestModule mainModule = new GuiceTestModule(user, dbMapper);
+
+        AbstractModule additionalModulesWrapper = new AbstractModule() {
+            @Override
+            protected void configure() {
+                getAdditionalModules().forEach(this::install);
+            }
+        };
+
+        return Guice.createInjector(Modules.override(mainModule).with(additionalModulesWrapper));
     }
 
     protected List<Module> getAdditionalModules() {

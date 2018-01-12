@@ -14,6 +14,8 @@ import org.mockito.MockitoAnnotations;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 public class GuiceTestModule extends AbstractModule {
 
@@ -37,6 +39,7 @@ public class GuiceTestModule extends AbstractModule {
 
     @Override
     protected void configure() {
+        bind(Executor.class).toInstance(Executors.newCachedThreadPool());
         bind(NetworkParticipantServiceClient.class).toInstance(networkParticipantServiceClientMock);
         bind(CarrierServiceServiceClient.class).toInstance(carrierServiceClientMock);
         bind(GeographyClient.class).toInstance(geographyClientMock);

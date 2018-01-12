@@ -2,7 +2,6 @@ package com.inttra.mercury.cam.forecast.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
@@ -18,10 +17,6 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
     @Inject
     public ForecastDao(final DynamoDBMapper dynamoDBMapper) {
         super(dynamoDBMapper.newTableMapper(Forecast.class));
-    }
-
-    public ForecastDao(DynamoDBTableMapper<Forecast, String, ?> mapper) {
-        super(mapper);
     }
 
     public List<Forecast> findForecasts(int globalParticipantId, YearAndWeek from, YearAndWeek to) {
