@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.util.MessageSupport;
 
@@ -52,11 +53,16 @@ public class PartyValidations {
   public List<ValidationError> checkShipperFreightForwarder(
       Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
-    List<BRTransactionParty> parties = ((BookingRequestContract) contract).getPartyList();
+    BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
+
+    List<BRTransactionParty> parties = bookingRequestContract.getPartyList();
     long shipperCount = parties.stream().filter(f -> f.getPartyRole() == PartyRole.Shipper).count();
     long freightForwarderCount =
         parties.stream().filter(f -> f.getPartyRole() == PartyRole.Forwarder).count();
-    if (shipperCount == 0 && freightForwarderCount == 0) {
+
+    if (bookingRequestContract.getBookingState() != BookingRequestStateType.BookingCancellation
+        && shipperCount == 0
+        && freightForwarderCount == 0) {
       errors.add(
           new ValidationError(
               "PV-5", messages.resolveMessage("PV-5", MessageSupport.newELContext())));
