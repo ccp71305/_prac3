@@ -146,9 +146,8 @@ public class AllocationService {
             allocation.setInttraReferenceNumber(null);
             allocation.setBookedTeu(0);
         }
-        allocationDao.updateBookingFields(allocation.getForecastId(), allocation.getDistinguishedName(),
-                allocation.getBookedTeu(), allocation.getFFReferenceNumber(), allocation.getInttraReferenceNumber(),
-                allocation.getAudit());
+        auditService.fillAuditInfo(allocation);
+        allocationDao.updateBookingFields(allocation);
 
     }
 
@@ -214,10 +213,7 @@ public class AllocationService {
         // create, update or delete in database
         if (quantity > 0 && optionalAllocation.isPresent()) {
             allocationsResult.add(latestAllocation);
-            allocationDao.updateQuantity(latestAllocation.getForecastId(),
-                    latestAllocation.getDistinguishedName(),
-                    latestAllocation.getQuantity(),
-                    latestAllocation.getAudit());
+            allocationDao.updateQuantity(latestAllocation);
         } else if (quantity > 0 && !optionalAllocation.isPresent()) {
             allocationsResult.add(latestAllocation);
             allocationDao.save(latestAllocation);

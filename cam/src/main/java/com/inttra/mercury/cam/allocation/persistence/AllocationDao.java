@@ -78,40 +78,32 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
     /**
      * Use lower level API to update the quantity field without worry about race condition
      */
-    public void updateQuantity(final String forecastId,
-                               final String distinguishedName,
-                               final int quantity,
-                               final Audit audit) {
+    public void updateQuantity(final Allocation allocation) {
         final Table table = dynamoDB.getTable(tableName);
         final UpdateItemSpec updateItemSpec = new UpdateItemSpec()
-                .withPrimaryKey(new PrimaryKey("uniqueId", forecastId, "distinguishedName", distinguishedName))
+                .withPrimaryKey(new PrimaryKey("uniqueId", allocation.getForecastId(), "distinguishedName", allocation.getDistinguishedName()))
                 .withUpdateExpression("set quantity = :quantity, audit = :audit")
                 .withConditionExpression("attribute_exists(uniqueId)")
                 .withValueMap(new ValueMap()
-                        .withInt(":quantity", quantity)
-                        .with(":audit", audit.toMap()));
+                        .withInt(":quantity", allocation.getQuantity())
+                        .with(":audit", allocation.getAudit().toMap()));
         table.updateItem(updateItemSpec);
     }
 
     /**
      * Use lower level API to update the Booking fields without worry about race condition
      */
-    public void updateBookingFields(final String forecastId,
-                                    final String distinguishedName,
-                                    final double bookedTeu,
-                                    final String fFReferenceNumber,
-                                    final String inttraReferenceNumber,
-                                    final Audit audit) {
+    public void updateBookingFields(final Allocation allocation) {
         final Table table = dynamoDB.getTable(tableName);
         final UpdateItemSpec updateItemSpec = new UpdateItemSpec()
-                .withPrimaryKey(new PrimaryKey("uniqueId", forecastId, "distinguishedName", distinguishedName))
+                .withPrimaryKey(new PrimaryKey("uniqueId", allocation.getForecastId(), "distinguishedName", allocation.getDistinguishedName()))
                 .withUpdateExpression("set bookedTeu = :bookedTeu, fFReferenceNumber = :fFReferenceNumber, inttraReferenceNumber = :inttraReferenceNumber, audit = :audit")
                 .withConditionExpression("attribute_exists(uniqueId)")
                 .withValueMap(new ValueMap()
-                        .withNumber(":bookedTeu", bookedTeu)
-                        .withString(":fFReferenceNumber", fFReferenceNumber)
-                        .withString(":inttraReferenceNumber", inttraReferenceNumber)
-                        .with(":audit", audit.toMap()));
+                        .withNumber(":bookedTeu", allocation.getBookedTeu())
+                        .withString(":fFReferenceNumber", allocation.getFFReferenceNumber())
+                        .withString(":inttraReferenceNumber", allocation.getInttraReferenceNumber())
+                        .with(":audit", allocation.getAudit().toMap()));
         table.updateItem(updateItemSpec);
     }
 
