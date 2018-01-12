@@ -21,6 +21,7 @@ import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
@@ -35,6 +36,7 @@ import java.util.List;
 @DynamoDBTable(tableName = Forecast.TABLE_NAME)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties({"distinguishedName", "entityType"})
+@EqualsAndHashCode(of = {"uniqueId", "distinguishedName"})
 public class Forecast implements Versioned, Auditable, TypedEntity {
 
     public static final String TABLE_NAME = "forecast_allocations";
